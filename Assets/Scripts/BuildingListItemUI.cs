@@ -43,6 +43,14 @@ public class BuildingListItemUI : MonoBehaviour
         button.interactable = canAfford;
     }
 
+    private void Update()
+    {
+        // 菜单常开着时钱会变； affordability 必须实时刷新，否则玩家收完租还看到灰按钮
+        if (buildingData == null || button == null) return;
+        bool canAfford = GameManager.Instance != null && GameManager.Instance.money >= buildingData.cost;
+        if (button.interactable != canAfford) button.interactable = canAfford;
+    }
+
     private void OnItemClicked()
     {
         if (buildingData != null)

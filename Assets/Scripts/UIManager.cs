@@ -70,9 +70,20 @@ public class UIManager : MonoBehaviour
         GameManager.OnDayStart -= HandleDayStart;
     }
 
+    private int lastMoney = int.MinValue;
+    private int lastGoods = int.MinValue;
+    private Coroutine moneyPunch;
+    private Coroutine goodsPunch;
+    private Coroutine dayPunch;
+    private bool baseColorsCaptured;
+    private Color moneyBaseColor;
+    private Color goodsBaseColor;
+
     private void HandleDayStart(int newDay)
     {
         dayText.text = $"第{newDay}日";
+        if (dayPunch != null) StopCoroutine(dayPunch);
+        dayPunch = StartCoroutine(ScalePulse(dayText.rectTransform, 1.18f, 0.35f));
     }
 
     // 【新增】显示游戏UI
@@ -98,8 +109,62 @@ public class UIManager : MonoBehaviour
 
     public void UpdateAllDisplays(int money, int goods)
     {
+        if (!baseColorsCaptured && moneyText != null)
+        {
+            moneyBaseColor = moneyText.color;
+            goodsBaseColor = goodsText.color;
+            baseColorsCaptured = true;
+        }
+
+        bool moneyChanged = lastMoney != int.MinValue && lastMoney != money;
+        bool goodsChanged = lastGoods != int.MinValue && lastGoods != goods;
+
         moneyText.text = $"{money}";
         goodsText.text = $"{goods}";
+
+        if (moneyChanged) Punch(moneyText, money > lastMoney, ref moneyPunch, moneyBaseColor);
+        if (goodsChanged) Punch(goodsText, goods > lastGoods, ref goodsPunch, goodsBaseColor);
+
+        lastMoney = money;
+        lastGoods = goods;
+    }
+
+    private void Punch(TextMeshProUGUI text, bool gain, ref Coroutine routine, Color baseColor)
+    {
+        if (routine != null) StopCoroutine(routine);
+        routine = StartCoroutine(PunchRoutine(text, gain, baseColor));
+    }
+
+    private IEnumerator PunchRoutine(TextMeshProUGUI text, bool gain, Color baseColor)
+    {
+        Vector3 baseScale = text.rectTransform.localScale;
+        Color flash = gain ? new Color(0.42f, 0.82f, 0.45f, baseColor.a) : new Color(0.9f, 0.36f, 0.3f, baseColor.a);
+        float t = 0f;
+        const float duration = 0.32f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / duration);
+            text.rectTransform.localScale = baseScale * (1f + 0.16f * Mathf.Sin(k * Mathf.PI));
+            text.color = Color.Lerp(flash, baseColor, k);
+            yield return null;
+        }
+        text.rectTransform.localScale = baseScale;
+        text.color = baseColor;
+    }
+
+    private IEnumerator ScalePulse(RectTransform target, float strength, float duration)
+    {
+        Vector3 baseScale = target.localScale;
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / duration);
+            target.localScale = baseScale * (1f + (strength - 1f) * Mathf.Sin(k * Mathf.PI));
+            yield return null;
+        }
+        target.localScale = baseScale;
     }
 
     public IEnumerator FadeScreen(bool toBlack, float duration)

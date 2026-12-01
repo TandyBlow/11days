@@ -70,8 +70,8 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1391994683
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: 86de27a02d73b7e408ec9e1b6284a527, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -158,8 +158,8 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1391994683
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: 5298a73cf4e7dcc4c9213a6ef09bc053, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -222,7 +222,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   interactionBubble: {fileID: 4739284557888356064}
-  goodsBubbleSprite: {fileID: 0}
+  goodsBubbleSprite: {fileID: 21300000, guid: 20b904bc16c0f48438eb8ed6c3f470ae, type: 3}
   cashBubbleSprite: {fileID: 21300000, guid: 64d1406a6a153884fabba3a75fb0409d, type: 3}
   plantableSprite: {fileID: 0}
   growingSprite: {fileID: 0}

@@ -57,3 +57,12 @@ crashlytics-build.properties
 /Locus/workspace-trees/
 /Locus/knowledge/memory/
 *.locus-meta
+
+# --- Claude Code dev workspace (LOCAL ONLY) ---
+docs/
+CLAUDE.md
+
+# --- Local run artifacts ---
+_simshots/
+_unity_window.png
+Tools/__pycache__/

@@ -19,6 +19,9 @@ public class SaveData
     public List<BuildingSaveData> placedBuildings;
     public List<string> unlockedBuildingNames;
 
+    // 二周目标记必须跟着存档走，否则“继续”会把 NG+ 变成一周目，真建筑与海洋之心全部失效。
+    public bool isNewGamePlus;
+
     // 本周目琪拉给过多少条建议、其中多少条是伪建议，以及伪建议原文（给结局用）
     public int suggestionCount;
     public int misleadingSuggestionCount;

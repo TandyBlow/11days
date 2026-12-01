@@ -40,6 +40,11 @@ public class GameManager : MonoBehaviour
     public int population = 0;
     public int money = 100;
     public int goods = 50;
+
+    // 新手目标的轻量统计，只在本局内有效，不进存档
+    public int totalMoneyCollected;
+    public int totalGoodsHarvested;
+    public int commercialBuiltCount;
     public UIManager uiManager;
     public Transform worldRoot;
     public static bool IsNewGamePlusPending { get; set; } = false;
@@ -97,6 +102,9 @@ public class GameManager : MonoBehaviour
         money = startingMoney;
         goods = startingGoods;
         population = 0;
+        totalMoneyCollected = 0;
+        totalGoodsHarvested = 0;
+        commercialBuiltCount = 0;
         if (initialLayout != null)
         {
             BuildManager.Instance.LoadLayout(initialLayout);
@@ -206,6 +214,25 @@ public class GameManager : MonoBehaviour
         OnDayStart?.Invoke(day);
     }
 
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveIfPlaying();
+    }
+
+    private void OnApplicationQuit()
+    {
+        SaveIfPlaying();
+    }
+
+    private void SaveIfPlaying()
+    {
+        // 中途退出不再丢掉当天的进度；主菜单/结局阶段不覆盖存档
+        if (CurrentState == GameState.Normal || CurrentState == GameState.Building)
+        {
+            SaveGameState();
+        }
+    }
+
     public void SaveGameState()
     {
         SaveData data = new SaveData();
@@ -215,6 +242,7 @@ public class GameManager : MonoBehaviour
         data.population = this.population;
         data.placedBuildings = BuildManager.Instance.GetPlacedBuildingsSaveData();
         data.unlockedBuildingNames = UnlockManager.Instance.GetSaveData();
+        data.isNewGamePlus = this.isNewGamePlus;
         data.suggestionCount = SuggestionTracker.ShownCount;
         data.misleadingSuggestionCount = SuggestionTracker.MisleadingCount;
         SuggestionTracker.CopyTextsTo(data.misleadingSuggestionTexts);
@@ -233,6 +261,7 @@ public class GameManager : MonoBehaviour
         this.money = data.money;
         this.goods = data.goods;
         this.population = data.population;
+        this.isNewGamePlus = data.isNewGamePlus;
         // v3：2:1 投影把网格原点下移，旧存档的格子坐标要同步上移，否则会整体错位。
         if (data.version < 3)
         {

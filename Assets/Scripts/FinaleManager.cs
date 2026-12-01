@@ -88,7 +88,8 @@ public class FinaleManager : MonoBehaviour
 
     private IEnumerator FinaleActivationCoroutine()
     {
-        yield return StartCoroutine(UIManager.Instance.FadeScreen(false, 0.5f)); 
+        if (AudioManager.Instance != null) AudioManager.Instance.BeginFinale();
+        yield return StartCoroutine(UIManager.Instance.FadeScreen(false, 0.5f));
                                                                                
         isFinaleRunning = true;
         Debug.Log("--- 第十日审判开始 ---");
@@ -215,6 +216,13 @@ public class FinaleManager : MonoBehaviour
                 spawnPoints.Add(Vector3.zero);
                 Debug.LogError("没有任何建筑可以作为怪物生成点！");
             }
+        }
+
+        AudioManager.PlaySfx("monster_spawn", 0.85f);
+        FeedbackFx.Shake(0.06f, 0.6f);
+        foreach (Vector3 spawn in spawnPoints)
+        {
+            FeedbackFx.Crystal(spawn + Vector3.up * 0.2f, new Color(0.45f, 0.2f, 0.45f, 0.9f), 12, 0.9f);
         }
 
         // 步骤3: 【核心修改】循环生成怪物，并使用取模运算(%)来轮流使用生成点
@@ -358,7 +366,8 @@ public class FinaleManager : MonoBehaviour
     private IEnumerator ShowGoodEnd()
     {
         Debug.Log("结局：好结局");
-        SaveManager.SetCompletionFlag(); 
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayEndingSting("good");
+        SaveManager.SetCompletionFlag();
         yield return new WaitForSeconds(1f);
         yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 1.5f));
 
@@ -371,6 +380,7 @@ public class FinaleManager : MonoBehaviour
     private IEnumerator ShowBadEnd()
     {
         Debug.Log("结局：坏结局");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayEndingSting("bad");
         SaveManager.SetCompletionFlag();
 
         foreach (var monster in activeMonsters)
@@ -390,6 +400,7 @@ public class FinaleManager : MonoBehaviour
     private IEnumerator ShowTrueEnd()
     {
         Debug.Log("结局：真结局");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayEndingSting("true");
         SaveManager.DeleteCompletionFlag();
         SaveManager.DeleteSaveData();
 

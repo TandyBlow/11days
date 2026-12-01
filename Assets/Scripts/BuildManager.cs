@@ -80,28 +80,41 @@ public class BuildManager : MonoBehaviour
     {
         if (fountainInstance == null)
         {
-            Debug.LogError($"无法执行替换：目标对象(喷泉)的引用丢失或未在加载时找到。请确保喷泉在初始布局中，并且其BuildingData已在BuildManager中指定。");
+            Debug.LogError("无法执行替换：喷泉引用丢失。");
             return;
         }
         if (GameManager.Instance.money < replacementData.cost)
         {
-            Debug.Log("金钱不足，无法建造 " + replacementData.buildingName);
-            // 这里可以添加UI提示
+            AudioManager.PlaySfx("error", 0.8f);
+            FeedbackFx.Popup(fountainInstance.transform.position + Vector3.up * 0.8f, "现金不足", new Color(1f, 0.55f, 0.45f), 1.2f);
             return;
         }
-        Debug.Log($"正在将喷泉替换为 {replacementData.buildingName}.");
+
         GameManager.Instance.AddMoney(-replacementData.cost);
-        // 使用新的数据重新初始化现有的喷泉实例
-        fountainInstance.Initialize(replacementData);
-        // 更新网格上的对象信息
-        grid.GetXY(fountainInstance.transform.position, out int x, out int y);
-        var gridObject = grid.GetGridObject(x, y);
-        if (gridObject != null && gridObject.GetPlacedObject() != null)
-        {
-            // 创建一个新的PlacedObject并替换掉网格中的旧引用
-            var newPlacedObject = new PlacedObject(replacementData, x, y, fountainInstance);
-            grid.PlaceObjectOnArea(x, y, replacementData.width, replacementData.height, newPlacedObject);
-        }
+
+        // 喷泉的模型与“海洋之心”完全不同：必须换实例，不能只换数据，
+        // 否则买下最贵的建筑后画面上还是喷泉。
+        BuildingInstance oldFountain = fountainInstance;
+        Vector3 position = oldFountain.transform.position;
+        grid.GetXY(position, out int x, out int y);
+
+        GameObject heartGO = Instantiate(replacementData.prefab, position, Quaternion.identity, buildingParent);
+        BuildingInstance heartInstance = heartGO.GetComponent<BuildingInstance>();
+        if (heartInstance != null) heartInstance.Initialize(replacementData);
+
+        grid.PlaceObjectOnArea(x, y, replacementData.width, replacementData.height,
+            new PlacedObject(replacementData, x, y, heartInstance));
+
+        Destroy(oldFountain.gameObject);
+        fountainInstance = heartInstance;
+
+        AudioManager.PlaySfx("build", 1f);
+        AudioManager.PlaySfx("unlock", 0.7f);
+        FeedbackFx.Crystal(position + Vector3.up * 0.6f, new Color(0.65f, 0.9f, 1f, 0.95f), 16, 1.4f);
+        FeedbackFx.Popup(position + Vector3.up * 1.1f, "海洋之心", new Color(0.75f, 0.95f, 1f), 1.3f);
+        FeedbackFx.Shake(0.07f, 0.35f);
+
+        GameManager.Instance.RequestEnterNormalMode();
     }
 
 
@@ -191,18 +204,20 @@ public class BuildManager : MonoBehaviour
         // 以前直接在“置空之后”读 selectedBuilding，每次建造都会抛 NullReferenceException。
         BuildingData placingBuilding = selectedBuilding;
 
+        // 这个点就是 (startX, startY) 格子的左下角顶点
+        Vector3 placementPosition = grid.GetWorldPosition(startX, startY);
+
         // 建造前校验余额。以前是直接 AddMoney(-cost) 再由 GameManager 把负数夹到 0，
         // 相当于钱不够也能白拿建筑。
         if (GameManager.Instance.money < selectedBuilding.cost)
         {
             Debug.LogWarning($"金钱不足，无法建造 {selectedBuilding.name}：需要 {selectedBuilding.cost}，当前 {GameManager.Instance.money}。");
+            AudioManager.PlaySfx("error", 0.8f);
+            FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f, "现金不足", new Color(1f, 0.55f, 0.45f));
             ExitBuildMode();
             GameManager.Instance.RequestEnterNormalMode();
             return;
         }
-
-        // 这个点就是 (startX, startY) 格子的左下角顶点
-        Vector3 placementPosition = grid.GetWorldPosition(startX, startY);
         // 实例化建筑，它的Pivot(底部中心)会被精确地放置在 placementPosition 上
         GameObject buildingGO = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
 
@@ -216,6 +231,9 @@ public class BuildManager : MonoBehaviour
             Debug.LogError($"放置的建筑 {selectedBuilding.name} 的Prefab上没有找到 BuildingInstance 脚本！");
         }
         GameManager.Instance.AddMoney(-selectedBuilding.cost);
+        AudioManager.PlaySfx("build", 0.9f);
+        FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
+        FeedbackFx.Shake(0.022f, 0.12f);
         grid.PlaceObjectOnArea(startX, startY, selectedBuilding.width, selectedBuilding.height,
                 new PlacedObject(selectedBuilding, startX, startY, buildingInstance));
         if (buildingInstance != null)
@@ -224,6 +242,10 @@ public class BuildManager : MonoBehaviour
         }
         // 新建筑可能改变人口（住宅），统一按网格重算
         GameManager.Instance.RecalculatePopulation();
+        if (selectedBuilding.buildingType == BuildingType.Commercial)
+        {
+            GameManager.Instance.commercialBuiltCount++;
+        }
         // 2. 如果新放置的是道路，则通知其所有邻居更新状态
         if (selectedBuilding.buildingType == BuildingType.Road)
         {
@@ -408,19 +430,21 @@ public class BuildManager : MonoBehaviour
         BuildingData data = placedObject.GetBuildingData();
         if (data == null) return;
 
-        // 喷泉是“海洋之心”的替换锚点：拆掉后二周目的核心建筑就永远建不了
-        if (fountainBuildingData != null && data == fountainBuildingData)
+        int originX = placedObject.GetOriginX();
+        int originY = placedObject.GetOriginY();
+        BuildingInstance instance = placedObject.GetInstance();
+        Vector3 popupPosition = instance != null ? instance.transform.position + Vector3.up * 0.45f : Vector3.zero;
+
+        // 喷泉是“海洋之心”的替换锚点；海洋之心本身也不允许拆，否则真结局会被玩家自己删掉
+        if ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement)
         {
-            Debug.LogWarning("喷泉不能拆除：它是“海洋之心”的替换位置。");
+            AudioManager.PlaySfx("error", 0.7f);
+            FeedbackFx.Popup(popupPosition, data.isSpecialReplacement ? "海洋之心无法拆除" : "喷泉无法拆除", new Color(1f, 0.62f, 0.5f));
             ClearDemolishCandidate();
             return;
         }
 
         int refund = Mathf.RoundToInt(data.cost * demolishRefundRatio);
-
-        int originX = placedObject.GetOriginX();
-        int originY = placedObject.GetOriginY();
-        BuildingInstance instance = placedObject.GetInstance();
 
         ClearDemolishCandidate();
 
@@ -428,6 +452,10 @@ public class BuildManager : MonoBehaviour
         if (instance != null) Destroy(instance.gameObject);
 
         if (refund > 0) GameManager.Instance.AddMoney(refund);
+
+        AudioManager.PlaySfx("building_destroy", 0.7f);
+        FeedbackFx.Crystal(popupPosition, new Color(0.72f, 0.66f, 0.55f, 0.9f), 10, 0.8f);
+        FeedbackFx.Shake(0.04f, 0.2f);
 
         // 人口由场上的住宅推导，拆掉住宅后必须重算
         GameManager.Instance.RecalculatePopulation();

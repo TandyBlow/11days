@@ -36,6 +36,8 @@ public class BuildingInstance : MonoBehaviour
 
     // 道路连接状态
     private bool isConnectedToRoad = false;
+    // 读档后首帧补连接时不能重走 ChangeState，否则会重置计时/库存
+    private bool restoredFromSave;
 
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
@@ -271,11 +273,11 @@ public class BuildingInstance : MonoBehaviour
     {
         if (!isConnectedToRoad)
         {
-            Debug.Log($"{buildingData.buildingName} 未连接道路，无法操作！");
+            AudioManager.PlaySfx("error", 0.7f);
+            FeedbackFx.Popup(transform.position + Vector3.up * 0.3f, "未连接道路", new Color(1f, 0.55f, 0.45f));
             return;
         }
 
-        Debug.Log("我要处理了！");
         switch (currentState)
         {
             case BuildingState.waiting:
@@ -284,6 +286,8 @@ public class BuildingInstance : MonoBehaviour
             case BuildingState.plantsRequired:
                 // 点击农田进行种植
                 ChangeState(BuildingState.waiting);
+                AudioManager.PlaySfx("plant", 0.8f);
+                FeedbackFx.Crystal(transform.position + Vector3.up * 0.15f, new Color(0.62f, 0.95f, 0.58f, 0.9f), 5, 0.35f);
                 break;
 
             case BuildingState.goodsRequired:
@@ -291,10 +295,13 @@ public class BuildingInstance : MonoBehaviour
                 {
                     GameManager.Instance.AddGoods(-buildingData.goodsNeeded);
                     ChangeState(BuildingState.waiting);
+                    AudioManager.PlaySfx("restock", 0.9f);
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"-{buildingData.goodsNeeded} 货物", new Color(0.85f, 0.78f, 1f));
                 }
                 else
                 {
-                    Debug.Log("没货你补个屁");
+                    AudioManager.PlaySfx("error", 0.8f);
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, "货物不足", new Color(1f, 0.55f, 0.45f));
                 }
                 break;
 
@@ -302,11 +309,16 @@ public class BuildingInstance : MonoBehaviour
                 if (buildingData.buildingType == BuildingType.Farmland)
                 {
                     GameManager.Instance.AddGoods(buildingData.rewards);
+                    GameManager.Instance.totalGoodsHarvested += buildingData.rewards;
                     ChangeState(BuildingState.plantsRequired); // 收获后变为可种植状态
+                    AudioManager.PlaySfx("harvest", 0.9f);
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{buildingData.rewards} 货物", new Color(0.72f, 0.95f, 0.68f));
+                    FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
                 }
                 else // 住宅和商业
                 {
                     GameManager.Instance.AddMoney(buildingData.rewards);
+                    GameManager.Instance.totalMoneyCollected += buildingData.rewards;
                     if (buildingData.buildingType == BuildingType.Residential)
                     {
                         ChangeState(BuildingState.waiting);
@@ -315,6 +327,9 @@ public class BuildingInstance : MonoBehaviour
                     {
                         ChangeState(BuildingState.goodsRequired);
                     }
+                    AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
+                    FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 4);
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, $"+{buildingData.rewards}", new Color(1f, 0.86f, 0.42f));
                 }
                 break;
         }
@@ -378,7 +393,16 @@ public class BuildingInstance : MonoBehaviour
         if (connected)
         {
             Debug.Log($"{buildingData.buildingName} 已连接到道路，激活功能。");
-            ChangeState(currentState); 
+            if (restoredFromSave)
+            {
+                // 读档路径：只刷新泡泡，保留存档里的 timer / stockCounter
+                restoredFromSave = false;
+                RefreshBubble();
+            }
+            else
+            {
+                ChangeState(currentState);
+            }
         }
         else
         {
@@ -390,6 +414,16 @@ public class BuildingInstance : MonoBehaviour
         }
     }
 
+    private void RefreshBubble()
+    {
+        if (interactionBubble == null) return;
+        bool shouldShow = (currentState == BuildingState.goodsRequired || currentState == BuildingState.rewardsRequired)
+                          && isConnectedToRoad;
+        interactionBubble.SetActive(shouldShow);
+        if (!shouldShow || bubbleRenderer == null) return;
+        bubbleRenderer.sprite = currentState == BuildingState.goodsRequired ? goodsBubbleSprite : cashBubbleSprite;
+    }
+
     public void RestoreState(BuildingSaveData data)
     {
         // 顺序很重要：ChangeState 会把 timer / stockCounter 重置成该状态的初始值
@@ -398,6 +432,7 @@ public class BuildingInstance : MonoBehaviour
         ChangeState(data.currentState);
         this.timer = data.timer;
         this.stockCounter = data.stockCounter;
+        restoredFromSave = true;
     }
 
     public BuildingSaveData GetSaveData(int gridX, int gridY)
@@ -418,4 +453,9 @@ public class BuildingInstance : MonoBehaviour
     {
         return this.buildingData;
     }
+
+    public BuildingState CurrentState => currentState;
+    public bool IsConnectedToRoad => isConnectedToRoad;
+    public int StockRemaining => stockCounter;
+    public float StateTimer => timer;
 }

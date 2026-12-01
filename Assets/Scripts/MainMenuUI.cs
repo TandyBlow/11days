@@ -31,7 +31,14 @@ public class MainMenuUI : MonoBehaviour
         }
         if (continueButtonText != null && savedDay > 0)
         {
-            continueButtonText.text = $"第 {savedDay} 日";
+            continueButtonText.text = $"继续 · 第 {savedDay} 日";
+        }
+
+        // 有通关标记时，“新的一日”其实是二周目；不说明会让玩家以为存档损坏
+        if (newGameButton != null && SaveManager.HasCompletionFlag())
+        {
+            var label = newGameButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null) label.text = "新的循环";
         }
 
         if (director != null) director.SetContinueAvailable(hasSave);
@@ -44,9 +51,11 @@ public class MainMenuUI : MonoBehaviour
 
     private void OnContinueClick()
     {
-        // 设置加载标记，然后加载游戏场景
+        // 设置加载标记，然后加载游戏场景。二周目标记从存档读取，
+        // 否则中途继续会把真建筑/海洋之心悄悄降级成一周目规则。
+        SaveData save = SaveManager.LoadGame();
         GameManager.ShouldLoadGame = true;
-        GameManager.IsNewGamePlusPending = false; 
+        GameManager.IsNewGamePlusPending = save != null && save.isNewGamePlus;
         LoadGameScene();
     }
 

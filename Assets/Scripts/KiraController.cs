@@ -41,7 +41,7 @@ public class KiraController : MonoBehaviour
     [Tooltip("第 1 天的立绘颜色")]
     [SerializeField] private Color firstDayTint = Color.white;
     [Tooltip("最后一天的立绘颜色（设计文档：眼睛由蓝变暗、最后一天变红）")]
-    [SerializeField] private Color finalDayTint = new Color(1f, 0.62f, 0.56f, 1f);
+    [SerializeField] private Color finalDayTint = new Color(1f, 0.82f, 0.77f, 1f);
     [Tooltip("到第几天达到最终颜色")]
     [SerializeField] private int finalTintDay = 9;
 
@@ -276,6 +276,7 @@ public class KiraController : MonoBehaviour
         // 2. 切换立绘
         if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(true);
+        AudioManager.PlaySfx("kira", 0.65f);
 
         // 3. 等待显示时间
         yield return new WaitForSeconds(suggestionDisplayTime);

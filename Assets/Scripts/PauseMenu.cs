@@ -1,0 +1,165 @@
+// PauseMenu.cs
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>游戏内暂停：右上角按钮与 Esc，含音量设置和回主菜单。</summary>
+public class PauseMenu : MonoBehaviour
+{
+    private static PauseMenu instance;
+    private Canvas canvas;
+    private GameObject panelRoot;
+    private bool paused;
+    private bool confirmQuit;
+    private TextMeshProUGUI quitLabel;
+    private TextMeshProUGUI infoLabel;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        SceneManager.sceneLoaded += (scene, mode) =>
+        {
+            if (instance != null)
+            {
+                Destroy(instance.gameObject);
+                instance = null;
+            }
+            if (scene.name != "SampleScene") return;
+            var go = new GameObject("[PauseMenu]");
+            go.AddComponent<PauseMenu>();
+        };
+
+        // 直接从游戏场景进入 Play Mode 时，上面的 sceneLoaded 不会再触发
+        if (SceneManager.GetActiveScene().name == "SampleScene")
+        {
+            var go = new GameObject("[PauseMenu]");
+            go.AddComponent<PauseMenu>();
+        }
+    }
+
+    private void Start()
+    {
+        instance = this;
+        canvas = FindObjectOfType<Canvas>();
+        if (canvas == null) return;
+        BuildPauseButton();
+    }
+
+    private void BuildPauseButton()
+    {
+        var rt = UiKit.CreateRect("PauseButton", canvas.transform);
+        rt.anchorMin = new Vector2(1f, 1f);
+        rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(-26f, -26f);
+        rt.sizeDelta = new Vector2(78f, 78f);
+        var img = UiKit.AddImage(rt, UiKit.DotSprite, new Color(0.16f, 0.13f, 0.1f, 0.35f), true);
+        img.type = Image.Type.Simple;
+        var btn = rt.gameObject.AddComponent<Button>();
+        btn.targetGraphic = img;
+        rt.gameObject.AddComponent<UiSound>();
+        btn.onClick.AddListener(TogglePause);
+
+        var label = UiKit.CreateText(rt, "Icon", "II", 30f, new Vector2(0f, 2f), new Vector2(60f, 50f),
+            new Color(1f, 0.97f, 0.9f), TextAlignmentOptions.Center);
+        label.enableWordWrapping = false;
+    }
+
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return; }
+            if (OverlayPanels.HelpVisible) { OverlayPanels.HideHelp(); return; }
+            TogglePause();
+        }
+    }
+
+    public void TogglePause()
+    {
+        if (paused) Resume();
+        else Pause();
+    }
+
+    private void Pause()
+    {
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Transitioning) return;
+        paused = true;
+        confirmQuit = false;
+        Time.timeScale = 0f;
+        BuildPanel();
+        panelRoot.SetActive(true);
+        AudioManager.PlaySfx("ui_click", 0.8f);
+    }
+
+    private void Resume()
+    {
+        paused = false;
+        Time.timeScale = 1f;
+        if (panelRoot != null) panelRoot.SetActive(false);
+        OverlayPanels.HideSettings();
+    }
+
+    private void BuildPanel()
+    {
+        if (panelRoot != null)
+        {
+            UpdateInfo();
+            return;
+        }
+
+        var root = UiKit.CreateRect("PauseOverlay", canvas.transform);
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = Vector2.zero;
+        root.offsetMax = Vector2.zero;
+        UiKit.AddImage(root, null, new Color(0.06f, 0.05f, 0.04f, 0.6f), true);
+        root.SetAsLastSibling();
+        panelRoot = root.gameObject;
+
+        var panel = UiKit.CreatePanel(root, "PausePanel", new Vector2(760f, 760f));
+        UiKit.CreateText(panel, "Title", "暂停", 54f, new Vector2(0f, 300f), new Vector2(400f, 72f));
+        infoLabel = UiKit.CreateText(panel, "Info", "", 28f, new Vector2(0f, 244f), new Vector2(600f, 44f),
+            new Color(0.42f, 0.36f, 0.3f));
+        UpdateInfo();
+
+        UiKit.CreateButton(panel, "继续游戏", new Vector2(420f, 92f), new Vector2(0f, 140f), Resume, 36f);
+        UiKit.CreateButton(panel, "音量设置", new Vector2(420f, 92f), new Vector2(0f, 30f), () =>
+        {
+            OverlayPanels.ShowSettings(canvas);
+        }, 36f);
+        UiKit.CreateButton(panel, "玩法说明", new Vector2(420f, 92f), new Vector2(0f, -80f), () =>
+        {
+            OverlayPanels.ShowHelp(canvas);
+        }, 36f);
+        var quit = UiKit.CreateButton(panel, "回到主菜单", new Vector2(420f, 92f), new Vector2(0f, -190f), ConfirmQuit, 34f);
+        quitLabel = quit.GetComponentInChildren<TextMeshProUGUI>();
+
+        UiKit.CreateText(panel, "Hint", "进度会在每天结束时自动保存", 24f, new Vector2(0f, -290f),
+            new Vector2(500f, 36f), new Color(0.5f, 0.44f, 0.37f));
+    }
+
+    private void UpdateInfo()
+    {
+        if (infoLabel == null || GameManager.Instance == null) return;
+        GameManager gm = GameManager.Instance;
+        infoLabel.text = $"第 {gm.day} 日 · 现金 {gm.money} · 货物 {gm.goods}";
+    }
+
+    private void ConfirmQuit()
+    {
+        if (!confirmQuit)
+        {
+            confirmQuit = true;
+            if (quitLabel != null) quitLabel.text = "再点一次确认离开";
+            AudioManager.PlaySfx("error", 0.6f);
+            return;
+        }
+
+        Time.timeScale = 1f;
+        GameManager.Instance?.SaveGameState();
+        AudioManager.PlaySfx("ui_click", 0.9f);
+        SceneManager.LoadScene("MainMenu");
+    }
+}

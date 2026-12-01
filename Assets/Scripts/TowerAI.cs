@@ -78,6 +78,9 @@ public class TowerAI : MonoBehaviour
         // --- 修改开始：修正获取子弹脚本的方式 ---
         if (targetMonster == null) return; // 安全检查
 
+        AudioManager.PlaySfx("tower_shoot", 0.4f, Random.Range(0.9f, 1.15f));
+        FeedbackFx.Crystal(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.5f, 0.9f), 3, 0.25f);
+
         GameObject projGO = Instantiate(FinaleManager.Instance.projectilePrefab, transform.position, Quaternion.identity);
         
         // 使用 GetComponent 而不是 AddComponent

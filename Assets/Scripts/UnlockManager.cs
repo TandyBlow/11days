@@ -55,6 +55,7 @@ public class UnlockManager : MonoBehaviour
     public void CheckForUnlocks(int currentDay)
     {
         if (buildingDatabase == null) return;
+        bool anyNewUnlock = false;
         foreach (var building in buildingDatabase.allBuildings)
         {
             if (building == null) continue;
@@ -65,7 +66,8 @@ public class UnlockManager : MonoBehaviour
             if (currentDay >= building.unlockDay && !IsUnlocked(building.name))
             {
                 UnlockBuilding(building.name);
-                
+                anyNewUnlock = true;
+
                 // 【修改】 增加建筑类型判断：只为住宅和商业建筑生成真建筑
                 if (GameManager.Instance.isNewGamePlus && !building.isTrueVersion && !building.isSpecialReplacement)
                 {
@@ -75,6 +77,11 @@ public class UnlockManager : MonoBehaviour
                     }
                 }
             }
+        }
+
+        if (anyNewUnlock)
+        {
+            AudioManager.PlaySfx("unlock", 0.7f);
         }
     }
 

@@ -1,0 +1,181 @@
+// BuildingTooltip.cs
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>鼠标悬停建筑时显示名称、状态和下一步操作，降低试错成本。</summary>
+public class BuildingTooltip : MonoBehaviour
+{
+    private Canvas canvas;
+    private RectTransform panel;
+    private TextMeshProUGUI title;
+    private TextMeshProUGUI body;
+    private TextMeshProUGUI hint;
+    private BuildingInstance current;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        SceneManager.sceneLoaded += (scene, mode) =>
+        {
+            if (scene.name != "SampleScene") return;
+            var go = new GameObject("[BuildingTooltip]");
+            go.AddComponent<BuildingTooltip>();
+        };
+        if (SceneManager.GetActiveScene().name == "SampleScene")
+        {
+            var go = new GameObject("[BuildingTooltip]");
+            go.AddComponent<BuildingTooltip>();
+        }
+    }
+
+    private void Start()
+    {
+        canvas = FindObjectOfType<Canvas>();
+    }
+
+    private void Update()
+    {
+        if (canvas == null || Time.timeScale <= 0f || GameManager.Instance == null)
+        {
+            Hide();
+            return;
+        }
+
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            Hide();
+            return;
+        }
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f) ||
+            !hit.collider.TryGetComponent(out BuildingInstance building) ||
+            building.GetBuildingData() == null)
+        {
+            Hide();
+            return;
+        }
+
+        if (current != building) Show(building);
+        UpdateText(building);
+        FollowPointer();
+    }
+
+    private void Show(BuildingInstance building)
+    {
+        current = building;
+        if (panel == null)
+        {
+            var root = UiKit.CreateRect("Tooltip", canvas.transform);
+            root.sizeDelta = new Vector2(360f, 158f);
+            UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.96f), false);
+            panel = root;
+            title = UiKit.CreateText(root, "Title", "", 30f, new Vector2(13f, 50f),
+                new Vector2(310f, 38f), UiKit.Ink, TextAlignmentOptions.Left);
+            body = UiKit.CreateText(root, "Body", "", 24f, new Vector2(13f, 10f),
+                new Vector2(310f, 64f), new Color(0.36f, 0.3f, 0.24f), TextAlignmentOptions.Left);
+            hint = UiKit.CreateText(root, "Hint", "", 21f, new Vector2(13f, -52f),
+                new Vector2(310f, 30f), new Color(0.2f, 0.5f, 0.42f), TextAlignmentOptions.Left);
+            title.enableWordWrapping = false;
+            hint.enableWordWrapping = false;
+        }
+        panel.gameObject.SetActive(true);
+    }
+
+    private void Hide()
+    {
+        current = null;
+        if (panel != null) panel.gameObject.SetActive(false);
+    }
+
+    private void UpdateText(BuildingInstance building)
+    {
+        BuildingData data = building.GetBuildingData();
+        title.text = data.buildingName;
+
+        string status;
+        string action;
+        switch (data.buildingType)
+        {
+            case BuildingType.Residential:
+                status = building.IsConnectedToRoad
+                    ? (building.CurrentState == BuildingInstance.BuildingState.rewardsRequired
+                        ? $"可以收租：+{data.rewards} 现金"
+                        : $"租客住着。{data.rewardsTime:0} 秒后可收租")
+                    : "没有连着道路，租不出去";
+                action = building.IsConnectedToRoad && building.CurrentState == BuildingInstance.BuildingState.rewardsRequired
+                    ? "点击收取" : "人口 +" + data.population;
+                break;
+            case BuildingType.Commercial:
+                if (!building.IsConnectedToRoad)
+                {
+                    status = "没有连着道路，顾客来不了";
+                    action = "用道路把它连起来";
+                }
+                else if (building.CurrentState == BuildingInstance.BuildingState.goodsRequired)
+                {
+                    status = $"待补货：需要 {data.goodsNeeded} 货物";
+                    action = "点击补货（货物来自农田）";
+                }
+                else if (building.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
+                {
+                    status = $"可以结账：+{data.rewards} 现金";
+                    action = "点击结账";
+                }
+                else
+                {
+                    status = $"营业中：库存 {building.StockRemaining}/{data.goodsNeeded}";
+                    action = "人口越多，卖得越快";
+                }
+                break;
+            case BuildingType.Farmland:
+                if (building.CurrentState == BuildingInstance.BuildingState.plantsRequired)
+                {
+                    status = "土地空着";
+                    action = "点击种下作物";
+                }
+                else if (building.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
+                {
+                    status = $"可以收获：+{data.rewards} 货物";
+                    action = "点击收获";
+                }
+                else
+                {
+                    status = "作物正在生长";
+                    action = "稍等一会儿";
+                }
+                break;
+            case BuildingType.Road:
+                status = "道路";
+                action = "住宅和商铺要挨着它";
+                break;
+            default:
+                status = "装饰";
+                action = "让岛好看一点";
+                break;
+        }
+
+        body.text = status;
+        hint.text = action;
+    }
+
+    private void FollowPointer()
+    {
+        if (panel == null) return;
+        RectTransform canvasRect = (RectTransform)canvas.transform;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, Input.mousePosition, null, out Vector2 local))
+            return;
+
+        Vector2 size = panel.sizeDelta;
+        Vector2 desired = local + new Vector2(26f, 20f);
+        Vector2 half = canvasRect.rect.size * 0.5f;
+        desired.x = Mathf.Clamp(desired.x, -half.x + size.x * 0.5f + 10f, half.x - size.x * 0.5f - 10f);
+        desired.y = Mathf.Clamp(desired.y, -half.y + size.y * 0.5f + 10f, half.y - size.y * 0.5f - 10f);
+        panel.anchoredPosition = desired;
+    }
+}

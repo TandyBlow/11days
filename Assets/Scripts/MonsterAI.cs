@@ -158,9 +158,17 @@ public class MonsterAI : MonoBehaviour
     /// <summary>
     /// 执行一个向前冲刺的攻击动画，并对目标造成伤害
     /// </summary>
+    private static float lastAttackSfxTime;
+
     private IEnumerator LungeAttackCoroutine()
     {
         isExecutingAttack = true; // 锁定AI
+
+        if (Time.unscaledTime - lastAttackSfxTime > 0.12f)
+        {
+            lastAttackSfxTime = Time.unscaledTime;
+            AudioManager.PlaySfx("monster_attack", Random.Range(0.3f, 0.5f), Random.Range(0.85f, 1.1f));
+        }
         
         Vector3 originalPosition = transform.position;
         
@@ -261,6 +269,8 @@ public class MonsterAI : MonoBehaviour
         if (residentPrefab != null)
         {
             Instantiate(residentPrefab, transform.position, transform.rotation);
+            AudioManager.PlaySfx("unlock", 0.6f, 1.15f);
+            FeedbackFx.Crystal(transform.position + Vector3.up * 0.2f, new Color(0.6f, 1f, 0.75f, 0.95f), 10, 0.8f);
         }
         else
         {

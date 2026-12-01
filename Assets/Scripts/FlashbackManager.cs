@@ -63,6 +63,8 @@ public class FlashbackManager : MonoBehaviour
         // 【改动】操作SpriteRenderer来显示图片
         flashbackSpriteRenderer.sprite = entry.flashbackImage;
         flashbackSpriteRenderer.gameObject.SetActive(true);
+        AudioManager.PlaySfx("whoosh", 0.85f);
+        FeedbackFx.Shake(0.05f, 0.4f);
     }
 
     public void HideFlashback()

@@ -36,6 +36,8 @@ public class Projectile : MonoBehaviour
             {
                 health.TakeDamage(damage);
             }
+            AudioManager.PlaySfx("projectile_hit", 0.35f, Random.Range(0.9f, 1.2f));
+            FeedbackFx.Crystal(transform.position, new Color(1f, 0.75f, 0.4f, 0.95f), 4, 0.3f);
             Destroy(gameObject);
         }
     }
