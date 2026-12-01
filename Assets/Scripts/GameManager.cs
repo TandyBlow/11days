@@ -30,6 +30,13 @@ public class GameManager : MonoBehaviour
     public float transDuration = 15f;
     public float flashDuration = 3f;
     private float dayTimer;
+
+    [Header("开局资源")]
+    [Tooltip("新开局时的现金")]
+    public int startingMoney = 300;
+    [Tooltip("新开局时的货物")]
+    public int startingGoods = 50;
+
     public int population = 0;
     public int money = 100;
     public int goods = 50;
@@ -85,9 +92,10 @@ public class GameManager : MonoBehaviour
     private void StartNewGame()
     {
         UnlockManager.Instance.ResetUnlocks();
+        SuggestionTracker.Reset();
         day = 1;
-        money = 100;
-        goods = 50;
+        money = startingMoney;
+        goods = startingGoods;
         population = 0;
         if (initialLayout != null)
         {
@@ -153,8 +161,9 @@ public class GameManager : MonoBehaviour
 
         // --- 后续通用流程 ---
         // 8. 在黑屏期间处理后台逻辑
+        // 这里不再直接触发 OnDayStart：解锁、天数 UI、立绘染色统一由 StartNewDay 触发一次。
+        // 原先这里和 StartNewDay 各触发一次，同一天会跑两遍。
         day++;
-        OnDayStart?.Invoke(day); 
 
         if (day == 10)
         {
@@ -166,8 +175,6 @@ public class GameManager : MonoBehaviour
             else Debug.LogError("场景中找不到 FinaleManager!");
             yield break;
         }
-
-        SaveGameState();
 
         // 【改动】在恢复相机前，确保主世界重新可见
         worldRoot.gameObject.SetActive(true);
@@ -181,8 +188,11 @@ public class GameManager : MonoBehaviour
         // 9. 屏幕缓缓变亮
         yield return StartCoroutine(uiManager.FadeScreen(false, 1.0f));
 
-        // 10. 开始新的一天
+        // 10. 开始新的一天（解锁、天数 UI、立绘都在这里触发）
         StartNewDay();
+
+        // 11. 存档必须放在解锁之后，否则新解锁的建筑名字不会写进存档，重进游戏就丢了
+        SaveGameState();
     }
 
     private void StartNewDay()
@@ -205,6 +215,9 @@ public class GameManager : MonoBehaviour
         data.population = this.population;
         data.placedBuildings = BuildManager.Instance.GetPlacedBuildingsSaveData();
         data.unlockedBuildingNames = UnlockManager.Instance.GetSaveData();
+        data.suggestionCount = SuggestionTracker.ShownCount;
+        data.misleadingSuggestionCount = SuggestionTracker.MisleadingCount;
+        SuggestionTracker.CopyTextsTo(data.misleadingSuggestionTexts);
         SaveManager.SaveGame(data);
     }
     public void LoadGameState()
@@ -220,6 +233,19 @@ public class GameManager : MonoBehaviour
         this.money = data.money;
         this.goods = data.goods;
         this.population = data.population;
+        // v3：2:1 投影把网格原点下移，旧存档的格子坐标要同步上移，否则会整体错位。
+        if (data.version < 3)
+        {
+            if (data.placedBuildings != null)
+            {
+                foreach (BuildingSaveData building in data.placedBuildings)
+                {
+                    building.gridY += SaveData.V3GridYOffset;
+                }
+            }
+            data.version = 3;
+        }
+        SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);
         BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
         StartNewDay();
@@ -257,6 +283,26 @@ public class GameManager : MonoBehaviour
     public void RequestEnterNormalMode()
     {
         UpdateGameState(GameState.Normal);
+    }
+
+    /// 开发期调试：立刻结束今天，后续走正常的换日流程（闪回、存档、解锁都会正常跑）。
+    public void SkipCurrentDay()
+    {
+        if (CurrentState != GameState.Normal) return;
+        dayTimer = 0f;
+    }
+
+    /// 开发期调试：直接跳到第 9 天末尾，用来快速看到最终战与结局。
+    public void JumpToFinale()
+    {
+        if (CurrentState != GameState.Normal) return;
+
+        if (day < 9)
+        {
+            day = 9;
+            StartNewDay();
+        }
+        SkipCurrentDay();
     }
 
     public void AddMoney(int amount)

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: "\u5E73\u623F"
   prefab: {fileID: 5002142741956804039, guid: 57496d50380ebee48a261e41b5ca0ea5, type: 3}
-  cost: 80
+  cost: 200
   width: 4
   height: 4
   buildingType: 0
@@ -25,3 +25,4 @@ MonoBehaviour:
   unlockDay: 1
   isTrueVersion: 0
   isSpecialReplacement: 0
+  newGamePlusOnly: 0

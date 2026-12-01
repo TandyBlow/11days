@@ -7,27 +7,39 @@ using TMPro;
 public class MainMenuUI : MonoBehaviour
 {
     [SerializeField] private Button continueButton;
-    // [SerializeField] private TextMeshProUGUI continueButtonText;
+    [SerializeField] private TextMeshProUGUI continueButtonText;
     [SerializeField] private Button newGameButton;
+    [SerializeField] private MainMenuDirector director;
     [SerializeField] private string gameSceneName = "SampleScene"; // 真正的游戏场景（旧值 GameScene 已不在 Build Settings 里）
 
     private void Start()
     {
-        // 检查是否存在存档
-        if (SaveManager.HasSaveData())
+        if (director == null) director = FindObjectOfType<MainMenuDirector>();
+
+        // 读一下存档的进度，让“继续”按钮告诉玩家具体从第几日接上
+        bool hasSave = SaveManager.HasSaveData();
+        int savedDay = 0;
+        if (hasSave)
         {
-            continueButton.interactable = true;
-            // continueButtonText.text = $"从第 {data.day} 日继续";
-        }
-        else
-        {
-            continueButton.interactable = false;
-            // 按钮文本保持默认的 "从第？日继续"
+            SaveData data = SaveManager.LoadGame();
+            if (data != null) savedDay = data.day;
         }
 
+        if (continueButtonText == null && continueButton != null)
+        {
+            continueButtonText = continueButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        }
+        if (continueButtonText != null && savedDay > 0)
+        {
+            continueButtonText.text = $"第 {savedDay} 日";
+        }
+
+        if (director != null) director.SetContinueAvailable(hasSave);
+        else if (continueButton != null) continueButton.interactable = hasSave;
+
         // 绑定按钮点击事件
-        continueButton.onClick.AddListener(OnContinueClick);
-        newGameButton.onClick.AddListener(OnNewGameClick);
+        if (continueButton != null) continueButton.onClick.AddListener(OnContinueClick);
+        if (newGameButton != null) newGameButton.onClick.AddListener(OnNewGameClick);
     }
 
     private void OnContinueClick()
@@ -35,7 +47,7 @@ public class MainMenuUI : MonoBehaviour
         // 设置加载标记，然后加载游戏场景
         GameManager.ShouldLoadGame = true;
         GameManager.IsNewGamePlusPending = false; 
-        SceneManager.LoadScene(gameSceneName);
+        LoadGameScene();
     }
 
     private void OnNewGameClick()
@@ -54,6 +66,13 @@ public class MainMenuUI : MonoBehaviour
         // --- End of modification ---
         SaveManager.DeleteSaveData();
         GameManager.ShouldLoadGame = false;
-        SceneManager.LoadScene(gameSceneName);
+        LoadGameScene();
+    }
+
+    /// 先播淡出再切场景，避免直接硬切
+    private void LoadGameScene()
+    {
+        if (director != null) director.PlayExit(() => SceneManager.LoadScene(gameSceneName));
+        else SceneManager.LoadScene(gameSceneName);
     }
 }

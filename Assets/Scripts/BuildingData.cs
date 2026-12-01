@@ -19,5 +19,8 @@ public class BuildingData : ScriptableObject
     public int unlockDay = 1;
     public bool isTrueVersion = false;
     public bool isSpecialReplacement = false;
+
+    [Tooltip("只在二周目解锁（例如“海洋之心”）。一周目永远不动它")]
+    public bool newGamePlusOnly = false;
     
 }

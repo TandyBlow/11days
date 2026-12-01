@@ -20,8 +20,12 @@ public class BuildMenuUI : MonoBehaviour
     [Header("数据和设置")]
     private BuildingDatabase buildingDatabase;
     [SerializeField] private float animationDuration = 0.3f;
+    [Tooltip("菜单面板贴屏幕上下边的最小留白。建造按钮变小后直接对齐会把面板顶出屏幕外")]
+    [SerializeField] private float panelScreenMargin = 24f;
 
     private bool isMenuOpen = false;
+    /// 菜单是否正开着。拆除按钮要据此让出右下角，故此用静态方便其他 UI 直接读。
+    public static bool IsAnyMenuOpen { get; private set; }
     private Coroutine animationCoroutine;
     private Canvas mainCanvas; // 缓存主Canvas
 
@@ -38,6 +42,7 @@ public class BuildMenuUI : MonoBehaviour
             Debug.LogError("BuildMenuUI必须在一个Canvas下才能正常工作！");
             return;
         }
+        IsAnyMenuOpen = false;
 
         if (buildingListScrollRect != null)
         {
@@ -78,6 +83,7 @@ public class BuildMenuUI : MonoBehaviour
     public void ToggleMenu()
     {
         isMenuOpen = !isMenuOpen;
+        IsAnyMenuOpen = isMenuOpen;
         if (isMenuOpen)
         {
             OpenMenu();
@@ -150,7 +156,20 @@ public class BuildMenuUI : MonoBehaviour
 
         // 4. 设置菜单面板的位置
         //    我们只需要设置Y轴，X轴由滑入/滑出动画控制
-        buildMenuPanelRect.anchoredPosition = new Vector2(buildMenuPanelRect.anchoredPosition.x, targetLocalPos.y);
+        //    面板以“高度中心 = 按钮中心”对齐，但按钮现在小且靠下，
+        //    直接套用会让面板下半截跑到屏幕外（列表卡片被切掉），所以要夹到屏幕内
+        float panelCenterY = targetLocalPos.y;
+        Rect parentRect = ((RectTransform)buildMenuPanelRect.parent).rect;
+        float halfHeight = buildMenuPanelRect.rect.height * 0.5f;
+        float minY = parentRect.yMin + halfHeight + panelScreenMargin;
+        float maxY = parentRect.yMax - halfHeight - panelScreenMargin;
+        if (minY > maxY) minY = maxY = (parentRect.yMin + parentRect.yMax) * 0.5f;
+        panelCenterY = Mathf.Clamp(panelCenterY, minY, maxY);
+
+        // pivot 不在垂直中心时 anchoredPosition 不等于中心点，这里按 pivot 反算一次
+        panelCenterY -= (buildMenuPanelRect.pivot.y - 0.5f) * buildMenuPanelRect.rect.height;
+
+        buildMenuPanelRect.anchoredPosition = new Vector2(buildMenuPanelRect.anchoredPosition.x, panelCenterY);
 
         // （可选）如果你还想让菜单面板的高度和按钮一样
         // float buttonHeight = buildButtonRect.rect.height;

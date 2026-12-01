@@ -1,5 +1,6 @@
 // BuildingInstance.cs
 using UnityEngine;
+using System.Collections;
 using System.Linq;
 
 public class BuildingInstance : MonoBehaviour
@@ -36,9 +37,14 @@ public class BuildingInstance : MonoBehaviour
     // 道路连接状态
     private bool isConnectedToRoad = false;
 
+    // 点击反馈用的协程与基准缩放
+    private Coroutine punchCoroutine;
+    private Vector3 baseLocalScale = Vector3.one;
+
     public void Initialize(BuildingData data)
     {
         this.buildingData = data;
+        baseLocalScale = transform.localScale;
         
         buildingRenderer = GetComponent<SpriteRenderer>();
         if (interactionBubble != null)
@@ -65,6 +71,16 @@ public class BuildingInstance : MonoBehaviour
         {
              Debug.LogError($"建筑 {data.buildingName} 的Prefab上没有找到SpriteRenderer！");
         }
+
+        // 第 6 天起的燃烧征兆。挂在 Initialize 里，这样建造、读档、初始布局三条创建路径都覆盖。
+        // 道路不参与（它既无血条也不进结局结算，闪起来只会误导玩家）。
+        if (data.buildingType != BuildingType.Road && GetComponent<BuildingBurnFlicker>() == null)
+        {
+            gameObject.AddComponent<BuildingBurnFlicker>();
+        }
+
+        // 落地阴影：同样在这三条创建路径上统一挂载
+        GroundShadow.Attach(this, data.buildingType);
 
         if (buildingData.buildingType == BuildingType.Residential || buildingData.buildingType == BuildingType.Commercial)
         {
@@ -231,7 +247,27 @@ public class BuildingInstance : MonoBehaviour
         }
     }
 
+    /// 点击建筑的统一入口：执行真正的逻辑，并在确实做成了一件事时给一个形变反馈。
+    /// 没有音频资源，所以这一下缩放是当前唯一的即时手感来源。
     public void HandleInteraction()
+    {
+        if (buildingData == null) return;
+
+        GameManager gameManager = GameManager.Instance;
+        int moneyBefore = gameManager != null ? gameManager.money : 0;
+        int goodsBefore = gameManager != null ? gameManager.goods : 0;
+        BuildingState stateBefore = currentState;
+
+        HandleInteractionInternal();
+
+        // 种植不改变资源，只改变状态；收租/收获/补货则由数值变化体现
+        bool didSomething = stateBefore != currentState
+                            || (gameManager != null && (gameManager.money != moneyBefore || gameManager.goods != goodsBefore));
+
+        if (didSomething) PlayPunch();
+    }
+
+    private void HandleInteractionInternal()
     {
         if (!isConnectedToRoad)
         {
@@ -284,6 +320,31 @@ public class BuildingInstance : MonoBehaviour
         }
     }
     
+    private void PlayPunch()
+    {
+        if (!isActiveAndEnabled) return;
+        if (punchCoroutine != null) StopCoroutine(punchCoroutine);
+        punchCoroutine = StartCoroutine(PunchCoroutine());
+    }
+
+    private IEnumerator PunchCoroutine()
+    {
+        const float duration = 0.14f;
+        const float strength = 0.12f;
+
+        float timer = 0f;
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+            float t = Mathf.Clamp01(timer / duration);
+            transform.localScale = baseLocalScale * (1f + strength * Mathf.Sin(t * Mathf.PI));
+            yield return null;
+        }
+
+        transform.localScale = baseLocalScale;
+        punchCoroutine = null;
+    }
+
     public void UpdateRoadConnectionStatus()
     {
         if (buildingData.buildingType != BuildingType.Residential && buildingData.buildingType != BuildingType.Commercial)

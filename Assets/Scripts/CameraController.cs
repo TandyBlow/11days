@@ -13,30 +13,64 @@ public class CameraController : MonoBehaviour
     [SerializeField] private LayerMask groundLayerMask;
 
     [Header("缩放设置")]
-    [SerializeField] private float zoomSpeed = 0.01f;
-    [SerializeField] private float minZoomSize = 5f;
-    [SerializeField] private float maxZoomSize = 25f;
+    [Tooltip("滚轮每格改变当前视野的比例")]
+    [SerializeField] private float zoomStepPerNotch = 0.15f;
+    [SerializeField] private float minZoomSize = 1f;
+    [SerializeField] private float maxZoomSize = 20f;
 
     [Header("平移设置")]
-    [SerializeField] private float panSpeed = 0.015f;
-    [SerializeField] private Vector2 panLimitMin = new Vector2(-20, -15);
-    [SerializeField] private Vector2 panLimitMax = new Vector2(20, 15);
+    [Tooltip("拖动时地图跟手的比例：1 = 地图完全跟着指针走")]
+    [SerializeField] private float panFollowRatio = 1f;
+    [Tooltip("开局按岛屿可建造范围自动算平移边界，避免有些角落永远拖不到")]
+    [SerializeField] private bool autoFitPanLimits = true;
+    [SerializeField] private Vector2 panLimitMin = new Vector2(-10, -7.5f);
+    [SerializeField] private Vector2 panLimitMax = new Vector2(10, 7.5f);
 
     [Header("点击/拖拽判定")]
-    [SerializeField] private float tapThresholdDuration = 0.2f;
-    [SerializeField] private float tapThresholdDistance = 10f; // 屏幕像素距离
+    [Tooltip("按下到松开在多少秒内仍算点击")]
+    [SerializeField] private float tapThresholdDuration = 0.35f;
+    [Tooltip("指针移动超过多少像素才开始拖动相机（死区，防止点击时画面抽动）")]
+    [SerializeField] private float dragDeadZone = 12f;
+    [Tooltip("指针总位移超过多少像素就不再判定为点击")]
+    [SerializeField] private float tapThresholdDistance = 20f;
 
     public Vector3 flashbackCameraPosition = new Vector3(0, 0, -10);
     public float flashbackCameraSize = 15f;
     private Vector3 originalCameraPosition;
     private float originalCameraSize;
 
-    private Vector3 touchStartPosition;
-    private float touchStartTime;
+    private Vector2 pointerStartPosition;
+    private float pointerStartTime;
+    private Vector2 lastPointerPosition;
+    private bool pointerActive;
+    private bool isDragging;
 
     private void Awake()
     {
         mainCamera = GetComponent<Camera>();
+    }
+
+    private void Start()
+    {
+        if (autoFitPanLimits) FitPanLimitsToBuildableArea();
+    }
+
+    /// 用岛屿的可建造范围当平移边界。硬编码的边界很容易和实际地图对不上，
+    /// 结果就是某个角落无论怎么拖都看不到。
+    private void FitPanLimitsToBuildableArea()
+    {
+        BuildableArea area = FindObjectOfType<BuildableArea>();
+        Collider areaCollider = area != null ? area.GetComponent<Collider>() : null;
+        if (areaCollider == null)
+        {
+            Debug.LogWarning("CameraController：找不到 BuildableArea 的碰撞体，平移范围沿用 Inspector 里的值。");
+            return;
+        }
+
+        Bounds bounds = areaCollider.bounds;
+        panLimitMin = new Vector2(bounds.min.x, bounds.min.y);
+        panLimitMax = new Vector2(bounds.max.x, bounds.max.y);
+        Debug.Log($"相机平移范围已按岛屿边界适配：{panLimitMin} ~ {panLimitMax}");
     }
 
     private void Update()
@@ -54,50 +88,90 @@ public class CameraController : MonoBehaviour
         {
             HandleTouchInput();
         }
-#if UNITY_EDITOR
         else
         {
             HandleMouseInput();
         }
-#endif
     }
 
     private void HandleTouchInput()
     {
-        switch (Input.touchCount)
+        // 双指：缩放，同时放弃本次点击判定
+        if (Input.touchCount >= 2)
         {
-            case 1:
-                HandleSingleTouch();
-                break;
-            case 2:
-                HandleDoubleTouch();
-                break;
+            pointerActive = false;
+            isDragging = false;
+            HandleDoubleTouch();
+            return;
         }
-    }
 
-    private void HandleSingleTouch()
-    {
         Touch touch = Input.GetTouch(0);
-        if (EventSystem.current.IsPointerOverGameObject(touch.fingerId)) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+        {
+            pointerActive = false;
+            isDragging = false;
+            return;
+        }
 
         switch (touch.phase)
         {
             case TouchPhase.Began:
-                touchStartTime = Time.time;
-                touchStartPosition = touch.position;
+                BeginPointer(touch.position);
                 break;
             case TouchPhase.Moved:
-                PanCamera(touch.deltaPosition);
+            case TouchPhase.Stationary:
+                UpdatePointer(touch.position);
                 break;
             case TouchPhase.Ended:
-                float touchDuration = Time.time - touchStartTime;
-                float touchDistance = Vector2.Distance(touchStartPosition, touch.position);
-                if (touchDuration < tapThresholdDuration && touchDistance < tapThresholdDistance)
-                {
-                    HandleTap(touch.position);
-                }
+                EndPointer(touch.position);
+                break;
+            case TouchPhase.Canceled:
+                pointerActive = false;
+                isDragging = false;
                 break;
         }
+    }
+
+    private void BeginPointer(Vector2 screenPosition)
+    {
+        pointerActive = true;
+        isDragging = false;
+        pointerStartPosition = screenPosition;
+        lastPointerPosition = screenPosition;
+        pointerStartTime = Time.unscaledTime;
+    }
+
+    private void UpdatePointer(Vector2 screenPosition)
+    {
+        if (!pointerActive) return;
+
+        Vector2 totalDelta = screenPosition - pointerStartPosition;
+
+        if (!isDragging)
+        {
+            // 死区之内不动相机：否则“轻点建筑”会把地图挠一下
+            if (totalDelta.magnitude < dragDeadZone) return;
+            isDragging = true;
+        }
+
+        PanCamera(screenPosition - lastPointerPosition);
+        lastPointerPosition = screenPosition;
+    }
+
+    private void EndPointer(Vector2 screenPosition)
+    {
+        if (!pointerActive) return;
+
+        pointerActive = false;
+        float duration = Time.unscaledTime - pointerStartTime;
+        Vector2 totalDelta = screenPosition - pointerStartPosition;
+
+        bool isTap = !isDragging
+                     && totalDelta.magnitude < tapThresholdDistance
+                     && duration < tapThresholdDuration;
+
+        isDragging = false;
+        if (isTap) HandleTap(screenPosition);
     }
 
     private void HandleDoubleTouch()
@@ -110,37 +184,58 @@ public class CameraController : MonoBehaviour
         Vector2 touchOnePrevPos = touchOne.position - touchOne.deltaPosition;
         float prevMagnitude = (touchZeroPrevPos - touchOnePrevPos).magnitude;
         float currentMagnitude = (touchZero.position - touchOne.position).magnitude;
-        float difference = currentMagnitude - prevMagnitude;
-        ZoomCamera(difference * zoomSpeed);
+
+        // 原先用像素差乘固定系数：手指一动就冲过整个缩放范围。
+        // 改成按比例缩放，放大缩小时手感的倍率一致。
+        if (prevMagnitude <= 0.01f) return;
+        ZoomCamera(mainCamera.orthographicSize / (currentMagnitude / prevMagnitude));
     }
     
-#if UNITY_EDITOR
     private void HandleMouseInput()
     {
         if (Input.mouseScrollDelta.y != 0)
         {
-             if (EventSystem.current.IsPointerOverGameObject()) return;
-            ZoomCamera(Input.mouseScrollDelta.y);
+            if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
+            {
+                float notches = Input.mouseScrollDelta.y;
+                ZoomCamera(mainCamera.orthographicSize * (1f - notches * zoomStepPerNotch));
+            }
         }
 
         if (Input.GetMouseButton(1) || Input.GetMouseButton(2))
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
             Vector2 mouseDelta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
-            PanCamera(mouseDelta * -15f); 
+            PanCamera(mouseDelta * -10f);
         }
 
         if (Input.GetMouseButtonDown(0))
         {
-            if (EventSystem.current.IsPointerOverGameObject()) return;
-            HandleTap(Input.mousePosition);
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            BeginPointer(Input.mousePosition);
+        }
+        else if (pointerActive && Input.GetMouseButton(0))
+        {
+            UpdatePointer(Input.mousePosition);
+        }
+        else if (pointerActive && Input.GetMouseButtonUp(0))
+        {
+            EndPointer(Input.mousePosition);
         }
     }
-#endif
 
-    private void PanCamera(Vector2 delta)
+    private void PanCamera(Vector2 screenDelta)
     {
-        Vector3 move = -new Vector3(delta.x, delta.y, 0) * panSpeed * (mainCamera.orthographicSize / maxZoomSize);
+        if (mainCamera == null) return;
+
+        // 地图跟手：屏幕 1 像素对应多少世界单位。这样的拖动感觉与缩放级别无关
+        float worldPerPixel = (2f * mainCamera.orthographicSize) / Mathf.Max(1f, Screen.height);
+        Vector3 move = -(Vector3)screenDelta * (worldPerPixel * panFollowRatio);
+        PanCameraByWorld(move);
+    }
+
+    private void PanCameraByWorld(Vector3 move)
+    {
         transform.Translate(move, Space.Self);
         Vector3 clampedPosition = transform.position;
         clampedPosition.x = Mathf.Clamp(clampedPosition.x, panLimitMin.x, panLimitMax.x);
@@ -148,9 +243,9 @@ public class CameraController : MonoBehaviour
         transform.position = clampedPosition;
     }
 
-    private void ZoomCamera(float increment)
+    private void ZoomCamera(float targetSize)
     {
-        mainCamera.orthographicSize = Mathf.Clamp(mainCamera.orthographicSize - increment, minZoomSize, maxZoomSize);
+        mainCamera.orthographicSize = Mathf.Clamp(targetSize, minZoomSize, maxZoomSize);
     }
 
     private void HandleTap(Vector2 screenPosition)
@@ -165,7 +260,13 @@ public class CameraController : MonoBehaviour
             // 【改动】在Finale状态下，点击不再触发建筑交互，但相机仍然可以移动
             else if (GameManager.Instance.CurrentState == GameState.Normal)
             {
-                if (hit.collider.TryGetComponent<BuildingInstance>(out var buildingInstance))
+                // 拆除模式下点击是“选中 / 确认拆除”，不应触发收租、种植等交互
+                if (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode)
+                {
+                    hit.collider.TryGetComponent<BuildingInstance>(out var demolishTarget);
+                    BuildManager.Instance.HandleTapInDemolishMode(hit.point, demolishTarget);
+                }
+                else if (hit.collider.TryGetComponent<BuildingInstance>(out var buildingInstance))
                 {
                     buildingInstance.HandleInteraction();
                 }

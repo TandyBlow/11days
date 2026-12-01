@@ -21,6 +21,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject inGameUIParent;
     [SerializeField] private GameObject rootCanvasObject; // 保持这个，用于FadeScreen的检查
 
+    [Header("进场淡入")]
+    [Tooltip("主菜单淡黑后切场景，这里接着从黑屏淡入，避免黑屏瞬间变全亮的硬切")]
+    [SerializeField] private float openingFadeSeconds = 0.8f;
+
     private void Awake()
     {
         if (Instance != null)
@@ -38,6 +42,22 @@ public class UIManager : MonoBehaviour
         {
             Debug.LogError("致命错误: UIManager上的 'In Game UI Parent' 字段没有被指定！请参考文档设置。");
         }
+    }
+
+    private void Start()
+    {
+        // 上一屏（主菜单）退出时已经把画面淡到全黑，这里接住这个黑，再淡入游戏画面
+        if (fadeScreen == null) return;
+        fadeScreen.color = Color.black;
+        fadeScreen.raycastTarget = true;
+        StartCoroutine(OpeningFadeIn());
+    }
+
+    private IEnumerator OpeningFadeIn()
+    {
+        // 等一帧，保证游戏画面的第一帧是黑的
+        yield return null;
+        yield return StartCoroutine(FadeScreen(false, openingFadeSeconds));
     }
 
     private void OnEnable()
@@ -97,8 +117,10 @@ public class UIManager : MonoBehaviour
 
         while (timer < duration)
         {
-            timer += Time.unscaledDeltaTime; 
-            fadeScreen.color = Color.Lerp(startColor, endColor, timer / duration);
+            // 切场景后的头几帧 unscaledDeltaTime 会异常大（加载耗时算进了 delta），
+            // 直接把整段淡入在一帧里吃完，所以单帧步进要夹一下。
+            timer += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            fadeScreen.color = Color.Lerp(startColor, endColor, Mathf.Clamp01(timer / duration));
             yield return null;
         }
 

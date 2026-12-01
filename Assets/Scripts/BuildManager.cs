@@ -28,6 +28,8 @@ public class BuildManager : MonoBehaviour
     [SerializeField] public Transform buildingParent;
 
     [SerializeField] private BuildingData fountainBuildingData;
+    [Tooltip("喷泉不能拆，UI 需要知道这一点才能正确置灰拆除按钮")]
+    public BuildingData FountainBuildingData => fountainBuildingData;
     public LayerMask groundLayer;
     private GridSystem grid; 
     private bool isInBuildMode = false;
@@ -41,6 +43,19 @@ public class BuildManager : MonoBehaviour
     private List<Vector2Int> highlightedCells;
     private Color defaultGridColor = new Color(1, 1, 1, 0.2f);
     private BuildingInstance fountainInstance;
+
+    [Header("拆除")]
+    [Tooltip("拆除返还造价的比例")]
+    [SerializeField, Range(0f, 1f)] private float demolishRefundRatio = 0.5f;
+    [Tooltip("选中待拆除建筑时的颜色")]
+    [SerializeField] private Color demolishHighlightColor = new Color(1f, 0.35f, 0.3f, 1f);
+
+    private bool isInDemolishMode;
+    private PlacedObject demolishCandidate;
+    private BuildingBurnFlicker demolishCandidateFlicker;
+    private Color demolishCandidateBaseColor = Color.white;
+
+    public bool IsInDemolishMode => isInDemolishMode;
 
     private void Awake()
     {
@@ -103,11 +118,12 @@ public class BuildManager : MonoBehaviour
     private void Update()
     {
         if (!isInBuildMode) return;
-        if (previewObject == null)
+
+        // 桌面：虚影一直跟着光标，点一下就能落地
+        if (Input.mousePresent)
         {
-            UpdateGhostPreview();
+            UpdatePreviewFollowPointer();
         }
-        // UpdateHighlightPreview();
     }
     
     // 从BuildableArea初始化网格系统
@@ -115,7 +131,8 @@ public class BuildManager : MonoBehaviour
     {
         bool[,] buildableMap = new bool[gridWidth, gridHeight];
         var tempGrid = new GridSystem(gridWidth, gridHeight, cellSize, gridOrigin, transform, null);
-        Vector3 halfCell = transform.rotation * new Vector3(cellSize, cellSize, 0) * 0.5f;
+        // 格子中心要走完整变换（45°旋转 + 2:1 的 Y 向压缩），不能只乘旋转
+        Vector3 halfCell = transform.TransformVector(new Vector3(cellSize, cellSize, 0)) * 0.5f;
         for (int x = 0; x < gridWidth; x++)
         {
             for (int y = 0; y < gridHeight; y++)
@@ -131,64 +148,36 @@ public class BuildManager : MonoBehaviour
     // 处理来自CameraController的点击事件，在建造模式下尝试放置建筑
     public void HandleTapOnGrid(Vector3 worldPosition)
     {
-        if (!isInBuildMode) return;
-        grid.GetXY(worldPosition, out int x, out int y);
-        // 如果还没有预览对象 (第一次点击)
+        if (!isInBuildMode || selectedBuilding == null) return;
+        if (!TryGetTargetCell(worldPosition, out int x, out int y)) return;
+
+        bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
+
+        // 还没有虚影（触屏第一次点）：先把它放下来，不直接建造
         if (previewObject == null)
         {
-            if (grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height))
-            {
-                // 创建预览对象
-                Vector3 placementPosition = grid.GetWorldPosition(x, y);
-                previewObject = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
-                previewPosition = new Vector2Int(x, y);
-                // 禁用其逻辑脚本，它只是个预览
-                if (previewObject.TryGetComponent<BuildingInstance>(out var instance))
-                {
-                    instance.enabled = false;
-                }
-                
-                // 设置为半透明
-                previewRenderer = previewObject.GetComponent<SpriteRenderer>();
-                if (previewRenderer != null)
-                {
-                    Color color = previewRenderer.color;
-                    color.a = 0.6f; // 60% 透明度
-                    previewRenderer.color = color;
-                }
-                
-                // 放置预览后，隐藏网格
-                HideGridVisual();
-            }
+            if (!canBuild) return;
+            CreatePreview(x, y);
+            HideGridVisual();
+            return;
         }
-        // 如果已经有预览对象了 (第二次或之后的点击)
-        else
+
+        // 已经有虚影：点在虚影范围内就是确认建造，点别处只是把它挪过去
+        bool insidePreview = x >= previewPosition.x && x < previewPosition.x + selectedBuilding.width &&
+                             y >= previewPosition.y && y < previewPosition.y + selectedBuilding.height;
+
+        if (insidePreview && canBuild)
         {
-            // 如果点击的是预览对象所在的位置 (确认放置)
-            if (x >= previewPosition.x && x < previewPosition.x + selectedBuilding.width &&
-                y >= previewPosition.y && y < previewPosition.y + selectedBuilding.height)
-            {
-                // 销毁预览对象
-                Destroy(previewObject);
-                previewObject = null;
-                // 在相同位置放置真实建筑
-                PlaceBuilding(previewPosition.x, previewPosition.y);
-            }
-            // 如果点击的是其他位置 (移动预览)
-            else
-            {
-                if (grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height))
-                {
-                    // 移动预览对象
-                    previewObject.transform.position = grid.GetWorldPosition(x, y);
-                    previewPosition = new Vector2Int(x, y);
-                }
-                else
-                {
-                    // 可以在此添加一个无效提示，比如让预览闪烁红色
-                    Debug.Log("无法移动到此处！");
-                }
-            }
+            Vector2Int placeAt = previewPosition;
+            DestroyPreview();
+            PlaceBuilding(placeAt.x, placeAt.y);
+            return;
+        }
+
+        if (canBuild)
+        {
+            previewObject.transform.position = grid.GetWorldPosition(x, y);
+            previewPosition = new Vector2Int(x, y);
         }
     }
 
@@ -196,6 +185,11 @@ public class BuildManager : MonoBehaviour
     private void PlaceBuilding(int startX, int startY)
     {
         if (selectedBuilding == null) return;
+
+        // 先存一份：RequestEnterNormalMode() 会触发状态变化，
+        // BuildManager 自己的 HandleGameStateChange 会把 selectedBuilding 置空。
+        // 以前直接在“置空之后”读 selectedBuilding，每次建造都会抛 NullReferenceException。
+        BuildingData placingBuilding = selectedBuilding;
 
         // 建造前校验余额。以前是直接 AddMoney(-cost) 再由 GameManager 把负数夹到 0，
         // 相当于钱不够也能白拿建筑。
@@ -237,6 +231,13 @@ public class BuildManager : MonoBehaviour
         }
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
         GameManager.Instance.RequestEnterNormalMode();
+
+        // 二周目的“真建筑”被放下时，琪拉只会说一句“这是什么？”
+        // 这是玩家能发现真建筑存在的唯一线索，不能省。
+        if (placingBuilding.isTrueVersion && KiraController.Instance != null)
+        {
+            KiraController.Instance.TryShowSuggestion(SuggestionTrigger.TrueBuildingPlaced);
+        }
     }
     
     private void NotifyNeighborsOfRoadPlacement(int roadX, int roadY, int roadWidth, int roadHeight)
@@ -276,6 +277,9 @@ public class BuildManager : MonoBehaviour
 
     private void HandleGameStateChange(GameState state)
     {
+        // 离开 Normal（进入建造、换日、最终战）时一律退出拆除模式
+        if (state != GameState.Normal) ExitDemolishMode();
+
         if (state == GameState.Building)
         {
             selectedBuilding = GameManager.Instance.RequestedBuilding;
@@ -299,22 +303,180 @@ public class BuildManager : MonoBehaviour
     {
         isInBuildMode = true;
         ShowGridVisual();
+
+        // 桌面设备一进建造模式就把虚影放到光标下，避免“先盲点一次才看得到预览”
+        if (Input.mousePresent && selectedBuilding != null)
+        {
+            UpdatePreviewFollowPointer();
+        }
+
+        // 光标没落在地图上（或触屏根本没有悬停）时也要给出虚影，否则玩家仍然在盲点
+        if (previewObject == null)
+        {
+            CreatePreviewNearCamera();
+        }
+
         Debug.Log("进入建造模式");
     }
 
     private void ExitBuildMode()
     {
         if (!isInBuildMode) return;
-        if (previewObject != null)
-        {
-            Destroy(previewObject);
-            previewObject = null;
-        }
+        DestroyPreview();
         isInBuildMode = false;
         selectedBuilding = null;
         HideGridVisual();
         Debug.Log("退出建造模式");
     }
+
+    #region 拆除
+
+    public void ToggleDemolishMode()
+    {
+        if (isInDemolishMode) ExitDemolishMode();
+        else EnterDemolishMode();
+    }
+
+    public void EnterDemolishMode()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Normal)
+        {
+            return;
+        }
+
+        // 建造和拆除不能同时开
+        if (isInBuildMode)
+        {
+            ExitBuildMode();
+            GameManager.Instance.RequestEnterNormalMode();
+        }
+
+        isInDemolishMode = true;
+        Debug.Log("进入拆除模式：第一次点击选中，再点同一栋确认拆除。");
+    }
+
+    public void ExitDemolishMode()
+    {
+        ClearDemolishCandidate();
+        if (!isInDemolishMode) return;
+        isInDemolishMode = false;
+        Debug.Log("退出拆除模式");
+    }
+
+    /// 拆除模式下的点击：第一次选中，第二次确认。中途点空地则取消选中。
+    /// hitInstance 是射线打中的建筑（可选）：建筑的 pivot 在区域左下角，
+    /// 只用点坐标反查网格会落到相邻空格，所以优先用实例定位。
+    public void HandleTapInDemolishMode(Vector3 worldPosition, BuildingInstance hitInstance = null)
+    {
+        if (!isInDemolishMode) return;
+
+        PlacedObject placedObject = ResolvePlacedObject(hitInstance);
+        if (placedObject == null)
+        {
+            GridObject gridObject = grid.GetGridObject(worldPosition);
+            placedObject = gridObject != null ? gridObject.GetPlacedObject() : null;
+        }
+
+        if (placedObject == null)
+        {
+            ClearDemolishCandidate();
+            return;
+        }
+
+        if (placedObject == demolishCandidate)
+        {
+            Demolish(placedObject);
+            return;
+        }
+
+        SetDemolishCandidate(placedObject);
+    }
+
+    private PlacedObject ResolvePlacedObject(BuildingInstance instance)
+    {
+        if (instance == null) return null;
+
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            if (placed.GetInstance() == instance) return placed;
+        }
+        return null;
+    }
+
+    private void Demolish(PlacedObject placedObject)
+    {
+        BuildingData data = placedObject.GetBuildingData();
+        if (data == null) return;
+
+        // 喷泉是“海洋之心”的替换锚点：拆掉后二周目的核心建筑就永远建不了
+        if (fountainBuildingData != null && data == fountainBuildingData)
+        {
+            Debug.LogWarning("喷泉不能拆除：它是“海洋之心”的替换位置。");
+            ClearDemolishCandidate();
+            return;
+        }
+
+        int refund = Mathf.RoundToInt(data.cost * demolishRefundRatio);
+
+        int originX = placedObject.GetOriginX();
+        int originY = placedObject.GetOriginY();
+        BuildingInstance instance = placedObject.GetInstance();
+
+        ClearDemolishCandidate();
+
+        grid.ClearObjectArea(originX, originY, data.width, data.height);
+        if (instance != null) Destroy(instance.gameObject);
+
+        if (refund > 0) GameManager.Instance.AddMoney(refund);
+
+        // 人口由场上的住宅推导，拆掉住宅后必须重算
+        GameManager.Instance.RecalculatePopulation();
+
+        // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
+        NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+
+        Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
+    }
+
+    private void SetDemolishCandidate(PlacedObject placedObject)
+    {
+        ClearDemolishCandidate();
+        demolishCandidate = placedObject;
+
+        BuildingInstance instance = placedObject.GetInstance();
+        if (instance == null) return;
+
+        // 燃烧征兆也会改颜色，选中期间先停掉，避免两者抢颜色
+        demolishCandidateFlicker = instance.GetComponent<BuildingBurnFlicker>();
+        if (demolishCandidateFlicker != null) demolishCandidateFlicker.enabled = false;
+
+        SpriteRenderer renderer = instance.GetComponent<SpriteRenderer>();
+        if (renderer != null)
+        {
+            demolishCandidateBaseColor = renderer.color;
+            renderer.color = demolishHighlightColor;
+        }
+    }
+
+    private void ClearDemolishCandidate()
+    {
+        if (demolishCandidate != null)
+        {
+            BuildingInstance instance = demolishCandidate.GetInstance();
+            if (instance != null)
+            {
+                SpriteRenderer renderer = instance.GetComponent<SpriteRenderer>();
+                if (renderer != null) renderer.color = demolishCandidateBaseColor;
+            }
+            if (demolishCandidateFlicker != null) demolishCandidateFlicker.enabled = true;
+        }
+
+        demolishCandidate = null;
+        demolishCandidateFlicker = null;
+        demolishCandidateBaseColor = Color.white;
+    }
+
+    #endregion
 
     #region 视觉表现逻辑
 
@@ -324,14 +486,18 @@ public class BuildManager : MonoBehaviour
     private void CreateGridVisuals()
     {
         Quaternion gridRotation = transform.rotation;
+        Vector3 halfCell = transform.TransformVector(new Vector3(cellSize, cellSize, 0)) * 0.5f;
         for (int x = 0; x < gridWidth; x++)
         {
             for (int y = 0; y < gridHeight; y++)
             {
                 if (grid.GetGridObject(x, y).isBuildable)
                 {
-                    Vector3 pos = grid.GetWorldPosition(x, y) + (gridRotation * new Vector3(cellSize, cellSize) * 0.5f);
-                    GameObject cellVisual = Instantiate(gridCellVisualPrefab, pos, gridRotation, gridVisualParent);
+                    Vector3 pos = grid.GetWorldPosition(x, y) + halfCell;
+                    // gridVisualParent 带 Y=0.5 的压缩，所以先挂父级再显式写世界位置
+                    GameObject cellVisual = Instantiate(gridCellVisualPrefab, gridVisualParent);
+                    cellVisual.transform.position = pos;
+                    cellVisual.transform.rotation = gridRotation;
                     cellVisual.transform.localScale = Vector3.one * cellSize;
                     if (cellVisual.TryGetComponent<SpriteRenderer>(out var renderer))
                     {
@@ -389,30 +555,107 @@ public class BuildManager : MonoBehaviour
         highlightedCells.Clear();
     }
 
-    private void UpdateGhostPreview()
+    /// 桌面端：让虚影跟着光标，并实时提示能不能建。
+    private void UpdatePreviewFollowPointer()
     {
+        if (selectedBuilding == null) return;
+        if (Camera.main == null) return;
+
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        // 确保地面有一个大的碰撞体，并且属于能被射线检测到的Layer
-        if (Physics.Raycast(ray, out RaycastHit hit))
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f) || !TryGetTargetCell(hit.point, out int x, out int y))
         {
-            Vector3 worldPosition = hit.point;
-            grid.GetXY(worldPosition, out int x, out int y);
-            
-            // 清除上一帧的高亮
             ClearHighlights();
-            
-            if (x >= 0 && y >= 0 && x < gridWidth && y < gridHeight)
-            {
-                bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
-                Color highlightColor = canBuild ? new Color(0, 1, 0, 0.3f) : new Color(1, 0, 0, 0.3f);
-                UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height, highlightColor);
-            }
+            SetPreviewVisible(false);
+            return;
+        }
+
+        SetPreviewVisible(true);
+        bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
+
+        if (previewObject == null)
+        {
+            if (canBuild) CreatePreview(x, y);
         }
         else
         {
-            // 如果鼠标没在网格上，清除高亮
-            ClearHighlights();
+            previewObject.transform.position = grid.GetWorldPosition(x, y);
+            previewPosition = new Vector2Int(x, y);
         }
+
+        TintPreview(canBuild);
+        UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height,
+            canBuild ? new Color(0f, 1f, 0f, 0.3f) : new Color(1f, 0f, 0f, 0.3f));
+    }
+
+    private bool TryGetTargetCell(Vector3 worldPosition, out int x, out int y)
+    {
+        grid.GetXY(worldPosition, out x, out y);
+        return x >= 0 && y >= 0 && x < gridWidth && y < gridHeight;
+    }
+
+    private void CreatePreview(int x, int y)
+    {
+        if (selectedBuilding == null) return;
+
+        Vector3 placementPosition = grid.GetWorldPosition(x, y);
+        previewObject = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
+        previewPosition = new Vector2Int(x, y);
+
+        // 虚影不跑逻辑
+        if (previewObject.TryGetComponent<BuildingInstance>(out var instance)) instance.enabled = false;
+
+        // 虚影自带的碰撞体会被射线打到，导致虚影自己骗自己的位置
+        foreach (Collider collider in previewObject.GetComponentsInChildren<Collider>()) collider.enabled = false;
+
+        previewRenderer = previewObject.GetComponent<SpriteRenderer>();
+        TintPreview(true);
+    }
+
+    private void SetPreviewVisible(bool visible)
+    {
+        if (previewRenderer != null) previewRenderer.enabled = visible;
+    }
+
+    private void DestroyPreview()
+    {
+        if (previewObject != null) Destroy(previewObject);
+        previewObject = null;
+        previewRenderer = null;
+    }
+
+    /// 没有有效光标位置时的兜底：把虚影放到镜头中心附近，保证屏幕上看得到。
+    private void CreatePreviewNearCamera()
+    {
+        if (selectedBuilding == null) return;
+
+        if (Camera.main != null &&
+            TryGetTargetCell(Camera.main.transform.position, out int cameraX, out int cameraY) &&
+            grid.CanBuildArea(cameraX, cameraY, selectedBuilding.width, selectedBuilding.height))
+        {
+            CreatePreview(cameraX, cameraY);
+            return;
+        }
+
+        // 镜头中心也被占时，退而求其次找第一块空地
+        for (int y = 0; y < gridHeight; y++)
+        {
+            for (int x = 0; x < gridWidth; x++)
+            {
+                if (!grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height)) continue;
+                CreatePreview(x, y);
+                return;
+            }
+        }
+    }
+
+    private void TintPreview(bool canBuild)
+    {
+        if (previewRenderer == null) return;
+
+        // 只靠 alpha 在草地上很难看出是“虚影”，加一点颜色区分：可建造偏青，不可建偏红
+        previewRenderer.color = canBuild
+            ? new Color(0.72f, 1f, 0.95f, 0.55f)
+            : new Color(1f, 0.42f, 0.38f, 0.55f);
     }
 
     #endregion
@@ -552,8 +795,9 @@ public class BuildManager : MonoBehaviour
                     if (grid.GetGridObject(x, y).isBuildable)
                     {
                         Gizmos.color = new Color(0, 1, 0, 0.2f); // 绿色半透明
-                        Vector3 center = grid.GetWorldPosition(x, y) + transform.rotation * new Vector3(cellSize, cellSize) * 0.5f;
-                        Gizmos.DrawCube(center, transform.rotation * new Vector3(cellSize, cellSize, 0.1f));
+                        Vector3 halfCell = transform.TransformVector(new Vector3(cellSize, cellSize, 0)) * 0.5f;
+                        Vector3 center = grid.GetWorldPosition(x, y) + halfCell;
+                        Gizmos.DrawCube(center, transform.TransformVector(new Vector3(cellSize, cellSize, 0.1f)));
                     }
                 }
             }

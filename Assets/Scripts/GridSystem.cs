@@ -35,9 +35,11 @@ public class GridSystem
     {
         // Convert the world position to the grid's local position
         Vector3 localPosition = gridTransform.InverseTransformPoint(worldPosition);
-        // The rest of the calculation is now in local space
-        x = Mathf.FloorToInt((localPosition - originPosition).x / cellSize);
-        y = Mathf.FloorToInt((localPosition - originPosition).y / cellSize);
+        // 建筑/道路的锚点正好落在格子角上时，浮点误差会让 15.999999 被 FloorToInt 成 15。
+        // 加一个远小于格子的 epsilon，把“整数边界”稳定地归到右边那一格。
+        const float epsilon = 1e-3f;
+        x = Mathf.FloorToInt((localPosition - originPosition).x / cellSize + epsilon);
+        y = Mathf.FloorToInt((localPosition - originPosition).y / cellSize + epsilon);
     }
 
     // 将网格坐标转换为世界坐标 (返回格子左下角)
@@ -96,6 +98,18 @@ public class GridSystem
             for (int y = 0; y < areaHeight; y++)
             {
                 GetGridObject(startX + x, startY + y)?.SetPlacedObject(placedObject);
+            }
+        }
+    }
+
+    // 拆除时使用：只清空引用，不动 isBuildable（地块本身仍然可建）
+    public void ClearObjectArea(int startX, int startY, int areaWidth, int areaHeight)
+    {
+        for (int x = 0; x < areaWidth; x++)
+        {
+            for (int y = 0; y < areaHeight; y++)
+            {
+                GetGridObject(startX + x, startY + y)?.ClearPlacedObject();
             }
         }
     }

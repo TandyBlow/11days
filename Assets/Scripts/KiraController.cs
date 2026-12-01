@@ -1,5 +1,6 @@
 // KiraController.cs (Updated for Sprite Swapping)
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System.Collections;
 using System.Collections.Generic;
@@ -36,10 +37,37 @@ public class KiraController : MonoBehaviour
     [Tooltip("建议显示时长（秒）")]
     [SerializeField] private float suggestionDisplayTime = 8f;
 
+    [Header("随天数变化的立绘")]
+    [Tooltip("第 1 天的立绘颜色")]
+    [SerializeField] private Color firstDayTint = Color.white;
+    [Tooltip("最后一天的立绘颜色（设计文档：眼睛由蓝变暗、最后一天变红）")]
+    [SerializeField] private Color finalDayTint = new Color(1f, 0.62f, 0.56f, 1f);
+    [Tooltip("到第几天达到最终颜色")]
+    [SerializeField] private int finalTintDay = 9;
+
+    [Header("情境触发")]
+    [Tooltip("多久检查一次情境建议（秒）")]
+    [SerializeField] private float contextCheckInterval = 3f;
+    [Tooltip("建议没有填 triggerValue 时，低现金建议的默认阈值")]
+    [SerializeField] private float defaultLowMoneyThreshold = 150f;
+    [Tooltip("建议没有填 triggerValue 时，低货物建议的默认阈值")]
+    [SerializeField] private float defaultLowGoodsThreshold = 20f;
+
     // 内部状态
     private Dictionary<SuggestionData, float> suggestionCooldowns = new Dictionary<SuggestionData, float>();
     private bool isShowingSuggestion = false;
     private float generalCheckTimer;
+    private float contextCheckTimer;
+    private Image normalKiraImage;
+    private Image suggestionKiraImage;
+
+    // 情境建议的检查顺序：越具体越先检查，避免只缺货的时候先弹出泛泛的闲聊
+    private static readonly SuggestionTrigger[] ContextualTriggers =
+    {
+        SuggestionTrigger.LowGoods,
+        SuggestionTrigger.LowMoney,
+        SuggestionTrigger.NoCommercial
+    };
 
     private void Awake()
     {
@@ -55,54 +83,152 @@ public class KiraController : MonoBehaviour
         {
             Debug.LogError("!!!!!!!!!! 紧急错误：无法从 Resources 文件夹加载 SuggestionDatabase！请检查文件名和位置！ !!!!!!!!!!");
         }
+
+        // 立绘随天数变化只需要改 Image.color，不需要新美术
+        if (normalKiraVisual != null) normalKiraImage = normalKiraVisual.GetComponent<Image>();
+        if (suggestionKiraVisual != null) suggestionKiraImage = suggestionKiraVisual.GetComponent<Image>();
+        if (normalKiraImage == null)
+        {
+            Debug.LogWarning("KiraController：normalKiraVisual 上找不到 Image，立绘随天数变化不会生效。");
+        }
+    }
+
+    private void OnEnable()
+    {
+        GameManager.OnDayStart += HandleDayStart;
+    }
+
+    private void OnDisable()
+    {
+        GameManager.OnDayStart -= HandleDayStart;
+    }
+
+    private void HandleDayStart(int newDay)
+    {
+        ApplyDayTint(newDay);
+    }
+
+    /// 第 1 天原色，越往后越暗，最后一天偏红。用乘法染色，所以不需要额外立绘资源。
+    private void ApplyDayTint(int currentDay)
+    {
+        float divisor = Mathf.Max(1, finalTintDay - 1);
+        float progress = Mathf.Clamp01((currentDay - 1f) / divisor);
+        Color tint = Color.Lerp(firstDayTint, finalDayTint, progress);
+
+        if (normalKiraImage != null) normalKiraImage.color = tint;
+        if (suggestionKiraImage != null) suggestionKiraImage.color = tint;
     }
 
     private void Start()
     {
         // 确保游戏开始时显示的是普通立绘
-        normalKiraVisual.SetActive(true);
-        suggestionKiraVisual.SetActive(false);
+        if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
+        if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         generalCheckTimer = generalCheckInterval;
+        contextCheckTimer = contextCheckInterval;
+
+        // 进入场景时 GameManager 可能还没跑完 Start，这里主动补一次，避免第一天是原色、第二天才突然变暗
+        GameManager gm = GameManager.Instance;
+        if (gm != null) ApplyDayTint(gm.day);
     }
 
     private void Update()
     {
         // 更新所有建议的冷却时间
-        var cooledDownSuggestions = suggestionCooldowns.Keys.ToList();
-        foreach (var suggestion in cooledDownSuggestions)
+        if (suggestionCooldowns.Count > 0)
         {
-            suggestionCooldowns[suggestion] -= Time.deltaTime;
+            var cooledDownSuggestions = suggestionCooldowns.Keys.ToList();
+            foreach (var suggestion in cooledDownSuggestions)
+            {
+                suggestionCooldowns[suggestion] -= Time.deltaTime;
+            }
         }
 
         // 如果正在显示建议或游戏不处于Normal状态，则不进行新的建议检查
-        if (isShowingSuggestion || GameManager.Instance.CurrentState != GameState.Normal)
+        GameManager gm = GameManager.Instance;
+        if (gm == null || isShowingSuggestion || gm.CurrentState != GameState.Normal)
         {
             return;
         }
 
-        // 通用建议的周期性检查
-        generalCheckTimer -= Time.deltaTime;
-        if (generalCheckTimer <= 0)
+        // 情境建议优先：真的缺货、缺钱、缺某类建筑时才说对应的话
+        contextCheckTimer -= Time.deltaTime;
+        if (contextCheckTimer <= 0f)
         {
-            TryShowSuggestion(SuggestionTrigger.General);
+            contextCheckTimer = contextCheckInterval;
+            TryShowContextualSuggestion();
+        }
+
+        // 通用建议兜底，保证琪拉一直在旁边说话
+        generalCheckTimer -= Time.deltaTime;
+        if (generalCheckTimer <= 0f)
+        {
             generalCheckTimer = generalCheckInterval;
+            TryShowSuggestion(SuggestionTrigger.General);
         }
     }
 
-    public void TryShowSuggestion(SuggestionTrigger triggerType)
+    private void TryShowContextualSuggestion()
     {
-        if (isShowingSuggestion) return;
+        foreach (SuggestionTrigger trigger in ContextualTriggers)
+        {
+            if (TryShowSuggestion(trigger)) return;
+        }
+    }
 
-        int currentDay = GameManager.Instance.day;
+    /// 尝试用指定触发器弹一条建议。返回是否真的弹了（调用方靠它决定还要不要试下一个触发器）。
+    public bool TryShowSuggestion(SuggestionTrigger triggerType)
+    {
+        if (isShowingSuggestion) return false;
+        if (suggestionDatabase == null) return false;
+
+        GameManager gm = GameManager.Instance;
+        if (gm == null) return false;
+
+        int currentDay = gm.day;
         float misleadingChance = Mathf.Clamp01((float)(currentDay - 1) / 8.0f);
 
+        // 建筑数量按需统计一次，避免每条候选建议都扫一遍网格
+        int farmlandCount = -1;
+        int commercialCount = -1;
+
+        bool MatchesContext(SuggestionData s)
+        {
+            switch (s.trigger)
+            {
+                case SuggestionTrigger.LowMoney:
+                {
+                    float threshold = s.triggerValue > 0f ? s.triggerValue : defaultLowMoneyThreshold;
+                    return gm.money < threshold;
+                }
+                case SuggestionTrigger.LowGoods:
+                {
+                    float threshold = s.triggerValue > 0f ? s.triggerValue : defaultLowGoodsThreshold;
+                    return gm.goods < threshold;
+                }
+                case SuggestionTrigger.NoFarmland:
+                    if (farmlandCount < 0) farmlandCount = CountBuildings(BuildingType.Farmland);
+                    return farmlandCount == 0;
+                case SuggestionTrigger.NoCommercial:
+                    if (commercialCount < 0) commercialCount = CountBuildings(BuildingType.Commercial);
+                    return commercialCount == 0;
+                case SuggestionTrigger.NoResidential:
+                    // 人口由场上的住宅推导，人口为 0 就等价于没有住宅
+                    return gm.population <= 0;
+                default:
+                    return true;
+            }
+        }
+
         List<SuggestionData> eligibleSuggestions = suggestionDatabase.allSuggestions
+            .Where(s => s != null)
             .Where(s => s.trigger == triggerType)
             .Where(s => currentDay >= s.minDayToShow)
+            .Where(MatchesContext)
             .Where(s => !suggestionCooldowns.ContainsKey(s) || suggestionCooldowns[s] <= 0)
             .ToList();
 
-        if (eligibleSuggestions.Count == 0) return;
+        if (eligibleSuggestions.Count == 0) return false;
 
         bool showMisleading = Random.value < misleadingChance;
         List<SuggestionData> finalCandidates = eligibleSuggestions.Where(s => s.isMisleading == showMisleading).ToList();
@@ -111,11 +237,29 @@ public class KiraController : MonoBehaviour
         {
             finalCandidates = eligibleSuggestions.Where(s => s.isMisleading != showMisleading).ToList();
         }
-        
-        if (finalCandidates.Count == 0) return;
+
+        if (finalCandidates.Count == 0) return false;
 
         SuggestionData selectedSuggestion = finalCandidates[Random.Range(0, finalCandidates.Count)];
         StartCoroutine(ShowSuggestionCoroutine(selectedSuggestion));
+        return true;
+    }
+
+    private int CountBuildings(BuildingType type)
+    {
+        BuildManager buildManager = BuildManager.Instance;
+        if (buildManager == null) return 0;
+
+        GridSystem grid = buildManager.GetGrid();
+        if (grid == null) return 0;
+
+        int count = 0;
+        foreach (PlacedObject placedObject in grid.GetAllPlacedObjects())
+        {
+            BuildingData data = placedObject != null ? placedObject.GetBuildingData() : null;
+            if (data != null && data.buildingType == type) count++;
+        }
+        return count;
     }
 
     // 显示建议的协程
@@ -124,18 +268,21 @@ public class KiraController : MonoBehaviour
         isShowingSuggestion = true;
 
         // 1. 设置文本内容
-        suggestionText.text = suggestion.suggestionText;
+        if (suggestionText != null) suggestionText.text = suggestion.suggestionText;
+
+        // 记一笔账，结局要用
+        SuggestionTracker.Record(suggestion);
 
         // 2. 切换立绘
-        normalKiraVisual.SetActive(false);
-        suggestionKiraVisual.SetActive(true);
+        if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
+        if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(true);
 
         // 3. 等待显示时间
         yield return new WaitForSeconds(suggestionDisplayTime);
 
         // 4. 切换回普通立绘
-        suggestionKiraVisual.SetActive(false);
-        normalKiraVisual.SetActive(true);
+        if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
+        if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
 
         // 5. 设置冷却时间并重置状态
         suggestionCooldowns[suggestion] = suggestion.cooldown;

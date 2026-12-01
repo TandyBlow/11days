@@ -18,10 +18,11 @@ MonoBehaviour:
   width: 4
   height: 4
   buildingType: 0
-  rewards: 700
+  rewards: 600
   rewardsTime: 20
   population: 120
   goodsNeeded: 0
   unlockDay: 9
   isTrueVersion: 0
   isSpecialReplacement: 0
+  newGamePlusOnly: 0

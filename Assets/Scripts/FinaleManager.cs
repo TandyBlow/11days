@@ -306,50 +306,52 @@ public class FinaleManager : MonoBehaviour
 
     #region 结局协程
     
-    // 【新增】用于实现文字动画的协程
+    // 结局收尾：叙事 → 建议结算 → 结局标题，三段各自淡入淡出。
+    // 建议结算是设计文档 9.1 的“可回望记号”：玩家应该能指着它说“就是这句骗了我”。
     private IEnumerator AnimateEndingText(string narrativeText, string endTitle)
     {
         endScreenPanel.SetActive(true);
         endScreenText.gameObject.SetActive(true);
-        
-        // --- 第一部分：淡入叙事文字 ---
-        endScreenText.text = narrativeText;
-        endScreenText.color = new Color(endScreenText.color.r, endScreenText.color.g, endScreenText.color.b, 0);
+
+        yield return StartCoroutine(ShowEndingLine(narrativeText, 3f));
+
+        string recap = SuggestionTracker.BuildEndingLine();
+        if (!string.IsNullOrEmpty(recap))
+        {
+            yield return StartCoroutine(ShowEndingLine(recap, 4f));
+        }
+
+        yield return StartCoroutine(ShowEndingLine(endTitle, 3f));
+    }
+
+    /// 在同一个文本对象上顺序播放一行字，避免多段文字叠在一起溢出面板。
+    private IEnumerator ShowEndingLine(string text, float holdSeconds)
+    {
+        if (string.IsNullOrEmpty(text)) yield break;
+
+        endScreenText.text = text;
+        // 只复用 RGB；alpha 每段从 0 开始，否则上一段淡出后的透明会带到下一段
+        Color rgb = endScreenText.color;
+
         float timer = 0f;
         while (timer < 2f)
         {
             timer += Time.unscaledDeltaTime;
-            float alpha = Mathf.Lerp(0, 1, timer / 2f);
-            endScreenText.color = new Color(endScreenText.color.r, endScreenText.color.g, endScreenText.color.b, alpha);
+            endScreenText.color = new Color(rgb.r, rgb.g, rgb.b, Mathf.Lerp(0f, 1f, timer / 2f));
             yield return null;
         }
-        
-        yield return new WaitForSecondsRealtime(3f); // 停留
 
-        // --- 第二部分：淡出叙事文字 ---
+        yield return new WaitForSecondsRealtime(holdSeconds);
+
         timer = 0f;
         while (timer < 2f)
         {
             timer += Time.unscaledDeltaTime;
-            float alpha = Mathf.Lerp(1, 0, timer / 2f);
-            endScreenText.color = new Color(endScreenText.color.r, endScreenText.color.g, endScreenText.color.b, alpha);
+            endScreenText.color = new Color(rgb.r, rgb.g, rgb.b, Mathf.Lerp(1f, 0f, timer / 2f));
             yield return null;
         }
 
-        yield return new WaitForSecondsRealtime(0.5f);
-
-        // --- 第三部分：淡入结局标题 ---
-        endScreenText.text = endTitle;
-        timer = 0f;
-        while (timer < 2f)
-        {
-            timer += Time.unscaledDeltaTime;
-            float alpha = Mathf.Lerp(0, 1, timer / 2f);
-            endScreenText.color = new Color(endScreenText.color.r, endScreenText.color.g, endScreenText.color.b, alpha);
-            yield return null;
-        }
-        
-        yield return new WaitForSecondsRealtime(3f); // 结局标题停留
+        endScreenText.color = new Color(rgb.r, rgb.g, rgb.b, 0f);
     }
 
     // 【修改】重写结局流程

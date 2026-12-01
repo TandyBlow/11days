@@ -57,6 +57,11 @@ public class UnlockManager : MonoBehaviour
         if (buildingDatabase == null) return;
         foreach (var building in buildingDatabase.allBuildings)
         {
+            if (building == null) continue;
+
+            // “海洋之心”是二周目的奖励，一周目不应出现在建造列表里
+            if (building.newGamePlusOnly && !GameManager.Instance.isNewGamePlus) continue;
+
             if (currentDay >= building.unlockDay && !IsUnlocked(building.name))
             {
                 UnlockBuilding(building.name);

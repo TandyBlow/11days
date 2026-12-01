@@ -5,9 +5,13 @@ using System.Collections.Generic;
 public class SaveData
 {
     // 存档格式版本。以后改动字段语义时用它做迁移判断，现在只是写入。
-    public const int CurrentVersion = 1;
+    // v2：新增建议计数与伪建议原文，用于结局回收。旧存档缺这些字段时读成 0/null，行为不会崩。
+    // v3：网格改成 2:1，gridOrigin.y 从 -8 下移到 -12.4；旧坐标上移 22 格，世界位置不变。
+    public const int CurrentVersion = 3;
+    public const int V3GridYOffset = 22;
 
     public int version = CurrentVersion;
+
     public int day;
     public int money;
     public int goods;
@@ -15,9 +19,15 @@ public class SaveData
     public List<BuildingSaveData> placedBuildings;
     public List<string> unlockedBuildingNames;
 
+    // 本周目琪拉给过多少条建议、其中多少条是伪建议，以及伪建议原文（给结局用）
+    public int suggestionCount;
+    public int misleadingSuggestionCount;
+    public List<string> misleadingSuggestionTexts;
+
     public SaveData()
     {
         placedBuildings = new List<BuildingSaveData>();
+        misleadingSuggestionTexts = new List<string>();
     }
 }
 

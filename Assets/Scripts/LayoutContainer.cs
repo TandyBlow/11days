@@ -26,8 +26,22 @@ public class LayoutContainer : MonoBehaviour
 
     private void OnValidate()
     {
-        // 当Inspector中的值改变时，重新创建虚拟网格
-        InitializeEditorGrid();
+        // OnValidate 可能在反序列化期间被调用，那时候调用任何 Unity API（InverseTransformPoint、
+        // AssetDatabase 等）都是非法的，会抛 UnityException 并把序列化读取器搞坏，
+        // 严重时直接让编辑器崩溃（CachedReader::OutOfBoundsError / MonoManager::FinalizeReload）。
+        // 所以推迟一帧再建网格。
+        if (buildableArea == null || gridTransform == null)
+        {
+            editorGrid = null;
+            return;
+        }
+#if UNITY_EDITOR
+        var self = this;
+        UnityEditor.EditorApplication.delayCall += () =>
+        {
+            if (self != null) self.InitializeEditorGrid();
+        };
+#endif
     }
 
     public void InitializeEditorGrid()
@@ -37,12 +51,18 @@ public class LayoutContainer : MonoBehaviour
             editorGrid = null;
             return;
         }
+#if UNITY_EDITOR
+        // 反序列化 / 导入期间不允许碰 Unity API，直接用旧数据
+        if (!Application.isPlaying && UnityEditor.EditorApplication.isCompiling) return;
+        if (UnityEditor.EditorApplication.isUpdating) return;
+#endif
 
         // --- 模拟 BuildManager 中的 InitializeGrid 逻辑 ---
         bool[,] buildableMap = new bool[gridWidth, gridHeight];
         // 创建一个临时网格用于坐标转换
         var tempGrid = new GridSystem(gridWidth, gridHeight, cellSize, gridOrigin, gridTransform, null);
-        Vector3 halfCell = gridTransform.rotation * new Vector3(cellSize, cellSize, 0) * 0.5f;
+        // 与 BuildManager 保持一致：格子中心包含旋转和 2:1 的纵向压缩
+        Vector3 halfCell = gridTransform.TransformVector(new Vector3(cellSize, cellSize, 0)) * 0.5f;
 
         for (int x = 0; x < gridWidth; x++)
         {

@@ -14,14 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buildingName: "\u5408\u9662"
   prefab: {fileID: 8107666441300293020, guid: 1121b515c82f3fe4292d2abe35876c20, type: 3}
-  cost: 400
+  cost: 4000
   width: 4
   height: 4
   buildingType: 0
-  rewards: 350
+  rewards: 300
   rewardsTime: 20
   population: 70
   goodsNeeded: 0
   unlockDay: 7
   isTrueVersion: 0
   isSpecialReplacement: 0
+  newGamePlusOnly: 0

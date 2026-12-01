@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e22cc7eaabc2b1469dbbaac9e59f7ee, type: 3}
+  m_Name: Suggestion_Misleading_06
+  m_EditorClassIdentifier: 
+  isMisleading: 1
+  suggestionText: "\u4F60\u6700\u8FD1\u603B\u8BF4\u770B\u89C1\u706B\u5149\u3002\u6CA1\u6709\u706B\uFF0C\u662F\u4F60\u773C\u775B\u770B\u82B1\u4E86\u3002"
+  minDayToShow: 8
+  trigger: 0
+  triggerValue: 0
+  cooldown: 60
