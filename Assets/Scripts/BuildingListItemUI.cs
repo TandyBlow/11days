@@ -36,7 +36,8 @@ public class BuildingListItemUI : MonoBehaviour
         // --- 核心改动结束 ---
 
         nameText.text = data.buildingName;
-        costText.text = data.cost.ToString();
+        costText.text = $"{data.cost} · {EffectText(data)}";
+        costText.fontSize = 22f;
 
         // 根据玩家金钱判断按钮是否可交互
         bool canAfford = GameManager.Instance.money >= data.cost;
@@ -49,6 +50,18 @@ public class BuildingListItemUI : MonoBehaviour
         if (buildingData == null || button == null) return;
         bool canAfford = GameManager.Instance != null && GameManager.Instance.money >= buildingData.cost;
         if (button.interactable != canAfford) button.interactable = canAfford;
+    }
+
+    private static string EffectText(BuildingData data)
+    {
+        switch (data.buildingType)
+        {
+            case BuildingType.Residential: return $"人口+{data.population}";
+            case BuildingType.Commercial: return $"货{data.goodsNeeded}→{data.rewards}";
+            case BuildingType.Farmland: return "15~80秒";
+            case BuildingType.Road: return "连接";
+            default: return "装饰";
+        }
     }
 
     private void OnItemClicked()

@@ -37,6 +37,8 @@ public class MonsterAI : MonoBehaviour
 
     void Update()
     {
+        if (FinaleManager.Instance == null) return;
+
         // 如果正在执行攻击动画或已被净化，则不执行任何逻辑
         if (isExecutingAttack || isPurified) return;
 

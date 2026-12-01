@@ -225,6 +225,8 @@ public class BuildManager : MonoBehaviour
         if (buildingInstance != null)
         {
             buildingInstance.Initialize(selectedBuilding);
+            // 住宅/商铺从工地开始；道路、农田、装饰立即完工
+            buildingInstance.BeginConstruction();
         }
         else
         {
@@ -255,10 +257,29 @@ public class BuildManager : MonoBehaviour
         GameManager.Instance.RequestEnterNormalMode();
 
         // 二周目的“真建筑”被放下时，琪拉只会说一句“这是什么？”
-        // 这是玩家能发现真建筑存在的唯一线索，不能省。
-        if (placingBuilding.isTrueVersion && KiraController.Instance != null)
+        // 这是玩家能发现真建筑存在的唯一线索，不能省，也不能被建议队列吞掉。
+        if (KiraController.Instance != null)
         {
-            KiraController.Instance.TryShowSuggestion(SuggestionTrigger.TrueBuildingPlaced);
+            if (placingBuilding.isTrueVersion) KiraController.Instance.ShowComment("这是什么？", 4f);
+            else KiraController.Instance.ShowComment(PlacementComment(placingBuilding), 3.4f);
+        }
+    }
+
+    private static string PlacementComment(BuildingData data)
+    {
+        int day = GameManager.Instance != null ? GameManager.Instance.day : 1;
+        switch (data.buildingType)
+        {
+            case BuildingType.Residential:
+                return day >= 5 ? "又多了几盏灯。热闹一点，也很好。" : "住得舒服，人才会留下来。";
+            case BuildingType.Commercial:
+                return day >= 6 ? "钱流动起来，岛就不会停下来。" : "路通了，钱就会来。";
+            case BuildingType.Farmland:
+                return "土地不会骗人。种下去，就会长出来。";
+            case BuildingType.Road:
+                return "先把路铺好，总没错。";
+            default:
+                return "摆在这里很好看。真的。";
         }
     }
     
@@ -835,6 +856,16 @@ public class BuildManager : MonoBehaviour
     public GridSystem GetGrid()
     {
         return grid;
+    }
+
+    /// <summary>初始布局与旧存档迁移：把所有建筑视为已完工。</summary>
+    public void CompleteAllConstruction()
+    {
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed != null ? placed.GetInstance() : null;
+            if (instance != null) instance.ApplyConstructionStage(-1);
+        }
     }
 
     private IEnumerator UpdateAllConnectionsAfterLoad(List<BuildingInstance> instances)

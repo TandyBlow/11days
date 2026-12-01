@@ -98,6 +98,13 @@ public class BuildingTooltip : MonoBehaviour
         BuildingData data = building.GetBuildingData();
         title.text = data.buildingName;
 
+        if (building.IsUnderConstruction)
+        {
+            body.text = $"施工中 {building.ConstructionStage}/{building.RequiredStages}";
+            hint.text = "点击加快施工（也会自动推进）";
+            return;
+        }
+
         string status;
         string action;
         switch (data.buildingType)
@@ -137,16 +144,16 @@ public class BuildingTooltip : MonoBehaviour
                 if (building.CurrentState == BuildingInstance.BuildingState.plantsRequired)
                 {
                     status = "土地空着";
-                    action = "点击种下作物";
+                    action = "点击选择作物（萝卜 / 小麦 / 南瓜）";
                 }
                 else if (building.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
                 {
-                    status = $"可以收获：+{data.rewards} 货物";
+                    status = $"可以收获：{building.CropName} +{CropTable.Get(building.CropIndex).Goods} 货物";
                     action = "点击收获";
                 }
                 else
                 {
-                    status = "作物正在生长";
+                    status = $"{building.CropName}正在生长（{building.StateTimer:0} 秒）";
                     action = "稍等一会儿";
                 }
                 break;

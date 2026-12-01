@@ -14,6 +14,7 @@ public class PauseMenu : MonoBehaviour
     private bool confirmQuit;
     private TextMeshProUGUI quitLabel;
     private TextMeshProUGUI infoLabel;
+    private RectTransform pauseButtonRect;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -64,10 +65,18 @@ public class PauseMenu : MonoBehaviour
         var label = UiKit.CreateText(rt, "Icon", "II", 30f, new Vector2(0f, 2f), new Vector2(60f, 50f),
             new Color(1f, 0.97f, 0.9f), TextAlignmentOptions.Center);
         label.enableWordWrapping = false;
+        pauseButtonRect = rt;
     }
 
     private void Update()
     {
+        // 第十日演出期间收起常驻按钮，保持画面干净（Esc 仍可暂停）
+        if (pauseButtonRect != null && GameManager.Instance != null)
+        {
+            bool show = GameManager.Instance.CurrentState != GameState.Finale;
+            if (pauseButtonRect.gameObject.activeSelf != show) pauseButtonRect.gameObject.SetActive(show);
+        }
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return; }

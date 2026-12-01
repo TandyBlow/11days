@@ -108,6 +108,8 @@ public class GameManager : MonoBehaviour
         if (initialLayout != null)
         {
             BuildManager.Instance.LoadLayout(initialLayout);
+            // 初始布局是“已经建好的镇子”，不能变成一堆工地
+            BuildManager.Instance.CompleteAllConstruction();
         }
         StartNewDay();
     }
@@ -273,6 +275,18 @@ public class GameManager : MonoBehaviour
                 }
             }
             data.version = 3;
+        }
+        // v4：老存档里的建筑没有施工阶段，一律按已完工处理
+        if (data.version < 4)
+        {
+            if (data.placedBuildings != null)
+            {
+                foreach (BuildingSaveData building in data.placedBuildings)
+                {
+                    building.constructionStage = -1;
+                }
+            }
+            data.version = 4;
         }
         SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);

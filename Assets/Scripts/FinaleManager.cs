@@ -54,6 +54,10 @@ public class FinaleManager : MonoBehaviour
 
     private bool hasStarted = false;
     private bool isFinaleRunning = false;
+    private bool spawning;
+    private int totalMonsterCount;
+    private int totalBuildingCount;
+    private FinalePresentation presentation;
     
     public List<MonsterAI> activeMonsters = new List<MonsterAI>();
     public List<Health> activeBuildings = new List<Health>();
@@ -89,6 +93,8 @@ public class FinaleManager : MonoBehaviour
     private IEnumerator FinaleActivationCoroutine()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.BeginFinale();
+        EnsurePresentation();
+        presentation.Begin();
         yield return StartCoroutine(UIManager.Instance.FadeScreen(false, 0.5f));
                                                                                
         isFinaleRunning = true;
@@ -99,12 +105,21 @@ public class FinaleManager : MonoBehaviour
             UIManager.Instance.HideGameUIForFinale();
         }
         if (KiraController.Instance != null) KiraController.Instance.gameObject.SetActive(false);
-        
+
+        StartCoroutine(FinaleCameraIntro());
         CalculateMonsterStats();
 
         InitializeBuildings();
-        SpawnMonsters();
-        
+        totalBuildingCount = activeBuildings.Count;
+        totalMonsterCount = GameManager.Instance.population;
+        yield return StartCoroutine(SpawnMonstersCoroutine());
+
+        if (hasHeartOfOcean && presentation != null)
+        {
+            yield return new WaitForSeconds(1.5f);
+            presentation.ShowHeartLine();
+        }
+
         if (activeMonsters.Count == 0 && isFinaleRunning)
         {
             isFinaleRunning = false;
@@ -184,11 +199,11 @@ public class FinaleManager : MonoBehaviour
 
     // 在 FinaleManager.cs 中
 
-    private void SpawnMonsters()
+    private IEnumerator SpawnMonstersCoroutine()
     {
         int monsterCount = GameManager.Instance.population;
         Debug.Log($"总人口: {GameManager.Instance.population}, 生成怪物数量: {monsterCount}");
-        if (monsterCount == 0) return;
+        if (monsterCount == 0) yield break;
 
         // 步骤1: 收集所有可能的生成点（住宅）
         List<Vector3> spawnPoints = new List<Vector3>();
@@ -225,7 +240,9 @@ public class FinaleManager : MonoBehaviour
             FeedbackFx.Crystal(spawn + Vector3.up * 0.2f, new Color(0.45f, 0.2f, 0.45f, 0.9f), 12, 0.9f);
         }
 
-        // 步骤3: 【核心修改】循环生成怪物，并使用取模运算(%)来轮流使用生成点
+        // 步骤3: 错开生成，避免一帧内实例化上百只怪物造成卡顿，也让怪物像潮水一样涌出来
+        spawning = true;
+        float interval = Mathf.Clamp(3.8f / Mathf.Max(1, monsterCount), 0.02f, 0.16f);
         for (int i = 0; i < monsterCount; i++)
         {
             // 使用 i % spawnPoints.Count 来确保索引不会越界，并且能在所有生成点之间循环
@@ -252,7 +269,13 @@ public class FinaleManager : MonoBehaviour
 
             MonsterAI monsterAI = monsterGO.GetComponent<MonsterAI>();
             activeMonsters.Add(monsterAI);
+
+            if (i % 3 == 2)
+            {
+                yield return new WaitForSeconds(interval * 3f);
+            }
         }
+        spawning = false;
     }
 
 
@@ -266,6 +289,15 @@ public class FinaleManager : MonoBehaviour
             activeMonsters.RemoveAll(item => item == null);
             activeBuildings.RemoveAll(item => item == null);
             activeResidents.RemoveAll(item => item == null);
+
+            // 怪物还没出齐时不判胜负，避免开场就触发结局
+            if (spawning) continue;
+
+            if (presentation != null)
+            {
+                presentation.NotifyBattleState(activeMonsters.Count, totalMonsterCount,
+                    activeBuildings.Count, totalBuildingCount);
+            }
 
             if (hasHeartOfOcean && activeMonsters.Count == 0 && activeResidents.Count > 0 && isFinaleRunning)
             {
@@ -362,7 +394,24 @@ public class FinaleManager : MonoBehaviour
         endScreenText.color = new Color(rgb.r, rgb.g, rgb.b, 0f);
     }
 
-    // 【修改】重写结局流程
+    private void EnsurePresentation()
+    {
+        if (presentation == null) presentation = FinalePresentation.Create();
+    }
+
+    // 第十日开场：从闪回机位缓缓推到镇子上空，让玩家看清自己的岛
+    private IEnumerator FinaleCameraIntro()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) yield break;
+        var controller = cam.GetComponent<CameraController>();
+        if (controller != null)
+        {
+            yield return controller.MoveToView(new Vector3(2.2f, 0.2f, -10f), 6.4f, 3.2f);
+        }
+    }
+
+    // 结局：叙事 → 建议结算 → 菜单，节奏交给玩家（点击后离开）
     private IEnumerator ShowGoodEnd()
     {
         Debug.Log("结局：好结局");
@@ -371,7 +420,8 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(1f);
         yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 1.5f));
 
-        yield return StartCoroutine(AnimateEndingText("审判结束了。", "Good End"));
+        EnsurePresentation();
+        yield return presentation.ShowEnding("good", "审判结束了。");
 
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
@@ -387,12 +437,13 @@ public class FinaleManager : MonoBehaviour
         {
             if(monster != null) monster.GoToSea();
         }
-        
-        yield return new WaitForSeconds(5f); 
+
+        yield return new WaitForSeconds(5f);
         yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 1.5f));
 
-        yield return StartCoroutine(AnimateEndingText("一切归于沉寂。\n沉寂。", "Bad End"));
-        
+        EnsurePresentation();
+        yield return presentation.ShowEnding("bad", "一切归于沉寂。\n沉寂。");
+
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);
     }
@@ -407,7 +458,8 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(2f);
         yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 2f));
 
-        yield return StartCoroutine(AnimateEndingText("你记起来了。\n火焰散尽，她终于得到解脱。\n岛屿迎来了真正的黎明。", "True End"));
+        EnsurePresentation();
+        yield return presentation.ShowEnding("true", "你记起来了。\n火焰散尽，她终于得到解脱。\n岛屿迎来了真正的黎明。");
 
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);

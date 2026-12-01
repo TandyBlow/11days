@@ -66,6 +66,8 @@ public class ResidentAI : MonoBehaviour
 
     private void Update()
     {
+        if (FinaleManager.Instance == null) return;
+
         // 如果正在播放攻击动画，则暂停所有AI逻辑
         if (isExecutingAttack) return;
         

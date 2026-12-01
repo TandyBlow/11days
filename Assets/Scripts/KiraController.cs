@@ -103,9 +103,26 @@ public class KiraController : MonoBehaviour
         GameManager.OnDayStart -= HandleDayStart;
     }
 
+    private static readonly string[] MorningLines =
+    {
+        "", "你醒了。今天，我们从这里开始。", "看，岛已经开始像样了。", "你记得海边的秋千吗？……没关系。",
+        "我昨晚梦见火。大概只是梦吧。", "今天的风，有点奇怪。", "你听见灰烬的声音了吗？没有吗。",
+        "别去看那些树。它们只是树。", "如果……我是说如果，你会站在我这边吗？", "明天，岛上会很热闹。相信我。",
+    };
+
     private void HandleDayStart(int newDay)
     {
         ApplyDayTint(newDay);
+        StartCoroutine(MorningComment(newDay));
+    }
+
+    private IEnumerator MorningComment(int newDay)
+    {
+        yield return new WaitForSeconds(2.2f);
+        if (newDay >= 0 && newDay < MorningLines.Length && !isShowingSuggestion)
+        {
+            ShowComment(MorningLines[newDay], 4.2f);
+        }
     }
 
     /// 第 1 天原色，越往后越暗，最后一天偏红。用乘法染色，所以不需要额外立绘资源。
@@ -262,6 +279,31 @@ public class KiraController : MonoBehaviour
         return count;
     }
 
+    /// <summary>不记账的随口台词（每日问候、放置建筑时的点评）。</summary>
+    public void ShowComment(string text, float duration = 4f)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        if (isShowingSuggestion) return;
+        StartCoroutine(ShowCommentCoroutine(text, duration));
+    }
+
+    private IEnumerator ShowCommentCoroutine(string text, float duration)
+    {
+        isShowingSuggestion = true;
+        if (suggestionText != null) suggestionText.text = text;
+        if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
+        if (suggestionKiraVisual != null)
+        {
+            suggestionKiraVisual.SetActive(true);
+            StartCoroutine(PopIn(suggestionKiraVisual.transform));
+        }
+        AudioManager.PlaySfx("kira", 0.55f);
+        yield return new WaitForSeconds(duration);
+        if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
+        if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
+        isShowingSuggestion = false;
+    }
+
     // 显示建议的协程
     private IEnumerator ShowSuggestionCoroutine(SuggestionData suggestion)
     {
@@ -273,9 +315,13 @@ public class KiraController : MonoBehaviour
         // 记一笔账，结局要用
         SuggestionTracker.Record(suggestion);
 
-        // 2. 切换立绘
+        // 2. 切换立绘（举牌时弹一下，避免整块图生硬出现）
         if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
-        if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(true);
+        if (suggestionKiraVisual != null)
+        {
+            suggestionKiraVisual.SetActive(true);
+            StartCoroutine(PopIn(suggestionKiraVisual.transform));
+        }
         AudioManager.PlaySfx("kira", 0.65f);
 
         // 3. 等待显示时间
@@ -288,5 +334,20 @@ public class KiraController : MonoBehaviour
         // 5. 设置冷却时间并重置状态
         suggestionCooldowns[suggestion] = suggestion.cooldown;
         isShowingSuggestion = false;
+    }
+
+    private IEnumerator PopIn(Transform target)
+    {
+        Vector3 baseScale = Vector3.one;
+        float t = 0f;
+        while (t < 0.22f)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / 0.22f);
+            float s = Mathf.Lerp(0.94f, 1f, k);
+            target.localScale = baseScale * s;
+            yield return null;
+        }
+        target.localScale = baseScale;
     }
 }

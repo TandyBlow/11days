@@ -7,7 +7,8 @@ public class SaveData
     // 存档格式版本。以后改动字段语义时用它做迁移判断，现在只是写入。
     // v2：新增建议计数与伪建议原文，用于结局回收。旧存档缺这些字段时读成 0/null，行为不会崩。
     // v3：网格改成 2:1，gridOrigin.y 从 -8 下移到 -12.4；旧坐标上移 22 格，世界位置不变。
-    public const int CurrentVersion = 3;
+    // v4：新增施工阶段与作物类型；旧存档的建筑一律视为已完工。
+    public const int CurrentVersion = 4;
     public const int V3GridYOffset = 22;
 
     public int version = CurrentVersion;
@@ -45,4 +46,8 @@ public class BuildingSaveData
     public BuildingInstance.BuildingState currentState;
     public float timer;
     public int stockCounter;
+
+    // v4：田里种的作物；施工阶段（-1 = 已完工）
+    public int cropType = 1;
+    public int constructionStage = -1;
 }

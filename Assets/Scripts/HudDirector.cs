@@ -7,8 +7,11 @@ using UnityEngine.UI;
 /// <summary>游戏内 HUD 补充：人口显示 + 第一天的新手目标。</summary>
 public class HudDirector : MonoBehaviour
 {
+    private static HudDirector instance;
     private Canvas canvas;
     private TextMeshProUGUI populationText;
+    private GameObject populationChip;
+    private GameObject toastRoot;
     private GameObject objectiveCard;
     private TextMeshProUGUI objectiveText;
     private int lastPopulation = -1;
@@ -31,12 +34,52 @@ public class HudDirector : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        instance = this;
+    }
+
     private void Start()
     {
         canvas = FindObjectOfType<Canvas>();
         if (canvas == null) return;
         BuildPopulationChip();
         BuildObjectiveCard();
+    }
+
+    public static void Toast(string text)
+    {
+        instance?.ShowToast(text);
+    }
+
+    private void ShowToast(string text)
+    {
+        if (canvas == null) return;
+        if (toastRoot != null) Destroy(toastRoot);
+        var root = UiKit.CreateRect("Toast", canvas.transform);
+        root.anchorMin = new Vector2(0.5f, 1f);
+        root.anchorMax = new Vector2(0.5f, 1f);
+        root.pivot = new Vector2(0.5f, 1f);
+        root.anchoredPosition = new Vector2(0f, -206f);
+        float width = Mathf.Clamp(240f + text.Length * 26f, 400f, 960f);
+        root.sizeDelta = new Vector2(width, 56f);
+        UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.95f), false);
+        var label = UiKit.CreateText(root, "Text", text, 26f, Vector2.zero,
+            new Vector2(width - 40f, 40f), new Color(0.3f, 0.42f, 0.32f));
+        label.enableWordWrapping = false;
+        var group = root.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        toastRoot = root.gameObject;
+        StartCoroutine(ToastRoutine(group));
+    }
+
+    private System.Collections.IEnumerator ToastRoutine(CanvasGroup group)
+    {
+        float t = 0f;
+        while (t < 0.25f) { t += Time.unscaledDeltaTime; group.alpha = Mathf.Clamp01(t / 0.25f); yield return null; }
+        yield return new WaitForSecondsRealtime(2.4f);
+        t = 0f;
+        while (t < 0.5f) { t += Time.unscaledDeltaTime; group.alpha = 1f - Mathf.Clamp01(t / 0.5f); yield return null; }
     }
 
     private void BuildPopulationChip()
@@ -63,6 +106,7 @@ public class HudDirector : MonoBehaviour
         populationText.enableWordWrapping = false;
         UiKit.CreateText(root, "Label", "人口", 18f, new Vector2(-32f, -24f), new Vector2(110f, 24f),
             new Color(0.45f, 0.4f, 0.33f), TextAlignmentOptions.Left);
+        populationChip = root.gameObject;
     }
 
     private void BuildObjectiveCard()
@@ -95,6 +139,15 @@ public class HudDirector : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+
+        // 第十日演出时让画面只留下岛和字幕
+        if (gm.CurrentState == GameState.Finale)
+        {
+            if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
+            if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
+            if (toastRoot != null) toastRoot.SetActive(false);
+            return;
+        }
 
         if (gm.population != lastPopulation && populationText != null)
         {

@@ -20,6 +20,8 @@ public class BuildMenuUI : MonoBehaviour
     [Header("数据和设置")]
     private BuildingDatabase buildingDatabase;
     [SerializeField] private float animationDuration = 0.3f;
+    // 菜单打开时给右下角建造按钮让位，避免挡住最后一张卡片
+    private const float OpenX = -190f;
     [Tooltip("菜单面板贴屏幕上下边的最小留白。建造按钮变小后直接对齐会把面板顶出屏幕外")]
     [SerializeField] private float panelScreenMargin = 24f;
 
@@ -120,7 +122,7 @@ public class BuildMenuUI : MonoBehaviour
 
         // 4. 执行滑入动画
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
-        animationCoroutine = StartCoroutine(AnimatePanel(0));
+        animationCoroutine = StartCoroutine(AnimatePanel(OpenX));
     }
 
     private void CloseMenu()
@@ -183,7 +185,7 @@ public class BuildMenuUI : MonoBehaviour
         float startX = buildMenuPanelRect.anchoredPosition.x;
         float time = 0f;
         
-        bool isOpening = targetX == 0;
+        bool isOpening = Mathf.Abs(targetX - OpenX) < 0.1f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
         

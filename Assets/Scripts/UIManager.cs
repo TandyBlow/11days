@@ -79,11 +79,57 @@ public class UIManager : MonoBehaviour
     private Color moneyBaseColor;
     private Color goodsBaseColor;
 
+    private static readonly string[] DayTitles =
+    {
+        "", "海风，与陌生的她", "第一笔租金", "岛的另一面", "荡秋千的人",
+        "越来越热闹", "灰色的雾", "火光", "第十天会来吗", "她不再看你的眼睛",
+    };
+
     private void HandleDayStart(int newDay)
     {
         dayText.text = $"第{newDay}日";
         if (dayPunch != null) StopCoroutine(dayPunch);
         dayPunch = StartCoroutine(ScalePulse(dayText.rectTransform, 1.18f, 0.35f));
+        StartCoroutine(ShowDayBanner(newDay));
+    }
+
+    private IEnumerator ShowDayBanner(int day)
+    {
+        Canvas canvas = dayText != null ? dayText.canvas : FindObjectOfType<Canvas>();
+        if (canvas == null) yield break;
+
+        var root = UiKit.CreateRect("DayBanner", canvas.transform);
+        root.anchoredPosition = new Vector2(0f, 118f);
+        root.sizeDelta = new Vector2(900f, 180f);
+        var group = root.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        group.blocksRaycasts = false;
+
+        var halo = UiKit.CreateRect("Halo", root);
+        halo.sizeDelta = new Vector2(760f, 170f);
+        var haloImg = UiKit.AddImage(halo, UiKit.DotSprite, new Color(0.05f, 0.05f, 0.04f, 0.30f));
+        haloImg.raycastTarget = false;
+        halo.SetAsFirstSibling();
+
+        UiKit.CreateText(root, "Number", $"第 {day} 日", 76f, new Vector2(0f, 34f),
+            new Vector2(700f, 90f), new Color(0.99f, 0.96f, 0.88f));
+        string subtitle = day >= 0 && day < DayTitles.Length ? DayTitles[day] : "";
+        if (!string.IsNullOrEmpty(subtitle))
+        {
+            UiKit.CreateText(root, "Sub", subtitle, 28f, new Vector2(0f, -34f),
+                new Vector2(700f, 40f), new Color(0.98f, 0.93f, 0.82f, 0.85f));
+        }
+        var line = UiKit.CreateRect("Line", root);
+        line.anchoredPosition = new Vector2(0f, 4f);
+        line.sizeDelta = new Vector2(280f, 2f);
+        UiKit.AddImage(line, null, new Color(0.98f, 0.92f, 0.8f, 0.55f));
+
+        float t = 0f;
+        while (t < 0.5f) { t += Time.unscaledDeltaTime; group.alpha = Mathf.Clamp01(t / 0.5f); yield return null; }
+        yield return new WaitForSecondsRealtime(1.6f);
+        t = 0f;
+        while (t < 0.8f) { t += Time.unscaledDeltaTime; group.alpha = 1f - Mathf.Clamp01(t / 0.8f); yield return null; }
+        Destroy(root.gameObject);
     }
 
     // 【新增】显示游戏UI

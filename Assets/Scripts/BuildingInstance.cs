@@ -39,6 +39,17 @@ public class BuildingInstance : MonoBehaviour
     // 读档后首帧补连接时不能重走 ChangeState，否则会重置计时/库存
     private bool restoredFromSave;
 
+    // 施工：-1 = 已完工；0..required-1 = 施工中。自动推进，点击可加速。
+    private int constructionStage = -1;
+    private int requiredStages;
+    private float constructionTimer;
+    private GameObject scaffoldObject;
+    private static Sprite buildBubbleSpriteCache;
+    private const float AutoBuildSeconds = 5f;
+
+    // 作物：只对农田有意义，默认小麦
+    private int cropIndex = 1;
+
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
@@ -122,6 +133,13 @@ public class BuildingInstance : MonoBehaviour
         // 没被 Initialize 过的实例（例如只作为标记的喷泉对象）不执行任何逻辑
         if (buildingData == null) return;
 
+        if (IsUnderConstruction)
+        {
+            constructionTimer -= Time.deltaTime;
+            if (constructionTimer <= 0f) AdvanceConstruction(true);
+            return;
+        }
+
         // 农田的生长逻辑独立处理
         if (buildingData.buildingType == BuildingType.Farmland)
         {
@@ -165,6 +183,12 @@ public class BuildingInstance : MonoBehaviour
             // （用 Initialize 中缓存的 buildingRenderer，避免每帧 GetComponent）
             bubbleRenderer.sortingOrder = buildingRenderer.sortingOrder + 1;
         }
+
+        if (scaffoldObject != null && buildingRenderer != null)
+        {
+            var scaffoldRenderer = scaffoldObject.GetComponent<SpriteRenderer>();
+            if (scaffoldRenderer != null) scaffoldRenderer.sortingOrder = buildingRenderer.sortingOrder + 2;
+        }
     }
 
 
@@ -202,11 +226,17 @@ public class BuildingInstance : MonoBehaviour
                     break;
                 case BuildingState.waiting: // 生长中
                     if(buildingRenderer != null) buildingRenderer.sprite = growingSprite;
-                    timer = buildingData.rewardsTime; // 开始生长计时
+                    timer = CropTable.Get(cropIndex).Seconds; // 开始生长计时
                     break;
                 case BuildingState.rewardsRequired: // 可收获
                     if(buildingRenderer != null) buildingRenderer.sprite = harvestableSprite;
                     break;
+            }
+            if (buildingRenderer != null)
+            {
+                buildingRenderer.color = newState == BuildingState.plantsRequired
+                    ? Color.white
+                    : CropTable.Get(cropIndex).Tint;
             }
             return; // 农田的状态视觉逻辑到此为止
         }
@@ -255,6 +285,13 @@ public class BuildingInstance : MonoBehaviour
     {
         if (buildingData == null) return;
 
+        if (IsUnderConstruction)
+        {
+            AdvanceConstruction(false);
+            PlayPunch();
+            return;
+        }
+
         GameManager gameManager = GameManager.Instance;
         int moneyBefore = gameManager != null ? gameManager.money : 0;
         int goodsBefore = gameManager != null ? gameManager.goods : 0;
@@ -284,10 +321,8 @@ public class BuildingInstance : MonoBehaviour
                 return;
 
             case BuildingState.plantsRequired:
-                // 点击农田进行种植
-                ChangeState(BuildingState.waiting);
-                AudioManager.PlaySfx("plant", 0.8f);
-                FeedbackFx.Crystal(transform.position + Vector3.up * 0.15f, new Color(0.62f, 0.95f, 0.58f, 0.9f), 5, 0.35f);
+                // 先让玩家挑作物，选完才进入生长
+                CropPicker.Show(this);
                 break;
 
             case BuildingState.goodsRequired:
@@ -308,11 +343,12 @@ public class BuildingInstance : MonoBehaviour
             case BuildingState.rewardsRequired:
                 if (buildingData.buildingType == BuildingType.Farmland)
                 {
-                    GameManager.Instance.AddGoods(buildingData.rewards);
-                    GameManager.Instance.totalGoodsHarvested += buildingData.rewards;
+                    int harvested = CropTable.Get(cropIndex).Goods;
+                    GameManager.Instance.AddGoods(harvested);
+                    GameManager.Instance.totalGoodsHarvested += harvested;
                     ChangeState(BuildingState.plantsRequired); // 收获后变为可种植状态
                     AudioManager.PlaySfx("harvest", 0.9f);
-                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{buildingData.rewards} 货物", new Color(0.72f, 0.95f, 0.68f));
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{harvested} 货物", new Color(0.72f, 0.95f, 0.68f));
                     FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
                 }
                 else // 住宅和商业
@@ -429,9 +465,11 @@ public class BuildingInstance : MonoBehaviour
         // 顺序很重要：ChangeState 会把 timer / stockCounter 重置成该状态的初始值
         // （农田的生长计时、商业的库存），所以必须先用存档值完成状态切换，再用存档值覆盖，
         // 否则读档后农田会重新开始生长、商业库存会回满（等于把玩家付的货退回去）。
+        cropIndex = Mathf.Clamp(data.cropType, 0, CropTable.All.Length - 1);
         ChangeState(data.currentState);
         this.timer = data.timer;
         this.stockCounter = data.stockCounter;
+        ApplyConstructionStage(data.constructionStage);
         restoredFromSave = true;
     }
 
@@ -445,8 +483,145 @@ public class BuildingInstance : MonoBehaviour
             gridY = gridY,
             currentState = this.currentState,
             timer = this.timer,
-            stockCounter = this.stockCounter
+            stockCounter = this.stockCounter,
+            cropType = this.cropIndex,
+            constructionStage = this.constructionStage
         };
+    }
+
+    // ------------------------------------------------------------------ 施工
+    public bool IsUnderConstruction => constructionStage >= 0;
+    public int ConstructionStage => constructionStage;
+    public int RequiredStages => requiredStages;
+    public string CropName => CropTable.Get(cropIndex).Name;
+    public int CropIndex => cropIndex;
+
+    private static int RequiredStagesFor(int cost)
+    {
+        if (cost < 500) return 2;
+        if (cost < 3000) return 3;
+        return 4;
+    }
+
+    /// 新放置的住宅/商铺先进入工地状态；道路、农田、装饰直接完工。
+    public void BeginConstruction()
+    {
+        if (buildingData == null) return;
+        if (buildingData.buildingType != BuildingType.Residential && buildingData.buildingType != BuildingType.Commercial)
+        {
+            constructionStage = -1;
+            return;
+        }
+        requiredStages = RequiredStagesFor(buildingData.cost);
+        constructionStage = 0;
+        constructionTimer = AutoBuildSeconds;
+        ShowConstructionVisuals();
+    }
+
+    public void ApplyConstructionStage(int stage)
+    {
+        if (buildingData == null) return;
+        bool canConstruct = buildingData.buildingType == BuildingType.Residential
+                            || buildingData.buildingType == BuildingType.Commercial;
+        if (!canConstruct || stage < 0)
+        {
+            constructionStage = -1;
+            return;
+        }
+        requiredStages = RequiredStagesFor(buildingData.cost);
+        constructionStage = Mathf.Clamp(stage, 0, requiredStages);
+        if (constructionStage >= requiredStages)
+        {
+            constructionStage = -1;
+            return;
+        }
+        ShowConstructionVisuals();
+    }
+
+    private void ShowConstructionVisuals()
+    {
+        if (buildingRenderer != null)
+        {
+            float t = requiredStages <= 1 ? 1f : constructionStage / (float)(requiredStages - 1);
+            buildingRenderer.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.55f, 0.85f, t));
+        }
+
+        if (scaffoldObject == null)
+        {
+            Sprite scaffold = Resources.Load<Sprite>("UI/Scaffold");
+            if (scaffold != null)
+            {
+                scaffoldObject = new GameObject("Scaffold");
+                scaffoldObject.transform.SetParent(transform, false);
+                scaffoldObject.transform.localPosition = Vector3.zero;
+                var sr = scaffoldObject.AddComponent<SpriteRenderer>();
+                sr.sprite = scaffold;
+                sr.sortingLayerID = buildingRenderer != null
+                    ? buildingRenderer.sortingLayerID
+                    : SortingLayer.NameToID("Building");
+                sr.sortingOrder = buildingRenderer != null ? buildingRenderer.sortingOrder + 2 : 1000;
+            }
+        }
+
+        if (interactionBubble != null && bubbleRenderer != null)
+        {
+            if (buildBubbleSpriteCache == null) buildBubbleSpriteCache = Resources.Load<Sprite>("UI/bubble_build");
+            if (buildBubbleSpriteCache != null) bubbleRenderer.sprite = buildBubbleSpriteCache;
+            interactionBubble.SetActive(true);
+        }
+    }
+
+    private void AdvanceConstruction(bool automatic)
+    {
+        if (!IsUnderConstruction) return;
+        constructionStage++;
+        constructionTimer = AutoBuildSeconds;
+
+        if (!automatic)
+        {
+            AudioManager.PlaySfx("build_advance", 0.75f, Random.Range(0.95f, 1.05f));
+            FeedbackFx.Crystal(transform.position + Vector3.up * 0.25f,
+                new Color(0.88f, 0.8f, 0.62f, 0.9f), 6, 0.55f);
+        }
+
+        if (constructionStage >= requiredStages) CompleteConstruction(false);
+        else ShowConstructionVisuals();
+    }
+
+    private void CompleteConstruction(bool silent)
+    {
+        constructionStage = -1;
+        if (scaffoldObject != null)
+        {
+            Destroy(scaffoldObject);
+            scaffoldObject = null;
+        }
+        if (buildingRenderer != null) buildingRenderer.color = Color.white;
+
+        if (!silent)
+        {
+            AudioManager.PlaySfx("build", 0.85f);
+            FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f,
+                new Color(0.9f, 0.82f, 0.6f, 0.95f), 10, 0.9f);
+            FeedbackFx.Popup(transform.position + Vector3.up * 0.55f, "完工", new Color(0.7f, 0.95f, 0.72f));
+        }
+        ChangeState(BuildingState.waiting);
+    }
+
+    // ------------------------------------------------------------------ 种植
+    public void PlantCrop(int index)
+    {
+        if (buildingData == null || buildingData.buildingType != BuildingType.Farmland) return;
+        if (currentState != BuildingState.plantsRequired) return;
+
+        cropIndex = Mathf.Clamp(index, 0, CropTable.All.Length - 1);
+        ChangeState(BuildingState.waiting);
+        timer = CropTable.Get(cropIndex).Seconds;
+        AudioManager.PlaySfx("plant", 0.85f);
+        FeedbackFx.Crystal(transform.position + Vector3.up * 0.15f,
+            new Color(0.62f, 0.95f, 0.58f, 0.9f), 5, 0.35f);
+        FeedbackFx.Popup(transform.position + Vector3.up * 0.35f,
+            CropTable.Get(cropIndex).Name + " 种下了", new Color(0.75f, 0.95f, 0.7f));
     }
     
     public BuildingData GetBuildingData()

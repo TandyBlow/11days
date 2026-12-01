@@ -11,6 +11,9 @@ public class TowerAI : MonoBehaviour
 
     void Update()
     {
+        // 场景卸载/结局收尾时 FinaleManager 可能先于塔消失，不能让它刷空引用
+        if (FinaleManager.Instance == null) return;
+
         // --- 修改开始：增加对目标是否存活的更严谨判断 ---
         // 如果目标被摧毁 (gameObject 变为 null)，或者其 Health 组件被禁用/移除
         if (targetMonster != null && (targetMonster.gameObject == null || !targetMonster.enabled))
