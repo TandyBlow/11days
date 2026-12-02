@@ -111,6 +111,12 @@ public class PauseMenu : MonoBehaviour
         OverlayPanels.HideSettings();
     }
 
+    // 覆盖层关闭后恢复暂停面板；paused/timeScale 不动
+    private void RestoreAfterOverlay()
+    {
+        if (paused && panelRoot != null) panelRoot.SetActive(true);
+    }
+
     private void BuildPanel()
     {
         if (panelRoot != null)
@@ -137,11 +143,13 @@ public class PauseMenu : MonoBehaviour
         UiKit.CreateButton(panel, "继续游戏", new Vector2(420f, 92f), new Vector2(0f, 140f), Resume, 36f);
         UiKit.CreateButton(panel, "音量设置", new Vector2(420f, 92f), new Vector2(0f, 30f), () =>
         {
-            OverlayPanels.ShowSettings(canvas);
+            OverlayPanels.ShowSettings(canvas, RestoreAfterOverlay);
+            if (OverlayPanels.SettingsVisible) panelRoot.SetActive(false);
         }, 36f);
         UiKit.CreateButton(panel, "玩法说明", new Vector2(420f, 92f), new Vector2(0f, -80f), () =>
         {
-            OverlayPanels.ShowHelp(canvas);
+            OverlayPanels.ShowHelp(canvas, RestoreAfterOverlay);
+            if (OverlayPanels.HelpVisible) panelRoot.SetActive(false);
         }, 36f);
         var quit = UiKit.CreateButton(panel, "回到主菜单", new Vector2(420f, 92f), new Vector2(0f, -190f), ConfirmQuit, 34f);
         quitLabel = quit.GetComponentInChildren<TextMeshProUGUI>();

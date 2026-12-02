@@ -1,4 +1,5 @@
 // OverlayPanels.cs
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,13 +9,15 @@ public static class OverlayPanels
 {
     private static GameObject settingsRoot;
     private static GameObject helpRoot;
+    private static Action settingsClosed;
+    private static Action helpClosed;
     private static Canvas activeCanvas;
 
     private static Canvas ResolveCanvas(Canvas canvas)
     {
         if (canvas != null) return canvas;
         if (UIManager.Instance != null && UIManager.Instance.MainCanvas != null) return UIManager.Instance.MainCanvas;
-        return Object.FindObjectOfType<Canvas>();
+        return UnityEngine.Object.FindObjectOfType<Canvas>();
     }
 
     private static GameObject CreateRoot(Canvas canvas, string name)
@@ -29,13 +32,14 @@ public static class OverlayPanels
         return root.gameObject;
     }
 
-    public static void ShowSettings(Canvas canvas)
+    public static void ShowSettings(Canvas canvas, Action onClosed = null)
     {
         canvas = ResolveCanvas(canvas);
         if (canvas == null) return;
-        if (settingsRoot != null) Object.Destroy(settingsRoot);
+        if (settingsRoot != null) HideSettings();
         activeCanvas = canvas;
         settingsRoot = CreateRoot(canvas, "SettingsOverlay");
+        settingsClosed = onClosed;
 
         var panel = UiKit.CreatePanel(settingsRoot.transform, "SettingsPanel", new Vector2(880f, 700f));
         UiKit.CreateText(panel, "Title", "设置", 52f, new Vector2(0f, 280f), new Vector2(400f, 70f));
@@ -69,19 +73,23 @@ public static class OverlayPanels
 
     public static void HideSettings()
     {
-        if (settingsRoot != null) Object.Destroy(settingsRoot);
+        if (settingsRoot != null) UnityEngine.Object.Destroy(settingsRoot);
         settingsRoot = null;
+        Action cb = settingsClosed;
+        settingsClosed = null;
+        cb?.Invoke();
     }
 
     public static bool SettingsVisible => settingsRoot != null;
 
-    public static void ShowHelp(Canvas canvas)
+    public static void ShowHelp(Canvas canvas, Action onClosed = null)
     {
         canvas = ResolveCanvas(canvas);
         if (canvas == null) return;
-        if (helpRoot != null) Object.Destroy(helpRoot);
+        if (helpRoot != null) HideHelp();
         activeCanvas = canvas;
         helpRoot = CreateRoot(canvas, "HelpOverlay");
+        helpClosed = onClosed;
 
         var panel = UiKit.CreatePanel(helpRoot.transform, "HelpPanel", new Vector2(1000f, 780f));
         UiKit.CreateText(panel, "Title", "岛上的规矩", 50f, new Vector2(0f, 322f), new Vector2(500f, 66f));
@@ -105,8 +113,11 @@ public static class OverlayPanels
 
     public static void HideHelp()
     {
-        if (helpRoot != null) Object.Destroy(helpRoot);
+        if (helpRoot != null) UnityEngine.Object.Destroy(helpRoot);
         helpRoot = null;
+        Action cb = helpClosed;
+        helpClosed = null;
+        cb?.Invoke();
     }
 
     public static bool HelpVisible => helpRoot != null;
