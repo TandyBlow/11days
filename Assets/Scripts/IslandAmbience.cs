@@ -23,6 +23,13 @@ public class IslandAmbience : MonoBehaviour
     private Sprite dot;
     private Camera cam;
 
+    [Header("日期氛围")]
+    [SerializeField] private Color moteEarly = new Color(1f, 0.96f, 0.82f);
+    [SerializeField] private Color moteLate = new Color(1f, 0.78f, 0.62f);
+    [SerializeField] private float windEarly = 0.9f;
+    [SerializeField] private float windLate = 1.15f;
+    private float dayMood;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
@@ -39,12 +46,29 @@ public class IslandAmbience : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        GameManager.OnDayStart += HandleDayStart;
+    }
+
+    private void OnDisable()
+    {
+        GameManager.OnDayStart -= HandleDayStart;
+    }
+
     private void Start()
     {
         cam = Camera.main;
         dot = MenuSpriteFactory.CreateSoftDot(32);
         BuildMotes(26);
         BuildCloudShadows(0); // 大块软阴影会盖在建筑/树冠上，关闭
+        WindSway.GlobalStrength = windEarly;
+    }
+
+    private void HandleDayStart(int day)
+    {
+        dayMood = Mathf.Clamp01((day - 1) / 8f);
+        WindSway.GlobalStrength = Mathf.Lerp(windEarly, windLate, dayMood);
     }
 
     private void BuildMotes(int count)
@@ -110,8 +134,9 @@ public class IslandAmbience : MonoBehaviour
             float x = m.origin.x + Mathf.Sin(m.age * 0.7f + m.phase) * m.sway;
             float y = m.origin.y + m.age * m.speed;
             m.tr.position = new Vector3(x, y, 0f);
-            float alpha = Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI) * 0.5f;
-            m.sr.color = new Color(1f, 0.96f, 0.82f, alpha);
+            Color tint = Color.Lerp(moteEarly, moteLate, dayMood);
+            float alpha = Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI) * 0.5f * (1f - 0.2f * dayMood);
+            m.sr.color = new Color(tint.r, tint.g, tint.b, alpha);
             motes[i] = m;
         }
 

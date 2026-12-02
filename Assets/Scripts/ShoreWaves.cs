@@ -42,9 +42,9 @@ public class ShoreWaves : MonoBehaviour
         Sprite sparkle = Resources.Load<Sprite>("Ground/Water/water_glints");
         if (islandRenderer == null || waves == null || sparkle == null) return false;
 
-        waveA = CreateLayer(island.transform, "WaveA", waves, islandRenderer, 1, 0.28f);
-        waveB = CreateLayer(island.transform, "WaveB", waves, islandRenderer, 2, 0.10f);
-        glints = CreateLayer(island.transform, "Glints", sparkle, islandRenderer, 3, 0.45f);
+        waveA = CreateLayer(island.transform, "WaveA", waves, islandRenderer, 2, 0.24f);
+        waveB = CreateLayer(island.transform, "WaveB", waves, islandRenderer, 3, 0.10f);
+        glints = CreateLayer(island.transform, "Glints", sparkle, islandRenderer, 4, 0.38f);
         waveATr = waveA.transform;
         waveBTr = waveB.transform;
         glintsTr = glints.transform;
@@ -80,18 +80,18 @@ public class ShoreWaves : MonoBehaviour
         float t = Time.time;
 
         // 两层同一张浪花错相呼吸，合成后像缓慢推进的浪带
-        float a = 0.28f + 0.18f * Mathf.Sin(t * 0.35f);
-        float b = 0.28f + 0.18f * Mathf.Sin(t * 0.35f + Mathf.PI);
+        float a = 0.24f + 0.10f * Mathf.Sin(t * 0.14f);
+        float b = 0.24f + 0.10f * Mathf.Sin(t * 0.14f + Mathf.PI);
         SetAlpha(waveA, a);
         SetAlpha(waveB, b);
 
         // 极小的潮汐缩放：不会让浪花离开岸线，但能感到水在动
-        float tide = 0.003f * Mathf.Sin(t * 0.18f);
+        float tide = 0.002f * Mathf.Sin(t * 0.12f);
         waveATr.localScale = Vector3.one * (1f + tide);
         waveBTr.localScale = Vector3.one * (1f - tide * 1.4f);
 
-        SetAlpha(glints, 0.40f + 0.18f * Mathf.Sin(t * 0.9f + 1.3f));
-        glintsTr.localScale = Vector3.one * (1f + 0.0015f * Mathf.Sin(t * 0.7f));
+        SetAlpha(glints, 0.38f + 0.10f * Mathf.Sin(t * 0.35f + 1.3f));
+        glintsTr.localScale = Vector3.one * (1f + 0.001f * Mathf.Sin(t * 0.7f));
     }
 
     private static void SetAlpha(SpriteRenderer sr, float alpha)
