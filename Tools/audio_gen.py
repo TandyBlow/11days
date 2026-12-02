@@ -483,7 +483,7 @@ def render_amb_sea():
     stereo = np.stack([x * 0.35, np.roll(x, 311) * 0.33], axis=1)
     loop_n = int(dur * sr)
     stereo = loop_wrap(stereo, dur, sr)
-    return master_stereo(stereo, -14.0, fade_loop_samples=int(0.05 * sr))
+    return master_stereo(stereo, -6.0, fade_loop_samples=int(0.05 * sr))
 
 
 def render_amb_wind():
@@ -497,7 +497,34 @@ def render_amb_wind():
     x = lowpass(x, sr, 1200)
     stereo = np.stack([x * 0.22, np.roll(x, 977) * 0.2], axis=1)
     stereo = loop_wrap(stereo, dur, sr)
-    return master_stereo(stereo, -18.0, fade_loop_samples=int(0.05 * sr))
+    return master_stereo(stereo, -6.0, fade_loop_samples=int(0.05 * sr))
+
+
+def render_amb_birds():
+    sr = SR_MUSIC
+    dur = 40.0
+    n = int(sr * dur)
+    stereo = np.zeros((n, 2))
+    local_rng = np.random.default_rng(20261203)
+    for call in range(22):
+        t0 = local_rng.uniform(0.8, dur - 1.2)
+        pan = local_rng.uniform(-0.75, 0.75)
+        base = local_rng.uniform(2300, 3300)
+        notes = int(local_rng.integers(2, 5))
+        for j in range(notes):
+            ln = int(local_rng.uniform(0.05, 0.11) * sr)
+            t = np.arange(ln) / sr
+            f0 = base * local_rng.uniform(0.9, 1.1)
+            f1 = f0 * local_rng.uniform(1.15, 1.45)
+            phase = 2 * np.pi * np.cumsum(np.linspace(f0, f1, ln)) / sr
+            x = np.sin(phase) * np.hanning(ln)
+            x += 0.25 * np.sin(2 * phase) * np.hanning(ln)
+            x *= local_rng.uniform(0.08, 0.2)
+            p = panned(x, pan)
+            at = t0 + j * local_rng.uniform(0.12, 0.2)
+            add(stereo[:, 0], p[:, 0], at, sr)
+            add(stereo[:, 1], p[:, 1], at, sr)
+    return master_stereo(stereo, -6.0, fade_loop_samples=int(0.05 * sr))
 
 
 # ---------------------------------------------------------------- sfx
@@ -779,6 +806,7 @@ def main():
         "sting_true": render_sting_true(),
         "amb_sea": render_amb_sea(),
         "amb_wind": render_amb_wind(),
+        "amb_birds": render_amb_birds(),
     }
     for name, data in music.items():
         write_wav(os.path.join(OUT_MUSIC, name + ".wav"), data, SR_MUSIC)

@@ -18,18 +18,24 @@ public class AudioManager : MonoBehaviour
     public const string KeySfx = "vol_sfx";
 
     private const float MusicGain = 0.60f;
-    private const float AmbienceGain = 0.55f;
+    private const float AmbienceGain = 1.0f;
 
     private AudioSource musicA;
     private AudioSource musicB;
     private AudioSource ambienceSource;
+    private AudioSource ambienceBirds;
+    private AudioSource ambienceWind;
     private AudioSource[] sfxSources;
     private int sfxCursor;
     private bool musicAIsCurrent = true;
     private float musicFadeToken;
     private string currentMusicName;
     private float pendingMenuMusicDelay;
+    private float seaLevel = 0.7f;
+    private float birdLevel;
+    private float windLevel;
     private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+    private readonly Dictionary<string, float> lastSfxAt = new Dictionary<string, float>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -61,6 +67,16 @@ public class AudioManager : MonoBehaviour
         {
             HandleSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
+        StartCoroutine(EnsureAmbience());
+    }
+
+    private IEnumerator EnsureAmbience()
+    {
+        // 场景加载极早期 Resources 可能还没就绪；一帧后补一次
+        yield return null;
+        if (ambienceSource.clip == null) PlayAmbienceInternal("amb_sea", 0.7f, 1.5f);
+        if (ambienceBirds.clip == null) PlayLoopLayer(ambienceBirds, "amb_birds", birdLevel, 1.5f);
+        if (ambienceWind.clip == null) PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 1.5f);
     }
 
     private void OnDestroy()
@@ -76,6 +92,8 @@ public class AudioManager : MonoBehaviour
         musicA = NewSource("MusicA", true);
         musicB = NewSource("MusicB", true);
         ambienceSource = NewSource("Ambience", true);
+        ambienceBirds = NewSource("AmbienceBirds", true);
+        ambienceWind = NewSource("AmbienceWind", true);
         sfxSources = new AudioSource[10];
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = NewSource("Sfx" + i, false);
     }
@@ -103,7 +121,7 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.SetFloat(KeySfx, Mathf.Clamp01(sfx));
         PlayerPrefs.Save();
         ApplyMusicVolume();
-        ambienceSource.volume = AmbienceGain * MasterVolume * 0.5f;
+        ApplyAmbienceLevels();
     }
 
     private float MusicTargetVolume => MusicGain * MasterVolume * MusicVolume;
@@ -133,6 +151,9 @@ public class AudioManager : MonoBehaviour
     {
         AudioClip clip = LoadClip("Audio/Sfx/", clipName);
         if (clip == null) return;
+        // 连续点击同一音效时避免相位叠加成噪音
+        if (lastSfxAt.TryGetValue(clipName, out float last) && Time.unscaledTime - last < 0.03f) return;
+        lastSfxAt[clipName] = Time.unscaledTime;
 
         var src = sfxSources[sfxCursor];
         sfxCursor = (sfxCursor + 1) % sfxSources.Length;
@@ -194,27 +215,63 @@ public class AudioManager : MonoBehaviour
 
     private void PlayAmbienceInternal(string clipName, float volume, float fade)
     {
-        if (ambienceSource.clip != null && ambienceSource.clip.name == clipName) return;
         AudioClip clip = LoadClip("Audio/Music/", clipName);
         if (clip == null) return;
-        ambienceSource.clip = clip;
-        ambienceSource.loop = true;
-        ambienceSource.volume = 0f;
-        ambienceSource.Play();
-        StartCoroutine(FadeAmbience(volume * AmbienceGain * MasterVolume * 0.5f, fade));
+        if (ambienceSource.clip == null || ambienceSource.clip.name != clipName)
+        {
+            ambienceSource.clip = clip;
+            ambienceSource.loop = true;
+            ambienceSource.volume = 0f;
+            ambienceSource.Play();
+        }
+        seaLevel = volume;
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, fade));
     }
 
-    private IEnumerator FadeAmbience(float target, float duration)
+    private void PlayLoopLayer(AudioSource src, string clipName, float level, float fade)
     {
-        float start = ambienceSource.volume;
+        AudioClip clip = LoadClip("Audio/Music/", clipName);
+        if (clip == null) return;
+        if (src.clip == null || src.clip.name != clipName)
+        {
+            src.clip = clip;
+            src.loop = true;
+            src.volume = 0f;
+            src.Play();
+        }
+        StartCoroutine(FadeSource(src, level * AmbienceGain * MasterVolume, fade));
+    }
+
+    private IEnumerator FadeSource(AudioSource src, float target, float duration)
+    {
+        float start = src.volume;
         float t = 0f;
         while (t < duration)
         {
             t += Time.unscaledDeltaTime;
-            ambienceSource.volume = Mathf.Lerp(start, target, Mathf.Clamp01(t / Mathf.Max(0.01f, duration)));
+            src.volume = Mathf.Lerp(start, target, Mathf.Clamp01(t / Mathf.Max(0.01f, duration)));
             yield return null;
         }
-        ambienceSource.volume = target;
+        src.volume = target;
+    }
+
+    private void ApplyAmbienceLevels()
+    {
+        float m = MasterVolume * AmbienceGain;
+        ambienceSource.volume = seaLevel * m;
+        ambienceBirds.volume = birdLevel * m;
+        ambienceWind.volume = windLevel * m;
+    }
+
+    private void SetAmbienceForDay(int day)
+    {
+        if (day <= 3) { seaLevel = 0.7f; birdLevel = 0.5f; windLevel = 0.15f; }
+        else if (day <= 6) { seaLevel = 0.65f; birdLevel = 0.22f; windLevel = 0.32f; }
+        else if (day < 10) { seaLevel = 0.6f; birdLevel = 0.05f; windLevel = 0.5f; }
+        else { seaLevel = 0.45f; birdLevel = 0f; windLevel = 0.65f; }
+        PlayLoopLayer(ambienceBirds, "amb_birds", birdLevel, 2.5f);
+        PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 2.5f);
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 2.5f));
     }
 
     // ------------------------------------------------------------------ scene flow
@@ -224,8 +281,9 @@ public class AudioManager : MonoBehaviour
         string name = scene.name;
         if (name == "MainMenu" || name == "SplashScene")
         {
-            ambienceSource.Stop();
-            PlayAmbienceInternal("amb_sea", 0.5f, 2.5f);
+            PlayAmbienceInternal("amb_sea", 0.6f, 2.5f);
+            PlayLoopLayer(ambienceBirds, "amb_birds", 0.2f, 2.5f);
+            PlayLoopLayer(ambienceWind, "amb_wind", 0f, 1.5f);
             if (pendingMenuMusicDelay > 0f)
             {
                 float delay = pendingMenuMusicDelay;
@@ -241,9 +299,14 @@ public class AudioManager : MonoBehaviour
 
         if (name == "SampleScene")
         {
-            PlayAmbienceInternal("amb_sea", 0.55f, 2.5f);
+            PlayAmbienceInternal("amb_sea", 0.7f, 2.5f);
             GameManager gm = GameManager.Instance;
-            if (gm != null && gm.CurrentState == GameState.Finale) return;
+            if (gm != null && gm.CurrentState == GameState.Finale)
+            {
+                SetFinaleAmbience();
+                return;
+            }
+            SetAmbienceForDay(gm != null ? gm.day : 1);
             PlayMusicInternal(MusicForDay(gm != null ? gm.day : 1), 2.5f);
         }
     }
@@ -265,6 +328,7 @@ public class AudioManager : MonoBehaviour
     {
         PlaySfxInternal("day_start", 0.55f, 1f);
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale) return;
+        SetAmbienceForDay(day);
         PlayMusicInternal(day >= 6 ? "music_unease" : "music_day", 2.0f);
     }
 
@@ -278,7 +342,17 @@ public class AudioManager : MonoBehaviour
     {
         PlaySfxInternal("finale_start", 0.9f, 1f);
         PlayMusicInternal("music_finale", 1.2f);
-        PlayAmbienceInternal("amb_wind", 0.35f, 3f);
+        SetFinaleAmbience();
+    }
+
+    private void SetFinaleAmbience()
+    {
+        seaLevel = 0.4f;
+        birdLevel = 0f;
+        windLevel = 0.7f;
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 3f));
+        StartCoroutine(FadeSource(ambienceBirds, 0f, 2f));
+        PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 3f);
     }
 
     public void PlayEndingSting(string ending)
@@ -332,8 +406,12 @@ public class AudioManager : MonoBehaviour
         string key = folder + clipName;
         if (clips.TryGetValue(key, out AudioClip cached)) return cached;
         AudioClip clip = Resources.Load<AudioClip>(key);
+        if (clip == null)
+        {
+            Debug.LogWarning("[AudioManager] 缺少音频资源: " + key);
+            return null;
+        }
         clips[key] = clip;
-        if (clip == null) Debug.LogWarning("[AudioManager] 缺少音频资源: " + key);
         return clip;
     }
 
