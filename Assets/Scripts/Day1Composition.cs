@@ -46,7 +46,7 @@ public class Day1Composition : MonoBehaviour
 
         Camera cam = Camera.main;
         if (cam == null) return;
-        if (fountain != null) fountain.transform.localScale = Vector3.one * 0.10f;
+        if (fountain != null) fountain.transform.localScale = Vector3.one * 0.08f;
         if (kira != null)
         {
             float kiraScale = Layout == 1 ? 0.66f : (Layout == 2 ? 0.70f : 0.75f);
