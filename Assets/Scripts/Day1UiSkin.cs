@@ -206,8 +206,7 @@ public class Day1UiSkin : MonoBehaviour
     {
         KiraController kira = Object.FindObjectOfType<KiraController>();
         if (kira == null) return;
-        var field = typeof(KiraController).GetField("suggestionKiraVisual", BindingFlags.Instance | BindingFlags.NonPublic);
-        var visual = field?.GetValue(kira) as GameObject;
+        var visual = kira.SuggestionKiraVisual;
         if (visual == null) return;
         Image note = null;
         foreach (var img in visual.GetComponentsInChildren<Image>(true))
@@ -222,12 +221,12 @@ public class Day1UiSkin : MonoBehaviour
         if (paper != null) { note.sprite = paper; note.type = Image.Type.Simple; }
         note.rectTransform.sizeDelta = new Vector2(420f, 272f);
         note.color = Color.white;
-        var text = note.GetComponentInChildren<TMP_Text>(true);
+        var text = kira.SuggestionText;
         if (text != null) { text.color = new Color(0.24f, 0.19f, 0.15f, 1f); text.fontSize = 36f; text.lineSpacing = 8f; }
         if (note.transform.Find("KiraStamp") == null)
         {
             var stamp = UiKit.CreateText(note.transform, "KiraStamp", "琪拉", 20f,
-                new Vector2(-168f, 116f), new Vector2(90f, 26f), Gold, TextAlignmentOptions.Left);
+                new Vector2(-146f, 100f), new Vector2(90f, 26f), Gold, TextAlignmentOptions.Left);
             stamp.enableWordWrapping = false;
         }
     }

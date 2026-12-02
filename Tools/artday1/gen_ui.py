@@ -105,10 +105,6 @@ ImageDraw.Draw(sh).rounded_rectangle([14 * S, 18 * S, (w - 10) * S, (h - 4) * S]
 im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8 * S)))
 d.rounded_rectangle([10 * S, 10 * S, (w - 14) * S, (h - 12) * S], radius=10 * S,
                     fill=(252, 246, 232, 255), outline=(204, 174, 120, 255), width=int(2 * S))
-# 纸纹
-for i in range(18):
-    y = 26 + i * 16
-    d.line([(26 * S, y * S), ((w - 30) * S, y * S)], fill=(120, 96, 72, 12), width=int(1 * S))
 # 顶部小钉
 d.ellipse([(w // 2 - 10) * S, 2 * S, (w // 2 + 10) * S, 22 * S], fill=(224, 180, 104, 255), outline=(150, 112, 62, 255), width=int(1.4 * S))
 d.ellipse([(w // 2 - 4) * S, 6 * S, (w // 2 + 2) * S, 12 * S], fill=(255, 240, 200, 220))

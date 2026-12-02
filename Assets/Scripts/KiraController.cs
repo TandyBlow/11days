@@ -53,6 +53,9 @@ public class KiraController : MonoBehaviour
     [Tooltip("建议没有填 triggerValue 时，低货物建议的默认阈值")]
     [SerializeField] private float defaultLowGoodsThreshold = 20f;
 
+    public GameObject SuggestionKiraVisual => suggestionKiraVisual;
+    public TextMeshProUGUI SuggestionText => suggestionText;
+
     // 内部状态
     private Dictionary<SuggestionData, float> suggestionCooldowns = new Dictionary<SuggestionData, float>();
     private bool isShowingSuggestion = false;
