@@ -82,3 +82,6 @@ Packages/manifest.json.bak-before-locus
 # --- AI 出图中间产物与素材备份（本地） ---
 ArtSource/Day1/gen/
 ArtSource/Backup/
+
+# Python 缓存
+__pycache__/
