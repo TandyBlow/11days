@@ -73,3 +73,8 @@ Assets/InitTestScene*.unity.meta
 
 # 第三方验收材料（本地打包，不入库）
 Acceptance_*/
+Acceptance_*.zip
+Acceptance_*.zip.sha256
+
+# 本地工具改动前的备份
+Packages/manifest.json.bak-before-locus
