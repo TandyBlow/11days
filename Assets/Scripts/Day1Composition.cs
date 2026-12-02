@@ -62,7 +62,7 @@ public class Day1Composition : MonoBehaviour
             Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
             SetResourcesTopCenter();
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(640f, 62f));
+            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f));
         }
         else if (Layout == 1)
         {
@@ -72,7 +72,7 @@ public class Day1Composition : MonoBehaviour
             Move("Day_text", new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(-226f, -42f), new Vector2(130f, 56f));
             SetResourcesTopLeft(-70f);
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-70f, -230f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(640f, 62f));
+            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f));
             Move("PauseButton", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-300f, -24f), new Vector2(78f, 78f));
         }
         else
@@ -83,7 +83,7 @@ public class Day1Composition : MonoBehaviour
             Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
             SetResourcesTopLeft(-250f);
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 370f), new Vector2(640f, 62f));
+            Move("ObjectiveCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 370f));
         }
     }
 
@@ -118,7 +118,7 @@ public class Day1Composition : MonoBehaviour
         Apply(Layout);
     }
 
-    private void Move(string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size)
+    private void Move(string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2? size = null)
     {
         Transform t = Find(panel, name);
         if (t == null) t = Find(canvas.transform, name);
@@ -127,7 +127,7 @@ public class Day1Composition : MonoBehaviour
         rt.anchorMin = rt.anchorMax = anchor;
         rt.pivot = pivot;
         rt.anchoredPosition = pos;
-        rt.sizeDelta = size;
+        if (size.HasValue) rt.sizeDelta = size.Value;
     }
 
     private static Transform Find(Transform root, string name)

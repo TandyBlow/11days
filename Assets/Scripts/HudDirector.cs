@@ -207,6 +207,7 @@ public class HudDirector : MonoBehaviour
             default: hint = "今天的基础操作都会了。剩下的时间，看你想把岛变成什么样。"; break;
         }
         objectiveText.text = hint;
+        FitObjectiveCard();
 
         if (stage == 3)
         {
@@ -214,6 +215,30 @@ public class HudDirector : MonoBehaviour
             Invoke(nameof(HideObjective), 5f);
             objectiveText.color = new Color(0.2f, 0.45f, 0.3f);
         }
+    }
+
+    // 宽度随 Canvas 宽度自适应；超过上限换行并加高
+    private void FitObjectiveCard()
+    {
+        if (objectiveText == null || objectiveCard == null) return;
+
+        var card = (RectTransform)objectiveCard.transform;
+        RectTransform parent = card.parent as RectTransform;
+        float canvasWidth = parent != null ? parent.rect.width : 1920f;
+        float maxCardWidth = Mathf.Clamp(canvasWidth - 640f, 660f, 1400f);
+        float maxTextWidth = Mathf.Max(200f, maxCardWidth - 84f);
+
+        Vector2 unwrapped = objectiveText.GetPreferredValues();
+        bool wraps = unwrapped.x > maxTextWidth;
+        objectiveText.enableWordWrapping = wraps;
+
+        float textWidth = Mathf.Clamp(unwrapped.x, 200f, maxTextWidth);
+        float textHeight = wraps
+            ? Mathf.Max(56f, objectiveText.GetPreferredValues(objectiveText.text, textWidth, 0f).y)
+            : 56f;
+
+        objectiveText.rectTransform.sizeDelta = new Vector2(textWidth, textHeight);
+        card.sizeDelta = new Vector2(textWidth + 84f, Mathf.Max(62f, textHeight + 6f));
     }
 
     private void HideObjective()
