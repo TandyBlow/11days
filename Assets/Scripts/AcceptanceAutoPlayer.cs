@@ -85,7 +85,14 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     {
         if (bm == null || bm.GetGrid() == null) return;
         var all = bm.GetGrid().GetAllPlacedObjects();
-        // 每 tick 只做一个操作，接近玩家点击节奏
+        BuildingInstance construction = null;
+        BuildingInstance residential = null;
+        BuildingInstance commercialRestock = null;
+        BuildingInstance commercialSale = null;
+        BuildingInstance farmHarvest = null;
+        BuildingInstance farmPlant = null;
+
+        // 每 tick 只做一个操作，先商铺/租金，再农田，最后施工
         foreach (var po in all)
         {
             var inst = po.GetInstance();
@@ -93,49 +100,36 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             if (inst == null || data == null) continue;
             if (inst.IsUnderConstruction)
             {
-                inst.HandleInteraction();
-                interactions++;
-                return;
+                construction ??= inst;
+                continue;
             }
-            if (data.buildingType == BuildingType.Farmland)
+            if (data.buildingType == BuildingType.Commercial)
             {
-                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
-                {
-                    inst.HandleInteraction();
-                    interactions++;
-                    return;
-                }
-                if (inst.CurrentState == BuildingInstance.BuildingState.plantsRequired)
-                {
-                    inst.PlantCrop(0);
-                    interactions++;
-                    return;
-                }
-            }
-            else if (data.buildingType == BuildingType.Commercial)
-            {
-                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
-                {
-                    inst.HandleInteraction();
-                    interactions++;
-                    return;
-                }
-                if (inst.CurrentState == BuildingInstance.BuildingState.goodsRequired
-                    && gm.goods >= data.goodsNeeded)
-                {
-                    inst.HandleInteraction();
-                    interactions++;
-                    return;
-                }
+                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) commercialSale = inst;
+                else if (inst.CurrentState == BuildingInstance.BuildingState.goodsRequired
+                         && gm.goods >= data.goodsNeeded) commercialRestock ??= inst;
             }
             else if (data.buildingType == BuildingType.Residential
-                     && inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
+                     && inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) residential = inst;
+            else if (data.buildingType == BuildingType.Farmland)
             {
-                inst.HandleInteraction();
-                interactions++;
-                return;
+                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) farmHarvest ??= inst;
+                else if (inst.CurrentState == BuildingInstance.BuildingState.plantsRequired) farmPlant ??= inst;
             }
         }
+
+        BuildingInstance pick = commercialSale ?? commercialRestock ?? residential ?? farmHarvest ?? farmPlant ?? construction;
+        if (pick == null) return;
+        if (pick.GetBuildingData().buildingType == BuildingType.Farmland
+            && pick.CurrentState == BuildingInstance.BuildingState.plantsRequired)
+        {
+            pick.PlantCrop(0);
+        }
+        else
+        {
+            pick.HandleInteraction();
+        }
+        interactions++;
     }
 
     private void TryBuild()
@@ -170,32 +164,36 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         var db = bm.buildingDatabase;
         BuildingData Get(string name) => db.allBuildings.FirstOrDefault(b => b != null && b.name == name);
         int day = gm.day;
-        bool near = gm.money < 800;
 
         switch (Strategy)
         {
             case "farm":
                 if (CountType(BuildingType.Commercial) < 2 && gm.money >= 260) return Get("Commercial_01");
                 if (CountType(BuildingType.Commercial) < 3 && gm.money >= 700) return Get("Commercial_02");
-                return Get("FarmLand_01");
+                if (CountType(BuildingType.Farmland) < 12) return Get("FarmLand_01");
+                return null;
             case "residential":
                 if (day >= 3 && gm.money >= 1100) return Get("Resident_03");
                 if (gm.money >= 480) return Get("Resident_02");
                 return Get("Resident_01");
             case "defense":
-                if (day >= 8 && gm.money >= 600) return Get("Decoration_01");
+                int trees = CountType(BuildingType.Decoration);
+                if (day >= 4 && trees < 6 && gm.money >= 600) return Get("Decoration_01");
                 if (CountType(BuildingType.Commercial) < 2 && gm.money >= 260) return Get("Commercial_01");
                 if (CountType(BuildingType.Farmland) < 8) return Get("FarmLand_01");
                 if (gm.money >= 700) return Get("Commercial_02");
-                return Get("FarmLand_01");
+                return null;
             default: // commercial
-                if (CountType(BuildingType.Farmland) < 6 && (gm.goods < 30 || CountType(BuildingType.Commercial) == 0))
-                    return Get("FarmLand_01");
+                int shops = CountType(BuildingType.Commercial);
+                int farms = CountType(BuildingType.Farmland);
+                if (shops == 0 && gm.money >= 260) return Get("Commercial_01");
+                if (farms < 4 && gm.goods < 60) return Get("FarmLand_01");
+                if (shops < 2 && gm.money >= 700) return Get("Commercial_02");
+                if (farms < 8 && gm.goods < 120) return Get("FarmLand_01");
                 if (day >= 4 && gm.money >= 2600) return Get("Commercial_04");
                 if (day >= 2 && gm.money >= 1400) return Get("Commercial_03");
-                if (gm.money >= 700) return Get("Commercial_02");
                 if (gm.money >= 260) return Get("Commercial_01");
-                return near ? Get("FarmLand_01") : null;
+                return null;
         }
     }
 

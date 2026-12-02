@@ -26,7 +26,7 @@ public class GameManager : MonoBehaviour
     }
     public GameState CurrentState { get; private set; }
     public int day = 9;
-    public float dayDuration = 300f;
+    public float dayDuration = 180f;
     public float transDuration = 15f;
     public float flashDuration = 3f;
     private float dayTimer;
