@@ -144,6 +144,8 @@ public class BuildingInstance : MonoBehaviour
                 }
                 break;
         }
+
+        Day1CelSprite.Apply(this, buildingData);
     }
 
     private void Update()
@@ -641,9 +643,12 @@ public class BuildingInstance : MonoBehaviour
         if (buildingData == null) return;
         bool canConstruct = buildingData.buildingType == BuildingType.Residential
                             || buildingData.buildingType == BuildingType.Commercial;
+        bool wasConstructing = scaffoldObject != null;
         if (!canConstruct || stage < 0)
         {
             constructionStage = -1;
+            HideConstructionVisuals();
+            if (wasConstructing) ChangeState(currentState);
             return;
         }
         requiredStages = RequiredStagesFor(buildingData.cost);
@@ -651,6 +656,8 @@ public class BuildingInstance : MonoBehaviour
         if (constructionStage >= requiredStages)
         {
             constructionStage = -1;
+            HideConstructionVisuals();
+            if (wasConstructing) ChangeState(currentState);
             return;
         }
         // 读档回来时计时器默认是 0，不重置会在下一帧直接推进一级
@@ -691,6 +698,16 @@ public class BuildingInstance : MonoBehaviour
         }
     }
 
+    private void HideConstructionVisuals()
+    {
+        if (scaffoldObject != null)
+        {
+            Destroy(scaffoldObject);
+            scaffoldObject = null;
+        }
+        if (buildingRenderer != null) buildingRenderer.color = Color.white;
+    }
+
     private void AdvanceConstruction(bool automatic)
     {
         if (!IsUnderConstruction) return;
@@ -711,12 +728,7 @@ public class BuildingInstance : MonoBehaviour
     private void CompleteConstruction(bool silent)
     {
         constructionStage = -1;
-        if (scaffoldObject != null)
-        {
-            Destroy(scaffoldObject);
-            scaffoldObject = null;
-        }
-        if (buildingRenderer != null) buildingRenderer.color = Color.white;
+        HideConstructionVisuals();
 
         if (!silent)
         {

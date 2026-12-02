@@ -21,12 +21,17 @@ W, H = 283, 142
 SS = 4
 rng = np.random.default_rng(1147)
 
-FILL = (186, 132, 72)
-FILL_L = (204, 152, 88)
-FILL_D = (166, 114, 60)
-RIM = (118, 80, 44)
-PEBBLE = (168, 122, 72)
-PEBBLE_L = (202, 160, 104)
+TEX_PATH = os.path.join(ROOT, "ArtSource", "Day1", "textures", "road_stone.png")
+_tex = None
+if os.path.exists(TEX_PATH):
+    _tex = Image.open(TEX_PATH).convert("RGB")
+
+FILL = (196, 178, 148)
+FILL_L = (212, 196, 166)
+FILL_D = (176, 158, 130)
+RIM = (116, 96, 74)
+PEBBLE = (168, 150, 122)
+PEBBLE_L = (206, 190, 160)
 GRASS = (118, 164, 84)
 
 
@@ -54,7 +59,13 @@ def edge_rims(mask: int) -> list[tuple[tuple[float, float], tuple[float, float]]
 def draw_tile(mask: int) -> Image.Image:
     img = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
     poly = scaled(diamond_poly())
-    ImageDraw.Draw(img).polygon(poly, fill=FILL + (255,))
+    if _tex is not None:
+        tex = _tex.resize((W * SS, W * SS), Image.LANCZOS).resize((W * SS, H * SS), Image.LANCZOS)
+        dm = Image.new("L", img.size, 0)
+        ImageDraw.Draw(dm).polygon(poly, fill=255)
+        img.paste(tex, (0, 0), dm)
+    else:
+        ImageDraw.Draw(img).polygon(poly, fill=FILL + (255,))
 
     # 细节画在独立图层再叠回去，直接往底图上画会改写 alpha 打出半透明洞
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))

@@ -37,7 +37,17 @@ public class BuildingListItemUI : MonoBehaviour
         }
 
         nameText.text = data.buildingName;
-        costText.fontSize = 19f;
+        // 卡片宽 166，文本收进卡片内，避免相邻卡片文字重叠
+        nameText.fontSize = 26f;
+        nameText.enableAutoSizing = false;
+        nameText.enableWordWrapping = false;
+        nameText.rectTransform.sizeDelta = new Vector2(150f, 32f);
+        nameText.rectTransform.anchoredPosition = new Vector2(0f, -36f);
+        costText.fontSize = 16f;
+        costText.enableAutoSizing = false;
+        costText.enableWordWrapping = true;
+        costText.rectTransform.sizeDelta = new Vector2(150f, 42f);
+        costText.rectTransform.anchoredPosition = new Vector2(0f, -74f);
 
         if (!unlocked)
         {

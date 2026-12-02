@@ -136,6 +136,11 @@ public class BuildMenuUI : MonoBehaviour
             }
         }
 
+        // 3.5 列表填充后高度可能变化；按实际世界坐标再夹一次，低分辨率下也别切底
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(buildMenuPanelRect);
+        ClampPanelToScreen();
+
         // 4. 从屏幕外滑入
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
         float hiddenX = openX + HiddenOffset();
@@ -209,6 +214,22 @@ public class BuildMenuUI : MonoBehaviour
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
         float hiddenX = openX + HiddenOffset();
         animationCoroutine = StartCoroutine(AnimatePanel(buildMenuPanelRect.anchoredPosition.x, hiddenX, false));
+    }
+
+    /// <summary>以实际世界坐标为准，保证面板四边都在屏幕内。</summary>
+    private void ClampPanelToScreen()
+    {
+        if (buildMenuPanelRect == null) return;
+        float margin = panelScreenMargin * CanvasScaleFactor();
+        Vector3[] corners = new Vector3[4];
+        buildMenuPanelRect.GetWorldCorners(corners);
+        float bottom = corners[0].y;
+        float top = corners[1].y;
+        float shift = 0f;
+        if (bottom < margin) shift = margin - bottom;
+        else if (top > Screen.height - margin) shift = (Screen.height - margin) - top;
+        if (Mathf.Abs(shift) > 0.01f)
+            buildMenuPanelRect.position += new Vector3(0f, shift, 0f);
     }
 
     private void SetPanelPositionAndHeight()
