@@ -15,9 +15,17 @@ public class HudDirector : MonoBehaviour
     private GameObject toastRoot;
     private GameObject objectiveCard;
     private TextMeshProUGUI objectiveText;
+    private TextMeshProUGUI moneyText;
+    private TextMeshProUGUI goodsText;
+    private Sprite moneySprite;
+    private Sprite goodsSprite;
     private int lastPopulation = -1;
     private int lastStage = -1;
+    private int lastMoney = -1;
+    private int lastGoods = -1;
     private float stagePulse;
+    private float moneyPulse;
+    private float goodsPulse;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -49,6 +57,56 @@ public class HudDirector : MonoBehaviour
         hudParent = ui != null ? ui.InGameUIParent : canvas.transform;
         BuildPopulationChip();
         BuildObjectiveCard();
+
+        moneyText = FindText(hudParent, "Money_text");
+        goodsText = FindText(hudParent, "Goods_text");
+        moneySprite = FindImage(hudParent, "Money_icon")?.sprite;
+        goodsSprite = FindImage(hudParent, "Goods_icon")?.sprite;
+        lastMoney = GameManager.Instance != null ? GameManager.Instance.money : -1;
+        lastGoods = GameManager.Instance != null ? GameManager.Instance.goods : -1;
+    }
+
+    public static void FlyResource(Vector3 worldPosition, bool money, int amount)
+    {
+        instance?.StartResourceFlight(worldPosition, money, amount);
+    }
+
+    private void StartResourceFlight(Vector3 worldPosition, bool money, int amount)
+    {
+        if (canvas == null || hudParent == null) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Transform target = money ? moneyText?.transform : goodsText?.transform;
+        if (target == null) return;
+
+        Vector3 screen3 = cam.WorldToScreenPoint(worldPosition);
+        if (screen3.z < 0f) return;
+        RectTransform hudRect = hudParent as RectTransform;
+        if (hudRect == null) return;
+        Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(hudRect, new Vector2(screen3.x, screen3.y), uiCam, out Vector2 startLocal)) return;
+        Vector2 targetScreen = RectTransformUtility.WorldToScreenPoint(uiCam, target.position);
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(hudRect, targetScreen, uiCam, out Vector2 endLocal)) return;
+
+        int count = Mathf.Clamp(amount / 5 + 2, 3, 6);
+        Sprite sprite = money ? moneySprite : goodsSprite;
+        Color dotColor = money ? new Color(1f, 0.86f, 0.4f, 1f) : new Color(0.92f, 0.82f, 0.62f, 1f);
+        for (int i = 0; i < count; i++)
+        {
+            var go = new GameObject(money ? "FlyMoney" : "FlyGoods", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(hudParent, false);
+            var rt = (RectTransform)go.transform;
+            rt.sizeDelta = new Vector2(30f, 30f);
+            rt.SetAsLastSibling();
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite != null ? sprite : UiKit.DotSprite;
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.color = sprite != null ? Color.white : dotColor;
+            var runner = go.AddComponent<ResourceFlightRunner>();
+            Vector2 offset = new Vector2(Random.Range(-14f, 14f), Random.Range(-8f, 16f));
+            runner.Init(rt, startLocal + offset, endLocal, i * 0.035f, 0.45f + Random.Range(-0.04f, 0.04f));
+        }
     }
 
     public static void Toast(string text)
@@ -163,6 +221,23 @@ public class HudDirector : MonoBehaviour
             return;
         }
 
+        if (lastMoney >= 0 && gm.money != lastMoney) moneyPulse = 0.18f;
+        lastMoney = gm.money;
+        if (lastGoods >= 0 && gm.goods != lastGoods) goodsPulse = 0.18f;
+        lastGoods = gm.goods;
+        if (moneyPulse > 0f && moneyText != null)
+        {
+            moneyPulse -= Time.unscaledDeltaTime;
+            moneyText.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, Mathf.Clamp01(moneyPulse / 0.18f));
+        }
+        else if (moneyText != null) moneyText.transform.localScale = Vector3.one;
+        if (goodsPulse > 0f && goodsText != null)
+        {
+            goodsPulse -= Time.unscaledDeltaTime;
+            goodsText.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.12f, Mathf.Clamp01(goodsPulse / 0.18f));
+        }
+        else if (goodsText != null) goodsText.transform.localScale = Vector3.one;
+
         if (gm.population != lastPopulation && populationText != null)
         {
             lastPopulation = gm.population;
@@ -244,5 +319,63 @@ public class HudDirector : MonoBehaviour
     private void HideObjective()
     {
         if (objectiveCard != null) objectiveCard.SetActive(false);
+    }
+
+    private static TextMeshProUGUI FindText(Transform root, string name)
+    {
+        foreach (var text in root.GetComponentsInChildren<TextMeshProUGUI>(true))
+            if (text.name == name) return text;
+        return null;
+    }
+
+    private static Image FindImage(Transform root, string name)
+    {
+        foreach (var image in root.GetComponentsInChildren<Image>(true))
+            if (image.name == name) return image;
+        return null;
+    }
+
+    private class ResourceFlightRunner : MonoBehaviour
+    {
+        private RectTransform rt;
+        private Vector2 start;
+        private Vector2 control;
+        private Vector2 end;
+        private float delay;
+        private float duration;
+        private float age;
+        private Image img;
+        private Color baseColor;
+
+        public void Init(RectTransform rect, Vector2 startPos, Vector2 endPos, float delayTime, float life)
+        {
+            rt = rect;
+            start = startPos;
+            end = endPos;
+            delay = delayTime;
+            duration = life;
+            control = (start + end) * 0.5f + new Vector2(Random.Range(-60f, 60f), 90f);
+            img = GetComponent<Image>();
+            baseColor = img.color;
+            rt.anchoredPosition = start;
+        }
+
+        private void Update()
+        {
+            age += Time.unscaledDeltaTime;
+            if (age < delay) return;
+            float t = Mathf.Clamp01((age - delay) / duration);
+            float e = t * t * (3f - 2f * t);
+            Vector2 a = Vector2.Lerp(start, control, e);
+            Vector2 b = Vector2.Lerp(control, end, e);
+            rt.anchoredPosition = Vector2.Lerp(a, b, e);
+            rt.localScale = Vector3.one * Mathf.Lerp(0.8f, 0.35f, e);
+            if (img != null)
+            {
+                float alpha = t < 0.75f ? 1f : 1f - (t - 0.75f) / 0.25f;
+                img.color = new Color(baseColor.r, baseColor.g, baseColor.b, alpha);
+            }
+            if (t >= 1f) Destroy(gameObject);
+        }
     }
 }

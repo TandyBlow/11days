@@ -38,6 +38,7 @@ public class BuildManager : MonoBehaviour
     private GameObject previewObject; // 用于存放半透明的预览建筑
     private Vector2Int previewPosition; // 预览建筑所在的网格坐标
     private SpriteRenderer previewRenderer; // 预览建筑的SpriteRenderer，方便修改颜色
+    private float denyFlash;
 
     private GameObject[,] gridVisualArray;
     private List<Vector2Int> highlightedCells;
@@ -131,6 +132,7 @@ public class BuildManager : MonoBehaviour
 
     private void Update()
     {
+        if (denyFlash > 0f) denyFlash -= Time.deltaTime;
         if (!isInBuildMode) return;
 
         // 桌面：虚影一直跟着光标，点一下就能落地
@@ -166,11 +168,15 @@ public class BuildManager : MonoBehaviour
         if (!TryGetTargetCell(worldPosition, out int x, out int y)) return;
 
         bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
+        if (!canBuild)
+        {
+            DenyBuild();
+            return;
+        }
 
         // 还没有虚影（触屏第一次点）：先把它放下来，不直接建造
         if (previewObject == null)
         {
-            if (!canBuild) return;
             CreatePreview(x, y);
             HideGridVisual();
             return;
@@ -180,7 +186,7 @@ public class BuildManager : MonoBehaviour
         bool insidePreview = x >= previewPosition.x && x < previewPosition.x + selectedBuilding.width &&
                              y >= previewPosition.y && y < previewPosition.y + selectedBuilding.height;
 
-        if (insidePreview && canBuild)
+        if (insidePreview)
         {
             Vector2Int placeAt = previewPosition;
             DestroyPreview();
@@ -188,11 +194,8 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        if (canBuild)
-        {
-            previewObject.transform.position = grid.GetWorldPosition(x, y);
-            previewPosition = new Vector2Int(x, y);
-        }
+        previewObject.transform.position = grid.GetWorldPosition(x, y);
+        previewPosition = new Vector2Int(x, y);
     }
 
     // 在指定网格坐标放置建筑
@@ -641,8 +644,10 @@ public class BuildManager : MonoBehaviour
         }
 
         TintPreview(canBuild);
-        UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height,
-            canBuild ? new Color(0f, 1f, 0f, 0.3f) : new Color(1f, 0f, 0f, 0.3f));
+        Color cellColor = canBuild
+            ? new Color(0f, 1f, 0f, 0.3f)
+            : (denyFlash > 0f ? new Color(1f, 0.15f, 0.1f, 0.6f) : new Color(1f, 0f, 0f, 0.3f));
+        UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height, cellColor);
     }
 
     private bool TryGetTargetCell(Vector3 worldPosition, out int x, out int y)
@@ -711,9 +716,16 @@ public class BuildManager : MonoBehaviour
         if (previewRenderer == null) return;
 
         // 只靠 alpha 在草地上很难看出是“虚影”，加一点颜色区分：可建造偏青，不可建偏红
+        float pulse = 0.5f + 0.04f * Mathf.Sin(Time.time * 5f);
         previewRenderer.color = canBuild
-            ? new Color(0.72f, 1f, 0.95f, 0.55f)
-            : new Color(1f, 0.42f, 0.38f, 0.55f);
+            ? new Color(0.72f, 1f, 0.95f, pulse)
+            : new Color(1f, 0.42f, 0.38f, denyFlash > 0f ? 0.8f : 0.55f);
+    }
+
+    private void DenyBuild()
+    {
+        denyFlash = 0.2f;
+        AudioManager.PlaySfx("error", 0.25f);
     }
 
     #endregion

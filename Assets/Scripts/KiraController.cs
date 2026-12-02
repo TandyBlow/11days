@@ -376,11 +376,11 @@ public class KiraController : MonoBehaviour
     {
         Vector3 baseScale = Vector3.one;
         float t = 0f;
-        while (t < 0.22f)
+        while (t < 0.3f)
         {
             t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / 0.22f);
-            float s = Mathf.Lerp(0.94f, 1f, k);
+            float k = Mathf.Clamp01(t / 0.3f);
+            float s = Mathf.LerpUnclamped(0.9f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.045f;
             target.localScale = baseScale * s;
             yield return null;
         }

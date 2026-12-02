@@ -401,6 +401,7 @@ public class BuildingInstance : MonoBehaviour
                     int harvested = CropTable.Get(cropIndex).Goods;
                     GameManager.Instance.AddGoods(harvested);
                     GameManager.Instance.totalGoodsHarvested += harvested;
+                    HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, false, harvested);
                     ChangeState(BuildingState.plantsRequired); // 收获后变为可种植状态
                     AudioManager.PlaySfx("harvest", 0.9f);
                     FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{harvested} 货物", new Color(0.72f, 0.95f, 0.68f));
@@ -410,6 +411,7 @@ public class BuildingInstance : MonoBehaviour
                 {
                     GameManager.Instance.AddMoney(buildingData.rewards);
                     GameManager.Instance.totalMoneyCollected += buildingData.rewards;
+                    HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
                     if (buildingData.buildingType == BuildingType.Residential)
                     {
                         ChangeState(BuildingState.waiting);

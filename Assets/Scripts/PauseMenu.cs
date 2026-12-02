@@ -135,6 +135,7 @@ public class PauseMenu : MonoBehaviour
         panelRoot = root.gameObject;
 
         var panel = UiKit.CreatePanel(root, "PausePanel", new Vector2(760f, 760f));
+        panel.gameObject.AddComponent<UiPopIn>();
         UiKit.CreateText(panel, "Title", "暂停", 54f, new Vector2(0f, 300f), new Vector2(400f, 72f));
         infoLabel = UiKit.CreateText(panel, "Info", "", 28f, new Vector2(0f, 244f), new Vector2(600f, 44f),
             new Color(0.42f, 0.36f, 0.3f));
