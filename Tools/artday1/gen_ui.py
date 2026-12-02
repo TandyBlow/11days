@@ -72,14 +72,14 @@ im = gradient_panel(420, 110, 42, (255, 248, 232, 255), (236, 218, 190, 255), 3)
 finish(im, "ui_button.png", 420, 110)
 
 # 日期牌：纸面 + 金角（紧凑版，去掉大片空白）
-im = gradient_panel(320, 220, 18, (253, 246, 231, 255), (240, 224, 198, 255), 3)
+im = gradient_panel(260, 150, 16, (253, 246, 231, 255), (240, 224, 198, 255), 3)
 d = ImageDraw.Draw(im)
 # 左上角太阳标记
-d.ellipse([22 * S, 22 * S, 52 * S, 52 * S], outline=GOLD, width=int(2.2 * S))
-d.ellipse([31 * S, 31 * S, 43 * S, 43 * S], fill=(226, 186, 108, 255))
+d.ellipse([16 * S, 16 * S, 42 * S, 42 * S], outline=GOLD, width=int(2.0 * S))
+d.ellipse([24 * S, 24 * S, 34 * S, 34 * S], fill=(226, 186, 108, 255))
 # 底部一条淡金线
-d.line([(24 * S, 160 * S), (296 * S, 160 * S)], fill=(210, 178, 116, 150), width=int(1.6 * S))
-finish(im, "ui_day_badge.png", 320, 220)
+d.line([(20 * S, 118 * S), (240 * S, 118 * S)], fill=(210, 178, 116, 150), width=int(1.4 * S))
+finish(im, "ui_day_badge.png", 260, 150)
 
 # 建造/拆除圆钮
 def circle_button(name, ring, w=256, h=256):

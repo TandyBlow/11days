@@ -120,6 +120,9 @@ public class Day1UiSkin : MonoBehaviour
         panel.anchoredPosition = pos;
         var img = panel.GetComponent<Image>();
         if (img != null) img.raycastTarget = false;
+        // CreatePanel 的投影是独立 sibling，会留在屏幕中心形成暗块；胶囊本身够亮，直接去掉
+        Transform shadow = Find(root, name + "_Shadow");
+        if (shadow != null) shadow.gameObject.SetActive(false);
         foreach (var child in panel.GetComponentsInChildren<Image>(true)) child.raycastTarget = false;
         panel.SetSiblingIndex(1);
         // 金色细线，压在胶囊底部
@@ -138,7 +141,7 @@ public class Day1UiSkin : MonoBehaviour
         if (dayIcon != null)
         {
             // 紧凑日期牌，去掉下方大片空白
-            ((RectTransform)dayIcon).sizeDelta = new Vector2(320f, 220f);
+            ((RectTransform)dayIcon).sizeDelta = new Vector2(260f, 150f);
         }
         Transform dayText = Find(root, "Day_text");
         if (dayText != null)
@@ -150,8 +153,8 @@ public class Day1UiSkin : MonoBehaviour
         if (bar != null)
         {
             var rt = (RectTransform)bar;
-            rt.anchorMin = new Vector2(0.05f, 0.18f);
-            rt.anchorMax = new Vector2(0.89f, 0.24f);
+            rt.anchorMin = new Vector2(0.06f, 0.22f);
+            rt.anchorMax = new Vector2(0.94f, 0.30f);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var img = bar.GetComponent<Image>();
             if (img != null) img.color = new Color(0.80f, 0.64f, 0.36f, 1f);
@@ -220,11 +223,11 @@ public class Day1UiSkin : MonoBehaviour
         note.rectTransform.sizeDelta = new Vector2(420f, 272f);
         note.color = Color.white;
         var text = note.GetComponentInChildren<TMP_Text>(true);
-        if (text != null) { text.color = new Color(0.24f, 0.19f, 0.15f, 1f); text.fontSize = 40f; text.lineSpacing = 6f; }
+        if (text != null) { text.color = new Color(0.24f, 0.19f, 0.15f, 1f); text.fontSize = 36f; text.lineSpacing = 8f; }
         if (note.transform.Find("KiraStamp") == null)
         {
             var stamp = UiKit.CreateText(note.transform, "KiraStamp", "琪拉", 20f,
-                new Vector2(-160f, 116f), new Vector2(100f, 28f), Gold, TextAlignmentOptions.Left);
+                new Vector2(-168f, 116f), new Vector2(90f, 26f), Gold, TextAlignmentOptions.Left);
             stamp.enableWordWrapping = false;
         }
     }
@@ -235,6 +238,11 @@ public class Day1UiSkin : MonoBehaviour
         if (panel == null) return;
         var img = panel.GetComponent<Image>();
         if (img != null) { img.color = Color.white; }
+        foreach (var t in panel.GetComponentsInChildren<Transform>(true))
+            if (t.name == "Scrollbar Horizontal" || t.name == "Scrollbar Vertical") t.gameObject.SetActive(false);
+        var menu = panel.GetComponentInParent<BuildMenuUI>();
+        var safe = typeof(BuildMenuUI).GetField("kiraSafeWidth", BindingFlags.Instance | BindingFlags.NonPublic);
+        if (menu != null && safe != null) safe.SetValue(menu, 520f);
         foreach (var tab in panel.GetComponentsInChildren<Transform>(true))
         {
             if (tab.name == "Background" && tab.GetComponent<Image>() != null)

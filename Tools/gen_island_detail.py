@@ -109,6 +109,10 @@ def main() -> None:
     rgb = np.clip(rgb * field[..., None], 0, 255)
     base = np.dstack([rgb.astype(np.uint8), arr[..., 3]])
     img = Image.fromarray(base, "RGBA")
+    # 提清晰度、暖一点，避免草地发灰发糊
+    img = img.filter(ImageFilter.UnsharpMask(radius=1.1, percent=140, threshold=2))
+    from PIL import ImageEnhance
+    img = ImageEnhance.Color(img).enhance(1.06)
 
     detail = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(detail)
@@ -132,7 +136,7 @@ def main() -> None:
     for x, y in pick_points(mask, 36):
         paint_pebble(d, x, y)
 
-    detail = detail.filter(ImageFilter.GaussianBlur(0.35))
+    detail = detail.filter(ImageFilter.GaussianBlur(0.2))
     out = Image.alpha_composite(img, detail)
     out_arr = np.array(out)
     out_arr[~mask] = np.array(img)[~mask]

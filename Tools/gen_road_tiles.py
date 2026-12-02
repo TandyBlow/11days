@@ -72,7 +72,7 @@ def draw_tile(mask: int) -> Image.Image:
     d = ImageDraw.Draw(overlay)
 
     # mottling, kept low-contrast so neighbouring tiles join softly
-    for _ in range(int(rng.integers(12, 20))):
+    for _ in range(0 if _tex is not None else int(rng.integers(12, 20))):
         x = rng.uniform(20, W - 20)
         y = rng.uniform(10, H - 10)
         rx = rng.uniform(10, 32)
@@ -81,7 +81,7 @@ def draw_tile(mask: int) -> Image.Image:
         d.ellipse([(x - rx) * SS, (y - ry) * SS, (x + rx) * SS, (y + ry) * SS], fill=tone + (48,))
 
     # pebbles
-    for _ in range(int(rng.integers(10, 17))):
+    for _ in range(0 if _tex is not None else int(rng.integers(10, 17))):
         x = rng.uniform(14, W - 14)
         y = rng.uniform(8, H - 8)
         rx = rng.uniform(1.2, 3.6)

@@ -44,7 +44,7 @@ public class IslandAmbience : MonoBehaviour
         cam = Camera.main;
         dot = MenuSpriteFactory.CreateSoftDot(32);
         BuildMotes(26);
-        BuildCloudShadows(2);
+        BuildCloudShadows(0); // 大块软阴影会盖在建筑/树冠上，关闭
     }
 
     private void BuildMotes(int count)

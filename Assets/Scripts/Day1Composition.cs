@@ -58,8 +58,8 @@ public class Day1Composition : MonoBehaviour
         {
             cam.orthographicSize = 3.75f;
             cam.transform.position = new Vector3(0.55f, -0.05f, -10f);
-            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(300f, 206f));
-            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(58f, -50f), new Vector2(150f, 120f));
+            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(260f, 150f));
+            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
             SetResourcesTopCenter();
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
             Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(640f, 62f));
@@ -68,8 +68,8 @@ public class Day1Composition : MonoBehaviour
         {
             cam.orthographicSize = 5.0f;
             cam.transform.position = new Vector3(0.35f, 0.35f, -10f);
-            Move("Day_icon", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(280f, 194f));
-            Move("Day_text", new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(-250f, -52f), new Vector2(140f, 60f));
+            Move("Day_icon", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(240f, 140f));
+            Move("Day_text", new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(-226f, -42f), new Vector2(130f, 56f));
             SetResourcesTopLeft(-70f);
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-70f, -230f), new Vector2(180f, 70f));
             Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(640f, 62f));
@@ -79,8 +79,8 @@ public class Day1Composition : MonoBehaviour
         {
             cam.orthographicSize = 4.15f;
             cam.transform.position = new Vector3(1.25f, 0.05f, -10f);
-            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(300f, 206f));
-            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(58f, -50f), new Vector2(150f, 120f));
+            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(260f, 150f));
+            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
             SetResourcesTopLeft(-250f);
             Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
             Move("ObjectiveCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 370f), new Vector2(640f, 62f));
