@@ -88,3 +88,7 @@ __pycache__/
 ArtSource/Day1/celified/
 ArtSource/Day1/frames/
 ArtSource/Day1/videos/
+
+# 本地评审压缩包
+ArtReview_*.zip
+ArtReview_*.zip.sha256
