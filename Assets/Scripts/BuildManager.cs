@@ -242,6 +242,7 @@ public class BuildManager : MonoBehaviour
         if (buildingInstance != null)
         {
             buildingInstance.UpdateRoadConnectionStatus();
+            if (selectedBuilding.buildingType == BuildingType.Road) buildingInstance.RefreshRoadSprite();
         }
         // 新建筑可能改变人口（住宅），统一按网格重算
         GameManager.Instance.RecalculatePopulation();
@@ -298,6 +299,8 @@ public class BuildManager : MonoBehaviour
             {
                 // 通知邻居更新其道路连接状态
                 neighborInstance.UpdateRoadConnectionStatus();
+                // 相邻道路要重选拼接贴图（新铺或拆除都会改变边缘）
+                neighborInstance.RefreshRoadSprite();
             }
         }
     }
@@ -882,6 +885,7 @@ public class BuildManager : MonoBehaviour
             if(instance != null) // 确保对象没有在加载过程中被销毁
             {
                 instance.UpdateRoadConnectionStatus();
+                instance.RefreshRoadSprite();
             }
         }
     }

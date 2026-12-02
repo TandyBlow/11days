@@ -89,22 +89,28 @@ public class HudDirector : MonoBehaviour
         root.anchorMax = new Vector2(0.5f, 1f);
         root.pivot = new Vector2(0.5f, 1f);
         root.anchoredPosition = new Vector2(735f, -22f);
-        root.sizeDelta = new Vector2(180f, 76f);
+        root.sizeDelta = new Vector2(190f, 76f);
+
+        // 草地很亮，加一层奶油底避免数字糊在背景里
+        var bg = UiKit.CreateRect("Bg", root);
+        bg.sizeDelta = new Vector2(190f, 66f);
+        UiKit.AddImage(bg, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.72f)).raycastTarget = false;
 
         var iconRT = UiKit.CreateRect("Icon", root);
         iconRT.anchorMin = new Vector2(0f, 0.5f);
         iconRT.anchorMax = new Vector2(0f, 0.5f);
         iconRT.pivot = new Vector2(0.5f, 0.5f);
-        iconRT.anchoredPosition = new Vector2(30f, 0f);
-        iconRT.sizeDelta = new Vector2(60f, 60f);
+        iconRT.anchoredPosition = new Vector2(32f, 0f);
+        iconRT.sizeDelta = new Vector2(58f, 58f);
         var sprite = Resources.Load<Sprite>("UI/ui_icon_pop");
         var img = UiKit.AddImage(iconRT, sprite, Color.white);
         img.preserveAspect = true;
 
-        populationText = UiKit.CreateText(root, "Count", "0", 32f, new Vector2(-36f, 6f),
-            new Vector2(110f, 44f), UiKit.Ink, TextAlignmentOptions.Left);
+        // 数字在图标右侧，标签在数字下方；原先两者都挤在图标下面，1080p 下读不出来
+        populationText = UiKit.CreateText(root, "Count", "0", 32f, new Vector2(27f, 8f),
+            new Vector2(104f, 40f), UiKit.Ink, TextAlignmentOptions.Left);
         populationText.enableWordWrapping = false;
-        UiKit.CreateText(root, "Label", "人口", 18f, new Vector2(-32f, -24f), new Vector2(110f, 24f),
+        UiKit.CreateText(root, "Label", "人口", 18f, new Vector2(29f, -22f), new Vector2(104f, 24f),
             new Color(0.45f, 0.4f, 0.33f), TextAlignmentOptions.Left);
         populationChip = root.gameObject;
     }
@@ -124,9 +130,13 @@ public class HudDirector : MonoBehaviour
         var dot = UiKit.CreateRect("Dot", card);
         dot.anchorMin = new Vector2(0f, 0.5f);
         dot.anchorMax = new Vector2(0f, 0.5f);
-        dot.anchoredPosition = new Vector2(30f, 0f);
-        dot.sizeDelta = new Vector2(18f, 18f);
+        dot.anchoredPosition = new Vector2(32f, 0f);
+        dot.sizeDelta = new Vector2(28f, 28f);
         UiKit.AddImage(dot, UiKit.DotSprite, UiKit.Teal);
+        var mark = UiKit.CreateText(dot, "Mark", "!", 22f, new Vector2(0f, 1f),
+            new Vector2(24f, 24f), new Color(1f, 0.98f, 0.9f));
+        mark.fontStyle = FontStyles.Bold;
+        mark.enableWordWrapping = false;
 
         objectiveText = UiKit.CreateText(card, "Text", "", 28f, new Vector2(18f, 0f),
             new Vector2(600f, 56f), UiKit.Ink, TextAlignmentOptions.Left);

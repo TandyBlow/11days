@@ -54,6 +54,9 @@ public class BuildingInstance : MonoBehaviour
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
 
+    // 道路 16 种邻接贴图，按需加载
+    private static Sprite[] roadSprites;
+
     public void Initialize(BuildingData data)
     {
         this.buildingData = data;
@@ -95,6 +98,13 @@ public class BuildingInstance : MonoBehaviour
         // 落地阴影：同样在这三条创建路径上统一挂载
         GroundShadow.Attach(this, data.buildingType);
 
+        // 树会随风轻摆；喷泉/海洋之心不动
+        if (data.buildingType == BuildingType.Decoration && !data.doesNotBecomeTower && !data.isSpecialReplacement
+            && GetComponent<WindSway>() == null)
+        {
+            gameObject.AddComponent<WindSway>();
+        }
+
         if (buildingData.buildingType == BuildingType.Residential || buildingData.buildingType == BuildingType.Commercial)
         {
             SetRoadConnection(false); 
@@ -103,6 +113,8 @@ public class BuildingInstance : MonoBehaviour
         {
             SetRoadConnection(true);
         }
+
+        if (buildingData.buildingType == BuildingType.Road) RefreshRoadSprite();
 
         switch (buildingData.buildingType)
         {
@@ -394,6 +406,40 @@ public class BuildingInstance : MonoBehaviour
 
         transform.localScale = baseLocalScale;
         punchCoroutine = null;
+    }
+
+    /// <summary>按四邻道路选取拼接贴图：1=+x 2=+y 4=-x 8=-y。</summary>
+    public void RefreshRoadSprite()
+    {
+        if (buildingData == null || buildingData.buildingType != BuildingType.Road) return;
+        GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
+        if (grid == null) return;
+
+        grid.GetXY(transform.position, out int x, out int y);
+        int mask = 0;
+        if (HasRoadAt(grid, x + buildingData.width, y + buildingData.height / 2)) mask |= 1;
+        if (HasRoadAt(grid, x + buildingData.width / 2, y + buildingData.height)) mask |= 2;
+        if (HasRoadAt(grid, x - 1, y + buildingData.height / 2)) mask |= 4;
+        if (HasRoadAt(grid, x + buildingData.width / 2, y - 1)) mask |= 8;
+
+        if (roadSprites == null)
+        {
+            roadSprites = new Sprite[16];
+            for (int i = 0; i < roadSprites.Length; i++)
+            {
+                roadSprites[i] = Resources.Load<Sprite>($"Ground/Road/road_{i:00}");
+            }
+        }
+
+        SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+        if (renderer != null && roadSprites[mask] != null) renderer.sprite = roadSprites[mask];
+    }
+
+    private static bool HasRoadAt(GridSystem grid, int x, int y)
+    {
+        PlacedObject placed = grid.GetGridObject(x, y)?.GetPlacedObject();
+        BuildingData data = placed != null ? placed.GetBuildingData() : null;
+        return data != null && data.buildingType == BuildingType.Road;
     }
 
     public void UpdateRoadConnectionStatus()
