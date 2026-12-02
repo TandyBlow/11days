@@ -1,6 +1,5 @@
 // GameplayTests.cs
 using System.Collections;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -13,20 +12,22 @@ public class GameplayTests
 {
     private string testSaveDir;
 
+    [OneTimeSetUp]
+    public void OneTimeSetUp() => TestSaveIsolation.Enter();
+
+    [OneTimeTearDown]
+    public void OneTimeTearDown() => TestSaveIsolation.Exit();
+
     [SetUp]
     public void SetUp()
     {
-        testSaveDir = Path.Combine(Application.temporaryCachePath, "GameplayTests");
-        if (Directory.Exists(testSaveDir)) Directory.Delete(testSaveDir, true);
-        Directory.CreateDirectory(testSaveDir);
-        SaveManager.DirectoryOverride = testSaveDir;
+        testSaveDir = TestSaveIsolation.NewCaseDir();
     }
 
     [TearDown]
     public void TearDown()
     {
-        SaveManager.DirectoryOverride = null;
-        if (Directory.Exists(testSaveDir)) Directory.Delete(testSaveDir, true);
+        TestSaveIsolation.EndCase(testSaveDir);
     }
 
     private IEnumerator LoadGameScene()

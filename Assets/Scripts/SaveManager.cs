@@ -9,9 +9,13 @@ public static class SaveManager
 
     /// <summary>测试用：把存档重定向到临时目录，避免覆盖玩家的真实进度。</summary>
     public static string DirectoryOverride;
+    /// <summary>测试会话兜底目录；保留到 Play Mode 退出，覆盖生命周期回调。</summary>
+    public static string TestSessionRoot;
 
     private static string Root =>
-        string.IsNullOrEmpty(DirectoryOverride) ? Application.persistentDataPath : DirectoryOverride;
+        !string.IsNullOrEmpty(DirectoryOverride) ? DirectoryOverride :
+        !string.IsNullOrEmpty(TestSessionRoot) ? TestSessionRoot :
+        Application.persistentDataPath;
 
     public static string GetSaveFilePath()
     {
