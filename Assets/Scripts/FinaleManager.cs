@@ -25,25 +25,35 @@ public class FinaleManager : MonoBehaviour
 
     [Header("战斗数值 (基础值与动态加成)")]
     [Tooltip("怪物的初始基础血量")]
-    [SerializeField] private float baseMonsterHealth = 50f;
+    [SerializeField] private float baseMonsterHealth = 30f;
     [Tooltip("怪物的初始基础伤害")]
-    [SerializeField] private float baseMonsterDamage = 10f;
+    [SerializeField] private float baseMonsterDamage = 6f;
     [Tooltip("每存在一个建筑(非道路/农田)，怪物额外增加的血量")]
-    [SerializeField] private float healthPerBuilding = 5f;
+    [SerializeField] private float healthPerBuilding = 2.5f;
     [Tooltip("每存在一个建筑(非道路/农田)，怪物额外增加的伤害")]
-    [SerializeField] private float damagePerBuilding = 0.5f;
+    [SerializeField] private float damagePerBuilding = 0.15f;
 
     [Space(10)]
     [Tooltip("普通建筑的血量")]
-    public float buildingHealth = 200f;
+    public float buildingHealth = 320f;
     [Tooltip("防御塔(装饰建筑)的血量")]
-    public float towerHealth = 150f;
+    public float towerHealth = 260f;
     [Tooltip("防御塔的伤害")]
-    public float towerDamage = 15f;
+    public float towerDamage = 22f;
     [Tooltip("防御塔的攻击速度(秒/次)")]
-    public float towerAttackSpeed = 1.2f; 
+    public float towerAttackSpeed = 1f;
     [Tooltip("怪物的攻击速度(秒/次)")]
     public float monsterAttackSpeed = 1.5f;
+
+    [Header("波次")]
+    [Tooltip("有人口时至少生成这么多只，避免低人口局结束太快")]
+    [SerializeField] private int minMonsterCount = 20;
+    [Tooltip("怪物数量上限，高人口局不至于变成几分钟的幻灯片")]
+    [SerializeField] private int maxMonsterCount = 100;
+    [Tooltip("两波之间的间隔")]
+    [SerializeField] private float waveInterval = 12f;
+    [Tooltip("最多分几波")]
+    [SerializeField] private int maxWaves = 3;
     
     [Header("其他设置")]
     [Tooltip("怪物在坏结局时走向的大海位置")]
@@ -55,6 +65,7 @@ public class FinaleManager : MonoBehaviour
     private bool hasStarted = false;
     private bool isFinaleRunning = false;
     private bool spawning;
+    private bool allWavesSpawned;
     private int totalMonsterCount;
     private int totalBuildingCount;
     private FinalePresentation presentation;
@@ -111,36 +122,22 @@ public class FinaleManager : MonoBehaviour
 
         InitializeBuildings();
         totalBuildingCount = activeBuildings.Count;
-        totalMonsterCount = GameManager.Instance.population;
-        yield return StartCoroutine(SpawnMonstersCoroutine());
+
+        spawning = true;
+        allWavesSpawned = false;
+        StartCoroutine(SpawnWavesCoroutine());
+        StartCoroutine(CheckEndConditions());
 
         if (hasHeartOfOcean && presentation != null)
         {
-            yield return new WaitForSeconds(1.5f);
-            presentation.ShowHeartLine();
+            StartCoroutine(ShowHeartLineDelayed());
         }
+    }
 
-        if (activeMonsters.Count == 0 && isFinaleRunning)
-        {
-            isFinaleRunning = false;
-            if (hasHeartOfOcean && activeResidents.Count > 0)
-            {
-                StartCoroutine(ShowTrueEnd());
-            }
-            else
-            {
-                StartCoroutine(ShowGoodEnd());
-            }
-            yield break; 
-        }
-        if (activeBuildings.Count == 0 && isFinaleRunning)
-        {
-            isFinaleRunning = false;
-            StartCoroutine(ShowBadEnd());
-            yield break; 
-        }
-        
-        StartCoroutine(CheckEndConditions());
+    private IEnumerator ShowHeartLineDelayed()
+    {
+        yield return new WaitForSeconds(2.5f);
+        if (isFinaleRunning) presentation.ShowHeartLine();
     }
 
     private void CalculateMonsterStats()
@@ -206,100 +203,154 @@ public class FinaleManager : MonoBehaviour
         Debug.Log($"初始化完成，可攻击的建筑/塔总数: {activeBuildings.Count}");
     }
 
-    // 在 FinaleManager.cs 中
-
-    private IEnumerator SpawnMonstersCoroutine()
+    private IEnumerator SpawnWavesCoroutine()
     {
-        int monsterCount = GameManager.Instance.population;
-        Debug.Log($"总人口: {GameManager.Instance.population}, 生成怪物数量: {monsterCount}");
-        if (monsterCount == 0) yield break;
+        int total = Mathf.Clamp(GameManager.Instance.population, 0, maxMonsterCount);
+        if (total > 0) total = Mathf.Max(minMonsterCount, total);
+        totalMonsterCount = total;
+        Debug.Log($"总人口: {GameManager.Instance.population}, 生成怪物数量: {total}");
 
-        // 步骤1: 收集所有可能的生成点（住宅）
+        if (total == 0)
+        {
+            allWavesSpawned = true;
+            spawning = false;
+            yield break;
+        }
+
+        List<Vector3> spawnPoints = CollectSpawnPoints();
+        int[] counts = SplitWaves(total, maxWaves);
+
+        // 让开场白说完“第十天，什么都不会发生”，再让第一波从房子里涌出来
+        yield return new WaitForSeconds(9.5f);
+        if (!isFinaleRunning) yield break;
+
+        for (int wave = 0; wave < counts.Length; wave++)
+        {
+            if (!isFinaleRunning) yield break;
+
+            if (wave > 0)
+            {
+                presentation.ShowNextWaveHint(wave + 1, counts[wave]);
+                yield return new WaitForSeconds(Mathf.Max(0.1f, waveInterval - 1.2f));
+                if (!isFinaleRunning) yield break;
+            }
+
+            presentation.ShowWaveBanner(wave + 1, counts.Length, counts[wave]);
+            if (wave > 0)
+            {
+                AudioManager.PlaySfx("monster_spawn", 0.9f);
+                yield return new WaitForSeconds(1.2f);
+                if (!isFinaleRunning) yield break;
+            }
+            else
+            {
+                AudioManager.PlaySfx("monster_spawn", 0.9f);
+            }
+
+            FeedbackFx.Shake(0.05f, 0.4f);
+            foreach (Vector3 spawn in spawnPoints)
+            {
+                FeedbackFx.Crystal(spawn + Vector3.up * 0.2f, new Color(0.45f, 0.2f, 0.45f, 0.9f), 8, 0.7f);
+            }
+
+            float interval = Mathf.Clamp(1.0f / Mathf.Max(1, counts[wave]), 0.01f, 0.07f);
+            for (int i = 0; i < counts[wave]; i++)
+            {
+                if (!isFinaleRunning) yield break;
+                SpawnMonster(spawnPoints[i % spawnPoints.Count]);
+                if (i % 2 == 1) yield return new WaitForSeconds(interval * 2f);
+            }
+            yield return new WaitForSeconds(0.2f);
+        }
+
+        allWavesSpawned = true;
+        spawning = false;
+        presentation.ShowSubtitle("琪拉：……都醒了。现在，看看你建了什么。", 3f);
+    }
+
+    private List<Vector3> CollectSpawnPoints()
+    {
         List<Vector3> spawnPoints = new List<Vector3>();
         foreach (var buildingHealth in activeBuildings)
         {
-            if (buildingHealth != null && buildingHealth.TryGetComponent<BuildingInstance>(out var instance) &&
-                instance.GetBuildingData().buildingType == BuildingType.Residential)
+            if (buildingHealth != null && buildingHealth.TryGetComponent<BuildingInstance>(out var instance)
+                && instance.GetBuildingData() != null
+                && instance.GetBuildingData().buildingType == BuildingType.Residential)
             {
                 spawnPoints.Add(buildingHealth.transform.position);
             }
         }
 
-        // 步骤2: 处理没有住宅的边缘情况
         if (spawnPoints.Count == 0)
         {
             if (activeBuildings.Count > 0)
             {
-                // 如果没有住宅但有其他建筑，随便找一个
                 spawnPoints.Add(activeBuildings[Random.Range(0, activeBuildings.Count)].transform.position);
                 Debug.LogWarning("没有找到住宅作为生成点，已使用随机建筑位置替代。");
             }
             else
             {
-                // 连建筑都没有，只能在原点生成
                 spawnPoints.Add(Vector3.zero);
                 Debug.LogError("没有任何建筑可以作为怪物生成点！");
             }
         }
-
-        AudioManager.PlaySfx("monster_spawn", 0.85f);
-        FeedbackFx.Shake(0.06f, 0.6f);
-        foreach (Vector3 spawn in spawnPoints)
-        {
-            FeedbackFx.Crystal(spawn + Vector3.up * 0.2f, new Color(0.45f, 0.2f, 0.45f, 0.9f), 12, 0.9f);
-        }
-
-        // 步骤3: 错开生成，避免一帧内实例化上百只怪物造成卡顿，也让怪物像潮水一样涌出来
-        spawning = true;
-        float interval = Mathf.Clamp(3.8f / Mathf.Max(1, monsterCount), 0.02f, 0.16f);
-        for (int i = 0; i < monsterCount; i++)
-        {
-            // 使用 i % spawnPoints.Count 来确保索引不会越界，并且能在所有生成点之间循环
-            // 例如：i=0, 索引=0; i=1, 索引=1; i=2, 索引=0; i=3, 索引=1 ...
-            int spawnPointIndex = i % spawnPoints.Count;
-            Vector3 basePos = spawnPoints[spawnPointIndex];
-
-            // 在基础位置上增加一个小的随机偏移，防止怪物完全重叠
-            Vector3 finalPos = basePos + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), 0);
-
-            GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
-
-            // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
-            // 不能无条件 AddComponent：Monster.prefab 自身已带 Health，再加一个会得到两个 Health，
-            // 而所有伤害来源（TowerAI/ResidentAI/Projectile）用 TryGetComponent<Health>() 取到的是
-            // 组件列表里靠前的那个（Prefab 上的、从未 Initialize、血量恒为 0），TakeDamage 会被直接 return，
-            // 导致怪物无法被击杀。
-            Health monsterHealth;
-            if (!monsterGO.TryGetComponent(out monsterHealth))
-            {
-                monsterHealth = monsterGO.AddComponent<Health>();
-            }
-            monsterHealth.Initialize(currentMonsterHealth, null);
-
-            MonsterAI monsterAI = monsterGO.GetComponent<MonsterAI>();
-            activeMonsters.Add(monsterAI);
-
-            if (i % 3 == 2)
-            {
-                yield return new WaitForSeconds(interval * 3f);
-            }
-        }
-        spawning = false;
+        return spawnPoints;
     }
 
+    private static int[] SplitWaves(int total, int maxWaves)
+    {
+        int waves = total >= 8 ? Mathf.Clamp(maxWaves, 1, 3) : (total >= 3 ? 2 : 1);
+        waves = Mathf.Min(waves, total);
+        float[] weights = waves == 3 ? new[] { 0.4f, 0.32f, 0.28f }
+                          : waves == 2 ? new[] { 0.55f, 0.45f }
+                          : new[] { 1f };
 
+        int[] counts = new int[waves];
+        int assigned = 0;
+        for (int i = 0; i < waves; i++)
+        {
+            counts[i] = i == waves - 1 ? total - assigned : Mathf.Max(1, Mathf.RoundToInt(total * weights[i]));
+            assigned += counts[i];
+        }
+        return counts;
+    }
+
+    private void SpawnMonster(Vector3 basePos)
+    {
+        Vector3 finalPos = basePos + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), 0);
+        GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
+
+        // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
+        // 不能无条件 AddComponent：Monster.prefab 自身已带 Health，再加一个会得到两个 Health，
+        // 而伤害来源用 TryGetComponent<Health>() 取到的是靠前的那个未初始化组件。
+        if (!monsterGO.TryGetComponent(out Health monsterHealth))
+        {
+            monsterHealth = monsterGO.AddComponent<Health>();
+        }
+        monsterHealth.Initialize(currentMonsterHealth, null);
+
+        MonsterAI monsterAI = monsterGO.GetComponent<MonsterAI>();
+        if (monsterAI != null) activeMonsters.Add(monsterAI);
+    }
 
     private IEnumerator CheckEndConditions()
     {
         while (isFinaleRunning)
         {
-            yield return new WaitForSeconds(1f); 
+            yield return new WaitForSeconds(1f);
 
             activeMonsters.RemoveAll(item => item == null);
             activeBuildings.RemoveAll(item => item == null);
             activeResidents.RemoveAll(item => item == null);
 
-            // 怪物还没出齐时不判胜负，避免开场就触发结局
+            // 防御全灭优先判负，即使还在刷怪
+            if (activeBuildings.Count == 0 && isFinaleRunning)
+            {
+                isFinaleRunning = false;
+                StartCoroutine(ShowBadEnd());
+                yield break;
+            }
+
             if (spawning) continue;
 
             if (presentation != null)
@@ -308,27 +359,24 @@ public class FinaleManager : MonoBehaviour
                     activeBuildings.Count, totalBuildingCount);
             }
 
-            if (hasHeartOfOcean && activeMonsters.Count == 0 && activeResidents.Count > 0 && isFinaleRunning)
+            if (allWavesSpawned && activeMonsters.Count == 0 && isFinaleRunning)
             {
                 isFinaleRunning = false;
-                StartCoroutine(ShowTrueEnd());
-                yield break;
-            }
-            
-            if (activeMonsters.Count == 0 && isFinaleRunning)
-            {
-                isFinaleRunning = false;
-                StartCoroutine(ShowGoodEnd());
-                yield break;
-            }
-            
-            if (activeBuildings.Count == 0 && isFinaleRunning)
-            {
-                isFinaleRunning = false;
-                StartCoroutine(ShowBadEnd());
+                StartCoroutine(FinishVictory());
                 yield break;
             }
         }
+    }
+
+    private IEnumerator FinishVictory()
+    {
+        Time.timeScale = 0.35f;
+        FeedbackFx.Shake(0.05f, 0.4f);
+        yield return new WaitForSecondsRealtime(0.45f);
+        Time.timeScale = 1f;
+
+        if (hasHeartOfOcean && activeResidents.Count > 0) StartCoroutine(ShowTrueEnd());
+        else StartCoroutine(ShowGoodEnd());
     }
 
     #region 单位管理

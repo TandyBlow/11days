@@ -50,6 +50,12 @@ public class BuildingInstance : MonoBehaviour
     // 作物：只对农田有意义，默认小麦
     private int cropIndex = 1;
 
+    // 租金代收：第 3 天起，琪拉会在租金就绪 12 秒后替玩家收掉
+    [Header("租金代收")]
+    [SerializeField] private int autoCollectFromDay = 3;
+    [SerializeField] private float autoCollectDelay = 12f;
+    private float autoCollectTimer;
+
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
@@ -166,6 +172,23 @@ public class BuildingInstance : MonoBehaviour
             return; // 农田不执行后续的商业逻辑
         }
 
+        // 租金代收：只处理住宅的可收取状态，玩家早点掉仍然照常
+        if (buildingData.buildingType == BuildingType.Residential
+            && currentState == BuildingState.rewardsRequired && isConnectedToRoad)
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm != null && gm.CurrentState == GameState.Normal && autoCollectTimer > 0f)
+            {
+                autoCollectTimer -= Time.deltaTime;
+                if (autoCollectTimer <= 0f)
+                {
+                    autoCollectTimer = 0f;
+                    HandleInteractionInternal();
+                }
+            }
+            return;
+        }
+
         // 其他建筑（住宅、商业）的逻辑
         if (!isConnectedToRoad || currentState != BuildingState.waiting) return;
 
@@ -224,6 +247,14 @@ public class BuildingInstance : MonoBehaviour
     private void ChangeState(BuildingState newState)
     {
         currentState = newState;
+        autoCollectTimer = 0f;
+        if (newState == BuildingState.rewardsRequired
+            && buildingData.buildingType == BuildingType.Residential
+            && GameManager.Instance != null
+            && GameManager.Instance.day >= autoCollectFromDay)
+        {
+            autoCollectTimer = autoCollectDelay;
+        }
         Debug.Log($"{buildingData.buildingName} 进入状态: {newState}");
 
         // --- 农田的特殊状态处理：更换贴图 ---

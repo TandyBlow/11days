@@ -141,6 +141,40 @@ public class GameplayTests
     }
 
     [UnityTest]
+    public IEnumerator Day3_RentAutoCollectsWithoutClick()
+    {
+        yield return LoadGameScene();
+        int originalDay = GameManager.Instance.day;
+        GameManager.Instance.day = 3;
+
+        BuildingInstance house = null;
+        foreach (var candidate in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            var data = candidate.GetBuildingData();
+            if (data != null && data.buildingType == BuildingType.Residential && candidate.IsConnectedToRoad)
+            {
+                house = candidate;
+                break;
+            }
+        }
+        Assert.IsNotNull(house, "初始布局里没有连路的住宅");
+
+        var changeState = typeof(BuildingInstance).GetMethod("ChangeState", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.IsNotNull(changeState);
+        changeState.Invoke(house, new object[] { BuildingInstance.BuildingState.rewardsRequired });
+
+        int moneyBefore = GameManager.Instance.money;
+        Time.timeScale = 20f;
+        // WaitForSeconds 走缩放时间：16 个游戏秒足够覆盖 12 秒的代收延迟
+        yield return new WaitForSeconds(16f);
+        Time.timeScale = 1f;
+
+        Assert.Greater(GameManager.Instance.money, moneyBefore, "第 3 天起租金应自动收取");
+        GameManager.Instance.day = originalDay;
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator RoadAutotile_ReflectsNeighbour()
     {
         yield return LoadGameScene();

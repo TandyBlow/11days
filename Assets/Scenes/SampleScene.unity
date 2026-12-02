@@ -1236,6 +1236,9 @@ MonoBehaviour:
   pulseSpeed: 2.6
   pulseAlpha: 0.06
   pulseColor: {r: 0.85, g: 0.18, b: 0.12, a: 1}
+  dayTintEarly: {r: 0, g: 0, b: 0, a: 0}
+  dayTintMid: {r: 0.55, g: 0.6, b: 0.52, a: 0.08}
+  dayTintLate: {r: 0.9, g: 0.32, b: 0.24, a: 0.16}
 --- !u!1 &362967872
 GameObject:
   m_ObjectHideFlags: 0
@@ -1495,15 +1498,19 @@ MonoBehaviour:
   ruinPrefab: {fileID: 853724119222831079, guid: 81480e300a7d12740898b69414055541, type: 3}
   towerSprite: {fileID: 21300000, guid: 410daa8e71d1acd4791222ab8274f286, type: 3}
   projectilePrefab: {fileID: 798377178328669213, guid: 790226aa284d6bf43a7c2712d5fb5be5, type: 3}
-  baseMonsterHealth: 50
-  baseMonsterDamage: 10
-  healthPerBuilding: 5
-  damagePerBuilding: 0.5
-  buildingHealth: 200
-  towerHealth: 150
-  towerDamage: 15
-  towerAttackSpeed: 1.2
+  baseMonsterHealth: 30
+  baseMonsterDamage: 6
+  healthPerBuilding: 2.5
+  damagePerBuilding: 0.15
+  buildingHealth: 320
+  towerHealth: 260
+  towerDamage: 22
+  towerAttackSpeed: 1
   monsterAttackSpeed: 1.5
+  minMonsterCount: 20
+  maxMonsterCount: 100
+  waveInterval: 12
+  maxWaves: 3
   seaPosition: {x: -5, y: -10, z: 0}
   activeMonsters: []
   activeBuildings: []
@@ -2426,7 +2433,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 854614111}
   m_HandleRect: {fileID: 854614110}
   m_Direction: 2
-  m_Value: 0.49999905
+  m_Value: 0.5
   m_Size: 0.89349943
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -2611,7 +2618,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279907148
+    rgba: 4281023308
   m_fontColor: {r: 0.3, g: 0.23, b: 0.17, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3210,6 +3217,9 @@ MonoBehaviour:
   population: 0
   money: 100
   goods: 50
+  totalMoneyCollected: 0
+  totalGoodsHarvested: 0
+  commercialBuiltCount: 0
   uiManager: {fileID: 1523915121}
   worldRoot: {fileID: 1595284253}
 --- !u!1 &1021044595
@@ -4909,6 +4919,8 @@ MonoBehaviour:
     DeselectedColor: {r: 1, g: 0.992, b: 0.965, a: 1}
   buildingListScrollRect: {fileID: 0}
   animationDuration: 0.3
+  kiraSafeWidth: 672
+  buildButtonMargin: 24
   panelScreenMargin: 24
 --- !u!225 &1514430431
 CanvasGroup:
