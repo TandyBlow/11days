@@ -5,6 +5,7 @@
         "Game",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
+        "Unity.Recorder.Editor",
         "UnityEditor.TestRunner",
         "UnityEngine.TestRunner"
     ],

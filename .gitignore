@@ -70,3 +70,6 @@ Tools/__pycache__/
 # Unity Test Framework 运行时的临时场景
 Assets/InitTestScene*.unity
 Assets/InitTestScene*.unity.meta
+
+# 第三方验收材料（本地打包，不入库）
+Acceptance_*/
