@@ -85,3 +85,6 @@ ArtSource/Backup/
 
 # Python 缓存
 __pycache__/
+ArtSource/Day1/celified/
+ArtSource/Day1/frames/
+ArtSource/Day1/videos/
