@@ -203,7 +203,7 @@ public class HudDirector : MonoBehaviour
         {
             case 0: hint = "先收一笔租金：点击冒泡泡的住宅"; break;
             case 1: hint = "再种一次地：点击棕色农田，成熟后点击收获"; break;
-            case 2: hint = "在路边建一间商铺：右下角「建造」"; break;
+            case 2: hint = "在路边建一间商铺：右下角“建造”"; break;
             default: hint = "今天的基础操作都会了。剩下的时间，看你想把岛变成什么样。"; break;
         }
         objectiveText.text = hint;
