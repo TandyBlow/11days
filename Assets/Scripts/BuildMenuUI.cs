@@ -49,6 +49,10 @@ public class BuildMenuUI : MonoBehaviour
         }
         IsAnyMenuOpen = false;
 
+        // 场景里的引用是空的，自动补上；否则下面的滚动设置和滚轮组件都不会执行
+        if (buildingListScrollRect == null)
+            buildingListScrollRect = GetComponentInChildren<ScrollRect>(true);
+
         if (buildingListScrollRect != null)
         {
             buildingListScrollRect.vertical = false;
@@ -57,6 +61,21 @@ public class BuildMenuUI : MonoBehaviour
             if (buildingListScrollRect.GetComponent<HorizontalWheelScroll>() == null)
             {
                 buildingListScrollRect.gameObject.AddComponent<HorizontalWheelScroll>();
+            }
+            // 置空并关闭，避免 ScrollRect.LateUpdate 每帧重新激活竖向滚动条
+            if (buildingListScrollRect.verticalScrollbar != null)
+            {
+                buildingListScrollRect.verticalScrollbar.gameObject.SetActive(false);
+                buildingListScrollRect.verticalScrollbar = null;
+            }
+            // 横向滚动条保留引用给视口扩展，只把视觉隐藏
+            if (buildingListScrollRect.horizontalScrollbar != null)
+            {
+                foreach (var img in buildingListScrollRect.horizontalScrollbar.GetComponentsInChildren<Image>(true))
+                {
+                    var c = img.color; c.a = 0f; img.color = c;
+                    img.raycastTarget = false;
+                }
             }
         }
 
