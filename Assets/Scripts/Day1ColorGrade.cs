@@ -5,6 +5,7 @@ using UnityEngine;
 public class Day1ColorGrade : MonoBehaviour
 {
     private Material material;
+    private bool ownsMaterial;
     private int profile;
 
     private void Awake()
@@ -13,7 +14,11 @@ public class Day1ColorGrade : MonoBehaviour
         if (material == null)
         {
             Shader shader = Shader.Find("Hidden/Day1/ColorGrade");
-            if (shader != null) material = new Material(shader) { name = "Day1ColorGrade (Runtime)" };
+            if (shader != null)
+            {
+                material = new Material(shader) { name = "Day1ColorGrade (Runtime)" };
+                ownsMaterial = true;
+            }
         }
         if (material != null) SetProfile(profile);
         else enabled = false;
@@ -70,6 +75,6 @@ public class Day1ColorGrade : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (material != null) Destroy(material);
+        if (ownsMaterial && material != null) Destroy(material);
     }
 }
