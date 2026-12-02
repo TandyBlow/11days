@@ -606,6 +606,8 @@ public class BuildingInstance : MonoBehaviour
             FeedbackFx.Popup(transform.position + Vector3.up * 0.55f, "完工", new Color(0.7f, 0.95f, 0.72f));
         }
         ChangeState(BuildingState.waiting);
+        // 住宅完工后人口才生效
+        GameManager.Instance.RecalculatePopulation();
     }
 
     // ------------------------------------------------------------------ 种植

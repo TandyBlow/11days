@@ -1,0 +1,63 @@
+// BuildTool.cs
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+/// <summary>一键构建 Windows 独立版，输出到 Builds/Windows/第十一日.exe。</summary>
+public static class BuildTool
+{
+    private const string OutputDir = "Builds/Windows";
+    private const string ExeName = "第十一日.exe";
+    private static double pendingAt = -1;
+
+    /// 通过编辑器 update 延迟到脚本执行栈之外再构建，
+    /// 避免在热重载/代码片段调用栈里直接 BuildPipeline 触发编译器状态异常。
+    public static void ScheduleBuild()
+    {
+        pendingAt = UnityEditor.EditorApplication.timeSinceStartup + 1.5;
+        UnityEditor.EditorApplication.update -= Tick;
+        UnityEditor.EditorApplication.update += Tick;
+        Debug.Log("[Build] 已排队，稍后开始");
+    }
+
+    private static void Tick()
+    {
+        if (pendingAt < 0 || UnityEditor.EditorApplication.timeSinceStartup < pendingAt) return;
+        pendingAt = -1;
+        UnityEditor.EditorApplication.update -= Tick;
+        BuildWindows();
+    }
+
+    [MenuItem("游戏工具 (Game Tools)/构建 Windows 版")]
+    public static void BuildWindows()
+    {
+        var scenes = new System.Collections.Generic.List<string>();
+        foreach (var scene in EditorBuildSettings.scenes)
+        {
+            if (scene.enabled) scenes.Add(scene.path);
+        }
+        if (scenes.Count == 0)
+        {
+            Debug.LogError("[Build] Build Settings 里没有启用的场景");
+            return;
+        }
+
+        Directory.CreateDirectory(OutputDir);
+        var options = new BuildPlayerOptions
+        {
+            scenes = scenes.ToArray(),
+            locationPathName = Path.Combine(OutputDir, ExeName),
+            target = BuildTarget.StandaloneWindows64,
+            options = BuildOptions.None,
+        };
+
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        BuildSummary summary = report.summary;
+        Debug.Log($"[Build] 结果：{summary.result}，大小 {summary.totalSize / (1024 * 1024)} MB，耗时 {summary.totalTime}");
+        if (summary.result != BuildResult.Succeeded)
+        {
+            Debug.LogError("[Build] 构建失败：" + summary.result);
+        }
+    }
+}

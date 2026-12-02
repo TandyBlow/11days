@@ -22,5 +22,8 @@ public class BuildingData : ScriptableObject
 
     [Tooltip("只在二周目解锁（例如“海洋之心”）。一周目永远不动它")]
     public bool newGamePlusOnly = false;
+
+    [Tooltip("第十日不变成炮塔（例如喷泉这种地标装饰）")]
+    public bool doesNotBecomeTower = false;
     
 }

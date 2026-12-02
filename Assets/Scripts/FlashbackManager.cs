@@ -21,6 +21,8 @@ public class FlashbackManager : MonoBehaviour
     [SerializeField] private SpriteRenderer flashbackSpriteRenderer;
 
     private Color originalCameraColor;
+    private bool showing;
+    private Vector3 flashbackBaseScale;
 
     private void Awake()
     {
@@ -63,20 +65,36 @@ public class FlashbackManager : MonoBehaviour
         // 【改动】操作SpriteRenderer来显示图片
         flashbackSpriteRenderer.sprite = entry.flashbackImage;
         flashbackSpriteRenderer.gameObject.SetActive(true);
+        flashbackBaseScale = flashbackSpriteRenderer.transform.localScale;
+        showing = true;
         AudioManager.PlaySfx("whoosh", 0.85f);
+        AudioManager.PlayAmbience("amb_wind", 0.8f, 1.2f);
         FeedbackFx.Shake(0.05f, 0.4f);
     }
 
     public void HideFlashback()
     {
         Debug.Log("--- 隐藏闪回Sprite ---");
-        
+
         Camera.main.backgroundColor = originalCameraColor;
+        showing = false;
 
         // 【改动】禁用SpriteRenderer的游戏对象
         if (flashbackSpriteRenderer != null)
         {
+            flashbackSpriteRenderer.transform.localScale = flashbackBaseScale;
             flashbackSpriteRenderer.gameObject.SetActive(false);
         }
+        AudioManager.PlayAmbience("amb_sea", 0.55f, 2f);
+    }
+
+    private void Update()
+    {
+        if (!showing || flashbackSpriteRenderer == null) return;
+        // 3 秒里缓慢推近，让静态图有点呼吸
+        float s = Mathf.Lerp(1f, 1.06f, Mathf.Clamp01(Time.deltaTime * 0.25f));
+        flashbackSpriteRenderer.transform.localScale = Vector3.Lerp(
+            flashbackSpriteRenderer.transform.localScale,
+            flashbackBaseScale * s, Mathf.Clamp01(Time.deltaTime * 2f));
     }
 }

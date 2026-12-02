@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.farlocus.locus": "file:com.farlocus.locus",
     "com.spoiledcat.git": "1.0.62",
     "com.unity.2d.animation": "9.1.0",
     "com.unity.2d.pixel-perfect": "5.0.3",

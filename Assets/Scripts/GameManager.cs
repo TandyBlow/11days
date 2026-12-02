@@ -151,14 +151,14 @@ public class GameManager : MonoBehaviour
             uiManager.HideInGameUI();
             FlashbackManager.Instance.ShowFlashback(flashbackEntry);
             
-            // 突然撤掉黑屏，显示闪回
-            uiManager.fadeScreen.color = Color.clear;
-            
+            // 从黑屏慢慢浮出闪回，再慢慢沉回黑屏
+            uiManager.fadeScreen.color = Color.black;
+            yield return StartCoroutine(uiManager.FadeScreen(false, 0.5f));
+
             // 等待
             yield return new WaitForSeconds(flashDuration);
-            
-            // 突然恢复黑屏
-            uiManager.fadeScreen.color = Color.black;
+
+            yield return StartCoroutine(uiManager.FadeScreen(true, 0.45f));
             
             // 在黑屏时，清理闪回画面
             FlashbackManager.Instance.HideFlashback();
@@ -379,10 +379,11 @@ public class GameManager : MonoBehaviour
             foreach (PlacedObject placedObject in grid.GetAllPlacedObjects())
             {
                 BuildingData data = placedObject.GetBuildingData();
-                if (data != null && data.buildingType == BuildingType.Residential)
-                {
-                    total += data.population;
-                }
+                if (data == null || data.buildingType != BuildingType.Residential) continue;
+                // 工地不算入住，人口要等房子真正完工
+                BuildingInstance instance = placedObject.GetInstance();
+                if (instance != null && instance.IsUnderConstruction) continue;
+                total += data.population;
             }
         }
         population = total;

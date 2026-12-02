@@ -115,6 +115,7 @@ public class BuildManager : MonoBehaviour
         FeedbackFx.Shake(0.07f, 0.35f);
 
         GameManager.Instance.RequestEnterNormalMode();
+        GameManager.Instance.SaveGameState();
     }
 
 
@@ -263,6 +264,9 @@ public class BuildManager : MonoBehaviour
             if (placingBuilding.isTrueVersion) KiraController.Instance.ShowComment("这是什么？", 4f);
             else KiraController.Instance.ShowComment(PlacementComment(placingBuilding), 3.4f);
         }
+
+        // 放下/拆掉建筑就落一次盘，避免中途退出丢掉整天的布置
+        GameManager.Instance.SaveGameState();
     }
 
     private static string PlacementComment(BuildingData data)
@@ -485,6 +489,7 @@ public class BuildManager : MonoBehaviour
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
+        GameManager.Instance.SaveGameState();
     }
 
     private void SetDemolishCandidate(PlacedObject placedObject)

@@ -121,7 +121,13 @@ public class KiraController : MonoBehaviour
         yield return new WaitForSeconds(2.2f);
         if (newDay >= 0 && newDay < MorningLines.Length && !isShowingSuggestion)
         {
-            ShowComment(MorningLines[newDay], 4.2f);
+            string line = MorningLines[newDay];
+            // 二周目开场：她记得上一次，玩家也该注意到“有些东西不一样”
+            if (newDay == 1 && GameManager.Instance != null && GameManager.Instance.isNewGamePlus)
+            {
+                line = "你回来了。……这次，有些东西不一样了。";
+            }
+            ShowComment(line, 4.2f);
         }
     }
 
@@ -279,12 +285,27 @@ public class KiraController : MonoBehaviour
         return count;
     }
 
+    private string pendingComment;
+
     /// <summary>不记账的随口台词（每日问候、放置建筑时的点评）。</summary>
     public void ShowComment(string text, float duration = 4f)
     {
         if (string.IsNullOrEmpty(text)) return;
-        if (isShowingSuggestion) return;
+        if (isShowingSuggestion)
+        {
+            // 正在举牌时先排队，尤其是真建筑那句“这是什么？”不能丢
+            pendingComment = text;
+            return;
+        }
         StartCoroutine(ShowCommentCoroutine(text, duration));
+    }
+
+    private void FlushPendingComment()
+    {
+        if (string.IsNullOrEmpty(pendingComment)) return;
+        string next = pendingComment;
+        pendingComment = null;
+        StartCoroutine(ShowCommentCoroutine(next, 3.4f));
     }
 
     private IEnumerator ShowCommentCoroutine(string text, float duration)
@@ -302,6 +323,7 @@ public class KiraController : MonoBehaviour
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
         isShowingSuggestion = false;
+        FlushPendingComment();
     }
 
     // 显示建议的协程
@@ -334,6 +356,7 @@ public class KiraController : MonoBehaviour
         // 5. 设置冷却时间并重置状态
         suggestionCooldowns[suggestion] = suggestion.cooldown;
         isShowingSuggestion = false;
+        FlushPendingComment();
     }
 
     private IEnumerator PopIn(Transform target)

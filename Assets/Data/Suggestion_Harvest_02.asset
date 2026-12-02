@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e22cc7eaabc2b1469dbbaac9e59f7ee, type: 3}
+  m_Name: Suggestion_Harvest_02
+  m_EditorClassIdentifier: 
+  isMisleading: 0
+  suggestionText: "\u519C\u7530\u4E0D\u4F1A\u81EA\u5DF1\u628A\u94B1\u9001\u8FDB\u5E97\u91CC\uFF0C\u8BB0\u5F97\u53BB\u6536\u3002"
+  minDayToShow: 3
+  trigger: 0
+  triggerValue: 0
+  cooldown: 150

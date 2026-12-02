@@ -125,6 +125,15 @@ public class BuildMenuUI : MonoBehaviour
         animationCoroutine = StartCoroutine(AnimatePanel(OpenX));
     }
 
+    /// <summary>选中建筑/打开别的面板时把菜单收起来，避免两层 UI 叠在一起。</summary>
+    public void CloseMenuIfOpen()
+    {
+        if (!isMenuOpen) return;
+        isMenuOpen = false;
+        IsAnyMenuOpen = false;
+        CloseMenu();
+    }
+
     private void CloseMenu()
     {
         if (GameManager.Instance.CurrentState == GameState.Building)

@@ -68,6 +68,7 @@ public class BuildingListItemUI : MonoBehaviour
     {
         if (buildingData != null)
         {
+            FindObjectOfType<BuildMenuUI>()?.CloseMenuIfOpen();
             GameManager.Instance.RequestEnterBuildMode(buildingData);
         }
     }

@@ -146,8 +146,14 @@ public class FinaleManager : MonoBehaviour
     private void CalculateMonsterStats()
     {
         int buildingCount = BuildManager.Instance.GetGrid().GetAllPlacedObjects()
-            .Count(obj => obj.GetBuildingData().buildingType != BuildingType.Road && 
-                          obj.GetBuildingData().buildingType != BuildingType.Farmland);
+            .Count(obj =>
+            {
+                BuildingData data = obj.GetBuildingData();
+                if (data == null) return false;
+                if (data.buildingType == BuildingType.Road || data.buildingType == BuildingType.Farmland) return false;
+                BuildingInstance instance = obj.GetInstance();
+                return instance == null || !instance.IsUnderConstruction;
+            });
 
         currentMonsterHealth = baseMonsterHealth + (buildingCount * healthPerBuilding);
         currentMonsterDamage = baseMonsterDamage + (buildingCount * damagePerBuilding);
@@ -166,6 +172,8 @@ public class FinaleManager : MonoBehaviour
         {
             BuildingInstance buildingInstance = placedObject.GetInstance();
             if (buildingInstance == null) continue;
+            // 没盖完的房子不算数：没有血条，也不提供防御
+            if (buildingInstance.IsUnderConstruction) continue;
 
             BuildingData data = placedObject.GetBuildingData();
             Health health;
@@ -179,7 +187,8 @@ public class FinaleManager : MonoBehaviour
                 hasHeartOfOcean = true;
                 Debug.Log("<color=cyan>海洋之心已激活！</color>");
             }
-            else if (data.buildingType == BuildingType.Decoration || (GameManager.Instance.isNewGamePlus && data.isTrueVersion))
+            else if ((data.buildingType == BuildingType.Decoration || (GameManager.Instance.isNewGamePlus && data.isTrueVersion))
+                     && !data.doesNotBecomeTower)
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
                 health.Initialize(towerHealth, null);

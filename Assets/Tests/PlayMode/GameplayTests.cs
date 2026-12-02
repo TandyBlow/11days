@@ -1,0 +1,176 @@
+// GameplayTests.cs
+using System.Collections;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+/// <summary>真实场景的冒烟测试：开局、换日、施工、作物、音频与存档状态。</summary>
+public class GameplayTests
+{
+    private IEnumerator LoadGameScene()
+    {
+        SceneManager.LoadScene("SampleScene");
+        yield return null;
+        float timeout = 10f;
+        while (GameManager.Instance == null && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsNotNull(GameManager.Instance, "GameManager 未初始化");
+        yield return null;
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator NewGame_StartsDayOne_WithAudio()
+    {
+        yield return LoadGameScene();
+        Assert.AreEqual(1, GameManager.Instance.day);
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
+        Assert.IsNotNull(AudioManager.Instance, "AudioManager 未启动");
+        Assert.Greater(GameManager.Instance.population, 0, "初始布局应该有住宅人口");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator DayTransition_AdvancesToDayTwo()
+    {
+        yield return LoadGameScene();
+        int startDay = GameManager.Instance.day;
+        GameManager.Instance.SkipCurrentDay();
+
+        float timeout = 30f;
+        while ((GameManager.Instance.day == startDay || GameManager.Instance.CurrentState == GameState.Transitioning)
+               && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(startDay + 1, GameManager.Instance.day);
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
+    }
+
+    [UnityTest]
+    public IEnumerator Construction_CompletesAndStartsProduction()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.AddMoney(5000);
+        var bm = BuildManager.Instance;
+        var data = bm.buildingDatabase.allBuildings.Find(b => b.name == "Resident_01");
+        Assert.IsNotNull(data);
+
+        int gx = -1, gy = -1;
+        for (int y = 0; y < bm.gridHeight && gx < 0; y++)
+        {
+            for (int x = 0; x < bm.gridWidth && gx < 0; x++)
+            {
+                if (x > 6 && y > 8 && bm.GetGrid().CanBuildArea(x, y, data.width, data.height))
+                {
+                    gx = x;
+                    gy = y;
+                }
+            }
+        }
+        Assert.GreaterOrEqual(gx, 0, "找不到空地");
+
+        GameManager.Instance.RequestEnterBuildMode(data);
+        yield return null;
+        Vector3 wp = bm.GetGrid().GetWorldPosition(gx, gy);
+        bm.HandleTapOnGrid(wp);
+        bm.HandleTapOnGrid(wp);
+        yield return null;
+
+        BuildingInstance built = null;
+        foreach (var candidate in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (candidate.GetBuildingData() != null && candidate.GetBuildingData().name == "Resident_01")
+            {
+                if (Vector3.Distance(candidate.transform.position, wp) < 0.01f) built = candidate;
+            }
+        }
+        Assert.IsNotNull(built, "建筑未落地");
+        Assert.IsTrue(built.IsUnderConstruction, "新建筑应从工地开始");
+        Assert.AreEqual(0, built.ConstructionStage);
+        // 没盖完的住宅不应增加人口（否则会提前加速商店、也提前增加怪物）
+        int popWhileBuilding = GameManager.Instance.population;
+
+        int stage = built.ConstructionStage;
+        built.HandleInteraction();
+        Assert.AreEqual(stage + 1, built.ConstructionStage, "点击应推进施工");
+
+        // WaitForSeconds 走的是缩放后的游戏时间，所以这里等 16 个“游戏秒”
+        Time.timeScale = 20f;
+        yield return new WaitForSeconds(16f);
+        Time.timeScale = 1f;
+        Assert.IsFalse(built.IsUnderConstruction, "施工应自动推进完成");
+        Assert.AreEqual(popWhileBuilding + 5, GameManager.Instance.population, "完工后人口应增加 5");
+    }
+
+    [UnityTest]
+    public IEnumerator Crop_PlantGrowHarvest()
+    {
+        yield return LoadGameScene();
+        BuildingInstance farm = null;
+        foreach (var b in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (b.GetBuildingData() != null && b.GetBuildingData().buildingType == BuildingType.Farmland)
+            {
+                farm = b;
+                break;
+            }
+        }
+        Assert.IsNotNull(farm);
+        int goodsBefore = GameManager.Instance.goods;
+
+        farm.PlantCrop(2); // 南瓜
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState);
+        Assert.AreEqual("南瓜", farm.CropName);
+
+        var timerField = typeof(BuildingInstance).GetField("timer", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.IsNotNull(timerField);
+        timerField.SetValue(farm, 0.05f);
+        yield return new WaitForSeconds(0.3f);
+
+        Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, farm.CurrentState, "作物应成熟");
+        farm.HandleInteraction();
+        Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
+        Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState);
+    }
+
+    [UnityTest]
+    public IEnumerator SaveState_KeepsCropAndConstruction()
+    {
+        yield return LoadGameScene();
+        var bm = BuildManager.Instance;
+        var data = bm.buildingDatabase.allBuildings.Find(b => b.name == "Commercial_01");
+        Assert.IsNotNull(data);
+
+        GameObject go = Object.Instantiate(data.prefab);
+        var instance = go.GetComponent<BuildingInstance>();
+        Assert.IsNotNull(instance);
+        instance.Initialize(data);
+        instance.RestoreState(new BuildingSaveData
+        {
+            buildingName = data.name,
+            gridX = 1,
+            gridY = 1,
+            currentState = BuildingInstance.BuildingState.waiting,
+            timer = 12f,
+            stockCounter = 3,
+            cropType = 2,
+            constructionStage = 1,
+        });
+        Assert.IsTrue(instance.IsUnderConstruction, "施工阶段未恢复");
+        Assert.AreEqual(1, instance.ConstructionStage);
+
+        var saved = instance.GetSaveData(1, 1);
+        Assert.AreEqual(2, saved.cropType);
+        Assert.AreEqual(1, saved.constructionStage);
+        Assert.AreEqual(3, saved.stockCounter);
+        Object.Destroy(go);
+        yield return null;
+    }
+}

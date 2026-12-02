@@ -83,6 +83,7 @@ public class CropPicker : MonoBehaviour
     private void Open(BuildingInstance farm)
     {
         target = farm;
+        FindObjectOfType<BuildMenuUI>()?.CloseMenuIfOpen();
         if (dimRect != null) dimRect.gameObject.SetActive(true);
         root.gameObject.SetActive(true);
         root.SetAsLastSibling();

@@ -339,9 +339,10 @@ public class AudioManager : MonoBehaviour
 
     private void HookButtons()
     {
-        foreach (Button button in FindObjectsOfType<Button>(true))
+        // Button 之外，Toggle / Slider 也应该有点击音
+        foreach (Selectable selectable in FindObjectsOfType<Selectable>(true))
         {
-            if (button.GetComponent<UiSound>() == null) button.gameObject.AddComponent<UiSound>();
+            if (selectable.GetComponent<UiSound>() == null) selectable.gameObject.AddComponent<UiSound>();
         }
     }
 }

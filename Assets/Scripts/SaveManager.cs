@@ -44,8 +44,20 @@ public static class SaveManager
         try
         {
             string json = JsonUtility.ToJson(data, true); // true for pretty print
-            File.WriteAllText(GetSaveFilePath(), json);
-            Debug.Log("游戏已保存至: " + GetSaveFilePath());
+            string path = GetSaveFilePath();
+            string temp = path + ".tmp";
+            string backup = path + ".bak";
+            File.WriteAllText(temp, json);
+            // 先写临时文件再替换，避免写入中断把唯一存档截断
+            if (File.Exists(path))
+            {
+                File.Replace(temp, path, backup);
+            }
+            else
+            {
+                File.Move(temp, path);
+            }
+            Debug.Log("游戏已保存至: " + path);
         }
         catch (System.Exception e)
         {
@@ -59,8 +71,15 @@ public static class SaveManager
     public static SaveData LoadGame()
     {
         string path = GetSaveFilePath();
-        if (!File.Exists(path)) return null;
+        SaveData data = TryLoad(path);
+        // 主存档损坏就退回上一次的备份
+        if (data == null && File.Exists(path + ".bak")) data = TryLoad(path + ".bak");
+        return data;
+    }
 
+    private static SaveData TryLoad(string path)
+    {
+        if (!File.Exists(path)) return null;
         try
         {
             string json = File.ReadAllText(path);
