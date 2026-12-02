@@ -9,6 +9,7 @@ public static class BuildTool
 {
     private const string OutputDir = "Builds/Windows";
     private const string ExeName = "第十一日.exe";
+    private const string ReportPath = "Library/BuildTool-last.txt";
     private static double pendingAt = -1;
 
     /// 通过编辑器 update 延迟到脚本执行栈之外再构建，
@@ -32,6 +33,7 @@ public static class BuildTool
     [MenuItem("游戏工具 (Game Tools)/构建 Windows 版")]
     public static void BuildWindows()
     {
+        System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         var scenes = new System.Collections.Generic.List<string>();
         foreach (var scene in EditorBuildSettings.scenes)
         {
@@ -54,7 +56,9 @@ public static class BuildTool
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
         BuildSummary summary = report.summary;
-        Debug.Log($"[Build] 结果：{summary.result}，大小 {summary.totalSize / (1024 * 1024)} MB，耗时 {summary.totalTime}");
+        string line = $"结果：{summary.result}，大小 {summary.totalSize / (1024 * 1024)} MB，耗时 {summary.totalTime}";
+        Debug.Log("[Build] " + line);
+        System.IO.File.AppendAllText(ReportPath, line + "\n");
         if (summary.result != BuildResult.Succeeded)
         {
             Debug.LogError("[Build] 构建失败：" + summary.result);

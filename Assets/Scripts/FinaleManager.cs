@@ -320,6 +320,7 @@ public class FinaleManager : MonoBehaviour
     {
         Vector3 finalPos = basePos + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), 0);
         GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
+        monsterGO.transform.localScale *= 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
 
         // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
         // 不能无条件 AddComponent：Monster.prefab 自身已带 Health，再加一个会得到两个 Health，

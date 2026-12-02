@@ -66,3 +66,7 @@ CLAUDE.md
 _simshots/
 _unity_window.png
 Tools/__pycache__/
+
+# Unity Test Framework 运行时的临时场景
+Assets/InitTestScene*.unity
+Assets/InitTestScene*.unity.meta

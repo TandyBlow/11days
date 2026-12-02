@@ -22,6 +22,8 @@ public class MonsterAI : MonoBehaviour
     private Health targetBuilding;
     private float attackTimer;
     private bool isExecutingAttack = false;
+    // 每只怪物围绕目标建筑的个人站位，避免几十只叠成一团黑块
+    private Vector3 personalOffset;
 
     // --- 新增：净化相关变量 ---
     private float purificationLevel = 0f;
@@ -33,6 +35,9 @@ public class MonsterAI : MonoBehaviour
         var sorter = gameObject.AddComponent<IsometricSorter>();
         sorter.Initialize(false); // 'false' 因为怪物是动态的
         spriteRenderer = GetComponent<SpriteRenderer>();
+        float angle = Random.Range(0f, Mathf.PI * 2f);
+        float radius = Random.Range(0.8f, 1.8f);
+        personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
     }
 
     void Update()
@@ -119,11 +124,12 @@ public class MonsterAI : MonoBehaviour
         }
 
         float attackRange = 1.0f; // 近战攻击距离
+        Vector3 slot = targetBuilding.transform.position + personalOffset;
 
-        float distanceToTarget = Vector3.Distance(transform.position, targetBuilding.transform.position);
+        float distanceToTarget = Vector3.Distance(transform.position, slot);
         if (distanceToTarget > attackRange)
         {
-            transform.position = Vector3.MoveTowards(transform.position, targetBuilding.transform.position, moveSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, slot, moveSpeed * Time.deltaTime);
         }
         else
         {
@@ -150,8 +156,8 @@ public class MonsterAI : MonoBehaviour
         }
 
         // 如果目标跑出范围，回去追
-        float escapeRange = 1.2f; 
-        if (Vector3.Distance(transform.position, targetBuilding.transform.position) > escapeRange)
+        float escapeRange = 1.2f;
+        if (Vector3.Distance(transform.position, targetBuilding.transform.position + personalOffset) > escapeRange)
         {
             currentState = State.Moving;
         }
@@ -182,8 +188,8 @@ public class MonsterAI : MonoBehaviour
             yield break;
         }
 
-        Vector3 targetPosition = targetBuilding.transform.position;
-        Vector3 lungePosition = originalPosition + (targetPosition - originalPosition).normalized * 0.5f;
+        Vector3 targetPosition = targetBuilding.transform.position + personalOffset;
+        Vector3 lungePosition = originalPosition + (targetPosition - originalPosition).normalized * 0.35f;
 
         // 向前冲
         float lungeDuration = 0.1f;

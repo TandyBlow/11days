@@ -1,6 +1,7 @@
 // GameplayTests.cs
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -157,6 +158,94 @@ public class GameplayTests
         farm.HandleInteraction();
         Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
         Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState);
+    }
+
+    [UnityTest]
+    public IEnumerator NewGamePlus_TrueBuildingBecomesTower()
+    {
+        yield return LoadGameScene();
+        var gm = GameManager.Instance;
+        var ngProp = typeof(GameManager).GetProperty("isNewGamePlus");
+        ngProp.GetSetMethod(true).Invoke(gm, new object[] { true });
+        gm.AddMoney(20000);
+        UnlockManager.Instance.CheckForUnlocks(9);
+
+        var trueData = UnlockManager.Instance.GetUnlockedTrueBuildingsForCategory(BuildingType.Residential).FirstOrDefault();
+        Assert.IsNotNull(trueData, "二周目应生成真建筑");
+
+        var bm = BuildManager.Instance;
+        var grid = bm.GetGrid();
+        int x = -1, y = -1;
+        for (int yy = 20; yy < 100 && x < 0; yy++)
+        {
+            for (int xx = 20; xx < 80 && x < 0; xx++)
+            {
+                if (grid.CanBuildArea(xx, yy, trueData.width, trueData.height)) { x = xx; y = yy; }
+            }
+        }
+        Assert.GreaterOrEqual(x, 0, "找不到空地放置真建筑");
+
+        Vector3 position = grid.GetWorldPosition(x, y);
+        gm.RequestEnterBuildMode(trueData);
+        bm.HandleTapOnGrid(position);
+        bm.HandleTapOnGrid(position);
+        yield return null;
+
+        BuildingInstance placed = null;
+        foreach (var instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (instance.GetBuildingData() != null && instance.GetBuildingData().isTrueVersion
+                && Vector3.Distance(instance.transform.position, position) < 0.01f)
+            {
+                placed = instance;
+            }
+        }
+        Assert.IsNotNull(placed, "真建筑未落地");
+        bm.CompleteAllConstruction();
+        yield return null;
+
+        Time.timeScale = 4f;
+        gm.JumpToFinale();
+        float timeout = 25f;
+        while (timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            if (FinaleManager.Instance != null && FinaleManager.Instance.activeBuildings.Count > 0) break;
+            yield return null;
+        }
+        Time.timeScale = 1f;
+
+        Assert.IsNotNull(placed, "真建筑在终局前被销毁");
+        Assert.IsNotNull(placed.GetComponent<TowerAI>(), "二周目真建筑应在第十日变成炮塔");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator HighPopulation_UnpreparedTown_ReachesBadEnding()
+    {
+        yield return LoadGameScene();
+        var gm = GameManager.Instance;
+        gm.population = 100; // 高人口且不补装饰，按设计应被怪物推平
+
+        Time.timeScale = 4f;
+        gm.JumpToFinale();
+
+        GameObject endingRoot = null;
+        float timeout = 45f;
+        while (timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            endingRoot = GameObject.Find("EndingRoot");
+            if (endingRoot != null && endingRoot.activeSelf) break;
+            yield return null;
+        }
+        Time.timeScale = 1f;
+
+        Assert.IsNotNull(endingRoot, "结局面板未出现");
+        var title = GameObject.Find("EndTitle")?.GetComponent<TMPro.TextMeshProUGUI>();
+        Assert.IsNotNull(title, "找不到结局标题");
+        Assert.AreEqual("坏结局", title.text, "高人口且无防御应进入坏结局");
+        yield return null;
     }
 
     [UnityTest]
