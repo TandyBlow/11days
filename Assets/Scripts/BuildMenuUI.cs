@@ -143,14 +143,23 @@ public class BuildMenuUI : MonoBehaviour
         animationCoroutine = StartCoroutine(AnimatePanel(hiddenX, openX, true));
     }
 
+    /// <summary>CanvasScaler 会把参考像素放大/缩小；安全区常量要跟着换算。</summary>
+    private float CanvasScaleFactor()
+    {
+        Canvas canvas = buildMenuPanelRect != null ? buildMenuPanelRect.GetComponentInParent<Canvas>() : null;
+        return canvas != null ? Mathf.Max(0.0001f, canvas.scaleFactor) : 1f;
+    }
+
     /// <summary>面板宽度 = 立绘右缘到建造按钮左缘之间的距离。</summary>
     private void ApplyAvailableWidth()
     {
         if (buildButtonRect == null) return;
         float scale = Mathf.Max(0.0001f, buildMenuPanelRect.lossyScale.x);
+        float canvasScale = CanvasScaleFactor();
         Vector3[] corners = new Vector3[4];
         buildButtonRect.GetWorldCorners(corners);
-        float desiredWidth = Mathf.Max(640f, corners[0].x - buildButtonMargin - kiraSafeWidth);
+        float desiredWidth = Mathf.Max(640f * canvasScale,
+            corners[0].x - buildButtonMargin * canvasScale - kiraSafeWidth * canvasScale);
         // rect.width = 锚点撑开的宽度 + sizeDelta；直接写 sizeDelta 会多出一截，面板右缘跑出屏幕
         float anchorWidth = buildMenuPanelRect.rect.width - buildMenuPanelRect.sizeDelta.x;
         float desiredLocal = desiredWidth / scale - anchorWidth;
@@ -168,7 +177,7 @@ public class BuildMenuUI : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         Vector3[] corners = new Vector3[4];
         buildMenuPanelRect.GetWorldCorners(corners);
-        float shift = kiraSafeWidth - corners[0].x;
+        float shift = kiraSafeWidth * CanvasScaleFactor() - corners[0].x;
         buildMenuPanelRect.position += new Vector3(shift, 0f, 0f);
         openX = buildMenuPanelRect.anchoredPosition.x;
     }
@@ -177,7 +186,7 @@ public class BuildMenuUI : MonoBehaviour
     private float HiddenOffset()
     {
         float scale = Mathf.Max(0.0001f, buildMenuPanelRect.lossyScale.x);
-        return (Screen.width + 80f - kiraSafeWidth) / scale;
+        return (Screen.width + 80f - kiraSafeWidth * CanvasScaleFactor()) / scale;
     }
 
     /// <summary>选中建筑/打开别的面板时把菜单收起来，避免两层 UI 叠在一起。</summary>
