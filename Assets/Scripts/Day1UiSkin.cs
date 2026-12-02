@@ -220,7 +220,7 @@ public class Day1UiSkin : MonoBehaviour
         note.rectTransform.sizeDelta = new Vector2(420f, 272f);
         note.color = Color.white;
         var text = note.GetComponentInChildren<TMP_Text>(true);
-        if (text != null) { text.color = new Color(0.24f, 0.19f, 0.15f, 1f); text.fontSize = 34f; text.lineSpacing = 4f; }
+        if (text != null) { text.color = new Color(0.24f, 0.19f, 0.15f, 1f); text.fontSize = 40f; text.lineSpacing = 6f; }
         if (note.transform.Find("KiraStamp") == null)
         {
             var stamp = UiKit.CreateText(note.transform, "KiraStamp", "琪拉", 20f,

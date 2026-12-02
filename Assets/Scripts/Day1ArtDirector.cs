@@ -67,21 +67,21 @@ public class Day1ArtDirector : MonoBehaviour
 
         if (grade != null)
         {
-            if (Profile == 1) grade.color = new Color(1f, 0.83f, 0.68f, 0.055f);
-            else if (Profile == 2) grade.color = new Color(0.34f, 0.42f, 0.72f, 0.075f);
-            else grade.color = new Color(1f, 0.75f, 0.48f, 0.045f);
+            if (Profile == 1) grade.color = new Color(1f, 0.83f, 0.68f, 0.030f);
+            else if (Profile == 2) grade.color = new Color(0.34f, 0.42f, 0.72f, 0.060f);
+            else grade.color = new Color(1f, 0.82f, 0.60f, 0.016f);
         }
         if (vignette != null)
         {
             vignette.color = Profile == 2
-                ? new Color(0.10f, 0.10f, 0.22f, 0.40f)
-                : new Color(0.15f, 0.12f, 0.10f, 0.26f);
+                ? new Color(0.10f, 0.10f, 0.22f, 0.34f)
+                : new Color(0.16f, 0.13f, 0.10f, 0.12f);
         }
         if (sun != null)
         {
             sun.color = Profile == 2
-                ? new Color(1f, 0.62f, 0.42f, 0.12f)
-                : new Color(1f, 0.86f, 0.58f, 0.16f);
+                ? new Color(1f, 0.62f, 0.42f, 0.09f)
+                : new Color(1f, 0.88f, 0.62f, 0.10f);
         }
     }
 

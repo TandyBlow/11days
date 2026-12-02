@@ -79,7 +79,7 @@ def paint_tuft(d: ImageDraw.ImageDraw, x: int, y: int) -> None:
 def paint_flower(d: ImageDraw.ImageDraw, x: int, y: int) -> None:
     color = FLOWER_COLORS[int(rng.integers(0, len(FLOWER_COLORS)))]
     petals = 5
-    radius = rng.uniform(2.4, 3.8)
+    radius = rng.uniform(1.9, 2.9)
     for k in range(petals):
         a = k * math.tau / petals + rng.uniform(-0.2, 0.2)
         px = x + math.cos(a) * radius
@@ -114,7 +114,7 @@ def main() -> None:
     d = ImageDraw.Draw(detail)
 
     # broad soft patches first: worn / lusher grass
-    for _ in range(90):
+    for _ in range(50):
         x, y = pick_points(mask, 1)[0]
         rx = int(rng.uniform(30, 120))
         ry = int(rx * rng.uniform(0.35, 0.6))
@@ -122,14 +122,14 @@ def main() -> None:
         col = (176, 214, 120, 26) if lighter else (84, 128, 56, 22)
         d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=col)
 
-    tuft_count = int(mask.sum() / 620)
+    tuft_count = int(mask.sum() / 950)
     for x, y in pick_points(mask, tuft_count):
         paint_tuft(d, x, y)
 
-    for x, y in pick_points(mask, 190):
+    for x, y in pick_points(mask, 60):
         paint_flower(d, x, y)
 
-    for x, y in pick_points(mask, 80):
+    for x, y in pick_points(mask, 36):
         paint_pebble(d, x, y)
 
     detail = detail.filter(ImageFilter.GaussianBlur(0.35))

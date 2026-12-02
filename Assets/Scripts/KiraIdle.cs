@@ -6,6 +6,9 @@ using UnityEngine.SceneManagement;
 public class KiraIdle : MonoBehaviour
 {
     private RectTransform rect;
+    public static float LayoutScale = 1f;
+    public static Vector2 LayoutOffset = Vector2.zero;
+
     private Vector2 basePosition;
     private Vector3 baseScale;
     private float phase;
@@ -62,8 +65,8 @@ public class KiraIdle : MonoBehaviour
             if (now < glitchEnd) position += glitchOffset;
         }
 
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = position + LayoutOffset;
         float breathe = 1f + Mathf.Sin(t) * 0.0035f;
-        rect.localScale = new Vector3(baseScale.x, baseScale.y * breathe, baseScale.z);
+        rect.localScale = new Vector3(baseScale.x * LayoutScale, baseScale.y * breathe * LayoutScale, baseScale.z * LayoutScale);
     }
 }

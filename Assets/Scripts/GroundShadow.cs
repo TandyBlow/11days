@@ -48,10 +48,10 @@ public class GroundShadow : MonoBehaviour
         ownerRenderer = owner;
 
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
-            new Color(0.20f, 0.24f, 0.15f, 0.72f), owner.sortingOrder - 1);
+            new Color(0.20f, 0.24f, 0.15f, 0.55f), owner.sortingOrder - 2);
 
         contactRenderer = CreateChild("ContactShadow", GetSharedContactSprite(),
-            new Color(0.13f, 0.14f, 0.09f, 0.78f), owner.sortingOrder + 1);
+            new Color(0.13f, 0.14f, 0.09f, 0.62f), owner.sortingOrder - 1);
 
         RefreshShape();
     }
@@ -74,10 +74,10 @@ public class GroundShadow : MonoBehaviour
 
         if (ownerRenderer.sprite != lastSprite) RefreshShape();
 
-        int groundWanted = ownerRenderer.sortingOrder - 1;
+        int groundWanted = ownerRenderer.sortingOrder - 2;
         if (groundRenderer.sortingOrder != groundWanted) groundRenderer.sortingOrder = groundWanted;
 
-        int contactWanted = ownerRenderer.sortingOrder + 1;
+        int contactWanted = ownerRenderer.sortingOrder - 1;
         if (contactRenderer.sortingOrder != contactWanted) contactRenderer.sortingOrder = contactWanted;
     }
 

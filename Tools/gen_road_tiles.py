@@ -118,6 +118,22 @@ def draw_tile(mask: int) -> Image.Image:
     ImageDraw.Draw(mask_img).polygon(poly, fill=255)
     img.putalpha(Image.composite(img.getchannel("A"), Image.new("L", img.size, 0), mask_img))
 
+    # 外缘草须：只在没有邻居的边向外伸出，弱化“贴纸”硬边
+    fringe = ImageDraw.Draw(img)
+    cx, cy = W / 2, H / 2
+    for a, b in edge_rims(mask):
+        for _ in range(14):
+            t = rng.uniform(0.12, 0.88)
+            x = a[0] + (b[0] - a[0]) * t
+            y = a[1] + (b[1] - a[1]) * t
+            nx, ny = x - cx, y - cy
+            ln = math.hypot(nx, ny) or 1.0
+            nx, ny = nx / ln, ny / ln
+            sx, sy = x + nx * rng.uniform(0.5, 2.0), y + ny * rng.uniform(0.5, 2.0)
+            ex, ey = sx + nx * rng.uniform(4.0, 10.0) + rng.uniform(-1.6, 1.6), sy + ny * rng.uniform(1.0, 4.0)
+            fringe.line([(sx * SS, sy * SS), (ex * SS, ey * SS)],
+                        fill=GRASS + (int(rng.integers(90, 160)),), width=int(1.3 * SS))
+
     arr = np.array(img).astype(np.float32)
     noise = rng.normal(0, 4.5, (arr.shape[0], arr.shape[1], 1))
     arr[:, :, :3] = np.clip(arr[:, :, :3] + noise, 0, 255)

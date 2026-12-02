@@ -37,17 +37,24 @@ public class BuildingListItemUI : MonoBehaviour
         }
 
         nameText.text = data.buildingName;
-        // 卡片宽 166，文本收进卡片内，避免相邻卡片文字重叠
-        nameText.fontSize = 26f;
+        // 卡片放大并加大文字，避免小字难读与相邻卡片重叠
+        var cardRect = (RectTransform)transform;
+        cardRect.sizeDelta = new Vector2(190f, 210f);
+        if (iconImage != null)
+        {
+            iconImage.rectTransform.sizeDelta = new Vector2(156f, 112f);
+            iconImage.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+        }
+        nameText.fontSize = 30f;
         nameText.enableAutoSizing = false;
         nameText.enableWordWrapping = false;
-        nameText.rectTransform.sizeDelta = new Vector2(150f, 32f);
-        nameText.rectTransform.anchoredPosition = new Vector2(0f, -36f);
-        costText.fontSize = 16f;
+        nameText.rectTransform.sizeDelta = new Vector2(170f, 36f);
+        nameText.rectTransform.anchoredPosition = new Vector2(0f, -42f);
+        costText.fontSize = 19f;
         costText.enableAutoSizing = false;
         costText.enableWordWrapping = true;
-        costText.rectTransform.sizeDelta = new Vector2(150f, 42f);
-        costText.rectTransform.anchoredPosition = new Vector2(0f, -74f);
+        costText.rectTransform.sizeDelta = new Vector2(170f, 56f);
+        costText.rectTransform.anchoredPosition = new Vector2(0f, -88f);
 
         if (!unlocked)
         {
