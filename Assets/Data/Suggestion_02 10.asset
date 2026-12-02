@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isMisleading: 0
   suggestionText: "\u5176\u5B9E\u662F\u4F60\u7684\u624B\u673A\u574F\u4E86\uFF0C\u6240\u4EE5\u542C\u4E0D\u89C1\u58F0\u97F3\u3002"
-  minDayToShow: 1
+  minDayToShow: 4
   trigger: 0
   triggerValue: 0
   cooldown: 120
