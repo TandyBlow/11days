@@ -168,6 +168,27 @@ public class QualityTests
     }
 
     [Test]
+    public void RoadAndWaterSprites_MatchIslandScale()
+    {
+        for (int i = 0; i < 16; i++)
+        {
+            var road = Resources.Load<Sprite>($"Ground/Road/road_{i:00}");
+            Assert.IsNotNull(road, "缺少道路拼接贴图 " + i);
+            Assert.AreEqual(0f, road.pivot.y, 0.6f, $"road_{i:00} 的 pivot 应在底部中心");
+        }
+
+        var island = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/island_final_final.png");
+        Assert.IsNotNull(island);
+        foreach (string name in new[] { "water_waves", "water_glints" })
+        {
+            var water = Resources.Load<Sprite>("Ground/Water/" + name);
+            Assert.IsNotNull(water, "缺少水面贴图 " + name);
+            Assert.AreEqual(island.bounds.size.x, water.bounds.size.x, 0.1f, name + " 与岛屿宽度不一致");
+            Assert.AreEqual(island.bounds.size.y, water.bounds.size.y, 0.1f, name + " 与岛屿高度不一致");
+        }
+    }
+
+    [Test]
     public void PlayerSettings_HasProductName()
     {
         Assert.AreEqual("第十一日", PlayerSettings.productName);

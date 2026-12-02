@@ -11,6 +11,7 @@ public class BuildingListItemUI : MonoBehaviour
     [SerializeField] private Button button;
 
     private BuildingData buildingData;
+    private bool unlocked;
 
     private void Awake()
     {
@@ -18,10 +19,11 @@ public class BuildingListItemUI : MonoBehaviour
         button.onClick.AddListener(OnItemClicked);
     }
 
-    // 由BuildMenuUI调用，用于设置此列表项显示的数据
-    public void Setup(BuildingData data)
+    // 由BuildMenuUI调用；locked = 尚未到解锁日，只展示剪影与解锁时间
+    public void Setup(BuildingData data, bool isUnlocked = true)
     {
         this.buildingData = data;
+        this.unlocked = isUnlocked;
 
         // 1. 从建筑Prefab上获取SpriteRenderer组件
         if (data.prefab != null && data.prefab.TryGetComponent<SpriteRenderer>(out var spriteRenderer))
@@ -33,21 +35,48 @@ public class BuildingListItemUI : MonoBehaviour
         {
             Debug.LogWarning($"建筑 '{data.buildingName}' 的Prefab上没有找到SpriteRenderer，无法显示图标。");
         }
-        // --- 核心改动结束 ---
 
         nameText.text = data.buildingName;
-        costText.text = $"{data.cost} · {EffectText(data)}";
-        costText.fontSize = 22f;
+        costText.fontSize = 19f;
 
-        // 根据玩家金钱判断按钮是否可交互
+        if (!unlocked)
+        {
+            iconImage.color = new Color(0.22f, 0.24f, 0.22f, 0.42f);
+            nameText.color = new Color(0.42f, 0.4f, 0.36f);
+            costText.color = new Color(0.5f, 0.46f, 0.4f);
+            costText.text = $"第 {data.unlockDay} 日解锁";
+            button.interactable = false;
+            return;
+        }
+
+        costText.text = $"{data.cost} · {EffectText(data)}";
         bool canAfford = GameManager.Instance.money >= data.cost;
         button.interactable = canAfford;
+
+        if (!data.isTrueVersion && GameManager.Instance.day > 1 && data.unlockDay == GameManager.Instance.day)
+        {
+            CreateNewBadge();
+        }
+    }
+
+    private void CreateNewBadge()
+    {
+        var badge = UiKit.CreateRect("NewBadge", transform);
+        badge.anchorMin = badge.anchorMax = new Vector2(1f, 1f);
+        badge.pivot = new Vector2(1f, 1f);
+        badge.anchoredPosition = new Vector2(-6f, -4f);
+        badge.sizeDelta = new Vector2(40f, 40f);
+        UiKit.AddImage(badge, UiKit.DotSprite, new Color(0.95f, 0.55f, 0.33f, 1f));
+        var label = UiKit.CreateText(badge, "Text", "新", 20f, new Vector2(0f, 1f),
+            new Vector2(36f, 34f), new Color(1f, 0.98f, 0.9f));
+        label.fontStyle = FontStyles.Bold;
+        label.enableWordWrapping = false;
     }
 
     private void Update()
     {
         // 菜单常开着时钱会变； affordability 必须实时刷新，否则玩家收完租还看到灰按钮
-        if (buildingData == null || button == null) return;
+        if (buildingData == null || button == null || !unlocked) return;
         bool canAfford = GameManager.Instance != null && GameManager.Instance.money >= buildingData.cost;
         if (button.interactable != canAfford) button.interactable = canAfford;
     }
@@ -56,11 +85,16 @@ public class BuildingListItemUI : MonoBehaviour
     {
         switch (data.buildingType)
         {
-            case BuildingType.Residential: return $"人口+{data.population}";
-            case BuildingType.Commercial: return $"货{data.goodsNeeded}→{data.rewards}";
-            case BuildingType.Farmland: return "15~80秒";
-            case BuildingType.Road: return "连接";
-            default: return "装饰";
+            case BuildingType.Residential:
+                return $"租{data.rewards}/{Mathf.RoundToInt(data.rewardsTime)}s\n人口+{data.population}";
+            case BuildingType.Commercial:
+                return $"货{data.goodsNeeded} 换 {data.rewards}";
+            case BuildingType.Farmland:
+                return "种作物换货物";
+            case BuildingType.Road:
+                return "连接道路";
+            default:
+                return "第十日炮塔";
         }
     }
 

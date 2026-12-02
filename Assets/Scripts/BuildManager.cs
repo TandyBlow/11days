@@ -228,6 +228,7 @@ public class BuildManager : MonoBehaviour
             buildingInstance.Initialize(selectedBuilding);
             // 住宅/商铺从工地开始；道路、农田、装饰立即完工
             buildingInstance.BeginConstruction();
+            buildingInstance.PlayPlacementPop();
         }
         else
         {

@@ -40,9 +40,15 @@ public class DayCycleVisual : MonoBehaviour
     [SerializeField] private float pulseAlpha = 0.10f;
     [SerializeField] private Color pulseColor = new Color(0.85f, 0.18f, 0.12f, 1f);
 
+    [Header("随天数变化的环境色")]
+    [SerializeField] private Color dayTintEarly = new Color(0f, 0f, 0f, 0f);
+    [SerializeField] private Color dayTintMid = new Color(0.55f, 0.6f, 0.52f, 0.08f);
+    [SerializeField] private Color dayTintLate = new Color(0.9f, 0.32f, 0.24f, 0.16f);
+
     private float remaining = 1f;
     private float total = 1f;
     private bool hasTime;
+    private int currentDay = 1;
 
     // 默认的关键帧：前半段几乎不动，最后三分之一才开始沉下去
     private static readonly GradeKey[] DefaultKeys =
@@ -57,11 +63,19 @@ public class DayCycleVisual : MonoBehaviour
     private void OnEnable()
     {
         GameManager.OnTimeUpdated += HandleTimeUpdated;
+        GameManager.OnDayStart += HandleDayStart;
     }
 
     private void OnDisable()
     {
         GameManager.OnTimeUpdated -= HandleTimeUpdated;
+        GameManager.OnDayStart -= HandleDayStart;
+    }
+
+    private void HandleDayStart(int day)
+    {
+        currentDay = day;
+        Apply(hasTime ? 1f - Mathf.Clamp01(remaining / total) : 0f);
     }
 
     private void Start()
@@ -105,6 +119,9 @@ public class DayCycleVisual : MonoBehaviour
             }
         }
 
+        // 天数越靠后，整座岛越褪色、越偏红；与琪拉立绘的染色同步叙事
+        color = Blend(color, DayTint(GameManager.Instance != null ? GameManager.Instance.day : currentDay));
+
         // 最后 dangerSeconds 秒叠一层暗红呼吸：不看 UI 也知道今天要收了
         if (remaining <= dangerSeconds && remaining > 0f)
         {
@@ -134,6 +151,14 @@ public class DayCycleVisual : MonoBehaviour
             color = Color.Lerp(barWarning, barDanger, k);
         }
         dayBar.color = color;
+    }
+
+    private Color DayTint(int day)
+    {
+        if (day <= 3) return dayTintEarly;
+        if (day <= 5) return Color.Lerp(dayTintEarly, dayTintMid, (day - 3) / 2f);
+        if (day <= 7) return dayTintMid;
+        return Color.Lerp(dayTintMid, dayTintLate, Mathf.Clamp01((day - 7) / 2f));
     }
 
     /// 普通 alpha 混合：src 盖在 dst 上面

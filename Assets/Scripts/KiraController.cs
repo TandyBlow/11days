@@ -41,7 +41,7 @@ public class KiraController : MonoBehaviour
     [Tooltip("第 1 天的立绘颜色")]
     [SerializeField] private Color firstDayTint = Color.white;
     [Tooltip("最后一天的立绘颜色（设计文档：眼睛由蓝变暗、最后一天变红）")]
-    [SerializeField] private Color finalDayTint = new Color(1f, 0.82f, 0.77f, 1f);
+    [SerializeField] private Color finalDayTint = new Color(1f, 0.74f, 0.69f, 1f);
     [Tooltip("到第几天达到最终颜色")]
     [SerializeField] private int finalTintDay = 9;
 

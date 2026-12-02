@@ -139,10 +139,12 @@ public class GameManager : MonoBehaviour
             yield return StartCoroutine(camController.MoveToView(camController.flashbackCameraPosition, camController.flashbackCameraSize, 1.5f));
         }
 
-        // 2. 屏幕缓缓变黑
-        yield return StartCoroutine(uiManager.FadeScreen(true, 1.0f));
-
+        // 2. 屏幕沉入夜色；有闪回的日子用纯黑，普通日子用暖褐色，像黄昏而不是黑屏
         var flashbackEntry = FlashbackManager.Instance.GetFlashbackForDay(day);
+        Color transitionColor = flashbackEntry != null
+            ? Color.black
+            : new Color(0.16f, 0.09f, 0.07f, 1f);
+        yield return StartCoroutine(uiManager.FadeScreenTo(transitionColor, 1.0f));
 
         if (flashbackEntry != null)
         {

@@ -215,6 +215,12 @@ public class UIManager : MonoBehaviour
 
     public IEnumerator FadeScreen(bool toBlack, float duration)
     {
+        yield return FadeScreenTo(toBlack ? Color.black : Color.clear, duration);
+    }
+
+    /// <summary>淡到任意颜色；透明度归零时自动放开点击。</summary>
+    public IEnumerator FadeScreenTo(Color endColor, float duration)
+    {
         if (fadeScreen == null) yield break;
         if (rootCanvasObject != null && !rootCanvasObject.activeInHierarchy)
         {
@@ -223,8 +229,7 @@ public class UIManager : MonoBehaviour
 
         float timer = 0f;
         Color startColor = fadeScreen.color;
-        Color endColor = toBlack ? Color.black : Color.clear;
-        fadeScreen.raycastTarget = true; 
+        fadeScreen.raycastTarget = true;
 
         while (timer < duration)
         {
@@ -236,7 +241,7 @@ public class UIManager : MonoBehaviour
         }
 
         fadeScreen.color = endColor;
-        if (!toBlack)
+        if (endColor.a < 0.01f)
         {
             fadeScreen.raycastTarget = false;
         }

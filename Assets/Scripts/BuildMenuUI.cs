@@ -20,10 +20,13 @@ public class BuildMenuUI : MonoBehaviour
     [Header("数据和设置")]
     private BuildingDatabase buildingDatabase;
     [SerializeField] private float animationDuration = 0.3f;
-    // 菜单打开时给右下角建造按钮让位，避免挡住最后一张卡片
-    private const float OpenX = -190f;
+    [Tooltip("面板左边缘：琪拉立绘约占屏幕左侧 650px，菜单从她右边开始")]
+    [SerializeField] private float kiraSafeWidth = 672f;
+    [Tooltip("面板右边缘与建造按钮之间的留白")]
+    [SerializeField] private float buildButtonMargin = 24f;
     [Tooltip("菜单面板贴屏幕上下边的最小留白。建造按钮变小后直接对齐会把面板顶出屏幕外")]
     [SerializeField] private float panelScreenMargin = 24f;
+    private float openX = -190f;
 
     private bool isMenuOpen = false;
     /// 菜单是否正开着。拆除按钮要据此让出右下角，故此用静态方便其他 UI 直接读。
@@ -63,7 +66,7 @@ public class BuildMenuUI : MonoBehaviour
         }
 
         // 初始时将菜单完全移出屏幕右侧
-        buildMenuPanelRect.anchoredPosition = new Vector2(buildMenuPanelRect.rect.width, 0);
+        buildMenuPanelRect.anchoredPosition = new Vector2(2000f, 0);
         canvasGroup.alpha = 0;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
@@ -98,11 +101,13 @@ public class BuildMenuUI : MonoBehaviour
 
     private void OpenMenu()
     {
-        // 1. 设置菜单的高度和位置，使其与建设按钮对齐
-        SetPanelPositionAndHeight();
-
-        // 2. 激活面板，准备动画
+        // 1. 先按琪拉立绘和建造按钮之间可用的宽度收窄面板
         buildMenuPanelRect.gameObject.SetActive(true);
+        ApplyAvailableWidth();
+
+        // 2. 设置菜单的高度并与建设按钮对齐，再把左边缘对齐到琪拉右侧
+        SetPanelPositionAndHeight();
+        AlignRightOfKira();
 
         // 3. 默认选中并显示第一个选项卡的内容
         if (tabs.Count > 0)
@@ -120,9 +125,46 @@ public class BuildMenuUI : MonoBehaviour
             }
         }
 
-        // 4. 执行滑入动画
+        // 4. 从屏幕外滑入
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
-        animationCoroutine = StartCoroutine(AnimatePanel(OpenX));
+        float hiddenX = openX + HiddenOffset();
+        buildMenuPanelRect.anchoredPosition = new Vector2(hiddenX, buildMenuPanelRect.anchoredPosition.y);
+        animationCoroutine = StartCoroutine(AnimatePanel(hiddenX, openX, true));
+    }
+
+    /// <summary>面板宽度 = 立绘右缘到建造按钮左缘之间的距离。</summary>
+    private void ApplyAvailableWidth()
+    {
+        if (buildButtonRect == null) return;
+        float scale = Mathf.Max(0.0001f, buildMenuPanelRect.lossyScale.x);
+        Vector3[] corners = new Vector3[4];
+        buildButtonRect.GetWorldCorners(corners);
+        float desiredWidth = Mathf.Max(640f, corners[0].x - buildButtonMargin - kiraSafeWidth);
+        float localWidth = desiredWidth / scale;
+        if (Mathf.Abs(buildMenuPanelRect.sizeDelta.x - localWidth) > 0.5f)
+        {
+            buildMenuPanelRect.sizeDelta = new Vector2(localWidth, buildMenuPanelRect.sizeDelta.y);
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(buildMenuPanelRect);
+        }
+    }
+
+    /// <summary>把面板左边缘挪到立绘右侧，并记下打开状态的 anchoredPosition。</summary>
+    private void AlignRightOfKira()
+    {
+        Canvas.ForceUpdateCanvases();
+        Vector3[] corners = new Vector3[4];
+        buildMenuPanelRect.GetWorldCorners(corners);
+        float shift = kiraSafeWidth - corners[0].x;
+        buildMenuPanelRect.position += new Vector3(shift, 0f, 0f);
+        openX = buildMenuPanelRect.anchoredPosition.x;
+    }
+
+    /// <summary>从打开位置再往右移动多少本地单位才能完全出屏。</summary>
+    private float HiddenOffset()
+    {
+        float scale = Mathf.Max(0.0001f, buildMenuPanelRect.lossyScale.x);
+        return (Screen.width + 80f - kiraSafeWidth) / scale;
     }
 
     /// <summary>选中建筑/打开别的面板时把菜单收起来，避免两层 UI 叠在一起。</summary>
@@ -143,8 +185,8 @@ public class BuildMenuUI : MonoBehaviour
         
         // 执行滑出动画
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
-        float hiddenXPos = buildMenuPanelRect.rect.width;
-        animationCoroutine = StartCoroutine(AnimatePanel(hiddenXPos));
+        float hiddenX = openX + HiddenOffset();
+        animationCoroutine = StartCoroutine(AnimatePanel(buildMenuPanelRect.anchoredPosition.x, hiddenX, false));
     }
 
     private void SetPanelPositionAndHeight()
@@ -189,12 +231,9 @@ public class BuildMenuUI : MonoBehaviour
 
 
 
-    private IEnumerator AnimatePanel(float targetX)
+    private IEnumerator AnimatePanel(float startX, float targetX, bool isOpening)
     {
-        float startX = buildMenuPanelRect.anchoredPosition.x;
         float time = 0f;
-        
-        bool isOpening = Mathf.Abs(targetX - OpenX) < 0.1f;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
         
@@ -246,17 +285,21 @@ public class BuildMenuUI : MonoBehaviour
             child.SetParent(null, false);
             Destroy(child.gameObject);
         }
-        // 1. Get normal unlocked buildings from the database
+        // 1. 同类建筑全部展示：未到解锁日的也放进去，玩家能看到接下来的目标
         List<BuildingData> buildingsToShow = buildingDatabase.GetBuildingsByType(category)
-            .Where(b => UnlockManager.Instance.IsUnlocked(b.name) && !b.isTrueVersion) // Explicitly exclude true versions here
+            .Where(b => b != null && !b.isTrueVersion)
+            .Where(b => !b.newGamePlusOnly || GameManager.Instance.isNewGamePlus)
+            .Where(b => b.unlockDay <= 9)
+            .OrderBy(b => b.unlockDay)
+            .ThenBy(b => b.cost)
             .ToList();
-        // 2. If in NG+, get the runtime-generated true buildings
+        // 2. If in NG+, get the runtime-generated true buildings（仍然只在解锁后出现）
         if (GameManager.Instance.isNewGamePlus)
         {
             List<BuildingData> trueBuildings = UnlockManager.Instance.GetUnlockedTrueBuildingsForCategory(category);
             buildingsToShow.AddRange(trueBuildings);
         }
-        
+
         // 3. Instantiate UI items for the combined list
         foreach (BuildingData data in buildingsToShow)
         {
@@ -264,7 +307,7 @@ public class BuildMenuUI : MonoBehaviour
             BuildingListItemUI itemUI = itemGO.GetComponent<BuildingListItemUI>();
             if (itemUI != null)
             {
-                itemUI.Setup(data);
+                itemUI.Setup(data, UnlockManager.Instance.IsUnlocked(data.name));
             }
         }
     }

@@ -408,6 +408,37 @@ public class BuildingInstance : MonoBehaviour
         punchCoroutine = null;
     }
 
+    /// <summary>新落地时从 0.92 弹到 1.04 再落回 1，给放置一个短促的“咚”。</summary>
+    public void PlayPlacementPop()
+    {
+        if (!isActiveAndEnabled) return;
+        if (punchCoroutine != null) StopCoroutine(punchCoroutine);
+        punchCoroutine = StartCoroutine(PlacementPopCoroutine());
+    }
+
+    private IEnumerator PlacementPopCoroutine()
+    {
+        const float duration = 0.24f;
+        float timer = 0f;
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+            float t = Mathf.Clamp01(timer / duration);
+            float scale = t < 0.55f
+                ? Mathf.Lerp(0.92f, 1.04f, EaseOut(t / 0.55f))
+                : Mathf.Lerp(1.04f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.55f) / 0.45f));
+            transform.localScale = baseLocalScale * scale;
+            yield return null;
+        }
+        transform.localScale = baseLocalScale;
+        punchCoroutine = null;
+    }
+
+    private static float EaseOut(float t)
+    {
+        return 1f - (1f - t) * (1f - t);
+    }
+
     /// <summary>按四邻道路选取拼接贴图：1=+x 2=+y 4=-x 8=-y。</summary>
     public void RefreshRoadSprite()
     {

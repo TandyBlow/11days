@@ -141,6 +141,51 @@ public class GameplayTests
     }
 
     [UnityTest]
+    public IEnumerator RoadAutotile_ReflectsNeighbour()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.AddMoney(1000);
+        var bm = BuildManager.Instance;
+        var grid = bm.GetGrid();
+        var road = bm.buildingDatabase.allBuildings.Find(b => b.name == "Road_01");
+        Assert.IsNotNull(road);
+
+        int x = -1, y = -1;
+        for (int yy = 10; yy < 90 && x < 0; yy++)
+        {
+            for (int xx = 10; xx < 90 && x < 0; xx++)
+            {
+                if (grid.CanBuildArea(xx, yy, 4, 2)) { x = xx; y = yy; }
+            }
+        }
+        Assert.GreaterOrEqual(x, 0, "找不到可并排放下两块道路的空地");
+
+        Vector3 leftPos = grid.GetWorldPosition(x, y);
+        Vector3 rightPos = grid.GetWorldPosition(x + 2, y);
+        foreach (Vector3 pos in new[] { leftPos, rightPos })
+        {
+            GameManager.Instance.RequestEnterBuildMode(road);
+            bm.HandleTapOnGrid(pos);
+            bm.HandleTapOnGrid(pos);
+        }
+        yield return null;
+
+        BuildingInstance left = null, right = null;
+        foreach (var instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            var data = instance.GetBuildingData();
+            if (data == null || data.name != "Road_01") continue;
+            if (Vector3.Distance(instance.transform.position, leftPos) < 0.01f) left = instance;
+            if (Vector3.Distance(instance.transform.position, rightPos) < 0.01f) right = instance;
+        }
+        Assert.IsNotNull(left, "左侧道路未落地");
+        Assert.IsNotNull(right, "右侧道路未落地");
+        Assert.AreEqual("road_01", left.GetComponent<SpriteRenderer>().sprite.name, "左侧道路应只有 +x 邻接");
+        Assert.AreEqual("road_04", right.GetComponent<SpriteRenderer>().sprite.name, "右侧道路应只有 -x 邻接");
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator SaveState_KeepsCropAndConstruction()
     {
         yield return LoadGameScene();
