@@ -54,6 +54,17 @@ public class BuildMenuUI : MonoBehaviour
             buildingListScrollRect.vertical = false;
             buildingListScrollRect.horizontal = true;
             buildingListScrollRect.movementType = ScrollRect.MovementType.Clamped;
+            if (buildingListScrollRect.GetComponent<HorizontalWheelScroll>() == null)
+            {
+                buildingListScrollRect.gameObject.AddComponent<HorizontalWheelScroll>();
+            }
+        }
+
+        // 6 张默认卡刚好收进面板；更多卡再横向滚动
+        if (contentParent != null)
+        {
+            var layout = contentParent.GetComponent<HorizontalLayoutGroup>();
+            if (layout != null) layout.spacing = 5f;
         }
         else
         {
@@ -140,10 +151,12 @@ public class BuildMenuUI : MonoBehaviour
         Vector3[] corners = new Vector3[4];
         buildButtonRect.GetWorldCorners(corners);
         float desiredWidth = Mathf.Max(640f, corners[0].x - buildButtonMargin - kiraSafeWidth);
-        float localWidth = desiredWidth / scale;
-        if (Mathf.Abs(buildMenuPanelRect.sizeDelta.x - localWidth) > 0.5f)
+        // rect.width = 锚点撑开的宽度 + sizeDelta；直接写 sizeDelta 会多出一截，面板右缘跑出屏幕
+        float anchorWidth = buildMenuPanelRect.rect.width - buildMenuPanelRect.sizeDelta.x;
+        float desiredLocal = desiredWidth / scale - anchorWidth;
+        if (Mathf.Abs(buildMenuPanelRect.sizeDelta.x - desiredLocal) > 0.5f)
         {
-            buildMenuPanelRect.sizeDelta = new Vector2(localWidth, buildMenuPanelRect.sizeDelta.y);
+            buildMenuPanelRect.sizeDelta = new Vector2(desiredLocal, buildMenuPanelRect.sizeDelta.y);
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(buildMenuPanelRect);
         }
@@ -262,12 +275,26 @@ public class BuildMenuUI : MonoBehaviour
         }
     }
 
+    private bool listPopulated;
+    private int lastPopulateDay = -1;
+    private BuildingType lastPopulateCategory;
+
     private void OnTabSelected(TabButton selectedTab)
     {
         foreach (var tab in tabs)
         {
             tab.SetSelected(tab == selectedTab);
         }
+
+        // 同一天、同一分类重复打开时列表内容不变；卡片自己会刷新可购买状态
+        int day = GameManager.Instance != null ? GameManager.Instance.day : -1;
+        if (listPopulated && lastPopulateCategory == selectedTab.Category && lastPopulateDay == day)
+        {
+            return;
+        }
+        listPopulated = true;
+        lastPopulateCategory = selectedTab.Category;
+        lastPopulateDay = day;
         PopulateBuildingList(selectedTab.Category);
     }
 

@@ -9,6 +9,7 @@ public class HudDirector : MonoBehaviour
 {
     private static HudDirector instance;
     private Canvas canvas;
+    private Transform hudParent;
     private TextMeshProUGUI populationText;
     private GameObject populationChip;
     private GameObject toastRoot;
@@ -41,8 +42,11 @@ public class HudDirector : MonoBehaviour
 
     private void Start()
     {
-        canvas = FindObjectOfType<Canvas>();
+        // 运行时会出现闪回/结局等额外 Canvas；HUD 必须挂到主画布的可隐藏父级下
+        UIManager ui = UIManager.Instance;
+        canvas = ui != null && ui.MainCanvas != null ? ui.MainCanvas : FindObjectOfType<Canvas>();
         if (canvas == null) return;
+        hudParent = ui != null ? ui.InGameUIParent : canvas.transform;
         BuildPopulationChip();
         BuildObjectiveCard();
     }
@@ -56,7 +60,7 @@ public class HudDirector : MonoBehaviour
     {
         if (canvas == null) return;
         if (toastRoot != null) Destroy(toastRoot);
-        var root = UiKit.CreateRect("Toast", canvas.transform);
+        var root = UiKit.CreateRect("Toast", hudParent != null ? hudParent : canvas.transform);
         root.anchorMin = new Vector2(0.5f, 1f);
         root.anchorMax = new Vector2(0.5f, 1f);
         root.pivot = new Vector2(0.5f, 1f);
@@ -84,7 +88,7 @@ public class HudDirector : MonoBehaviour
 
     private void BuildPopulationChip()
     {
-        var root = UiKit.CreateRect("PopulationChip", canvas.transform);
+        var root = UiKit.CreateRect("PopulationChip", hudParent != null ? hudParent : canvas.transform);
         root.anchorMin = new Vector2(0.5f, 1f);
         root.anchorMax = new Vector2(0.5f, 1f);
         root.pivot = new Vector2(0.5f, 1f);
@@ -120,7 +124,7 @@ public class HudDirector : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm == null || gm.day > 1) return;
 
-        var card = UiKit.CreateRect("ObjectiveCard", canvas.transform);
+        var card = UiKit.CreateRect("ObjectiveCard", hudParent != null ? hudParent : canvas.transform);
         card.anchorMin = new Vector2(0.5f, 1f);
         card.anchorMax = new Vector2(0.5f, 1f);
         card.pivot = new Vector2(0.5f, 1f);

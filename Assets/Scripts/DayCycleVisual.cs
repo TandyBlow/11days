@@ -49,6 +49,7 @@ public class DayCycleVisual : MonoBehaviour
     private float total = 1f;
     private bool hasTime;
     private int currentDay = 1;
+    private float lastVisualUpdate;
 
     // 默认的关键帧：前半段几乎不动，最后三分之一才开始沉下去
     private static readonly GradeKey[] DefaultKeys =
@@ -89,6 +90,12 @@ public class DayCycleVisual : MonoBehaviour
         hasTime = true;
         remaining = Mathf.Max(0f, dayTimer);
         total = Mathf.Max(0.0001f, dayDuration);
+
+        // 事件每帧都发；10Hz（最后 10 秒 30Hz）足够，避免每帧重画整个 HUD 画布
+        float now = Time.unscaledTime;
+        float interval = remaining <= dangerSeconds ? 0.033f : 0.1f;
+        if (now - lastVisualUpdate < interval) return;
+        lastVisualUpdate = now;
         Apply(1f - Mathf.Clamp01(remaining / total));
     }
 

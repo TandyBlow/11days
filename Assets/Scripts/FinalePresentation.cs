@@ -34,6 +34,7 @@ public class FinalePresentation : MonoBehaviour
     private bool returnClicked;
     private bool halfMonstersLine;
     private bool halfBuildingsLine;
+    private float nextBattleLineTime;
     private float subtitleTimer;
     private Coroutine subtitleRoutine;
 
@@ -178,14 +179,20 @@ public class FinalePresentation : MonoBehaviour
     public void NotifyBattleState(int aliveMonsters, int totalMonsters, int aliveBuildings, int totalBuildings)
     {
         if (endingRoot != null && endingRoot.activeSelf) return;
+        // 两句阈值台词可能在同一秒触发；加冷却，避免后一句把前一句顶掉
+        if (Time.unscaledTime < nextBattleLineTime) return;
+
         if (!halfMonstersLine && totalMonsters > 0 && aliveMonsters <= totalMonsters * 0.5f)
         {
             halfMonstersLine = true;
+            nextBattleLineTime = Time.unscaledTime + 4.5f;
             ShowSubtitle("琪拉：为什么……你还要相信我呢？", 3.2f);
+            return;
         }
         if (!halfBuildingsLine && totalBuildings > 0 && aliveBuildings <= totalBuildings * 0.5f)
         {
             halfBuildingsLine = true;
+            nextBattleLineTime = Time.unscaledTime + 4.5f;
             ShowSubtitle("琪拉：这次，也一样。", 3.0f);
         }
     }

@@ -7,18 +7,25 @@ public static class SaveManager
     private static readonly string saveFileName = "savegame.json";
     private static readonly string completionFlagFile = "ngplus.unlocked";
 
+    /// <summary>测试用：把存档重定向到临时目录，避免覆盖玩家的真实进度。</summary>
+    public static string DirectoryOverride;
+
+    private static string Root =>
+        string.IsNullOrEmpty(DirectoryOverride) ? Application.persistentDataPath : DirectoryOverride;
+
     public static string GetSaveFilePath()
     {
-        return Path.Combine(Application.persistentDataPath, saveFileName);
+        return Path.Combine(Root, saveFileName);
     }
 
     private static string GetCompletionFlagPath()
     {
-        return Path.Combine(Application.persistentDataPath, completionFlagFile);
+        return Path.Combine(Root, completionFlagFile);
     }
     // --- NEW: Method to set the completion flag ---
     public static void SetCompletionFlag()
     {
+        Directory.CreateDirectory(Root);
         File.Create(GetCompletionFlagPath()).Dispose();
         Debug.Log("Completion flag set. Next 'New Game' will be NG+.");
     }
@@ -44,6 +51,7 @@ public static class SaveManager
         try
         {
             string json = JsonUtility.ToJson(data, true); // true for pretty print
+            Directory.CreateDirectory(Root);
             string path = GetSaveFilePath();
             string temp = path + ".tmp";
             string backup = path + ".bak";

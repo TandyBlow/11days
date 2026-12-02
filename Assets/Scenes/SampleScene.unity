@@ -4919,8 +4919,8 @@ MonoBehaviour:
     DeselectedColor: {r: 1, g: 0.992, b: 0.965, a: 1}
   buildingListScrollRect: {fileID: 0}
   animationDuration: 0.3
-  kiraSafeWidth: 672
-  buildButtonMargin: 24
+  kiraSafeWidth: 664
+  buildButtonMargin: 16
   panelScreenMargin: 24
 --- !u!225 &1514430431
 CanvasGroup:

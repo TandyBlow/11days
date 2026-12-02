@@ -13,6 +13,7 @@ public static class OverlayPanels
     private static Canvas ResolveCanvas(Canvas canvas)
     {
         if (canvas != null) return canvas;
+        if (UIManager.Instance != null && UIManager.Instance.MainCanvas != null) return UIManager.Instance.MainCanvas;
         return Object.FindObjectOfType<Canvas>();
     }
 

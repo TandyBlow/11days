@@ -25,6 +25,15 @@ public class UIManager : MonoBehaviour
     [Tooltip("主菜单淡黑后切场景，这里接着从黑屏淡入，避免黑屏瞬间变全亮的硬切")]
     [SerializeField] private float openingFadeSeconds = 0.8f;
 
+    /// <summary>主 UI 画布。运行时另有闪回/结局画布，不能再用 FindObjectOfType 猜。</summary>
+    public Canvas MainCanvas =>
+        rootCanvasObject != null ? rootCanvasObject.GetComponent<Canvas>() : GetComponentInParent<Canvas>();
+
+    /// <summary>可随 ShowInGameUI/HideInGameUI 一起显隐的 HUD 父级。</summary>
+    public Transform InGameUIParent =>
+        inGameUIParent != null ? inGameUIParent.transform
+        : MainCanvas != null ? MainCanvas.transform : transform;
+
     private void Awake()
     {
         if (Instance != null)
@@ -183,7 +192,8 @@ public class UIManager : MonoBehaviour
 
     private IEnumerator PunchRoutine(TextMeshProUGUI text, bool gain, Color baseColor)
     {
-        Vector3 baseScale = text.rectTransform.localScale;
+        // 旧脉冲被中断时会停在放大状态；基准固定为 1，避免数字越点越大
+        Vector3 baseScale = Vector3.one;
         Color flash = gain ? new Color(0.42f, 0.82f, 0.45f, baseColor.a) : new Color(0.9f, 0.36f, 0.3f, baseColor.a);
         float t = 0f;
         const float duration = 0.32f;
@@ -201,7 +211,7 @@ public class UIManager : MonoBehaviour
 
     private IEnumerator ScalePulse(RectTransform target, float strength, float duration)
     {
-        Vector3 baseScale = target.localScale;
+        Vector3 baseScale = Vector3.one;
         float t = 0f;
         while (t < duration)
         {

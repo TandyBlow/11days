@@ -42,14 +42,15 @@ public class PauseMenu : MonoBehaviour
     private void Start()
     {
         instance = this;
-        canvas = FindObjectOfType<Canvas>();
+        UIManager ui = UIManager.Instance;
+        canvas = ui != null && ui.MainCanvas != null ? ui.MainCanvas : FindObjectOfType<Canvas>();
         if (canvas == null) return;
-        BuildPauseButton();
+        BuildPauseButton(ui != null ? ui.InGameUIParent : canvas.transform);
     }
 
-    private void BuildPauseButton()
+    private void BuildPauseButton(Transform parent)
     {
-        var rt = UiKit.CreateRect("PauseButton", canvas.transform);
+        var rt = UiKit.CreateRect("PauseButton", parent);
         rt.anchorMin = new Vector2(1f, 1f);
         rt.anchorMax = new Vector2(1f, 1f);
         rt.pivot = new Vector2(1f, 1f);

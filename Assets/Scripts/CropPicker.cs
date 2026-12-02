@@ -8,6 +8,7 @@ public class CropPicker : MonoBehaviour
 {
     private static CropPicker instance;
     private Canvas canvas;
+    private Transform hudParent;
     private RectTransform root;
     private RectTransform dimRect;
     private BuildingInstance target;
@@ -17,12 +18,14 @@ public class CropPicker : MonoBehaviour
     {
         if (instance == null)
         {
-            var canvas = FindObjectOfType<Canvas>();
+            UIManager ui = UIManager.Instance;
+            var canvas = ui != null && ui.MainCanvas != null ? ui.MainCanvas : FindObjectOfType<Canvas>();
             if (canvas == null) return;
             var go = new GameObject("[CropPicker]");
             go.transform.SetParent(canvas.transform, false);
             instance = go.AddComponent<CropPicker>();
             instance.canvas = canvas;
+            instance.hudParent = ui != null ? ui.InGameUIParent : canvas.transform;
             instance.Build();
         }
         instance.Open(farm);
@@ -30,7 +33,8 @@ public class CropPicker : MonoBehaviour
 
     private void Build()
     {
-        var dim = UiKit.CreateRect("Dim", canvas.transform);
+        Transform parent = hudParent != null ? hudParent : canvas.transform;
+        var dim = UiKit.CreateRect("Dim", parent);
         dim.anchorMin = Vector2.zero;
         dim.anchorMax = Vector2.one;
         dim.offsetMin = Vector2.zero;
@@ -42,7 +46,7 @@ public class CropPicker : MonoBehaviour
         dim.gameObject.SetActive(false);
         dimRect = dim;
 
-        root = UiKit.CreateRect("CropPanel", canvas.transform);
+        root = UiKit.CreateRect("CropPanel", parent);
         root.sizeDelta = new Vector2(660f, 210f);
         UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f), true);
         title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 66f),
@@ -95,10 +99,10 @@ public class CropPicker : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null) return;
         Vector3 screen = cam.WorldToScreenPoint(farm.transform.position + Vector3.up * 0.6f);
-        var canvasRect = (RectTransform)canvas.transform;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local))
+        var parentRect = (RectTransform)root.parent;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screen, null, out Vector2 local))
             local = Vector2.zero;
-        Vector2 half = canvasRect.rect.size * 0.5f;
+        Vector2 half = parentRect.rect.size * 0.5f;
         local.x = Mathf.Clamp(local.x, -half.x + 340f, half.x - 340f);
         local.y = Mathf.Clamp(local.y + 120f, -half.y + 120f, half.y - 120f);
         root.anchoredPosition = local;

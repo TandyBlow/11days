@@ -1,5 +1,6 @@
 // GameplayTests.cs
 using System.Collections;
+using System.IO;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -9,6 +10,24 @@ using UnityEngine.TestTools;
 /// <summary>真实场景的冒烟测试：开局、换日、施工、作物、音频与存档状态。</summary>
 public class GameplayTests
 {
+    private string testSaveDir;
+
+    [SetUp]
+    public void SetUp()
+    {
+        testSaveDir = Path.Combine(Application.temporaryCachePath, "GameplayTests");
+        if (Directory.Exists(testSaveDir)) Directory.Delete(testSaveDir, true);
+        Directory.CreateDirectory(testSaveDir);
+        SaveManager.DirectoryOverride = testSaveDir;
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        SaveManager.DirectoryOverride = null;
+        if (Directory.Exists(testSaveDir)) Directory.Delete(testSaveDir, true);
+    }
+
     private IEnumerator LoadGameScene()
     {
         SceneManager.LoadScene("SampleScene");
@@ -141,6 +160,59 @@ public class GameplayTests
     }
 
     [UnityTest]
+    public IEnumerator NewGamePlus_HeartPath_ReachesTrueEnding()
+    {
+        yield return LoadGameScene();
+        var gm = GameManager.Instance;
+
+        var ngProp = typeof(GameManager).GetProperty("isNewGamePlus");
+        Assert.IsNotNull(ngProp);
+        ngProp.GetSetMethod(true).Invoke(gm, new object[] { true });
+
+        gm.day = 9;
+        gm.AddMoney(20000);
+        UnlockManager.Instance.CheckForUnlocks(9);
+
+        var heart = BuildManager.Instance.buildingDatabase.allBuildings.Find(b => b.isSpecialReplacement);
+        Assert.IsNotNull(heart, "找不到海洋之心数据");
+        BuildManager.Instance.TrySpecialReplacement(heart);
+        yield return null;
+        Assert.IsTrue(gm.isNewGamePlus);
+
+        Time.timeScale = 4f;
+        gm.JumpToFinale();
+
+        GameObject endingRoot = null;
+        float timeout = 70f;
+        while (timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+
+            // 自动测试用高净化率保证稳定走到“净化出居民”的分支；正式数值仍由场景决定
+            var aura = Object.FindObjectOfType<PurificationAura>();
+            if (aura != null)
+            {
+                aura.radius = 100f;
+                aura.purificationRate = 100f;
+            }
+
+            endingRoot = GameObject.Find("EndingRoot");
+            if (endingRoot != null && endingRoot.activeSelf) break;
+            yield return null;
+        }
+        Time.timeScale = 1f;
+
+        Assert.IsNotNull(endingRoot, "结局面板未出现");
+        Assert.IsTrue(endingRoot.activeSelf, "结局面板未激活");
+
+        var title = GameObject.Find("EndTitle")?.GetComponent<TMPro.TextMeshProUGUI>();
+        Assert.IsNotNull(title, "找不到结局标题");
+        Assert.AreEqual("真结局", title.text, "海洋之心 + 居民存活应进入真结局");
+        Assert.IsFalse(SaveManager.HasCompletionFlag(), "真结局应清除通关标记");
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator Day3_RentAutoCollectsWithoutClick()
     {
         yield return LoadGameScene();
@@ -244,6 +316,9 @@ public class GameplayTests
         });
         Assert.IsTrue(instance.IsUnderConstruction, "施工阶段未恢复");
         Assert.AreEqual(1, instance.ConstructionStage);
+        var constructionTimer = typeof(BuildingInstance).GetField("constructionTimer", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.IsNotNull(constructionTimer);
+        Assert.Greater((float)constructionTimer.GetValue(instance), 0f, "读档后施工计时器应重新武装");
 
         var saved = instance.GetSaveData(1, 1);
         Assert.AreEqual(2, saved.cropType);

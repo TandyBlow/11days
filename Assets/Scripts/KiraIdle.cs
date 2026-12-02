@@ -9,6 +9,9 @@ public class KiraIdle : MonoBehaviour
     private Vector2 basePosition;
     private Vector3 baseScale;
     private float phase;
+    private float nextGlitch;
+    private float glitchEnd;
+    private Vector2 glitchOffset;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -42,7 +45,24 @@ public class KiraIdle : MonoBehaviour
     {
         if (rect == null) return;
         float t = Time.unscaledTime * 0.55f + phase;
-        rect.anchoredPosition = basePosition + new Vector2(Mathf.Sin(t * 0.6f) * 2.2f, Mathf.Sin(t) * 4.5f);
+        Vector2 position = basePosition + new Vector2(Mathf.Sin(t * 0.6f) * 2.2f, Mathf.Sin(t) * 4.5f);
+
+        // 第 5 天起，立绘会有极短暂的错位；频率随天数变高，台词不改
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.day >= 5)
+        {
+            float now = Time.unscaledTime;
+            if (now >= nextGlitch)
+            {
+                glitchEnd = now + Random.Range(0.05f, 0.14f);
+                glitchOffset = new Vector2(Random.Range(-2.6f, 2.6f), Random.Range(-1.4f, 1.4f));
+                float gap = Mathf.Max(3.5f, 10f - (gm.day - 5) * 1.4f);
+                nextGlitch = now + Random.Range(gap * 0.7f, gap * 1.3f);
+            }
+            if (now < glitchEnd) position += glitchOffset;
+        }
+
+        rect.anchoredPosition = position;
         float breathe = 1f + Mathf.Sin(t) * 0.0035f;
         rect.localScale = new Vector3(baseScale.x, baseScale.y * breathe, baseScale.z);
     }

@@ -123,9 +123,10 @@ public class KiraController : MonoBehaviour
         {
             string line = MorningLines[newDay];
             // 二周目开场：她记得上一次，玩家也该注意到“有些东西不一样”
-            if (newDay == 1 && GameManager.Instance != null && GameManager.Instance.isNewGamePlus)
+            if (GameManager.Instance != null && GameManager.Instance.isNewGamePlus)
             {
-                line = "你回来了。……这次，有些东西不一样了。";
+                if (newDay == 1) line = "你回来了。……这次，有些东西不一样了。";
+                else if (newDay == 2) line = "建造列表的最后，多了些我也看不懂的东西。你要试试吗？";
             }
             ShowComment(line, 4.2f);
         }
@@ -155,15 +156,23 @@ public class KiraController : MonoBehaviour
         if (gm != null) ApplyDayTint(gm.day);
     }
 
+    private readonly List<SuggestionData> cooldownKeys = new List<SuggestionData>();
+
     private void Update()
     {
-        // 更新所有建议的冷却时间
-        if (suggestionCooldowns.Count > 0)
+        // 用缓存键列表更新冷却，避免每帧 ToList() 分配
+        for (int i = cooldownKeys.Count - 1; i >= 0; i--)
         {
-            var cooledDownSuggestions = suggestionCooldowns.Keys.ToList();
-            foreach (var suggestion in cooledDownSuggestions)
+            SuggestionData suggestion = cooldownKeys[i];
+            float remaining = suggestionCooldowns[suggestion] - Time.deltaTime;
+            if (remaining <= 0f)
             {
-                suggestionCooldowns[suggestion] -= Time.deltaTime;
+                suggestionCooldowns.Remove(suggestion);
+                cooldownKeys.RemoveAt(i);
+            }
+            else
+            {
+                suggestionCooldowns[suggestion] = remaining;
             }
         }
 
@@ -355,6 +364,7 @@ public class KiraController : MonoBehaviour
 
         // 5. 设置冷却时间并重置状态
         suggestionCooldowns[suggestion] = suggestion.cooldown;
+        if (!cooldownKeys.Contains(suggestion)) cooldownKeys.Add(suggestion);
         isShowingSuggestion = false;
         FlushPendingComment();
     }

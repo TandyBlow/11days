@@ -136,7 +136,8 @@ public class FinaleManager : MonoBehaviour
 
     private IEnumerator ShowHeartLineDelayed()
     {
-        yield return new WaitForSeconds(2.5f);
+        // 等开场两句字幕放完，否则会被“看，你把这里建得多好”当场顶掉
+        yield return new WaitForSeconds(12.5f);
         if (isFinaleRunning) presentation.ShowHeartLine();
     }
 

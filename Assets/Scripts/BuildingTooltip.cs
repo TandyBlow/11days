@@ -9,11 +9,13 @@ using UnityEngine.UI;
 public class BuildingTooltip : MonoBehaviour
 {
     private Canvas canvas;
+    private Transform hudParent;
     private RectTransform panel;
     private TextMeshProUGUI title;
     private TextMeshProUGUI body;
     private TextMeshProUGUI hint;
     private BuildingInstance current;
+    private SpriteRenderer hoverGlow;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -33,12 +35,16 @@ public class BuildingTooltip : MonoBehaviour
 
     private void Start()
     {
-        canvas = FindObjectOfType<Canvas>();
+        UIManager ui = UIManager.Instance;
+        canvas = ui != null && ui.MainCanvas != null ? ui.MainCanvas : FindObjectOfType<Canvas>();
+        hudParent = ui != null ? ui.InGameUIParent : canvas != null ? canvas.transform : transform;
     }
 
     private void Update()
     {
-        if (canvas == null || Time.timeScale <= 0f || GameManager.Instance == null)
+        GameManager gm = GameManager.Instance;
+        if (canvas == null || Time.timeScale <= 0f || gm == null
+            || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
         {
             Hide();
             return;
@@ -63,6 +69,7 @@ public class BuildingTooltip : MonoBehaviour
 
         if (current != building) Show(building);
         UpdateText(building);
+        UpdateGlow(building);
         FollowPointer();
     }
 
@@ -71,7 +78,7 @@ public class BuildingTooltip : MonoBehaviour
         current = building;
         if (panel == null)
         {
-            var root = UiKit.CreateRect("Tooltip", canvas.transform);
+            var root = UiKit.CreateRect("Tooltip", hudParent != null ? hudParent : canvas.transform);
             root.sizeDelta = new Vector2(360f, 158f);
             UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.96f), false);
             panel = root;
@@ -91,6 +98,35 @@ public class BuildingTooltip : MonoBehaviour
     {
         current = null;
         if (panel != null) panel.gameObject.SetActive(false);
+        if (hoverGlow != null) hoverGlow.enabled = false;
+    }
+
+    private void UpdateGlow(BuildingInstance building)
+    {
+        if (building == null) return;
+        if (hoverGlow == null)
+        {
+            var go = new GameObject("HoverGlow");
+            hoverGlow = go.AddComponent<SpriteRenderer>();
+            hoverGlow.sprite = MenuSpriteFactory.CreateSoftDot(64);
+            hoverGlow.color = new Color(0.5f, 1f, 0.86f, 0.20f);
+            hoverGlow.sortingLayerID = SortingLayer.NameToID("Building");
+        }
+
+        var sr = building.GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+        if (building.GetBuildingData() != null && building.GetBuildingData().buildingType == BuildingType.Road)
+        {
+            hoverGlow.enabled = false;
+            return;
+        }
+
+        hoverGlow.enabled = true;
+        hoverGlow.sortingLayerID = sr.sortingLayerID;
+        hoverGlow.sortingOrder = sr.sortingOrder - 2;
+        float width = sr.sprite != null ? sr.sprite.bounds.size.x * building.transform.lossyScale.x : 0.5f;
+        hoverGlow.transform.position = building.transform.position + Vector3.up * 0.02f;
+        hoverGlow.transform.localScale = new Vector3(width * 1.15f, width * 0.62f, 1f);
     }
 
     private void UpdateText(BuildingInstance building)
@@ -174,13 +210,13 @@ public class BuildingTooltip : MonoBehaviour
     private void FollowPointer()
     {
         if (panel == null) return;
-        RectTransform canvasRect = (RectTransform)canvas.transform;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, Input.mousePosition, null, out Vector2 local))
+        RectTransform parentRect = (RectTransform)panel.parent;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, Input.mousePosition, null, out Vector2 local))
             return;
 
         Vector2 size = panel.sizeDelta;
         Vector2 desired = local + new Vector2(26f, 20f);
-        Vector2 half = canvasRect.rect.size * 0.5f;
+        Vector2 half = parentRect.rect.size * 0.5f;
         desired.x = Mathf.Clamp(desired.x, -half.x + size.x * 0.5f + 10f, half.x - size.x * 0.5f - 10f);
         desired.y = Mathf.Clamp(desired.y, -half.y + size.y * 0.5f + 10f, half.y - size.y * 0.5f - 10f);
         panel.anchoredPosition = desired;

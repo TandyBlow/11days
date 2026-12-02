@@ -239,6 +239,12 @@ public class GameManager : MonoBehaviour
 
     public void SaveGameState()
     {
+        // 终局/换日阶段写盘会把 day=10 存成一个无法继续的状态；此时不覆盖存档
+        if (CurrentState != GameState.Normal && CurrentState != GameState.Building)
+        {
+            Debug.Log("当前阶段不写存档：" + CurrentState);
+            return;
+        }
         SaveData data = new SaveData();
         data.day = this.day;
         data.money = this.money;

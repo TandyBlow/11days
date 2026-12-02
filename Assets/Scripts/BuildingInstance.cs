@@ -177,13 +177,21 @@ public class BuildingInstance : MonoBehaviour
             && currentState == BuildingState.rewardsRequired && isConnectedToRoad)
         {
             GameManager gm = GameManager.Instance;
-            if (gm != null && gm.CurrentState == GameState.Normal && autoCollectTimer > 0f)
+            if (gm != null && gm.CurrentState == GameState.Normal)
             {
-                autoCollectTimer -= Time.deltaTime;
-                if (autoCollectTimer <= 0f)
+                // 第 3 天开始时，已经在等收租的房子也要补上代收计时
+                if (autoCollectTimer <= 0f && gm.day >= autoCollectFromDay)
                 {
-                    autoCollectTimer = 0f;
-                    HandleInteractionInternal();
+                    autoCollectTimer = autoCollectDelay;
+                }
+                if (autoCollectTimer > 0f)
+                {
+                    autoCollectTimer -= Time.deltaTime;
+                    if (autoCollectTimer <= 0f)
+                    {
+                        autoCollectTimer = 0f;
+                        HandleInteractionInternal();
+                    }
                 }
             }
             return;
@@ -230,7 +238,9 @@ public class BuildingInstance : MonoBehaviour
     private void HandleCommercialSale()
     {
         timer = 1f;
-        float sellChance = GameManager.Instance.population / 30.0f;
+        // 人口收益递减：10 人约 34%，30 人约 71%，100 人约 98%。
+        // 旧版在 30 人时硬封顶，导致高人口住宅只剩“更多怪物”的负收益。
+        float sellChance = 1f - Mathf.Exp(-GameManager.Instance.population / 24f);
 
         if (Random.value < sellChance)
         {
@@ -643,6 +653,8 @@ public class BuildingInstance : MonoBehaviour
             constructionStage = -1;
             return;
         }
+        // 读档回来时计时器默认是 0，不重置会在下一帧直接推进一级
+        constructionTimer = AutoBuildSeconds;
         ShowConstructionVisuals();
     }
 
