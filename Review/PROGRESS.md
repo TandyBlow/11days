@@ -9,7 +9,7 @@
 - 悬浮提示加宽到 420×200，操作行与升级行分开；禁用按钮不再吃悬停/按下反馈。
 - 作物选择卡加入生长秒数；生长中点同一作物不再重置计时；建造模式再点“建造”=取消；晨务卡在暂停时停表。
 - **音乐导入修复**：`music_day_real.ogg` 与 `sting_bad_real.ogg` 带 Theora 封面视频流，Unity 一直导入失败；已去视频流并重采样，七首配乐现在都能加载（`Review/AUDIO.md`）。
-- **琪拉配音**：Qwen3-TTS VoiceDesign 1.7B（Apache-2.0）本地跑通；5 套音色 × 7 情绪台词全部生成（35 条，24kHz），默认 `clear_soft` 装入 `Resources/Voice`；新增语音通道、独立音量滑块（95%）与按台词匹配的 `KiraVoice`。技术检查见 Drive `voice_samples/audio_check.csv`，未人耳试听。
+- **琪拉配音**：Qwen3-TTS VoiceDesign 1.7B（Apache-2.0）本地跑通；5 套音色 × 7 情绪样片（35 条）后，扩展到全部 79 条运行时台词（按情绪分组批量生成，`clear_soft` 音色，24kHz）；语音通道、独立音量滑块（95%）与按台词匹配的 `KiraVoice` 已接入；响度 -22.9…-16.6 LUFS（中位 -19.4），峰值 ≤ -1.9 dBFS；技术检查见 Drive `voice_samples/audio_check_full.csv`，未人耳试听。
 - **美术实验**：SDXL 三套风格 × 五类对象（15 张）已生成；A/C 平房去背导入 Unity 与 R3 同机位对比（`evidence/presentation_art_compare_720.jpg`）；细节更强但比例/基座不匹配，暂保留正式素材。
 - **前五分钟录像**：编辑器 Recorder + `RepaintAllViews` 后台录制成功，`_simshots/first5_720.mp4`（4:26，含音频），已同步 Drive `videos/`。
 - **城镇生活**：已完工住宅定时冒炊烟；第 2 天起 3 名居民沿道路走动、2 名顾客走向商铺、2 名农夫走向农田；商铺窗口有暖光呼吸（`TownLife`/`TownWalker`/`ChimneySmoke`/`WindowGlow`），`evidence/presentation_walkers_720.jpg`、`presentation_townlife_720.jpg`、`presentation_townlife_day2_720.jpg`。
@@ -20,8 +20,9 @@
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
 - **构建内通关（最终 Round18 功能）**：238 MB（05:31 构建，含居民/顾客/窗灯/结局 CG/闪回串联/语音/口型），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 229，日志 0 Exception；CSV `evidence/round18_build_playthrough_final3.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
+- **表情与口型**：新增 困惑/隐瞒/释然 三种表情（`presentation_kira_expressions.jpg`）；口型改由语音电平驱动（`VoiceMeter`），无音频设备时回退 9Hz 摆动；空格可跳过当前台词并停止语音，结束页台词也接入配音。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`；1080p 建造/设置界面已用 Game View 1920×1080 真实渲染补拍（`presentation_buildmenu_1080.jpg`、`presentation_settings_1080.jpg`），无需前台窗口。
-- 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
+- 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、更多居民活动、第十日分镜再打磨。
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。

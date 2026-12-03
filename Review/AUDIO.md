@@ -33,3 +33,11 @@
 - 曲风、乐器质感与场景匹配度**未人工试听**。
 - 循环点是首尾淡化，不是样本级无缝交叉淡化；循环时会有短暂音量起伏。
 - 环境声仍是程序化生成，未替换真实采样。
+
+## 琪拉配音（2026-12-04）
+- 模型：Qwen3-TTS VoiceDesign 1.7B（Apache-2.0），本机 RTX 4060 Laptop 8GB 推理，24kHz 单声道 WAV。
+- 音色：`clear_soft`（清澈、轻柔的少女声，语速稍慢，尾音轻）。
+- 覆盖：79 条运行时台词——行为/关键节拍 28、每日问候 11（含二周目 2）、反转 2、建造点评 7、第十日与结局 3、建议 28。
+- 生成：`Tools/voice/extract_lines.py` 从代码与 `SuggestionData` 抽取并标注情绪；`gen_full2.py` 按情绪分组批量生成；`install_full.py` 安装到 `Resources/Voice/clear_soft` 并重建 manifest。
+- 技术检查：79 条响度 -22.9…-16.6 LUFS（中位 -19.4），真峰值 ≤ -1.9 dBFS；Drive `voice_samples/audio_check_full.csv`。**未人工试听。**
+- 运行时：`KiraVoice` 按台词文本精确匹配；字幕按音频时长逐字显示，气泡停留不短于语音；空格跳过并停止语音；独立语音音量滑块（默认 95%）；`VoiceMeter` 读取语音电平驱动口型。

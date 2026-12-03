@@ -441,7 +441,17 @@ public class FinalePresentation : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.DuckMusic(0.3f, hold + 1.6f);
         subtitle.text = text;
         yield return FadeText(subtitle, 1f, 0.35f);
-        yield return new WaitForSecondsRealtime(hold);
+        float elapsed = 0f;
+        while (elapsed < hold)
+        {
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                KiraVoice.Stop();
+                break;
+            }
+            elapsed += Time.unscaledDeltaTime;
+            yield return null;
+        }
         yield return FadeText(subtitle, 0f, 0.6f);
     }
 
@@ -882,6 +892,7 @@ public class FinalePresentation : MonoBehaviour
         endingTitle.text = isTrue ? "真结局" : isBad ? "坏结局" : "好结局";
         endingBody.text = narrative;
         endingKiraLine.text = "琪拉：" + (endLine != null ? endLine.Text : "");
+        if (endLine != null) KiraVoice.PlayFor(endLine.Text);
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;

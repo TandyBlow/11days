@@ -466,5 +466,11 @@
     "text": "这是什么？",
     "emotion": "soft",
     "source": "Suggestion_True_01.asset"
+  },
+  {
+    "id": "line_079",
+    "text": "……都醒了。现在，看看你建了什么。",
+    "emotion": "hollow",
+    "source": "FinaleManager"
   }
 ]

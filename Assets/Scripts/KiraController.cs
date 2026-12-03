@@ -88,6 +88,7 @@ public class KiraController : MonoBehaviour
     private readonly HashSet<KiraLineEvent> playedLines = new HashSet<KiraLineEvent>();
     private KiraLine pendingLine;
     private float nextSuggestionReadyAt;
+    private bool skipBubble;
 
     // 情境建议的检查顺序：越具体越先检查，避免只缺货的时候先弹出泛泛的闲聊
     private static readonly SuggestionTrigger[] ContextualTriggers =
@@ -296,6 +297,12 @@ public class KiraController : MonoBehaviour
             bubbleRoot.gameObject.SetActive(false);
         }
 
+        // 空格跳过当前气泡：结束打字并停语音
+        if (bubbleRoot != null && bubbleRoot.gameObject.activeSelf && Input.GetKeyDown(KeyCode.Space))
+        {
+            skipBubble = true;
+        }
+
         // 如果正在显示建议或游戏不处于Normal状态，则不进行新的建议检查
         if (gm == null || isShowingSuggestion || gm.CurrentState != GameState.Normal)
         {
@@ -475,6 +482,7 @@ public class KiraController : MonoBehaviour
     private IEnumerator ShowBubbleCoroutine(string text, float hold)
     {
         isShowingSuggestion = true;
+        skipBubble = false;
         KiraVoice.PlayFor(text);
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
@@ -495,6 +503,11 @@ public class KiraController : MonoBehaviour
             int visible = 0;
             while (visible < total)
             {
+                if (skipBubble)
+                {
+                    bubbleText.maxVisibleCharacters = total;
+                    break;
+                }
                 elapsed += Time.unscaledDeltaTime;
                 int target = Mathf.Min(total, Mathf.FloorToInt(elapsed / perChar));
                 if (target != visible)
@@ -507,7 +520,19 @@ public class KiraController : MonoBehaviour
             bubbleText.maxVisibleCharacters = total;
             AudioManager.PlaySfx("kira", voiceClip != null ? 0.25f : 0.55f);
             float linger = voiceClip != null ? Mathf.Max(hold, voiceClip.length + 0.3f) : hold;
-            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f, linger));
+            float wait = Mathf.Max(1.2f, linger);
+            float t = 0f;
+            while (t < wait)
+            {
+                if (skipBubble)
+                {
+                    KiraVoice.Stop();
+                    break;
+                }
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            skipBubble = false;
             bubbleRoot.gameObject.SetActive(false);
         }
         else

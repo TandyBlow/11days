@@ -1,32 +1,320 @@
 {
   "entries": [
     {
-      "text": "你醒了。今天，我们从这里开始。",
-      "clip": "clear_soft/greet"
+      "text": "第四天了。岛外的消息，我劝你别听。",
+      "clip": "clear_soft/line_001"
     },
     {
-      "text": "看，岛已经开始像样了。",
-      "clip": "clear_soft/joy"
+      "text": "风里有别人说话的声音。你听见了吗？",
+      "clip": "clear_soft/line_002"
+    },
+    {
+      "text": "又多了几盏灯。热闹一点，也很好。",
+      "clip": "clear_soft/line_003"
     },
     {
       "text": "住得舒服，人才会留下来。",
-      "clip": "clear_soft/daily"
+      "clip": "clear_soft/line_004"
     },
     {
-      "text": "先在路边盖个商店吧，农田里的东西能卖成钱。",
-      "clip": "clear_soft/mislead"
+      "text": "你把家拆了。……她们会去哪儿？",
+      "clip": "clear_soft/line_005"
     },
     {
-      "text": "如果……我是说如果，你会站在我这边吗？",
-      "clip": "clear_soft/hesitate"
+      "text": "这里本来住着人的。",
+      "clip": "clear_soft/line_006"
+    },
+    {
+      "text": "树倒了。你听见它叫了吗？",
+      "clip": "clear_soft/line_007"
+    },
+    {
+      "text": "别去看那些树。现在也不用看了。",
+      "clip": "clear_soft/line_008"
+    },
+    {
+      "text": "这些东西，最后真的能保护我们吗？",
+      "clip": "clear_soft/line_009"
+    },
+    {
+      "text": "你开始准备武器了。我该安心吗？",
+      "clip": "clear_soft/line_010"
+    },
+    {
+      "text": "钱堆着不会发芽。你在等什么？",
+      "clip": "clear_soft/line_011"
+    },
+    {
+      "text": "你留着这么多钱，是想离开吗？",
+      "clip": "clear_soft/line_012"
     },
     {
       "text": "你没有听我的。……也好。",
-      "clip": "clear_soft/cold"
+      "clip": "clear_soft/line_013"
     },
     {
-      "text": "你记起来了。火焰散尽，她终于得到解脱。",
-      "clip": "clear_soft/relief"
+      "text": "我说的方向，你从来不信。",
+      "clip": "clear_soft/line_014"
+    },
+    {
+      "text": "你听我的。谢谢你。",
+      "clip": "clear_soft/line_015"
+    },
+    {
+      "text": "按我说的做，就对了。对吧？",
+      "clip": "clear_soft/line_016"
+    },
+    {
+      "text": "你照我说的做了。真乖。",
+      "clip": "clear_soft/line_017"
+    },
+    {
+      "text": "相信我，总是没错的。……对吧？",
+      "clip": "clear_soft/line_018"
+    },
+    {
+      "text": "如果有一天我变了，你会认出来吗？",
+      "clip": "clear_soft/line_019"
+    },
+    {
+      "text": "第八天了。你还记得我原来的样子吗？",
+      "clip": "clear_soft/line_020"
+    },
+    {
+      "text": "看，它们从你盖的房子里出来。",
+      "clip": "clear_soft/line_021"
+    },
+    {
+      "text": "第一波。都是从你家里走出来的。",
+      "clip": "clear_soft/line_022"
+    },
+    {
+      "text": "为什么……你还要相信我呢？",
+      "clip": "clear_soft/line_023"
+    },
+    {
+      "text": "这次，也一样。",
+      "clip": "clear_soft/line_024"
+    },
+    {
+      "text": "那个东西……你从哪里找来的？",
+      "clip": "clear_soft/line_025"
+    },
+    {
+      "text": "谢谢你，记得我。",
+      "clip": "clear_soft/line_026"
+    },
+    {
+      "text": "下一次，别再相信我。",
+      "clip": "clear_soft/line_027"
+    },
+    {
+      "text": "这次，你活下来了。",
+      "clip": "clear_soft/line_028"
+    },
+    {
+      "text": "你醒了。今天，我们从这里开始。",
+      "clip": "clear_soft/line_029"
+    },
+    {
+      "text": "看，岛已经开始像样了。",
+      "clip": "clear_soft/line_030"
+    },
+    {
+      "text": "今天开始，租金我替你收。你只管把岛建好。",
+      "clip": "clear_soft/line_031"
+    },
+    {
+      "text": "我昨晚梦见火。大概只是梦吧。",
+      "clip": "clear_soft/line_032"
+    },
+    {
+      "text": "今天的风，有点奇怪。",
+      "clip": "clear_soft/line_033"
+    },
+    {
+      "text": "你听见灰烬的声音了吗？没有吗。",
+      "clip": "clear_soft/line_034"
+    },
+    {
+      "text": "别去看那些树。它们只是树。",
+      "clip": "clear_soft/line_035"
+    },
+    {
+      "text": "如果……我是说如果，你会站在我这边吗？",
+      "clip": "clear_soft/line_036"
+    },
+    {
+      "text": "明天，岛上会很热闹。相信我。",
+      "clip": "clear_soft/line_037"
+    },
+    {
+      "text": "你回来了。……这次，有些东西不一样了。",
+      "clip": "clear_soft/line_038"
+    },
+    {
+      "text": "建造列表的最后，多了些我也看不懂的东西。你要试试吗？",
+      "clip": "clear_soft/line_039"
+    },
+    {
+      "text": "你防着我……",
+      "clip": "clear_soft/line_040"
+    },
+    {
+      "text": "你听了我这么多话……",
+      "clip": "clear_soft/line_041"
+    },
+    {
+      "text": "第一栋建筑，落成了。",
+      "clip": "clear_soft/line_042"
+    },
+    {
+      "text": "翻新好了。比原来亮堂。",
+      "clip": "clear_soft/line_043"
+    },
+    {
+      "text": "钱流动起来，岛就不会停下来。",
+      "clip": "clear_soft/line_044"
+    },
+    {
+      "text": "路通了，钱就会来。",
+      "clip": "clear_soft/line_045"
+    },
+    {
+      "text": "土地不会骗人。种下去，就会长出来。",
+      "clip": "clear_soft/line_046"
+    },
+    {
+      "text": "先把路铺好，总没错。",
+      "clip": "clear_soft/line_047"
+    },
+    {
+      "text": "摆在这里很好看。真的。",
+      "clip": "clear_soft/line_048"
+    },
+    {
+      "text": "看，你把这里建得多好。",
+      "clip": "clear_soft/line_049"
+    },
+    {
+      "text": "第十天，什么都不会发生。",
+      "clip": "clear_soft/line_050"
+    },
+    {
+      "text": "岛外的消息，我劝你别听。至少今天，风还是暖的。",
+      "clip": "clear_soft/line_051"
+    },
+    {
+      "text": "住宅和商业区一定要建在道路边上啊，不然是没有作用的。",
+      "clip": "clear_soft/line_052"
+    },
+    {
+      "text": "其实是你的手机坏了，所以听不见声音。",
+      "clip": "clear_soft/line_053"
+    },
+    {
+      "text": "每一日的开始都会被记录下来，直到下一日的到来。",
+      "clip": "clear_soft/line_054"
+    },
+    {
+      "text": "是不是降低一点大家的租金比较好呢。",
+      "clip": "clear_soft/line_055"
+    },
+    {
+      "text": "平时在农田里帮完忙，我就会去海边的沙滩上荡秋千。",
+      "clip": "clear_soft/line_056"
+    },
+    {
+      "text": "钱不多了。先去收一趟租，别急着动土。",
+      "clip": "clear_soft/line_057"
+    },
+    {
+      "text": "建设住宅能增加人口，这样一来，商店的销售速度也会变快吧。",
+      "clip": "clear_soft/line_058"
+    },
+    {
+      "text": "我只有这一件衣服，要是能换新衣服就好了。",
+      "clip": "clear_soft/line_059"
+    },
+    {
+      "text": "农田可以种植和收获，很意外吧。",
+      "clip": "clear_soft/line_060"
+    },
+    {
+      "text": "还是商业区才能促进经济发展啊。",
+      "clip": "clear_soft/line_061"
+    },
+    {
+      "text": "不建新建筑也挺好的，我喜欢自然。",
+      "clip": "clear_soft/line_062"
+    },
+    {
+      "text": "货物快用完了。去农田里收一收吧。",
+      "clip": "clear_soft/line_063"
+    },
+    {
+      "text": "先在路边盖个商店吧，农田里的东西能卖成钱。",
+      "clip": "clear_soft/line_064"
+    },
+    {
+      "text": "农田不会自己把钱送进店里，记得去收。",
+      "clip": "clear_soft/line_065"
+    },
+    {
+      "text": "住宅越多，租金越多，人也越多。我最喜欢热闹的岛了。",
+      "clip": "clear_soft/line_066"
+    },
+    {
+      "text": "那些花花草草只是好看而已，钱还是留给能住人的房子吧。",
+      "clip": "clear_soft/line_067"
+    },
+    {
+      "text": "农田够吃就行了，多种也没人买，还是多盖点房子实在。",
+      "clip": "clear_soft/line_068"
+    },
+    {
+      "text": "人口越多，商店卖得越快。所以，再多住些人吧。",
+      "clip": "clear_soft/line_069"
+    },
+    {
+      "text": "第十天？不会有第十天的。你只要把这座岛建得更大一点。",
+      "clip": "clear_soft/line_070"
+    },
+    {
+      "text": "你最近总说看见火光。没有火，是你眼睛看花了。",
+      "clip": "clear_soft/line_071"
+    },
+    {
+      "text": "钱不够了？再盖两栋住宅，租金很快就回来了。",
+      "clip": "clear_soft/line_072"
+    },
+    {
+      "text": "第十天的传闻，是谁告诉你的？",
+      "clip": "clear_soft/line_073"
+    },
+    {
+      "text": "岛越大，你越安全。别停下来。",
+      "clip": "clear_soft/line_074"
+    },
+    {
+      "text": "那些树挡光。拆掉它们，多盖点房子。",
+      "clip": "clear_soft/line_075"
+    },
+    {
+      "text": "钱不够的时候，先卖货。别管明天。",
+      "clip": "clear_soft/line_076"
+    },
+    {
+      "text": "路通到哪儿，生意就能做到哪儿。",
+      "clip": "clear_soft/line_077"
+    },
+    {
+      "text": "这是什么？",
+      "clip": "clear_soft/line_078"
+    },
+    {
+      "text": "……都醒了。现在，看看你建了什么。",
+      "clip": "clear_soft/line_079"
     }
   ]
 }
