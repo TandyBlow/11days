@@ -61,6 +61,9 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI endingStats;
     private TextMeshProUGUI endingMemoryLabel;
     private float endingZoom = 1f;
+    private float endingKiraScale = 0.56f;
+    private Vector2 endingKiraPos = new Vector2(-780f, -20f);
+    private Vector2 endingKiraNamePos = new Vector2(-780f, -352f);
     private readonly List<Image> endingMotes = new List<Image>();
     private readonly List<Image> embers = new List<Image>();
     private float endingMoteRise = 1f;
@@ -732,7 +735,7 @@ public class FinalePresentation : MonoBehaviour
         if (endingKira != null && endingKira.gameObject.activeSelf)
         {
             float breathe = 1f + 0.008f * Mathf.Sin(Time.unscaledTime * 1.1f);
-            endingKira.rectTransform.localScale = Vector3.one * 0.56f * breathe;
+            endingKira.rectTransform.localScale = Vector3.one * endingKiraScale * breathe;
             endingKira.rectTransform.localEulerAngles =
                 new Vector3(0f, 0f, Mathf.Sin(Time.unscaledTime * 0.4f) * 0.4f);
         }
@@ -784,11 +787,19 @@ public class FinalePresentation : MonoBehaviour
         }
         StartCoroutine(FadeImage(endingBarTop, 0.82f, 1.2f));
         StartCoroutine(FadeImage(endingBarBottom, 0.82f, 1.2f));
-        endingZoom = 1f;
         if (hasMemory) StartCoroutine(MemoryLabelRoutine());
 
         bool isTrue = kind == "true";
         bool isBad = kind == "bad";
+        // 三种结局各用一套构图：坏结局退远、压暗；真结局靠近、放大
+        endingKiraScale = isTrue ? 0.58f : isBad ? 0.50f : 0.56f;
+        endingKiraPos = isTrue ? new Vector2(-770f, -16f)
+                      : isBad ? new Vector2(-820f, -36f)
+                      : new Vector2(-780f, -20f);
+        endingKiraNamePos = new Vector2(endingKiraPos.x, endingKiraPos.y - 332f);
+        endingZoom = isTrue ? 1.02f : isBad ? 0.95f : 1f;
+        if (endingKira != null) endingKira.rectTransform.anchoredPosition = endingKiraPos;
+        if (endingKiraName != null) endingKiraName.rectTransform.anchoredPosition = endingKiraNamePos;
         // 捕获失败时用纯色兜底，保证不是黑屏
         Color fallback = isTrue
             ? new Color(0.34f, 0.27f, 0.16f)
@@ -829,7 +840,7 @@ public class FinalePresentation : MonoBehaviour
         if (endingKira != null)
         {
             endingKira.gameObject.SetActive(showKira);
-            endingKira.color = new Color(1f, 1f, 1f, 0.92f);
+            endingKira.color = new Color(1f, 1f, 1f, isBad ? 0.82f : 0.94f);
         }
         if (endingKiraName != null)
         {
