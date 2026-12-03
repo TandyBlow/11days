@@ -339,6 +339,16 @@ public class AcceptanceAutoPlayer : MonoBehaviour
                 if (shopShort) return Best(BuildingType.Commercial);
                 return null; // 攒钱等第 8 天建塔
 
+            // 高人口 + 满防御，验证繁荣城镇能否靠布局与塔活下来
+            case "prosperity":
+                if (shops < 2) return Best(BuildingType.Commercial);
+                if (houses < 10) return Best(BuildingType.Residential);
+                if (gm.day >= 8 && trees < 12
+                    && UnlockManager.Instance.IsUnlocked("Decoration_01")) return Find("Decoration_01");
+                if (goodsShort && farms < 4) return Best(BuildingType.Farmland);
+                if (shopShort && shops < 4) return Best(BuildingType.Commercial);
+                return null;
+
             default: // balanced / unprepared
                 if (shops < 1) return Best(BuildingType.Commercial);
                 if (goodsShort && farms < 8) return Best(BuildingType.Farmland);
