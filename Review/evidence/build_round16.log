@@ -1,0 +1,25 @@
+Mono path[0] = 'D:/others/TapTapGameJam/11days_2/Builds/Windows/第十一日_Data/Managed'
+Mono config path = 'D:/others/TapTapGameJam/11days_2/Builds/Windows/MonoBleedingEdge/etc'
+[Physics::Module] Initialized MultithreadedJobDispatcher with 19 workers.
+Initialize engine version: 2022.3.27f1c1 (bafe4098c52b)
+[Subsystems] Discovering subsystems at path D:/others/TapTapGameJam/11days_2/Builds/Windows/第十一日_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.15.9174
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.278 seconds
+- Finished resetting the current domain, in  0.001 seconds
+<RI> Initializing input.
+<RI> Input initialized.
+<RI> Initialized touch support.
+UnloadTime: 32.774400 ms
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 4.713000 ms
+Unloading 5 unused Assets to reduce memory usage. Loaded Objects now: 1296.
+Total: 1.750400 ms (FindLiveObjects: 0.045000 ms CreateObjectMapping: 0.011500 ms MarkObjects: 1.679400 ms  DeleteObjects: 0.014200 ms)
+
+游戏存档已加载。
