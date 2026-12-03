@@ -15,7 +15,7 @@
 - **城镇生活**：已完工住宅定时冒炊烟；第 2 天起 3 名居民沿道路走动、2 名顾客走向商铺（`TownLife`/`TownWalker`/`ChimneySmoke`），`evidence/presentation_walkers_720.jpg`、`presentation_townlife_720.jpg`。
 - **三结局构图**：坏结局琪拉缩小下沉、背景退远压暗；真结局放大靠近、暖色；好结局维持基准，三张构图截图在 `evidence/presentation_ending_{good,bad,true}_round18.jpg`。
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
-- **构建内通关（Round18 功能）**：234 MB 构建，`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 230，日志 0 Exception；CSV `evidence/round18_build_playthrough.csv`。
+- **构建内通关（最终 Round18 功能）**：234 MB（02:37 构建，含居民/顾客/结局构图/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 231，日志 0 Exception；CSV `evidence/round18_build_playthrough_build19.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
 - 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、1080p 建造/设置界面、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
@@ -71,9 +71,9 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（378,716,160 bytes）
-- SHA256 `61443fe80cf80a2afe3b8f01f275747bd1dc38926fc61cd7e6828a63242f2850`
-- 内容：234 MB Windows 构建、`Review/`、前五分钟录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（404,398,080 bytes）
+- SHA256 `158535c85d3b8ad617f347b028300d7a1475eae57eb073a6647ac5907f772f8a`
+- 内容：最终 234 MB Windows 构建、`Review/`、前五分钟/第十日+坏结局/好真结局/交互录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
 - 上一轮：`Acceptance_Round17_20261203.zip`（251 MB，SHA256 `b49ca7b3…a181`）。
 
 ## 已知问题
