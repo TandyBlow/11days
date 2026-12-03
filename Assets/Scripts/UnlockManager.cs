@@ -81,7 +81,7 @@ public class UnlockManager : MonoBehaviour
             }
         }
 
-        if (anyNewUnlock)
+        if (anyNewUnlock && currentDay > 1)
         {
             AudioManager.PlaySfx("unlock", 0.7f);
             if (unlockedNames.Count > 0)

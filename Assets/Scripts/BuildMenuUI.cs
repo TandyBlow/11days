@@ -153,13 +153,17 @@ public class BuildMenuUI : MonoBehaviour
         SetPanelPositionAndHeight();
         AlignRightOfKira();
 
-        // 3. 默认选中并显示第一个选项卡的内容
+        // 3. 默认选中并显示第一个选项卡的内容；第一天先推商业页，配合首个商铺目标
         if (tabs.Count > 0)
         {
+            int defaultTab = GameManager.Instance != null && GameManager.Instance.day == 1
+                             && GameManager.Instance.commercialBuiltCount == 0 && tabs.Count > 2
+                ? 2
+                : 0;
             // 场景刚加载时监听器可能还没注册，isOn=true 不会触发 onValueChanged；
             // 这里主动刷新一次，保证第一次打开菜单就有建筑卡
-            tabs[0].Toggle.isOn = true;
-            OnTabSelected(tabs[0]);
+            tabs[defaultTab].Toggle.isOn = true;
+            OnTabSelected(tabs[defaultTab]);
         }
 
         // 3.5 列表填充后高度可能变化；按实际世界坐标再夹一次，低分辨率下也别切底

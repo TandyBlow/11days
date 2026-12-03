@@ -178,6 +178,11 @@ public class KiraTests
     {
         yield return LoadGameScene();
         KiraController kira = KiraController.Instance;
+        GameManager gm = GameManager.Instance;
+
+        // 第一天首建前先让教学卡说话，琪拉不插话
+        Assert.IsFalse(kira.TryShowSuggestion(SuggestionTrigger.General), "第一天首建前不应出建议");
+        gm.totalBuildingsPlaced = 1;
 
         bool shown = kira.TryShowSuggestion(SuggestionTrigger.General);
         float timeout = 45f;

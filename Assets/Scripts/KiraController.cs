@@ -326,6 +326,8 @@ public class KiraController : MonoBehaviour
 
         GameManager gm = GameManager.Instance;
         if (gm == null) return false;
+        // 第一天先让目标卡和问候说话；玩家建下第一栋建筑后再插话
+        if (gm.day == 1 && gm.totalBuildingsPlaced == 0) return false;
 
         int currentDay = gm.day;
         float misleadingChance = Mathf.Clamp01((float)(currentDay - 1) / 8.0f);

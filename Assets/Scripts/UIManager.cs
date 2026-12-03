@@ -259,6 +259,12 @@ public class UIManager : MonoBehaviour
 
     public void onBuildButtonClicked()
     {
+        // 建造模式里再点“建造”= 取消，而不是叠开一个菜单
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Building)
+        {
+            GameManager.Instance.RequestEnterNormalMode();
+            return;
+        }
         if (buildMenuUI != null) buildMenuUI.ToggleMenu();
     }
 

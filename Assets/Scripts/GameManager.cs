@@ -141,10 +141,10 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        // 晨卡按真实时间倒数，不随暂停或建造模式停摆
+        // 晨卡按真实时间倒数；暂停时停表，避免选卡被悄悄跳过
         if (DawnChoicePending)
         {
-            dawnChoiceTimer -= Time.unscaledDeltaTime;
+            if (Time.timeScale > 0f) dawnChoiceTimer -= Time.unscaledDeltaTime;
             if (dawnChoiceTimer <= 0f) ChooseFocus(DailyFocus.None);
         }
 
@@ -281,9 +281,13 @@ public class GameManager : MonoBehaviour
         if (focus != RecommendedFocus)
         {
             KiraMood.Notify(KiraSignal.WarningIgnored);
+            KiraController.Instance?.ShowLine(KiraLineEvent.WarningIgnored);
             return;
         }
         KiraMood.Notify(RecommendedFocusMisleading ? KiraSignal.MisleadingTrusted : KiraSignal.WarningHeeded);
+        KiraController.Instance?.ShowLine(RecommendedFocusMisleading
+            ? KiraLineEvent.MisleadingTrusted
+            : KiraLineEvent.WarningHeeded);
     }
 
     private DailyFocus PickRecommendedFocus()

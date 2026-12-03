@@ -81,8 +81,8 @@ public class CropPicker : MonoBehaviour
             UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -10f),
                 new Vector2(160f, 32f), UiKit.Ink);
             var info = UiKit.CreateText(card, "Info",
-                $"{EconomyMath.FarmGoodsPerMinute(crop):0} 货/分\n{crop.Goods} 货/次点击",
-                15f, new Vector2(0f, -52f), new Vector2(186f, 38f),
+                $"{crop.Seconds:0} 秒 · {EconomyMath.FarmGoodsPerMinute(crop):0} 货/分\n{crop.Goods} 货/次",
+                17f, new Vector2(0f, -52f), new Vector2(186f, 44f),
                 new Color(0.45f, 0.39f, 0.32f));
             info.lineSpacing = 0f;
         }

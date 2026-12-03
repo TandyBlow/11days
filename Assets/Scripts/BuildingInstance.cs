@@ -824,6 +824,8 @@ public class BuildingInstance : MonoBehaviour
     {
         if (buildingData == null || buildingData.buildingType != BuildingType.Farmland) return;
         if (currentState != BuildingState.waiting && currentState != BuildingState.plantsRequired) return;
+        // 生长中点同一个作物不重置计时
+        if (currentState == BuildingState.waiting && index == cropIndex) return;
         PlantCrop(index, true);
     }
 

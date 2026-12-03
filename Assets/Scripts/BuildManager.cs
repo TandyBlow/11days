@@ -651,6 +651,13 @@ public class BuildManager : MonoBehaviour
             demolishCandidateBaseColor = renderer.color;
             renderer.color = demolishHighlightColor;
         }
+
+        BuildingData data = placedObject.GetBuildingData();
+        if (data != null && data != fountainBuildingData && !data.isSpecialReplacement)
+        {
+            float ratio = GameManager.Instance.day == 1 ? 1f : demolishRefundRatio;
+            HudDirector.Toast($"再点一次确认拆除 · 返还 {Mathf.RoundToInt(data.cost * ratio)} 金");
+        }
     }
 
     private void ClearDemolishCandidate()
