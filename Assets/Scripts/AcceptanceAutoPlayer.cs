@@ -10,7 +10,10 @@ using UnityEngine;
 public class AcceptanceAutoPlayer : MonoBehaviour
 {
     public static string Strategy = "commercial";
+    public static string RunTag = "";
+    public static int Seed;
     public static int MaxBuildings = 30;
+    public static bool CaptureFrames;
 
     private GameManager gm;
     private BuildManager bm;
@@ -26,15 +29,22 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private int interactions;
     private int buildAttempts;
     private int buildFailures;
+    private int captureDay = -1;
+    private float captureDayDelay;
+    private int finaleShot;
+    private float endingDelay;
+    private bool endingSeen;
 
     private void Awake()
     {
         gm = GameManager.Instance;
         bm = BuildManager.Instance;
         Application.runInBackground = true;
+        if (Seed != 0) UnityEngine.Random.InitState(Seed);
         // 隔离存档，避免覆盖玩家真实进度
-        SaveManager.DirectoryOverride = Path.Combine(Application.temporaryCachePath, "AcceptanceAutoPlayer_" + Strategy);
-        path = Path.GetFullPath($"Acceptance_20261202/logs/strategy_{Strategy}.csv");
+        SaveManager.DirectoryOverride = Path.Combine(Application.temporaryCachePath,
+            $"AcceptanceAutoPlayer_{Strategy}{RunTag}_{Seed}");
+        path = Path.GetFullPath($"Acceptance_20261202/logs/strategy_{Strategy}{RunTag}.csv");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         writer = new StreamWriter(path, false);
         writer.WriteLine("real_seconds,day,state,money,goods,pop,houses,shops,farms,trees,roads,other,suggestions,misleading,placed,interactions,build_failures,note,day_duration,time_scale,game_seconds,action_type");
@@ -44,7 +54,9 @@ public class AcceptanceAutoPlayer : MonoBehaviour
 
     private void Update()
     {
-        if (done || gm == null) return;
+        if (gm == null) return;
+        CaptureEvidence();
+        if (done) return;
         if (gm.CurrentState == GameState.Finale || gm.day >= 10)
         {
             CheckEnding();
@@ -88,6 +100,56 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         }
     }
 
+    // 1× 验收时自动留证：每天开场、第十日每 10 秒、结局各一张
+    private void CaptureEvidence()
+    {
+        if (!CaptureFrames) return;
+        if (gm.CurrentState == GameState.Normal)
+        {
+            if (gm.day != captureDay)
+            {
+                captureDay = gm.day;
+                captureDayDelay = 2f; // 等换日淡入
+            }
+            if (captureDayDelay > 0f)
+            {
+                captureDayDelay -= Time.unscaledDeltaTime;
+                if (captureDayDelay <= 0f)
+                {
+                    ScreenCapture.CaptureScreenshot($"_simshots/r15_1x_day{gm.day}_720.png");
+                }
+            }
+            return;
+        }
+
+        if (gm.CurrentState != GameState.Finale) return;
+        if (FinaleManager.Instance != null && finaleShot <= 5)
+        {
+            int shot = Mathf.FloorToInt(FinaleManager.Instance.FinaleElapsed / 10f);
+            if (shot >= finaleShot)
+            {
+                ScreenCapture.CaptureScreenshot($"_simshots/r15_1x_finale_{finaleShot * 10:00}_720.png");
+                finaleShot = shot + 1;
+            }
+        }
+        if (!endingSeen)
+        {
+            var fp = FindObjectOfType<FinalePresentation>();
+            if (fp == null) return;
+            var root = typeof(FinalePresentation)
+                .GetField("endingRoot", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.GetValue(fp) as GameObject;
+            if (root == null || !root.activeSelf) return;
+            endingSeen = true;
+            endingDelay = 1.6f;
+        }
+        else if (endingDelay > 0f)
+        {
+            endingDelay -= Time.unscaledDeltaTime;
+            if (endingDelay <= 0f) ScreenCapture.CaptureScreenshot("_simshots/r15_1x_ending_720.png");
+        }
+    }
+
     private void DoEconomy()
     {
         if (bm == null || bm.GetGrid() == null) return;
@@ -98,6 +160,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         BuildingInstance commercialSale = null;
         BuildingInstance farmHarvest = null;
         BuildingInstance farmPlant = null;
+        int harvestTargets = 0;
+        int restockTargets = 0;
 
         // 每 tick 只做一个操作，先商铺/租金，再农田，最后施工
         foreach (var po in all)
@@ -114,15 +178,38 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             {
                 if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) commercialSale = inst;
                 else if (inst.CurrentState == BuildingInstance.BuildingState.goodsRequired
-                         && gm.goods >= data.goodsNeeded) commercialRestock ??= inst;
+                         && gm.goods >= data.goodsNeeded)
+                {
+                    restockTargets++;
+                    commercialRestock ??= inst;
+                }
             }
             else if (data.buildingType == BuildingType.Residential
-                     && inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) residential = inst;
+                     && inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired
+                     && gm.day < 3) residential = inst; // 第 3 天起租金由代收处理
             else if (data.buildingType == BuildingType.Farmland)
             {
-                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) farmHarvest ??= inst;
+                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
+                {
+                    harvestTargets++;
+                    farmHarvest ??= inst;
+                }
                 else if (inst.CurrentState == BuildingInstance.BuildingState.plantsRequired) farmPlant ??= inst;
             }
+        }
+
+        // 两个以上同类目标时按一次批量操作计，贴近玩家用底部按钮
+        if (harvestTargets >= 2 && bm.HarvestAll() > 0)
+        {
+            interactions++;
+            Log("action", "harvest_batch");
+            return;
+        }
+        if (restockTargets >= 2 && bm.RestockAll() > 0)
+        {
+            interactions++;
+            Log("action", "restock_batch");
+            return;
         }
 
         BuildingInstance pick = commercialSale ?? commercialRestock ?? residential ?? farmHarvest ?? farmPlant ?? construction;
@@ -151,14 +238,19 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private void TryBuild()
     {
         if (bm == null || gm == null || gm.CurrentState != GameState.Normal) return;
+        if (TryUpgradeShop()) return;
         if (CountNonRoad() >= MaxBuildings) return;
 
         BuildingData pick = PickBuilding();
         if (pick == null) return;
-        if (!UnlockManager.Instance.IsUnlocked(pick.name) || gm.money < pick.cost)
+        if (!UnlockManager.Instance.IsUnlocked(pick.name))
         {
             pick = PickFallback();
             if (pick == null) return;
+        }
+        else if (gm.money < pick.cost)
+        {
+            return; // 等钱买目标类型，不要改买别的把现金花掉
         }
 
         bool needRoad = pick.buildingType == BuildingType.Residential || pick.buildingType == BuildingType.Commercial;
@@ -178,43 +270,98 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         }
     }
 
+    // 现金充裕时拆掉低档商铺原地换高档，模拟玩家用拆除重建升级
+    private bool TryUpgradeShop()
+    {
+        if (gm.day < 4 || Strategy == "farm" || Strategy == "residential" || Strategy == "defense") return false;
+        if (CountType(BuildingType.Commercial) < 3) return false;
+        BuildingData best = Best(BuildingType.Commercial);
+        if (best == null || gm.money < best.cost * 2) return false;
+
+        PlacedObject worst = null;
+        int worstCost = int.MaxValue;
+        foreach (var po in bm.GetGrid().GetAllPlacedObjects())
+        {
+            var data = po.GetBuildingData();
+            var inst = po.GetInstance();
+            if (data == null || data.buildingType != BuildingType.Commercial) continue;
+            if (inst == null || inst.IsUnderConstruction || !inst.IsConnectedToRoad) continue;
+            if (data.cost >= best.cost * 0.7f) continue;
+            if (data.cost < worstCost) { worstCost = data.cost; worst = po; }
+        }
+        if (worst == null) return false;
+
+        var method = typeof(BuildManager).GetMethod("Demolish", BindingFlags.Instance | BindingFlags.NonPublic);
+        method.Invoke(bm, new object[] { worst });
+        if (FindSpot(best, true, out int x, out int y)) Place(best, x, y);
+        Log($"upgrade:{best.name}<-{worstCost}", "build");
+        return true;
+    }
+
     private BuildingData PickBuilding()
     {
-        var db = bm.buildingDatabase;
-        BuildingData Get(string name) => db.allBuildings.FirstOrDefault(b => b != null && b.name == name);
-        int day = gm.day;
+        EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
+            gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
+        int shops = CountType(BuildingType.Commercial);
+        int farms = CountType(BuildingType.Farmland);
+        int houses = CountType(BuildingType.Residential);
+        int trees = CountType(BuildingType.Decoration);
+        // 商铺每秒最多卖 1 件；留 15% 余量，再多开店只会摊薄单店客流
+        bool shopShort = shops < 1 || shops * 30f < flow.DemandPerMinute * 1.15f;
+        bool goodsShort = flow.GoodsPerMinute < flow.DemandPerMinute * 0.9f;
 
         switch (Strategy)
         {
             case "farm":
-                if (CountType(BuildingType.Commercial) < 2 && gm.money >= 260) return Get("Commercial_01");
-                if (CountType(BuildingType.Commercial) < 3 && gm.money >= 700) return Get("Commercial_02");
-                if (CountType(BuildingType.Farmland) < 12) return Get("FarmLand_01");
+                if (farms < 12) return Best(BuildingType.Farmland);
+                if (shops < 6 && shopShort) return Best(BuildingType.Commercial);
+                if (houses < 8) return Best(BuildingType.Residential);
                 return null;
+
             case "residential":
-                if (day >= 3 && gm.money >= 1100) return Get("Resident_03");
-                if (gm.money >= 480) return Get("Resident_02");
-                return Get("Resident_01");
-            case "defense":
-                int trees = CountType(BuildingType.Decoration);
-                if (day >= 4 && trees < 6 && gm.money >= 600
-                    && UnlockManager.Instance.IsUnlocked("Decoration_01")) return Get("Decoration_01");
-                if (CountType(BuildingType.Commercial) < 2 && gm.money >= 260) return Get("Commercial_01");
-                if (CountType(BuildingType.Farmland) < 8) return Get("FarmLand_01");
-                if (gm.money >= 700) return Get("Commercial_02");
+                if (houses < 8) return Best(BuildingType.Residential);
+                if (shops < 6) return Best(BuildingType.Commercial);
+                if (goodsShort && farms < 6) return Best(BuildingType.Farmland);
                 return null;
-            default: // commercial
-                int shops = CountType(BuildingType.Commercial);
-                int farms = CountType(BuildingType.Farmland);
-                if (shops == 0 && gm.money >= 260) return Get("Commercial_01");
-                if (farms < 4 && gm.goods < 60) return Get("FarmLand_01");
-                if (shops < 2 && gm.money >= 700) return Get("Commercial_02");
-                if (farms < 8 && gm.goods < 120) return Get("FarmLand_01");
-                if (day >= 4 && gm.money >= 2600) return Get("Commercial_04");
-                if (day >= 2 && gm.money >= 1400) return Get("Commercial_03");
-                if (gm.money >= 260) return Get("Commercial_01");
+
+            case "commercial":
+                if (shops < 10) return Best(BuildingType.Commercial);
+                if (goodsShort && farms < 10) return Best(BuildingType.Farmland);
+                if (houses < 8) return Best(BuildingType.Residential);
+                return null;
+
+            case "defense":
+                if (gm.day >= 8 && trees < 12 && gm.money >= 600
+                    && UnlockManager.Instance.IsUnlocked("Decoration_01")) return Find("Decoration_01");
+                if (gm.population < 30) return Best(BuildingType.Residential);
+                if (shops < 3) return Best(BuildingType.Commercial);
+                if (goodsShort) return Best(BuildingType.Farmland);
+                if (shopShort) return Best(BuildingType.Commercial);
+                return null; // 攒钱等第 8 天建塔
+
+            default: // balanced / unprepared
+                if (shops < 1) return Best(BuildingType.Commercial);
+                if (goodsShort && farms < 8) return Best(BuildingType.Farmland);
+                if (shopShort && shops < 8) return Best(BuildingType.Commercial);
+                if (houses < 10) return Best(BuildingType.Residential);
                 return null;
         }
+    }
+
+    private BuildingData Find(string name)
+    {
+        return bm.buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.name == name);
+    }
+
+    // 同类里买得起的最高档；都买不起时给最便宜的一档
+    private BuildingData Best(BuildingType type)
+    {
+        var list = bm.buildingDatabase.allBuildings
+            .Where(b => b != null && b.buildingType == type && UnlockManager.Instance.IsUnlocked(b.name))
+            .OrderByDescending(b => b.cost)
+            .ToList();
+        if (list.Count == 0) return null;
+        return list.FirstOrDefault(b => gm.money >= b.cost) ?? list[list.Count - 1];
     }
 
     private bool FindSpot(BuildingData data, bool needRoad, out int x, out int y)

@@ -85,6 +85,7 @@ public class FinaleManager : MonoBehaviour
     private readonly List<Vector3> spawnPointsUsed = new List<Vector3>();
     private float finaleStartTime;
     private bool hasHeartOfOcean = false;
+    private bool lastStandCued;
 
     private void Awake()
     {
@@ -272,14 +273,17 @@ public class FinaleManager : MonoBehaviour
             if (wave == 0) presentation.NotifyFirstWave();
             if (wave > 0)
             {
-                AudioManager.PlaySfx("monster_spawn", 0.9f);
+                AudioManager.PlaySfx("monster_spawn", 0.9f, 1f + wave * 0.12f);
                 yield return new WaitForSeconds(1.2f);
                 if (!isFinaleRunning) yield break;
             }
             else
             {
-                AudioManager.PlaySfx("monster_spawn", 0.9f);
+                AudioManager.PlaySfx("monster_spawn", 0.9f, 1f + wave * 0.12f);
             }
+
+            // 最后一波起心跳；强度随后按剩余怪物比例上升
+            if (wave == counts.Length - 1) AudioManager.BeginHeartbeat();
 
             FeedbackFx.Shake(0.05f, 0.4f);
             foreach (Vector3 spawn in spawnPoints)
@@ -499,6 +503,11 @@ public class FinaleManager : MonoBehaviour
                     totalMonsterCount, activeBuildings.Count, totalBuildingCount);
             }
 
+            if (allWavesSpawned && totalMonsterCount > 0)
+            {
+                AudioManager.SetHeartbeatIntensity(1f - activeMonsters.Count / (float)totalMonsterCount);
+            }
+
             if (spawning) continue;
 
             if (allWavesSpawned && activeMonsters.Count == 0 && isFinaleRunning)
@@ -512,6 +521,8 @@ public class FinaleManager : MonoBehaviour
 
     private IEnumerator FinishVictory()
     {
+        AudioManager.StopHeartbeat();
+        AudioManager.PlayFinaleSting();
         Time.timeScale = 0.35f;
         FeedbackFx.Shake(0.05f, 0.4f);
         yield return new WaitForSecondsRealtime(0.45f);
@@ -526,6 +537,16 @@ public class FinaleManager : MonoBehaviour
     public void OnMonsterDefeated(MonsterAI monster)
     {
         if (activeMonsters.Contains(monster)) activeMonsters.Remove(monster);
+        // 最后一只倒地时静音 0.4s，让最后一击与胜利音效之间留白
+        if (activeMonsters.Count == 0)
+        {
+            AudioManager.DuckMusic(0f, 0.45f);
+        }
+        else if (activeMonsters.Count == 1 && !lastStandCued)
+        {
+            lastStandCued = true;
+            AudioManager.DuckMusic(0.14f, 1.4f);
+        }
     }
 
     public void OnBuildingDestroyed(Health building)

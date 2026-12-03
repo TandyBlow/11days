@@ -249,9 +249,10 @@ public class BuildingInstance : MonoBehaviour
     private void HandleCommercialSale()
     {
         timer = EconomyMath.CommercialSellIntervalSeconds;
-        // 人口收益递减：10 人约 34%，30 人约 71%，100 人约 98%。
-        // 旧版在 30 人时硬封顶，导致高人口住宅只剩“更多怪物”的负收益。
-        float sellChance = EconomyMath.SellChance(GameManager.Instance.population);
+        // 全城需求由人口决定，按每货收入加权分流：高级店抢到更多顾客
+        float shopWeight = EconomyMath.ShopWeight(buildingData);
+        float sellChance = EconomyMath.SellChanceWeighted(GameManager.Instance.population,
+            shopWeight, EconomyMath.OpenShopWeight());
 
         if (Random.value < sellChance)
         {

@@ -47,8 +47,48 @@ public class FinaleTests
         yield return null;
     }
 
-    private IEnumerator EnterFinale()
+    [UnityTest]
+    public IEnumerator Finale_HeartbeatAndMusicDuck_ReactToBattle()
     {
+        yield return LoadGameScene();
+        AudioManager audio = AudioManager.Instance;
+        Assert.IsNotNull(audio, "AudioManager 未创建");
+
+        // 前一个终局测试可能留下压低的音乐；先等它恢复
+        foreach (FinalePresentation fp in Object.FindObjectsOfType<FinalePresentation>())
+        {
+            Object.Destroy(fp.gameObject);
+        }
+        float settle = 6f;
+        while (audio.MusicDuckFactor < 0.95f && settle > 0f)
+        {
+            settle -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.Greater(audio.MusicDuckFactor, 0.9f, "测试前音乐仍被压低");
+
+        AudioManager.BeginHeartbeat();
+        yield return new WaitForSecondsRealtime(1.2f);
+        Assert.IsTrue(audio.HeartbeatPlaying, "心跳应开始播放");
+
+        AudioManager.SetHeartbeatIntensity(1f);
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.Greater(audio.HeartbeatVolume, 0.1f, "心跳音量过低");
+
+        AudioManager.DuckMusic(0.3f, 2f);
+        yield return new WaitForSecondsRealtime(0.4f);
+        Debug.Log($"[AudioTest] duck={audio.MusicDuckFactor:0.00} pres={Object.FindObjectOfType<FinalePresentation>() != null}");
+        Assert.Less(audio.MusicDuckFactor, 0.5f, "音乐未被压低");
+        yield return new WaitForSecondsRealtime(2.6f);
+        Debug.Log($"[AudioTest] restored duck={audio.MusicDuckFactor:0.00}");
+        Assert.Greater(audio.MusicDuckFactor, 0.9f, "音乐未恢复");
+
+        AudioManager.StopHeartbeat();
+        yield return new WaitForSecondsRealtime(1.8f);
+        Assert.IsFalse(audio.HeartbeatPlaying, "心跳应停止");
+    }
+
+    private IEnumerator EnterFinale()    {
         Time.timeScale = 4f;
         GameManager.Instance.JumpToFinale();
 

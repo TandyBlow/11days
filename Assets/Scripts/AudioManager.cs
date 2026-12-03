@@ -25,7 +25,13 @@ public class AudioManager : MonoBehaviour
     private AudioSource ambienceSource;
     private AudioSource ambienceBirds;
     private AudioSource ambienceWind;
+    private AudioSource heartbeatSource;
     private AudioSource[] sfxSources;
+    private float heartbeatTarget;
+    private float heartbeatPitchTarget = 1f;
+    private bool heartbeatWanted;
+    private float musicDuck = 1f;
+    private int duckToken;
     private int sfxCursor;
     private bool musicAIsCurrent = true;
     private float musicFadeToken;
@@ -94,6 +100,7 @@ public class AudioManager : MonoBehaviour
         ambienceSource = NewSource("Ambience", true);
         ambienceBirds = NewSource("AmbienceBirds", true);
         ambienceWind = NewSource("AmbienceWind", true);
+        heartbeatSource = NewSource("Heartbeat", true);
         sfxSources = new AudioSource[10];
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = NewSource("Sfx" + i, false);
     }
@@ -124,7 +131,11 @@ public class AudioManager : MonoBehaviour
         ApplyAmbienceLevels();
     }
 
-    private float MusicTargetVolume => MusicGain * MasterVolume * MusicVolume;
+    private float MusicTargetVolume => MusicGain * MasterVolume * MusicVolume * musicDuck;
+
+    public bool HeartbeatPlaying => heartbeatSource != null && heartbeatSource.isPlaying;
+    public float HeartbeatVolume => heartbeatSource != null ? heartbeatSource.volume : 0f;
+    public float MusicDuckFactor => musicDuck;
 
     private void ApplyMusicVolume()
     {
@@ -139,6 +150,14 @@ public class AudioManager : MonoBehaviour
             musicB.volume = v;
             musicA.volume = 0f;
         }
+    }
+
+    private void Update()
+    {
+        if (heartbeatSource == null) return;
+        heartbeatSource.volume = Mathf.MoveTowards(heartbeatSource.volume, heartbeatTarget, Time.unscaledDeltaTime * 0.5f);
+        heartbeatSource.pitch = Mathf.MoveTowards(heartbeatSource.pitch, heartbeatPitchTarget, Time.unscaledDeltaTime * 0.1f);
+        if (!heartbeatWanted && heartbeatSource.isPlaying && heartbeatSource.volume <= 0.001f) heartbeatSource.Stop();
     }
 
     // ------------------------------------------------------------------ sfx
@@ -337,6 +356,103 @@ public class AudioManager : MonoBehaviour
         PlaySfxInternal("day_end", 0.7f, 1f);
     }
 
+    // ------------------------------------------------------------------ heartbeat / duck
+    public static void BeginHeartbeat()
+    {
+        if (Instance != null) Instance.BeginHeartbeatInternal();
+    }
+
+    private void BeginHeartbeatInternal()
+    {
+        AudioClip clip = LoadClip("Audio/Sfx/", "heartbeat");
+        if (clip == null) return;
+        if (heartbeatSource.clip != clip)
+        {
+            heartbeatSource.clip = clip;
+            heartbeatSource.loop = true;
+        }
+        heartbeatWanted = true;
+        heartbeatTarget = 0.55f * SfxVolume * MasterVolume;
+        heartbeatPitchTarget = 1f;
+        if (!heartbeatSource.isPlaying)
+        {
+            heartbeatSource.volume = 0f;
+            heartbeatSource.pitch = 1f;
+            heartbeatSource.Play();
+        }
+    }
+
+    public static void SetHeartbeatIntensity(float intensity)
+    {
+        if (Instance != null) Instance.SetHeartbeatIntensityInternal(intensity);
+    }
+
+    private void SetHeartbeatIntensityInternal(float intensity)
+    {
+        intensity = Mathf.Clamp01(intensity);
+        heartbeatTarget = Mathf.Lerp(0.35f, 0.85f, intensity) * SfxVolume * MasterVolume;
+        heartbeatPitchTarget = Mathf.Lerp(0.94f, 1.18f, intensity);
+    }
+
+    public static void StopHeartbeat()
+    {
+        if (Instance != null) Instance.StopHeartbeatInternal();
+    }
+
+    private void StopHeartbeatInternal()
+    {
+        heartbeatWanted = false;
+        heartbeatTarget = 0f;
+    }
+
+    // 临时压低当前音乐；结束后自动恢复
+    public static void DuckMusic(float factor, float seconds)
+    {
+        if (Instance != null) Instance.DuckMusicInternal(factor, seconds);
+    }
+
+    private void DuckMusicInternal(float factor, float seconds)
+    {
+        duckToken++;
+        StartCoroutine(DuckRoutine(Mathf.Clamp01(factor), Mathf.Max(0.2f, seconds), duckToken));
+    }
+
+    private IEnumerator DuckRoutine(float factor, float duration, int token)
+    {
+        float attack = Mathf.Min(0.25f, duration * 0.25f);
+        float restore = Mathf.Min(0.6f, duration * 0.4f);
+        // 连续压低时也要恢复到满音量，不能把上一档的 0.3 当成基准
+        const float start = 1f;
+        float t = 0f;
+        while (t < attack)
+        {
+            if (token != duckToken) yield break;
+            t += Time.unscaledDeltaTime;
+            musicDuck = Mathf.Lerp(start, factor, t / attack);
+            ApplyMusicVolume();
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(Mathf.Max(0f, duration - attack - restore));
+        if (token != duckToken) yield break;
+        t = 0f;
+        while (t < restore)
+        {
+            if (token != duckToken) yield break;
+            t += Time.unscaledDeltaTime;
+            musicDuck = Mathf.Lerp(factor, start, t / restore);
+            ApplyMusicVolume();
+            yield return null;
+        }
+        musicDuck = start;
+        ApplyMusicVolume();
+    }
+
+    // 终局最后一击后的低频收束，复用开场音效降调
+    public static void PlayFinaleSting()
+    {
+        if (Instance != null) Instance.PlaySfxInternal("finale_start", 0.75f, 0.75f);
+    }
+
     // ------------------------------------------------------------------ finale
     public void BeginFinale()
     {
@@ -357,6 +473,9 @@ public class AudioManager : MonoBehaviour
 
     public void PlayEndingSting(string ending)
     {
+        StopHeartbeatInternal();
+        duckToken++;
+        musicDuck = 1f;
         string clip = ending == "true" ? "sting_true" : ending == "bad" ? "sting_bad" : "sting_good";
         AudioClip loaded = LoadClip("Audio/Music/", clip);
         float length = loaded != null ? loaded.length : 12f;

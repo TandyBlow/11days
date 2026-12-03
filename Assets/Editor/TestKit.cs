@@ -71,7 +71,12 @@ public static class TestKit
         Run(TestMode.PlayMode);
     }
 
-    public static void Run(TestMode mode)
+    public static void RunPlayModeFiltered(string testName)
+    {
+        Run(TestMode.PlayMode, new[] { testName });
+    }
+
+    public static void Run(TestMode mode, string[] testNames = null)
     {
         var api = ScriptableObject.CreateInstance<TestRunnerApi>();
         callbacks = new Callbacks();
@@ -81,6 +86,7 @@ public static class TestKit
         {
             testMode = mode,
             assemblyNames = new[] { mode == TestMode.EditMode ? "Tests.EditMode" : "Tests.PlayMode" },
+            testNames = testNames,
         };
         api.Execute(new ExecutionSettings(filter));
         Debug.Log($"[TestKit] 已提交 {mode} 测试");

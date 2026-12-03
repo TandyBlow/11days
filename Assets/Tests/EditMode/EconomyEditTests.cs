@@ -67,13 +67,13 @@ public class EconomyEditTests
         BuildingData shop = database.allBuildings.Find(b => b != null && b.name == "Commercial_01");
         Assert.IsNotNull(shop);
 
-        string pop10 = EconomyMath.ListEffectText(shop, 10, shop.cost);
+        string pop10 = EconomyMath.ListEffectText(shop, 10, shop.cost, 1);
         StringAssert.Contains("赚266/分", pop10);
         StringAssert.Contains("需求20/分", pop10);
         StringAssert.Contains("点2/分", pop10);
         StringAssert.Contains("回本1分", pop10);
 
-        string pop30 = EconomyMath.ListEffectText(shop, 30, shop.cost);
+        string pop30 = EconomyMath.ListEffectText(shop, 30, shop.cost, 1);
         StringAssert.Contains("赚557/分", pop30);
         StringAssert.Contains("需求43/分", pop30);
         StringAssert.Contains("点4.3/分", pop30);
@@ -81,5 +81,36 @@ public class EconomyEditTests
 
         StringAssert.Contains("221", EconomyMath.ListCostText(221, true));
         Assert.IsFalse(EconomyMath.ListCostText(shop.cost, false).Contains("↓"));
+    }
+
+    [Test]
+    public void DemandCap_HigherTierShopCapturesMoreCustomers()
+    {
+        var database = Resources.Load<BuildingDatabase>("BuildingDatabase");
+        BuildingData c1 = database.allBuildings.Find(b => b != null && b.name == "Commercial_01");
+        BuildingData c6 = database.allBuildings.Find(b => b != null && b.name == "Commercial_06");
+        Assert.IsNotNull(c1);
+        Assert.IsNotNull(c6);
+
+        float w1 = EconomyMath.ShopWeight(c1);
+        float w6 = EconomyMath.ShopWeight(c6);
+        float total = w1 * 5 + w6;
+        double d1 = EconomyMath.ShopDemandPerMinuteWeighted(30, w1, total);
+        double d6 = EconomyMath.ShopDemandPerMinuteWeighted(30, w6, total);
+
+        Assert.Greater(d6, d1 * 3, "高级店应抢到更多顾客");
+        Assert.Less(d1 * 5 + d6, 80.0, "总需求仍受人口上限约束");
+    }
+
+    [Test]
+    public void DemandCap_MoreShopsSplitCustomersInsteadOfCreatingThem()
+    {
+        // 人口 30 的全城需求上限约 75 次/分；6 家店只能接近上限，不能按店数翻倍
+        double sixShopTotal = EconomyMath.ShopDemandPerMinute(30, 6) * 6;
+        double sixtyShopTotal = EconomyMath.ShopDemandPerMinute(30, 60) * 60;
+        Assert.Less(sixShopTotal, 80.0, "6 家店的总需求不应超过人口上限");
+        Assert.AreEqual(sixtyShopTotal, sixShopTotal, sixtyShopTotal * 0.15, "继续开店只应小幅接近上限");
+        Assert.Less(EconomyMath.ShopDemandPerMinute(30, 6), EconomyMath.ShopDemandPerMinute(30, 1),
+            "单店需求应随店数下降");
     }
 }

@@ -424,6 +424,8 @@ public class FinalePresentation : MonoBehaviour
 
     private IEnumerator SubtitleRoutine(string text, float hold)
     {
+        // 琪拉说话时压低音乐，保证台词清楚
+        if (AudioManager.Instance != null) AudioManager.DuckMusic(0.3f, hold + 1.6f);
         subtitle.text = text;
         yield return FadeText(subtitle, 1f, 0.35f);
         yield return new WaitForSecondsRealtime(hold);
