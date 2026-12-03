@@ -44,6 +44,11 @@ public class TownLife : MonoBehaviour
                     var go = new GameObject("Shopper" + i);
                     go.AddComponent<TownWalker>().Init(sprite, true);
                 }
+                for (int i = 0; i < 2; i++)
+                {
+                    var go = new GameObject("Farmer" + i);
+                    go.AddComponent<TownWalker>().Init(sprite, false, true);
+                }
             }
         }
         scanTimer -= Time.deltaTime;
@@ -55,6 +60,23 @@ public class TownLife : MonoBehaviour
             if (data == null || data.buildingType != BuildingType.Residential) continue;
             if (b.IsUnderConstruction || b.GetComponent<ChimneySmoke>() != null) continue;
             b.gameObject.AddComponent<ChimneySmoke>();
+        }
+        foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = b.GetBuildingData();
+            if (data == null || data.buildingType != BuildingType.Commercial) continue;
+            if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
+            var go = new GameObject("WindowGlow");
+            go.transform.SetParent(b.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+            go.transform.localScale = new Vector3(0.55f, 0.32f, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
+            sr.color = new Color(1f, 0.8f, 0.5f, 0.12f);
+            var bsr = b.GetComponent<SpriteRenderer>();
+            sr.sortingLayerID = bsr != null ? bsr.sortingLayerID : SortingLayer.NameToID("Building");
+            sr.sortingOrder = bsr != null ? bsr.sortingOrder + 1 : 32000;
+            go.AddComponent<WindowGlow>();
         }
     }
 }

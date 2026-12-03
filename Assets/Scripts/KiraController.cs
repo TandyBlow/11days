@@ -477,7 +477,11 @@ public class KiraController : MonoBehaviour
             bubbleText.maxVisibleCharacters = 0;
             bubbleText.ForceMeshUpdate();
             int total = bubbleText.textInfo.characterCount;
-            float perChar = 1f / SpeechCharsPerSecond;
+            AudioClip voiceClip = KiraVoice.GetClip(text);
+            float speechSeconds = voiceClip != null && total > 0
+                ? voiceClip.length
+                : total / SpeechCharsPerSecond;
+            float perChar = total > 0 ? speechSeconds / total : 0f;
             float elapsed = 0f;
             int visible = 0;
             while (visible < total)
@@ -492,8 +496,9 @@ public class KiraController : MonoBehaviour
                 yield return null;
             }
             bubbleText.maxVisibleCharacters = total;
-            AudioManager.PlaySfx("kira", 0.55f);
-            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f, hold));
+            AudioManager.PlaySfx("kira", voiceClip != null ? 0.25f : 0.55f);
+            float linger = voiceClip != null ? Mathf.Max(hold, voiceClip.length + 0.3f) : hold;
+            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f, linger));
             bubbleRoot.gameObject.SetActive(false);
         }
         else

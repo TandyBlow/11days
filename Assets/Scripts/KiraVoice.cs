@@ -39,13 +39,17 @@ public class KiraVoice : MonoBehaviour
         }
     }
 
+    public static AudioClip GetClip(string text)
+    {
+        if (instance == null || string.IsNullOrEmpty(text)) return null;
+        instance.clips.TryGetValue(text, out AudioClip clip);
+        return clip;
+    }
+
     public static void PlayFor(string text)
     {
-        if (instance == null || string.IsNullOrEmpty(text)) return;
-        if (instance.clips.TryGetValue(text, out AudioClip clip))
-        {
-            AudioManager.PlayVoice(clip);
-        }
+        AudioClip clip = GetClip(text);
+        if (clip != null) AudioManager.PlayVoice(clip);
     }
 
     public static void Stop() => AudioManager.StopVoice();

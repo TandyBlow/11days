@@ -10,10 +10,12 @@ public class TownWalker : MonoBehaviour
     private Vector3 target;
     private float wait;
     private bool shopper;
+    private bool farmer;
 
-    public void Init(Sprite sprite, bool isShopper = false)
+    public void Init(Sprite sprite, bool isShopper = false, bool isFarmer = false)
     {
         shopper = isShopper;
+        farmer = isFarmer;
         sr = gameObject.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingLayerID = SortingLayer.NameToID("Building");
@@ -70,6 +72,21 @@ public class TownWalker : MonoBehaviour
             if (shops.Count > 0)
             {
                 target = shops[Random.Range(0, shops.Count)].GetInstance().transform.position;
+                return;
+            }
+        }
+        if (farmer && Random.value < 0.7f)
+        {
+            var farms = new List<PlacedObject>();
+            foreach (PlacedObject po in grid.GetAllPlacedObjects())
+            {
+                BuildingData data = po.GetBuildingData();
+                if (data != null && data.buildingType == BuildingType.Farmland && po.GetInstance() != null)
+                    farms.Add(po);
+            }
+            if (farms.Count > 0)
+            {
+                target = farms[Random.Range(0, farms.Count)].GetInstance().transform.position;
                 return;
             }
         }
