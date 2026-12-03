@@ -18,6 +18,8 @@
 | `sting_true_real.ogg` | Virtutes Instrumenti | 真结局 | 20s | -17.6 LUFS | — | -1.9 dBFS |
 
 处理：截取中段 → 首尾 0.4–1.5s 淡入淡出 → `loudnorm=I=-16..-18:TP=-2:LRA=7` → OGG Vorbis q5。
+
+**2026-12-04 修复**：`music_day_real.ogg` 与 `sting_bad_real.ogg` 原文件混有 Theora 封面视频流，Unity 的 AudioImporter 拒绝导入，运行时一直报“缺少音频资源”。已用 `ffmpeg -vn -ar 44100 -ac 2 -c:a libvorbis` 去掉视频流并重采样；原件备份在 `ArtSource/AudioCandidates/ogg_original/`。七首 `_real` 现在都能作为 AudioClip 加载（100/80/100/100/15/15/20 秒）。
 `AudioManager` 音乐增益 0.6 × 主音量 0.9 × 音乐音量 0.7（约 -8.5 dB）。
 
 ## 实机采样
