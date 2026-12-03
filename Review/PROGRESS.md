@@ -97,4 +97,5 @@
 - 全流程：`evidence/round17_final1x_defense.csv`（本轮）、`round16_final1x_defense.csv`、`round16_1x_defense.csv`。
 - 构建内通关：`evidence/round17_build_playthrough.csv`、`round17_build_ending.txt`。
 - **编辑器 30× 全流程（含全量配音）**：100.0 秒实时跑完 10 天到 `ENDING:好结局`，170 交互、0 Exception；CSV `evidence/round18_editor30_final4.csv`。
+- **反转近景**：反转时立绘推近到脸 0.55s、停留 3.6s、退回 0.65s（`presentation_reversal_closeup.jpg`、`presentation_reversal_return.jpg`）。
 - **真实鼠标补充尝试**：向最小化编辑器窗口后台 `PostMessage` 鼠标消息不更新 `Input.mousePosition`（客户区原点 -32000,-32000），后台注入不可行；真实 OS 鼠标仍需一次前台许可。

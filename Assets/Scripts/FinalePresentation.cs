@@ -20,6 +20,8 @@ public class FinalePresentation : MonoBehaviour
     private RectTransform finaleKiraRoot;
     private Image finaleKiraSign;
     private bool reversalShown;
+    private bool closeUpActive;
+    private Coroutine closeUpRoutine;
     private KiraLineEvent lastKiraLine;
     private static readonly Vector2 FinaleKiraPosition = new Vector2(60f, -40f);
     private const float FinaleKiraScale = 0.55f;
@@ -369,6 +371,43 @@ public class FinalePresentation : MonoBehaviour
                 portrait.color = new Color(0.82f, 0.86f, 0.98f, 1f);
             }
         }
+        if (finaleKiraRoot != null && closeUpRoutine == null)
+        {
+            closeUpRoutine = StartCoroutine(ReversalCloseUp());
+        }
+    }
+
+    // 反转近景：推近到脸，停 3.6s 再退回原站位
+    private IEnumerator ReversalCloseUp()
+    {
+        closeUpActive = true;
+        Vector2 from = finaleKiraRoot.anchoredPosition;
+        float fromScale = Mathf.Abs(finaleKiraRoot.localScale.x);
+        Vector2 to = new Vector2(300f, -585f);
+        float t = 0f;
+        while (t < 0.55f && KiraVisible)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.55f));
+            finaleKiraRoot.anchoredPosition = Vector2.Lerp(from, to, k);
+            float s = Mathf.Lerp(fromScale, 1.05f, k);
+            finaleKiraRoot.localScale = new Vector3(-s, s, 1f);
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(3.6f);
+        Vector2 back = FinaleKiraPivotPosition + new Vector2(0f, -16f);
+        t = 0f;
+        while (t < 0.65f && KiraVisible)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.65f));
+            finaleKiraRoot.anchoredPosition = Vector2.Lerp(to, back, k);
+            float s = Mathf.Lerp(1.05f, FinaleKiraScale, k);
+            finaleKiraRoot.localScale = new Vector3(-s, s, 1f);
+            yield return null;
+        }
+        closeUpActive = false;
+        closeUpRoutine = null;
     }
 
     // 举牌只在反转瞬间出现：-8°、下坠 30px、0.5s 淡出
@@ -718,8 +757,11 @@ public class FinalePresentation : MonoBehaviour
             finaleKiraRoot.localScale = new Vector3(-Mathf.Abs(scale.x), scale.y, scale.z);
             float z = Mathf.LerpAngle(finaleKiraRoot.localEulerAngles.z, -4f, Time.unscaledDeltaTime * 3f);
             finaleKiraRoot.localEulerAngles = new Vector3(0f, 0f, z);
-            finaleKiraRoot.anchoredPosition = Vector2.Lerp(finaleKiraRoot.anchoredPosition,
-                FinaleKiraPivotPosition + new Vector2(0f, -16f), Time.unscaledDeltaTime * 2f);
+            if (!closeUpActive)
+            {
+                finaleKiraRoot.anchoredPosition = Vector2.Lerp(finaleKiraRoot.anchoredPosition,
+                    FinaleKiraPivotPosition + new Vector2(0f, -16f), Time.unscaledDeltaTime * 2f);
+            }
         }
 
         if (endingRoot == null || !endingRoot.activeSelf)
