@@ -37,7 +37,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         path = Path.GetFullPath($"Acceptance_20261202/logs/strategy_{Strategy}.csv");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         writer = new StreamWriter(path, false);
-        writer.WriteLine("real_seconds,day,state,money,goods,pop,houses,shops,farms,trees,roads,other,suggestions,misleading,placed,interactions,build_failures,note");
+        writer.WriteLine("real_seconds,day,state,money,goods,pop,houses,shops,farms,trees,roads,other,suggestions,misleading,placed,interactions,build_failures,note,day_duration,time_scale,game_seconds,action_type");
         writer.Flush();
         Debug.Log($"[AutoPlayer] start strategy={Strategy} path={path}");
     }
@@ -48,7 +48,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         if (gm.CurrentState == GameState.Finale || gm.day >= 10)
         {
             CheckEnding();
-            if (Time.time - nextTick > 10f) { nextTick = Time.time; Log("finale"); }
+            if (Time.time - nextTick > 10f) { nextTick = Time.time; Log("finale", "finale"); }
             return;
         }
         if (gm.CurrentState != GameState.Normal) return;
@@ -63,7 +63,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         if (gm.day != lastDay)
         {
             lastDay = gm.day;
-            Log("day_start");
+            Log("day_start", "day_start");
         }
 
         actionTimer -= Time.deltaTime;
@@ -84,7 +84,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         if (logTimer <= 0f)
         {
             logTimer = 10f;
-            Log("tick");
+            Log("tick", "tick");
         }
     }
 
@@ -127,6 +127,14 @@ public class AcceptanceAutoPlayer : MonoBehaviour
 
         BuildingInstance pick = commercialSale ?? commercialRestock ?? residential ?? farmHarvest ?? farmPlant ?? construction;
         if (pick == null) return;
+        string actionType;
+        if (pick == commercialSale) actionType = "collect";
+        else if (pick == commercialRestock) actionType = "restock";
+        else if (pick == residential) actionType = "rent";
+        else if (pick == farmHarvest) actionType = "harvest";
+        else if (pick == farmPlant) actionType = "plant";
+        else actionType = "build_advance";
+
         if (pick.GetBuildingData().buildingType == BuildingType.Farmland
             && pick.CurrentState == BuildingInstance.BuildingState.plantsRequired)
         {
@@ -137,6 +145,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             pick.HandleInteraction();
         }
         interactions++;
+        Log("action", actionType);
     }
 
     private void TryBuild()
@@ -146,8 +155,11 @@ public class AcceptanceAutoPlayer : MonoBehaviour
 
         BuildingData pick = PickBuilding();
         if (pick == null) return;
-        if (!UnlockManager.Instance.IsUnlocked(pick.name)) return;
-        if (gm.money < pick.cost) return;
+        if (!UnlockManager.Instance.IsUnlocked(pick.name) || gm.money < pick.cost)
+        {
+            pick = PickFallback();
+            if (pick == null) return;
+        }
 
         bool needRoad = pick.buildingType == BuildingType.Residential || pick.buildingType == BuildingType.Commercial;
         if (FindSpot(pick, needRoad, out int x, out int y))
@@ -185,7 +197,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
                 return Get("Resident_01");
             case "defense":
                 int trees = CountType(BuildingType.Decoration);
-                if (day >= 4 && trees < 6 && gm.money >= 600) return Get("Decoration_01");
+                if (day >= 4 && trees < 6 && gm.money >= 600
+                    && UnlockManager.Instance.IsUnlocked("Decoration_01")) return Get("Decoration_01");
                 if (CountType(BuildingType.Commercial) < 2 && gm.money >= 260) return Get("Commercial_01");
                 if (CountType(BuildingType.Farmland) < 8) return Get("FarmLand_01");
                 if (gm.money >= 700) return Get("Commercial_02");
@@ -241,13 +254,30 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         return grid.GetNeighborsOfArea(x, y, w, h).Any(p => p.GetBuildingData() != null);
     }
 
+    private BuildingData PickFallback()
+    {
+        string[] order = Strategy switch
+        {
+            "defense" => new[] { "Commercial_02", "Commercial_01", "FarmLand_01" },
+            "farm" => new[] { "Commercial_02", "Commercial_01", "FarmLand_01" },
+            "residential" => new[] { "Resident_02", "Resident_01" },
+            _ => new[] { "Commercial_02", "Commercial_01", "FarmLand_01" },
+        };
+        foreach (string name in order)
+        {
+            BuildingData data = bm.buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.name == name);
+            if (data != null && UnlockManager.Instance.IsUnlocked(data.name) && gm.money >= data.cost) return data;
+        }
+        return null;
+    }
+
     private void Place(BuildingData data, int x, int y)
     {
         gm.RequestEnterBuildMode(data);
         if (gm.CurrentState != GameState.Building)
         {
             buildFailures++;
-            Log($"enter_build_failed:{data.name}");
+            Log($"enter_build_failed:{data.name}", "build_fail");
             return;
         }
         var method = typeof(BuildManager).GetMethod("PlaceBuilding", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -255,12 +285,12 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         {
             method.Invoke(bm, new object[] { x, y });
             placed++;
-            Log($"build:{data.name}@{x},{y}");
+            Log($"build:{data.name}@{x}|{y}", "build");
         }
         catch (Exception e)
         {
             buildFailures++;
-            Log($"build_exception:{data.name}:{e.GetType().Name}");
+            Log($"build_exception:{data.name}:{e.GetType().Name}", "build_fail");
             if (gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
         }
     }
@@ -283,7 +313,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         });
     }
 
-    private void Log(string note)
+    private void Log(string note, string actionType = "tick")
     {
         if (writer == null) return;
         var all = bm.GetGrid().GetAllPlacedObjects();
@@ -306,7 +336,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             Time.realtimeSinceStartup.ToString("0.0"), gm.day, gm.CurrentState, gm.money, gm.goods, gm.population,
             houses, shops, farms, trees, roads, other,
             SuggestionTracker.ShownCount, SuggestionTracker.MisleadingCount,
-            placed, interactions, buildFailures, note
+            placed, interactions, buildFailures, note.Replace(",", "|"),
+            gm.dayDuration.ToString("0.0"), Time.timeScale.ToString("0.0"), Time.time.ToString("0.0"), actionType
         }));
         writer.Flush();
     }
@@ -320,7 +351,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         if (root == null || !root.activeSelf) return;
         var titleObj = t.GetField("endingTitle", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(fp);
         string title = titleObj?.GetType().GetProperty("text")?.GetValue(titleObj)?.ToString() ?? "?";
-        Log($"ENDING:{title}");
+        Log($"ENDING:{title}", "ending");
         Debug.Log($"[AutoPlayer] ENDING {title} strategy={Strategy}");
         done = true;
         writer.Close();

@@ -23,9 +23,16 @@ def main():
         by_day = defaultdict(list)
         for r in rows:
             by_day[int(r["day"])].append(r)
+        day_durations = sorted({r.get("day_duration", "?") for r in rows})
+        scales = sorted({r.get("time_scale", "?") for r in rows})
+        action_counts = defaultdict(int)
+        for r in rows:
+            action_counts[r.get("action_type", "?")] += 1
         print(f"\n## {name}")
-        print("| day | max money | max goods | max pop | end houses/shops/farms/trees/roads | actions | build fails |")
-        print("| ---: | ---: | ---: | ---: | --- | ---: | ---: |")
+        print(f"day_duration={','.join(day_durations)} time_scale={','.join(scales)}")
+        print("actions:", ", ".join(f"{k}={v}" for k, v in sorted(action_counts.items())))
+        print("| day | ticks | max money | max goods | max pop | end houses/shops/farms/trees/roads | actions | build fails |")
+        print("| ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: |")
         prev_interactions = 0
         for day in sorted(by_day):
             rs = by_day[day]
@@ -37,7 +44,7 @@ def main():
             interactions = int(last["interactions"]) - prev_interactions
             prev_interactions = int(last["interactions"])
             buildings = "/".join(last[k] for k in ("houses", "shops", "farms", "trees", "roads"))
-            print(f"| {day} | {max_money} | {max_goods} | {max_pop} | {buildings} | {interactions} | {last['build_failures']} |")
+            print(f"| {day} | {len(rs)} | {max_money} | {max_goods} | {max_pop} | {buildings} | {interactions} | {last['build_failures']} |")
         ending = next((r["note"] for r in rows if r["note"].startswith("ENDING:")), "none")
         print(f"ending: {ending}; real seconds: {rows[-1]['real_seconds']}")
 
