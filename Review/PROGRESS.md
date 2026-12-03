@@ -69,9 +69,10 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round17_20261203.zip`（251,453,440 bytes）
-- SHA256 `b49ca7b36fbeee676967011b7ea6b0a0b069b074acf72435dba2171b0f49a181`
-- 内容：最新 `Builds/Windows`、`Review/`、两次 1× CSV、两次构建内 CSV、构建日志/结尾、Round17 验收文档。
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（378,716,160 bytes）
+- SHA256 `61443fe80cf80a2afe3b8f01f275747bd1dc38926fc61cd7e6828a63242f2850`
+- 内容：234 MB Windows 构建、`Review/`、前五分钟录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
+- 上一轮：`Acceptance_Round17_20261203.zip`（251 MB，SHA256 `b49ca7b3…a181`）。
 
 ## 已知问题
 - **音乐未人工试听**；循环点是首尾淡化，不是无缝；曲风匹配需人耳确认。
