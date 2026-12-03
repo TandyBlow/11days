@@ -572,13 +572,20 @@ public class GameplayTests
     public IEnumerator Kira_ForceBlink_EyelidMovesAndReturns()
     {
         yield return LoadGameScene();
-        var expression = KiraController.Instance.NormalKiraVisual.GetComponent<KiraExpression>();
-        Assert.IsNotNull(expression);
-
-        expression.ForceBlink();
+        var kira = KiraController.Instance;
+        Assert.IsNotNull(kira);
+        kira.ForceBlink(); // 两张立绘一起闪，晨间换牌时也测得到
         yield return null;
+
+        var visual = kira.NormalKiraVisual.activeInHierarchy ? kira.NormalKiraVisual : kira.SuggestionKiraVisual;
+        var expression = visual.GetComponent<KiraExpression>();
+        Assert.IsNotNull(expression);
+        Assert.IsTrue(visual.activeInHierarchy, "应检查当前可见的琪拉");
         Assert.Greater(expression.BlinkAmount, 0.5f, "强制眨眼后眼睑应闭合");
+
         yield return new WaitForSecondsRealtime(0.3f);
+        visual = kira.NormalKiraVisual.activeInHierarchy ? kira.NormalKiraVisual : kira.SuggestionKiraVisual;
+        expression = visual.GetComponent<KiraExpression>();
         Assert.Less(expression.BlinkAmount, 0.1f, "眨眼应在 0.3 秒内恢复");
     }
 
