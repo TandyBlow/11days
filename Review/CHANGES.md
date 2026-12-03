@@ -14,15 +14,23 @@
 | `cadcba1` | test | 强制眨眼检查当前可见立绘 |
 | `78dc3cb` | feat | 自动结算/补种、终局经济残留清场、琪拉表情层、字幕底衬 |
 
-## 未提交（第 15 轮，验证中）
+## 近几轮提交
+| SHA | 类型 | 内容 |
+| --- | --- | --- |
+| `4e14e6e` | docs | 记录 1× 运行、音频测量与素材鸣谢 |
+| `8d01b09` | docs | 最终表现力证据、1× 数据与构建报告 |
+| `18e2c8f` | feat | 街景道具、结局灭火截岛、举牌反转、红眼、战斗镜头 |
+| `af6158b` | docs | 授权音乐与响度测量 |
+
+## 未提交（第 16 轮收尾，本次提交）
 | 文件 | 改动 |
 | --- | --- |
-| `Assets/Scripts/EconomyMath.cs` | 需求按人口上限、按商铺每货收入加权分摊；缓存商铺总权重；列表数值同源 |
-| `Assets/Scripts/BuildingInstance.cs` | 售卖判定改用加权需求 |
-| `Assets/Scripts/AcceptanceAutoPlayer.cs` | 批量操作计一次、第 3 天起跳过租金点击、按需求/现金选档、拆除重建升级、随机种子与运行标签 |
-| `Assets/Scripts/AudioManager.cs` | 心跳源/强度/停止、音乐压低与恢复、终局收束音 |
-| `Assets/Scripts/FinaleManager.cs` | 最后一波起心跳、强度随剩余怪物、最后一击留白、胜利/结局停止 |
-| `Assets/Scripts/FinalePresentation.cs` | 琪拉字幕期间压低音乐 |
-| `Assets/Tests/EditMode/EconomyEditTests.cs` | 需求上限与高档次吸引力测试 |
-| `Assets/Tests/PlayMode/FinaleTests.cs` | 心跳/压低/恢复测试，含测试顺序隔离 |
-| `Assets/Editor/TestKit.cs` | 支持按测试名过滤（仅编辑器测试工具） |
+| `Assets/Scripts/FinaleManager.cs` | 战斗近景 4.2→3.6，55s 后拉广 4.8 |
+| `Assets/Scripts/WorldHealthBar.cs` | 树塔血条更短更淡（0.32 宽、alpha 0.42） |
+| `Assets/Tests/PlayMode/FinaleTests.cs` | 镜头断言改为 3.6/4.8 |
+| `Review/PROGRESS.md`、`EXPERIMENTS.md`、`CHANGES.md`、`AUDIO.md` | 最终 1× 数据、三结局截图、构建与音频记录 |
+| `Review/evidence/presentation_finale36_*`、`presentation_ending_*` | 新镜头与三结局实机 JPG + b64 |
+| `ArtSource/Props/prop_*.png` | 街景道具源图 |
+
+## 用户工作区改动（未提交、未触碰）
+`Assets/Resources/Day1ColorGrade.mat`、`ProjectSettings/EditorSettings.asset`、`ProjectSettings/TimeManager.asset`、`ArtSource/Day1/textures/road_stone.png`、`ArtSource/Day1/ui/ui_day_badge.png`。构建使用工作区版本，但仓库不提交这些改动。
