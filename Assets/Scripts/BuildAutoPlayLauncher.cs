@@ -11,7 +11,11 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
-        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-autoplay") < 0) return;
+        string[] args = Environment.GetCommandLineArgs();
+        // 验收时可把存档重定向到临时目录，避免碰玩家真实进度
+        string saveDir = ArgStatic(args, "-savedir");
+        if (!string.IsNullOrEmpty(saveDir)) SaveManager.DirectoryOverride = saveDir;
+        if (Array.IndexOf(args, "-autoplay") < 0) return;
         var go = new GameObject("[BuildAutoPlay]");
         DontDestroyOnLoad(go);
         go.AddComponent<BuildAutoPlayLauncher>();
@@ -43,7 +47,11 @@ public class BuildAutoPlayLauncher : MonoBehaviour
 
     private static string Arg(string key)
     {
-        string[] args = Environment.GetCommandLineArgs();
+        return ArgStatic(Environment.GetCommandLineArgs(), key);
+    }
+
+    private static string ArgStatic(string[] args, string key)
+    {
         for (int i = 0; i < args.Length - 1; i++) if (args[i] == key) return args[i + 1];
         return null;
     }

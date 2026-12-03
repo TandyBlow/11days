@@ -256,6 +256,7 @@ public class GameManager : MonoBehaviour
         DawnFocusCard.Show(day, RecommendedFocus);
         if (day == 3) HudDirector.Toast("悬停建筑按 U 原地升级");
         if (day == 5) HudDirector.Toast("第 5 天起，农夫会自动收割庄稼");
+        if (day == 7) HudDirector.Toast("第 7 天起，商铺会自动补货");
     }
 
     /// <summary>晨卡选择；超时传 None。选完焦点当天生效，次日 StartNewDay 重置。</summary>

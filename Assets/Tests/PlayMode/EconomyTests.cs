@@ -241,6 +241,29 @@ public class EconomyTests
     }
 
     [UnityTest]
+    public IEnumerator AutoRestock_StartsOnDaySeven()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.ChooseFocus(DailyFocus.None);
+        List<BuildingInstance> shops = new List<BuildingInstance>();
+        yield return BuildShops(1, shops);
+        BuildingInstance shop = shops[0];
+        GameManager.Instance.goods = 200;
+
+        GameManager.Instance.day = 6;
+        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
+        yield return new WaitForSeconds(2.4f);
+        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
+            "第 6 天不应自动补货");
+
+        GameManager.Instance.day = 7;
+        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
+        yield return new WaitForSeconds(2.4f);
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState,
+            "第 7 天起应自动补货");
+    }
+
+    [UnityTest]
     public IEnumerator BatchRestock_StopsWhenGoodsRunOut()
     {
         yield return LoadGameScene();

@@ -10,7 +10,7 @@
 - 自动试玩器在第 5 天后不再点收割，模拟知道规则的玩家。
 - `HudDirector.ToastRoutine` 在 toast 被清场后安全退出，修复无窗口构建中的 `CanvasGroup` 空引用。
 - 新增 `BuildAutoPlayLauncher`：命令行 `-autoplay` 时独立构建直接进入 SampleScene 并挂自动试玩器，用于构建内完整流程验证；正常启动不受影响。
-- 交互：981 基准 → 271（1×，-72.4%，9.35/分）；构建内 293（-70.1%，10.2/分）。
+- 交互：981 基准 → 271（1×，-72.4%，9.35/分）；第 7 天起自动补货后 → **201（6.92/分，-79.5%）**；构建内 293（-70.1%）。
 - 独立构建完整流程：`-batchmode -nographics -autoplay`，28.72 分钟到 `ENDING:好结局`，日志无异常（`Review/evidence/round17_build_ending.txt`、`round17_build_playthrough.csv`）。
 - 高人口验证（30×）：10 房 + 12 塔、人口 50 两局均好结局；种子 2 损失 1 房（`round17_prosperity_seed{1,2}.csv`）。
 
@@ -40,9 +40,9 @@
 - EditMode 22/22；PlayMode 56/56（170.5s，新增 `AutoHarvest_StartsOnDayFive`）。
 
 ## 最终 1× 全流程（全部视觉/音频/自动化之后）
-- 28.98 分钟、720p、1×、不跳日、防御策略，`ENDING:好结局`。
-- 期末现金 11,780、货物 1,448、人口 30、6 房/3 店/4 田/12 树/38 路；新建 15 栋；交互 271 次（9.35/分，较 981 基准 -72.4%）；建议 36 条、伪建议 21 条；第十日 53.2 秒、20/20 防御无损。
-- 原始 CSV：`evidence/round17_final1x_defense.csv`。
+- 29.04 分钟、720p、1×、不跳日、防御策略，`ENDING:好结局`。
+- 期末现金 11,998、货物 1,496、人口 30、6 房/3 店/4 田/12 树/38 路；交互 201 次（6.92/分，较 981 基准 -79.5%）；第十日 52.6 秒、20/20 防御无损。
+- 原始 CSV：`evidence/round17_final1x_restock.csv`（第 7 天自动补货）；前一版 `round17_final1x_defense.csv`（271 次）。
 
 ## 构建与构建内通关
 - `Builds/Windows/第十一日.exe`，`Succeeded 232 MB`，14.2s（2026-12-03 20:34，`Game.dll` 20:34）。

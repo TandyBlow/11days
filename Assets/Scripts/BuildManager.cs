@@ -135,7 +135,7 @@ public class BuildManager : MonoBehaviour
     private void Update()
     {
         if (denyFlash > 0f) denyFlash -= Time.deltaTime;
-        TickAutoHarvest();
+        TickAutoTownwork();
         if (!isInBuildMode) return;
 
         // 桌面：虚影一直跟着光标，点一下就能落地
@@ -145,12 +145,13 @@ public class BuildManager : MonoBehaviour
         }
     }
 
-    // 第 5 天起镇务接手收割；玩家保留换作物、扩田和卖货的决策
-    private void TickAutoHarvest()
+    // 第 5 天自动收割、第 7 天自动补货；建造/升级/布局仍由玩家决定
+    private void TickAutoTownwork()
     {
         if (grid == null || GameManager.Instance == null) return;
         if (GameManager.Instance.CurrentState != GameState.Normal) return;
-        if (GameManager.Instance.day < 5) return;
+        int day = GameManager.Instance.day;
+        if (day < 5) return;
         autoHarvestTimer -= Time.deltaTime;
         if (autoHarvestTimer > 0f) return;
         autoHarvestTimer = 1.2f;
@@ -159,6 +160,7 @@ public class BuildManager : MonoBehaviour
             BuildingInstance instance = placed.GetInstance();
             if (instance != null) instance.TryHarvest();
         }
+        if (day >= 7) RestockAll(true);
     }
     
     // 从BuildableArea初始化网格系统
@@ -1067,7 +1069,7 @@ public class BuildManager : MonoBehaviour
     }
 
     /// <summary>按每货收入从高到低补货，货不够就停。返回补货家数。</summary>
-    public int RestockAll()
+    public int RestockAll(bool silent = false)
     {
         if (grid == null || GameManager.Instance == null
             || GameManager.Instance.CurrentState != GameState.Normal) return 0;
@@ -1100,7 +1102,7 @@ public class BuildManager : MonoBehaviour
             spent += used;
         }
 
-        if (count > 0)
+        if (count > 0 && !silent)
         {
             AudioManager.PlaySfx("restock", 0.85f);
             HudDirector.Toast($"补货 {count} 家 · -{spent} 货物");

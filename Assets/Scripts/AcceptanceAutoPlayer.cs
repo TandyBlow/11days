@@ -177,7 +177,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             {
                 if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired) commercialSale = inst;
                 else if (inst.CurrentState == BuildingInstance.BuildingState.goodsRequired
-                         && gm.goods >= data.goodsNeeded)
+                         && gm.goods >= data.goodsNeeded && gm.day < 7) // 第 7 天起镇务自动补货
                 {
                     restockTargets++;
                     commercialRestock ??= inst;
