@@ -659,6 +659,7 @@ public class FinalePresentation : MonoBehaviour
         rt.localScale = Vector3.one * 0.56f;
         endingKira = UiKit.AddImage(rt, portrait, Color.white);
         endingKira.raycastTarget = false;
+        KiraMouth.Attach(endingKira);
         if (portrait != null) rt.gameObject.AddComponent<KiraExpression>();
 
         endingKiraName = UiKit.CreateText(root, "EndingKiraName", "琪拉", 26f,

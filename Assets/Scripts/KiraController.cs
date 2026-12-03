@@ -257,6 +257,9 @@ public class KiraController : MonoBehaviour
         // 进入场景时 GameManager 可能还没跑完 Start，这里主动补一次，避免第一天是原色、第二天才突然变暗
         GameManager gm = GameManager.Instance;
         if (gm != null) ApplyDayTint(gm.day);
+
+        KiraMouth.Attach(normalKiraImage);
+        KiraMouth.Attach(suggestionKiraImage);
     }
 
     private readonly List<SuggestionData> cooldownKeys = new List<SuggestionData>();

@@ -151,6 +151,9 @@ public class AudioManager : MonoBehaviour
         if (Instance != null && Instance.voiceSource != null) Instance.voiceSource.Stop();
     }
 
+    public static bool IsVoicePlaying =>
+        Instance != null && Instance.voiceSource != null && Instance.voiceSource.isPlaying;
+
     private void PlayVoiceInternal(AudioClip clip, float volume)
     {
         if (clip == null || voiceSource == null) return;
