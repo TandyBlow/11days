@@ -12,6 +12,8 @@ public class WorldHealthBar : MonoBehaviour
     private SpriteRenderer fill;
     private float barWidth = 0.9f;
     private bool hidden;
+    private bool isTower;
+    private bool towerChecked;
 
     public float FillAmount { get; private set; } = 1f;
     public bool IsVisible { get; private set; }
@@ -63,7 +65,24 @@ public class WorldHealthBar : MonoBehaviour
             ? new Vector3(owner.bounds.center.x, owner.bounds.max.y + 0.12f, 0f)
             : health.transform.position + Vector3.up * 0.9f;
         transform.position = anchor;
-        if (owner != null) barWidth = Mathf.Clamp(owner.bounds.size.x * 0.52f, 0.4f, 1.0f);
+        if (!towerChecked)
+        {
+            isTower = health.GetComponent<TowerAI>() != null;
+            towerChecked = true;
+        }
+        // 树塔数量多，血条再短一截，别把城镇盖满
+        if (owner != null)
+        {
+            barWidth = isTower
+                ? Mathf.Clamp(owner.bounds.size.x * 0.32f, 0.28f, 0.6f)
+                : Mathf.Clamp(owner.bounds.size.x * 0.52f, 0.4f, 1.0f);
+        }
+        if (background != null)
+        {
+            Color bg = background.color;
+            bg.a = isTower ? 0.42f : 0.66f;
+            background.color = bg;
+        }
 
         SetVisible(!hidden && FillAmount < 0.999f && FillAmount > 0f);
         if (!IsVisible) return;

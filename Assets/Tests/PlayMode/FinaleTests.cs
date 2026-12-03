@@ -319,12 +319,12 @@ public class FinaleTests
         Assert.IsNotNull(controller, "主相机缺少 CameraController");
 
         float timeout = 10f;
-        while (Mathf.Abs(Camera.main.orthographicSize - 4.2f) > 0.15f && timeout > 0f)
+        while (Mathf.Abs(Camera.main.orthographicSize - 3.6f) > 0.15f && timeout > 0f)
         {
             timeout -= Time.unscaledDeltaTime;
             yield return null;
         }
-        Assert.AreEqual(4.2f, Camera.main.orthographicSize, 0.15f, "2 秒近景未到位");
+        Assert.AreEqual(3.6f, Camera.main.orthographicSize, 0.15f, "2 秒近景未到位");
         Assert.IsTrue(controller.CinematicLocked, "运镜期间相机未锁定");
 
         timeout = 25f;
