@@ -14,6 +14,17 @@
 | `cadcba1` | test | 强制眨眼检查当前可见立绘 |
 | `78dc3cb` | feat | 自动结算/补种、终局经济残留清场、琪拉表情层、字幕底衬 |
 
+## 未提交（第 17 轮，本次提交）
+| 文件 | 改动 |
+| --- | --- |
+| `Assets/Scripts/BuildManager.cs` | 第 5 天起 1.2s 节拍自动收割成熟农田；`AutoHarvest` 不弹 toast |
+| `Assets/Scripts/GameManager.cs` | 第 5 天 toast：农夫自动收割 |
+| `Assets/Scripts/AcceptanceAutoPlayer.cs` | 第 5 天后不再点收割（模拟知道规则的玩家）；移除 editor-only 编译开关，供构建验收 |
+| `Assets/Scripts/BuildAutoPlayLauncher.cs` | `-autoplay` 命令行启动时跳过菜单直接开局并挂自动试玩器 |
+| `Assets/Scripts/HudDirector.cs` | toast 被清场后协程安全退出，修复 `CanvasGroup` 空引用 |
+| `Assets/Tests/PlayMode/EconomyTests.cs` | 新增 `AutoHarvest_StartsOnDayFive` |
+| `Review/evidence/round17_*` | 最终 1× CSV、构建内通关 CSV 与结尾日志 |
+
 ## 近几轮提交
 | SHA | 类型 | 内容 |
 | --- | --- | --- |

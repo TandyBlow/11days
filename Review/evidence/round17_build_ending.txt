@@ -1,0 +1,2 @@
+[AutoPlayer] ENDING 好结局 strategy=defense
+[BuildAutoPlay] strategy=defense run=_build2

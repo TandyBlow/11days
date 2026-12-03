@@ -1,9 +1,17 @@
-# 进度报告（2026-12-03 19:45）
+# 进度报告（2026-12-03 21:05）
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。
-- 最新已推送：`e9714f0`（补遗：3.6 镜头/塔血条、最终 1×/三结局证据、道具源图）。
+- 最新已推送：`d226dc2`；本轮新增提交见 `git log -1 -- Review`。
 - 本轮未提交：用户改动的 `Day1ColorGrade.mat`、`ProjectSettings/*`、两张 Day1 纹理；构建包含工作区版本。
+
+## 第 17 轮：交互自动化与构建内通关
+- 第 5 天起镇务自动收割：农田成熟后 1.2s 内自动收获并补种；玩家保留换作物、扩田、建造与卖货决策。第 5 天 toast 提示。
+- 自动试玩器在第 5 天后不再点收割，模拟知道规则的玩家。
+- `HudDirector.ToastRoutine` 在 toast 被清场后安全退出，修复无窗口构建中的 `CanvasGroup` 空引用。
+- 新增 `BuildAutoPlayLauncher`：命令行 `-autoplay` 时独立构建直接进入 SampleScene 并挂自动试玩器，用于构建内完整流程验证；正常启动不受影响。
+- 交互：981 基准 → 271（1×，-72.4%，9.35/分）；构建内 293（-70.1%，10.2/分）。
+- 独立构建完整流程：`-batchmode -nographics -autoplay`，28.72 分钟到 `ENDING:好结局`，日志无异常（`Review/evidence/round17_build_ending.txt`、`round17_build_playthrough.csv`）。
 
 ## 第 16 轮：表现力专项（已完成）
 ### 经营画面
@@ -28,16 +36,18 @@
 - 20s 白天采样 -21.5 LUFS；19.5s 第 3 日片段 -21.5 LUFS / LRA 5.1；57.3s 第十日 -19.3 LUFS。未人工试听。
 
 ## 测试
-- EditMode 22/22；PlayMode 55/55（152.3s，含镜头 3.6→4.8、塔血条、怪物红眼、街景道具）。
+- EditMode 22/22；PlayMode 56/56（170.5s，新增 `AutoHarvest_StartsOnDayFive`）。
 
-## 最终 1× 全流程（全部视觉与音频改动之后）
-- 28.85 分钟、720p、不跳日、防御策略，`ENDING:好结局`。
-- 期末现金 11,290、货物 1,596、人口 30、6 房/3 店/4 田/12 树/38 路；新建 15 栋；交互 384 次（13.3/分）；建议 38 条、伪建议 14 条；第十日 51.1 秒、建筑 21/30 居民、20/20 防御无损。
-- 原始 CSV：`evidence/round16_final1x_defense.csv`；逐日截图 `_simshots/r15_1x_day1..9_720.png`（备份在 `_simshots/r16_1x_backup/`）。
+## 最终 1× 全流程（全部视觉/音频/自动化之后）
+- 28.98 分钟、720p、1×、不跳日、防御策略，`ENDING:好结局`。
+- 期末现金 11,780、货物 1,448、人口 30、6 房/3 店/4 田/12 树/38 路；新建 15 栋；交互 271 次（9.35/分，较 981 基准 -72.4%）；建议 36 条、伪建议 21 条；第十日 53.2 秒、20/20 防御无损。
+- 原始 CSV：`evidence/round17_final1x_defense.csv`。
 
-## 构建
-- `Builds/Windows/第十一日.exe`，`Succeeded 232 MB`，耗时 30.7s（2026-12-03 19:42，`Game.dll` 19:42）。
-- 无窗口冒烟 14s（`-batchmode -nographics`）：程序集/存档读取/场景启动正常；Null 设备的 Shader 报错为预期，无异常退出（`_simshots/smoke_r16.log`）。
+## 构建与构建内通关
+- `Builds/Windows/第十一日.exe`，`Succeeded 232 MB`，14.2s（2026-12-03 20:34，`Game.dll` 20:34）。
+- 独立构建完整流程：`-batchmode -nographics -autoplay`，28.72 分钟、交互 293（-70.1%）、`ENDING:好结局`，日志无 Exception/NullReference。
+- CSV：`evidence/round17_build_playthrough.csv`；结尾日志 `evidence/round17_build_ending.txt`。
+- 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
 - `G:\我的云端硬盘\11days-review\archives\Acceptance_Round16_20261203.zip`（293,232,640 bytes）
@@ -48,14 +58,13 @@
 - 高人口局仍缺城防联动；12 塔+30 人可零损失，繁荣城镇的生存路线未完成。
 - 城镇仍以低档建筑为主；升级入口是悬停+U，提示不够显眼。
 - 结局仍是 2D 卡片式演出，没有新 CG/琪拉近景动画；结局页文字较密。
-- 独立构建只做启动冒烟，未在构建内完整通关。
-- 自动试玩 1× 交互 13.3/分，仍高于 ≤10/分的目标；批量收获阈值/冷却可继续优化。
-- 第十日前期波次结束偏快（约 20s 清场），紧张感依赖后续波次与镜头，而非持续战斗。
+- 补货仍需手动点击（第 5 天后约 15–22 次/日），是仅剩的主要机械交互。
+- 第十日前期波次结束偏快（约 20s 清场），紧张感依赖后续波次与镜头。
 
 ## 证据
 - 经营：`evidence/presentation_day1_1280.jpg`、`presentation_day3_1280.jpg`、`presentation_day8_1280.jpg`。
 - 第十日：`evidence/presentation_finale36_10/20/30.jpg`、`presentation_finale_1280.jpg`、`_simshots/hero_finale_video_720.mp4`（57.3s）。
 - 结局三张 + 对比：`presentation_ending_{good_final,bad,true}.jpg`、`presentation_endings_compare.jpg`。
 - 改造前后：`evidence/presentation_before_after_final.jpg`。
-- 全流程：`evidence/round16_final1x_defense.csv`、`round16_1x_defense.csv`（改版前）。
-- 实机截图原始 PNG 与 CSV 日志在 `_simshots/`、`Acceptance_20261202/logs/`（本地工作区）。
+- 全流程：`evidence/round17_final1x_defense.csv`（本轮）、`round16_final1x_defense.csv`、`round16_1x_defense.csv`。
+- 构建内通关：`evidence/round17_build_playthrough.csv`、`round17_build_ending.txt`。
