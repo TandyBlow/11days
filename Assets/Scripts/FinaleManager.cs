@@ -39,9 +39,9 @@ public class FinaleManager : MonoBehaviour
     [Tooltip("防御塔(装饰建筑)的血量")]
     public float towerHealth = 260f;
     [Tooltip("防御塔的伤害")]
-    public float towerDamage = 22f;
+    public float towerDamage = 14f;
     [Tooltip("防御塔的攻击速度(秒/次)")]
-    public float towerAttackSpeed = 1f;
+    public float towerAttackSpeed = 1.4f;
     [Tooltip("怪物的攻击速度(秒/次)")]
     public float monsterAttackSpeed = 1.5f;
 
@@ -74,6 +74,16 @@ public class FinaleManager : MonoBehaviour
     public List<Health> activeBuildings = new List<Health>();
     public List<ResidentAI> activeResidents = new List<ResidentAI>();
 
+    public int CurrentWave { get; private set; }
+    public int TotalWaves { get; private set; }
+    public int TotalSpawned { get; private set; }
+    public int FirstWaveCount { get; private set; }
+    public bool CameraWidened { get; private set; }
+    public float FinaleElapsed => hasStarted ? Time.time - finaleStartTime : 0f;
+    public IReadOnlyList<Vector3> SpawnPoints => spawnPointsUsed;
+
+    private readonly List<Vector3> spawnPointsUsed = new List<Vector3>();
+    private float finaleStartTime;
     private bool hasHeartOfOcean = false;
 
     private void Awake()
@@ -95,8 +105,12 @@ public class FinaleManager : MonoBehaviour
             return;
         }
         hasStarted = true;
+        finaleStartTime = Time.time;
+        CurrentWave = 0;
+        TotalSpawned = 0;
+        CameraWidened = false;
         Debug.Log("FinaleManager.StartFinale() 被调用。");
-    
+
         gameObject.SetActive(true);
         StartCoroutine(FinaleActivationCoroutine());
     }
@@ -114,7 +128,7 @@ public class FinaleManager : MonoBehaviour
         Debug.Log("--- 第十日审判开始 ---");
         if (KiraController.Instance != null) KiraController.Instance.gameObject.SetActive(false);
 
-        StartCoroutine(FinaleCameraIntro());
+        StartCoroutine(FinaleCameraStage());
         CalculateMonsterStats();
 
         InitializeBuildings();
@@ -178,6 +192,7 @@ public class FinaleManager : MonoBehaviour
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
                 health.Initialize(towerHealth * 5, ruinPrefab);
+                WorldHealthBar.Attach(health);
                 buildingInstance.gameObject.AddComponent<PurificationAura>();
                 activeBuildings.Add(health);
                 hasHeartOfOcean = true;
@@ -188,6 +203,7 @@ public class FinaleManager : MonoBehaviour
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
                 health.Initialize(towerHealth, null);
+                WorldHealthBar.Attach(health);
                 buildingInstance.gameObject.AddComponent<TowerAI>();
                 if (towerSprite != null) buildingInstance.GetComponent<SpriteRenderer>().sprite = towerSprite;
                 activeBuildings.Add(health);
@@ -196,6 +212,7 @@ public class FinaleManager : MonoBehaviour
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
                 health.Initialize(buildingHealth, ruinPrefab);
+                WorldHealthBar.Attach(health);
                 activeBuildings.Add(health);
             }
         }
@@ -229,7 +246,11 @@ public class FinaleManager : MonoBehaviour
         }
 
         List<Vector3> spawnPoints = CollectSpawnPoints();
+        spawnPointsUsed.Clear();
+        spawnPointsUsed.AddRange(spawnPoints);
         int[] counts = SplitWaves(total, maxWaves);
+        TotalWaves = counts.Length;
+        FirstWaveCount = counts[0];
 
         // 让开场白说完“第十天，什么都不会发生”，再让第一波从房子里涌出来
         yield return new WaitForSeconds(9.5f);
@@ -238,6 +259,7 @@ public class FinaleManager : MonoBehaviour
         for (int wave = 0; wave < counts.Length; wave++)
         {
             if (!isFinaleRunning) yield break;
+            CurrentWave = wave + 1;
 
             if (wave > 0)
             {
@@ -264,12 +286,22 @@ public class FinaleManager : MonoBehaviour
                 FeedbackFx.Crystal(spawn + Vector3.up * 0.2f, new Color(0.45f, 0.2f, 0.45f, 0.9f), 8, 0.7f);
             }
 
-            float interval = Mathf.Clamp(1.0f / Mathf.Max(1, counts[wave]), 0.01f, 0.07f);
+            // 0.15-0.35s 错峰，每波约 3 秒刷完
+            float interval = Mathf.Clamp(Random.Range(2.8f, 3.6f) / Mathf.Max(1, counts[wave]), 0.05f, 0.35f);
+            List<(Health target, int slot)> targetRotation = BuildTargetRotation(counts[wave]);
             for (int i = 0; i < counts[wave]; i++)
             {
                 if (!isFinaleRunning) yield break;
-                SpawnMonster(spawnPoints[i % spawnPoints.Count]);
-                if (i % 2 == 1) yield return new WaitForSeconds(interval * 2f);
+                Health target = null;
+                int slot = i;
+                if (targetRotation.Count > 0)
+                {
+                    var pick = targetRotation[i % targetRotation.Count];
+                    target = pick.target;
+                    slot = pick.slot;
+                }
+                SpawnMonster(spawnPoints[i % spawnPoints.Count], target, slot);
+                yield return new WaitForSeconds(interval);
             }
             yield return new WaitForSeconds(0.2f);
         }
@@ -305,6 +337,17 @@ public class FinaleManager : MonoBehaviour
                 Debug.LogError("没有任何建筑可以作为怪物生成点！");
             }
         }
+
+        // 最多 4 个门，超过就洗牌截断
+        if (spawnPoints.Count > 4)
+        {
+            for (int i = spawnPoints.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (spawnPoints[i], spawnPoints[j]) = (spawnPoints[j], spawnPoints[i]);
+            }
+            spawnPoints.RemoveRange(4, spawnPoints.Count - 4);
+        }
         return spawnPoints;
     }
 
@@ -326,11 +369,12 @@ public class FinaleManager : MonoBehaviour
         return counts;
     }
 
-    private void SpawnMonster(Vector3 basePos)
+    private void SpawnMonster(Vector3 basePos, Health target, int slot)
     {
-        Vector3 finalPos = basePos + new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.5f), 0);
+        Vector3 finalPos = basePos + new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.6f), 0);
         GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
-        monsterGO.transform.localScale *= 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
+        Vector3 finalScale = monsterGO.transform.localScale * 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
+        monsterGO.transform.localScale = finalScale * 0.1f;
 
         // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
         // 不能无条件 AddComponent：Monster.prefab 自身已带 Health，再加一个会得到两个 Health，
@@ -342,7 +386,92 @@ public class FinaleManager : MonoBehaviour
         monsterHealth.Initialize(currentMonsterHealth, null);
 
         MonsterAI monsterAI = monsterGO.GetComponent<MonsterAI>();
-        if (monsterAI != null) activeMonsters.Add(monsterAI);
+        if (monsterAI != null)
+        {
+            monsterAI.SetTarget(target, slot);
+            activeMonsters.Add(monsterAI);
+            TotalSpawned++;
+        }
+
+        StartCoroutine(SpawnPop(monsterGO.transform, finalScale, 0.35f));
+        FeedbackFx.Crystal(finalPos + Vector3.up * 0.1f, new Color(0.42f, 0.36f, 0.3f, 0.7f), 4, 0.45f);
+    }
+
+    private static IEnumerator SpawnPop(Transform target, Vector3 finalScale, float duration)
+    {
+        Vector3 start = finalScale * 0.1f;
+        target.localScale = start;
+        float timer = 0f;
+        while (timer < duration)
+        {
+            if (target == null) yield break;
+            timer += Time.deltaTime;
+            target.localScale = Vector3.Lerp(start, finalScale, Mathf.SmoothStep(0f, 1f, timer / duration));
+            yield return null;
+        }
+        if (target != null) target.localScale = finalScale;
+    }
+
+    // 60% 建筑 / 40% 炮塔轮转，单目标约 12 只
+    private List<(Health target, int slot)> BuildTargetRotation(int count)
+    {
+        var buildings = new List<Health>();
+        var towers = new List<Health>();
+        foreach (Health health in activeBuildings)
+        {
+            if (health == null) continue;
+            if (health.GetComponent<TowerAI>() != null) towers.Add(health);
+            else buildings.Add(health);
+        }
+        Shuffle(buildings);
+        Shuffle(towers);
+
+        var result = new List<(Health, int)>(Mathf.Max(0, count));
+        var perTarget = new Dictionary<Health, int>();
+        var slots = new Dictionary<Health, int>();
+        int buildingIndex = 0;
+        int towerIndex = 0;
+        for (int i = 0; i < count; i++)
+        {
+            bool wantBuilding = towers.Count == 0 || (buildings.Count > 0 && i % 5 < 3);
+            Health picked = wantBuilding
+                ? NextTarget(buildings, ref buildingIndex, perTarget)
+                : NextTarget(towers, ref towerIndex, perTarget);
+            if (picked == null)
+            {
+                picked = wantBuilding
+                    ? NextTarget(towers, ref towerIndex, perTarget)
+                    : NextTarget(buildings, ref buildingIndex, perTarget);
+            }
+            if (picked == null) break;
+            slots.TryGetValue(picked, out int slot);
+            result.Add((picked, slot));
+            slots[picked] = slot + 1;
+        }
+        return result;
+    }
+
+    private static Health NextTarget(List<Health> list, ref int index, Dictionary<Health, int> perTarget)
+    {
+        for (int tries = 0; tries < list.Count; tries++)
+        {
+            Health candidate = list[index % list.Count];
+            index++;
+            perTarget.TryGetValue(candidate, out int assigned);
+            if (assigned >= 12) continue;
+            perTarget[candidate] = assigned + 1;
+            return candidate;
+        }
+        return null;
+    }
+
+    private static void Shuffle<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
     }
 
     private IEnumerator CheckEndConditions()
@@ -363,13 +492,13 @@ public class FinaleManager : MonoBehaviour
                 yield break;
             }
 
-            if (spawning) continue;
-
             if (presentation != null)
             {
-                presentation.NotifyBattleState(activeMonsters.Count, totalMonsterCount,
-                    activeBuildings.Count, totalBuildingCount);
+                presentation.NotifyBattleState(CurrentWave, TotalWaves, activeMonsters.Count,
+                    totalMonsterCount, activeBuildings.Count, totalBuildingCount);
             }
+
+            if (spawning) continue;
 
             if (allWavesSpawned && activeMonsters.Count == 0 && isFinaleRunning)
             {
@@ -386,6 +515,7 @@ public class FinaleManager : MonoBehaviour
         FeedbackFx.Shake(0.05f, 0.4f);
         yield return new WaitForSecondsRealtime(0.45f);
         Time.timeScale = 1f;
+        if (presentation != null) presentation.HideBattleHud();
 
         if (hasHeartOfOcean && activeResidents.Count > 0) StartCoroutine(ShowTrueEnd());
         else StartCoroutine(ShowGoodEnd());
@@ -468,16 +598,27 @@ public class FinaleManager : MonoBehaviour
         if (presentation == null) presentation = FinalePresentation.Create();
     }
 
-    // 第十日开场：从闪回机位缓缓推到镇子上空，让玩家看清自己的岛
-    private IEnumerator FinaleCameraIntro()
+    // 第十日运镜：2s 推近，40s 第一波高潮后拉广；运镜期间锁住拖拽
+    private IEnumerator FinaleCameraStage()
     {
         Camera cam = Camera.main;
         if (cam == null) yield break;
         var controller = cam.GetComponent<CameraController>();
+        if (controller != null) controller.SetCinematic(true);
+
         if (controller != null)
         {
-            yield return controller.MoveToView(new Vector3(2.2f, 0.2f, -10f), 6.4f, 3.2f);
+            yield return controller.MoveToView(new Vector3(2.2f, 0.2f, -10f), 4.2f, 2f);
         }
+
+        while (FinaleElapsed < 40f) yield return null;
+
+        if (controller != null)
+        {
+            yield return controller.MoveToView(new Vector3(0f, 0f, -10f), 5.2f, 2.5f);
+            controller.SetCinematic(false);
+        }
+        CameraWidened = true;
     }
 
     // 结局：叙事 → 建议结算 → 菜单，节奏交给玩家（点击后离开）
@@ -487,7 +628,6 @@ public class FinaleManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.PlayEndingSting("good");
         SaveManager.SetCompletionFlag();
         yield return new WaitForSeconds(1f);
-        yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 1.5f));
 
         EnsurePresentation();
         yield return presentation.ShowEnding("good", "审判结束了。");
@@ -501,6 +641,7 @@ public class FinaleManager : MonoBehaviour
         Debug.Log("结局：坏结局");
         if (AudioManager.Instance != null) AudioManager.Instance.PlayEndingSting("bad");
         SaveManager.SetCompletionFlag();
+        if (presentation != null) presentation.HideBattleHud();
 
         foreach (var monster in activeMonsters)
         {
@@ -508,7 +649,6 @@ public class FinaleManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(5f);
-        yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 1.5f));
 
         EnsurePresentation();
         yield return presentation.ShowEnding("bad", "一切归于沉寂。\n沉寂。");
@@ -525,7 +665,6 @@ public class FinaleManager : MonoBehaviour
         SaveManager.DeleteSaveData();
 
         yield return new WaitForSeconds(2f);
-        yield return StartCoroutine(UIManager.Instance.FadeScreen(true, 2f));
 
         EnsurePresentation();
         yield return presentation.ShowEnding("true", "你记起来了。\n火焰散尽，她终于得到解脱。\n岛屿迎来了真正的黎明。");

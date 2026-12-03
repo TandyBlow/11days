@@ -44,6 +44,20 @@ public class CameraController : MonoBehaviour
     private Vector2 lastPointerPosition;
     private bool pointerActive;
     private bool isDragging;
+    private bool cinematicLocked;
+
+    public bool CinematicLocked => cinematicLocked;
+
+    /// <summary>脚本运镜期间忽略拖拽/缩放。</summary>
+    public void SetCinematic(bool locked)
+    {
+        cinematicLocked = locked;
+        if (locked)
+        {
+            pointerActive = false;
+            isDragging = false;
+        }
+    }
 
     private void Awake()
     {
@@ -83,6 +97,8 @@ public class CameraController : MonoBehaviour
         {
             return;
         }
+
+        if (cinematicLocked) return;
 
         if (Input.touchCount > 0)
         {

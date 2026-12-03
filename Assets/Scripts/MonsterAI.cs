@@ -24,6 +24,11 @@ public class MonsterAI : MonoBehaviour
     private bool isExecutingAttack = false;
     // 每只怪物围绕目标建筑的个人站位，避免几十只叠成一团黑块
     private Vector3 personalOffset;
+    private SpriteRenderer shadowRenderer;
+    private static Sprite sharedShadowSprite;
+
+    public Health TargetBuilding => targetBuilding;
+    public float TintFactor { get; private set; } = 1f;
 
     // --- 新增：净化相关变量 ---
     private float purificationLevel = 0f;
@@ -35,8 +40,59 @@ public class MonsterAI : MonoBehaviour
         var sorter = gameObject.AddComponent<IsometricSorter>();
         sorter.Initialize(false); // 'false' 因为怪物是动态的
         spriteRenderer = GetComponent<SpriteRenderer>();
+        TintFactor = Random.Range(0.9f, 1f);
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = new Color(TintFactor, TintFactor, TintFactor, 1f);
+        }
         float angle = Random.Range(0f, Mathf.PI * 2f);
-        float radius = Random.Range(0.8f, 1.8f);
+        float radius = Random.Range(1.4f, 2.6f);
+        personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
+        CreateShadow();
+    }
+
+    // 小地面阴影，让黑块从草皮上“落地”
+    private void CreateShadow()
+    {
+        if (shadowRenderer != null) return;
+        if (sharedShadowSprite == null) sharedShadowSprite = MenuSpriteFactory.CreateSoftDot(32);
+
+        var go = new GameObject("MonsterShadow");
+        go.transform.SetParent(transform, false);
+        shadowRenderer = go.AddComponent<SpriteRenderer>();
+        shadowRenderer.sprite = sharedShadowSprite;
+        shadowRenderer.color = new Color(0f, 0f, 0f, 0.32f);
+        shadowRenderer.sortingLayerID = SortingLayer.NameToID("Building");
+        shadowRenderer.sortingOrder = -1;
+
+        Vector3 parentScale = transform.lossyScale;
+        float width = spriteRenderer != null ? spriteRenderer.bounds.size.x * 0.7f : 0.6f;
+        float height = width * 0.34f;
+        float unit = Mathf.Max(0.001f, sharedShadowSprite.bounds.size.x);
+        go.transform.localScale = new Vector3(
+            width / Mathf.Max(0.001f, unit * parentScale.x),
+            height / Mathf.Max(0.001f, unit * parentScale.y), 1f);
+        go.transform.localPosition = new Vector3(0f, -0.42f / Mathf.Max(0.001f, parentScale.y), 0f);
+    }
+
+    private void LateUpdate()
+    {
+        if (shadowRenderer != null && spriteRenderer != null)
+        {
+            shadowRenderer.sortingOrder = spriteRenderer.sortingOrder - 1;
+        }
+    }
+
+    /// <summary>出生时分流目标；index 用于错开围绕同一目标的站位。</summary>
+    public void SetTarget(Health target, int index)
+    {
+        targetBuilding = target;
+        currentState = target != null ? State.Moving : State.Seeking;
+
+        // 12 个角度槽 + 4 档半径，单目标 12 只内站位不重叠
+        int slot = Mathf.Abs(index) % 12;
+        float angle = slot * (Mathf.PI * 2f / 12f);
+        float radius = 1.8f + (slot % 4) * 0.27f;
         personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
     }
 
@@ -129,13 +185,35 @@ public class MonsterAI : MonoBehaviour
         float distanceToTarget = Vector3.Distance(transform.position, slot);
         if (distanceToTarget > attackRange)
         {
-            transform.position = Vector3.MoveTowards(transform.position, slot, moveSpeed * Time.deltaTime);
+            Vector3 direction = (slot - transform.position).normalized;
+            Vector3 push = Separation();
+            if (push != Vector3.zero) direction = (direction + push * 0.4f).normalized;
+            transform.position = Vector3.MoveTowards(transform.position, transform.position + direction, moveSpeed * Time.deltaTime);
         }
         else
         {
             currentState = State.Attacking;
             attackTimer = FinaleManager.Instance.monsterAttackSpeed; // 准备第一次攻击
         }
+    }
+
+    // 0.9 内同伴互斥，避免全部叠成一个黑块；斥力封顶防抖
+    private Vector3 Separation()
+    {
+        List<MonsterAI> monsters = FinaleManager.Instance != null ? FinaleManager.Instance.activeMonsters : null;
+        if (monsters == null) return Vector3.zero;
+
+        Vector3 push = Vector3.zero;
+        for (int i = 0; i < monsters.Count; i++)
+        {
+            MonsterAI other = monsters[i];
+            if (other == null || other == this) continue;
+            Vector3 delta = transform.position - other.transform.position;
+            delta.z = 0f;
+            float sqr = delta.sqrMagnitude;
+            if (sqr > 0.0001f && sqr < 0.81f) push += delta / sqr;
+        }
+        return push.sqrMagnitude > 4f ? push.normalized : push * 0.5f;
     }
 
     /// <summary>
@@ -147,6 +225,12 @@ public class MonsterAI : MonoBehaviour
         {
             currentState = State.Seeking;
             return;
+        }
+
+        Vector3 push = Separation();
+        if (push != Vector3.zero)
+        {
+            transform.position += push * (moveSpeed * 0.35f) * Time.deltaTime;
         }
 
         attackTimer -= Time.deltaTime;

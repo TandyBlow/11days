@@ -34,6 +34,17 @@ public class BuildingBurnFlicker : MonoBehaviour
     private Color baseColor = Color.white;
     private float rollTimer;
     private float flickerTimer;
+    private bool persistentBurn;
+
+    public bool IsBurning => persistentBurn || flickerTimer > 0f;
+
+    /// <summary>终局受损建筑持续燃烧。</summary>
+    public void SetBurning(bool burning)
+    {
+        persistentBurn = burning;
+        if (burning) flickerTimer = 0f;
+        else RestoreColor();
+    }
 
     private void Awake()
     {
@@ -57,22 +68,23 @@ public class BuildingBurnFlicker : MonoBehaviour
         if (targetRenderer == null) return;
 
         GameManager gm = GameManager.Instance;
-        if (gm == null || gm.CurrentState != GameState.Normal)
+        bool finale = gm != null && gm.CurrentState == GameState.Finale;
+        if (!persistentBurn && (gm == null || (gm.CurrentState != GameState.Normal && !finale)))
         {
-            // 换日、建造、最终战期间不该继续闪
+            // 换日、建造期间不该继续闪；第十日允许燃烧
             RestoreColor();
             flickerTimer = 0f;
             rollTimer = Random.Range(0f, Mathf.Max(0.01f, rollInterval));
             return;
         }
 
-        if (flickerTimer > 0f)
+        if (persistentBurn || flickerTimer > 0f)
         {
-            flickerTimer -= Time.deltaTime;
+            if (!persistentBurn) flickerTimer -= Time.deltaTime;
             float wave = (Mathf.Sin(Time.time * flickerSpeed) + 1f) * 0.5f;
             targetRenderer.color = Color.Lerp(baseColor, burnTint, Mathf.Lerp(minBlend, maxBlend, wave));
 
-            if (flickerTimer <= 0f) RestoreColor();
+            if (!persistentBurn && flickerTimer <= 0f) RestoreColor();
             return;
         }
 
@@ -80,7 +92,8 @@ public class BuildingBurnFlicker : MonoBehaviour
         if (rollTimer > 0f) return;
 
         rollTimer = rollInterval * Random.Range(0.7f, 1.3f);
-        if (Random.value < ChanceForDay(gm.day))
+        float chance = finale ? 0.5f : ChanceForDay(gm.day);
+        if (Random.value < chance)
         {
             flickerTimer = flickerDuration;
         }

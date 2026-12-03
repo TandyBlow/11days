@@ -1,0 +1,454 @@
+// FinaleTests.cs
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+/// <summary>第十日演出与结局：分批刷怪、目标分流、状态条、运镜、色调与留岛结局。</summary>
+public class FinaleTests
+{
+    private string testSaveDir;
+
+    [OneTimeSetUp]
+    public void OneTimeSetUp() => TestSaveIsolation.Enter();
+
+    [OneTimeTearDown]
+    public void OneTimeTearDown() => TestSaveIsolation.Exit();
+
+    [SetUp]
+    public void SetUp()
+    {
+        testSaveDir = TestSaveIsolation.NewCaseDir();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Time.timeScale = 1f;
+        TestSaveIsolation.EndCase(testSaveDir);
+    }
+
+    private IEnumerator LoadGameScene()
+    {
+        SceneManager.LoadScene("SampleScene");
+        yield return null;
+        float timeout = 10f;
+        while (GameManager.Instance == null && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsNotNull(GameManager.Instance, "GameManager 未初始化");
+        yield return null;
+        yield return null;
+    }
+
+    private IEnumerator EnterFinale()
+    {
+        Time.timeScale = 4f;
+        GameManager.Instance.JumpToFinale();
+
+        float timeout = 20f;
+        FinaleManager finale = null;
+        while (timeout > 0f)
+        {
+            finale = FinaleManager.Instance;
+            if (finale != null && GameManager.Instance.CurrentState == GameState.Finale) break;
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsNotNull(finale, "FinaleManager 未启动");
+        Assert.AreEqual(GameState.Finale, GameManager.Instance.CurrentState, "未进入第十日");
+    }
+
+    private static IEnumerator WaitUntilFirstWaveSpawned(FinaleManager finale)
+    {
+        float timeout = 20f;
+        while (finale.TotalSpawned == 0 && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.Greater(finale.TotalSpawned, 0, "第一波没有开始");
+        Assert.Greater(finale.FirstWaveCount, 1, "第一波怪物太少");
+
+        timeout = 20f;
+        while (finale.TotalSpawned < finale.FirstWaveCount && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.GreaterOrEqual(finale.TotalSpawned, finale.FirstWaveCount, "第一波没有刷完");
+    }
+
+    // ---------------------------------------------------------------- F3
+
+    [UnityTest]
+    public IEnumerator Finale_SpawnsStaggered_FromAtMostFourResidences()
+    {
+        yield return LoadGameScene();
+        yield return EnterFinale();
+        FinaleManager finale = FinaleManager.Instance;
+
+        float timeout = 20f;
+        while (finale.TotalSpawned == 0 && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.Greater(finale.TotalSpawned, 0, "第一波没有开始");
+
+        float span = 0f;
+        int spawnFrames = 0;
+        int lastCount = finale.TotalSpawned;
+        timeout = 20f;
+        while (finale.TotalSpawned < finale.FirstWaveCount && timeout > 0f)
+        {
+            yield return null;
+            timeout -= Time.unscaledDeltaTime;
+            span += Time.deltaTime;
+            if (finale.TotalSpawned > lastCount) spawnFrames++;
+            lastCount = finale.TotalSpawned;
+        }
+
+        Assert.GreaterOrEqual(finale.TotalSpawned, finale.FirstWaveCount, "第一波没有刷完");
+        Assert.GreaterOrEqual(spawnFrames, 2, "怪物几乎同帧全部出现");
+        Assert.GreaterOrEqual(span, 1.5f, "刷怪错峰不足");
+        Assert.LessOrEqual(span, 5.5f, "一波刷怪拖得太久");
+        Assert.That(finale.SpawnPoints.Count, Is.InRange(1, 4), "刷怪住宅门数量应在 1-4 之间");
+
+        List<Vector3> residences = Object.FindObjectsOfType<BuildingInstance>()
+            .Where(b => b.GetBuildingData() != null && b.GetBuildingData().buildingType == BuildingType.Residential)
+            .Select(b => b.transform.position)
+            .ToList();
+        Assert.Greater(residences.Count, 0, "场上没有住宅");
+        foreach (Vector3 point in finale.SpawnPoints)
+        {
+            Assert.Less(residences.Min(r => Vector3.Distance(r, point)), 0.01f, "刷怪点不在住宅上");
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_Monsters_TargetMultipleBuildings_AndSpreadOut()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.population = 40; // 拉长第一波存活时间，便于测站位
+        yield return EnterFinale();
+        FinaleManager finale = FinaleManager.Instance;
+        yield return WaitUntilFirstWaveSpawned(finale);
+
+        int alive = finale.activeMonsters.Count(m => m != null);
+        int buildingTargets = finale.activeMonsters
+            .Where(m => m != null && m.TargetBuilding != null)
+            .Count(m => m.TargetBuilding.GetComponent<TowerAI>() == null);
+        Assert.GreaterOrEqual(alive, 4, "第一波存活怪物太少");
+        Assert.GreaterOrEqual(buildingTargets, Mathf.CeilToInt(alive * 0.4f), "建筑目标占比过低，怪物仍全追炮塔");
+
+        float moved = 0f;
+        while (moved < 6f)
+        {
+            moved += Time.deltaTime;
+            yield return null;
+        }
+
+        List<Health> targets = finale.activeMonsters
+            .Where(m => m != null && m.TargetBuilding != null)
+            .Select(m => m.TargetBuilding)
+            .Distinct()
+            .ToList();
+        Assert.GreaterOrEqual(targets.Count, 2, "怪物目标仍集中在同一栋建筑");
+
+        List<Vector3> points = finale.activeMonsters
+            .Where(m => m != null)
+            .Select(m => m.transform.position)
+            .ToList();
+        Assert.GreaterOrEqual(points.Count, 4, "存活怪物太少，无法判断站位");
+
+        var nearest = new List<float>();
+        for (int i = 0; i < points.Count; i++)
+        {
+            float best = float.MaxValue;
+            for (int j = 0; j < points.Count; j++)
+            {
+                if (i == j) continue;
+                best = Mathf.Min(best, Vector3.Distance(points[i], points[j]));
+            }
+            if (best < float.MaxValue) nearest.Add(best);
+        }
+        nearest.Sort();
+        float median = nearest[nearest.Count / 2];
+        Assert.Greater(median, 0.85f, "怪物叠在一起，最近邻距离中位数过小");
+
+        foreach (MonsterAI monster in finale.activeMonsters.Where(m => m != null))
+        {
+            Assert.That(monster.TintFactor, Is.InRange(0.9f, 1f), "怪物明度抖动超出范围");
+            Assert.IsNotNull(monster.transform.Find("MonsterShadow"), "怪物缺少地面阴影");
+        }
+    }
+
+    // ---------------------------------------------------------------- F4
+
+    [UnityTest]
+    public IEnumerator Finale_BattleChip_UpdatesCountsAndPulsesOnLoss()
+    {
+        yield return LoadGameScene();
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+
+        Assert.IsFalse(presentation.BattleChipVisible, "战斗状态条不应在开战前显示");
+
+        presentation.NotifyBattleState(1, 3, 20, 20, 5, 5);
+        yield return null;
+        Assert.IsTrue(presentation.BattleChipVisible, "战斗状态条未显示");
+        StringAssert.Contains("1/3", presentation.BattleChipText.text);
+        StringAssert.Contains("20/20", presentation.BattleChipText.text);
+        StringAssert.Contains("5/5", presentation.BattleChipText.text);
+
+        int pulses = presentation.BattleChipPulseCount;
+        presentation.NotifyBattleState(2, 3, 15, 20, 4, 5);
+        yield return null;
+        Assert.Greater(presentation.BattleChipPulseCount, pulses, "建筑损失时状态条没有脉冲");
+        StringAssert.Contains("2/3", presentation.BattleChipText.text);
+        StringAssert.Contains("4/5", presentation.BattleChipText.text);
+
+        presentation.HideBattleHud();
+        yield return null;
+        Assert.IsFalse(presentation.BattleChipVisible, "结局开始时状态条未隐藏");
+
+        Object.Destroy(presentation.gameObject);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_WorldHealthBar_AppearsOnlyWhenDamaged()
+    {
+        yield return LoadGameScene();
+        var go = new GameObject("HealthBarProbe");
+        var spriteRenderer = go.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        var health = go.AddComponent<Health>();
+        health.Initialize(320f, null);
+        var bar = WorldHealthBar.Attach(health);
+        Assert.IsNotNull(bar);
+
+        yield return null;
+        yield return null;
+        Assert.IsFalse(bar.IsVisible, "满血建筑不应显示血条");
+
+        health.TakeDamage(80f);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(bar.IsVisible, "受伤建筑没有血条");
+        Assert.AreEqual(0.75f, bar.FillAmount, 0.02f, "血条比例不对");
+
+        WorldHealthBar.HideAll();
+        yield return null;
+        Assert.IsFalse(bar.IsVisible, "结局隐藏血条失败");
+
+        Object.Destroy(go);
+        yield return null;
+        yield return null;
+        yield return null;
+        Assert.IsNull(Object.FindObjectOfType<WorldHealthBar>(), "建筑销毁后血条未清理");
+    }
+
+    // ---------------------------------------------------------------- F5
+
+    [UnityTest]
+    public IEnumerator Finale_Camera_ClosesInThenWidens_WithCinematicLock()
+    {
+        yield return LoadGameScene();
+        yield return EnterFinale();
+        FinaleManager finale = FinaleManager.Instance;
+        CameraController controller = Camera.main.GetComponent<CameraController>();
+        Assert.IsNotNull(controller, "主相机缺少 CameraController");
+
+        float timeout = 10f;
+        while (Mathf.Abs(Camera.main.orthographicSize - 4.2f) > 0.15f && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(4.2f, Camera.main.orthographicSize, 0.15f, "2 秒近景未到位");
+        Assert.IsTrue(controller.CinematicLocked, "运镜期间相机未锁定");
+
+        timeout = 20f;
+        while (finale.FinaleElapsed < 44f && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsTrue(finale.CameraWidened, "40 秒后镜头没有拉广");
+        Assert.AreEqual(5.2f, Camera.main.orthographicSize, 0.15f, "拉广后视野不是 5.2");
+        Assert.IsFalse(controller.CinematicLocked, "运镜结束后相机锁未释放");
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_WorldTint_GoesAmberThenEmber()
+    {
+        yield return LoadGameScene();
+        FinalePresentation presentation = FinalePresentation.Create();
+        presentation.Begin();
+        yield return null;
+
+        Color early = presentation.WorldTintColor;
+        Assert.Greater(early.a, 0.05f, "世界色罩没有出现");
+
+        Time.timeScale = 20f;
+        yield return new WaitForSeconds(20f); // 20 游戏秒
+        Color ember = presentation.WorldTintColor;
+        Assert.Greater(ember.r, ember.b + 0.3f, "余烬阶段色罩没有转红");
+        Assert.Greater(ember.a, early.a, "余烬阶段色罩没有加深");
+        Time.timeScale = 1f;
+
+        Object.Destroy(presentation.gameObject);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_BurnFlicker_BurnsWhenSetAndRestores()
+    {
+        yield return LoadGameScene();
+        var go = new GameObject("BurnProbe");
+        var spriteRenderer = go.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        spriteRenderer.color = new Color(0.7f, 0.7f, 0.7f, 1f);
+        var flicker = go.AddComponent<BuildingBurnFlicker>();
+        yield return null;
+
+        flicker.SetBurning(true);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(flicker.IsBurning, "受伤建筑没有进入燃烧状态");
+        Assert.That(Mathf.Abs(spriteRenderer.color.r - 0.7f), Is.GreaterThan(0.005f), "燃烧没有改变建筑颜色");
+
+        flicker.SetBurning(false);
+        yield return null;
+        yield return null;
+        Assert.IsFalse(flicker.IsBurning);
+        Assert.AreEqual(0.7f, spriteRenderer.color.r, 0.01f, "停止燃烧后颜色未恢复");
+
+        Object.Destroy(go);
+        yield return null;
+    }
+
+    // ---------------------------------------------------------------- F6
+
+    [UnityTest]
+    public IEnumerator Finale_SceneTowerValues_AreNerfedForBuildingLosses()
+    {
+        yield return LoadGameScene();
+        var finale = Object.FindObjectOfType<FinaleManager>(true);
+        Assert.IsNotNull(finale, "场景里找不到 FinaleManager");
+        Assert.AreEqual(14f, finale.towerDamage, 0.01f, "场景炮塔伤害仍是旧值");
+        Assert.AreEqual(1.4f, finale.towerAttackSpeed, 0.01f, "场景炮塔攻速仍是旧值");
+    }
+
+    // ---------------------------------------------------------------- F8
+
+    [UnityTest]
+    public IEnumerator Ending_BackdropIsIslandCapture_WithKiraBesideBody()
+    {
+        yield return LoadGameScene();
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+
+        presentation.StartCoroutine(presentation.ShowEnding("good", "测试结局正文。"));
+        float timeout = 10f;
+        while (presentation.EndingBackdropTexture == null && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        var capture = presentation.EndingBackdropTexture as RenderTexture;
+        Assert.IsNotNull(capture, "结局背景没有捕获岛屿");
+        Assert.Greater(capture.width, 0);
+        Assert.Greater(capture.height, 0);
+
+        // 采样像素方差，确认不是纯色
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = capture;
+        var readback = new Texture2D(capture.width, capture.height, TextureFormat.RGB24, false);
+        readback.ReadPixels(new Rect(0, 0, capture.width, capture.height), 0, 0);
+        readback.Apply();
+        RenderTexture.active = previous;
+
+        Color32[] pixels = readback.GetPixels32();
+        double sum = 0.0;
+        double sumSquares = 0.0;
+        int samples = 0;
+        for (int y = 0; y < capture.height; y += 16)
+        {
+            for (int x = 0; x < capture.width; x += 16)
+            {
+                Color32 pixel = pixels[y * capture.width + x];
+                double luminance = (pixel.r + pixel.g + pixel.b) / 3.0;
+                sum += luminance;
+                sumSquares += luminance * luminance;
+                samples++;
+            }
+        }
+        Object.Destroy(readback);
+        double mean = sum / samples;
+        double variance = sumSquares / samples - mean * mean;
+        Assert.Greater(variance, 8.0, "结局背景是纯色，没有岛");
+
+        Assert.AreEqual(KiraExpression.State.Warm, KiraExpression.Current, "好结局琪拉表情不对");
+        Assert.IsNotNull(presentation.EndingKiraRect, "结局没有琪拉立绘");
+        Assert.IsTrue(presentation.EndingKiraRect.gameObject.activeSelf, "结局琪拉立绘被隐藏");
+
+        Rect body = WorldRect(presentation.EndingBodyRect);
+        Rect kira = WorldRect(presentation.EndingKiraRect);
+        Assert.IsFalse(body.Overlaps(kira), "琪拉立绘与 1100 宽正文重叠");
+
+        presentation.ReleaseCapture();
+        Assert.IsNull(presentation.EndingBackdropTexture, "RenderTexture 未释放");
+
+        Object.Destroy(presentation.gameObject);
+        KiraExpression.SetExpression(KiraExpression.State.Soft);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Ending_FallsBackToSolidColor_WhenCameraUnavailable()
+    {
+        yield return LoadGameScene();
+        Camera cam = Camera.main;
+        Assert.IsNotNull(cam, "场景没有主相机");
+        Object.Destroy(cam.gameObject);
+        yield return null;
+        Assert.IsNull(Camera.main, "移除相机后仍能找到主相机");
+
+        FinalePresentation presentation = FinalePresentation.Create();
+        presentation.StartCoroutine(presentation.ShowEnding("bad", "测试坏结局。"));
+        yield return new WaitForSecondsRealtime(1.6f);
+
+        Assert.IsNull(presentation.EndingBackdropTexture, "无相机时不应生成 RenderTexture");
+        GameObject endingRoot = GameObject.Find("EndingRoot");
+        Assert.IsNotNull(endingRoot, "回退时结局面板未出现");
+        Assert.IsTrue(endingRoot.activeSelf, "回退时结局面板未激活");
+        Color fallback = presentation.EndingBackdrop.color;
+        Assert.Greater(fallback.r + fallback.g + fallback.b, 0.2f, "回退色接近黑屏");
+        Assert.Greater(fallback.a, 0.8f, "回退色没有淡入完成");
+
+        Object.Destroy(presentation.gameObject);
+        KiraExpression.SetExpression(KiraExpression.State.Soft);
+        yield return null;
+    }
+
+    private static Rect WorldRect(RectTransform rect)
+    {
+        var corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        float minX = Mathf.Min(corners[0].x, corners[2].x);
+        float maxX = Mathf.Max(corners[0].x, corners[2].x);
+        float minY = Mathf.Min(corners[0].y, corners[2].y);
+        float maxY = Mathf.Max(corners[0].y, corners[2].y);
+        return new Rect(minX, minY, maxX - minX, maxY - minY);
+    }
+}

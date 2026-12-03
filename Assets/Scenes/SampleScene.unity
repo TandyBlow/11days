@@ -1504,8 +1504,8 @@ MonoBehaviour:
   damagePerBuilding: 0.15
   buildingHealth: 320
   towerHealth: 260
-  towerDamage: 22
-  towerAttackSpeed: 1
+  towerDamage: 14
+  towerAttackSpeed: 1.4
   monsterAttackSpeed: 1.5
   minMonsterCount: 20
   maxMonsterCount: 100

@@ -10,7 +10,12 @@ public class Health : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private Color baseColor;
     private Coroutine flashRoutine;
+    private BuildingBurnFlicker burnFlicker;
     private static float lastHitSfxTime;
+
+    public float CurrentHealth => Mathf.Max(0f, currentHealth);
+    public float MaxHealth => maxHealth;
+    public float Normalized => maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
 
     public void Initialize(float maxHealth, GameObject ruinPrefab)
     {
@@ -19,6 +24,7 @@ public class Health : MonoBehaviour
         this.ruinPrefab = ruinPrefab;
         spriteRenderer = GetComponent<SpriteRenderer>();
         if (spriteRenderer != null) baseColor = spriteRenderer.color;
+        burnFlicker = GetComponent<BuildingBurnFlicker>();
     }
 
     public void TakeDamage(float amount)
@@ -27,6 +33,7 @@ public class Health : MonoBehaviour
 
         currentHealth -= amount;
         bool isMonster = TryGetComponent<MonsterAI>(out _);
+        if (!isMonster && burnFlicker != null) burnFlicker.SetBurning(true);
 
         if (isMonster && Time.unscaledTime - lastHitSfxTime > 0.09f)
         {
