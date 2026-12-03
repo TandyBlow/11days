@@ -104,6 +104,8 @@ public class KiraExpression : MonoBehaviour
     public void ForceBlink()
     {
         blinkUntil = Time.unscaledTime + 0.18f;
+        // 强制眨眼后重置自动眨眼，避免测试/连续眨眼被立刻续上
+        nextBlink = blinkUntil + RandomBlinkDelay(currentState);
         BlinkAmount = 1f;
         RefreshEyelids();
     }
