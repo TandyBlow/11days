@@ -8,6 +8,7 @@ using UnityEngine;
 public static class AcceptanceRecorder
 {
     private static RecorderController controller;
+    private static EditorApplication.CallbackFunction repaint;
     public static bool IsRecording => controller != null;
     public static string LastError { get; private set; }
 
@@ -15,6 +16,12 @@ public static class AcceptanceRecorder
     {
         Stop();
         LastError = null;
+        // 后台工作时 Game View 不重绘，录像会断；录制期间强制重绘
+        if (repaint == null)
+        {
+            repaint = () => UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+            EditorApplication.update += repaint;
+        }
 
         var controllerSettings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
         controllerSettings.SetRecordModeToManual();
@@ -48,6 +55,11 @@ public static class AcceptanceRecorder
 
     public static void Stop()
     {
+        if (repaint != null)
+        {
+            EditorApplication.update -= repaint;
+            repaint = null;
+        }
         if (controller == null) return;
         controller.StopRecording();
         controller = null;

@@ -107,3 +107,6 @@ ArtSource/Props/*.cs.txt
 # Acceptance recordings / TTS samples
 Recordings/
 Tools/voice/samples/
+
+# Generated art batches
+ArtSource/Props/gen_r18/

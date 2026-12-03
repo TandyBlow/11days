@@ -13,7 +13,11 @@ import soundfile as sf
 import torch
 from qwen_tts import Qwen3TTSModel
 
-MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+MODEL = os.environ.get("TTS_MODEL") or (
+    "Tools/voice/model"
+    if Path("Tools/voice/model/model.safetensors").exists()
+    else "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+)
 
 VOICES = {
     "clear_soft": "清澈、轻柔、自然的少女声音，语速稍慢，尾音轻，像在耳边说话，不要甜腻。",
