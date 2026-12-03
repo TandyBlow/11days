@@ -457,7 +457,7 @@ public class FinaleTests
             Assert.Greater(backdrop.width, 1000, "结局 CG 分辨率不足");
         }
 
-        Assert.AreEqual(KiraExpression.State.Warm, KiraExpression.Current, "好结局琪拉表情不对");
+        Assert.AreEqual(KiraExpression.State.Relieved, KiraExpression.Current, "好结局琪拉表情不对");
         Assert.IsNotNull(presentation.EndingKiraRect, "结局没有琪拉立绘");
         Assert.IsTrue(presentation.EndingKiraRect.gameObject.activeSelf, "结局琪拉立绘被隐藏");
 

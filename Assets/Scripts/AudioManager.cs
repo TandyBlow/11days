@@ -103,6 +103,7 @@ public class AudioManager : MonoBehaviour
         ambienceWind = NewSource("AmbienceWind", true);
         heartbeatSource = NewSource("Heartbeat", true);
         voiceSource = NewSource("Voice", false);
+        voiceSource.gameObject.AddComponent<VoiceMeter>();
         sfxSources = new AudioSource[10];
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = NewSource("Sfx" + i, false);
     }
@@ -153,6 +154,8 @@ public class AudioManager : MonoBehaviour
 
     public static bool IsVoicePlaying =>
         Instance != null && Instance.voiceSource != null && Instance.voiceSource.isPlaying;
+
+    public static float VoiceLevel => VoiceMeter.Level;
 
     private void PlayVoiceInternal(AudioClip clip, float volume)
     {

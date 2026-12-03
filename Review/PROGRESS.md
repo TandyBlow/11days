@@ -20,8 +20,8 @@
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
 - **构建内通关（最终 Round18 功能）**：238 MB（05:31 构建，含居民/顾客/窗灯/结局 CG/闪回串联/语音/口型），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 229，日志 0 Exception；CSV `evidence/round18_build_playthrough_final3.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
-- 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
-- 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、1080p 建造/设置界面、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
+- 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`；1080p 建造/设置界面已用 Game View 1920×1080 真实渲染补拍（`presentation_buildmenu_1080.jpg`、`presentation_settings_1080.jpg`），无需前台窗口。
+- 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。

@@ -78,11 +78,11 @@ public static class KiraLineBank
         L(KiraLineEvent.WarningIgnored, KiraExpression.State.Cold, "你没有听我的。……也好。"),
         L(KiraLineEvent.WarningIgnored, KiraExpression.State.Cold, "我说的方向，你从来不信。"),
 
-        L(KiraLineEvent.WarningHeeded, KiraExpression.State.Warm, "你听我的。谢谢你。"),
-        L(KiraLineEvent.WarningHeeded, KiraExpression.State.Warm, "按我说的做，就对了。对吧？"),
+        L(KiraLineEvent.WarningHeeded, KiraExpression.State.Relieved, "你听我的。谢谢你。"),
+        L(KiraLineEvent.WarningHeeded, KiraExpression.State.Concealing, "按我说的做，就对了。对吧？"),
 
-        L(KiraLineEvent.MisleadingTrusted, KiraExpression.State.Warm, "你照我说的做了。真乖。"),
-        L(KiraLineEvent.MisleadingTrusted, KiraExpression.State.Warm, "相信我，总是没错的。……对吧？"),
+        L(KiraLineEvent.MisleadingTrusted, KiraExpression.State.Concealing, "你照我说的做了。真乖。"),
+        L(KiraLineEvent.MisleadingTrusted, KiraExpression.State.Concealing, "相信我，总是没错的。……对吧？"),
 
         L(KiraLineEvent.DayEightDoubt, KiraExpression.State.Worried, "如果有一天我变了，你会认出来吗？", 8, 8, true, 2f),
         L(KiraLineEvent.DayEightDoubt, KiraExpression.State.Worried, "第八天了。你还记得我原来的样子吗？", 8, 8, true),
@@ -96,7 +96,7 @@ public static class KiraLineBank
 
         L(KiraLineEvent.TrueEnd, KiraExpression.State.Tearful, "谢谢你，记得我。", 10, 10, true, 1f, 4f),
         L(KiraLineEvent.BadEnd, KiraExpression.State.TurnedAway, "下一次，别再相信我。", 10, 10, true, 1f, 4f),
-        L(KiraLineEvent.GoodEnd, KiraExpression.State.Warm, "这次，你活下来了。", 10, 10, true, 1f, 4f)
+        L(KiraLineEvent.GoodEnd, KiraExpression.State.Relieved, "这次，你活下来了。", 10, 10, true, 1f, 4f)
     };
 
     public static List<KiraLine> GetLines(KiraLineEvent evt)

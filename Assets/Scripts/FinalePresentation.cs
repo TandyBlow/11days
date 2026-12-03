@@ -428,12 +428,15 @@ public class FinalePresentation : MonoBehaviour
         // 说话人改由名字牌承担，字幕只放正文，避免"琪拉：琪拉"
         const string speaker = "琪拉：";
         if (!string.IsNullOrEmpty(text) && text.StartsWith(speaker)) text = text.Substring(speaker.Length);
+        if (!string.IsNullOrEmpty(text)) KiraVoice.PlayFor(text);
         if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
         subtitleRoutine = StartCoroutine(SubtitleRoutine(text, hold));
     }
 
     private IEnumerator SubtitleRoutine(string text, float hold)
     {
+        AudioClip voice = KiraVoice.GetClip(text);
+        if (voice != null) hold = Mathf.Max(hold, voice.length + 0.3f);
         // 琪拉说话时压低音乐，保证台词清楚
         if (AudioManager.Instance != null) AudioManager.DuckMusic(0.3f, hold + 1.6f);
         subtitle.text = text;
@@ -867,7 +870,7 @@ public class FinalePresentation : MonoBehaviour
             }
             else
             {
-                KiraExpression.SetExpression(isBad ? KiraExpression.State.TurnedAway : KiraExpression.State.Warm);
+                KiraExpression.SetExpression(isBad ? KiraExpression.State.TurnedAway : KiraExpression.State.Relieved);
             }
         }
 

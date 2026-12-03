@@ -1,0 +1,470 @@
+[
+  {
+    "id": "line_001",
+    "text": "第四天了。岛外的消息，我劝你别听。",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_002",
+    "text": "风里有别人说话的声音。你听见了吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_003",
+    "text": "又多了几盏灯。热闹一点，也很好。",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_004",
+    "text": "住得舒服，人才会留下来。",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_005",
+    "text": "你把家拆了。……她们会去哪儿？",
+    "emotion": "grieving",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_006",
+    "text": "这里本来住着人的。",
+    "emotion": "grieving",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_007",
+    "text": "树倒了。你听见它叫了吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_008",
+    "text": "别去看那些树。现在也不用看了。",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_009",
+    "text": "这些东西，最后真的能保护我们吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_010",
+    "text": "你开始准备武器了。我该安心吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_011",
+    "text": "钱堆着不会发芽。你在等什么？",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_012",
+    "text": "你留着这么多钱，是想离开吗？",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_013",
+    "text": "你没有听我的。……也好。",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_014",
+    "text": "我说的方向，你从来不信。",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_015",
+    "text": "你听我的。谢谢你。",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_016",
+    "text": "按我说的做，就对了。对吧？",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_017",
+    "text": "你照我说的做了。真乖。",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_018",
+    "text": "相信我，总是没错的。……对吧？",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_019",
+    "text": "如果有一天我变了，你会认出来吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_020",
+    "text": "第八天了。你还记得我原来的样子吗？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_021",
+    "text": "看，它们从你盖的房子里出来。",
+    "emotion": "hollow",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_022",
+    "text": "第一波。都是从你家里走出来的。",
+    "emotion": "hollow",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_023",
+    "text": "为什么……你还要相信我呢？",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_024",
+    "text": "这次，也一样。",
+    "emotion": "grieving",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_025",
+    "text": "那个东西……你从哪里找来的？",
+    "emotion": "worried",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_026",
+    "text": "谢谢你，记得我。",
+    "emotion": "tearful",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_027",
+    "text": "下一次，别再相信我。",
+    "emotion": "cold",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_028",
+    "text": "这次，你活下来了。",
+    "emotion": "warm",
+    "source": "KiraLineBank"
+  },
+  {
+    "id": "line_029",
+    "text": "你醒了。今天，我们从这里开始。",
+    "emotion": "soft",
+    "source": "MorningLines day 1"
+  },
+  {
+    "id": "line_030",
+    "text": "看，岛已经开始像样了。",
+    "emotion": "soft",
+    "source": "MorningLines day 2"
+  },
+  {
+    "id": "line_031",
+    "text": "今天开始，租金我替你收。你只管把岛建好。",
+    "emotion": "soft",
+    "source": "MorningLines day 3"
+  },
+  {
+    "id": "line_032",
+    "text": "我昨晚梦见火。大概只是梦吧。",
+    "emotion": "soft",
+    "source": "MorningLines day 4"
+  },
+  {
+    "id": "line_033",
+    "text": "今天的风，有点奇怪。",
+    "emotion": "worried",
+    "source": "MorningLines day 5"
+  },
+  {
+    "id": "line_034",
+    "text": "你听见灰烬的声音了吗？没有吗。",
+    "emotion": "worried",
+    "source": "MorningLines day 6"
+  },
+  {
+    "id": "line_035",
+    "text": "别去看那些树。它们只是树。",
+    "emotion": "cold",
+    "source": "MorningLines day 7"
+  },
+  {
+    "id": "line_036",
+    "text": "如果……我是说如果，你会站在我这边吗？",
+    "emotion": "soft",
+    "source": "MorningLines day 8"
+  },
+  {
+    "id": "line_037",
+    "text": "明天，岛上会很热闹。相信我。",
+    "emotion": "concealing",
+    "source": "MorningLines day 9"
+  },
+  {
+    "id": "line_038",
+    "text": "你回来了。……这次，有些东西不一样了。",
+    "emotion": "soft",
+    "source": "NG+ morning"
+  },
+  {
+    "id": "line_039",
+    "text": "建造列表的最后，多了些我也看不懂的东西。你要试试吗？",
+    "emotion": "soft",
+    "source": "NG+ morning"
+  },
+  {
+    "id": "line_040",
+    "text": "你防着我……",
+    "emotion": "cold",
+    "source": "ReversalText"
+  },
+  {
+    "id": "line_041",
+    "text": "你听了我这么多话……",
+    "emotion": "cold",
+    "source": "ReversalText"
+  },
+  {
+    "id": "line_042",
+    "text": "第一栋建筑，落成了。",
+    "emotion": "warm",
+    "source": "BuildManager"
+  },
+  {
+    "id": "line_043",
+    "text": "翻新好了。比原来亮堂。",
+    "emotion": "soft",
+    "source": "BuildManager"
+  },
+  {
+    "id": "line_044",
+    "text": "钱流动起来，岛就不会停下来。",
+    "emotion": "soft",
+    "source": "PlacementComment"
+  },
+  {
+    "id": "line_045",
+    "text": "路通了，钱就会来。",
+    "emotion": "soft",
+    "source": "PlacementComment"
+  },
+  {
+    "id": "line_046",
+    "text": "土地不会骗人。种下去，就会长出来。",
+    "emotion": "soft",
+    "source": "PlacementComment"
+  },
+  {
+    "id": "line_047",
+    "text": "先把路铺好，总没错。",
+    "emotion": "soft",
+    "source": "PlacementComment"
+  },
+  {
+    "id": "line_048",
+    "text": "摆在这里很好看。真的。",
+    "emotion": "soft",
+    "source": "PlacementComment"
+  },
+  {
+    "id": "line_049",
+    "text": "看，你把这里建得多好。",
+    "emotion": "warm",
+    "source": "Finale"
+  },
+  {
+    "id": "line_050",
+    "text": "第十天，什么都不会发生。",
+    "emotion": "concealing",
+    "source": "Finale"
+  },
+  {
+    "id": "line_051",
+    "text": "岛外的消息，我劝你别听。至少今天，风还是暖的。",
+    "emotion": "soft",
+    "source": "Suggestion_01.asset"
+  },
+  {
+    "id": "line_052",
+    "text": "住宅和商业区一定要建在道路边上啊，不然是没有作用的。",
+    "emotion": "soft",
+    "source": "Suggestion_02 1.asset"
+  },
+  {
+    "id": "line_053",
+    "text": "其实是你的手机坏了，所以听不见声音。",
+    "emotion": "soft",
+    "source": "Suggestion_02 10.asset"
+  },
+  {
+    "id": "line_054",
+    "text": "每一日的开始都会被记录下来，直到下一日的到来。",
+    "emotion": "soft",
+    "source": "Suggestion_02 2.asset"
+  },
+  {
+    "id": "line_055",
+    "text": "是不是降低一点大家的租金比较好呢。",
+    "emotion": "soft",
+    "source": "Suggestion_02 3.asset"
+  },
+  {
+    "id": "line_056",
+    "text": "平时在农田里帮完忙，我就会去海边的沙滩上荡秋千。",
+    "emotion": "soft",
+    "source": "Suggestion_02 4.asset"
+  },
+  {
+    "id": "line_057",
+    "text": "钱不多了。先去收一趟租，别急着动土。",
+    "emotion": "soft",
+    "source": "Suggestion_02 5.asset"
+  },
+  {
+    "id": "line_058",
+    "text": "建设住宅能增加人口，这样一来，商店的销售速度也会变快吧。",
+    "emotion": "soft",
+    "source": "Suggestion_02 6.asset"
+  },
+  {
+    "id": "line_059",
+    "text": "我只有这一件衣服，要是能换新衣服就好了。",
+    "emotion": "soft",
+    "source": "Suggestion_02 7.asset"
+  },
+  {
+    "id": "line_060",
+    "text": "农田可以种植和收获，很意外吧。",
+    "emotion": "soft",
+    "source": "Suggestion_02 8.asset"
+  },
+  {
+    "id": "line_061",
+    "text": "还是商业区才能促进经济发展啊。",
+    "emotion": "soft",
+    "source": "Suggestion_02 9.asset"
+  },
+  {
+    "id": "line_062",
+    "text": "不建新建筑也挺好的，我喜欢自然。",
+    "emotion": "soft",
+    "source": "Suggestion_02.asset"
+  },
+  {
+    "id": "line_063",
+    "text": "货物快用完了。去农田里收一收吧。",
+    "emotion": "soft",
+    "source": "Suggestion_Context_01.asset"
+  },
+  {
+    "id": "line_064",
+    "text": "先在路边盖个商店吧，农田里的东西能卖成钱。",
+    "emotion": "soft",
+    "source": "Suggestion_Context_02.asset"
+  },
+  {
+    "id": "line_065",
+    "text": "农田不会自己把钱送进店里，记得去收。",
+    "emotion": "soft",
+    "source": "Suggestion_Harvest_02.asset"
+  },
+  {
+    "id": "line_066",
+    "text": "住宅越多，租金越多，人也越多。我最喜欢热闹的岛了。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_01.asset"
+  },
+  {
+    "id": "line_067",
+    "text": "那些花花草草只是好看而已，钱还是留给能住人的房子吧。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_02.asset"
+  },
+  {
+    "id": "line_068",
+    "text": "农田够吃就行了，多种也没人买，还是多盖点房子实在。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_03.asset"
+  },
+  {
+    "id": "line_069",
+    "text": "人口越多，商店卖得越快。所以，再多住些人吧。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_04.asset"
+  },
+  {
+    "id": "line_070",
+    "text": "第十天？不会有第十天的。你只要把这座岛建得更大一点。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_05.asset"
+  },
+  {
+    "id": "line_071",
+    "text": "你最近总说看见火光。没有火，是你眼睛看花了。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_06.asset"
+  },
+  {
+    "id": "line_072",
+    "text": "钱不够了？再盖两栋住宅，租金很快就回来了。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_07.asset"
+  },
+  {
+    "id": "line_073",
+    "text": "第十天的传闻，是谁告诉你的？",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_08.asset"
+  },
+  {
+    "id": "line_074",
+    "text": "岛越大，你越安全。别停下来。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_09.asset"
+  },
+  {
+    "id": "line_075",
+    "text": "那些树挡光。拆掉它们，多盖点房子。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_10.asset"
+  },
+  {
+    "id": "line_076",
+    "text": "钱不够的时候，先卖货。别管明天。",
+    "emotion": "concealing",
+    "source": "Suggestion_Misleading_11.asset"
+  },
+  {
+    "id": "line_077",
+    "text": "路通到哪儿，生意就能做到哪儿。",
+    "emotion": "soft",
+    "source": "Suggestion_Road_02.asset"
+  },
+  {
+    "id": "line_078",
+    "text": "这是什么？",
+    "emotion": "soft",
+    "source": "Suggestion_True_01.asset"
+  }
+]

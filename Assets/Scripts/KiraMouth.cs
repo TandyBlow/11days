@@ -12,6 +12,7 @@ public class KiraMouth : MonoBehaviour
     private Image portrait;
     private Image patch;
     private RectTransform rect;
+    private float openLevel;
 
     public static void Attach(Image target)
     {
@@ -46,6 +47,11 @@ public class KiraMouth : MonoBehaviour
             (0.5f - MouthV) * r.height);
 
         bool speaking = AudioManager.IsVoicePlaying;
-        patch.enabled = !speaking || Mathf.Repeat(Time.unscaledTime * 9f, 1f) < 0.55f;
+        float amp = AudioManager.VoiceLevel;
+        float target = !speaking ? 0f
+            : amp > 0.0005f ? Mathf.Clamp01(amp * 12f)
+            : Mathf.Repeat(Time.unscaledTime * 9f, 1f) < 0.55f ? 1f : 0f;
+        openLevel = Mathf.MoveTowards(openLevel, target, Time.unscaledDeltaTime * 10f);
+        patch.enabled = openLevel < 0.5f;
     }
 }

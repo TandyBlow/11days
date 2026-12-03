@@ -190,6 +190,12 @@ public class KiraController : MonoBehaviour
                 if (newDay == 1) line = "你回来了。……这次，有些东西不一样了。";
                 else if (newDay == 2) line = "建造列表的最后，多了些我也看不懂的东西。你要试试吗？";
             }
+            // 每早的表情跟着台词走：第 9 天她嘴上说“相信我”
+            KiraExpression.State morningMood = newDay == 9 ? KiraExpression.State.Concealing
+                : newDay == 5 || newDay == 6 ? KiraExpression.State.Worried
+                : newDay == 7 ? KiraExpression.State.Cold
+                : KiraExpression.State.Soft;
+            KiraExpression.SetExpression(morningMood);
             ShowComment(line, 4.2f);
         }
     }

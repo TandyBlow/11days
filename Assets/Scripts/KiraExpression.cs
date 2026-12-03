@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>在立绘上叠加程序化五官层：不读 PNG 像素，不换美术。</summary>
 public class KiraExpression : MonoBehaviour
 {
-    public enum State { Soft, Warm, Worried, Grieving, Cold, Hollow, TurnedAway, Tearful }
+    public enum State { Soft, Warm, Worried, Grieving, Cold, Hollow, TurnedAway, Tearful, Confused, Concealing, Relieved }
 
     public static State Current { get; private set; } = State.Soft;
     private static readonly List<KiraExpression> Instances = new List<KiraExpression>();
@@ -19,7 +19,7 @@ public class KiraExpression : MonoBehaviour
 
     private RectTransform rect;
     private Image leftLid, rightLid, leftBrow, rightBrow;
-    private Image mouthMask, mouth, smile, leftTear, rightTear, leftBlush, rightBlush;
+    private Image mouthMask, mouth, smileL, smileR, leftTear, rightTear, leftBlush, rightBlush;
     private Image[] overlays;
     private Color[] baseColors;
     private Color tint = Color.white;
@@ -45,11 +45,14 @@ public class KiraExpression : MonoBehaviour
 
         leftLid = Overlay("KiraLidL", new Vector2(0.416f, 0.858f), new Vector2(44f, 22f), Skin);
         rightLid = Overlay("KiraLidR", new Vector2(0.558f, 0.862f), new Vector2(44f, 22f), Skin);
-        leftBrow = Overlay("KiraBrowL", new Vector2(0.419f, 0.872f), new Vector2(36f, 6f), Lash);
-        rightBrow = Overlay("KiraBrowR", new Vector2(0.558f, 0.876f), new Vector2(36f, 6f), Lash);
-        mouthMask = Overlay("KiraMouthMask", new Vector2(0.488f, 0.823f), new Vector2(38f, 20f), Skin);
-        mouth = Overlay("KiraMouth", new Vector2(0.488f, 0.823f), new Vector2(22f, 6f), MouthColor);
-        smile = Overlay("KiraSmile", new Vector2(0.514f, 0.816f), new Vector2(10f, 5f), Lash);
+        leftBrow = Overlay("KiraBrowL", new Vector2(0.419f, 0.872f), new Vector2(40f, 7f), Lash);
+        rightBrow = Overlay("KiraBrowR", new Vector2(0.558f, 0.876f), new Vector2(40f, 7f), Lash);
+        mouthMask = Overlay("KiraMouthMask", new Vector2(0.462f, 0.8296f), new Vector2(44f, 22f), Skin);
+        mouth = Overlay("KiraMouth", new Vector2(0.462f, 0.8296f), new Vector2(22f, 6f), MouthColor);
+        smileL = Overlay("KiraSmileL", new Vector2(0.4435f, 0.833f), new Vector2(10f, 4.5f), MouthColor);
+        smileR = Overlay("KiraSmileR", new Vector2(0.4805f, 0.833f), new Vector2(10f, 4.5f), MouthColor);
+        smileL.rectTransform.localEulerAngles = new Vector3(0f, 0f, -25f);
+        smileR.rectTransform.localEulerAngles = new Vector3(0f, 0f, 25f);
         leftTear = Overlay("KiraTearL", new Vector2(0.414f, 0.835f), new Vector2(8f, 22f), TearColor);
         rightTear = Overlay("KiraTearR", new Vector2(0.560f, 0.837f), new Vector2(8f, 22f), TearColor);
         leftBlush = Overlay("KiraBlushL", new Vector2(0.365f, 0.812f), new Vector2(34f, 16f), BlushColor);
@@ -57,7 +60,7 @@ public class KiraExpression : MonoBehaviour
         overlays = new[]
         {
             leftLid, rightLid, leftBrow, rightBrow, mouthMask,
-            mouth, smile, leftTear, rightTear, leftBlush, rightBlush,
+            mouth, smileL, smileR, leftTear, rightTear, leftBlush, rightBlush,
         };
         baseColors = new Color[overlays.Length];
 
@@ -126,10 +129,18 @@ public class KiraExpression : MonoBehaviour
         float tilt = raisedBrow ? 9f : loweredBrow ? -7f : 0f;
         leftBrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
         rightBrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -tilt);
+        if (state == State.Confused)
+        {
+            // 一边挑眉一边压眉，读作困惑
+            leftBrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, 10f);
+            rightBrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, 4f);
+        }
 
         eyelidBaseAlpha = state == State.TurnedAway ? 1f
                         : state == State.Hollow ? 0.9f
+                        : state == State.Relieved ? 0.55f
                         : state == State.Cold ? 0.45f
+                        : state == State.Concealing ? 0.35f
                         : state == State.Grieving ? 0.3f
                         : state == State.Worried || state == State.Tearful ? 0.15f
                         : 0f;
@@ -138,25 +149,34 @@ public class KiraExpression : MonoBehaviour
             ? new Vector2(24f, 4f)
             : state == State.Warm ? new Vector2(28f, 9f)
             : state == State.Grieving || state == State.Tearful ? new Vector2(23f, 6f)
+            : state == State.Concealing ? new Vector2(20f, 5f)
+            : state == State.Confused ? new Vector2(12f, 12f)
             : new Vector2(24f, 7f);
 
         float blushAlpha = state == State.Tearful ? 0.35f
                          : state == State.Warm ? 0.32f
+                         : state == State.Concealing ? 0.22f
+                         : state == State.Relieved ? 0.14f
                          : state == State.Soft ? 0.10f
                          : 0f;
-        float smileAlpha = state == State.Warm ? 0.55f : state == State.Tearful ? 0.35f : 0f;
+        float smileAlpha = state == State.Warm ? 0.55f
+                         : state == State.Relieved ? 0.45f
+                         : state == State.Tearful ? 0.35f
+                         : state == State.Concealing ? 0.28f
+                         : 0f;
 
         baseColors[0] = Skin;
         baseColors[1] = Skin;
-        baseColors[2] = new Color(Lash.r, Lash.g, Lash.b, loweredBrow ? 0.6f : 0.45f);
-        baseColors[3] = new Color(Lash.r, Lash.g, Lash.b, loweredBrow ? 0.6f : 0.45f);
-        baseColors[4] = new Color(Skin.r, Skin.g, Skin.b, 0.92f);
-        baseColors[5] = new Color(MouthColor.r, MouthColor.g, MouthColor.b, 0.72f);
-        baseColors[6] = new Color(Lash.r, Lash.g, Lash.b, smileAlpha);
-        baseColors[7] = new Color(TearColor.r, TearColor.g, TearColor.b, tears ? 0.9f : 0f);
+        baseColors[2] = new Color(Lash.r, Lash.g, Lash.b, loweredBrow ? 0.6f : 0.5f);
+        baseColors[3] = new Color(Lash.r, Lash.g, Lash.b, loweredBrow ? 0.6f : 0.5f);
+        baseColors[4] = new Color(Skin.r, Skin.g, Skin.b, 0.95f);
+        baseColors[5] = new Color(MouthColor.r, MouthColor.g, MouthColor.b, 0.8f);
+        baseColors[6] = new Color(MouthColor.r, MouthColor.g, MouthColor.b, smileAlpha);
+        baseColors[7] = new Color(MouthColor.r, MouthColor.g, MouthColor.b, smileAlpha);
         baseColors[8] = new Color(TearColor.r, TearColor.g, TearColor.b, tears ? 0.9f : 0f);
-        baseColors[9] = new Color(BlushColor.r, BlushColor.g, BlushColor.b, blushAlpha);
+        baseColors[9] = new Color(TearColor.r, TearColor.g, TearColor.b, tears ? 0.9f : 0f);
         baseColors[10] = new Color(BlushColor.r, BlushColor.g, BlushColor.b, blushAlpha);
+        baseColors[11] = new Color(BlushColor.r, BlushColor.g, BlushColor.b, blushAlpha);
 
         ApplyMirror(state == State.TurnedAway && !IsSuggestionPortrait);
         RefreshColors();
