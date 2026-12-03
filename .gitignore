@@ -103,3 +103,7 @@ ArtSource/Props/*.cs.txt
 
 # Python venvs
 .venv/
+
+# Acceptance recordings / TTS samples
+Recordings/
+Tools/voice/samples/
