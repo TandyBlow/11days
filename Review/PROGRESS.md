@@ -16,7 +16,7 @@
 - **配音字幕同步**：有语音的台词按音频时长逐字显示，气泡停留不短于语音；`KiraVoice.GetClip` 供字幕查询。
 - **三结局构图与 CG**：好/坏/真各用一张独立 SDXL 场景 CG（黎明岛、焦土废墟、樱花日出），琪拉按结局缩放/偏移、背景缩放不同；结算回望卡按文字收窄。截图 `presentation_ending_{good,bad,true}_cg.jpg`。
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
-- **构建内通关（最终 Round18 功能）**：234 MB（02:37 构建，含居民/顾客/结局构图/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 231，日志 0 Exception；CSV `evidence/round18_build_playthrough_build19.csv`。
+- **构建内通关（最终 Round18 功能）**：238 MB（03:56 构建，含居民/顾客/窗灯/结局 CG/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 230，日志 0 Exception；CSV `evidence/round18_build_playthrough_final.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
 - 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、1080p 建造/设置界面、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
@@ -72,9 +72,9 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（404,398,080 bytes）
-- SHA256 `158535c85d3b8ad617f347b028300d7a1475eae57eb073a6647ac5907f772f8a`
-- 内容：最终 234 MB Windows 构建、`Review/`、前五分钟/第十日+坏结局/好真结局/交互录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（411,105,280 bytes）
+- SHA256 `364e498345bfe29f4b58c0f1537437655012ac69a0169012c1a5c66d47fb7bb2`
+- 内容：最终 238 MB Windows 构建、`Review/`、前五分钟/第十日+坏结局/三种结局 CG/交互录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
 - 上一轮：`Acceptance_Round17_20261203.zip`（251 MB，SHA256 `b49ca7b3…a181`）。
 
 ## 已知问题
