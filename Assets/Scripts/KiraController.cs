@@ -33,7 +33,7 @@ public class KiraController : MonoBehaviour
 
     [Header("系统参数")]
     [Tooltip("基础检查间隔（秒），每隔这么久尝试触发一次通用建议")]
-    [SerializeField] private float generalCheckInterval = 30f; 
+    [SerializeField] private float generalCheckInterval = 45f;
     [Tooltip("建议显示时长（秒）")]
     [SerializeField] private float suggestionDisplayTime = 8f;
 
@@ -62,6 +62,15 @@ public class KiraController : MonoBehaviour
     public void SetExpression(KiraExpression.State state) => KiraExpression.SetExpression(state);
     public void ForceBlink() => KiraExpression.ForceBlinkAll();
 
+    public KiraLineEvent LastLineEvent { get; private set; }
+    public string LastLineText { get; private set; }
+    public bool SpeechBubbleVisible => bubbleRoot != null && bubbleRoot.gameObject.activeSelf;
+    public TextMeshProUGUI SpeechBubbleText => bubbleText;
+    public RectTransform SpeechBubbleRect => bubbleRoot;
+    public bool HasPlayedLine(KiraLineEvent evt) => playedLines.Contains(evt);
+    public bool IsSpeaking => isShowingSuggestion;
+    public bool CanShowSuggestion => !isShowingSuggestion && Time.unscaledTime >= nextSuggestionReadyAt;
+
     // 内部状态
     private Dictionary<SuggestionData, float> suggestionCooldowns = new Dictionary<SuggestionData, float>();
     private bool isShowingSuggestion = false;
@@ -69,6 +78,16 @@ public class KiraController : MonoBehaviour
     private float contextCheckTimer;
     private Image normalKiraImage;
     private Image suggestionKiraImage;
+
+    // 行为台词气泡：380×150，贴脸，30 字/秒打字机
+    private const float SpeechCharsPerSecond = 30f;
+    private const float SuggestionGlobalCooldown = 22f;
+    private static readonly Vector2 SpeechBubbleSize = new Vector2(380f, 150f);
+    private RectTransform bubbleRoot;
+    private TextMeshProUGUI bubbleText;
+    private readonly HashSet<KiraLineEvent> playedLines = new HashSet<KiraLineEvent>();
+    private KiraLine pendingLine;
+    private float nextSuggestionReadyAt;
 
     // 情境建议的检查顺序：越具体越先检查，避免只缺货的时候先弹出泛泛的闲聊
     private static readonly SuggestionTrigger[] ContextualTriggers =
@@ -102,16 +121,23 @@ public class KiraController : MonoBehaviour
         {
             Debug.LogWarning("KiraController：normalKiraVisual 上找不到 Image，立绘随天数变化不会生效。");
         }
+        BuildSpeechBubble();
     }
 
     private void OnEnable()
     {
         GameManager.OnDayStart += HandleDayStart;
+        GameManager.OnDayEnd += HandleDayEnd;
+        KiraMood.Changed += HandleMoodChanged;
     }
 
     private void OnDisable()
     {
         GameManager.OnDayStart -= HandleDayStart;
+        GameManager.OnDayEnd -= HandleDayEnd;
+        KiraMood.Changed -= HandleMoodChanged;
+        if (bubbleRoot != null) bubbleRoot.gameObject.SetActive(false);
+        isShowingSuggestion = false;
     }
 
     private static readonly string[] MorningLines =
@@ -124,7 +150,32 @@ public class KiraController : MonoBehaviour
     private void HandleDayStart(int newDay)
     {
         ApplyDayTint(newDay);
+        // 第 4 天和第 8 天的关键句必现，且各只出现一次
+        if (newDay == 4)
+        {
+            ShowLine(KiraLineEvent.DayFourHint);
+            return;
+        }
+        if (newDay == 8)
+        {
+            ShowLine(KiraLineEvent.DayEightDoubt);
+            return;
+        }
         StartCoroutine(MorningComment(newDay));
+    }
+
+    private void HandleDayEnd(int endedDay)
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null) return;
+        if (KiraMood.NotifyDayEnd(gm.money)) ShowLine(KiraLineEvent.CashHoard);
+    }
+
+    private void HandleMoodChanged()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null || gm.CurrentState != GameState.Normal) return;
+        KiraExpression.SetExpression(KiraMood.Expression);
     }
 
     private IEnumerator MorningComment(int newDay)
@@ -164,6 +215,34 @@ public class KiraController : MonoBehaviour
         }
     }
 
+    // 气泡放 mama 下，避免被 KiraIdle 的 0.75 缩放一起压小
+    private void BuildSpeechBubble()
+    {
+        Transform kiraRoot = normalKiraVisual != null ? normalKiraVisual.transform.parent : null;
+        Transform parent = kiraRoot != null ? kiraRoot.parent : transform;
+        if (parent == null) return;
+
+        bubbleRoot = UiKit.CreateRect("KiraSpeechBubble", parent);
+        bubbleRoot.anchorMin = bubbleRoot.anchorMax = Vector2.zero;
+        bubbleRoot.pivot = Vector2.zero;
+        bubbleRoot.anchoredPosition = new Vector2(300f, 560f);
+        bubbleRoot.sizeDelta = SpeechBubbleSize;
+        UiKit.AddImage(bubbleRoot, UiKit.PanelSprite, UiKit.Cream);
+        if (kiraRoot != null) bubbleRoot.SetSiblingIndex(kiraRoot.GetSiblingIndex() + 1);
+
+        var tail = UiKit.CreateRect("KiraSpeechTail", bubbleRoot);
+        tail.anchorMin = tail.anchorMax = Vector2.zero;
+        tail.sizeDelta = new Vector2(26f, 26f);
+        tail.anchoredPosition = new Vector2(14f, 30f);
+        tail.localEulerAngles = new Vector3(0f, 0f, 45f);
+        UiKit.AddImage(tail, UiKit.PanelSprite, UiKit.Cream);
+
+        bubbleText = UiKit.CreateText(bubbleRoot, "KiraSpeechText", "", 26f, Vector2.zero,
+            SpeechBubbleSize - new Vector2(40f, 26f), UiKit.Ink, TextAlignmentOptions.TopLeft);
+        bubbleText.enableWordWrapping = true;
+        bubbleRoot.gameObject.SetActive(false);
+    }
+
     private void Start()
     {
         // 确保游戏开始时显示的是普通立绘
@@ -172,8 +251,8 @@ public class KiraController : MonoBehaviour
         generalCheckTimer = generalCheckInterval;
         contextCheckTimer = contextCheckInterval;
 
-        // 表情是静态共享状态，重进场景要复位
-        KiraExpression.SetExpression(KiraExpression.State.Soft);
+        // 表情是静态共享状态，重进场景要复位；有情绪时按三轴优先级显示
+        KiraExpression.SetExpression(KiraMood.Expression);
 
         // 进入场景时 GameManager 可能还没跑完 Start，这里主动补一次，避免第一天是原色、第二天才突然变暗
         GameManager gm = GameManager.Instance;
@@ -200,8 +279,15 @@ public class KiraController : MonoBehaviour
             }
         }
 
-        // 如果正在显示建议或游戏不处于Normal状态，则不进行新的建议检查
+        // 建造状态会打开右侧菜单，气泡先让位
         GameManager gm = GameManager.Instance;
+        if (gm != null && gm.CurrentState == GameState.Building
+            && bubbleRoot != null && bubbleRoot.gameObject.activeSelf)
+        {
+            bubbleRoot.gameObject.SetActive(false);
+        }
+
+        // 如果正在显示建议或游戏不处于Normal状态，则不进行新的建议检查
         if (gm == null || isShowingSuggestion || gm.CurrentState != GameState.Normal)
         {
             return;
@@ -235,7 +321,7 @@ public class KiraController : MonoBehaviour
     /// 尝试用指定触发器弹一条建议。返回是否真的弹了（调用方靠它决定还要不要试下一个触发器）。
     public bool TryShowSuggestion(SuggestionTrigger triggerType)
     {
-        if (isShowingSuggestion) return false;
+        if (!CanShowSuggestion) return false;
         if (suggestionDatabase == null) return false;
 
         GameManager gm = GameManager.Instance;
@@ -320,49 +406,108 @@ public class KiraController : MonoBehaviour
 
     private string pendingComment;
 
-    /// <summary>不记账的随口台词（每日问候、放置建筑时的点评）。</summary>
+    /// <summary>不记账的随口台词（每日问候、放置建筑时的点评），走奶油气泡和 Kira_01。</summary>
     public void ShowComment(string text, float duration = 4f)
     {
         if (string.IsNullOrEmpty(text)) return;
         if (isShowingSuggestion)
         {
-            // 正在举牌时先排队，尤其是真建筑那句“这是什么？”不能丢
+            // 正在说话时先排队，尤其是真建筑那句“这是什么？”不能丢
             pendingComment = text;
             return;
         }
-        StartCoroutine(ShowCommentCoroutine(text, duration));
+        StartCoroutine(ShowBubbleCoroutine(text, duration));
     }
 
-    private void FlushPendingComment()
+    /// <summary>行为/关键节拍台词；同一事件的一次性台词只播一次。</summary>
+    public bool ShowLine(KiraLineEvent evt)
     {
+        int day = GameManager.Instance != null ? GameManager.Instance.day : 1;
+        KiraLine line = KiraLineBank.Pick(evt, day, playedLines);
+        if (line == null) return false;
+
+        if (isShowingSuggestion)
+        {
+            // 一次性关键句不能被随口点评顶掉
+            if (pendingLine == null || !pendingLine.Once) pendingLine = line;
+            return true;
+        }
+        PlayLine(line);
+        return true;
+    }
+
+    private void PlayLine(KiraLine line)
+    {
+        if (line == null) return;
+        if (line.Once) playedLines.Add(line.Evt);
+        LastLineEvent = line.Evt;
+        LastLineText = line.Text;
+        KiraExpression.SetExpression(line.Expression);
+        StartCoroutine(ShowBubbleCoroutine(line.Text, line.Hold));
+    }
+
+    private void FlushPending()
+    {
+        if (pendingLine != null)
+        {
+            KiraLine line = pendingLine;
+            pendingLine = null;
+            PlayLine(line);
+            return;
+        }
         if (string.IsNullOrEmpty(pendingComment)) return;
         string next = pendingComment;
         pendingComment = null;
-        StartCoroutine(ShowCommentCoroutine(next, 3.4f));
+        StartCoroutine(ShowBubbleCoroutine(next, 3.4f));
     }
 
-    private IEnumerator ShowCommentCoroutine(string text, float duration)
+    private IEnumerator ShowBubbleCoroutine(string text, float hold)
     {
         isShowingSuggestion = true;
-        if (suggestionText != null) suggestionText.text = text;
-        if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
-        if (suggestionKiraVisual != null)
-        {
-            suggestionKiraVisual.SetActive(true);
-            StartCoroutine(PopIn(suggestionKiraVisual.transform));
-        }
-        AudioManager.PlaySfx("kira", 0.55f);
-        yield return new WaitForSeconds(duration);
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
+
+        if (bubbleRoot != null && bubbleText != null)
+        {
+            bubbleRoot.gameObject.SetActive(true);
+            bubbleText.text = text;
+            bubbleText.maxVisibleCharacters = 0;
+            bubbleText.ForceMeshUpdate();
+            int total = bubbleText.textInfo.characterCount;
+            float perChar = 1f / SpeechCharsPerSecond;
+            float elapsed = 0f;
+            int visible = 0;
+            while (visible < total)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                int target = Mathf.Min(total, Mathf.FloorToInt(elapsed / perChar));
+                if (target != visible)
+                {
+                    visible = target;
+                    bubbleText.maxVisibleCharacters = visible;
+                }
+                yield return null;
+            }
+            bubbleText.maxVisibleCharacters = total;
+            AudioManager.PlaySfx("kira", 0.55f);
+            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f, hold));
+            bubbleRoot.gameObject.SetActive(false);
+        }
+        else
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f, hold));
+        }
+
         isShowingSuggestion = false;
-        FlushPendingComment();
+        FlushPending();
     }
 
     // 显示建议的协程
     private IEnumerator ShowSuggestionCoroutine(SuggestionData suggestion)
     {
         isShowingSuggestion = true;
+        nextSuggestionReadyAt = Time.unscaledTime + SuggestionGlobalCooldown;
+        if (bubbleRoot != null) bubbleRoot.gameObject.SetActive(false);
 
         // 1. 设置文本内容
         if (suggestionText != null) suggestionText.text = suggestion.suggestionText;
@@ -390,7 +535,7 @@ public class KiraController : MonoBehaviour
         suggestionCooldowns[suggestion] = suggestion.cooldown;
         if (!cooldownKeys.Contains(suggestion)) cooldownKeys.Add(suggestion);
         isShowingSuggestion = false;
-        FlushPendingComment();
+        FlushPending();
     }
 
     private IEnumerator PopIn(Transform target)

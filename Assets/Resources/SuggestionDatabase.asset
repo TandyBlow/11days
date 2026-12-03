@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: SuggestionDatabase
   m_EditorClassIdentifier: 
   allSuggestions:
-  - {fileID: 11400000, guid: 7613515106534bd4ab1790425c465ed4, type: 2}
   - {fileID: 11400000, guid: 867221cb2c8486940a9e79568bcc424f, type: 2}
   - {fileID: 11400000, guid: 8f7150a9a1963cd4fbb1025508a4e9b2, type: 2}
   - {fileID: 11400000, guid: 525873ba2c25d1b4992ad7eb9b24e663, type: 2}
@@ -23,7 +22,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e81a159cade2bf04a8a51cb3d71a8520, type: 2}
   - {fileID: 11400000, guid: 704e96ed2284d5446b4f0160d711dad8, type: 2}
   - {fileID: 11400000, guid: 75c38041d1d81754cadd1083157aff59, type: 2}
-  - {fileID: 11400000, guid: f63c245bd7afe1c47af06049436bf1a3, type: 2}
   - {fileID: 11400000, guid: 022f7580e3ec23f4e92fd785ed4f1097, type: 2}
   - {fileID: 11400000, guid: 852b0742a9990c043810e8a830f891c5, type: 2}
   - {fileID: 11400000, guid: 885eb0e7d4bc2ba46acc7925aa98c00f, type: 2}
@@ -37,7 +35,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3ec91cf5757209c4b9febd35bc4131e6, type: 2}
   - {fileID: 11400000, guid: 6eeca4eecd1a0124c95efa8abdc0b927, type: 2}
   - {fileID: 11400000, guid: 49292dc6bfdbf7e49b5fb55920be6984, type: 2}
-  - {fileID: 11400000, guid: 67f7681cf5264a842955074e5bddfb4b, type: 2}
   - {fileID: 11400000, guid: c7df31ae2914f3940a05c694ae4ec6b4, type: 2}
   - {fileID: 11400000, guid: 616ace655b2cb1c41a526360f5adf207, type: 2}
   - {fileID: 11400000, guid: aa4ebb16c8fbb764883368e1ea711c11, type: 2}

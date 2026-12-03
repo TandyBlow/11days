@@ -269,6 +269,7 @@ public class FinaleManager : MonoBehaviour
             }
 
             presentation.ShowWaveBanner(wave + 1, counts.Length, counts[wave]);
+            if (wave == 0) presentation.NotifyFirstWave();
             if (wave > 0)
             {
                 AudioManager.PlaySfx("monster_spawn", 0.9f);

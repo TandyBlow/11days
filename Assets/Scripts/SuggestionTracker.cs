@@ -66,14 +66,18 @@ public static class SuggestionTracker
     /// 结局结算文案。刻意不给“正确答案”，只把账摊开。
     public static string BuildEndingLine()
     {
-        if (shownCount <= 0) return string.Empty;
+        string decision = KiraMood.HeededCount + KiraMood.IgnoredCount > 0
+            ? $"\n你听了她 {KiraMood.HeededCount} 次，没听 {KiraMood.IgnoredCount} 次。"
+            : string.Empty;
+
+        if (shownCount <= 0) return decision.TrimStart('\n');
 
         if (misleadingCount <= 0)
         {
-            return $"她给过你 {shownCount} 条建议。\n一条都没骗你。";
+            return $"她给过你 {shownCount} 条建议。\n一条都没骗你。" + decision;
         }
 
-        string line = $"她给过你 {shownCount} 条建议。\n其中 {misleadingCount} 条，是想让你输。";
+        string line = $"她给过你 {shownCount} 条建议。\n其中 {misleadingCount} 条，是想让你输。" + decision;
 
         if (misleadingTexts.Count > 0)
         {

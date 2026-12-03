@@ -3275,7 +3275,7 @@ MonoBehaviour:
   normalKiraVisual: {fileID: 1371303098}
   suggestionKiraVisual: {fileID: 923007320}
   suggestionText: {fileID: 879864929}
-  generalCheckInterval: 15
+  generalCheckInterval: 45
   suggestionDisplayTime: 5
   firstDayTint: {r: 1, g: 1, b: 1, a: 1}
   finalDayTint: {r: 1, g: 0.82, b: 0.77, a: 1}

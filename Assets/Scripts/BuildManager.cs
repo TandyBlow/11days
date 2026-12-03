@@ -264,12 +264,22 @@ public class BuildManager : MonoBehaviour
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
         GameManager.Instance.RequestEnterNormalMode();
 
-        // 二周目的“真建筑”被放下时，琪拉只会说一句“这是什么？”
-        // 这是玩家能发现真建筑存在的唯一线索，不能省，也不能被建议队列吞掉。
+        // 行为台词走气泡；真建筑那句“这是什么？”是唯一线索，不能省。
+        bool moodSignal = KiraMood.NotifyPlaced(placingBuilding);
         if (KiraController.Instance != null)
         {
-            if (placingBuilding.isTrueVersion) KiraController.Instance.ShowComment("这是什么？", 4f);
-            else KiraController.Instance.ShowComment(PlacementComment(placingBuilding), 3.4f);
+            bool lineShown = false;
+            if (!placingBuilding.isTrueVersion)
+            {
+                if (moodSignal && placingBuilding.buildingType == BuildingType.Residential
+                    && KiraMood.HousingBuiltCount >= 2)
+                    lineShown = KiraController.Instance.ShowLine(KiraLineEvent.HousingBoom);
+                else if (moodSignal && placingBuilding.buildingType == BuildingType.Decoration)
+                    lineShown = KiraController.Instance.ShowLine(KiraLineEvent.DefenseBuilt);
+            }
+            if (!lineShown) KiraController.Instance.ShowComment(
+                placingBuilding.isTrueVersion ? "这是什么？" : PlacementComment(placingBuilding),
+                placingBuilding.isTrueVersion ? 4f : 3.4f);
         }
 
         // 放下/拆掉建筑就落一次盘，避免中途退出丢掉整天的布置
@@ -493,6 +503,16 @@ public class BuildManager : MonoBehaviour
 
         // 人口由场上的住宅推导，拆掉住宅后必须重算
         GameManager.Instance.RecalculatePopulation();
+
+        // 拆除是砍树/拆房的即时来源；台词走气泡
+        bool moodSignal = KiraMood.NotifyDemolished(data);
+        if (KiraController.Instance != null)
+        {
+            if (data.buildingType == BuildingType.Residential)
+                KiraController.Instance.ShowLine(KiraLineEvent.HouseDemolished);
+            else if (moodSignal)
+                KiraController.Instance.ShowLine(KiraLineEvent.TreeCut);
+        }
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
@@ -879,6 +899,21 @@ public class BuildManager : MonoBehaviour
     public GridSystem GetGrid()
     {
         return grid;
+    }
+
+    // 按类型/资产名数建筑；KiraMood 读档重建用
+    public int CountBuildings(BuildingType type, string assetName = null)
+    {
+        if (grid == null) return 0;
+        int count = 0;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingData data = placed != null ? placed.GetBuildingData() : null;
+            if (data == null || data.buildingType != type) continue;
+            if (assetName != null && data.name != assetName) continue;
+            count++;
+        }
+        return count;
     }
 
     // ------------------------------------------------------------------ 批处理

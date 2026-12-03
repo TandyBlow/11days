@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
     // 晨间焦点只在本日有效，读档回 None
     public DailyFocus CurrentFocus { get; private set; }
     public DailyFocus RecommendedFocus { get; private set; }
+    public bool RecommendedFocusMisleading { get; private set; }
     public bool DawnChoicePending { get; private set; }
     private float dawnChoiceTimer;
 
@@ -131,6 +132,7 @@ public class GameManager : MonoBehaviour
             // 初始布局是“已经建好的镇子”，不能变成一堆工地
             BuildManager.Instance.CompleteAllConstruction();
         }
+        RecalculateKiraMood();
         StartNewDay();
     }
 
@@ -247,6 +249,8 @@ public class GameManager : MonoBehaviour
         DawnChoicePending = true;
         dawnChoiceTimer = DawnChoiceSeconds;
         UpdateGameState(GameState.Normal);
+        // 晨间台词可能带自己的表情，先按情绪定底色，再让 OnDayStart 覆盖
+        KiraExpression.SetExpression(KiraMood.Expression);
         OnDayStart?.Invoke(day);
         DawnFocusCard.Show(day, RecommendedFocus);
     }
@@ -258,7 +262,13 @@ public class GameManager : MonoBehaviour
         DawnChoicePending = false;
         CurrentFocus = focus;
         dawnChoiceTimer = 0f;
-        // K2 落地时在这里记 WarningHeeded
+        if (focus == DailyFocus.None) return;
+        if (focus != RecommendedFocus)
+        {
+            KiraMood.Notify(KiraSignal.WarningIgnored);
+            return;
+        }
+        KiraMood.Notify(RecommendedFocusMisleading ? KiraSignal.MisleadingTrusted : KiraSignal.WarningHeeded);
     }
 
     private DailyFocus PickRecommendedFocus()
@@ -271,11 +281,17 @@ public class GameManager : MonoBehaviour
         else honest = DailyFocus.Shop;
 
         // 沿用建议的误导概率：越往后琪拉越可能指错方向
+        RecommendedFocusMisleading = false;
         float misleadingChance = Mathf.Clamp01((day - 1) / 8f);
         if (UnityEngine.Random.value < misleadingChance)
         {
             DailyFocus[] alternatives = { DailyFocus.Farm, DailyFocus.Shop, DailyFocus.Build };
-            honest = alternatives[UnityEngine.Random.Range(0, alternatives.Length)];
+            DailyFocus picked = alternatives[UnityEngine.Random.Range(0, alternatives.Length)];
+            if (picked != honest)
+            {
+                honest = picked;
+                RecommendedFocusMisleading = true;
+            }
         }
         return honest;
     }
@@ -372,7 +388,18 @@ public class GameManager : MonoBehaviour
         SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);
         BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
+        RecalculateKiraMood();
         StartNewDay();
+    }
+
+    // 情绪不进存档：读档/新开局按世界重建，不携带上一局
+    private void RecalculateKiraMood()
+    {
+        int trees = BuildManager.Instance != null
+            ? BuildManager.Instance.CountBuildings(BuildingType.Decoration, "Decoration_01")
+            : 0;
+        KiraMood.RecalculateFromWorld(day, population, trees, money,
+            SuggestionTracker.ShownCount, SuggestionTracker.MisleadingCount);
     }
 
     public void RequestEnterBuildMode(BuildingData buildingToBuild)

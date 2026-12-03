@@ -17,6 +17,15 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI waveTitle;
     private TextMeshProUGUI waveSub;
     private TextMeshProUGUI kiraTag;
+    private RectTransform finaleKiraRoot;
+    private Image finaleKiraSign;
+    private bool reversalShown;
+    private KiraLineEvent lastKiraLine;
+    private static readonly Vector2 FinaleKiraPosition = new Vector2(60f, -40f);
+    private const float FinaleKiraScale = 0.55f;
+    // 立绘 pivot 居中，锚点要补偿半宽
+    private static Vector2 FinaleKiraPivotPosition =>
+        new Vector2(FinaleKiraPosition.x + 649f * FinaleKiraScale * 0.5f, FinaleKiraPosition.y);
     private Image subtitleBacking;
     private Image waveTitleBacking;
     private Image waveSubBacking;
@@ -79,6 +88,7 @@ public class FinalePresentation : MonoBehaviour
         BuildTitle();
         BuildWaveBanner();
         BuildBattleChip();
+        BuildFinaleKira();
         BuildEnding();
     }
 
@@ -130,18 +140,19 @@ public class FinalePresentation : MonoBehaviour
         title.enableWordWrapping = false;
         title.alpha = 0f;
 
+        // 字幕右移并收窄，给左侧战场立绘让位
         subtitleBackingOpacity = 0.42f;
-        subtitleBacking = BuildBacking("SubtitleBacking", new Vector2(0f, -420f),
-            new Vector2(1200f, 110f), subtitleBackingOpacity);
-        subtitle = UiKit.CreateText(transform, "Subtitle", "", 36f, new Vector2(0f, -420f),
-            new Vector2(1180f, 100f), new Color(0.98f, 0.95f, 0.9f));
+        subtitleBacking = BuildBacking("SubtitleBacking", new Vector2(140f, -420f),
+            new Vector2(1040f, 110f), subtitleBackingOpacity);
+        subtitle = UiKit.CreateText(transform, "Subtitle", "", 36f, new Vector2(140f, -420f),
+            new Vector2(1000f, 100f), new Color(0.98f, 0.95f, 0.9f));
         subtitle.alpha = 0f;
         ApplyOutline(subtitle);
 
         kiraTagBackingOpacity = 0.5f;
-        kiraTagBacking = BuildBacking("KiraTagBacking", new Vector2(0f, -350f),
+        kiraTagBacking = BuildBacking("KiraTagBacking", new Vector2(140f, -350f),
             new Vector2(120f, 40f), kiraTagBackingOpacity);
-        kiraTag = UiKit.CreateText(transform, "KiraTag", "琪拉", 24f, new Vector2(0f, -350f),
+        kiraTag = UiKit.CreateText(transform, "KiraTag", "琪拉", 24f, new Vector2(140f, -350f),
             new Vector2(110f, 32f), new Color(0.98f, 0.9f, 0.8f));
         kiraTag.alpha = 0f;
     }
@@ -184,6 +195,39 @@ public class FinalePresentation : MonoBehaviour
     public TextMeshProUGUI BattleChipText => battleChip;
     public bool BattleChipVisible => battleChipRoot != null && battleChipRoot.gameObject.activeSelf;
     public int BattleChipPulseCount => lossPulses;
+
+    // F7：战场立绘独立于被隐藏的 HUD；Kira 不参与居民/真结局判定
+    public bool KiraVisible => finaleKiraRoot != null && finaleKiraRoot.gameObject.activeSelf;
+    public bool ReversalShown => reversalShown;
+    public KiraExpression.State CurrentExpression => KiraExpression.Current;
+    public KiraLineEvent LastKiraLine => lastKiraLine;
+    public string LastKiraLineId => lastKiraLine.ToString();
+
+    // 独立 Canvas 立绘；HUD 父级会被终局隐藏
+    private void BuildFinaleKira()
+    {
+        Sprite portrait = KiraController.Instance != null ? KiraController.Instance.PortraitSprite : null;
+        Sprite sign = KiraController.Instance != null ? KiraController.Instance.SuggestionSprite : null;
+        finaleKiraRoot = BuildFinaleKiraImage("FinaleKira", portrait);
+        RectTransform signRoot = BuildFinaleKiraImage("FinaleKiraSign", sign);
+        finaleKiraSign = signRoot.GetComponent<Image>();
+        finaleKiraRoot.gameObject.SetActive(false);
+        signRoot.gameObject.SetActive(false);
+    }
+
+    private RectTransform BuildFinaleKiraImage(string name, Sprite sprite)
+    {
+        var rt = UiKit.CreateRect(name, transform);
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = FinaleKiraPivotPosition;
+        rt.sizeDelta = new Vector2(649f, 1009f);
+        rt.localScale = Vector3.one * FinaleKiraScale;
+        var image = UiKit.AddImage(rt, sprite, Color.white);
+        image.raycastTarget = false;
+        if (sprite != null && rt.GetComponent<KiraExpression>() == null) rt.gameObject.AddComponent<KiraExpression>();
+        return rt;
+    }
 
     private Image BuildBacking(string name, Vector2 position, Vector2 size, float alpha)
     {
@@ -245,9 +289,85 @@ public class FinalePresentation : MonoBehaviour
 
     public void Begin()
     {
+        ShowFinaleKira();
         StartCoroutine(FadeImage(vignette, 1f, 1.2f));
         StartCoroutine(WorldTintRoutine());
         StartCoroutine(IntroSequence());
+    }
+
+    private void ShowFinaleKira()
+    {
+        if (finaleKiraRoot == null) return;
+        finaleKiraRoot.localScale = Vector3.one * FinaleKiraScale;
+        finaleKiraRoot.gameObject.SetActive(true);
+        KiraExpression.SetExpression(KiraMood.Expression);
+    }
+
+    private void HideFinaleKira()
+    {
+        if (finaleKiraRoot != null) finaleKiraRoot.gameObject.SetActive(false);
+        if (finaleKiraSign != null)
+        {
+            finaleKiraSign.gameObject.SetActive(false);
+            finaleKiraSign.rectTransform.localEulerAngles = Vector3.zero;
+            finaleKiraSign.rectTransform.anchoredPosition = FinaleKiraPivotPosition;
+        }
+    }
+
+    /// <summary>第一波从住宅涌出时反转；只触发一次。</summary>
+    public void NotifyFirstWave()
+    {
+        TriggerReversal();
+    }
+
+    private void TriggerReversal()
+    {
+        if (reversalShown || !KiraVisible) return;
+        reversalShown = true;
+        lastKiraLine = KiraLineEvent.FirstWave;
+
+        string line = KiraLineBank.ReversalText(KiraMood.Resentment, SuggestionTracker.MisleadingCount);
+        ShowSubtitle("琪拉：" + line, 4f);
+        nextBattleLineTime = Mathf.Max(nextBattleLineTime, Time.unscaledTime + 4.5f);
+        KiraExpression.SetExpression(KiraExpression.State.Hollow);
+        if (finaleKiraRoot != null)
+        {
+            Vector3 scale = finaleKiraRoot.localScale;
+            finaleKiraRoot.localScale = new Vector3(-Mathf.Abs(scale.x), scale.y, scale.z);
+        }
+        if (finaleKiraSign != null) StartCoroutine(ReversalSignRoutine());
+    }
+
+    // 举牌只在反转瞬间出现：-8°、下坠 30px、0.5s 淡出
+    private IEnumerator ReversalSignRoutine()
+    {
+        RectTransform rt = finaleKiraSign.rectTransform;
+        rt.anchoredPosition = FinaleKiraPivotPosition;
+        rt.localEulerAngles = new Vector3(0f, 0f, -8f);
+        Color color = finaleKiraSign.color;
+        color.a = 1f;
+        finaleKiraSign.color = color;
+        rt.gameObject.SetActive(true);
+
+        float timer = 0f;
+        while (timer < 0.5f)
+        {
+            timer += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(timer / 0.5f);
+            rt.anchoredPosition = FinaleKiraPivotPosition + new Vector2(0f, -30f * k);
+            color.a = 1f - k;
+            finaleKiraSign.color = color;
+            yield return null;
+        }
+        rt.gameObject.SetActive(false);
+        rt.localEulerAngles = Vector3.zero;
+        rt.anchoredPosition = FinaleKiraPivotPosition;
+    }
+
+    private void ShowKiraLine(KiraLineEvent evt, float fallbackHold)
+    {
+        KiraLine line = KiraLineBank.Pick(evt, 10);
+        ShowSubtitle("琪拉：" + (line != null ? line.Text : ""), line != null ? line.Hold : fallbackHold);
     }
 
     // 世界色罩：琥珀 → 余烬红 → 黎明；相机背景同步，避免天空穿帮
@@ -322,25 +442,33 @@ public class FinalePresentation : MonoBehaviour
             int shownWaves = Mathf.Max(shownWave, totalWaves);
             battleChip.text = $"第 {shownWave}/{shownWaves} 波 · 影子 {aliveMonsters}/{totalMonsters} · 建筑 {aliveBuildings}/{totalBuildings}";
             battleChipRoot.gameObject.SetActive(true);
-            if (lastAliveBuildings >= 0 && aliveBuildings < lastAliveBuildings) PulseBattleChip();
+            if (lastAliveBuildings >= 0 && aliveBuildings < lastAliveBuildings)
+            {
+                PulseBattleChip();
+                TriggerReversal();
+            }
             lastAliveBuildings = aliveBuildings;
         }
 
         // 两句阈值台词可能在同一秒触发；加冷却，避免后一句把前一句顶掉
         if (Time.unscaledTime < nextBattleLineTime) return;
 
-        if (!halfMonstersLine && totalMonsters > 0 && aliveMonsters <= totalMonsters * 0.5f)
+        // 第一波只占 40%，怪物过半会立刻误触发；留到最后一波再报
+        if (!halfMonstersLine && wave >= totalWaves
+            && totalMonsters > 0 && aliveMonsters <= totalMonsters * 0.5f)
         {
             halfMonstersLine = true;
             nextBattleLineTime = Time.unscaledTime + 4.5f;
-            ShowSubtitle("琪拉：为什么……你还要相信我呢？", 3.2f);
+            TriggerReversal();
+            ShowKiraLine(KiraLineEvent.HalfMonsters, 3.2f);
             return;
         }
         if (!halfBuildingsLine && totalBuildings > 0 && aliveBuildings <= totalBuildings * 0.5f)
         {
             halfBuildingsLine = true;
             nextBattleLineTime = Time.unscaledTime + 4.5f;
-            ShowSubtitle("琪拉：这次，也一样。", 3.0f);
+            TriggerReversal();
+            ShowKiraLine(KiraLineEvent.HalfBuildings, 3f);
         }
     }
 
@@ -373,7 +501,7 @@ public class FinalePresentation : MonoBehaviour
 
     public void ShowHeartLine()
     {
-        ShowSubtitle("琪拉：那个东西……你从哪里找来的？", 3.6f);
+        ShowKiraLine(KiraLineEvent.HeartSeen, 3.6f);
     }
 
     private void BuildEnding()
@@ -443,9 +571,10 @@ public class FinalePresentation : MonoBehaviour
 
         endingRecapLabel = UiKit.CreateText(root, "RecapLabel", "她说过的话", 22f, new Vector2(0f, -112f),
             new Vector2(1000f, 30f), new Color(0.64f, 0.58f, 0.5f));
-        endingRecap = UiKit.CreateText(root, "EndRecap", "", 25f, new Vector2(0f, -192f),
-            new Vector2(1020f, 110f), new Color(0.68f, 0.62f, 0.54f));
-        endingRecap.lineSpacing = 8f;
+        // 多了一行听劝计数，缩字号避免压到统计行
+        endingRecap = UiKit.CreateText(root, "EndRecap", "", 23f, new Vector2(0f, -192f),
+            new Vector2(1020f, 130f), new Color(0.68f, 0.62f, 0.54f));
+        endingRecap.lineSpacing = 6f;
         endingStats = UiKit.CreateText(root, "Stats", "", 20f, new Vector2(0f, -272f),
             new Vector2(1000f, 28f), new Color(0.55f, 0.5f, 0.44f));
 
@@ -519,6 +648,13 @@ public class FinalePresentation : MonoBehaviour
         if (kiraTag != null) kiraTag.alpha = subtitle != null ? subtitle.alpha : 0f;
         SyncBacking(kiraTagBacking, kiraTag, kiraTagBackingOpacity);
 
+        // 反转后保持镜像，别被后续表情重置翻回来
+        if (reversalShown && KiraVisible)
+        {
+            Vector3 scale = finaleKiraRoot.localScale;
+            finaleKiraRoot.localScale = new Vector3(-Mathf.Abs(scale.x), scale.y, scale.z);
+        }
+
         if (endingRoot == null || !endingRoot.activeSelf) return;
 
         float dt = Time.unscaledDeltaTime;
@@ -545,6 +681,7 @@ public class FinalePresentation : MonoBehaviour
     {
         returnClicked = false;
         HideBattleHud();
+        HideFinaleKira();
         yield return new WaitForEndOfFrame();
         CaptureIsland();
 
@@ -610,11 +747,14 @@ public class FinalePresentation : MonoBehaviour
             }
         }
 
+        KiraLineEvent endEvent = isTrue ? KiraLineEvent.TrueEnd
+                              : isBad ? KiraLineEvent.BadEnd
+                              : KiraLineEvent.GoodEnd;
+        KiraLine endLine = KiraLineBank.Pick(endEvent, 10);
+        lastKiraLine = endEvent;
         endingTitle.text = isTrue ? "真结局" : isBad ? "坏结局" : "好结局";
         endingBody.text = narrative;
-        endingKiraLine.text = isTrue ? "琪拉：谢谢你，记得我。"
-                          : isBad ? "琪拉：下一次，别再相信我。"
-                          : "琪拉：这次，你活下来了。";
+        endingKiraLine.text = "琪拉：" + (endLine != null ? endLine.Text : "");
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
