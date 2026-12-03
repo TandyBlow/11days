@@ -416,38 +416,46 @@ public class FinaleTests
             yield return null;
         }
 
-        var capture = presentation.EndingBackdropTexture as RenderTexture;
-        Assert.IsNotNull(capture, "结局背景没有捕获岛屿");
-        Assert.Greater(capture.width, 0);
-        Assert.Greater(capture.height, 0);
+        Texture backdrop = presentation.EndingBackdropTexture;
+        Assert.IsNotNull(backdrop, "结局背景没有捕获岛屿或 CG");
+        Assert.Greater(backdrop.width, 0);
+        Assert.Greater(backdrop.height, 0);
 
-        // 采样像素方差，确认不是纯色
-        RenderTexture previous = RenderTexture.active;
-        RenderTexture.active = capture;
-        var readback = new Texture2D(capture.width, capture.height, TextureFormat.RGB24, false);
-        readback.ReadPixels(new Rect(0, 0, capture.width, capture.height), 0, 0);
-        readback.Apply();
-        RenderTexture.active = previous;
-
-        Color32[] pixels = readback.GetPixels32();
-        double sum = 0.0;
-        double sumSquares = 0.0;
-        int samples = 0;
-        for (int y = 0; y < capture.height; y += 16)
+        if (backdrop is RenderTexture capture)
         {
-            for (int x = 0; x < capture.width; x += 16)
+            // 采样像素方差，确认不是纯色
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = capture;
+            var readback = new Texture2D(capture.width, capture.height, TextureFormat.RGB24, false);
+            readback.ReadPixels(new Rect(0, 0, capture.width, capture.height), 0, 0);
+            readback.Apply();
+            RenderTexture.active = previous;
+
+            Color32[] pixels = readback.GetPixels32();
+            double sum = 0.0;
+            double sumSquares = 0.0;
+            int samples = 0;
+            for (int y = 0; y < capture.height; y += 16)
             {
-                Color32 pixel = pixels[y * capture.width + x];
-                double luminance = (pixel.r + pixel.g + pixel.b) / 3.0;
-                sum += luminance;
-                sumSquares += luminance * luminance;
-                samples++;
+                for (int x = 0; x < capture.width; x += 16)
+                {
+                    Color32 pixel = pixels[y * capture.width + x];
+                    double luminance = (pixel.r + pixel.g + pixel.b) / 3.0;
+                    sum += luminance;
+                    sumSquares += luminance * luminance;
+                    samples++;
+                }
             }
+            Object.Destroy(readback);
+            double mean = sum / samples;
+            double variance = sumSquares / samples - mean * mean;
+            Assert.Greater(variance, 8.0, "结局背景是纯色，没有岛");
         }
-        Object.Destroy(readback);
-        double mean = sum / samples;
-        double variance = sumSquares / samples - mean * mean;
-        Assert.Greater(variance, 8.0, "结局背景是纯色，没有岛");
+        else
+        {
+            Assert.IsTrue(backdrop.name.StartsWith("ending_"), "结局背景既不是岛景也不是 CG");
+            Assert.Greater(backdrop.width, 1000, "结局 CG 分辨率不足");
+        }
 
         Assert.AreEqual(KiraExpression.State.Warm, KiraExpression.Current, "好结局琪拉表情不对");
         Assert.IsNotNull(presentation.EndingKiraRect, "结局没有琪拉立绘");

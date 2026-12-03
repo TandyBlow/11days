@@ -810,6 +810,15 @@ public class FinalePresentation : MonoBehaviour
         Color tint = isTrue ? new Color(1f, 0.92f, 0.78f)
                    : isBad ? new Color(0.62f, 0.6f, 0.58f)
                    : new Color(0.72f, 0.82f, 1f);
+        // 三种结局各用一张独立 CG；没有 CG 时退回玩家岛景截图
+        Texture2D endingCg = hasCapture
+            ? Resources.Load<Texture2D>("Ending/ending_" + kind + "_bg")
+            : null;
+        if (endingCg != null)
+        {
+            endingBackground.texture = endingCg;
+            tint = Color.white;
+        }
         Color bg = hasCapture ? tint : fallback;
         endingBackground.color = new Color(bg.r, bg.g, bg.b, 0f);
         // 真结局用暖色亮渐变托住深色字，其余用暗渐变
@@ -872,6 +881,14 @@ public class FinalePresentation : MonoBehaviour
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
+        // 卡片跟着文字收窄，短句不再撑出一大块空面板
+        if (endingRecapBg != null)
+        {
+            Vector2 pref = endingRecap.GetPreferredValues(endingRecap.text, 1020f, 0f);
+            ((RectTransform)endingRecapBg.transform).sizeDelta = new Vector2(
+                Mathf.Clamp(pref.x + 90f, 380f, 1060f),
+                Mathf.Clamp(pref.y + 56f, 96f, 170f));
+        }
 
         int buildingCount = 0;
         if (BuildManager.Instance != null && BuildManager.Instance.GetGrid() != null)
