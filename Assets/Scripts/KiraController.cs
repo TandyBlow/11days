@@ -466,6 +466,7 @@ public class KiraController : MonoBehaviour
     private IEnumerator ShowBubbleCoroutine(string text, float hold)
     {
         isShowingSuggestion = true;
+        KiraVoice.PlayFor(text);
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
 
@@ -513,6 +514,7 @@ public class KiraController : MonoBehaviour
 
         // 1. 设置文本内容
         if (suggestionText != null) suggestionText.text = suggestion.suggestionText;
+        KiraVoice.PlayFor(suggestion.suggestionText);
 
         // 记一笔账，结局要用
         SuggestionTracker.Record(suggestion);

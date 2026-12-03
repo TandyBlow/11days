@@ -26,6 +26,7 @@ public class AudioManager : MonoBehaviour
     private AudioSource ambienceBirds;
     private AudioSource ambienceWind;
     private AudioSource heartbeatSource;
+    private AudioSource voiceSource;
     private AudioSource[] sfxSources;
     private float heartbeatTarget;
     private float heartbeatPitchTarget = 1f;
@@ -101,6 +102,7 @@ public class AudioManager : MonoBehaviour
         ambienceBirds = NewSource("AmbienceBirds", true);
         ambienceWind = NewSource("AmbienceWind", true);
         heartbeatSource = NewSource("Heartbeat", true);
+        voiceSource = NewSource("Voice", false);
         sfxSources = new AudioSource[10];
         for (int i = 0; i < sfxSources.Length; i++) sfxSources[i] = NewSource("Sfx" + i, false);
     }
@@ -120,15 +122,42 @@ public class AudioManager : MonoBehaviour
     public static float MasterVolume => PlayerPrefs.GetFloat(KeyMaster, 0.9f);
     public static float MusicVolume => PlayerPrefs.GetFloat(KeyMusic, 0.7f);
     public static float SfxVolume => PlayerPrefs.GetFloat(KeySfx, 0.9f);
+    public static float VoiceVolume => PlayerPrefs.GetFloat("audio.voice", 0.95f);
 
     public void SetVolumes(float master, float music, float sfx)
+    {
+        SetVolumes(master, music, sfx, VoiceVolume);
+    }
+
+    public void SetVolumes(float master, float music, float sfx, float voice)
     {
         PlayerPrefs.SetFloat(KeyMaster, Mathf.Clamp01(master));
         PlayerPrefs.SetFloat(KeyMusic, Mathf.Clamp01(music));
         PlayerPrefs.SetFloat(KeySfx, Mathf.Clamp01(sfx));
+        PlayerPrefs.SetFloat("audio.voice", Mathf.Clamp01(voice));
         PlayerPrefs.Save();
         ApplyMusicVolume();
         ApplyAmbienceLevels();
+    }
+
+    // 琪拉语音：同一时间只播一条；新台词会打断上一条
+    public static void PlayVoice(AudioClip clip, float volume = 1f)
+    {
+        Instance?.PlayVoiceInternal(clip, volume);
+    }
+
+    public static void StopVoice()
+    {
+        if (Instance != null && Instance.voiceSource != null) Instance.voiceSource.Stop();
+    }
+
+    private void PlayVoiceInternal(AudioClip clip, float volume)
+    {
+        if (clip == null || voiceSource == null) return;
+        voiceSource.Stop();
+        voiceSource.clip = clip;
+        voiceSource.volume = Mathf.Clamp01(volume) * VoiceVolume * MasterVolume;
+        voiceSource.Play();
     }
 
     private float MusicTargetVolume => MusicGain * MasterVolume * MusicVolume * musicDuck;

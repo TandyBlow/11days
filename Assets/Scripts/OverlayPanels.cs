@@ -41,7 +41,7 @@ public static class OverlayPanels
         settingsRoot = CreateRoot(canvas, "SettingsOverlay");
         settingsClosed = onClosed;
 
-        var panel = UiKit.CreatePanel(settingsRoot.transform, "SettingsPanel", new Vector2(880f, 700f));
+        var panel = UiKit.CreatePanel(settingsRoot.transform, "SettingsPanel", new Vector2(880f, 780f));
         panel.gameObject.AddComponent<UiPopIn>();
         UiKit.CreateText(panel, "Title", "设置", 52f, new Vector2(0f, 280f), new Vector2(400f, 70f));
         UiKit.CreateText(panel, "Hint", "拖动滑块调整音量，自动保存", 26f, new Vector2(0f, 236f),
@@ -65,7 +65,13 @@ public static class OverlayPanels
             AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, AudioManager.MusicVolume, v);
         }, 560f);
 
-        UiKit.CreateButton(panel, "完成", new Vector2(300f, 88f), new Vector2(0f, -250f), () =>
+        UiKit.CreateSlider(panel, "语音", AudioManager.VoiceVolume, new Vector2(0f, -170f), v =>
+        {
+            AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, AudioManager.MusicVolume,
+                AudioManager.SfxVolume, v);
+        }, 560f);
+
+        UiKit.CreateButton(panel, "完成", new Vector2(300f, 88f), new Vector2(0f, -300f), () =>
         {
             AudioManager.PlaySfx("ui_click", 0.8f);
             HideSettings();
