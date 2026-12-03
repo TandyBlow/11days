@@ -14,6 +14,7 @@
 - **前五分钟录像**：编辑器 Recorder + `RepaintAllViews` 后台录制成功，`_simshots/first5_720.mp4`（4:26，含音频），已同步 Drive `videos/`。
 - **城镇生活**：已完工住宅定时冒炊烟；第 2 天起 3 名居民沿道路走动、2 名顾客走向商铺、2 名农夫走向农田；商铺窗口有暖光呼吸（`TownLife`/`TownWalker`/`ChimneySmoke`/`WindowGlow`），`evidence/presentation_walkers_720.jpg`、`presentation_townlife_720.jpg`、`presentation_townlife_day2_720.jpg`。
 - **配音字幕同步**：有语音的台词按音频时长逐字显示，气泡停留不短于语音；`KiraVoice.GetClip` 供字幕查询。
+- **闪回串联**：第 4/6/8 日闪回底部各加一句木牌线索（风吹木牌 → 她一笔一笔写 → 她拦住你不只是为了岛），把闪回与第十日反转连起来；`presentation_flashback4_caption_720.jpg`。
 - **三结局构图与 CG**：好/坏/真各用一张独立 SDXL 场景 CG（黎明岛、焦土废墟、樱花日出），琪拉按结局缩放/偏移、背景缩放不同；结算回望卡按文字收窄。截图 `presentation_ending_{good,bad,true}_cg.jpg`。
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
 - **构建内通关（最终 Round18 功能）**：238 MB（03:56 构建，含居民/顾客/窗灯/结局 CG/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 230，日志 0 Exception；CSV `evidence/round18_build_playthrough_final.csv`。

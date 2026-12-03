@@ -1,6 +1,7 @@
 // FlashbackPresentation.cs
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -17,6 +18,7 @@ public class FlashbackPresentation : MonoBehaviour
     private Image vignette;
     private Image grain;
     private Image flash;
+    private TextMeshProUGUI caption;
     private readonly List<Image> motes = new List<Image>();
     private float moteRise;
     private Color moteColor;
@@ -91,6 +93,10 @@ public class FlashbackPresentation : MonoBehaviour
         flashRT.offsetMax = Vector2.zero;
         flash = UiKit.AddImage(flashRT, null, new Color(1f, 1f, 1f, 0f));
         flash.raycastTarget = false;
+
+        caption = UiKit.CreateText(transform, "Caption", "", 27f, new Vector2(0f, -360f),
+            new Vector2(1200f, 40f), new Color(0.95f, 0.9f, 0.8f));
+        caption.enableWordWrapping = false;
     }
 
     public void Begin(int day)
@@ -98,6 +104,15 @@ public class FlashbackPresentation : MonoBehaviour
         if (Instance != this) return;
         showing = true;
         StopAllCoroutines();
+        // 三个闪回各留一句关于木牌的线索，串到第十日的反转
+        if (caption != null)
+        {
+            caption.text = day >= 8
+                ? "她拦住你，不只是为了岛。"
+                : day >= 6
+                    ? "木牌上的字，是她一笔一笔写的。"
+                    : "那天的风里，有木牌被吹动的声音。";
+        }
 
         bool fire = day >= 8;
         moteColor = day >= 8 ? new Color(1f, 0.45f, 0.22f)
