@@ -109,7 +109,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             if (gm.day != captureDay)
             {
                 captureDay = gm.day;
-                captureDayDelay = 2f; // 等换日淡入
+                captureDayDelay = 4.5f; // 等换日标题淡出
             }
             if (captureDayDelay > 0f)
             {

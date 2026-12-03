@@ -26,6 +26,8 @@ public class MonsterAI : MonoBehaviour
     private Vector3 personalOffset;
     private SpriteRenderer shadowRenderer;
     private SpriteRenderer glowRenderer;
+    private SpriteRenderer eyeLeft;
+    private SpriteRenderer eyeRight;
     private static Sprite sharedShadowSprite;
 
     public Health TargetBuilding => targetBuilding;
@@ -44,13 +46,38 @@ public class MonsterAI : MonoBehaviour
         TintFactor = Random.Range(0.9f, 1f);
         if (spriteRenderer != null)
         {
-            spriteRenderer.color = new Color(TintFactor, TintFactor, TintFactor, 1f);
+            // 冷紫调，和燃烧的暖色城镇拉开
+            spriteRenderer.color = new Color(TintFactor * 0.86f, TintFactor * 0.78f, TintFactor, 1f);
         }
         float angle = Random.Range(0f, Mathf.PI * 2f);
         float radius = Random.Range(1.4f, 2.6f);
         personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
         CreateShadow();
         CreateGlow();
+        CreateEye();
+    }
+
+    // 头顶两只红眼：群体里一眼能认出怪物
+    private void CreateEye()
+    {
+        if (eyeLeft != null || spriteRenderer == null) return;
+        Vector3 size = spriteRenderer.bounds.size;
+        float s = Mathf.Max(0.09f, size.x * 0.22f);
+        eyeLeft = MakeEye("MonsterEyeL", -size.x * 0.09f, size.y * 0.22f, s);
+        eyeRight = MakeEye("MonsterEyeR", size.x * 0.09f, size.y * 0.22f, s);
+    }
+
+    private SpriteRenderer MakeEye(string name, float x, float y, float size)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = new Vector3(x, y, 0f);
+        go.transform.localScale = new Vector3(size, size, 1f);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        sr.color = new Color(1f, 0.1f, 0.06f, 0.9f);
+        sr.sortingLayerID = SortingLayer.NameToID("Building");
+        return sr;
     }
 
     // 紫黑灵光：把怪物从建筑的深色块里分离出来
@@ -104,6 +131,15 @@ public class MonsterAI : MonoBehaviour
             glowRenderer.sortingOrder = spriteRenderer.sortingOrder - 2;
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f + GetInstanceID() * 0.001f);
             glowRenderer.color = new Color(0.55f, 0.16f, 0.6f, 0.10f + 0.10f * pulse);
+        }
+        if (eyeLeft != null && eyeRight != null && spriteRenderer != null)
+        {
+            eyeLeft.sortingOrder = spriteRenderer.sortingOrder + 1;
+            eyeRight.sortingOrder = spriteRenderer.sortingOrder + 1;
+            float pulse = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6f + GetInstanceID() * 0.01f);
+            var color = new Color(1f, 0.1f, 0.06f, 0.55f + 0.4f * pulse);
+            eyeLeft.color = color;
+            eyeRight.color = color;
         }
     }
 

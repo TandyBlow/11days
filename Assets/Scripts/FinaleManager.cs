@@ -633,11 +633,11 @@ public class FinaleManager : MonoBehaviour
             yield return controller.MoveToView(new Vector3(2.2f, 0.2f, -10f), 4.2f, 2f);
         }
 
-        while (FinaleElapsed < 40f) yield return null;
+        while (FinaleElapsed < 55f) yield return null;
 
         if (controller != null)
         {
-            yield return controller.MoveToView(new Vector3(0f, 0f, -10f), 5.2f, 2.5f);
+            yield return controller.MoveToView(new Vector3(0f, 0f, -10f), 4.8f, 2.5f);
             controller.SetCinematic(false);
         }
         CameraWidened = true;

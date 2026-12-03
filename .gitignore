@@ -96,3 +96,7 @@ ArtReview_*.zip.sha256
 # 本地音频候选与贴图备份（体积大，不入库）
 ArtSource/AudioCandidates/
 ArtSource/Backup/Day1_pre_presentation/
+
+# 街景道具原始生成图与草稿（只提交 workflow 与最终 256px sprite）
+ArtSource/Props/gen/
+ArtSource/Props/*.cs.txt

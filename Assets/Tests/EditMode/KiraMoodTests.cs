@@ -131,7 +131,7 @@ public class KiraMoodTests
         SuggestionTracker.Record(suggestion);
 
         string line = SuggestionTracker.BuildEndingLine();
-        StringAssert.Contains("听了她 2 次", line);
+        StringAssert.Contains("顺着她的安排做了 2 次", line);
         StringAssert.Contains("没听 1 次", line);
         UnityEngine.Object.DestroyImmediate(suggestion);
     }

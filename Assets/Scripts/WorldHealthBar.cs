@@ -30,7 +30,7 @@ public class WorldHealthBar : MonoBehaviour
     {
         if (barSprite == null) barSprite = MenuSpriteFactory.CreateRoundedRect(2, 0, 1f, 1f);
         float unit = Mathf.Max(0.001f, barSprite.bounds.size.x);
-        background = CreatePart("Back", new Color(0.05f, 0.03f, 0.02f, 0.78f), BarOrder);
+        background = CreatePart("Back", new Color(0.05f, 0.03f, 0.02f, 0.66f), BarOrder);
         fill = CreatePart("Fill", new Color(0.86f, 0.72f, 0.28f, 1f), BarOrder + 1);
         background.transform.localScale = new Vector3(barWidth / unit, 0.16f / unit, 1f);
         fill.transform.localScale = new Vector3(barWidth / unit, 0.11f / unit, 1f);
@@ -63,7 +63,7 @@ public class WorldHealthBar : MonoBehaviour
             ? new Vector3(owner.bounds.center.x, owner.bounds.max.y + 0.12f, 0f)
             : health.transform.position + Vector3.up * 0.9f;
         transform.position = anchor;
-        if (owner != null) barWidth = Mathf.Clamp(owner.bounds.size.x * 0.7f, 0.55f, 1.4f);
+        if (owner != null) barWidth = Mathf.Clamp(owner.bounds.size.x * 0.52f, 0.4f, 1.0f);
 
         SetVisible(!hidden && FillAmount < 0.999f && FillAmount > 0f);
         if (!IsVisible) return;

@@ -67,7 +67,7 @@ public static class SuggestionTracker
     public static string BuildEndingLine()
     {
         string decision = KiraMood.HeededCount + KiraMood.IgnoredCount > 0
-            ? $"\n你听了她 {KiraMood.HeededCount} 次，没听 {KiraMood.IgnoredCount} 次。"
+            ? $"\n你顺着她的安排做了 {KiraMood.HeededCount} 次，没听 {KiraMood.IgnoredCount} 次。"
             : string.Empty;
 
         if (shownCount <= 0) return decision.TrimStart('\n');

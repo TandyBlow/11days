@@ -71,6 +71,7 @@ public class FinalePresentation : MonoBehaviour
     private float nextBattleLineTime;
     private float subtitleTimer;
     private Coroutine subtitleRoutine;
+    private bool calmWorld;
 
     public static FinalePresentation Create()
     {
@@ -358,37 +359,16 @@ public class FinalePresentation : MonoBehaviour
             finaleKiraRoot.localScale = new Vector3(-Mathf.Abs(scale.x), scale.y, scale.z);
             finaleKiraRoot.localEulerAngles = new Vector3(0f, 0f, -4f);
             var portrait = finaleKiraRoot.GetComponent<Image>();
-            if (portrait != null) portrait.color = new Color(0.82f, 0.86f, 0.98f, 1f);
+            if (portrait != null)
+            {
+                // 换成举牌姿势：她用来劝你的木牌，现在成了灾难的注脚
+                if (finaleKiraSign != null && finaleKiraSign.sprite != null) portrait.sprite = finaleKiraSign.sprite;
+                portrait.color = new Color(0.82f, 0.86f, 0.98f, 1f);
+            }
         }
-        if (finaleKiraSign != null) StartCoroutine(ReversalSignRoutine());
     }
 
     // 举牌只在反转瞬间出现：-8°、下坠 30px、0.5s 淡出
-    private IEnumerator ReversalSignRoutine()
-    {
-        RectTransform rt = finaleKiraSign.rectTransform;
-        rt.anchoredPosition = FinaleKiraPivotPosition;
-        rt.localEulerAngles = new Vector3(0f, 0f, -8f);
-        Color color = finaleKiraSign.color;
-        color.a = 1f;
-        finaleKiraSign.color = color;
-        rt.gameObject.SetActive(true);
-
-        float timer = 0f;
-        while (timer < 0.5f)
-        {
-            timer += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(timer / 0.5f);
-            rt.anchoredPosition = FinaleKiraPivotPosition + new Vector2(0f, -30f * k);
-            color.a = 1f - k;
-            finaleKiraSign.color = color;
-            yield return null;
-        }
-        rt.gameObject.SetActive(false);
-        rt.localEulerAngles = Vector3.zero;
-        rt.anchoredPosition = FinaleKiraPivotPosition;
-    }
-
     private void ShowKiraLine(KiraLineEvent evt, float fallbackHold)
     {
         KiraLine line = KiraLineBank.Pick(evt, 10);
@@ -398,9 +378,9 @@ public class FinalePresentation : MonoBehaviour
     // 世界色罩：琥珀 → 余烬红 → 黎明；相机背景同步，避免天空穿帮
     private IEnumerator WorldTintRoutine()
     {
-        Color amber = new Color(1f, 0.63f, 0.24f, 0.10f);
-        Color ember = new Color(0.9f, 0.22f, 0.08f, 0.18f);
-        Color dawn = new Color(1f, 0.86f, 0.62f, 0.10f);
+        Color amber = new Color(1f, 0.63f, 0.24f, 0.06f);
+        Color ember = new Color(0.9f, 0.22f, 0.08f, 0.10f);
+        Color dawn = new Color(1f, 0.86f, 0.62f, 0.08f);
         Color skyAmber = new Color(0.55f, 0.36f, 0.22f);
         Color skyEmber = new Color(0.26f, 0.1f, 0.07f);
         Color skyDawn = new Color(0.72f, 0.62f, 0.52f);
@@ -409,6 +389,7 @@ public class FinalePresentation : MonoBehaviour
         float timer = 0f;
         while (timer < 20f)
         {
+            if (calmWorld) yield break;
             timer += Time.deltaTime;
             float k = Mathf.Clamp01(timer / 20f);
             if (worldTint != null) worldTint.color = Color.Lerp(amber, ember, k);
@@ -419,6 +400,7 @@ public class FinalePresentation : MonoBehaviour
         timer = 0f;
         while (timer < 20f)
         {
+            if (calmWorld) yield break;
             timer += Time.deltaTime;
             float k = Mathf.Clamp01(timer / 20f);
             if (worldTint != null) worldTint.color = Color.Lerp(ember, dawn, k);
@@ -780,6 +762,12 @@ public class FinalePresentation : MonoBehaviour
         returnClicked = false;
         HideBattleHud();
         HideFinaleKira();
+        // 好/真结局先把火熄掉再截岛景，否则幸存城镇看起来仍在燃烧
+        if (kind != "bad")
+        {
+            CalmWorldForEnding();
+            yield return null;
+        }
         yield return new WaitForEndOfFrame();
         CaptureIsland();
 
@@ -814,7 +802,11 @@ public class FinalePresentation : MonoBehaviour
         Color bg = hasCapture ? tint : fallback;
         endingBackground.color = new Color(bg.r, bg.g, bg.b, 0f);
         // 真结局用暖色亮渐变托住深色字，其余用暗渐变
-        endingGradient.color = isTrue ? new Color(0.98f, 0.9f, 0.74f, 1f) : new Color(0f, 0f, 0f, 1f);
+        endingGradient.color = isTrue
+            ? new Color(0.98f, 0.9f, 0.74f, 1f)
+            : isBad
+                ? new Color(0f, 0f, 0f, 1f)
+                : new Color(0.05f, 0.09f, 0.16f, 0.82f);
         StartCoroutine(FadeImage(endingBackground, 1f, 2.2f));
 
         Color ink = isTrue ? new Color(0.3f, 0.26f, 0.2f) : new Color(0.92f, 0.9f, 0.84f);
@@ -960,6 +952,24 @@ public class FinalePresentation : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(0.6f);
         KiraExpression.SetExpression(KiraExpression.State.Tearful);
+    }
+
+    private void CalmWorldForEnding()
+    {
+        calmWorld = true;
+        if (worldTint != null) worldTint.color = new Color(1f, 0.92f, 0.82f, 0.03f);
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            // 结局用一张更宽的岛景，和战斗近景分开
+            cam.transform.position = new Vector3(1.1f, 0.2f, -10f);
+            cam.orthographicSize = 5.4f;
+            cam.backgroundColor = new Color(0.74f, 0.66f, 0.58f, 1f);
+        }
+        foreach (BuildingBurnFlicker burn in FindObjectsOfType<BuildingBurnFlicker>())
+        {
+            if (burn != null) burn.SetBurning(false);
+        }
     }
 
     private void CaptureIsland()
