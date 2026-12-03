@@ -87,17 +87,17 @@ public class BuildingTooltip : MonoBehaviour
         if (panel == null)
         {
             var root = UiKit.CreateRect("Tooltip", hudParent != null ? hudParent : canvas.transform);
-            root.sizeDelta = new Vector2(360f, 158f);
+            root.sizeDelta = new Vector2(420f, 200f);
             UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.96f), false);
             panel = root;
-            title = UiKit.CreateText(root, "Title", "", 30f, new Vector2(13f, 50f),
-                new Vector2(310f, 38f), UiKit.Ink, TextAlignmentOptions.Left);
-            body = UiKit.CreateText(root, "Body", "", 24f, new Vector2(13f, 10f),
-                new Vector2(310f, 64f), new Color(0.36f, 0.3f, 0.24f), TextAlignmentOptions.Left);
-            hint = UiKit.CreateText(root, "Hint", "", 21f, new Vector2(13f, -52f),
-                new Vector2(310f, 30f), new Color(0.2f, 0.5f, 0.42f), TextAlignmentOptions.Left);
+            title = UiKit.CreateText(root, "Title", "", 30f, new Vector2(13f, 62f),
+                new Vector2(380f, 38f), UiKit.Ink, TextAlignmentOptions.Left);
+            body = UiKit.CreateText(root, "Body", "", 24f, new Vector2(13f, 4f),
+                new Vector2(380f, 96f), new Color(0.36f, 0.3f, 0.24f), TextAlignmentOptions.Left);
+            hint = UiKit.CreateText(root, "Hint", "", 23f, new Vector2(13f, -70f),
+                new Vector2(380f, 34f), new Color(0.2f, 0.5f, 0.42f), TextAlignmentOptions.Left);
             title.enableWordWrapping = false;
-            hint.enableWordWrapping = false;
+            hint.enableWordWrapping = true;
         }
         panel.gameObject.SetActive(true);
     }
@@ -223,9 +223,10 @@ public class BuildingTooltip : MonoBehaviour
             {
                 int cost = builder.UpgradeCost(data, upgradeTarget);
                 int missing = cost - GameManager.Instance.money;
-                hint.text = missing > 0
+                string up = missing > 0
                     ? $"U 升级 {upgradeTarget.buildingName} · 还差 {missing} 金"
                     : $"U 升级 {upgradeTarget.buildingName} · {cost} 金";
+                body.text = status + "\n" + up;
             }
         }
     }

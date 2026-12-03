@@ -18,6 +18,7 @@ public class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     private RectTransform rect;
     private Image image;
+    private Selectable selectable;
     private Vector3 baseScale = Vector3.one;
     private float scaleAmount = 1f;
     private float scaleVelocity;
@@ -37,6 +38,7 @@ public class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerE
     {
         rect = (RectTransform)transform;
         image = GetComponent<Image>();
+        selectable = GetComponent<Selectable>();
         baseScale = rect.localScale;
     }
 
@@ -55,6 +57,16 @@ public class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerE
     {
         if (rect == null) return;
 
+        // 不可点击时保持禁用配色，不吃悬停/按下反馈
+        if (selectable != null && !selectable.IsInteractable())
+        {
+            targetScale = 1f;
+            targetTint = 0f;
+            scaleAmount = Mathf.SmoothDamp(scaleAmount, 1f, ref scaleVelocity, smoothTime);
+            rect.localScale = baseScale * scaleAmount;
+            return;
+        }
+
         scaleAmount = Mathf.SmoothDamp(scaleAmount, targetScale, ref scaleVelocity, smoothTime);
         rect.localScale = baseScale * scaleAmount;
 
@@ -66,6 +78,7 @@ public class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        if (selectable != null && !selectable.IsInteractable()) return;
         if (image != null && !image.raycastTarget) return;
         targetScale = hoverScale;
         targetTint = 1f;
@@ -79,11 +92,13 @@ public class MenuButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (selectable != null && !selectable.IsInteractable()) return;
         targetScale = pressScale;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (selectable != null && !selectable.IsInteractable()) return;
         targetScale = hoverScale;
     }
 }

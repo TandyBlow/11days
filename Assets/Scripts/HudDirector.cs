@@ -349,13 +349,14 @@ public class HudDirector : MonoBehaviour
         bool visible = (gm.CurrentState == GameState.Normal || gm.CurrentState == GameState.Building)
                        && !BuildMenuUI.IsAnyMenuOpen && !CropPicker.IsOpen;
         if (supplyRoot != null) supplyRoot.gameObject.SetActive(visible);
-        if (focusRoot != null) focusRoot.gameObject.SetActive(visible);
+        // 第一天还没有焦点可选，别放一个“焦点：无”的噪音
+        if (focusRoot != null) focusRoot.gameObject.SetActive(visible && gm.day > 1);
         if (!visible || Time.unscaledTime < nextSupplyRefresh) return;
 
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
-        supplyText.text = $"+{flow.GoodsPerMinute:0} 货/分 · 商铺需求 -{flow.DemandPerMinute:0}/分";
+        supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Mathf.Max(0f, flow.DemandPerMinute):0}/分";
         if (focusText != null)
         {
             focusText.text = gm.DawnChoicePending
@@ -376,20 +377,21 @@ public class HudDirector : MonoBehaviour
             return;
         }
 
+        // 按“建造→收租→收获”的顺序提示第一个没做的动作
         int stage = 0;
-        if (gm.totalMoneyCollected > 0) stage = 1;
-        if (gm.totalGoodsHarvested > 0) stage = 2;
-        if (gm.commercialBuiltCount > 0) stage = 3;
+        if (gm.totalBuildingsPlaced > 0) stage = 1;
+        if (stage == 1 && gm.totalMoneyCollected > 0) stage = 2;
+        if (stage == 2 && gm.totalGoodsHarvested > 0) stage = 3;
         if (!force && stage == lastStage) return;
         lastStage = stage;
 
         string hint;
         switch (stage)
         {
-            case 0: hint = "先收一笔租金：点击冒泡泡的住宅"; break;
-            case 1: hint = "再种一次地：点击棕色农田，成熟后点击收获"; break;
-            case 2: hint = "在路边建一间商铺：右下角“建造”"; break;
-            default: hint = "今天的基础操作都会了。剩下的时间，看你想把岛变成什么样。"; break;
+            case 0: hint = "先建第一栋建筑：右下角“建造”"; break;
+            case 1: hint = "点击冒泡泡的住宅，收第一笔租金"; break;
+            case 2: hint = "点击成熟农田，收获第一批货物"; break;
+            default: hint = "基础操作都会了。剩下的时间，看你想把岛变成什么样。"; break;
         }
         objectiveText.text = hint;
         FitObjectiveCard();

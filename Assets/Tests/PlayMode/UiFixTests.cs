@@ -96,6 +96,7 @@ public class UiFixTests
         Assert.IsNotNull(text);
 
         GameManager gm = GameManager.Instance;
+        gm.totalBuildingsPlaced = 0;
         gm.totalMoneyCollected = 0;
         gm.totalGoodsHarvested = 0;
         gm.commercialBuiltCount = 0;
@@ -105,17 +106,17 @@ public class UiFixTests
         Assert.IsFalse(text.enableWordWrapping, "短文案不应换行");
         float shortWidth = card.rect.width;
 
+        gm.totalBuildingsPlaced = 1;
+        InvokePrivate(hud, "UpdateObjective", true);
+        yield return null;
+        AssertTextInsideCard(text, card, 1.5f);
+
         gm.totalMoneyCollected = 1;
         InvokePrivate(hud, "UpdateObjective", true);
         yield return null;
         AssertTextInsideCard(text, card, 1.5f);
 
         gm.totalGoodsHarvested = 1;
-        InvokePrivate(hud, "UpdateObjective", true);
-        yield return null;
-        AssertTextInsideCard(text, card, 1.5f);
-
-        gm.commercialBuiltCount = 1;
         InvokePrivate(hud, "UpdateObjective", true);
         yield return null;
         AssertTextInsideCard(text, card, 1.5f);

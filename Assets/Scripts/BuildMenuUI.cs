@@ -79,6 +79,20 @@ public class BuildMenuUI : MonoBehaviour
             }
         }
 
+        // 旧场景把 Viewport 存成了 0 尺寸；运行时拉满，免得整套卡片被 Mask 裁空
+        if (buildingListScrollRect != null && buildingListScrollRect.viewport != null)
+        {
+            RectTransform vp = buildingListScrollRect.viewport;
+            vp.anchorMin = Vector2.zero;
+            vp.anchorMax = Vector2.one;
+            vp.offsetMin = Vector2.zero;
+            vp.offsetMax = Vector2.zero;
+        }
+        if (contentParent == null && buildingListScrollRect != null)
+        {
+            contentParent = buildingListScrollRect.content;
+        }
+
         // 6 张默认卡刚好收进面板；更多卡再横向滚动
         if (contentParent != null)
         {
@@ -142,17 +156,10 @@ public class BuildMenuUI : MonoBehaviour
         // 3. 默认选中并显示第一个选项卡的内容
         if (tabs.Count > 0)
         {
-            if (tabs[0].Toggle.isOn)
-            {
-                // Toggle 已经是 on 时不会再触发 onValueChanged，
-                // 必须手动刷新一次：否则重新打开菜单时列表还停留在我上一次的可购买状态，
-                // 钱变多了按钮仍然是灰的。
-                OnTabSelected(tabs[0]);
-            }
-            else
-            {
-                tabs[0].Toggle.isOn = true; // 会触发 OnTabSelected
-            }
+            // 场景刚加载时监听器可能还没注册，isOn=true 不会触发 onValueChanged；
+            // 这里主动刷新一次，保证第一次打开菜单就有建筑卡
+            tabs[0].Toggle.isOn = true;
+            OnTabSelected(tabs[0]);
         }
 
         // 3.5 列表填充后高度可能变化；按实际世界坐标再夹一次，低分辨率下也别切底

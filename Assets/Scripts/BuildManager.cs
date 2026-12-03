@@ -269,9 +269,19 @@ public class BuildManager : MonoBehaviour
         {
             buildingInstance.UpdateRoadConnectionStatus();
             if (selectedBuilding.buildingType == BuildingType.Road) buildingInstance.RefreshRoadSprite();
+            // 住宅/商铺离路太远不会营业，落地就说明，别让玩家等半天
+            if (!buildingInstance.IsConnectedToRoad
+                && (selectedBuilding.buildingType == BuildingType.Residential
+                    || selectedBuilding.buildingType == BuildingType.Commercial))
+            {
+                FeedbackFx.Popup(placementPosition + Vector3.up * 0.6f, "没挨着路，没法营业",
+                    new Color(1f, 0.62f, 0.45f));
+                AudioManager.PlaySfx("error", 0.7f);
+            }
         }
         // 新建筑可能改变人口（住宅），统一按网格重算
         GameManager.Instance.RecalculatePopulation();
+        GameManager.Instance.totalBuildingsPlaced++;
         if (selectedBuilding.buildingType == BuildingType.Commercial)
         {
             GameManager.Instance.commercialBuiltCount++;
@@ -289,7 +299,13 @@ public class BuildManager : MonoBehaviour
         if (KiraController.Instance != null)
         {
             bool lineShown = false;
-            if (!placingBuilding.isTrueVersion)
+            // 第一次建造只留一句，不抢教学的注意力
+            if (GameManager.Instance.totalBuildingsPlaced == 1 && !placingBuilding.isTrueVersion)
+            {
+                KiraController.Instance.ShowComment("第一栋建筑，落成了。", 3.6f);
+                lineShown = true;
+            }
+            if (!lineShown && !placingBuilding.isTrueVersion)
             {
                 if (moodSignal && placingBuilding.buildingType == BuildingType.Residential
                     && KiraMood.HousingBuiltCount >= 2)
@@ -582,7 +598,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        int refund = Mathf.RoundToInt(data.cost * demolishRefundRatio);
+        // 第一天全额返还：让新玩家敢拆敢试
+        float refundRatio = GameManager.Instance.day == 1 ? 1f : demolishRefundRatio;
+        int refund = Mathf.RoundToInt(data.cost * refundRatio);
 
         ClearDemolishCandidate();
 

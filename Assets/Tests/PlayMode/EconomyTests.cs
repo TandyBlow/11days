@@ -53,13 +53,28 @@ public class EconomyTests
     // ---------------------------------------------------------------- E3 晨间焦点
 
     [UnityTest]
-    public IEnumerator DawnFocus_HoldsDayTimerUntilChoiceOrTimeout()
+    public IEnumerator DawnFocus_StartsOnDayTwo_AndHoldsTimer()
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
         var dayTimerField = typeof(GameManager).GetField("dayTimer", Private);
         Assert.IsNotNull(dayTimerField);
-        Assert.IsTrue(gm.DawnChoicePending, "开局应弹出晨间焦点卡");
+        Assert.IsFalse(gm.DawnChoicePending, "第一天先让玩家动手，不弹焦点卡");
+
+        float running = (float)dayTimerField.GetValue(gm);
+        yield return new WaitForSecondsRealtime(0.35f);
+        Assert.Less((float)dayTimerField.GetValue(gm), running - 0.1f, "第一天日程应直接开始");
+
+        int startDay = gm.day;
+        gm.SkipCurrentDay();
+        float timeout = 20f;
+        while ((gm.day == startDay || gm.CurrentState == GameState.Transitioning) && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(startDay + 1, gm.day);
+        Assert.IsTrue(gm.DawnChoicePending, "第二天应弹晨间焦点卡");
 
         float frozen = (float)dayTimerField.GetValue(gm);
         yield return new WaitForSecondsRealtime(0.35f);
@@ -72,15 +87,14 @@ public class EconomyTests
         yield return new WaitForSecondsRealtime(0.35f);
         Assert.Less((float)dayTimerField.GetValue(gm), afterChoice - 0.1f, "选择后日程应恢复");
 
-        int startDay = gm.day;
+        startDay = gm.day;
         gm.SkipCurrentDay();
-        float timeout = 20f;
+        timeout = 20f;
         while ((gm.day == startDay || gm.CurrentState == GameState.Transitioning) && timeout > 0f)
         {
             timeout -= Time.unscaledDeltaTime;
             yield return null;
         }
-        Assert.AreEqual(startDay + 1, gm.day);
         Assert.IsTrue(gm.DawnChoicePending, "新一天应再次弹卡");
 
         yield return new WaitForSecondsRealtime(GameManager.DawnChoiceSeconds + 0.6f);
@@ -97,6 +111,7 @@ public class EconomyTests
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
+        yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Farm);
         Assert.AreEqual(1.2f, gm.FarmSpeedMultiplier, 0.001f);
         Assert.AreEqual(1f, gm.ShopSpeedMultiplier, 0.001f);
@@ -137,6 +152,7 @@ public class EconomyTests
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
+        yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Build);
         Assert.AreEqual(0.85f, gm.BuildCostMultiplier, 0.001f);
 
@@ -334,8 +350,8 @@ public class EconomyTests
 
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
-        StringAssert.Contains($"+{flow.GoodsPerMinute:0} 货/分", supply.text);
-        StringAssert.Contains($"商铺需求 -{flow.DemandPerMinute:0}/分", supply.text);
+        StringAssert.Contains($"货物 +{flow.GoodsPerMinute:0}/分", supply.text);
+        StringAssert.Contains($"商铺需求 {Mathf.Max(0f, flow.DemandPerMinute):0}/分", supply.text);
         StringAssert.Contains("焦点：无", focus.text);
         yield return null;
     }
@@ -516,6 +532,20 @@ public class EconomyTests
             if (data != null && data.buildingType == BuildingType.Farmland) return candidate;
         }
         return null;
+    }
+
+    private IEnumerator SkipToNextDay()
+    {
+        GameManager gm = GameManager.Instance;
+        int startDay = gm.day;
+        gm.SkipCurrentDay();
+        float timeout = 20f;
+        while ((gm.day == startDay || gm.CurrentState == GameState.Transitioning) && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(startDay + 1, gm.day, "跳日失败");
     }
 
     private static void ForceState(BuildingInstance building, BuildingInstance.BuildingState state)

@@ -7,6 +7,8 @@ using UnityEngine.SceneManagement;
 public class BuildAutoPlayLauncher : MonoBehaviour
 {
     private bool spawned;
+    private static string shotPath;
+    private static float shotDelay = 3f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -15,6 +17,19 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         // 验收时可把存档重定向到临时目录，避免碰玩家真实进度
         string saveDir = ArgStatic(args, "-savedir");
         if (!string.IsNullOrEmpty(saveDir)) SaveManager.DirectoryOverride = saveDir;
+
+        // -shot <png> -shotdelay <s>：截图后自动退出，用于 720p/1080p 检查
+        string shot = ArgStatic(args, "-shot");
+        if (!string.IsNullOrEmpty(shot))
+        {
+            shotPath = shot;
+            float.TryParse(ArgStatic(args, "-shotdelay") ?? "3", out shotDelay);
+            var shotGo = new GameObject("[Shot]");
+            DontDestroyOnLoad(shotGo);
+            shotGo.AddComponent<BuildAutoPlayLauncher>();
+            return;
+        }
+
         if (Array.IndexOf(args, "-autoplay") < 0) return;
         var go = new GameObject("[BuildAutoPlay]");
         DontDestroyOnLoad(go);
@@ -23,9 +38,23 @@ public class BuildAutoPlayLauncher : MonoBehaviour
 
     private void Start()
     {
+        if (!string.IsNullOrEmpty(shotPath))
+        {
+            SceneManager.LoadScene("SampleScene");
+            StartCoroutine(ShotRoutine());
+            return;
+        }
         SceneManager.sceneLoaded += OnSceneLoaded;
         if (SceneManager.GetActiveScene().name == "SampleScene") Spawn();
         else SceneManager.LoadScene("SampleScene");
+    }
+
+    private System.Collections.IEnumerator ShotRoutine()
+    {
+        yield return new WaitForSecondsRealtime(shotDelay);
+        ScreenCapture.CaptureScreenshot(shotPath);
+        yield return new WaitForSecondsRealtime(1.5f);
+        Application.Quit();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

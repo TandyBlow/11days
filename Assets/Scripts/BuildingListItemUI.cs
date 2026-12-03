@@ -14,11 +14,13 @@ public class BuildingListItemUI : MonoBehaviour
     private bool unlocked;
     private TextMeshProUGUI effectText;
     private DailyFocus shownFocus;
+    private Color costBaseColor;
 
     private void Awake()
     {
         button = GetComponent<Button>();
         button.onClick.AddListener(OnItemClicked);
+        if (costText != null) costBaseColor = costText.color;
     }
 
     // 由BuildMenuUI调用；locked = 尚未到解锁日，只展示剪影与解锁时间
@@ -50,16 +52,16 @@ public class BuildingListItemUI : MonoBehaviour
             iconImage.rectTransform.sizeDelta = new Vector2(170f, 100f);
             iconImage.rectTransform.anchoredPosition = new Vector2(0f, 48f);
         }
-        nameText.fontSize = 28f;
+        nameText.fontSize = 30f;
         nameText.enableAutoSizing = false;
         nameText.enableWordWrapping = false;
         nameText.rectTransform.sizeDelta = new Vector2(200f, 34f);
         nameText.rectTransform.anchoredPosition = new Vector2(0f, -26f);
-        costText.fontSize = 18f;
+        costText.fontSize = 20f;
         costText.enableAutoSizing = false;
         costText.enableWordWrapping = false;
-        costText.rectTransform.sizeDelta = new Vector2(200f, 22f);
-        costText.rectTransform.anchoredPosition = new Vector2(0f, -54f);
+        costText.rectTransform.sizeDelta = new Vector2(200f, 24f);
+        costText.rectTransform.anchoredPosition = new Vector2(0f, -56f);
         EnsureEffectText();
 
         if (!unlocked)
@@ -82,7 +84,9 @@ public class BuildingListItemUI : MonoBehaviour
             effectText.gameObject.SetActive(true);
             effectText.text = EconomyMath.ListEffectText(data, GameManager.Instance.population, buildCost);
         }
-        button.interactable = GameManager.Instance.money >= buildCost;
+        bool affordable = GameManager.Instance.money >= buildCost;
+        button.interactable = affordable;
+        costText.color = affordable ? costBaseColor : new Color(0.72f, 0.24f, 0.2f);
 
         if (!data.isTrueVersion && GameManager.Instance.day > 1 && data.unlockDay == GameManager.Instance.day)
         {
@@ -94,8 +98,8 @@ public class BuildingListItemUI : MonoBehaviour
     private void EnsureEffectText()
     {
         if (effectText != null) return;
-        effectText = UiKit.CreateText(transform, "Effect", "", 15f, new Vector2(0f, -84f),
-            new Vector2(206f, 42f), new Color(0.42f, 0.36f, 0.28f));
+        effectText = UiKit.CreateText(transform, "Effect", "", 18f, new Vector2(0f, -82f),
+            new Vector2(206f, 44f), new Color(0.42f, 0.36f, 0.28f));
         effectText.enableWordWrapping = false;
         effectText.lineSpacing = 0f;
     }

@@ -24,8 +24,9 @@ public class DawnFocusCard : MonoBehaviour
 
         RectTransform card = UiKit.CreateRect("DawnFocusCard", parent);
         card.sizeDelta = new Vector2(720f, 220f);
-        card.anchoredPosition = new Vector2(60f, -100f);
-        UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f), true);
+        // 放到底部空带，别挡住村里的房子和第一笔租金气泡
+        card.anchoredPosition = new Vector2(0f, -300f);
+        UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f));
         CanvasGroup cardGroup = card.gameObject.AddComponent<CanvasGroup>();
 
         UiKit.CreateText(card, "Title", $"第 {day} 天的镇务焦点", 32f, new Vector2(0f, 78f),
@@ -45,7 +46,7 @@ public class DawnFocusCard : MonoBehaviour
         instance = card.gameObject.AddComponent<DawnFocusCard>();
         instance.root = card;
         instance.group = cardGroup;
-        instance.StartCoroutine(instance.Announce(recommended));
+        // 卡上已经有“琪拉建议”，不再额外弹气泡，避免压住每日问候
         return instance;
     }
 
@@ -53,25 +54,6 @@ public class DawnFocusCard : MonoBehaviour
     {
         UiKit.CreateButton(card, label, new Vector2(190f, 64f), new Vector2(x, 0f),
             () => GameManager.Instance?.ChooseFocus(focus), 28f);
-    }
-
-    private IEnumerator Announce(DailyFocus recommended)
-    {
-        // 延后到 Start 之后再让琪拉说话
-        yield return new WaitForSecondsRealtime(0.2f);
-        if (KiraController.Instance == null) yield break;
-        KiraController.Instance.ShowComment(RecommendLine(recommended), 3.6f);
-    }
-
-    private static string RecommendLine(DailyFocus focus)
-    {
-        switch (focus)
-        {
-            case DailyFocus.Farm: return "今天多看着农田。货不够，店再多也卖不动。";
-            case DailyFocus.Shop: return "今天让店铺转起来。货堆着，不会自己变成钱。";
-            case DailyFocus.Build: return "今天该动土了。钱留在手里，岛不会自己长大。";
-            default: return "今天先稳一稳。";
-        }
     }
 
     private void Update()

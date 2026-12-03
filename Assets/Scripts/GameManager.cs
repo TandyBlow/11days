@@ -66,6 +66,7 @@ public class GameManager : MonoBehaviour
     public int totalMoneyCollected;
     public int totalGoodsHarvested;
     public int commercialBuiltCount;
+    public int totalBuildingsPlaced;
     public UIManager uiManager;
     public Transform worldRoot;
     public static bool IsNewGamePlusPending { get; set; } = false;
@@ -126,6 +127,7 @@ public class GameManager : MonoBehaviour
         totalMoneyCollected = 0;
         totalGoodsHarvested = 0;
         commercialBuiltCount = 0;
+        totalBuildingsPlaced = 0;
         if (initialLayout != null)
         {
             BuildManager.Instance.LoadLayout(initialLayout);
@@ -253,7 +255,16 @@ public class GameManager : MonoBehaviour
         // 晨间台词可能带自己的表情，先按情绪定底色，再让 OnDayStart 覆盖
         KiraExpression.SetExpression(KiraMood.Expression);
         OnDayStart?.Invoke(day);
-        DawnFocusCard.Show(day, RecommendedFocus);
+        // 第一天先让玩家动手，第二天再引入镇务焦点
+        if (day > 1)
+        {
+            DawnFocusCard.Show(day, RecommendedFocus);
+        }
+        else
+        {
+            DawnChoicePending = false;
+            dawnChoiceTimer = 0f;
+        }
         if (day == 3) HudDirector.Toast("悬停建筑按 U 原地升级");
         if (day == 5) HudDirector.Toast("第 5 天起，农夫会自动收割庄稼");
         if (day == 7) HudDirector.Toast("第 7 天起，商铺会自动补货");
