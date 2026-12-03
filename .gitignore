@@ -110,3 +110,7 @@ Tools/voice/samples/
 
 # Generated art batches
 ArtSource/Props/gen_r18/
+
+# TTS model + logs
+Tools/voice/model/
+Tools/voice/*.log
