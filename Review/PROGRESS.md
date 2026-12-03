@@ -17,7 +17,7 @@
 - **闪回串联**：第 4/6/8 日闪回底部各加一句木牌线索（风吹木牌 → 她一笔一笔写 → 她拦住你不只是为了岛），把闪回与第十日反转连起来；`presentation_flashback4_caption_720.jpg`。
 - **三结局构图与 CG**：好/坏/真各用一张独立 SDXL 场景 CG（黎明岛、焦土废墟、樱花日出），琪拉按结局缩放/偏移、背景缩放不同；结算回望卡按文字收窄。截图 `presentation_ending_{good,bad,true}_cg.jpg`。
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
-- **构建内通关（最终 Round18 功能）**：238 MB（03:56 构建，含居民/顾客/窗灯/结局 CG/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 230，日志 0 Exception；CSV `evidence/round18_build_playthrough_final.csv`。
+- **构建内通关（最终 Round18 功能）**：238 MB（04:41 构建，含居民/顾客/窗灯/结局 CG/闪回串联/语音），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 233，日志 0 Exception；CSV `evidence/round18_build_playthrough_final2.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
 - 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、1080p 建造/设置界面、配音全量台词与口型、更多居民活动、第十日分镜再打磨。
@@ -73,8 +73,8 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（411,105,280 bytes）
-- SHA256 `364e498345bfe29f4b58c0f1537437655012ac69a0169012c1a5c66d47fb7bb2`
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（411,238,400 bytes）
+- SHA256 `fd69410367cda950df4a70d72b76a403b74e169ad4a1b9c29d764ca7e62683b3`
 - 内容：最终 238 MB Windows 构建、`Review/`、前五分钟/第十日+坏结局/三种结局 CG/交互录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
 - 上一轮：`Acceptance_Round17_20261203.zip`（251 MB，SHA256 `b49ca7b3…a181`）。
 
