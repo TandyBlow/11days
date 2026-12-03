@@ -22,7 +22,7 @@
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。
-- 最新已推送：`d226dc2`；本轮新增提交见 `git log -1 -- Review`。
+- 最新已推送：`f5bdb17`（三结局构图）；同批 `a47d40e`（最终构建验证）、`c303555`（居民/结局/录像）、`f7ef752`、`6d16d60`（居民与顾客）。
 - 本轮未提交：用户改动的 `Day1ColorGrade.mat`、`ProjectSettings/*`、两张 Day1 纹理；构建包含工作区版本。
 
 ## 第 17 轮：交互自动化与构建内通关
