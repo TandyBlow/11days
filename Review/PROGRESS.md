@@ -96,3 +96,5 @@
 - 改造前后：`evidence/presentation_before_after_final.jpg`。
 - 全流程：`evidence/round17_final1x_defense.csv`（本轮）、`round16_final1x_defense.csv`、`round16_1x_defense.csv`。
 - 构建内通关：`evidence/round17_build_playthrough.csv`、`round17_build_ending.txt`。
+- **编辑器 30× 全流程（含全量配音）**：100.0 秒实时跑完 10 天到 `ENDING:好结局`，170 交互、0 Exception；CSV `evidence/round18_editor30_final4.csv`。
+- **真实鼠标补充尝试**：向最小化编辑器窗口后台 `PostMessage` 鼠标消息不更新 `Input.mousePosition`（客户区原点 -32000,-32000），后台注入不可行；真实 OS 鼠标仍需一次前台许可。
