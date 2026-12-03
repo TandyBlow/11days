@@ -75,7 +75,7 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204_r181.zip`（136,002,996 bytes）
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204_r181.zip`（≈136 MB）
 - SHA256 `aa0f000896dac4f62ded7827cd02390ce5aec5f20528158434d7b6a4353d3db7`
 - 内容：build24（240 MB，全量配音/表情/跳过）、`Review/`、79 条配音样片、部分构建内通关证据；不含视频（视频在 Drive `videos/`）。
 - 上一版：`Acceptance_Round18_20261204.zip`（411,545,600 bytes，SHA256 `2c79d7a4…8143`，build23 完整通关）。
