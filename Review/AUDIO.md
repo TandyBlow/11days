@@ -1,0 +1,31 @@
+# 音频集成记录（2026-12-03）
+
+## 来源与授权
+- 作曲：Kevin MacLeod（[incompetech.com](https://incompetech.com/)）。
+- 授权：Creative Commons Attribution 4.0（CC BY 4.0），https://creativecommons.org/licenses/by/4.0/
+- 游戏内主菜单右下角“素材鸣谢”面板列出曲目与许可；仓库根 `CREDITS.md` 为完整清单。
+- 原程序化音乐保留为回退，不参与播放。
+
+## 集成文件
+| 文件 | 原曲 | 场景 | 时长 | 集成响度 | LRA | 峰值 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `music_day_real.ogg` | Dreamy Flashback | 第 1-5 日 | 100s | -16.9 LUFS | 2.7 LU | -2.0 dBFS |
+| `music_unease_real.ogg` | Darkest Child | 第 6-9 日 | 100s | -17.9 LUFS | 2.7 LU | -6.1 dBFS |
+| `music_finale_real.ogg` | Five Armies | 第十日 | 80s | -16.2 LUFS | 5.9 LU | -1.8 dBFS |
+| `music_menu_real.ogg` | Floating Cities | 主菜单 | 100s | -17.8 LUFS | — | -4.8 dBFS |
+| `sting_good_real.ogg` | Floating Cities | 好结局 | 15s | -18.2 LUFS | — | -5.1 dBFS |
+| `sting_bad_real.ogg` | Heartbreaking | 坏结局 | 15s | -18.2 LUFS | — | -1.9 dBFS |
+| `sting_true_real.ogg` | Virtutes Instrumenti | 真结局 | 20s | -17.6 LUFS | — | -1.9 dBFS |
+
+处理：截取中段 → 首尾 0.4–1.5s 淡入淡出 → `loudnorm=I=-16..-18:TP=-2:LRA=7` → OGG Vorbis q5。
+`AudioManager` 音乐增益 0.6 × 主音量 0.9 × 音乐音量 0.7（约 -8.5 dB）。
+
+## 实机采样
+- 文件：`_simshots/pres_music_day_720.mp4`（1280×720，20s，含音乐/环境声/UI 音）。
+- 实测：整体 **-21.5 LUFS**，LRA 3.8 LU，峰值 -8.7 dBFS。
+- 与旧版白天录像（-19.0 LUFS）相比低约 2.5 dB；如听感偏轻，可把 `MusicGain` 从 0.60 提到 0.72（+1.6 dB），或把源曲归一化到 -15 LUFS。**尚未据此调整**，避免无试听反复调。
+
+## 未确认
+- 曲风、乐器质感与场景匹配度**未人工试听**。
+- 循环点是首尾淡化，不是样本级无缝交叉淡化；循环时会有短暂音量起伏。
+- 环境声仍是程序化生成，未替换真实采样。
