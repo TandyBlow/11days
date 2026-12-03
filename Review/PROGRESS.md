@@ -18,7 +18,7 @@
 - **闪回串联**：第 4/6/8 日闪回底部各加一句木牌线索（风吹木牌 → 她一笔一笔写 → 她拦住你不只是为了岛），把闪回与第十日反转连起来；`presentation_flashback4_caption_720.jpg`。
 - **三结局构图与 CG**：好/坏/真各用一张独立 SDXL 场景 CG（黎明岛、焦土废墟、樱花日出），琪拉按结局缩放/偏移、背景缩放不同；结算回望卡按文字收窄。截图 `presentation_ending_{good,bad,true}_cg.jpg`。
 - **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
-- **构建内通关（最终 Round18 功能）**：238 MB（05:31 构建，含居民/顾客/窗灯/结局 CG/闪回串联/语音/口型），`-batchmode -nographics -autoplay` 28.7 分钟到 `ENDING:好结局`，交互 229，日志 0 Exception；CSV `evidence/round18_build_playthrough_final3.csv`。
+- **构建内通关（最终 Round18 功能）**：240 MB（07:12 构建，含全量配音 79 条/表情/跳过）；无头重跑至第 9 日 26.8 分钟、232 交互、0 Exception 时被系统内存看门狗终止（非游戏错误），完整构建内通关待重跑；build23 曾完整跑通 28.7 分钟/229 交互/好结局。部分 CSV `evidence/round18_build_playthrough_final4_partial.csv`。
 - **录像**：前五分钟 `first5_720.mp4`；第十日+坏结局 `finale_r18_720.mp4`（67s）；好/真结局片段、建造交互片段在 Drive `videos/`。
 - **表情与口型**：新增 困惑/隐瞒/释然 三种表情（`presentation_kira_expressions.jpg`）；口型改由语音电平驱动（`VoiceMeter`），无音频设备时回退 9Hz 摆动；空格可跳过当前台词并停止语音，结束页台词也接入配音。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`；1080p 建造/设置界面已用 Game View 1920×1080 真实渲染补拍（`presentation_buildmenu_1080.jpg`、`presentation_settings_1080.jpg`），无需前台窗口。
@@ -75,9 +75,10 @@
 - 正常启动无 `-autoplay` 时自动试玩器不激活；手玩流程仍与编辑器一致。
 
 ## 验收包
-- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204.zip`（411,545,600 bytes）
-- SHA256 `2c79d7a4f0589b08d0d6b199ba9a4bf58dd15d78499d06f04c18a279f35c8143`
-- 内容：最终 238 MB Windows 构建、`Review/`、前五分钟/第十日+坏结局/三种结局 CG/交互录像、35 条配音样片、美术样片/工作流、Round18 验收文档。
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round18_20261204_r181.zip`（136,002,996 bytes）
+- SHA256 `aa0f000896dac4f62ded7827cd02390ce5aec5f20528158434d7b6a4353d3db7`
+- 内容：build24（240 MB，全量配音/表情/跳过）、`Review/`、79 条配音样片、部分构建内通关证据；不含视频（视频在 Drive `videos/`）。
+- 上一版：`Acceptance_Round18_20261204.zip`（411,545,600 bytes，SHA256 `2c79d7a4…8143`，build23 完整通关）。
 - 上一轮：`Acceptance_Round17_20261203.zip`（251 MB，SHA256 `b49ca7b3…a181`）。
 
 ## 已知问题
