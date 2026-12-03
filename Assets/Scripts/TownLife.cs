@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class TownLife : MonoBehaviour
 {
     private float scanTimer;
+    private bool walkersSpawned;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -27,6 +28,19 @@ public class TownLife : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null || gm.CurrentState != GameState.Normal) return;
+        if (!walkersSpawned && gm.day >= 2)
+        {
+            walkersSpawned = true;
+            Sprite sprite = Resources.Load<Sprite>("Town/villager");
+            if (sprite != null)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    var go = new GameObject("Villager" + i);
+                    go.AddComponent<TownWalker>().Init(sprite);
+                }
+            }
+        }
         scanTimer -= Time.deltaTime;
         if (scanTimer > 0f) return;
         scanTimer = 2f;
