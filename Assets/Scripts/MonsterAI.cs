@@ -25,6 +25,7 @@ public class MonsterAI : MonoBehaviour
     // 每只怪物围绕目标建筑的个人站位，避免几十只叠成一团黑块
     private Vector3 personalOffset;
     private SpriteRenderer shadowRenderer;
+    private SpriteRenderer glowRenderer;
     private static Sprite sharedShadowSprite;
 
     public Health TargetBuilding => targetBuilding;
@@ -49,6 +50,23 @@ public class MonsterAI : MonoBehaviour
         float radius = Random.Range(1.4f, 2.6f);
         personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
         CreateShadow();
+        CreateGlow();
+    }
+
+    // 紫黑灵光：把怪物从建筑的深色块里分离出来
+    private void CreateGlow()
+    {
+        if (glowRenderer != null) return;
+        var go = new GameObject("MonsterGlow");
+        go.transform.SetParent(transform, false);
+        glowRenderer = go.AddComponent<SpriteRenderer>();
+        glowRenderer.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        glowRenderer.color = new Color(0.55f, 0.16f, 0.6f, 0.16f);
+        glowRenderer.sortingLayerID = SortingLayer.NameToID("Building");
+        glowRenderer.sortingOrder = -2;
+        float width = spriteRenderer != null ? spriteRenderer.bounds.size.x * 1.5f : 0.9f;
+        go.transform.localScale = new Vector3(width, width, 1f);
+        go.transform.localPosition = new Vector3(0f, 0.05f, 0f);
     }
 
     // 小地面阴影，让黑块从草皮上“落地”
@@ -80,6 +98,12 @@ public class MonsterAI : MonoBehaviour
         if (shadowRenderer != null && spriteRenderer != null)
         {
             shadowRenderer.sortingOrder = spriteRenderer.sortingOrder - 1;
+        }
+        if (glowRenderer != null && spriteRenderer != null)
+        {
+            glowRenderer.sortingOrder = spriteRenderer.sortingOrder - 2;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f + GetInstanceID() * 0.001f);
+            glowRenderer.color = new Color(0.55f, 0.16f, 0.6f, 0.10f + 0.10f * pulse);
         }
     }
 

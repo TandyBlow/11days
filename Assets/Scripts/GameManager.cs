@@ -134,6 +134,7 @@ public class GameManager : MonoBehaviour
         }
         RecalculateKiraMood();
         StartNewDay();
+        StartCoroutine(TownMemory.CaptureInitialAfter(2.5f));
     }
 
     private void Update()

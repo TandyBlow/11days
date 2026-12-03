@@ -307,11 +307,11 @@ public class AudioManager : MonoBehaviour
             {
                 float delay = pendingMenuMusicDelay;
                 pendingMenuMusicDelay = 0f;
-                StartCoroutine(PlayMusicAfter("music_menu", delay, 2f));
+                StartCoroutine(PlayMusicAfter("music_menu_real", delay, 2f));
             }
             else
             {
-                PlayMusicInternal("music_menu", 2.2f);
+                PlayMusicInternal("music_menu_real", 2.2f);
             }
             return;
         }
@@ -339,8 +339,8 @@ public class AudioManager : MonoBehaviour
 
     private static string MusicForDay(int day)
     {
-        if (day >= 6) return "music_unease";
-        return "music_day";
+        if (day >= 6) return "music_unease_real";
+        return "music_day_real";
     }
 
     private void HandleDayStart(int day)
@@ -348,7 +348,7 @@ public class AudioManager : MonoBehaviour
         PlaySfxInternal("day_start", 0.55f, 1f);
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale) return;
         SetAmbienceForDay(day);
-        PlayMusicInternal(day >= 6 ? "music_unease" : "music_day", 2.0f);
+        PlayMusicInternal(day >= 6 ? "music_unease_real" : "music_day_real", 2.0f);
     }
 
     private void HandleDayEnd(int day)
@@ -457,7 +457,7 @@ public class AudioManager : MonoBehaviour
     public void BeginFinale()
     {
         PlaySfxInternal("finale_start", 0.9f, 1f);
-        PlayMusicInternal("music_finale", 1.2f);
+        PlayMusicInternal("music_finale_real", 1.2f);
         SetFinaleAmbience();
     }
 
@@ -476,7 +476,7 @@ public class AudioManager : MonoBehaviour
         StopHeartbeatInternal();
         duckToken++;
         musicDuck = 1f;
-        string clip = ending == "true" ? "sting_true" : ending == "bad" ? "sting_bad" : "sting_good";
+        string clip = ending == "true" ? "sting_true_real" : ending == "bad" ? "sting_bad_real" : "sting_good_real";
         AudioClip loaded = LoadClip("Audio/Music/", clip);
         float length = loaded != null ? loaded.length : 12f;
 

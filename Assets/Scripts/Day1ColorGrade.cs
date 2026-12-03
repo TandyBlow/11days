@@ -52,14 +52,14 @@ public class Day1ColorGrade : MonoBehaviour
         }
         else
         {
-            material.SetFloat("_Saturation", 1.05f);
-            material.SetFloat("_Contrast", 1.0f);
-            material.SetFloat("_Lift", 0.030f);
+            material.SetFloat("_Saturation", 1.00f);
+            material.SetFloat("_Contrast", 0.995f);
+            material.SetFloat("_Lift", 0.035f);
             material.SetFloat("_Gain", 1.045f);
-            material.SetFloat("_GreenScale", 0.975f);
-            material.SetColor("_ShadowTint", new Color(0.94f, 0.97f, 1.03f, 1f));
-            material.SetColor("_HighlightTint", new Color(1.04f, 1.01f, 0.95f, 1f));
-            material.SetFloat("_Vignette", 0.08f);
+            material.SetFloat("_GreenScale", 0.93f);
+            material.SetColor("_ShadowTint", new Color(0.95f, 0.97f, 1.04f, 1f));
+            material.SetColor("_HighlightTint", new Color(1.06f, 1.02f, 0.93f, 1f));
+            material.SetFloat("_Vignette", 0.10f);
         }
     }
 

@@ -92,3 +92,7 @@ ArtSource/Day1/videos/
 # 本地评审压缩包
 ArtReview_*.zip
 ArtReview_*.zip.sha256
+
+# 本地音频候选与贴图备份（体积大，不入库）
+ArtSource/AudioCandidates/
+ArtSource/Backup/Day1_pre_presentation/

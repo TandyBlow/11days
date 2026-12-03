@@ -35,6 +35,9 @@ public class BuildingBurnFlicker : MonoBehaviour
     private float rollTimer;
     private float flickerTimer;
     private bool persistentBurn;
+    private SpriteRenderer glow;
+    private float glowScale = 1f;
+    private float smokeTimer;
 
     public bool IsBurning => persistentBurn || flickerTimer > 0f;
 
@@ -42,8 +45,37 @@ public class BuildingBurnFlicker : MonoBehaviour
     public void SetBurning(bool burning)
     {
         persistentBurn = burning;
-        if (burning) flickerTimer = 0f;
-        else RestoreColor();
+        if (burning)
+        {
+            flickerTimer = 0f;
+            EnsureGlow();
+        }
+        else
+        {
+            RestoreColor();
+            if (glow != null) glow.enabled = false;
+        }
+    }
+
+    // 世界空间火光：局部暖光比全屏红罩更接近真实燃烧
+    private void EnsureGlow()
+    {
+        if (glow != null || targetRenderer == null)
+        {
+            if (glow != null) glow.enabled = true;
+            return;
+        }
+        var go = new GameObject("BurnGlow");
+        go.transform.SetParent(transform, false);
+        Vector3 center = targetRenderer.bounds.center - transform.position;
+        go.transform.localPosition = new Vector3(center.x, center.y, 0f);
+        glowScale = Mathf.Max(targetRenderer.bounds.size.x, targetRenderer.bounds.size.y) * 1.1f;
+        glow = go.AddComponent<SpriteRenderer>();
+        glow.sprite = MenuSpriteFactory.CreateSoftDot(64);
+        glow.color = new Color(1f, 0.42f, 0.12f, 0.22f);
+        glow.sortingLayerID = targetRenderer.sortingLayerID;
+        glow.sortingOrder = targetRenderer.sortingOrder - 1;
+        glow.transform.localScale = new Vector3(glowScale, glowScale, 1f);
     }
 
     private void Awake()
@@ -83,6 +115,21 @@ public class BuildingBurnFlicker : MonoBehaviour
             if (!persistentBurn) flickerTimer -= Time.deltaTime;
             float wave = (Mathf.Sin(Time.time * flickerSpeed) + 1f) * 0.5f;
             targetRenderer.color = Color.Lerp(baseColor, burnTint, Mathf.Lerp(minBlend, maxBlend, wave));
+
+            if (persistentBurn && glow != null)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.1f + GetInstanceID() * 0.001f);
+                glow.color = new Color(1f, 0.42f, 0.12f, 0.14f + 0.14f * pulse);
+                glow.sortingOrder = targetRenderer.sortingOrder - 1;
+                float s = glowScale * (0.94f + 0.10f * pulse);
+                glow.transform.localScale = new Vector3(s, s, 1f);
+                smokeTimer -= Time.deltaTime;
+                if (smokeTimer <= 0f)
+                {
+                    smokeTimer = Random.Range(1.8f, 3.2f);
+                    FeedbackFx.Dust(transform.position + Vector3.up * 0.45f, 0.35f);
+                }
+            }
 
             if (!persistentBurn && flickerTimer <= 0f) RestoreColor();
             return;

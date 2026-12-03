@@ -12,6 +12,7 @@ public class Health : MonoBehaviour
     private Coroutine flashRoutine;
     private BuildingBurnFlicker burnFlicker;
     private static float lastHitSfxTime;
+    private bool dying;
 
     public float CurrentHealth => Mathf.Max(0f, currentHealth);
     public float MaxHealth => maxHealth;
@@ -63,24 +64,70 @@ public class Health : MonoBehaviour
 
     private void Die(bool isMonster)
     {
+        if (dying) return;
+        dying = true;
+
         if (isMonster)
         {
             FinaleManager.Instance?.OnMonsterDefeated(GetComponent<MonsterAI>());
             AudioManager.PlaySfx("monster_die", 0.55f, Random.Range(0.9f, 1.1f));
             FeedbackFx.Crystal(transform.position + Vector3.up * 0.1f, new Color(0.45f, 0.28f, 0.5f, 0.9f), 7, 0.55f);
+            StartCoroutine(MonsterDeathRoutine());
         }
         else if (TryGetComponent<BuildingInstance>(out _))
         {
             FinaleManager.Instance?.OnBuildingDestroyed(this);
             AudioManager.PlaySfx("building_destroy", 0.8f);
-            FeedbackFx.Crystal(transform.position + Vector3.up * 0.2f, new Color(0.55f, 0.48f, 0.38f, 0.95f), 14, 1.1f);
-            FeedbackFx.Shake(0.07f, 0.3f);
-            if (ruinPrefab != null)
-            {
-                Instantiate(ruinPrefab, transform.position, transform.rotation);
-            }
+            FeedbackFx.Dust(transform.position + Vector3.up * 0.15f, 1.1f);
+            FeedbackFx.Debris(transform.position + Vector3.up * 0.25f, 1f);
+            FeedbackFx.Shake(0.08f, 0.4f);
+            if (burnFlicker != null) burnFlicker.SetBurning(false);
+            StartCoroutine(CollapseRoutine());
         }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
+    private IEnumerator MonsterDeathRoutine()
+    {
+        Vector3 baseScale = transform.localScale;
+        float t = 0f;
+        const float duration = 0.35f;
+        while (t < duration && spriteRenderer != null)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / duration);
+            transform.localScale = baseScale * (1f - 0.55f * k);
+            Color c = spriteRenderer.color;
+            spriteRenderer.color = new Color(c.r, c.g, c.b, 1f - k);
+            yield return null;
+        }
+        Destroy(gameObject);
+    }
+
+    // 倒塌：抖动、下沉、倾倒、淡出，再换废墟
+    private IEnumerator CollapseRoutine()
+    {
+        Vector3 baseScale = transform.localScale;
+        Vector3 basePos = transform.localPosition;
+        float t = 0f;
+        const float duration = 0.85f;
+        while (t < duration && spriteRenderer != null)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / duration);
+            float shake = (1f - k) * 0.05f;
+            transform.localPosition = basePos + new Vector3(Random.Range(-shake, shake), -0.12f * k, 0f);
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, -8f, k));
+            transform.localScale = new Vector3(baseScale.x * (1f + 0.05f * k),
+                baseScale.y * (1f - 0.32f * Mathf.SmoothStep(0f, 1f, k)), baseScale.z);
+            Color c = spriteRenderer.color;
+            spriteRenderer.color = new Color(c.r, c.g, c.b, Mathf.Lerp(1f, 0.25f, k));
+            yield return null;
+        }
+        if (ruinPrefab != null) Instantiate(ruinPrefab, transform.position, transform.rotation);
         Destroy(gameObject);
     }
 }

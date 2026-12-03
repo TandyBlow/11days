@@ -469,8 +469,82 @@ public class BuildManager : MonoBehaviour
         return null;
     }
 
-    private void Demolish(PlacedObject placedObject)
+    /// <summary>同类型里下一档；没有更高档或未解锁时返回 null。</summary>
+    public BuildingData NextUpgrade(BuildingData data)
     {
+        if (data == null || buildingDatabase == null) return null;
+        if (data.buildingType != BuildingType.Residential && data.buildingType != BuildingType.Commercial) return null;
+        return buildingDatabase.allBuildings
+            .Where(b => b != null && b.buildingType == data.buildingType
+                        && b.cost > data.cost && b.width == data.width && b.height == data.height
+                        && UnlockManager.Instance.IsUnlocked(b.name))
+            .OrderBy(b => b.cost)
+            .FirstOrDefault();
+    }
+
+    /// <summary>升级价 = 新档价格 - 旧档折价，避免拆了重建的重复支出。</summary>
+    public int UpgradeCost(BuildingData data, BuildingData next)
+    {
+        if (data == null || next == null) return int.MaxValue;
+        return Mathf.Max(0, next.cost - Mathf.RoundToInt(data.cost * demolishRefundRatio));
+    }
+
+    /// <summary>原地升级：换 Prefab、保留地块，重置状态。</summary>
+    public bool TryUpgrade(BuildingInstance instance)
+    {
+        if (instance == null || grid == null) return false;
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Normal) return false;
+        BuildingData data = instance.GetBuildingData();
+        if (data == null || instance.IsUnderConstruction) return false;
+
+        BuildingData next = NextUpgrade(data);
+        if (next == null) return false;
+        int cost = UpgradeCost(data, next);
+        if (GameManager.Instance.money < cost)
+        {
+            AudioManager.PlaySfx("error", 0.8f);
+            FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.5f, "现金不足",
+                new Color(1f, 0.55f, 0.45f));
+            return false;
+        }
+
+        PlacedObject target = grid.GetAllPlacedObjects().FirstOrDefault(po => po.GetInstance() == instance);
+        if (target == null) return false;
+        int originX = target.GetOriginX();
+        int originY = target.GetOriginY();
+        Vector3 position = instance.transform.position;
+        Quaternion rotation = instance.transform.rotation;
+
+        grid.ClearObjectArea(originX, originY, data.width, data.height);
+        Destroy(instance.gameObject);
+
+        GameObject upgradedGO = Instantiate(next.prefab, position, rotation, buildingParent);
+        BuildingInstance upgraded = upgradedGO.GetComponent<BuildingInstance>();
+        if (upgraded == null)
+        {
+            Debug.LogError($"升级后的 {next.name} 没有 BuildingInstance");
+            return false;
+        }
+        upgraded.Initialize(next);
+        upgraded.PlayPlacementPop();
+        grid.PlaceObjectOnArea(originX, originY, next.width, next.height,
+            new PlacedObject(next, originX, originY, upgraded));
+        upgraded.UpdateRoadConnectionStatus();
+
+        GameManager.Instance.AddMoney(-cost);
+        GameManager.Instance.RecalculatePopulation();
+        KiraMood.NotifyPlaced(next);
+        if (KiraController.Instance != null)
+        {
+            KiraController.Instance.ShowComment("翻新好了。比原来亮堂。", 3f);
+        }
+        AudioManager.PlaySfx("build", 0.9f, 1.05f);
+        FeedbackFx.Crystal(position + Vector3.up * 0.3f, new Color(1f, 0.9f, 0.7f, 0.9f), 10, 0.9f);
+        GameManager.Instance.SaveGameState();
+        return true;
+    }
+
+    private void Demolish(PlacedObject placedObject)    {
         BuildingData data = placedObject.GetBuildingData();
         if (data == null) return;
 

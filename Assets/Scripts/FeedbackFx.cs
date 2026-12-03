@@ -61,12 +61,34 @@ public static class FeedbackFx
         runner.Init(dotSprite, count);
     }
 
+    /// <summary>建筑倒塌的尘土：慢、软、向上散。</summary>
+    public static void Dust(Vector3 worldPosition, float scale = 1f)
+    {
+        if (dotSprite == null) dotSprite = MenuSpriteFactory.CreateSoftDot(32);
+        var go = new GameObject("[Dust]");
+        go.transform.position = worldPosition;
+        var runner = go.AddComponent<DustRunner>();
+        runner.Init(dotSprite, scale);
+    }
+
+    /// <summary>倒塌碎块：小、快、受重力。</summary>
+    public static void Debris(Vector3 worldPosition, float scale = 1f)
+    {
+        if (dotSprite == null) dotSprite = MenuSpriteFactory.CreateSoftDot(32);
+        var go = new GameObject("[Debris]");
+        go.transform.position = worldPosition;
+        var runner = go.AddComponent<DebrisRunner>();
+        runner.Init(dotSprite, scale);
+    }
+
     /// <summary>终局清场：飘字、烟尘、金币都是短命对象，统一收掉。</summary>
     public static void ClearAll()
     {
         foreach (var runner in Object.FindObjectsOfType<FloatingTextRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<PuffRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<CoinRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<DustRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<DebrisRunner>()) Object.Destroy(runner.gameObject);
     }
 
     public static void Shake(float amplitude = 0.06f, float duration = 0.25f)
@@ -235,6 +257,139 @@ public static class FeedbackFx
                 c.sr.color = new Color(c.sr.color.r, c.sr.color.g, c.sr.color.b, alpha);
                 c.tr.localScale = Vector3.one * (0.4f * (1f - t * 0.35f));
                 coins[i] = c;
+            }
+            if (!alive) Destroy(gameObject);
+        }
+    }
+
+    private class DustRunner : MonoBehaviour
+    {
+        private struct D
+        {
+            public Transform tr;
+            public SpriteRenderer sr;
+            public Vector3 velocity;
+            public float baseScale;
+            public float life;
+            public float age;
+        }
+
+        private readonly List<D> parts = new List<D>();
+
+        public void Init(Sprite sprite, float scale)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                var go = new GameObject("d");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(Random.Range(-0.35f, 0.35f), Random.Range(-0.1f, 0.25f), 0f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.color = new Color(0.62f, 0.56f, 0.46f, Random.Range(0.28f, 0.5f));
+                sr.sortingLayerID = SortingLayer.NameToID("Building");
+                sr.sortingOrder = 29005;
+                float angle = Random.Range(0f, Mathf.PI * 2f);
+                parts.Add(new D
+                {
+                    tr = go.transform,
+                    sr = sr,
+                    velocity = new Vector3(Mathf.Cos(angle) * Random.Range(0.25f, 0.8f),
+                        Random.Range(0.15f, 0.55f), 0f) * scale,
+                    baseScale = Random.Range(1.1f, 2.4f) * scale,
+                    life = Random.Range(0.9f, 1.5f),
+                });
+            }
+        }
+
+        private void Update()
+        {
+            bool alive = false;
+            for (int i = parts.Count - 1; i >= 0; i--)
+            {
+                D p = parts[i];
+                p.age += Time.deltaTime;
+                if (p.age >= p.life)
+                {
+                    Destroy(p.tr.gameObject);
+                    parts.RemoveAt(i);
+                    continue;
+                }
+                alive = true;
+                p.velocity *= 1f - Time.deltaTime * 1.4f;
+                p.tr.position += p.velocity * Time.deltaTime;
+                float k = 1f - p.age / p.life;
+                p.sr.color = new Color(p.sr.color.r, p.sr.color.g, p.sr.color.b, p.sr.color.a * k);
+                p.tr.localScale = Vector3.one * p.baseScale * (1f + p.age * 0.5f);
+                parts[i] = p;
+            }
+            if (!alive) Destroy(gameObject);
+        }
+    }
+
+    private class DebrisRunner : MonoBehaviour
+    {
+        private struct B
+        {
+            public Transform tr;
+            public SpriteRenderer sr;
+            public Vector3 velocity;
+            public float spin;
+            public float life;
+            public float age;
+        }
+
+        private readonly List<B> parts = new List<B>();
+
+        public void Init(Sprite sprite, float scale)
+        {
+            Color[] colors =
+            {
+                new Color(0.42f, 0.31f, 0.22f, 1f),
+                new Color(0.58f, 0.42f, 0.28f, 1f),
+                new Color(0.95f, 0.55f, 0.25f, 1f),
+            };
+            for (int i = 0; i < 8; i++)
+            {
+                var go = new GameObject("b");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0f, 0.3f), 0f);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite;
+                sr.color = colors[i % colors.Length];
+                sr.sortingLayerID = SortingLayer.NameToID("Building");
+                sr.sortingOrder = 29006;
+                go.transform.localScale = Vector3.one * Random.Range(0.12f, 0.2f) * scale;
+                parts.Add(new B
+                {
+                    tr = go.transform,
+                    sr = sr,
+                    velocity = new Vector3(Random.Range(-1.4f, 1.4f), Random.Range(1.2f, 2.4f), 0f) * scale,
+                    spin = Random.Range(-360f, 360f),
+                    life = Random.Range(0.7f, 1.1f),
+                });
+            }
+        }
+
+        private void Update()
+        {
+            bool alive = false;
+            for (int i = parts.Count - 1; i >= 0; i--)
+            {
+                B p = parts[i];
+                p.age += Time.deltaTime;
+                if (p.age >= p.life)
+                {
+                    Destroy(p.tr.gameObject);
+                    parts.RemoveAt(i);
+                    continue;
+                }
+                alive = true;
+                p.velocity += Vector3.down * (6f * Time.deltaTime);
+                p.tr.position += p.velocity * Time.deltaTime;
+                p.tr.Rotate(0f, 0f, p.spin * Time.deltaTime);
+                float k = 1f - p.age / p.life;
+                p.sr.color = new Color(p.sr.color.r, p.sr.color.g, p.sr.color.b, k);
+                parts[i] = p;
             }
             if (!alive) Destroy(gameObject);
         }

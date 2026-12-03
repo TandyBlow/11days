@@ -16,6 +16,7 @@ public class BuildingTooltip : MonoBehaviour
     private TextMeshProUGUI hint;
     private BuildingInstance current;
     private SpriteRenderer hoverGlow;
+    private BuildingData upgradeTarget;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -47,6 +48,13 @@ public class BuildingTooltip : MonoBehaviour
             || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
         {
             Hide();
+            return;
+        }
+
+        // 悬停时按 U 原地升级，不用拆了重摆
+        if (current != null && upgradeTarget != null && Input.GetKeyDown(KeyCode.U))
+        {
+            BuildManager.Instance?.TryUpgrade(current);
             return;
         }
 
@@ -205,6 +213,21 @@ public class BuildingTooltip : MonoBehaviour
 
         body.text = status;
         hint.text = action;
+
+        upgradeTarget = null;
+        BuildManager builder = BuildManager.Instance;
+        if (builder != null)
+        {
+            upgradeTarget = builder.NextUpgrade(data);
+            if (upgradeTarget != null)
+            {
+                int cost = builder.UpgradeCost(data, upgradeTarget);
+                int missing = cost - GameManager.Instance.money;
+                hint.text = missing > 0
+                    ? $"U 升级 {upgradeTarget.buildingName} · 还差 {missing} 金"
+                    : $"U 升级 {upgradeTarget.buildingName} · {cost} 金";
+            }
+        }
     }
 
     private void FollowPointer()

@@ -431,6 +431,37 @@ public class EconomyTests
 
     // ---------------------------------------------------------------- helpers
 
+    [UnityTest]
+    public IEnumerator Upgrade_Commercial_InPlaceKeepsPositionAndChargesTradeIn()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        if (gm.DawnChoicePending) gm.ChooseFocus(DailyFocus.None);
+
+        var shops = new List<BuildingInstance>();
+        yield return BuildShops(1, shops);
+        BuildingInstance shop = shops[0];
+        Vector3 position = shop.transform.position;
+        BuildManager bm = BuildManager.Instance;
+        BuildingData data = shop.GetBuildingData();
+        BuildingData next = bm.NextUpgrade(data);
+        Assert.IsNotNull(next, "Commercial_01 应有下一档");
+        int cost = bm.UpgradeCost(data, next);
+        gm.AddMoney(cost + 1000);
+        int before = gm.money;
+
+        Assert.IsTrue(bm.TryUpgrade(shop), "升级失败");
+        yield return null;
+
+        BuildingInstance upgraded = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.GetBuildingData() != null && b.GetBuildingData().name == next.name);
+        Assert.IsNotNull(upgraded, "升级后没有新档建筑");
+        Assert.AreEqual(next.name, upgraded.GetBuildingData().name);
+        Assert.AreEqual(position.x, upgraded.transform.position.x, 0.001f, "升级不应移动位置");
+        Assert.AreEqual(position.y, upgraded.transform.position.y, 0.001f, "升级不应移动位置");
+        Assert.AreEqual(before - cost, gm.money, "升级应按折价扣款");
+    }
+
     private static BuildingInstance FindFarm()
     {
         foreach (BuildingInstance candidate in Object.FindObjectsOfType<BuildingInstance>())

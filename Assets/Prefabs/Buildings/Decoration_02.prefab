@@ -50,6 +50,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2448e360ff7799a4f8458a11bc5e1153, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enableSpray: 1
+  sprayRate: 40
+  spraySpeed: 6.5
+  sprayLifetime: 0.7
+  spraySize: 0.9
+  gravity: 0.02
+  rippleInterval: 2
+  rippleScale: {x: 1.8, y: 0.6}
+  rippleAlpha: 0.65
+  rippleCount: 3
 --- !u!212 &1407116879642839491
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -96,7 +106,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 11.37, y: 15.8}
+  m_Size: {x: 11.37, y: 17.49}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -157,6 +167,8 @@ MonoBehaviour:
   plantableSprite: {fileID: 0}
   growingSprite: {fileID: 0}
   harvestableSprite: {fileID: 0}
+  autoCollectFromDay: 3
+  autoCollectDelay: 12
 --- !u!114 &5270984073375949635
 MonoBehaviour:
   m_ObjectHideFlags: 0

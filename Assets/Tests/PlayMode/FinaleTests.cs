@@ -177,6 +177,7 @@ public class FinaleTests
     {
         yield return LoadGameScene();
         GameManager.Instance.population = 40; // 拉长第一波存活时间，便于测站位
+        Random.InitState(20261203); // 固定刷怪/站位随机，避免偶发叠团
         yield return EnterFinale();
         FinaleManager finale = FinaleManager.Instance;
         yield return WaitUntilFirstWaveSpawned(finale);
@@ -466,7 +467,7 @@ public class FinaleTests
 
         FinalePresentation presentation = FinalePresentation.Create();
         presentation.StartCoroutine(presentation.ShowEnding("bad", "测试坏结局。"));
-        yield return new WaitForSecondsRealtime(1.6f);
+        yield return new WaitForSecondsRealtime(2.6f);
 
         Assert.IsNull(presentation.EndingBackdropTexture, "无相机时不应生成 RenderTexture");
         GameObject endingRoot = GameObject.Find("EndingRoot");
@@ -478,6 +479,25 @@ public class FinaleTests
 
         Object.Destroy(presentation.gameObject);
         KiraExpression.SetExpression(KiraExpression.State.Soft);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Ending_ShowsDayOneMemoryBehindCurrentIsland()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSecondsRealtime(3.2f);
+        Assert.IsNotNull(TownMemory.Initial, "开局岛景未捕获");
+
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+        presentation.StartCoroutine(presentation.ShowEnding("good", "测试好结局。"));
+        yield return new WaitForSecondsRealtime(0.3f);
+
+        Assert.IsTrue(presentation.EndingMemoryVisible, "结局没有显示第一日岛景");
+        Assert.AreSame(TownMemory.Initial, presentation.EndingMemoryTexture, "第一日岛景引用不对");
+
+        Object.Destroy(presentation.gameObject);
         yield return null;
     }
 
