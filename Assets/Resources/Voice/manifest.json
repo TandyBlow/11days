@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "text": "你醒了。今天，我们从这里开始。",
+      "clip": "clear_soft/greet"
+    },
+    {
+      "text": "看，岛已经开始像样了。",
+      "clip": "clear_soft/joy"
+    },
+    {
+      "text": "住得舒服，人才会留下来。",
+      "clip": "clear_soft/daily"
+    },
+    {
+      "text": "先在路边盖个商店吧，农田里的东西能卖成钱。",
+      "clip": "clear_soft/mislead"
+    },
+    {
+      "text": "如果……我是说如果，你会站在我这边吗？",
+      "clip": "clear_soft/hesitate"
+    },
+    {
+      "text": "你没有听我的。……也好。",
+      "clip": "clear_soft/cold"
+    },
+    {
+      "text": "你记起来了。火焰散尽，她终于得到解脱。",
+      "clip": "clear_soft/relief"
+    }
+  ]
+}

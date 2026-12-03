@@ -9,8 +9,11 @@
 - 悬浮提示加宽到 420×200，操作行与升级行分开；禁用按钮不再吃悬停/按下反馈。
 - 作物选择卡加入生长秒数；生长中点同一作物不再重置计时；建造模式再点“建造”=取消；晨务卡在暂停时停表。
 - **音乐导入修复**：`music_day_real.ogg` 与 `sting_bad_real.ogg` 带 Theora 封面视频流，Unity 一直导入失败；已去视频流并重采样，七首配乐现在都能加载（`Review/AUDIO.md`）。
-- 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`。
-- 待做：主菜单无存档时的“继续”视觉、真实鼠标路径验证、前五分钟录像、配音与美术实验。
+- **琪拉配音**：Qwen3-TTS VoiceDesign 1.7B（Apache-2.0）本地跑通；5 套音色 × 7 情绪台词已生成，默认 `clear_soft` 装入 `Resources/Voice`；新增语音通道、独立音量滑块（95%）与按台词匹配的 `KiraVoice`。
+- **美术实验**：SDXL 三套风格 × 五类对象（15 张）已生成；A/C 平房去背导入 Unity 与 R3 同机位对比（`evidence/presentation_art_compare_720.jpg`）；细节更强但比例/基座不匹配，暂保留正式素材。
+- **前五分钟录像**：编辑器 Recorder + `RepaintAllViews` 后台录制成功，`_simshots/first5_720.mp4`（4:26，含音频），已同步 Drive `videos/`。
+- 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
+- 待做：真实鼠标路径验证、城镇生活、第十日/结局再打磨、1080p 全界面检查、配音全量台词与口型。
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。
