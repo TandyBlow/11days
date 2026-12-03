@@ -216,6 +216,49 @@ public class UiFixTests
     }
 
     [UnityTest]
+    public IEnumerator PointerPath_BuildButtonMenuAndWorldHit()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSeconds(1f);
+        var menu = Object.FindObjectOfType<BuildMenuUI>();
+        Assert.IsNotNull(menu);
+        var rt = (RectTransform)GetPrivate(menu, "buildButtonRect");
+        Assert.IsNotNull(rt);
+
+        Vector2 point = RectTransformUtility.WorldToScreenPoint(null, rt.TransformPoint(rt.rect.center));
+        var ped = new PointerEventData(EventSystem.current) { position = point };
+        var hits = new System.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(ped, hits);
+        Assert.Greater(hits.Count, 0, "建造按钮没有可点击命中");
+        Button buildButton = hits.Select(h => h.gameObject.GetComponentInParent<Button>())
+            .FirstOrDefault(b => b != null);
+        Assert.IsNotNull(buildButton, "命中里没有按钮");
+
+        ExecuteEvents.Execute(buildButton.gameObject, ped, ExecuteEvents.pointerClickHandler);
+        yield return new WaitForSeconds(0.4f);
+        Assert.IsTrue(BuildMenuUI.IsAnyMenuOpen, "点击建造按钮未打开菜单");
+
+        hits.Clear();
+        EventSystem.current.RaycastAll(ped, hits);
+        buildButton = hits.Select(h => h.gameObject.GetComponentInParent<Button>())
+            .FirstOrDefault(b => b != null);
+        Assert.IsNotNull(buildButton);
+        ExecuteEvents.Execute(buildButton.gameObject, ped, ExecuteEvents.pointerClickHandler);
+        yield return new WaitForSeconds(0.4f);
+        Assert.IsFalse(BuildMenuUI.IsAnyMenuOpen, "再次点击建造按钮未关闭菜单");
+
+        BuildingInstance house = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.GetBuildingData() != null
+                                 && b.GetBuildingData().buildingType == BuildingType.Residential);
+        Assert.IsNotNull(house, "没有住宅");
+        Vector3 world = house.transform.position + Vector3.up * 0.3f;
+        Vector3 screen = Camera.main.WorldToScreenPoint(world);
+        Ray ray = Camera.main.ScreenPointToRay(screen);
+        Assert.IsTrue(Physics.Raycast(ray, out RaycastHit hit, 50f), "住宅屏幕射线没有命中");
+        Assert.IsNotNull(hit.collider.GetComponentInParent<BuildingInstance>(), "命中不是建筑");
+    }
+
+    [UnityTest]
     public IEnumerator KiraNote_HasNoRuledLines_AndStampIsInset()
     {
         string path = Path.Combine(Application.dataPath, "Resources", "UI", "suggestion_note.png");

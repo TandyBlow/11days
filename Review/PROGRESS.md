@@ -12,8 +12,10 @@
 - **琪拉配音**：Qwen3-TTS VoiceDesign 1.7B（Apache-2.0）本地跑通；5 套音色 × 7 情绪台词已生成，默认 `clear_soft` 装入 `Resources/Voice`；新增语音通道、独立音量滑块（95%）与按台词匹配的 `KiraVoice`。
 - **美术实验**：SDXL 三套风格 × 五类对象（15 张）已生成；A/C 平房去背导入 Unity 与 R3 同机位对比（`evidence/presentation_art_compare_720.jpg`）；细节更强但比例/基座不匹配，暂保留正式素材。
 - **前五分钟录像**：编辑器 Recorder + `RepaintAllViews` 后台录制成功，`_simshots/first5_720.mp4`（4:26，含音频），已同步 Drive `videos/`。
+- **城镇生活**：已完工住宅定时冒炊烟（`TownLife`/`ChimneySmoke`），`evidence/presentation_townlife_720.jpg`。
+- **指针路径**：新增 `PointerPath_BuildButtonMenuAndWorldHit`，用 EventSystem 射线点中建造按钮开关菜单，住宅屏幕射线命中建筑碰撞体（真实 OS 鼠标受“不跳前台窗口”限制，见未解决问题）。
 - 720p/1080p 实机画面：`evidence/presentation_first_open_720.jpg`、`presentation_first_open_1080.jpg`、`presentation_buildmenu_720.jpg`、`presentation_settings_720.jpg`。
-- 待做：真实鼠标路径验证、城镇生活、第十日/结局再打磨、1080p 全界面检查、配音全量台词与口型。
+- 待做：真实 OS 鼠标路径（需用户允许一次前台操作）、1080p 建造/设置界面、配音全量台词与口型、城镇更多活动、第十日/结局再打磨。
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。
