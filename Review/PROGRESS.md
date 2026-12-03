@@ -49,8 +49,8 @@
 - 自动试玩 1× 交互 14.2/分，未达到计划的 ≤10/分；30× 局为 9.5/分。批量收获阈值/冷却仍可优化。
 
 ## 证据
-- 经营：`evidence/presentation_day1_1280.jpg`、`hero_day8_720.png`（12 塔+道具）。
-- 第十日：`hero2_finale_10/20/30/55.png`、`hero_finale_video_720.mp4`（65s，含新配乐）。
-- 结局：`hero2_ending.png`、`hero_ending.png`。
-- 改造前后：`evidence/presentation_before_after.jpg`。
+- 经营：`evidence/presentation_day1_1280.jpg`、`evidence/presentation_day8_1280.jpg`（12 塔+道具）。
+- 第十日：`evidence/presentation_finale_1280.jpg`、`hero2_finale_10/20/30/55.png`、`hero_finale_video_720.mp4`（57.3s，含新配乐）。
+- 结局：`evidence/presentation_ending_final_1280.jpg`、`hero2_ending.png`、`hero_ending.png`。
+- 改造前后：`evidence/presentation_before_after_final.jpg`（经营/第十日/结局三联）。
 - 全流程：`evidence/round16_1x_defense.csv`、`r15_1x_day*_720.png`、`r15_1x_finale_*`。
