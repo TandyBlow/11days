@@ -163,10 +163,10 @@ public class HudDirector : MonoBehaviour
     private System.Collections.IEnumerator ToastRoutine(CanvasGroup group)
     {
         float t = 0f;
-        while (t < 0.25f) { t += Time.unscaledDeltaTime; group.alpha = Mathf.Clamp01(t / 0.25f); yield return null; }
+        while (t < 0.25f) { if (group == null) yield break; t += Time.unscaledDeltaTime; group.alpha = Mathf.Clamp01(t / 0.25f); yield return null; }
         yield return new WaitForSecondsRealtime(2.4f);
         t = 0f;
-        while (t < 0.5f) { t += Time.unscaledDeltaTime; group.alpha = 1f - Mathf.Clamp01(t / 0.5f); yield return null; }
+        while (t < 0.5f) { if (group == null) yield break; t += Time.unscaledDeltaTime; group.alpha = 1f - Mathf.Clamp01(t / 0.5f); yield return null; }
     }
 
     private void BuildPopulationChip()

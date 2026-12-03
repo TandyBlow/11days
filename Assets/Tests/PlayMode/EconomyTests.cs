@@ -218,6 +218,29 @@ public class EconomyTests
     }
 
     [UnityTest]
+    public IEnumerator AutoHarvest_StartsOnDayFive()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.ChooseFocus(DailyFocus.None);
+        BuildingInstance farm = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.GetBuildingData() != null
+                                 && b.GetBuildingData().buildingType == BuildingType.Farmland);
+        Assert.IsNotNull(farm, "初始布局应有农田");
+
+        GameManager.Instance.day = 4;
+        ForceState(farm, BuildingInstance.BuildingState.rewardsRequired);
+        int goodsBefore = GameManager.Instance.goods;
+        yield return new WaitForSeconds(2.4f);
+        Assert.AreEqual(goodsBefore, GameManager.Instance.goods, "第 4 天不应自动收割");
+
+        GameManager.Instance.day = 5;
+        ForceState(farm, BuildingInstance.BuildingState.rewardsRequired);
+        yield return new WaitForSeconds(2.4f);
+        Assert.Greater(GameManager.Instance.goods, goodsBefore, "第 5 天起应自动收割");
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "自动收割后应补种");
+    }
+
+    [UnityTest]
     public IEnumerator BatchRestock_StopsWhenGoodsRunOut()
     {
         yield return LoadGameScene();

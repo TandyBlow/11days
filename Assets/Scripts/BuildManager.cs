@@ -55,6 +55,7 @@ public class BuildManager : MonoBehaviour
     private PlacedObject demolishCandidate;
     private BuildingBurnFlicker demolishCandidateFlicker;
     private Color demolishCandidateBaseColor = Color.white;
+    private float autoHarvestTimer;
 
     public bool IsInDemolishMode => isInDemolishMode;
 
@@ -134,12 +135,29 @@ public class BuildManager : MonoBehaviour
     private void Update()
     {
         if (denyFlash > 0f) denyFlash -= Time.deltaTime;
+        TickAutoHarvest();
         if (!isInBuildMode) return;
 
         // 桌面：虚影一直跟着光标，点一下就能落地
         if (Input.mousePresent)
         {
             UpdatePreviewFollowPointer();
+        }
+    }
+
+    // 第 5 天起镇务接手收割；玩家保留换作物、扩田和卖货的决策
+    private void TickAutoHarvest()
+    {
+        if (grid == null || GameManager.Instance == null) return;
+        if (GameManager.Instance.CurrentState != GameState.Normal) return;
+        if (GameManager.Instance.day < 5) return;
+        autoHarvestTimer -= Time.deltaTime;
+        if (autoHarvestTimer > 0f) return;
+        autoHarvestTimer = 1.2f;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            if (instance != null) instance.TryHarvest();
         }
     }
     

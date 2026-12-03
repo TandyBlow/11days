@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-/// <summary>1× 不跳日的自动试玩器，仅用于验收采集，不进入构建。</summary>
+/// <summary>不跳日的自动试玩器；用 -autoplay 命令行启动时可随构建运行，用于验收采集。</summary>
 public class AcceptanceAutoPlayer : MonoBehaviour
 {
     public static string Strategy = "commercial";
@@ -189,7 +188,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
                      && gm.day < 3) residential = inst; // 第 3 天起租金由代收处理
             else if (data.buildingType == BuildingType.Farmland)
             {
-                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired)
+                // 第 5 天起镇务自动收割，玩家不需要再点；只保留补种
+                if (inst.CurrentState == BuildingInstance.BuildingState.rewardsRequired && gm.day < 5)
                 {
                     harvestTargets++;
                     farmHarvest ??= inst;
@@ -511,4 +511,3 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         writer = null;
     }
 }
-#endif
