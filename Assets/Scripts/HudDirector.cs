@@ -26,6 +26,14 @@ public class HudDirector : MonoBehaviour
     private float stagePulse;
     private float moneyPulse;
     private float goodsPulse;
+    private Button harvestAllChip;
+    private Button restockAllChip;
+    private RectTransform supplyRoot;
+    private TextMeshProUGUI supplyText;
+    private RectTransform focusRoot;
+    private TextMeshProUGUI focusText;
+    private float nextBatchRefresh;
+    private float nextSupplyRefresh;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -57,6 +65,8 @@ public class HudDirector : MonoBehaviour
         hudParent = ui != null ? ui.InGameUIParent : canvas.transform;
         BuildPopulationChip();
         BuildObjectiveCard();
+        BuildBatchChips();
+        BuildSupplyStrip();
 
         moneyText = FindText(hudParent, "Money_text");
         goodsText = FindText(hudParent, "Goods_text");
@@ -222,6 +232,45 @@ public class HudDirector : MonoBehaviour
         UpdateObjective(true);
     }
 
+    private void BuildBatchChips()
+    {
+        Transform parent = hudParent != null ? hudParent : canvas.transform;
+        harvestAllChip = UiKit.CreateButton(parent, "收获全部", new Vector2(200f, 58f),
+            Vector2.zero, () => BuildManager.Instance?.HarvestAll(), 26f);
+        restockAllChip = UiKit.CreateButton(parent, "补货全部", new Vector2(200f, 58f),
+            Vector2.zero, () => BuildManager.Instance?.RestockAll(), 26f);
+        SetBottomCenter((RectTransform)harvestAllChip.transform, new Vector2(-110f, 40f));
+        SetBottomCenter((RectTransform)restockAllChip.transform, new Vector2(100f, 40f));
+    }
+
+    private void BuildSupplyStrip()
+    {
+        Transform parent = hudParent != null ? hudParent : canvas.transform;
+
+        supplyRoot = UiKit.CreateRect("SupplyStrip", parent);
+        supplyRoot.sizeDelta = new Vector2(540f, 40f);
+        UiKit.AddImage(supplyRoot, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.72f));
+        supplyText = UiKit.CreateText(supplyRoot, "Text", "", 21f, Vector2.zero,
+            new Vector2(516f, 34f), new Color(0.33f, 0.28f, 0.22f));
+        supplyText.enableWordWrapping = false;
+        SetBottomCenter(supplyRoot, new Vector2(40f, 112f));
+
+        focusRoot = UiKit.CreateRect("FocusChip", parent);
+        focusRoot.sizeDelta = new Vector2(170f, 40f);
+        UiKit.AddImage(focusRoot, UiKit.PanelSprite, new Color(0.9f, 0.96f, 0.92f, 0.82f));
+        focusText = UiKit.CreateText(focusRoot, "Text", "", 20f, Vector2.zero,
+            new Vector2(160f, 34f), new Color(0.18f, 0.45f, 0.4f));
+        focusText.enableWordWrapping = false;
+        SetBottomCenter(focusRoot, new Vector2(400f, 112f));
+    }
+
+    private static void SetBottomCenter(RectTransform rect, Vector2 position)
+    {
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = position;
+    }
+
     private void Update()
     {
         GameManager gm = GameManager.Instance;
@@ -233,6 +282,10 @@ public class HudDirector : MonoBehaviour
             if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
             if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
             if (toastRoot != null) toastRoot.SetActive(false);
+            if (harvestAllChip != null) harvestAllChip.gameObject.SetActive(false);
+            if (restockAllChip != null) restockAllChip.gameObject.SetActive(false);
+            if (supplyRoot != null) supplyRoot.gameObject.SetActive(false);
+            if (focusRoot != null) focusRoot.gameObject.SetActive(false);
             return;
         }
 
@@ -266,7 +319,49 @@ public class HudDirector : MonoBehaviour
             populationText.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.18f, Mathf.Clamp01(stagePulse / 0.2f));
         }
 
+        UpdateBatchChips();
+        UpdateSupplyStrip();
         UpdateObjective(false);
+    }
+
+    private void UpdateBatchChips()
+    {
+        GameManager gm = GameManager.Instance;
+        BuildManager bm = BuildManager.Instance;
+        bool visible = gm != null && gm.CurrentState == GameState.Normal
+                       && !BuildMenuUI.IsAnyMenuOpen && !CropPicker.IsOpen
+                       && (bm == null || !bm.IsInDemolishMode);
+        if (harvestAllChip != null) harvestAllChip.gameObject.SetActive(visible);
+        if (restockAllChip != null) restockAllChip.gameObject.SetActive(visible);
+        if (!visible || bm == null || harvestAllChip == null || restockAllChip == null) return;
+        if (Time.unscaledTime < nextBatchRefresh) return;
+
+        nextBatchRefresh = Time.unscaledTime + 0.25f;
+        harvestAllChip.interactable = bm.HasHarvestTargets();
+        restockAllChip.interactable = bm.HasRestockTargets();
+    }
+
+    private void UpdateSupplyStrip()
+    {
+        GameManager gm = GameManager.Instance;
+        if (gm == null || supplyText == null) return;
+
+        bool visible = (gm.CurrentState == GameState.Normal || gm.CurrentState == GameState.Building)
+                       && !BuildMenuUI.IsAnyMenuOpen && !CropPicker.IsOpen;
+        if (supplyRoot != null) supplyRoot.gameObject.SetActive(visible);
+        if (focusRoot != null) focusRoot.gameObject.SetActive(visible);
+        if (!visible || Time.unscaledTime < nextSupplyRefresh) return;
+
+        nextSupplyRefresh = Time.unscaledTime + 0.5f;
+        EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
+            gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
+        supplyText.text = $"+{flow.GoodsPerMinute:0} 货/分 · 商铺需求 -{flow.DemandPerMinute:0}/分";
+        if (focusText != null)
+        {
+            focusText.text = gm.DawnChoicePending
+                ? "焦点：待选"
+                : "焦点：" + GameManager.FocusName(gm.CurrentFocus);
+        }
     }
 
     private void UpdateObjective(bool force)

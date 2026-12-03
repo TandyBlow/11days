@@ -12,6 +12,8 @@ public class BuildingListItemUI : MonoBehaviour
 
     private BuildingData buildingData;
     private bool unlocked;
+    private TextMeshProUGUI effectText;
+    private DailyFocus shownFocus;
 
     private void Awake()
     {
@@ -36,25 +38,29 @@ public class BuildingListItemUI : MonoBehaviour
             Debug.LogWarning($"建筑 '{data.buildingName}' 的Prefab上没有找到SpriteRenderer，无法显示图标。");
         }
 
-        nameText.text = data.buildingName;
+        // 住宅的人口收益不占 ROI 两行，跟在名字后面
+        nameText.text = data.buildingType == BuildingType.Residential
+            ? $"{data.buildingName} 人口+{data.population}"
+            : data.buildingName;
         // 卡片放大并加大文字，避免小字难读与相邻卡片重叠
         var cardRect = (RectTransform)transform;
-        cardRect.sizeDelta = new Vector2(190f, 210f);
+        cardRect.sizeDelta = new Vector2(220f, 210f);
         if (iconImage != null)
         {
-            iconImage.rectTransform.sizeDelta = new Vector2(156f, 112f);
-            iconImage.rectTransform.anchoredPosition = new Vector2(0f, 40f);
+            iconImage.rectTransform.sizeDelta = new Vector2(170f, 100f);
+            iconImage.rectTransform.anchoredPosition = new Vector2(0f, 48f);
         }
-        nameText.fontSize = 30f;
+        nameText.fontSize = 28f;
         nameText.enableAutoSizing = false;
         nameText.enableWordWrapping = false;
-        nameText.rectTransform.sizeDelta = new Vector2(170f, 36f);
-        nameText.rectTransform.anchoredPosition = new Vector2(0f, -42f);
-        costText.fontSize = 19f;
+        nameText.rectTransform.sizeDelta = new Vector2(200f, 34f);
+        nameText.rectTransform.anchoredPosition = new Vector2(0f, -26f);
+        costText.fontSize = 18f;
         costText.enableAutoSizing = false;
-        costText.enableWordWrapping = true;
-        costText.rectTransform.sizeDelta = new Vector2(170f, 56f);
-        costText.rectTransform.anchoredPosition = new Vector2(0f, -88f);
+        costText.enableWordWrapping = false;
+        costText.rectTransform.sizeDelta = new Vector2(200f, 22f);
+        costText.rectTransform.anchoredPosition = new Vector2(0f, -54f);
+        EnsureEffectText();
 
         if (!unlocked)
         {
@@ -62,18 +68,36 @@ public class BuildingListItemUI : MonoBehaviour
             nameText.color = new Color(0.42f, 0.4f, 0.36f);
             costText.color = new Color(0.5f, 0.46f, 0.4f);
             costText.text = $"第 {data.unlockDay} 日解锁";
+            if (effectText != null) effectText.gameObject.SetActive(false);
             button.interactable = false;
             return;
         }
 
-        costText.text = $"{data.cost} · {EffectText(data)}";
-        bool canAfford = GameManager.Instance.money >= data.cost;
-        button.interactable = canAfford;
+        shownFocus = GameManager.Instance.CurrentFocus;
+        int buildCost = GameManager.Instance.GetBuildCost(data);
+        bool discounted = shownFocus == DailyFocus.Build;
+        costText.text = EconomyMath.ListCostText(buildCost, discounted);
+        if (effectText != null)
+        {
+            effectText.gameObject.SetActive(true);
+            effectText.text = EconomyMath.ListEffectText(data, GameManager.Instance.population, buildCost);
+        }
+        button.interactable = GameManager.Instance.money >= buildCost;
 
         if (!data.isTrueVersion && GameManager.Instance.day > 1 && data.unlockDay == GameManager.Instance.day)
         {
             CreateNewBadge();
         }
+        if (EconomyMath.IsRecommended(data)) CreateRecommendBadge();
+    }
+
+    private void EnsureEffectText()
+    {
+        if (effectText != null) return;
+        effectText = UiKit.CreateText(transform, "Effect", "", 15f, new Vector2(0f, -84f),
+            new Vector2(206f, 42f), new Color(0.42f, 0.36f, 0.28f));
+        effectText.enableWordWrapping = false;
+        effectText.lineSpacing = 0f;
     }
 
     private void CreateNewBadge()
@@ -93,26 +117,30 @@ public class BuildingListItemUI : MonoBehaviour
     private void Update()
     {
         // 菜单常开着时钱会变； affordability 必须实时刷新，否则玩家收完租还看到灰按钮
-        if (buildingData == null || button == null || !unlocked) return;
-        bool canAfford = GameManager.Instance != null && GameManager.Instance.money >= buildingData.cost;
+        if (buildingData == null || button == null || !unlocked || GameManager.Instance == null) return;
+        if (shownFocus != GameManager.Instance.CurrentFocus)
+        {
+            shownFocus = GameManager.Instance.CurrentFocus;
+            int buildCost = GameManager.Instance.GetBuildCost(buildingData);
+            costText.text = EconomyMath.ListCostText(buildCost, shownFocus == DailyFocus.Build);
+            if (effectText != null)
+                effectText.text = EconomyMath.ListEffectText(buildingData, GameManager.Instance.population, buildCost);
+        }
+        bool canAfford = GameManager.Instance.money >= GameManager.Instance.GetBuildCost(buildingData);
         if (button.interactable != canAfford) button.interactable = canAfford;
     }
 
-    private static string EffectText(BuildingData data)
+    private void CreateRecommendBadge()
     {
-        switch (data.buildingType)
-        {
-            case BuildingType.Residential:
-                return $"租{data.rewards}/{Mathf.RoundToInt(data.rewardsTime)}s\n人口+{data.population}";
-            case BuildingType.Commercial:
-                return $"货{data.goodsNeeded} 换 {data.rewards}";
-            case BuildingType.Farmland:
-                return "种作物换货物";
-            case BuildingType.Road:
-                return "连接道路";
-            default:
-                return "第十日炮塔";
-        }
+        var badge = UiKit.CreateRect("RecommendBadge", transform);
+        badge.anchorMin = badge.anchorMax = new Vector2(0f, 1f);
+        badge.pivot = new Vector2(0f, 1f);
+        badge.anchoredPosition = new Vector2(6f, -4f);
+        badge.sizeDelta = new Vector2(58f, 32f);
+        UiKit.AddImage(badge, UiKit.DotSprite, new Color(0.95f, 0.66f, 0.3f, 1f));
+        var label = UiKit.CreateText(badge, "Text", "推荐", 18f, Vector2.zero,
+            new Vector2(52f, 28f), new Color(1f, 0.98f, 0.9f));
+        label.enableWordWrapping = false;
     }
 
     private void OnItemClicked()

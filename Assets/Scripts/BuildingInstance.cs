@@ -168,7 +168,9 @@ public class BuildingInstance : MonoBehaviour
         {
             if (currentState == BuildingState.waiting) // "waiting" 状态对农田来说就是 "生长中"
             {
-                timer -= Time.deltaTime;
+                // 农田焦点让生长快 20%
+                float speed = GameManager.Instance != null ? GameManager.Instance.FarmSpeedMultiplier : 1f;
+                timer -= Time.deltaTime * speed;
                 if (timer <= 0)
                 {
                     ChangeState(BuildingState.rewardsRequired); // 生长完成，进入可收获状态
@@ -205,7 +207,11 @@ public class BuildingInstance : MonoBehaviour
         // 其他建筑（住宅、商业）的逻辑
         if (!isConnectedToRoad || currentState != BuildingState.waiting) return;
 
-        timer -= Time.deltaTime;
+        // 商铺焦点让售卖快 20%
+        float shopSpeed = buildingData.buildingType == BuildingType.Commercial && GameManager.Instance != null
+            ? GameManager.Instance.ShopSpeedMultiplier
+            : 1f;
+        timer -= Time.deltaTime * shopSpeed;
 
         if (timer <= 0)
         {
@@ -242,10 +248,10 @@ public class BuildingInstance : MonoBehaviour
 
     private void HandleCommercialSale()
     {
-        timer = 1f;
+        timer = EconomyMath.CommercialSellIntervalSeconds;
         // 人口收益递减：10 人约 34%，30 人约 71%，100 人约 98%。
         // 旧版在 30 人时硬封顶，导致高人口住宅只剩“更多怪物”的负收益。
-        float sellChance = 1f - Mathf.Exp(-GameManager.Instance.population / 24f);
+        float sellChance = EconomyMath.SellChance(GameManager.Instance.population);
 
         if (Random.value < sellChance)
         {
@@ -359,7 +365,7 @@ public class BuildingInstance : MonoBehaviour
                     break;
                 case BuildingType.Commercial:
                     stockCounter = buildingData.goodsNeeded;
-                    timer = 1f; // 启动1秒售卖计时器
+                    timer = EconomyMath.CommercialSellIntervalSeconds;
                     break;
             }
         }
@@ -404,6 +410,8 @@ public class BuildingInstance : MonoBehaviour
         switch (currentState)
         {
             case BuildingState.waiting:
+                // 生长中的农田点击打开换作物
+                if (buildingData.buildingType == BuildingType.Farmland) CropPicker.Show(this);
                 return;
 
             case BuildingState.plantsRequired:
@@ -412,12 +420,12 @@ public class BuildingInstance : MonoBehaviour
                 break;
 
             case BuildingState.goodsRequired:
-                if (GameManager.Instance.goods >= buildingData.goodsNeeded)
+            {
+                int spent = TryRestock();
+                if (spent > 0)
                 {
-                    GameManager.Instance.AddGoods(-buildingData.goodsNeeded);
-                    ChangeState(BuildingState.waiting);
                     AudioManager.PlaySfx("restock", 0.9f);
-                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"-{buildingData.goodsNeeded} 货物", new Color(0.85f, 0.78f, 1f));
+                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"-{spent} 货物", new Color(0.85f, 0.78f, 1f));
                 }
                 else
                 {
@@ -425,20 +433,19 @@ public class BuildingInstance : MonoBehaviour
                     FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, "货物不足", new Color(1f, 0.55f, 0.45f));
                 }
                 break;
+            }
 
             case BuildingState.rewardsRequired:
                 if (buildingData.buildingType == BuildingType.Farmland)
                 {
-                    int harvested = CropTable.Get(cropIndex).Goods;
-                    GameManager.Instance.AddGoods(harvested);
-                    GameManager.Instance.totalGoodsHarvested += harvested;
-                    HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, false, harvested);
-                    ChangeState(BuildingState.plantsRequired);
-                    // shortcut: 自动补种沿用上一作物，换作物入口待补
-                    PlantCrop(cropIndex);
-                    AudioManager.PlaySfx("harvest", 0.9f);
-                    FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{harvested} 货物", new Color(0.72f, 0.95f, 0.68f));
-                    FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
+                    int harvested = TryHarvest();
+                    if (harvested > 0)
+                    {
+                        HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, false, harvested);
+                        AudioManager.PlaySfx("harvest", 0.9f);
+                        FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{harvested} 货物", new Color(0.72f, 0.95f, 0.68f));
+                        FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
+                    }
                 }
                 else // 住宅和商业
                 {
@@ -461,6 +468,34 @@ public class BuildingInstance : MonoBehaviour
         }
     }
     
+    /// <summary>批量收获：只结算，不发反馈。返回货物数量。</summary>
+    public int TryHarvest()
+    {
+        if (buildingData == null || buildingData.buildingType != BuildingType.Farmland) return 0;
+        if (currentState != BuildingState.rewardsRequired) return 0;
+
+        int harvested = CropTable.Get(cropIndex).Goods;
+        GameManager.Instance.AddGoods(harvested);
+        GameManager.Instance.totalGoodsHarvested += harvested;
+        ChangeState(BuildingState.plantsRequired);
+        // 自动补种沿用上一作物；换作物走 SwitchCrop
+        PlantCrop(cropIndex, false);
+        return harvested;
+    }
+
+    /// <summary>批量补货：只结算，不发反馈。返回消耗的货物数量。</summary>
+    public int TryRestock()
+    {
+        if (buildingData == null || buildingData.buildingType != BuildingType.Commercial) return 0;
+        if (currentState != BuildingState.goodsRequired || !isConnectedToRoad) return 0;
+
+        int need = buildingData.goodsNeeded;
+        if (GameManager.Instance.goods < need) return 0;
+        GameManager.Instance.AddGoods(-need);
+        ChangeState(BuildingState.waiting);
+        return need;
+    }
+
     private void PlayPunch()
     {
         if (!isActiveAndEnabled) return;
@@ -780,12 +815,26 @@ public class BuildingInstance : MonoBehaviour
     // ------------------------------------------------------------------ 种植
     public void PlantCrop(int index)
     {
+        PlantCrop(index, true);
+    }
+
+    /// <summary>生长中或空田都能换作物；重置计时，不动货物。</summary>
+    public void SwitchCrop(int index)
+    {
         if (buildingData == null || buildingData.buildingType != BuildingType.Farmland) return;
-        if (currentState != BuildingState.plantsRequired) return;
+        if (currentState != BuildingState.waiting && currentState != BuildingState.plantsRequired) return;
+        PlantCrop(index, true);
+    }
+
+    private void PlantCrop(int index, bool feedback)
+    {
+        if (buildingData == null || buildingData.buildingType != BuildingType.Farmland) return;
+        if (currentState != BuildingState.plantsRequired && currentState != BuildingState.waiting) return;
 
         cropIndex = Mathf.Clamp(index, 0, CropTable.All.Length - 1);
         ChangeState(BuildingState.waiting);
         timer = CropTable.Get(cropIndex).Seconds;
+        if (!feedback) return;
         AudioManager.PlaySfx("plant", 0.85f);
         FeedbackFx.Crystal(transform.position + Vector3.up * 0.15f,
             new Color(0.62f, 0.95f, 0.58f, 0.9f), 5, 0.35f);

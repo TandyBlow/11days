@@ -190,7 +190,7 @@ public class BuildingTooltip : MonoBehaviour
                 else
                 {
                     status = $"{building.CropName}正在生长（{building.StateTimer:0} 秒）";
-                    action = "稍等一会儿";
+                    action = "点击换作物";
                 }
                 break;
             case BuildingType.Road:

@@ -84,14 +84,15 @@ public class BuildManager : MonoBehaviour
             Debug.LogError("无法执行替换：喷泉引用丢失。");
             return;
         }
-        if (GameManager.Instance.money < replacementData.cost)
+        int replacementCost = GameManager.Instance.GetBuildCost(replacementData);
+        if (GameManager.Instance.money < replacementCost)
         {
             AudioManager.PlaySfx("error", 0.8f);
             FeedbackFx.Popup(fountainInstance.transform.position + Vector3.up * 0.8f, "现金不足", new Color(1f, 0.55f, 0.45f), 1.2f);
             return;
         }
 
-        GameManager.Instance.AddMoney(-replacementData.cost);
+        GameManager.Instance.AddMoney(-replacementCost);
 
         // 喷泉的模型与“海洋之心”完全不同：必须换实例，不能只换数据，
         // 否则买下最贵的建筑后画面上还是喷泉。
@@ -213,9 +214,10 @@ public class BuildManager : MonoBehaviour
 
         // 建造前校验余额。以前是直接 AddMoney(-cost) 再由 GameManager 把负数夹到 0，
         // 相当于钱不够也能白拿建筑。
-        if (GameManager.Instance.money < selectedBuilding.cost)
+        int buildCost = GameManager.Instance.GetBuildCost(selectedBuilding);
+        if (GameManager.Instance.money < buildCost)
         {
-            Debug.LogWarning($"金钱不足，无法建造 {selectedBuilding.name}：需要 {selectedBuilding.cost}，当前 {GameManager.Instance.money}。");
+            Debug.LogWarning($"金钱不足，无法建造 {selectedBuilding.name}：需要 {buildCost}，当前 {GameManager.Instance.money}。");
             AudioManager.PlaySfx("error", 0.8f);
             FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f, "现金不足", new Color(1f, 0.55f, 0.45f));
             ExitBuildMode();
@@ -237,7 +239,7 @@ public class BuildManager : MonoBehaviour
         {
             Debug.LogError($"放置的建筑 {selectedBuilding.name} 的Prefab上没有找到 BuildingInstance 脚本！");
         }
-        GameManager.Instance.AddMoney(-selectedBuilding.cost);
+        GameManager.Instance.AddMoney(-buildCost);
         AudioManager.PlaySfx("build", 0.9f);
         FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
         FeedbackFx.Shake(0.022f, 0.12f);
@@ -877,6 +879,106 @@ public class BuildManager : MonoBehaviour
     public GridSystem GetGrid()
     {
         return grid;
+    }
+
+    // ------------------------------------------------------------------ 批处理
+    public bool HasHarvestTargets()
+    {
+        if (grid == null) return false;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            if (instance != null && instance.CurrentState == BuildingInstance.BuildingState.rewardsRequired
+                && instance.GetBuildingData() != null
+                && instance.GetBuildingData().buildingType == BuildingType.Farmland) return true;
+        }
+        return false;
+    }
+
+    public bool HasRestockTargets()
+    {
+        if (grid == null || GameManager.Instance == null) return false;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            BuildingData data = instance != null ? instance.GetBuildingData() : null;
+            if (data == null || data.buildingType != BuildingType.Commercial) continue;
+            if (!instance.IsConnectedToRoad || instance.IsUnderConstruction) continue;
+            if (instance.CurrentState == BuildingInstance.BuildingState.goodsRequired
+                && GameManager.Instance.goods >= data.goodsNeeded) return true;
+        }
+        return false;
+    }
+
+    /// <summary>一键收获所有成熟农田；只发一次反馈。返回货物总量。</summary>
+    public int HarvestAll()
+    {
+        if (grid == null || GameManager.Instance == null
+            || GameManager.Instance.CurrentState != GameState.Normal) return 0;
+
+        int total = 0;
+        int count = 0;
+        Vector3 firstPosition = Vector3.zero;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            if (instance == null) continue;
+            int harvested = instance.TryHarvest();
+            if (harvested <= 0) continue;
+            if (count == 0) firstPosition = instance.transform.position;
+            count++;
+            total += harvested;
+        }
+
+        if (count > 0)
+        {
+            HudDirector.FlyResource(firstPosition + Vector3.up * 0.45f, false, total);
+            AudioManager.PlaySfx("harvest", 0.85f);
+            HudDirector.Toast($"收获 {total} 货物（{count} 块田）");
+        }
+        return total;
+    }
+
+    /// <summary>按每货收入从高到低补货，货不够就停。返回补货家数。</summary>
+    public int RestockAll()
+    {
+        if (grid == null || GameManager.Instance == null
+            || GameManager.Instance.CurrentState != GameState.Normal) return 0;
+
+        List<BuildingInstance> candidates = new List<BuildingInstance>();
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            BuildingData data = instance != null ? instance.GetBuildingData() : null;
+            if (data == null || data.buildingType != BuildingType.Commercial) continue;
+            if (!instance.IsConnectedToRoad || instance.IsUnderConstruction) continue;
+            if (instance.CurrentState == BuildingInstance.BuildingState.goodsRequired) candidates.Add(instance);
+        }
+
+        candidates.Sort((a, b) =>
+        {
+            float ratioA = a.GetBuildingData().rewards / (float)Mathf.Max(1, a.GetBuildingData().goodsNeeded);
+            float ratioB = b.GetBuildingData().rewards / (float)Mathf.Max(1, b.GetBuildingData().goodsNeeded);
+            return ratioB.CompareTo(ratioA);
+        });
+
+        int count = 0;
+        int spent = 0;
+        foreach (BuildingInstance instance in candidates)
+        {
+            if (GameManager.Instance.goods <= 0) break;
+            int used = instance.TryRestock();
+            if (used <= 0) continue;
+            count++;
+            spent += used;
+        }
+
+        if (count > 0)
+        {
+            AudioManager.PlaySfx("restock", 0.85f);
+            HudDirector.Toast($"补货 {count} 家 · -{spent} 货物");
+        }
+        return count;
     }
 
     /// <summary>初始布局与旧存档迁移：把所有建筑视为已完工。</summary>

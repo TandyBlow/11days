@@ -53,6 +53,13 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         }
         if (gm.CurrentState != GameState.Normal) return;
 
+        // 自动试玩不等晨卡，直接跟琪拉的建议走
+        if (gm.DawnChoicePending)
+        {
+            gm.ChooseFocus(gm.RecommendedFocus);
+            return;
+        }
+
         if (gm.day != lastDay)
         {
             lastDay = gm.day;

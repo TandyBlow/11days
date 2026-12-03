@@ -6,8 +6,12 @@ using UnityEngine;
 
 public enum GameState { MainMenu, Normal, Building, Transitioning, Finale }
 
+public enum DailyFocus { None, Farm, Shop, Build }
+
 public class GameManager : MonoBehaviour
 {
+    public const float DawnChoiceSeconds = 8f;
+
     private static GameManager _instance;
     public static GameManager Instance
     {
@@ -30,6 +34,22 @@ public class GameManager : MonoBehaviour
     public float transDuration = 15f;
     public float flashDuration = 3f;
     private float dayTimer;
+
+    // 晨间焦点只在本日有效，读档回 None
+    public DailyFocus CurrentFocus { get; private set; }
+    public DailyFocus RecommendedFocus { get; private set; }
+    public bool DawnChoicePending { get; private set; }
+    private float dawnChoiceTimer;
+
+    public float FarmSpeedMultiplier => CurrentFocus == DailyFocus.Farm ? 1.2f : 1f;
+    public float ShopSpeedMultiplier => CurrentFocus == DailyFocus.Shop ? 1.2f : 1f;
+    public float BuildCostMultiplier => CurrentFocus == DailyFocus.Build ? 0.85f : 1f;
+
+    public int GetBuildCost(BuildingData data)
+    {
+        if (data == null) return 0;
+        return Mathf.RoundToInt(data.cost * BuildCostMultiplier);
+    }
 
     [Header("开局资源")]
     [Tooltip("新开局时的现金")]
@@ -116,7 +136,15 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        // 晨卡按真实时间倒数，不随暂停或建造模式停摆
+        if (DawnChoicePending)
+        {
+            dawnChoiceTimer -= Time.unscaledDeltaTime;
+            if (dawnChoiceTimer <= 0f) ChooseFocus(DailyFocus.None);
+        }
+
         if (CurrentState != GameState.Normal) return;
+        if (DawnChoicePending) return;
         dayTimer -= Time.deltaTime;
         OnTimeUpdated?.Invoke(dayTimer, dayDuration);
 
@@ -214,8 +242,53 @@ public class GameManager : MonoBehaviour
             uiManager.UpdateAllDisplays(money, goods);
         }
         dayTimer = dayDuration;
+        CurrentFocus = DailyFocus.None;
+        RecommendedFocus = PickRecommendedFocus();
+        DawnChoicePending = true;
+        dawnChoiceTimer = DawnChoiceSeconds;
         UpdateGameState(GameState.Normal);
         OnDayStart?.Invoke(day);
+        DawnFocusCard.Show(day, RecommendedFocus);
+    }
+
+    /// <summary>晨卡选择；超时传 None。选完焦点当天生效，次日 StartNewDay 重置。</summary>
+    public void ChooseFocus(DailyFocus focus)
+    {
+        if (!DawnChoicePending) return;
+        DawnChoicePending = false;
+        CurrentFocus = focus;
+        dawnChoiceTimer = 0f;
+        // K2 落地时在这里记 WarningHeeded
+    }
+
+    private DailyFocus PickRecommendedFocus()
+    {
+        EconomyMath.TownFlow flow = EconomyMath.MeasureTown(population);
+        DailyFocus honest;
+        if (flow.Shops == 0) honest = DailyFocus.Shop;
+        else if (flow.GoodsPerMinute + 0.01f < flow.DemandPerMinute) honest = DailyFocus.Farm;
+        else if (money >= 800) honest = DailyFocus.Build;
+        else honest = DailyFocus.Shop;
+
+        // 沿用建议的误导概率：越往后琪拉越可能指错方向
+        float misleadingChance = Mathf.Clamp01((day - 1) / 8f);
+        if (UnityEngine.Random.value < misleadingChance)
+        {
+            DailyFocus[] alternatives = { DailyFocus.Farm, DailyFocus.Shop, DailyFocus.Build };
+            honest = alternatives[UnityEngine.Random.Range(0, alternatives.Length)];
+        }
+        return honest;
+    }
+
+    public static string FocusName(DailyFocus focus)
+    {
+        switch (focus)
+        {
+            case DailyFocus.Farm: return "农田";
+            case DailyFocus.Shop: return "商铺";
+            case DailyFocus.Build: return "建造";
+            default: return "无";
+        }
     }
 
     private void OnApplicationPause(bool paused)
@@ -340,6 +413,8 @@ public class GameManager : MonoBehaviour
     public void SkipCurrentDay()
     {
         if (CurrentState != GameState.Normal) return;
+        // 跳日不再等晨卡
+        if (DawnChoicePending) ChooseFocus(DailyFocus.None);
         dayTimer = 0f;
     }
 

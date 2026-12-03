@@ -14,6 +14,8 @@ public class CropPicker : MonoBehaviour
     private BuildingInstance target;
     private TextMeshProUGUI title;
 
+    public static bool IsOpen => instance != null && instance.root != null && instance.root.gameObject.activeSelf;
+
     public static void Show(BuildingInstance farm)
     {
         if (instance == null)
@@ -47,9 +49,9 @@ public class CropPicker : MonoBehaviour
         dimRect = dim;
 
         root = UiKit.CreateRect("CropPanel", parent);
-        root.sizeDelta = new Vector2(660f, 210f);
+        root.sizeDelta = new Vector2(660f, 240f);
         UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f), true);
-        title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 66f),
+        title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 84f),
             new Vector2(400f, 40f), UiKit.Ink);
 
         for (int i = 0; i < CropTable.All.Length; i++)
@@ -58,8 +60,8 @@ public class CropPicker : MonoBehaviour
             float x = -220f + i * 220f;
             int index = i;
             var card = UiKit.CreateRect("Crop_" + crop.Name, root);
-            card.anchoredPosition = new Vector2(x, -6f);
-            card.sizeDelta = new Vector2(198f, 132f);
+            card.anchoredPosition = new Vector2(x, -18f);
+            card.sizeDelta = new Vector2(198f, 150f);
             var img = UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.99f, 0.95f, 1f), true);
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
@@ -71,15 +73,18 @@ public class CropPicker : MonoBehaviour
             card.gameObject.AddComponent<UiSound>();
 
             var icon = UiKit.CreateRect("Icon", card);
-            icon.anchoredPosition = new Vector2(0f, 30f);
+            icon.anchoredPosition = new Vector2(0f, 42f);
             icon.sizeDelta = new Vector2(62f, 62f);
             var iconImg = UiKit.AddImage(icon, Resources.Load<Sprite>(crop.Icon), Color.white);
             iconImg.preserveAspect = true;
 
-            UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -16f),
+            UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -10f),
                 new Vector2(160f, 32f), UiKit.Ink);
-            UiKit.CreateText(card, "Info", $"{crop.Seconds:0}秒 · +{crop.Goods}货", 20f, new Vector2(0f, -48f),
-                new Vector2(180f, 26f), new Color(0.45f, 0.39f, 0.32f));
+            var info = UiKit.CreateText(card, "Info",
+                $"{EconomyMath.FarmGoodsPerMinute(crop):0} 货/分\n{crop.Goods} 货/次点击",
+                15f, new Vector2(0f, -52f), new Vector2(186f, 38f),
+                new Color(0.45f, 0.39f, 0.32f));
+            info.lineSpacing = 0f;
         }
         root.gameObject.SetActive(false);
     }
@@ -87,6 +92,8 @@ public class CropPicker : MonoBehaviour
     private void Open(BuildingInstance farm)
     {
         target = farm;
+        if (title != null)
+            title.text = farm.CurrentState == BuildingInstance.BuildingState.waiting ? "换种什么？" : "种点什么？";
         FindObjectOfType<BuildMenuUI>()?.CloseMenuIfOpen();
         if (dimRect != null) dimRect.gameObject.SetActive(true);
         root.gameObject.SetActive(true);
@@ -110,7 +117,7 @@ public class CropPicker : MonoBehaviour
 
     private void Choose(int index)
     {
-        target?.PlantCrop(index);
+        target?.SwitchCrop(index);
         Close();
     }
 
