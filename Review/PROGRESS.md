@@ -2,7 +2,7 @@
 
 ## 仓库
 - 分支：`acceptance/quality-overhaul-20261202`（不合并 main）。
-- 已推送代码 SHA：`4e14e6e`（Review 文档收尾）；最新玩法/演出提交见 `git log`。
+- 最新已推送：`e2a22e2`（3.6 镜头/塔血条 + 最终 1×/三结局证据）；同批 `063224d`、`331105c`。
 - 本轮未提交：用户改动的 `Day1ColorGrade.mat`、`ProjectSettings/*`、两张 Day1 纹理；构建包含工作区版本。
 
 ## 第 16 轮：表现力专项（已完成）
@@ -38,6 +38,10 @@
 ## 构建
 - `Builds/Windows/第十一日.exe`，`Succeeded 232 MB`，耗时 30.7s（2026-12-03 19:42，`Game.dll` 19:42）。
 - 无窗口冒烟 14s（`-batchmode -nographics`）：程序集/存档读取/场景启动正常；Null 设备的 Shader 报错为预期，无异常退出（`_simshots/smoke_r16.log`）。
+
+## 验收包
+- `G:\我的云端硬盘\11days-review\archives\Acceptance_Round16_20261203.zip`（293,232,640 bytes）
+- SHA256 `7cc778e4d59b9555b8fe9b36944acc65ccc8e6e8985b38ab76623539acf4bb50`
 
 ## 已知问题
 - **音乐未人工试听**；循环点是首尾淡化，不是无缝；曲风匹配需人耳确认。
