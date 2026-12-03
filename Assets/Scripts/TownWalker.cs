@@ -9,14 +9,17 @@ public class TownWalker : MonoBehaviour
     private SpriteRenderer sr;
     private Vector3 target;
     private float wait;
+    private bool shopper;
 
-    public void Init(Sprite sprite)
+    public void Init(Sprite sprite, bool isShopper = false)
     {
+        shopper = isShopper;
         sr = gameObject.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sortingLayerID = SortingLayer.NameToID("Building");
         float h = sprite != null ? sprite.bounds.size.y : 1f;
         transform.localScale = Vector3.one * (0.52f / Mathf.Max(0.01f, h));
+        sr.color = Color.Lerp(Color.white, new Color(0.92f, 0.96f, 1f), Random.value * 0.35f);
         var sorter = gameObject.AddComponent<IsometricSorter>();
         sorter.Initialize(false);
         PickTarget();
@@ -55,6 +58,21 @@ public class TownWalker : MonoBehaviour
     {
         GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
         if (grid == null) return;
+        if (shopper && Random.value < 0.7f)
+        {
+            var shops = new List<PlacedObject>();
+            foreach (PlacedObject po in grid.GetAllPlacedObjects())
+            {
+                BuildingData data = po.GetBuildingData();
+                if (data != null && data.buildingType == BuildingType.Commercial && po.GetInstance() != null)
+                    shops.Add(po);
+            }
+            if (shops.Count > 0)
+            {
+                target = shops[Random.Range(0, shops.Count)].GetInstance().transform.position;
+                return;
+            }
+        }
         var roads = new List<PlacedObject>();
         foreach (PlacedObject po in grid.GetAllPlacedObjects())
         {

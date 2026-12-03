@@ -39,6 +39,11 @@ public class TownLife : MonoBehaviour
                     var go = new GameObject("Villager" + i);
                     go.AddComponent<TownWalker>().Init(sprite);
                 }
+                for (int i = 0; i < 2; i++)
+                {
+                    var go = new GameObject("Shopper" + i);
+                    go.AddComponent<TownWalker>().Init(sprite, true);
+                }
             }
         }
         scanTimer -= Time.deltaTime;
