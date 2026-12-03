@@ -59,6 +59,7 @@ public class BuildingInstance : MonoBehaviour
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
+    private static float lastAutoCoinSfxTime;
 
     // 道路 16 种邻接贴图，按需加载
     private static Sprite[] roadSprites;
@@ -152,6 +153,8 @@ public class BuildingInstance : MonoBehaviour
     {
         // 没被 Initialize 过的实例（例如只作为标记的喷泉对象）不执行任何逻辑
         if (buildingData == null) return;
+        // 终局只演战斗，经济全部停摆
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale) return;
 
         if (IsUnderConstruction)
         {
@@ -251,9 +254,37 @@ public class BuildingInstance : MonoBehaviour
 
             if (stockCounter <= 0)
             {
-                ChangeState(BuildingState.rewardsRequired);
+                BankCommercialSale();
+                ChangeState(BuildingState.goodsRequired);
             }
         }
+    }
+
+    // 自动入账：旧存档/手动路径仍走 rewardsRequired
+    private void BankCommercialSale()
+    {
+        GameManager gameManager = GameManager.Instance;
+        gameManager.AddMoney(buildingData.rewards);
+        gameManager.totalMoneyCollected += buildingData.rewards;
+        if (IsOnScreen(transform.position + Vector3.up * 0.45f))
+        {
+            HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
+        }
+        if (Time.unscaledTime - lastAutoCoinSfxTime >= 0.15f)
+        {
+            lastAutoCoinSfxTime = Time.unscaledTime;
+            AudioManager.PlaySfx("coin", 0.6f, Random.Range(0.98f, 1.04f));
+        }
+        FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 3);
+    }
+
+    private static bool IsOnScreen(Vector3 worldPosition)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        Vector3 screen = cam.WorldToScreenPoint(worldPosition);
+        return screen.z > 0f && screen.x >= 0f && screen.y >= 0f
+               && screen.x <= Screen.width && screen.y <= Screen.height;
     }
 
     private void ChangeState(BuildingState newState)
@@ -297,8 +328,8 @@ public class BuildingInstance : MonoBehaviour
         }
 
         // --- 其他建筑的泡泡逻辑 ---
-        bool shouldShowBubble = (newState == BuildingState.goodsRequired || newState == BuildingState.rewardsRequired) 
-                                && isConnectedToRoad; 
+        bool shouldShowBubble = (newState == BuildingState.goodsRequired || newState == BuildingState.rewardsRequired)
+                                && isConnectedToRoad && !InFinale;
                                 
         if(interactionBubble != null)
         {
@@ -402,7 +433,9 @@ public class BuildingInstance : MonoBehaviour
                     GameManager.Instance.AddGoods(harvested);
                     GameManager.Instance.totalGoodsHarvested += harvested;
                     HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, false, harvested);
-                    ChangeState(BuildingState.plantsRequired); // 收获后变为可种植状态
+                    ChangeState(BuildingState.plantsRequired);
+                    // shortcut: 自动补种沿用上一作物，换作物入口待补
+                    PlantCrop(cropIndex);
                     AudioManager.PlaySfx("harvest", 0.9f);
                     FeedbackFx.Popup(transform.position + Vector3.up * 0.35f, $"+{harvested} 货物", new Color(0.72f, 0.95f, 0.68f));
                     FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
@@ -576,7 +609,7 @@ public class BuildingInstance : MonoBehaviour
     {
         if (interactionBubble == null) return;
         bool shouldShow = (currentState == BuildingState.goodsRequired || currentState == BuildingState.rewardsRequired)
-                          && isConnectedToRoad;
+                          && isConnectedToRoad && !InFinale;
         interactionBubble.SetActive(shouldShow);
         if (!shouldShow || bubbleRenderer == null) return;
         bubbleRenderer.sprite = currentState == BuildingState.goodsRequired ? goodsBubbleSprite : cashBubbleSprite;
@@ -769,4 +802,18 @@ public class BuildingInstance : MonoBehaviour
     public bool IsConnectedToRoad => isConnectedToRoad;
     public int StockRemaining => stockCounter;
     public float StateTimer => timer;
+    public bool InteractionBubbleActive => interactionBubble != null && interactionBubble.activeSelf;
+
+    private static bool InFinale => GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale;
+
+    /// <summary>终局清场：世界空间的气泡与脚手架不属于演出。</summary>
+    public void EnterFinalePresentation()
+    {
+        if (interactionBubble != null) interactionBubble.SetActive(false);
+        if (scaffoldObject != null)
+        {
+            Destroy(scaffoldObject);
+            scaffoldObject = null;
+        }
+    }
 }

@@ -106,15 +106,12 @@ public class FinaleManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.BeginFinale();
         EnsurePresentation();
         presentation.Begin();
+        // HUD 先关再淡入，避免淡出过程中还露出经济数字
+        if (UIManager.Instance != null) UIManager.Instance.HideGameUIForFinale();
         yield return StartCoroutine(UIManager.Instance.FadeScreen(false, 0.5f));
-                                                                               
+
         isFinaleRunning = true;
         Debug.Log("--- 第十日审判开始 ---");
-        if (UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowOverlay();
-            UIManager.Instance.HideGameUIForFinale();
-        }
         if (KiraController.Instance != null) KiraController.Instance.gameObject.SetActive(false);
 
         StartCoroutine(FinaleCameraIntro());
@@ -122,6 +119,7 @@ public class FinaleManager : MonoBehaviour
 
         InitializeBuildings();
         totalBuildingCount = activeBuildings.Count;
+        HideEconomyResidue();
 
         spawning = true;
         allWavesSpawned = false;
@@ -202,6 +200,18 @@ public class FinaleManager : MonoBehaviour
             }
         }
         Debug.Log($"初始化完成，可攻击的建筑/塔总数: {activeBuildings.Count}");
+    }
+
+    // 气泡是场景物体，HideGameUI 关不掉；工地也要一起清
+    private void HideEconomyResidue()
+    {
+        foreach (PlacedObject placed in BuildManager.Instance.GetGrid().GetAllPlacedObjects())
+        {
+            BuildingInstance instance = placed.GetInstance();
+            if (instance != null) instance.EnterFinalePresentation();
+        }
+        HudDirector.ClearFlights();
+        FeedbackFx.ClearAll();
     }
 
     private IEnumerator SpawnWavesCoroutine()

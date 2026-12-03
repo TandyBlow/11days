@@ -15,6 +15,15 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI subtitle;
     private TextMeshProUGUI waveTitle;
     private TextMeshProUGUI waveSub;
+    private TextMeshProUGUI kiraTag;
+    private Image subtitleBacking;
+    private Image waveTitleBacking;
+    private Image waveSubBacking;
+    private Image kiraTagBacking;
+    private float subtitleBackingOpacity;
+    private float waveTitleBackingOpacity;
+    private float waveSubBackingOpacity;
+    private float kiraTagBackingOpacity;
     private Coroutine waveRoutine;
     private GameObject endingRoot;
     private Image endingBackground;
@@ -96,22 +105,67 @@ public class FinalePresentation : MonoBehaviour
         title.enableWordWrapping = false;
         title.alpha = 0f;
 
-        subtitle = UiKit.CreateText(transform, "Subtitle", "", 34f, new Vector2(0f, -300f),
-            new Vector2(1200f, 100f), new Color(0.96f, 0.94f, 0.9f));
+        subtitleBackingOpacity = 0.42f;
+        subtitleBacking = BuildBacking("SubtitleBacking", new Vector2(0f, -420f),
+            new Vector2(1200f, 110f), subtitleBackingOpacity);
+        subtitle = UiKit.CreateText(transform, "Subtitle", "", 36f, new Vector2(0f, -420f),
+            new Vector2(1180f, 100f), new Color(0.98f, 0.95f, 0.9f));
         subtitle.alpha = 0f;
+        ApplyOutline(subtitle);
+
+        kiraTagBackingOpacity = 0.5f;
+        kiraTagBacking = BuildBacking("KiraTagBacking", new Vector2(0f, -350f),
+            new Vector2(120f, 40f), kiraTagBackingOpacity);
+        kiraTag = UiKit.CreateText(transform, "KiraTag", "琪拉", 24f, new Vector2(0f, -350f),
+            new Vector2(110f, 32f), new Color(0.98f, 0.9f, 0.8f));
+        kiraTag.alpha = 0f;
     }
 
     private void BuildWaveBanner()
     {
-        waveTitle = UiKit.CreateText(transform, "WaveTitle", "", 74f, new Vector2(0f, 120f),
-            new Vector2(900f, 100f), new Color(1f, 0.82f, 0.72f));
+        waveTitleBackingOpacity = 0.4f;
+        waveTitleBacking = BuildBacking("WaveTitleBacking", new Vector2(0f, 360f),
+            new Vector2(880f, 108f), waveTitleBackingOpacity);
+        waveTitle = UiKit.CreateText(transform, "WaveTitle", "", 70f, new Vector2(0f, 360f),
+            new Vector2(900f, 96f), new Color(1f, 0.86f, 0.76f));
         waveTitle.enableWordWrapping = false;
         waveTitle.alpha = 0f;
+        ApplyOutline(waveTitle);
 
-        waveSub = UiKit.CreateText(transform, "WaveSub", "", 30f, new Vector2(0f, 64f),
-            new Vector2(700f, 40f), new Color(0.95f, 0.78f, 0.68f));
+        waveSubBackingOpacity = 0.45f;
+        waveSubBacking = BuildBacking("WaveSubBacking", new Vector2(0f, 300f),
+            new Vector2(560f, 52f), waveSubBackingOpacity);
+        waveSub = UiKit.CreateText(transform, "WaveSub", "", 30f, new Vector2(0f, 300f),
+            new Vector2(700f, 40f), new Color(0.97f, 0.82f, 0.72f));
         waveSub.alpha = 0f;
+        ApplyOutline(waveSub);
     }
+
+    private Image BuildBacking(string name, Vector2 position, Vector2 size, float alpha)
+    {
+        var rt = UiKit.CreateRect(name, transform);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = size;
+        var image = UiKit.AddImage(rt, UiKit.PanelSprite, new Color(0.05f, 0.025f, 0.02f, 0f));
+        image.raycastTarget = false;
+        rt.gameObject.SetActive(false); // 文字出现前不能先亮一块底
+        return image;
+    }
+
+    private static void ApplyOutline(TMP_Text text)
+    {
+        text.outlineWidth = 0.15f;
+        text.outlineColor = new Color(0.06f, 0.03f, 0.02f, 0.85f);
+    }
+
+    public TextMeshProUGUI WaveTitleText => waveTitle;
+    public TextMeshProUGUI WaveSubText => waveSub;
+    public TextMeshProUGUI SubtitleText => subtitle;
+    public TextMeshProUGUI KiraNameTag => kiraTag;
+    public Image WaveTitleBacking => waveTitleBacking;
+    public Image WaveSubBacking => waveSubBacking;
+    public Image SubtitleBacking => subtitleBacking;
+    public Image KiraTagBacking => kiraTagBacking;
 
     /// <summary>两波之间的小提示，避免玩家对着空岛等下一波。</summary>
     public void ShowNextWaveHint(int wave, int count)
@@ -120,7 +174,7 @@ public class FinalePresentation : MonoBehaviour
         if (waveRoutine != null) StopCoroutine(waveRoutine);
         waveTitle.alpha = 0f;
         waveSub.text = $"下一波 · 影子 {count} 只";
-        waveSub.alpha = 0.55f;
+        waveSub.alpha = 0.9f;
     }
 
     /// <summary>波次标题：第 N 波 / 影子数量。</summary>
@@ -164,6 +218,9 @@ public class FinalePresentation : MonoBehaviour
 
     public void ShowSubtitle(string text, float hold = 3f)
     {
+        // 说话人改由名字牌承担，字幕只放正文，避免"琪拉：琪拉"
+        const string speaker = "琪拉：";
+        if (!string.IsNullOrEmpty(text) && text.StartsWith(speaker)) text = text.Substring(speaker.Length);
         if (subtitleRoutine != null) StopCoroutine(subtitleRoutine);
         subtitleRoutine = StartCoroutine(SubtitleRoutine(text, hold));
     }
@@ -303,6 +360,12 @@ public class FinalePresentation : MonoBehaviour
 
     private void Update()
     {
+        SyncBacking(subtitleBacking, subtitle, subtitleBackingOpacity);
+        SyncBacking(waveTitleBacking, waveTitle, waveTitleBackingOpacity);
+        SyncBacking(waveSubBacking, waveSub, waveSubBackingOpacity);
+        if (kiraTag != null) kiraTag.alpha = subtitle != null ? subtitle.alpha : 0f;
+        SyncBacking(kiraTagBacking, kiraTag, kiraTagBackingOpacity);
+
         if (endingRoot == null || !endingRoot.activeSelf) return;
 
         float dt = Time.unscaledDeltaTime;
@@ -436,6 +499,17 @@ public class FinalePresentation : MonoBehaviour
         }
 
         while (!returnClicked) yield return new WaitForSecondsRealtime(0.1f);
+    }
+
+    private static void SyncBacking(Image backing, TMP_Text text, float baseAlpha)
+    {
+        if (backing == null || text == null) return;
+        bool visible = text.alpha > 0.01f;
+        if (backing.gameObject.activeSelf != visible) backing.gameObject.SetActive(visible);
+        if (!visible) return;
+        Color color = backing.color;
+        color.a = baseAlpha * text.alpha;
+        backing.color = color;
     }
 
     private static IEnumerator FadeImage(Image img, float target, float duration)

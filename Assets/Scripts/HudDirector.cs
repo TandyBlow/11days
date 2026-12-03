@@ -71,6 +71,21 @@ public class HudDirector : MonoBehaviour
         instance?.StartResourceFlight(worldPosition, money, amount);
     }
 
+    public static void ClearFlights()
+    {
+        instance?.ClearFlightsInternal();
+    }
+
+    private void ClearFlightsInternal()
+    {
+        if (hudParent == null) return;
+        for (int i = hudParent.childCount - 1; i >= 0; i--)
+        {
+            Transform child = hudParent.GetChild(i);
+            if (child.name == "FlyMoney" || child.name == "FlyGoods") Destroy(child.gameObject);
+        }
+    }
+
     private void StartResourceFlight(Vector3 worldPosition, bool money, int amount)
     {
         if (canvas == null || hudParent == null) return;

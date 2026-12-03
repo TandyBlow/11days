@@ -27,6 +27,7 @@ public class GameplayTests
     [TearDown]
     public void TearDown()
     {
+        Time.timeScale = 1f;
         TestSaveIsolation.EndCase(testSaveDir);
     }
 
@@ -158,7 +159,8 @@ public class GameplayTests
         Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, farm.CurrentState, "作物应成熟");
         farm.HandleInteraction();
         Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
-        Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState);
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "收获后应自动补种");
+        Assert.AreEqual("南瓜", farm.CropName, "自动补种应沿用上一作物");
     }
 
     [UnityTest]
@@ -416,5 +418,285 @@ public class GameplayTests
         Assert.AreEqual(3, saved.stockCounter);
         Object.Destroy(go);
         yield return null;
+    }
+
+    // ---------------------------------------------------------------- E1
+
+    [UnityTest]
+    public IEnumerator Commercial_AutoBanksWithoutClick()
+    {
+        yield return LoadGameScene();
+        BuildingInstance shop = null;
+        yield return BuildConnectedCommercial(b => shop = b);
+
+        ForceState(shop, BuildingInstance.BuildingState.waiting);
+        GameManager.Instance.population = 10000; // 售出概率约 1，20 个游戏秒足够卖空
+
+        int moneyBefore = GameManager.Instance.money;
+        int collectedBefore = GameManager.Instance.totalMoneyCollected;
+        Time.timeScale = 20f;
+        yield return new WaitForSeconds(20f);
+        Time.timeScale = 1f;
+
+        Assert.GreaterOrEqual(GameManager.Instance.money - moneyBefore, shop.GetBuildingData().rewards,
+            "库存卖空后应自动入账，不需要点击");
+        Assert.GreaterOrEqual(GameManager.Instance.totalMoneyCollected - collectedBefore,
+            shop.GetBuildingData().rewards, "totalMoneyCollected 应同步累加");
+        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
+            "自动入账后应等待补货");
+    }
+
+    [UnityTest]
+    public IEnumerator Farm_AutoReplantsAfterHarvest()
+    {
+        yield return LoadGameScene();
+        BuildingInstance farm = FindFarm();
+        Assert.IsNotNull(farm, "初始布局没有农田");
+
+        farm.PlantCrop(2); // 南瓜
+        var timerField = typeof(BuildingInstance).GetField("timer", BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.IsNotNull(timerField);
+        timerField.SetValue(farm, 0.05f);
+        yield return new WaitForSeconds(0.3f);
+        Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, farm.CurrentState, "作物应成熟");
+
+        int goodsBefore = GameManager.Instance.goods;
+        farm.HandleInteraction();
+
+        Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "收获后应自动补种");
+        Assert.AreEqual("南瓜", farm.CropName, "自动补种不应丢失上一作物");
+        Assert.AreEqual(CropTable.Get(2).Seconds, farm.StateTimer, 0.01f, "补种后应重置生长计时");
+        yield return null;
+    }
+
+    // ---------------------------------------------------------------- F1
+
+    [UnityTest]
+    public IEnumerator Finale_NoEconomyBubbles()
+    {
+        yield return LoadGameScene();
+        BuildingInstance shop = null;
+        yield return BuildConnectedCommercial(b => shop = b);
+        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
+        yield return null;
+        Assert.IsTrue(shop.InteractionBubbleActive, "进入终局前商铺应显示补货气泡");
+
+        Time.timeScale = 20f;
+        GameManager.Instance.JumpToFinale();
+
+        float timeout = 15f;
+        while (GameManager.Instance.CurrentState != GameState.Finale && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(GameState.Finale, GameManager.Instance.CurrentState, "未进入第十日");
+
+        // 等淡入与 InitializeBuildings/HideEconomyResidue 跑完
+        yield return new WaitForSecondsRealtime(1.5f);
+
+        foreach (BuildingInstance instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            Assert.IsFalse(instance.InteractionBubbleActive, "终局仍有气泡: " + instance.name);
+        }
+        Assert.IsFalse(UIManager.Instance.InGameUIParent.gameObject.activeSelf, "终局 HUD 未隐藏");
+
+        ForceState(shop, BuildingInstance.BuildingState.waiting);
+        BuildingInstance.BuildingState stateBefore = shop.CurrentState;
+        yield return new WaitForSeconds(5f); // 20x 下为 5 个游戏秒
+        Assert.AreEqual(stateBefore, shop.CurrentState, "终局经济状态不应推进");
+        foreach (BuildingInstance instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            Assert.IsFalse(instance.InteractionBubbleActive, "终局后仍有气泡: " + instance.name);
+        }
+    }
+
+    // ---------------------------------------------------------------- F2
+
+    [UnityTest]
+    public IEnumerator Finale_WaveText_IsReadableWithBacking()
+    {
+        yield return LoadGameScene();
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+
+        presentation.ShowNextWaveHint(2, 15);
+        yield return null;
+        Assert.GreaterOrEqual(presentation.WaveSubText.alpha, 0.85f, "下一波提示太淡");
+        Assert.IsTrue(presentation.WaveSubBacking.gameObject.activeSelf, "下一波提示缺少底衬");
+        Assert.Greater(presentation.WaveSubBacking.color.a, 0.2f, "底衬看不见");
+
+        presentation.ShowWaveBanner(1, 3, 20);
+        yield return new WaitForSecondsRealtime(0.7f);
+        Assert.GreaterOrEqual(presentation.WaveTitleText.alpha, 0.85f, "波次标题太淡");
+        Assert.GreaterOrEqual(presentation.WaveSubText.alpha, 0.85f, "波次副行太淡");
+        Assert.IsTrue(presentation.WaveTitleBacking.gameObject.activeSelf, "波次标题缺少底衬");
+
+        presentation.ShowSubtitle("琪拉：测试字幕", 1f);
+        yield return new WaitForSecondsRealtime(0.45f);
+        Assert.GreaterOrEqual(presentation.SubtitleText.alpha, 0.85f, "字幕太淡");
+        Assert.AreEqual("测试字幕", presentation.SubtitleText.text, "字幕不应再重复说话人");
+        Assert.IsTrue(presentation.SubtitleBacking.gameObject.activeSelf, "字幕缺少底衬");
+        Assert.Greater(presentation.KiraNameTag.alpha, 0.5f, "琪拉名字牌未出现");
+
+        Object.Destroy(presentation.gameObject);
+        yield return null;
+    }
+
+    // ---------------------------------------------------------------- K1
+
+    [UnityTest]
+    public IEnumerator Kira_R3Portrait_SizeSpriteAndScaleUnchanged()
+    {
+        yield return LoadGameScene();
+        KiraController kira = KiraController.Instance;
+        Assert.IsNotNull(kira);
+        Assert.IsNotNull(kira.NormalKiraVisual);
+        Assert.IsNotNull(kira.SuggestionKiraVisual);
+
+        var normalRect = (RectTransform)kira.NormalKiraVisual.transform;
+        var suggestionRect = (RectTransform)kira.SuggestionKiraVisual.transform;
+        Assert.AreEqual(649f, normalRect.sizeDelta.x, 0.01f);
+        Assert.AreEqual(1009f, normalRect.sizeDelta.y, 0.01f);
+        Assert.AreEqual(649f, suggestionRect.sizeDelta.x, 0.01f);
+        Assert.AreEqual(1009f, suggestionRect.sizeDelta.y, 0.01f);
+        Assert.AreEqual("Kira_01_final", kira.PortraitSprite.name);
+        Assert.AreEqual("Kira_02_final", kira.SuggestionSprite.name);
+        Assert.AreEqual(0.75f, KiraIdle.LayoutScale, 0.001f);
+        Assert.IsNotNull(normalRect.GetComponent<KiraExpression>(), "普通立绘缺少表情层");
+        Assert.IsNotNull(suggestionRect.GetComponent<KiraExpression>(), "举牌立绘缺少表情层");
+    }
+
+    [UnityTest]
+    public IEnumerator Kira_ForceBlink_EyelidMovesAndReturns()
+    {
+        yield return LoadGameScene();
+        var expression = KiraController.Instance.NormalKiraVisual.GetComponent<KiraExpression>();
+        Assert.IsNotNull(expression);
+
+        expression.ForceBlink();
+        yield return null;
+        Assert.Greater(expression.BlinkAmount, 0.5f, "强制眨眼后眼睑应闭合");
+        yield return new WaitForSecondsRealtime(0.3f);
+        Assert.Less(expression.BlinkAmount, 0.1f, "眨眼应在 0.3 秒内恢复");
+    }
+
+    [UnityTest]
+    public IEnumerator Kira_TurnedAway_MirrorsWithoutMovingFootprint()
+    {
+        yield return LoadGameScene();
+        var rect = (RectTransform)KiraController.Instance.NormalKiraVisual.transform;
+
+        KiraIdle.Freeze = true;
+        yield return null;
+
+        var before = new Vector3[4];
+        rect.GetWorldCorners(before);
+        float centerBefore = (Mathf.Min(before[0].x, before[3].x) + Mathf.Max(before[0].x, before[3].x)) * 0.5f;
+        float widthBefore = Mathf.Abs(before[3].x - before[0].x);
+
+        KiraExpression.SetExpression(KiraExpression.State.TurnedAway);
+        yield return null;
+
+        var after = new Vector3[4];
+        rect.GetWorldCorners(after);
+        float minAfter = Mathf.Min(after[0].x, after[3].x);
+        float maxAfter = Mathf.Max(after[0].x, after[3].x);
+        Assert.Less(rect.localScale.x, 0f, "TurnedAway 应镜像立绘");
+        Assert.AreEqual(centerBefore, (minAfter + maxAfter) * 0.5f, 1f, "镜像后脚底中心不应移动");
+        Assert.AreEqual(widthBefore, maxAfter - minAfter, 1f, "镜像后宽度不应变化");
+
+        KiraExpression.SetExpression(KiraExpression.State.Soft);
+        KiraIdle.Freeze = false;
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Kira_TurnedAway_DoesNotMirrorSuggestionNote()
+    {
+        yield return LoadGameScene();
+        var suggestion = KiraController.Instance.SuggestionKiraVisual;
+
+        KiraExpression.SetExpression(KiraExpression.State.TurnedAway);
+        yield return null;
+
+        Assert.Greater(suggestion.transform.localScale.x, 0f, "举牌立绘不应镜像，否则便签文字会反");
+        KiraExpression.SetExpression(KiraExpression.State.Soft);
+        yield return null;
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static BuildingInstance FindFarm()
+    {
+        foreach (BuildingInstance candidate in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = candidate.GetBuildingData();
+            if (data != null && data.buildingType == BuildingType.Farmland) return candidate;
+        }
+        return null;
+    }
+
+    private static void ForceState(BuildingInstance building, BuildingInstance.BuildingState state)
+    {
+        var changeState = typeof(BuildingInstance).GetMethod("ChangeState",
+            BindingFlags.NonPublic | BindingFlags.Instance);
+        Assert.IsNotNull(changeState);
+        changeState.Invoke(building, new object[] { state });
+    }
+
+    private IEnumerator BuildConnectedCommercial(System.Action<BuildingInstance> onBuilt)
+    {
+        GameManager.Instance.AddMoney(1000);
+        BuildManager bm = BuildManager.Instance;
+        GridSystem grid = bm.GetGrid();
+        BuildingData roadData = bm.buildingDatabase.allBuildings.Find(b => b.name == "Road_01");
+        BuildingData shopData = bm.buildingDatabase.allBuildings.Find(b => b.name == "Commercial_01");
+        Assert.IsNotNull(roadData);
+        Assert.IsNotNull(shopData);
+
+        int x = -1, y = -1;
+        for (int yy = 6; yy < grid.height - 8 && x < 0; yy++)
+        {
+            for (int xx = 6; xx < grid.width - 8 && x < 0; xx++)
+            {
+                if (grid.CanBuildArea(xx, yy, 2, 2) && grid.CanBuildArea(xx, yy + 2, 4, 4))
+                {
+                    x = xx;
+                    y = yy;
+                }
+            }
+        }
+        Assert.GreaterOrEqual(x, 0, "找不到放路和商铺的空地");
+
+        Vector3 roadPos = grid.GetWorldPosition(x, y);
+        Vector3 shopPos = grid.GetWorldPosition(x, y + 2);
+
+        GameManager.Instance.RequestEnterBuildMode(roadData);
+        bm.HandleTapOnGrid(roadPos);
+        bm.HandleTapOnGrid(roadPos);
+        yield return null;
+
+        GameManager.Instance.RequestEnterBuildMode(shopData);
+        bm.HandleTapOnGrid(shopPos);
+        bm.HandleTapOnGrid(shopPos);
+        yield return null;
+
+        BuildingInstance shop = null;
+        foreach (BuildingInstance instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = instance.GetBuildingData();
+            if (data != null && data.name == "Commercial_01"
+                && Vector3.Distance(instance.transform.position, shopPos) < 0.01f)
+            {
+                shop = instance;
+            }
+        }
+        Assert.IsNotNull(shop, "商铺未落地");
+        shop.ApplyConstructionStage(-1);
+        yield return null;
+        Assert.IsTrue(shop.IsConnectedToRoad, "商铺未连接道路");
+        onBuilt?.Invoke(shop);
     }
 }

@@ -61,6 +61,14 @@ public static class FeedbackFx
         runner.Init(dotSprite, count);
     }
 
+    /// <summary>终局清场：飘字、烟尘、金币都是短命对象，统一收掉。</summary>
+    public static void ClearAll()
+    {
+        foreach (var runner in Object.FindObjectsOfType<FloatingTextRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<PuffRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<CoinRunner>()) Object.Destroy(runner.gameObject);
+    }
+
     public static void Shake(float amplitude = 0.06f, float duration = 0.25f)
     {
         Camera cam = Camera.main;

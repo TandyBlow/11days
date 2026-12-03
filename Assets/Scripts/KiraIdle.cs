@@ -6,8 +6,10 @@ using UnityEngine.SceneManagement;
 public class KiraIdle : MonoBehaviour
 {
     private RectTransform rect;
-    public static float LayoutScale = 1f;
+    public static float LayoutScale = 0.75f;
     public static Vector2 LayoutOffset = Vector2.zero;
+    public static float SwayScale = 1f;
+    public static bool Freeze;
 
     private Vector2 basePosition;
     private Vector3 baseScale;
@@ -41,14 +43,25 @@ public class KiraIdle : MonoBehaviour
         if (rect == null) return;
         basePosition = rect.anchoredPosition;
         baseScale = rect.localScale;
+        baseScale.x = Mathf.Abs(baseScale.x);
         phase = Random.Range(0f, 10f);
+        Freeze = false;
+        SwayScale = 1f;
     }
 
     private void Update()
     {
         if (rect == null) return;
+        if (Freeze)
+        {
+            rect.anchoredPosition = basePosition + LayoutOffset;
+            rect.localScale = baseScale * LayoutScale;
+            return;
+        }
+
         float t = Time.unscaledTime * 0.55f + phase;
-        Vector2 position = basePosition + new Vector2(Mathf.Sin(t * 0.6f) * 2.2f, Mathf.Sin(t) * 4.5f);
+        Vector2 position = basePosition
+            + new Vector2(Mathf.Sin(t * 0.6f) * 2.2f, Mathf.Sin(t) * 4.5f) * SwayScale;
 
         // 第 5 天起，立绘会有极短暂的错位；频率随天数变高，台词不改
         GameManager gm = GameManager.Instance;
@@ -66,7 +79,7 @@ public class KiraIdle : MonoBehaviour
         }
 
         rect.anchoredPosition = position + LayoutOffset;
-        float breathe = 1f + Mathf.Sin(t) * 0.0035f;
+        float breathe = 1f + Mathf.Sin(t) * 0.0035f * SwayScale;
         rect.localScale = new Vector3(baseScale.x * LayoutScale, baseScale.y * breathe * LayoutScale, baseScale.z * LayoutScale);
     }
 }

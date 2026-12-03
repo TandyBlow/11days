@@ -53,8 +53,14 @@ public class KiraController : MonoBehaviour
     [Tooltip("建议没有填 triggerValue 时，低货物建议的默认阈值")]
     [SerializeField] private float defaultLowGoodsThreshold = 20f;
 
+    public GameObject NormalKiraVisual => normalKiraVisual;
     public GameObject SuggestionKiraVisual => suggestionKiraVisual;
     public TextMeshProUGUI SuggestionText => suggestionText;
+    public Sprite PortraitSprite => normalKiraImage != null ? normalKiraImage.sprite : null;
+    public Sprite SuggestionSprite => suggestionKiraImage != null ? suggestionKiraImage.sprite : null;
+    public KiraExpression.State CurrentExpression => KiraExpression.Current;
+    public void SetExpression(KiraExpression.State state) => KiraExpression.SetExpression(state);
+    public void ForceBlink() => KiraExpression.ForceBlinkAll();
 
     // 内部状态
     private Dictionary<SuggestionData, float> suggestionCooldowns = new Dictionary<SuggestionData, float>();
@@ -90,6 +96,8 @@ public class KiraController : MonoBehaviour
         // 立绘随天数变化只需要改 Image.color，不需要新美术
         if (normalKiraVisual != null) normalKiraImage = normalKiraVisual.GetComponent<Image>();
         if (suggestionKiraVisual != null) suggestionKiraImage = suggestionKiraVisual.GetComponent<Image>();
+        AttachExpression(normalKiraImage);
+        AttachExpression(suggestionKiraImage);
         if (normalKiraImage == null)
         {
             Debug.LogWarning("KiraController：normalKiraVisual 上找不到 Image，立绘随天数变化不会生效。");
@@ -144,6 +152,16 @@ public class KiraController : MonoBehaviour
 
         if (normalKiraImage != null) normalKiraImage.color = tint;
         if (suggestionKiraImage != null) suggestionKiraImage.color = tint;
+        if (normalKiraImage != null) normalKiraImage.GetComponent<KiraExpression>()?.SetTint(tint);
+        if (suggestionKiraImage != null) suggestionKiraImage.GetComponent<KiraExpression>()?.SetTint(tint);
+    }
+
+    private static void AttachExpression(Image image)
+    {
+        if (image != null && image.GetComponent<KiraExpression>() == null)
+        {
+            image.gameObject.AddComponent<KiraExpression>();
+        }
     }
 
     private void Start()
@@ -153,6 +171,9 @@ public class KiraController : MonoBehaviour
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
         generalCheckTimer = generalCheckInterval;
         contextCheckTimer = contextCheckInterval;
+
+        // 表情是静态共享状态，重进场景要复位
+        KiraExpression.SetExpression(KiraExpression.State.Soft);
 
         // 进入场景时 GameManager 可能还没跑完 Start，这里主动补一次，避免第一天是原色、第二天才突然变暗
         GameManager gm = GameManager.Instance;
