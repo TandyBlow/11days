@@ -66,11 +66,11 @@ POSES = {
 
 PROMPTS = {
     "good": (
-        "masterpiece, best quality, very aesthetic, cinematic wide shot, full body, 1girl, solo, "
-        "Kira, long light blue hair, blue eyes, pale blue layered sundress, barefoot, standing on a grassy cliff, "
-        "one hand on her chest, gentle smile, looking at the horizon, rebuilt seaside village below, wooden houses, "
-        "rice fields, sunrise, warm golden light, cherry blossom petals, soft painterly, textured brushstrokes, "
-        "earthy muted palette, detailed landscape, Studio Ghibli style, cinematic key visual, from side"
+        "masterpiece, best quality, very aesthetic, cinematic medium shot from waist up, 1girl, solo, Kira, "
+        "adult woman, tall, slender, mature face, very long light blue hair, blue eyes, pale blue layered dress with white apron, "
+        "standing in a small Japanese market street, facing viewer, one hand on her chest, gentle smile, "
+        "warm sunrise, wooden shops, cloth awnings, barrels, warm lanterns, soft painterly, textured brushstrokes, "
+        "character integrated into the scene, complete story illustration, cast shadow, detailed background"
     ),
     "bad": (
         "masterpiece, best quality, very aesthetic, cinematic wide shot, full body, 1girl, solo, Kira, "
@@ -80,11 +80,11 @@ PROMPTS = {
         "(detailed background:1.2), tragic, detailed ruins, cinematic key visual, three-quarter view"
     ),
     "true": (
-        "masterpiece, best quality, very aesthetic, cinematic wide shot, full body, 1girl, solo, Kira, "
-        "long light blue hair, blue eyes, pale blue layered dress, barefoot, standing ankle-deep in calm sea, "
-        "arms slightly open, tears, relieved smile, sunrise, pink and gold sky, cherry blossom petals on water, "
-        "distant island silhouette, soft painterly, textured brushstrokes, warm muted palette, detailed water, "
-        "cinematic key visual, front view"
+        "masterpiece, best quality, very aesthetic, cinematic medium shot from waist up, 1girl, solo, Kira, "
+        "adult woman, tall, slender, mature face, very long light blue hair, blue eyes, pale blue layered dress with white apron, "
+        "standing ankle-deep in calm sea, facing viewer, arms slightly open, tears, relieved smile, sunrise, "
+        "pink and gold sky, cherry blossom petals on water, distant island silhouette, soft painterly, textured brushstrokes, "
+        "character integrated into the scene, complete story illustration, water reflection, detailed background"
     ),
 }
 
@@ -165,7 +165,7 @@ def workflow(pos_name: str, face_name: str, prompt: str, negative: str, seed: in
 
 def run(name: str, kind: str, seed: int, weight: float, face_name: str):
     wf = workflow("r20pose_" + kind + ".png", face_name, PROMPTS[kind], NEGS[kind], seed, weight,
-                  0.0 if kind == "bad" else 1.0)
+                  0.0)
     pid = post("/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())})["prompt_id"]
     print("queued", name, pid, flush=True)
     deadline = time.time() + 900
