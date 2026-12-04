@@ -1,0 +1,35 @@
+[
+  {
+    "name": "env_good_r20",
+    "prompt": "masterpiece, best quality, very aesthetic, wide cinematic anime background, rebuilt seaside Japanese village at sunrise, wooden houses, rice fields, cherry trees, warm golden light, soft painterly, textured brushstrokes, detailed landscape, peaceful, no people, no character",
+    "negative": "people, character, girl, portrait, close-up, text, watermark, frame, border, ui, flat vector, poster, neon, oversaturated, lowres, blurry",
+    "seed": 8521,
+    "noref": true,
+    "width": 1344,
+    "height": 768,
+    "steps": 30,
+    "cfg": 6.5
+  },
+  {
+    "name": "env_bad_r20",
+    "prompt": "masterpiece, best quality, very aesthetic, wide cinematic anime background, ruined Japanese seaside village at cold dawn, charred wooden houses, ash covered ground, grey smoke, embers, muted earthy colors, soft painterly, textured brushstrokes, detailed ruins, no people, no character",
+    "negative": "people, character, girl, portrait, close-up, text, watermark, frame, border, ui, flat vector, poster, neon, cyan, magenta, oversaturated, lowres, blurry",
+    "seed": 8522,
+    "noref": true,
+    "width": 1344,
+    "height": 768,
+    "steps": 30,
+    "cfg": 6.5
+  },
+  {
+    "name": "env_true_r20",
+    "prompt": "masterpiece, best quality, very aesthetic, wide cinematic anime background, calm sea at sunrise, pink and gold sky, cherry blossom petals floating on water, distant island silhouette, warm soft painterly, textured brushstrokes, detailed water, no people, no character",
+    "negative": "people, character, girl, portrait, close-up, text, watermark, frame, border, ui, flat vector, poster, neon, oversaturated, lowres, blurry",
+    "seed": 8523,
+    "noref": true,
+    "width": 1344,
+    "height": 768,
+    "steps": 30,
+    "cfg": 6.5
+  }
+]

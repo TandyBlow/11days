@@ -13,6 +13,17 @@ public class MonsterAI : MonoBehaviour
 
     [Header("AI参数")]
     [SerializeField] private float moveSpeed = 2f;
+
+    private float slowTimer;
+    private float slowMultiplier = 1f;
+    public float SpeedMultiplier => slowTimer > 0f ? slowMultiplier : 1f;
+
+    /// <summary>喷泉减速场调用；取最强减速并刷新持续时间。</summary>
+    public void ApplySlow(float multiplier, float duration)
+    {
+        slowMultiplier = Mathf.Min(slowMultiplier, multiplier);
+        slowTimer = Mathf.Max(slowTimer, duration);
+    }
     
     [Header("二周目机制")]
     [Tooltip("怪物被净化后生成的居民Prefab")]
@@ -202,6 +213,12 @@ public class MonsterAI : MonoBehaviour
     {
         if (FinaleManager.Instance == null) return;
 
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+            if (slowTimer <= 0f) slowMultiplier = 1f;
+        }
+
         // 如果正在执行攻击动画或已被净化，则不执行任何逻辑
         if (isExecutingAttack || isPurified) return;
 
@@ -285,7 +302,7 @@ public class MonsterAI : MonoBehaviour
                 }
             }
             float score = distance + Mathf.Max(0, crowd - 2) * 0.8f;
-            if (FinaleManager.Instance.IsCoveredByTower(building.transform.position)) score += 3f;
+            if (FinaleManager.Instance.IsCoveredByTower(building.transform.position, building.transform)) score += 3f;
             if (score < minDistance)
             {
                 minDistance = score;
@@ -320,7 +337,8 @@ public class MonsterAI : MonoBehaviour
             Vector3 direction = (slot - transform.position).normalized;
             Vector3 push = Separation();
             if (push != Vector3.zero) direction = (direction + push * 0.4f).normalized;
-            transform.position = Vector3.MoveTowards(transform.position, transform.position + direction, moveSpeed * Time.deltaTime);
+            transform.position = Vector3.MoveTowards(transform.position, transform.position + direction,
+                moveSpeed * SpeedMultiplier * Time.deltaTime);
             moveLean = Mathf.Clamp(-direction.x * 7f, -7f, 7f);
         }
         else
@@ -444,8 +462,12 @@ public class MonsterAI : MonoBehaviour
         if (targetBuilding != null)
         {
             float damage = FinaleManager.Instance.currentMonsterDamage;
-            if (FinaleManager.Instance.IsCoveredByTower(targetBuilding.transform.position))
-                damage *= 0.75f;
+            float taken = 1f;
+            if (FinaleManager.Instance.IsCoveredByTower(targetBuilding.transform.position, targetBuilding.transform))
+                taken *= 0.75f;
+            // 真住宅护盾光环再减伤；总减伤封顶 40%
+            taken *= FinaleManager.Instance.DamageTakenMultiplier(targetBuilding.transform.position, targetBuilding.transform);
+            damage *= Mathf.Max(taken, 0.6f);
             targetBuilding.TakeDamage(damage);
         }
 

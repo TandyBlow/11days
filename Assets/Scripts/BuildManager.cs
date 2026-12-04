@@ -94,6 +94,7 @@ public class BuildManager : MonoBehaviour
         }
 
         GameManager.Instance.AddMoney(-replacementCost);
+        GameManager.Instance.totalBuildSpend += replacementCost;
 
         // 喷泉的模型与“海洋之心”完全不同：必须换实例，不能只换数据，
         // 否则买下最贵的建筑后画面上还是喷泉。
@@ -260,6 +261,7 @@ public class BuildManager : MonoBehaviour
             Debug.LogError($"放置的建筑 {selectedBuilding.name} 的Prefab上没有找到 BuildingInstance 脚本！");
         }
         GameManager.Instance.AddMoney(-buildCost);
+        GameManager.Instance.totalBuildSpend += buildCost;
         AudioManager.PlaySfx("build", 0.9f);
         FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
         FeedbackFx.Shake(0.022f, 0.12f);
@@ -282,10 +284,16 @@ public class BuildManager : MonoBehaviour
                 && buildingInstance.IsConnectedToRoad)
             {
                 EconomyMath.InvalidateLocalDemand();
-                if (EconomyMath.LocalCustomers(buildingInstance) < 0.5f)
+                float customers = EconomyMath.LocalCustomers(buildingInstance);
+                if (customers < 0.5f)
                 {
                     FeedbackFx.Popup(placementPosition + Vector3.up * 0.6f, "附近没有连通住宅",
                         new Color(1f, 0.62f, 0.45f));
+                }
+                else
+                {
+                    FeedbackFx.Popup(placementPosition + Vector3.up * 0.6f, $"连通顾客 {customers:0}",
+                        new Color(0.55f, 0.75f, 0.62f));
                 }
             }
         }
@@ -580,6 +588,7 @@ public class BuildManager : MonoBehaviour
         EconomyMath.InvalidateLocalDemand();
 
         GameManager.Instance.AddMoney(-cost);
+        GameManager.Instance.totalBuildSpend += cost;
         GameManager.Instance.RecalculatePopulation();
         KiraMood.NotifyPlaced(next);
         if (KiraController.Instance != null)

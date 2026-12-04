@@ -25,5 +25,8 @@ public class BuildingData : ScriptableObject
 
     [Tooltip("第十日不变成炮塔（例如喷泉这种地标装饰）")]
     public bool doesNotBecomeTower = false;
-    
+
+    [Tooltip("第十日变成炮塔后的角色；普通住宅/商铺不转化，不生效")]
+    public TowerRole towerRole = TowerRole.Single;
+
 }

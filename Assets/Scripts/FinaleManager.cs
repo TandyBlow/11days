@@ -163,6 +163,8 @@ public class FinaleManager : MonoBehaviour
                 BuildingData data = obj.GetBuildingData();
                 if (data == null) return false;
                 if (data.buildingType == BuildingType.Road || data.buildingType == BuildingType.Farmland) return false;
+                // 不可攻击的地标（喷泉）不增加怪物强度
+                if (data.doesNotBecomeTower) return false;
                 BuildingInstance instance = obj.GetInstance();
                 return instance == null || !instance.IsUnderConstruction;
             });
@@ -200,14 +202,25 @@ public class FinaleManager : MonoBehaviour
                 hasHeartOfOcean = true;
                 Debug.Log("<color=cyan>海洋之心已激活！</color>");
             }
+            else if (data.buildingType == BuildingType.Decoration
+                     && data.doesNotBecomeTower && data.towerRole == TowerRole.Slow)
+            {
+                // 喷泉是不可拆的地标：只提供减速场，不进入可攻击列表，避免吸走怪物仇恨
+                buildingInstance.gameObject.AddComponent<TowerAI>();
+            }
             else if ((data.buildingType == BuildingType.Decoration || (GameManager.Instance.isNewGamePlus && data.isTrueVersion))
                      && !data.doesNotBecomeTower)
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
-                health.Initialize(towerHealth, null);
+                health.Initialize(TowerRoles.Health(data.towerRole, towerHealth), null);
                 WorldHealthBar.Attach(health);
                 buildingInstance.gameObject.AddComponent<TowerAI>();
-                if (towerSprite != null) buildingInstance.GetComponent<SpriteRenderer>().sprite = towerSprite;
+                // 只有树换成战斗炮塔图；瞭望塔本身已是塔图，喷泉/真建筑保留原貌
+                if (towerSprite != null && data.buildingType == BuildingType.Decoration
+                    && data.towerRole == TowerRole.Single)
+                {
+                    buildingInstance.GetComponent<SpriteRenderer>().sprite = towerSprite;
+                }
                 activeBuildings.Add(health);
             }
             else if (data.buildingType == BuildingType.Residential || data.buildingType == BuildingType.Commercial)
@@ -426,13 +439,15 @@ public class FinaleManager : MonoBehaviour
         foreach (Health health in activeBuildings)
         {
             if (health == null) continue;
-            if (health.GetComponent<TowerAI>() != null) towers.Add(health);
+            // 只有单体/范围塔算“塔”；护盾/强化建筑仍按普通建筑挨打
+            TowerAI tower = health.GetComponent<TowerAI>();
+            if (tower != null && tower.IsAttackTower) towers.Add(health);
             else buildings.Add(health);
         }
         Shuffle(buildings);
         Shuffle(towers);
         buildings = buildings
-            .OrderBy(b => IsCoveredByTower(b.transform.position) ? 1 : 0)
+            .OrderBy(b => IsCoveredByTower(b.transform.position, b.transform) ? 1 : 0)
             .ToList();
 
         var result = new List<(Health, int)>(Mathf.Max(0, count));
@@ -553,17 +568,53 @@ public class FinaleManager : MonoBehaviour
         }
     }
 
-    public bool IsCoveredByTower(Vector3 position)
+    // 只有会攻击的塔提供交叉火力；目标自身不算自己的覆盖
+    public bool IsCoveredByTower(Vector3 position, Transform exclude = null)
     {
-        const float range = 4.5f;
-        float sqr = range * range;
         for (int i = 0; i < activeBuildings.Count; i++)
         {
             Health health = activeBuildings[i];
-            if (health == null || health.GetComponent<TowerAI>() == null) continue;
+            if (health == null) continue;
+            TowerAI tower = health.GetComponent<TowerAI>();
+            if (tower == null || !tower.IsAttackTower) continue;
+            if (exclude != null && health.transform == exclude) continue;
+            float sqr = tower.AttackRange * tower.AttackRange;
             if ((health.transform.position - position).sqrMagnitude <= sqr) return true;
         }
         return false;
+    }
+
+    // 真商铺的支援光环：范围内炮塔伤害 +30%，不叠加
+    public float TowerDamageMultiplier(Vector3 towerPosition)
+    {
+        float sqr = TowerRoles.SupportRange * TowerRoles.SupportRange;
+        for (int i = 0; i < activeBuildings.Count; i++)
+        {
+            Health health = activeBuildings[i];
+            if (health == null) continue;
+            BuildingData data = health.GetComponent<BuildingInstance>()?.GetBuildingData();
+            if (data == null || data.towerRole != TowerRole.Support) continue;
+            if ((health.transform.position - towerPosition).sqrMagnitude <= sqr)
+                return TowerRoles.SupportDamageScale;
+        }
+        return 1f;
+    }
+
+    // 真住宅的护盾光环：范围内建筑受到的伤害 -30%，不叠加，也不保护自己
+    public float DamageTakenMultiplier(Vector3 buildingPosition, Transform exclude = null)
+    {
+        float sqr = TowerRoles.ProtectRange * TowerRoles.ProtectRange;
+        for (int i = 0; i < activeBuildings.Count; i++)
+        {
+            Health health = activeBuildings[i];
+            if (health == null) continue;
+            if (exclude != null && health.transform == exclude) continue;
+            BuildingData data = health.GetComponent<BuildingInstance>()?.GetBuildingData();
+            if (data == null || data.towerRole != TowerRole.Protect) continue;
+            if ((health.transform.position - buildingPosition).sqrMagnitude <= sqr)
+                return TowerRoles.ProtectionDamageScale;
+        }
+        return 1f;
     }
 
     public void OnBuildingDestroyed(Health building)

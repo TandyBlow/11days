@@ -22,7 +22,7 @@ MonoBehaviour:
   rewardsTime: 0
   population: 0
   goodsNeeded: 0
-  unlockDay: 8
+  unlockDay: 5
   isTrueVersion: 0
   isSpecialReplacement: 0
   newGamePlusOnly: 0

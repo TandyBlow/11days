@@ -1,0 +1,13 @@
+[
+  {
+    "name": "env_good2_r20",
+    "prompt": "masterpiece, best quality, very aesthetic, wide cinematic anime background, small coastal Japanese market street, rows of small wooden shops, red and teal cloth awnings, crates, barrels, dirt road, rice fields and cherry trees behind, sunrise, warm golden light, soft painterly, textured brushstrokes, detailed shops, game art, no people, no character",
+    "negative": "people, character, girl, portrait, close-up, text, watermark, frame, border, ui, giant temple, castle, flat vector, poster, neon, oversaturated, lowres, blurry",
+    "seed": 8531,
+    "noref": true,
+    "width": 1344,
+    "height": 768,
+    "steps": 30,
+    "cfg": 6.5
+  }
+]

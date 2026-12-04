@@ -1,30 +1,45 @@
 // TowerAI.cs
 using UnityEngine;
-using System.Collections.Generic; // --- 新增引用 ---
-using System.Linq; // --- 新增引用 ---
+using System.Collections.Generic;
 
 public class TowerAI : MonoBehaviour
 {
     private Health targetMonster;
     private float attackTimer;
-    private float attackRange = 4.5f;
+    private BuildingData data;
 
     public Health TargetMonster => targetMonster;
     public float LastShotTime { get; private set; } = -999f;
-    public float AttackRange => attackRange;
+    public TowerRole Role => data != null ? data.towerRole : TowerRole.Single;
+    public float AttackRange => TowerRoles.Range(Role);
+    public bool IsAttackTower => Role == TowerRole.Single || Role == TowerRole.Aoe;
+
+    void Awake()
+    {
+        // FinaleManager 在 BuildingInstance.Initialize 之后挂载本组件，数据可直接取
+        data = GetComponent<BuildingInstance>()?.GetBuildingData();
+    }
 
     void Update()
     {
         // 场景卸载/结局收尾时 FinaleManager 可能先于塔消失，不能让它刷空引用
         if (FinaleManager.Instance == null) return;
 
-        // --- 修改开始：增加对目标是否存活的更严谨判断 ---
+        switch (Role)
+        {
+            case TowerRole.Slow:
+                ApplySlowAura();
+                return;
+            case TowerRole.Protect:
+            case TowerRole.Support:
+                return; // 光环由 FinaleManager 在受击/开火时结算
+        }
+
         // 如果目标被摧毁 (gameObject 变为 null)，或者其 Health 组件被禁用/移除
         if (targetMonster != null && (targetMonster.gameObject == null || !targetMonster.enabled))
         {
             targetMonster = null;
         }
-        // --- 修改结束 ---
 
         if (targetMonster == null)
         {
@@ -36,27 +51,38 @@ public class TowerAI : MonoBehaviour
             if (attackTimer <= 0)
             {
                 Shoot();
-                attackTimer = FinaleManager.Instance.towerAttackSpeed;
+                attackTimer = FinaleManager.Instance.towerAttackSpeed * TowerRoles.IntervalScale(Role);
             }
-            
+
             // 目标跑出范围，重新寻找
-            if (Vector3.Distance(transform.position, targetMonster.transform.position) > attackRange)
+            if (Vector3.Distance(transform.position, targetMonster.transform.position) > AttackRange)
             {
                 targetMonster = null;
             }
         }
     }
 
+    // 喷泉减速场：范围内怪物持续减速，离开 0.3 秒后恢复
+    private void ApplySlowAura()
+    {
+        List<MonsterAI> monsters = FinaleManager.Instance.activeMonsters;
+        if (monsters == null) return;
+        float sqr = TowerRoles.SlowRange * TowerRoles.SlowRange;
+        for (int i = monsters.Count - 1; i >= 0; i--)
+        {
+            MonsterAI monster = monsters[i];
+            if (monster == null) continue;
+            if ((monster.transform.position - transform.position).sqrMagnitude <= sqr)
+                monster.ApplySlow(TowerRoles.SlowMultiplier, TowerRoles.SlowRefreshSeconds);
+        }
+    }
+
     void FindNearestMonster()
     {
-        // --- 修改开始：修正寻找怪物的逻辑 ---
         Health closest = null;
-        float minDistance = attackRange; // 只在攻击范围内寻找
+        float minDistance = AttackRange;
 
-        // 从 FinaleManager 获取当前所有存活的怪物列表
         List<MonsterAI> activeMonsters = FinaleManager.Instance.activeMonsters;
-        
-        // 如果没有怪物，直接返回
         if (activeMonsters == null || activeMonsters.Count == 0)
         {
             targetMonster = null;
@@ -65,25 +91,46 @@ public class TowerAI : MonoBehaviour
 
         foreach (var monsterAI in activeMonsters)
         {
-            // 确保怪物和其Health组件都有效
             if (monsterAI == null || !monsterAI.TryGetComponent<Health>(out var monsterHealth)) continue;
 
             float distance = Vector3.Distance(transform.position, monsterHealth.transform.position);
-            if (distance < minDistance)
+            if (distance >= minDistance) continue;
+            minDistance = distance;
+            closest = monsterHealth;
+        }
+
+        // 范围塔优先打怪最密的位置，而不是最近的一只
+        if (Role == TowerRole.Aoe && activeMonsters.Count > 1)
+        {
+            int bestCluster = -1;
+            float bestDistance = float.MaxValue;
+            foreach (var monsterAI in activeMonsters)
             {
-                minDistance = distance;
-                closest = monsterHealth;
+                if (monsterAI == null || !monsterAI.TryGetComponent<Health>(out var monsterHealth)) continue;
+                float distance = Vector3.Distance(transform.position, monsterHealth.transform.position);
+                if (distance >= AttackRange) continue;
+                int cluster = 0;
+                float sqr = TowerRoles.AoeSplashRadius * TowerRoles.AoeSplashRadius;
+                foreach (var other in activeMonsters)
+                {
+                    if (other == null || other == monsterAI) continue;
+                    if ((other.transform.position - monsterHealth.transform.position).sqrMagnitude <= sqr) cluster++;
+                }
+                if (cluster > bestCluster || (cluster == bestCluster && distance < bestDistance))
+                {
+                    bestCluster = cluster;
+                    bestDistance = distance;
+                    closest = monsterHealth;
+                }
             }
         }
-        
+
         targetMonster = closest;
-        // --- 修改结束 ---
     }
 
     void Shoot()
     {
-        // --- 修改开始：修正获取子弹脚本的方式 ---
-        if (targetMonster == null) return; // 安全检查
+        if (targetMonster == null) return;
 
         AudioManager.PlaySfx("tower_shoot", 0.4f, Random.Range(0.9f, 1.15f));
         LastShotTime = Time.time;
@@ -93,20 +140,23 @@ public class TowerAI : MonoBehaviour
             new Color(1f, 0.82f, 0.45f, 0.8f), 0.12f);
 
         GameObject projGO = Instantiate(FinaleManager.Instance.projectilePrefab, transform.position, Quaternion.identity);
-        
-        // 使用 GetComponent 而不是 AddComponent
         Projectile projectile = projGO.GetComponent<Projectile>();
-        if (projectile != null)
+        if (projectile == null)
         {
-            projectile.Initialize(targetMonster.transform, FinaleManager.Instance.towerDamage);
-        }
-        else
-        {
-            // 如果Prefab上没有挂脚本，这是一个备用方案，但强烈建议在编辑器里挂好
             Debug.LogError("子弹Prefab上没有找到Projectile脚本，正在动态添加！");
             projectile = projGO.AddComponent<Projectile>();
-            projectile.Initialize(targetMonster.transform, FinaleManager.Instance.towerDamage);
         }
-        // --- 修改结束 ---
+
+        float damage = FinaleManager.Instance.towerDamage
+                       * FinaleManager.Instance.TowerDamageMultiplier(transform.position);
+        float splash = 0f;
+        int maxTargets = 1;
+        if (Role == TowerRole.Aoe)
+        {
+            damage *= TowerRoles.AoeDamageScale;
+            splash = TowerRoles.AoeSplashRadius;
+            maxTargets = TowerRoles.AoeMaxTargets;
+        }
+        projectile.Initialize(targetMonster.transform, damage, splash, maxTargets);
     }
 }

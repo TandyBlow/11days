@@ -175,6 +175,11 @@ public class GameplayTests
 
         var trueData = UnlockManager.Instance.GetUnlockedTrueBuildingsForCategory(BuildingType.Residential).FirstOrDefault();
         Assert.IsNotNull(trueData, "二周目应生成真建筑");
+        Assert.AreEqual(TowerRole.Protect, trueData.towerRole, "真住宅第十日应提供护盾光环");
+
+        var trueShop = UnlockManager.Instance.GetUnlockedTrueBuildingsForCategory(BuildingType.Commercial).FirstOrDefault();
+        Assert.IsNotNull(trueShop, "二周目应生成真商铺");
+        Assert.AreEqual(TowerRole.Support, trueShop.towerRole, "真商铺第十日应提供强化光环");
 
         var bm = BuildManager.Instance;
         BuildingData original = bm.buildingDatabase.allBuildings
@@ -434,7 +439,11 @@ public class GameplayTests
         BuildingInstance shop = null;
         yield return BuildConnectedCommercial(b => shop = b);
 
-        ForceState(shop, BuildingInstance.BuildingState.waiting);
+        // 新规则：库存必须由补货动作填充，先补一次再验证自动入账
+        GameManager.Instance.goods = shop.GetBuildingData().goodsNeeded;
+        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
+        shop.HandleInteraction();
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState, "补货后应开始营业");
         GameManager.Instance.population = 10000; // 旧断言保留：本地客流不读这个全局人口
         Assert.Greater(EconomyMath.LocalCustomers(shop), 0.5f, "商铺没有道路连通的本地顾客");
 

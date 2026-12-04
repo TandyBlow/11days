@@ -610,6 +610,32 @@ public class FinaleTests
     // ---------------------------------------------------------------- F6
 
     [UnityTest]
+    public IEnumerator Finale_FountainIsSlowTower_AndSlowExpires()
+    {
+        yield return LoadGameScene();
+        yield return EnterFinale();
+        FinaleManager finale = FinaleManager.Instance;
+
+        // 终局初始化在淡入协程之后，先等第一波刷出再检查组件
+        yield return WaitUntilFirstWaveSpawned(finale);
+
+        BuildingInstance fountain = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.GetBuildingData() != null && b.GetBuildingData().name == "Decoration_02");
+        Assert.IsNotNull(fountain, "初始布局应有喷泉");
+        TowerAI tower = fountain.GetComponent<TowerAI>();
+        Assert.IsNotNull(tower, "喷泉应在第十日提供减速场");
+        Assert.AreEqual(TowerRole.Slow, tower.Role, "喷泉角色应为减速");
+
+        MonsterAI monster = finale.activeMonsters.FirstOrDefault(m => m != null);
+        Assert.IsNotNull(monster, "第一波应有存活怪物");
+        monster.transform.position = new Vector3(80f, 80f, 0f);
+        monster.ApplySlow(0.4f, 0.4f);
+        Assert.AreEqual(0.4f, monster.SpeedMultiplier, 0.001f);
+        yield return new WaitForSeconds(0.8f);
+        Assert.AreEqual(1f, monster.SpeedMultiplier, 0.001f, "离开减速场后应恢复速度");
+    }
+
+    [UnityTest]
     public IEnumerator Finale_SceneTowerValues_AreNerfedForBuildingLosses()
     {
         yield return LoadGameScene();

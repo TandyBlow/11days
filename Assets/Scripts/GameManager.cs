@@ -13,6 +13,8 @@ public class GameManager : MonoBehaviour
     public const float DawnChoiceSeconds = 8f;
 
     private static GameManager _instance;
+    // 不触发查找/报错的空实例检查，供 EditMode 与静态公式使用
+    public static GameManager Existing => _instance;
     public static GameManager Instance
     {
         get
@@ -30,7 +32,12 @@ public class GameManager : MonoBehaviour
     }
     public GameState CurrentState { get; private set; }
     public int day = 9;
-    public float dayDuration = 180f;
+    // 命令行验收可覆盖日长；0 表示用场景里的序列化值
+    public static int DayDurationOverride;
+    // 晨间推荐按“种子+天数”哈希，保证同种子的“听/不听”对照跑在同一条建议序列上
+    public static int FocusSeed;
+    private int focusSeedValue;
+    public float dayDuration = 120f;
     public float transDuration = 15f;
     public float flashDuration = 3f;
     private float dayTimer;
@@ -38,14 +45,16 @@ public class GameManager : MonoBehaviour
     // 晨间焦点只在本日有效，读档回 None
     public DailyFocus CurrentFocus { get; private set; }
     public DailyFocus RecommendedFocus { get; private set; }
+    // 不看误导时的“诚实推荐”；拒绝琪拉实验用它做对照
+    public DailyFocus HonestFocus { get; private set; }
     public bool RecommendedFocusMisleading { get; private set; }
     public bool DawnChoicePending { get; private set; }
     private float dawnChoiceTimer;
 
     public float FarmSpeedMultiplier => CurrentFocus == DailyFocus.Farm ? 1.4f
-        : CurrentFocus == DailyFocus.Shop || CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
+        : CurrentFocus == DailyFocus.Shop || CurrentFocus == DailyFocus.Build ? 0.75f : 1f;
     public float ShopSpeedMultiplier => CurrentFocus == DailyFocus.Shop ? 1.4f
-        : CurrentFocus == DailyFocus.Farm || CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
+        : CurrentFocus == DailyFocus.Farm || CurrentFocus == DailyFocus.Build ? 0.75f : 1f;
     public float BuildCostMultiplier => CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
 
     public int GetBuildCost(BuildingData data)
@@ -69,6 +78,12 @@ public class GameManager : MonoBehaviour
     public int totalGoodsHarvested;
     public int commercialBuiltCount;
     public int totalBuildingsPlaced;
+    // 验收统计：收入来源与建造支出，只在本局内有效，不进存档
+    public int totalRentIncome;
+    public int totalShopIncome;
+    public int totalTradeIncome;
+    public int totalBuildSpend;
+    public int foodShortageCount;
     public UIManager uiManager;
     public Transform worldRoot;
     public static bool IsNewGamePlusPending { get; set; } = false;
@@ -92,6 +107,7 @@ public class GameManager : MonoBehaviour
             return;
         }
         _instance = this;
+        if (DayDurationOverride > 0) dayDuration = DayDurationOverride;
 
         if (SaveManager.IsolationFailed || (SaveManager.IsolationRequired && !SaveManager.IsIsolated))
         {
@@ -127,6 +143,8 @@ public class GameManager : MonoBehaviour
     // 避免出现 day/money/population 没重置、解锁状态没清空的半初始化对局。
     private void StartNewGame()
     {
+        focusSeedValue = FocusSeed != 0 ? FocusSeed : System.Environment.TickCount;
+        TradeManager.ResetDailyOrder();
         UnlockManager.Instance.ResetUnlocks();
         SuggestionTracker.Reset();
         day = 1;
@@ -137,6 +155,11 @@ public class GameManager : MonoBehaviour
         totalGoodsHarvested = 0;
         commercialBuiltCount = 0;
         totalBuildingsPlaced = 0;
+        totalRentIncome = 0;
+        totalShopIncome = 0;
+        totalTradeIncome = 0;
+        totalBuildSpend = 0;
+        foodShortageCount = 0;
         if (initialLayout != null)
         {
             BuildManager.Instance.LoadLayout(initialLayout);
@@ -308,21 +331,17 @@ public class GameManager : MonoBehaviour
         else if (money >= 800) honest = DailyFocus.Build;
         else honest = DailyFocus.Shop;
 
-        // 误导建议要真的诱人：优先推荐“今天就能多卖钱”的商铺，
-        // 代价是田里变慢，几天后口粮会跟不上。越往后她越常这样建议。
+        HonestFocus = honest;
+        // 误导建议只推“今天就能多卖钱”的商铺：短期真的多赚，长期拖慢农田；
+        // 其他类型的误导在缺粮时是纯损失，不算“有吸引力的错”。
         RecommendedFocusMisleading = false;
         float misleadingChance = Mathf.Clamp01((day - 1) / 8f);
-        if (UnityEngine.Random.value < misleadingChance)
+        int seed = focusSeedValue != 0 ? focusSeedValue : FocusSeed;
+        double roll = new System.Random(unchecked(seed * 73856093 ^ day * 19349663)).NextDouble();
+        if (roll < misleadingChance && honest != DailyFocus.Shop && flow.Shops > 0 && goods >= 10)
         {
-            DailyFocus tempting = honest;
-            if (honest != DailyFocus.Shop && flow.Shops > 0) tempting = DailyFocus.Shop;
-            else if (honest != DailyFocus.Build && money >= 800) tempting = DailyFocus.Build;
-            else if (honest != DailyFocus.Farm) tempting = DailyFocus.Farm;
-            if (tempting != honest)
-            {
-                honest = tempting;
-                RecommendedFocusMisleading = true;
-            }
+            honest = DailyFocus.Shop;
+            RecommendedFocusMisleading = true;
         }
         return honest;
     }
@@ -382,6 +401,8 @@ public class GameManager : MonoBehaviour
     }
     public void LoadGameState()
     {
+        if (focusSeedValue == 0) focusSeedValue = FocusSeed != 0 ? FocusSeed : System.Environment.TickCount;
+        TradeManager.ResetDailyOrder();
         SaveData data = SaveManager.LoadGame();
         if (data == null)
         {

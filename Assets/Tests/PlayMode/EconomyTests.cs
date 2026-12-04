@@ -114,7 +114,7 @@ public class EconomyTests
         yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Farm);
         Assert.AreEqual(1.4f, gm.FarmSpeedMultiplier, 0.001f);
-        Assert.AreEqual(0.8f, gm.ShopSpeedMultiplier, 0.001f);
+        Assert.AreEqual(0.75f, gm.ShopSpeedMultiplier, 0.001f);
         Assert.AreEqual(1f, gm.BuildCostMultiplier, 0.001f);
 
         BuildingInstance farm = FindFarm();
@@ -527,6 +527,126 @@ public class EconomyTests
             Assert.IsTrue(item.GetComponent<Button>().interactable, "钱够时应恢复可点");
         }
         menu.CloseMenuIfOpen();
+        yield return null;
+    }
+
+    // ---------------------------------------------------------------- 经济结算完整性
+
+    [UnityTest]
+    public IEnumerator Commercial_CompletionRequiresRestock_NoFreeStock()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        gm.ChooseFocus(DailyFocus.None);
+
+        List<BuildingInstance> shops = new List<BuildingInstance>();
+        yield return BuildShops(1, shops);
+        BuildingInstance shop = shops[0];
+
+        // 走完整的工地流程，专门验证 CompleteConstruction 不会赠送库存
+        shop.ApplyConstructionStage(0);
+        int guard = 0;
+        while (shop.IsUnderConstruction && guard++ < 10)
+        {
+            shop.HandleInteraction();
+            yield return null;
+        }
+        Assert.IsFalse(shop.IsUnderConstruction, "施工没有完成");
+        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
+            "商铺完工后应等待补货，而不是直接持有一批免费库存");
+
+        var stockField = typeof(BuildingInstance).GetField("stockCounter", Private);
+        Assert.IsNotNull(stockField);
+        Assert.AreEqual(0, (int)stockField.GetValue(shop), "完工时库存应为 0");
+
+        int need = shop.GetBuildingData().goodsNeeded;
+        gm.goods = need + 10;
+        int moneyBefore = gm.money;
+        shop.HandleInteraction();
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState);
+        Assert.AreEqual(need, (int)stockField.GetValue(shop), "补货后库存应等于本批货量");
+        Assert.AreEqual(10, gm.goods, "补货应消耗货物");
+        Assert.AreEqual(moneyBefore, gm.money, "补货不应产生现金");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Commercial_NoStock_DoesNotBank()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        gm.ChooseFocus(DailyFocus.None);
+
+        List<BuildingInstance> shops = new List<BuildingInstance>();
+        yield return BuildShops(1, shops);
+        BuildingInstance shop = shops[0];
+        var stockField = typeof(BuildingInstance).GetField("stockCounter", Private);
+        var timerField = typeof(BuildingInstance).GetField("timer", Private);
+        stockField.SetValue(shop, 0);
+        ForceState(shop, BuildingInstance.BuildingState.waiting);
+        timerField.SetValue(shop, 0.01f);
+
+        int moneyBefore = gm.money;
+        yield return new WaitForSeconds(0.2f);
+        Assert.AreEqual(moneyBefore, gm.money, "零库存商铺不应凭空入账");
+        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
+            "零库存商铺应回到补货状态");
+    }
+
+    [UnityTest]
+    public IEnumerator Economy_PausesOutsideNormal_TransitionAndBuildMode()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        gm.ChooseFocus(DailyFocus.None);
+
+        List<BuildingInstance> shops = new List<BuildingInstance>();
+        yield return BuildShops(1, shops);
+        BuildingInstance shop = shops[0];
+        var stockField = typeof(BuildingInstance).GetField("stockCounter", Private);
+        var timerField = typeof(BuildingInstance).GetField("timer", Private);
+        ForceState(shop, BuildingInstance.BuildingState.waiting);
+        stockField.SetValue(shop, 3);
+        timerField.SetValue(shop, 0.01f);
+
+        var updateState = typeof(GameManager).GetMethod("UpdateGameState", Private);
+        Assert.IsNotNull(updateState);
+        updateState.Invoke(gm, new object[] { GameState.Transitioning });
+        yield return new WaitForSeconds(0.6f);
+        Assert.AreEqual(3, (int)stockField.GetValue(shop), "换日期间不应成交");
+        Assert.AreEqual(0.01f, (float)timerField.GetValue(shop), 0.001f, "换日期间不应走售卖计时");
+
+        gm.RequestEnterNormalMode();
+        yield return null;
+        Assert.AreEqual(GameState.Normal, gm.CurrentState);
+        yield return new WaitForSeconds(0.2f);
+        Assert.Greater((float)timerField.GetValue(shop), 0.5f, "回到 Normal 后售卖计时应继续");
+    }
+
+    [UnityTest]
+    public IEnumerator Trade_SellSurplusKeepsReserve()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        gm.ChooseFocus(DailyFocus.None);
+
+        gm.population = 10;
+        gm.goods = 200;
+        gm.day = 2;
+        int moneyBefore = gm.money;
+        int expected = TradeManager.Quote(200, 10, 2);
+        Assert.AreEqual(96, expected, "总价应为 120 余货 × 0.8");
+        Assert.AreEqual(expected, TradeManager.SellSurplus(), "外销入账不对");
+        Assert.AreEqual(80, gm.goods, "必须保留口粮储备");
+        Assert.AreEqual(moneyBefore + expected, gm.money);
+        Assert.AreEqual(0, TradeManager.SellSurplus(), "储备以下不应再卖");
+
+        gm.day = 3;
+        gm.goods = 100;
+        Assert.AreEqual(24, TradeManager.Quote(100, 10, 3), "集市日应按 1.2 金/货");
+        Assert.AreEqual(24, TradeManager.SellSurplus(), "次日应能再下一单");
+        Assert.AreEqual(80, gm.goods, "集市日也只卖储备以上的 20 货");
+        Assert.AreEqual(0, TradeManager.SellSurplus(), "同一天只能下一单");
         yield return null;
     }
 

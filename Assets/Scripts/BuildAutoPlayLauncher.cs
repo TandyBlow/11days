@@ -9,6 +9,42 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private bool spawned;
     private static string shotPath;
     private static float shotDelay = 3f;
+    private static float timeScaleOverride = 1f;
+
+    // 场景加载前解析实验参数：NG+ 必须在 GameManager.Awake 之前生效
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void ConfigureFromArgs()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        if (int.TryParse(ArgStatic(args, "-daylen"), out int dayLength) && dayLength > 0)
+            GameManager.DayDurationOverride = dayLength;
+        if (int.TryParse(ArgStatic(args, "-seed"), out int seed) && seed != 0)
+        {
+            AcceptanceAutoPlayer.Seed = seed;
+            GameManager.FocusSeed = seed;
+        }
+        if (int.TryParse(ArgStatic(args, "-maxbuild"), out int maxBuildings) && maxBuildings > 0)
+            AcceptanceAutoPlayer.MaxBuildings = maxBuildings;
+        if (float.TryParse(ArgStatic(args, "-timescale"), out float scale) && scale > 0f)
+            timeScaleOverride = scale;
+        if (Array.IndexOf(args, "-ngplus") >= 0) GameManager.IsNewGamePlusPending = true;
+        if (Array.IndexOf(args, "-ignorekira") >= 0) AcceptanceAutoPlayer.IgnoreKira = true;
+        if (Array.IndexOf(args, "-capture") >= 0) AcceptanceAutoPlayer.CaptureFrames = true;
+        string strategy = ArgStatic(args, "-autostrategy");
+        if (!string.IsNullOrEmpty(strategy) && strategy.StartsWith("ngplus"))
+        {
+            GameManager.IsNewGamePlusPending = true;
+            if (strategy == "ngplus_true") AcceptanceAutoPlayer.BuildMode = "true";
+            else if (strategy == "ngplus_heart") AcceptanceAutoPlayer.BuildMode = "heart";
+            else AcceptanceAutoPlayer.BuildMode = "normal";
+        }
+        string mode = ArgStatic(args, "-buildmode");
+        if (!string.IsNullOrEmpty(mode)) AcceptanceAutoPlayer.BuildMode = mode;
+        string towerPlan = ArgStatic(args, "-towerplan");
+        if (!string.IsNullOrEmpty(towerPlan)) AcceptanceAutoPlayer.TowerPlan = towerPlan;
+        string fixedPlan = ArgStatic(args, "-fixedplan");
+        if (!string.IsNullOrEmpty(fixedPlan)) AcceptanceAutoPlayer.FixedPlan = fixedPlan;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -94,8 +130,9 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         spawned = true;
         AcceptanceAutoPlayer.Strategy = Arg("-autostrategy") ?? "defense";
         AcceptanceAutoPlayer.RunTag = Arg("-autorun") ?? "_build";
-        AcceptanceAutoPlayer.CaptureFrames = false;
-        Time.timeScale = 1f;
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-capture") < 0)
+            AcceptanceAutoPlayer.CaptureFrames = false;
+        Time.timeScale = timeScaleOverride;
         gameObject.AddComponent<AcceptanceAutoPlayer>();
         Debug.Log($"[BuildAutoPlay] strategy={AcceptanceAutoPlayer.Strategy} run={AcceptanceAutoPlayer.RunTag}");
     }

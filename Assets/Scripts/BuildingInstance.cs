@@ -57,6 +57,16 @@ public class BuildingInstance : MonoBehaviour
     private float autoCollectTimer;
     private static float lastFoodWarnTime;
 
+    /// <summary>实际收租周期；第 3 天起代收会额外等 12 秒。</summary>
+    public float EffectiveRentCycleSeconds
+    {
+        get
+        {
+            bool auto = GameManager.Instance != null && GameManager.Instance.day >= autoCollectFromDay;
+            return buildingData.rewardsTime + (auto ? autoCollectDelay : 0f);
+        }
+    }
+
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
@@ -107,7 +117,8 @@ public class BuildingInstance : MonoBehaviour
         GroundShadow.Attach(this, data.buildingType);
 
         // 树会随风轻摆；喷泉/海洋之心不动
-        if (data.buildingType == BuildingType.Decoration && !data.doesNotBecomeTower && !data.isSpecialReplacement
+        if (data.buildingType == BuildingType.Decoration && data.towerRole == TowerRole.Single
+            && !data.doesNotBecomeTower && !data.isSpecialReplacement
             && GetComponent<WindSway>() == null)
         {
             gameObject.AddComponent<WindSway>();
@@ -154,8 +165,9 @@ public class BuildingInstance : MonoBehaviour
     {
         // 没被 Initialize 过的实例（例如只作为标记的喷泉对象）不执行任何逻辑
         if (buildingData == null) return;
-        // 终局只演战斗，经济全部停摆
-        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale) return;
+        // 只有 Normal 且晨卡已结束才跑经济；换日/建造/终局期间停止售卖、生长与施工
+        GameManager gm = GameManager.Instance;
+        if (gm != null && (gm.CurrentState != GameState.Normal || gm.DawnChoicePending)) return;
 
         if (IsUnderConstruction)
         {
@@ -184,11 +196,11 @@ public class BuildingInstance : MonoBehaviour
         if (buildingData.buildingType == BuildingType.Residential
             && currentState == BuildingState.rewardsRequired && isConnectedToRoad)
         {
-            GameManager gm = GameManager.Instance;
-            if (gm != null && gm.CurrentState == GameState.Normal)
+            GameManager rentGm = GameManager.Instance;
+            if (rentGm != null && rentGm.CurrentState == GameState.Normal)
             {
                 // 第 3 天开始时，已经在等收租的房子也要补上代收计时
-                if (autoCollectTimer <= 0f && gm.day >= autoCollectFromDay)
+                if (autoCollectTimer <= 0f && rentGm.day >= autoCollectFromDay)
                 {
                     autoCollectTimer = autoCollectDelay;
                 }
@@ -250,6 +262,12 @@ public class BuildingInstance : MonoBehaviour
     private void HandleCommercialSale()
     {
         timer = EconomyMath.CommercialSellIntervalSeconds;
+        // 没有库存就回去等补货，不能凭空成交
+        if (stockCounter <= 0)
+        {
+            ChangeState(BuildingState.goodsRequired);
+            return;
+        }
         // 只服务道路连通、距离内的住宅；不再按全城人口平均分
         float sellChance = EconomyMath.LocalSellChance(this);
 
@@ -272,6 +290,7 @@ public class BuildingInstance : MonoBehaviour
         GameManager gameManager = GameManager.Instance;
         gameManager.AddMoney(buildingData.rewards);
         gameManager.totalMoneyCollected += buildingData.rewards;
+        gameManager.totalShopIncome += buildingData.rewards;
         if (IsOnScreen(transform.position + Vector3.up * 0.45f))
         {
             HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
@@ -364,7 +383,7 @@ public class BuildingInstance : MonoBehaviour
                     timer = buildingData.rewardsTime;
                     break;
                 case BuildingType.Commercial:
-                    stockCounter = buildingData.goodsNeeded;
+                    // 库存只能由补货动作填充；等待状态本身不再白送一批货
                     timer = EconomyMath.CommercialSellIntervalSeconds;
                     break;
             }
@@ -376,6 +395,7 @@ public class BuildingInstance : MonoBehaviour
     public void HandleInteraction()
     {
         if (buildingData == null) return;
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Normal) return;
 
         if (IsUnderConstruction)
         {
@@ -400,6 +420,7 @@ public class BuildingInstance : MonoBehaviour
 
     private void HandleInteractionInternal()
     {
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Normal) return;
         if (!isConnectedToRoad)
         {
             AudioManager.PlaySfx("error", 0.7f);
@@ -466,13 +487,13 @@ public class BuildingInstance : MonoBehaviour
         int pay = buildingData.rewards;
         if (food > 0)
         {
-            if (GameManager.Instance.goods >= food)
-            {
-                GameManager.Instance.AddGoods(-food);
-            }
-            else
+            // 缺粮也要把剩下的粮吃掉，不能出现“饿着还囤粮”的漏洞
+            int fed = Mathf.Min(GameManager.Instance.goods, food);
+            if (fed > 0) GameManager.Instance.AddGoods(-fed);
+            if (fed < food)
             {
                 pay = Mathf.Max(1, buildingData.rewards / 2);
+                GameManager.Instance.foodShortageCount++;
                 FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, "缺粮", new Color(1f, 0.55f, 0.45f));
                 if (Time.unscaledTime - lastFoodWarnTime > 20f)
                 {
@@ -484,6 +505,7 @@ public class BuildingInstance : MonoBehaviour
 
         GameManager.Instance.AddMoney(pay);
         GameManager.Instance.totalMoneyCollected += pay;
+        GameManager.Instance.totalRentIncome += pay;
         HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, pay);
         ChangeState(BuildingState.waiting);
         AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
@@ -495,6 +517,7 @@ public class BuildingInstance : MonoBehaviour
     {
         GameManager.Instance.AddMoney(buildingData.rewards);
         GameManager.Instance.totalMoneyCollected += buildingData.rewards;
+        GameManager.Instance.totalShopIncome += buildingData.rewards;
         HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
         ChangeState(BuildingState.goodsRequired);
         AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
@@ -527,6 +550,7 @@ public class BuildingInstance : MonoBehaviour
         if (GameManager.Instance.goods < need) return 0;
         GameManager.Instance.AddGoods(-need);
         ChangeState(BuildingState.waiting);
+        stockCounter = need;
         return need;
     }
 
@@ -841,8 +865,10 @@ public class BuildingInstance : MonoBehaviour
                 new Color(0.9f, 0.82f, 0.6f, 0.95f), 10, 0.9f);
             FeedbackFx.Popup(transform.position + Vector3.up * 0.55f, "完工", new Color(0.7f, 0.95f, 0.72f));
         }
-        ChangeState(BuildingState.waiting);
-        // 住宅完工后人口才生效
+        // 商铺完工只是开门，第一批货仍要玩家补；住宅完工后人口才生效
+        ChangeState(buildingData.buildingType == BuildingType.Commercial
+            ? BuildingState.goodsRequired
+            : BuildingState.waiting);
         GameManager.Instance.RecalculatePopulation();
     }
 

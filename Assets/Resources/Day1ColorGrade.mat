@@ -29,13 +29,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Contrast: 1.03
-    - _Gain: 1.02
-    - _GreenScale: 0.94
-    - _Lift: 0.018
-    - _Saturation: 1.02
-    - _Vignette: 0.16
+    - _Contrast: 0.995
+    - _Gain: 1.045
+    - _GreenScale: 0.93
+    - _Lift: 0.035
+    - _Saturation: 1
+    - _Vignette: 0.1
     m_Colors:
-    - _HighlightTint: {r: 1.05, g: 1.01, b: 0.93, a: 1}
-    - _ShadowTint: {r: 0.92, g: 0.96, b: 1.04, a: 1}
+    - _HighlightTint: {r: 1.06, g: 1.02, b: 0.93, a: 1}
+    - _ShadowTint: {r: 0.95, g: 0.97, b: 1.04, a: 1}
   m_BuildTextureStacks: []

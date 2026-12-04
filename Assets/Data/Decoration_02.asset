@@ -27,3 +27,4 @@ MonoBehaviour:
   isSpecialReplacement: 0
   newGamePlusOnly: 0
   doesNotBecomeTower: 1
+  towerRole: 2

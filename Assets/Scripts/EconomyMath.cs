@@ -12,7 +12,7 @@ public static class EconomyMath
     private const float SellChanceScale = 24f;
     // 本地顾客基数比全城小，用更小的分母，单店在小镇也能卖动
     public const float LocalSellScale = 20f;
-    public const float DaySeconds = 180f;
+    public const float DaySeconds = 120f;
 
     private static readonly Dictionary<BuildingInstance, float> localCustomerCache = new Dictionary<BuildingInstance, float>();
     private static float localCustomerCacheAt = -10f;
@@ -214,7 +214,8 @@ public static class EconomyMath
         var cells = new List<Vector2Int>();
         int ox = placed.GetOriginX();
         int oy = placed.GetOriginY();
-        for (int x = ox - 1; x <= ox + data.width; x++)
+        // 只认边相邻；四角斜接不算连通
+        for (int x = ox; x < ox + data.width; x++)
         {
             AddRoadCell(cells, roadCells, x, oy - 1);
             AddRoadCell(cells, roadCells, x, oy + data.height);
@@ -304,8 +305,9 @@ public static class EconomyMath
                     flow.Houses++;
                     flow.MoneyPerMinute += ResidentialMoneyPerMinute(data);
                     flow.ClicksPerMinute += ResidentialClicksPerMinute(data);
-                    // 居民每次收租要吃 population 点货物
-                    flow.FoodPerMinute += data.population * 60f / Mathf.Max(0.01f, data.rewardsTime);
+                    // 居民每次收租要吃 population 点货物；第 3 天起代收延迟要计入周期
+                    float cycle = instance != null ? instance.EffectiveRentCycleSeconds : data.rewardsTime;
+                    flow.FoodPerMinute += data.population * 60f / Mathf.Max(0.01f, cycle);
                     break;
             }
         }
@@ -370,19 +372,35 @@ public static class EconomyMath
         {
             case BuildingType.Residential:
                 float houseMoney = ResidentialMoneyPerMinute(data);
+                if (data.isTrueVersion)
+                    return $"赚{houseMoney:0}/分\n第十日：{TowerRoles.Describe(data.towerRole)}";
                 return $"赚{houseMoney:0}/分 点{ResidentialClicksPerMinute(data):0.#}/分\n"
                        + $"回本{PaybackText(buildCost, houseMoney)}";
             case BuildingType.Commercial:
-                float avgCustomers = Mathf.Max(1f, population / Mathf.Max(2f, shops + 1f));
-                float localDemand = 60f * Mathf.Clamp01(avgCustomers / LocalSellScale);
+                float localDemand;
+                if (shops < 0)
+                {
+                    // 列表没有指定店数：按场上真实店均需求显示，而不是人口/2 的猜测
+                    TownFlow live = MeasureTown(population);
+                    localDemand = live.Shops > 0
+                        ? live.DemandPerMinute / live.Shops
+                        : 60f * Mathf.Clamp01(Mathf.Max(1f, population / 2f) / LocalSellScale);
+                }
+                else
+                {
+                    float avgCustomers = Mathf.Max(1f, population / Mathf.Max(2f, shops + 1f));
+                    localDemand = 60f * Mathf.Clamp01(avgCustomers / LocalSellScale);
+                }
                 float shopMoney = localDemand * data.rewards / Mathf.Max(1, data.goodsNeeded);
+                if (data.isTrueVersion)
+                    return $"赚{shopMoney:0}/分 回本{PaybackText(buildCost, shopMoney)}\n第十日：{TowerRoles.Describe(data.towerRole)}";
                 return $"赚{shopMoney:0}/分 回本{PaybackText(buildCost, shopMoney)}\n需道路连通住宅";
             case BuildingType.Farmland:
                 return $"货{FarmGoodsPerMinute(CropTable.Get(1)):0}/分 点{FarmClicksPerMinute(CropTable.Get(1)):0.#}/分\n回本—";
             case BuildingType.Road:
                 return "连接道路";
             default:
-                return "第十日炮塔";
+                return $"第十日：{TowerRoles.Describe(data.towerRole)}";
         }
     }
 

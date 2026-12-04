@@ -112,6 +112,10 @@ public class UnlockManager : MonoBehaviour
         trueVersion.isTrueVersion = true;
         // 防御溢价：真建筑第十日会变成炮塔，造价提高 25%，不是免费的纯升级
         trueVersion.cost = Mathf.RoundToInt(original.cost * 1.25f);
+        // 真住宅护住周围建筑，真商铺强化周围火力；普通建筑不转化
+        trueVersion.towerRole = original.buildingType == BuildingType.Residential
+            ? TowerRole.Protect
+            : TowerRole.Support;
         runtimeTrueBuildings.Add(trueVersion);
         UnlockBuilding(trueVersion.name);
         return trueVersion;

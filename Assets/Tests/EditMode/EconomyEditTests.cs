@@ -40,8 +40,8 @@ public class EconomyEditTests
     [Test]
     public void CropTable_FastVsSlowTradeoff()
     {
-        // 旧值换算到 180 秒：萝卜 5/15s、小麦 10/35s、南瓜 25/80s
-        double[] baselineDayGoods = { 60.0, 3600.0 / 70.0, 56.25 };
+        // 默认日长 120 秒的日产量基线
+        double[] baselineDayGoods = { 48.0, 40.0, 36.0 };
 
         float fast = EconomyMath.FarmGoodsPerMinute(CropTable.Get(0));
         float mid = EconomyMath.FarmGoodsPerMinute(CropTable.Get(1));
@@ -79,6 +79,47 @@ public class EconomyEditTests
 
         StringAssert.Contains("221", EconomyMath.ListCostText(221, true));
         Assert.IsFalse(EconomyMath.ListCostText(shop.cost, false).Contains("↓"));
+    }
+
+    [Test]
+    public void TradeMath_ReserveAndMarketPrice()
+    {
+        Assert.AreEqual(80, TradeManager.Reserve(0));
+        Assert.AreEqual(80, TradeManager.Reserve(10));
+        Assert.AreEqual(160, TradeManager.Reserve(20));
+        Assert.AreEqual(120, TradeManager.Surplus(200, 10));
+        Assert.AreEqual(0, TradeManager.Surplus(50, 10));
+        Assert.AreEqual(1.2f, TradeManager.PricePerGood(3), 0.001f);
+        Assert.AreEqual(0.8f, TradeManager.PricePerGood(2), 0.001f);
+        Assert.AreEqual(96, TradeManager.Quote(200, 10, 2));
+        Assert.AreEqual(144, TradeManager.Quote(200, 10, 3));
+        // 2000 货时受每日船单上限约束；180 秒局 800，120 秒局 533
+        Assert.AreEqual(800, TradeManager.OrderSize(2000, 10));
+        Assert.AreEqual(800, TradeManager.DailyOrderCapAt180Seconds);
+    }
+
+    [Test]
+    public void TowerRoles_ExistingContentMapsToDistinctRoles()
+    {
+        var database = Resources.Load<BuildingDatabase>("BuildingDatabase");
+        Assert.IsNotNull(database);
+        BuildingData tree = database.allBuildings.Find(b => b != null && b.name == "Decoration_01");
+        BuildingData fountain = database.allBuildings.Find(b => b != null && b.name == "Decoration_02");
+        BuildingData watch = database.allBuildings.Find(b => b != null && b.name == "Decoration_04");
+        Assert.IsNotNull(tree);
+        Assert.IsNotNull(fountain);
+        Assert.IsNotNull(watch, "瞭望塔数据缺失");
+
+        Assert.AreEqual(TowerRole.Single, tree.towerRole);
+        Assert.AreEqual(TowerRole.Slow, fountain.towerRole);
+        Assert.AreEqual(TowerRole.Aoe, watch.towerRole);
+        Assert.IsTrue(fountain.doesNotBecomeTower, "喷泉作为地标提供减速场，但不进入可攻击列表");
+        Assert.Greater(TowerRoles.Health(TowerRole.Protect, 260f), TowerRoles.Health(TowerRole.Support, 260f));
+        Assert.Greater(TowerRoles.Range(TowerRole.Aoe), TowerRoles.Range(TowerRole.Slow));
+
+        StringAssert.Contains("单体", EconomyMath.ListEffectText(tree, 10, tree.cost));
+        StringAssert.Contains("范围", EconomyMath.ListEffectText(watch, 10, watch.cost));
+        StringAssert.Contains("减速", EconomyMath.ListEffectText(fountain, 10, fountain.cost));
     }
 
     [Test]
