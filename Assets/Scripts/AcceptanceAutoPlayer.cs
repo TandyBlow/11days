@@ -271,7 +271,9 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         int quote = TradeManager.Quote(gm.goods, gm.population, gm.day);
         if (quote <= 0) return;
         bool market = TradeManager.IsMarketDay(gm.day);
-        if (!market && gm.money >= 400) return;
+        // 以前只有破产才卖，农田会一直堆货；余货多时平日也卖
+        int surplus = TradeManager.Surplus(gm.goods, gm.population);
+        if (!market && surplus < 250 && gm.money >= 400) return;
         if (TradeManager.SellSurplus() <= 0) return;
         lastTradeDay = gm.day;
         lastBuildGameTime = Time.time;
@@ -279,10 +281,13 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         Log("trade", "trade");
     }
 
+    private bool SavingForHeart =>
+        BuildMode == "heart" && !heartPlaced && gm != null && gm.day >= 5;
+
     private void TryBuild()
     {
         if (bm == null || gm == null || gm.CurrentState != GameState.Normal) return;
-        if (TryUpgradeBest()) return;
+        if (!SavingForHeart && TryUpgradeBest()) return;
         if (CountNonRoad() >= MaxBuildings) return;
 
         BuildingData pick = PickBuilding(out string reason);
@@ -343,6 +348,12 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             BuildingData heart = bm.buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.isSpecialReplacement);
             if (heart != null) { reason = "heart"; return heart; }
         }
+        // 第 5 天起为海洋之心存钱：不升级、不扩建，否则永远凑不到 12000
+        if (SavingForHeart)
+        {
+            reason = "save_heart";
+            return null;
+        }
 
         if (Strategy == "legacy") return LegacyPick(out reason);
 
@@ -352,6 +363,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         int shops = CountType(BuildingType.Commercial);
         int farms = CountType(BuildingType.Farmland);
         int towers = CountTowers();
+        // 真建筑的护盾/强化不算攻击塔，否则塔目标被占满、再也不会补树/瞭望塔
+        int attackTowers = CountRole(TowerRole.Single) + CountRole(TowerRole.Aoe);
         int pop = gm.population;
         int targetPop = TargetPopulation();
         int targetShops = TargetShops();
@@ -385,9 +398,9 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         }
 
         // 3. 防御：覆盖不足或人口增长后补塔
-        if (defenseWindow && (towers < targetTowers || coverage < 0.7f))
+        if (defenseWindow && (attackTowers < targetTowers || coverage < 0.7f))
         {
-            BuildingData tower = PickTower(towers, targetTowers, pop);
+            BuildingData tower = PickTower(attackTowers, targetTowers, pop);
             if (tower != null && gm.money >= gm.GetBuildCost(tower)) { reason = "defense"; return tower; }
         }
 
@@ -395,7 +408,10 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         bool shopShort = shops < 1 || (shops * 30f < flow.DemandPerMinute * 1.15f && shops < targetShops);
         if (shopShort && shops < targetShops)
         {
-            BuildingData shop = Best(BuildingType.Commercial);
+            // 真建筑实验从第一栋店就用真版本，否则 Best() 在 true 模式下永远为空
+            BuildingData shop = BuildMode == "true"
+                ? BestTrue(BuildingType.Commercial)
+                : Best(BuildingType.Commercial);
             if (shop != null) { reason = "shop"; return shop; }
         }
 
@@ -404,7 +420,9 @@ public class AcceptanceAutoPlayer : MonoBehaviour
                        || gm.goods > TradeManager.Reserve(pop) + RestockBuffer() + 100;
         if (pop < targetPop && houses < 12 && canFeed)
         {
-            BuildingData house = Best(BuildingType.Residential);
+            BuildingData house = BuildMode == "true"
+                ? BestTrue(BuildingType.Residential)
+                : Best(BuildingType.Residential);
             if (house != null) { reason = "house"; return house; }
         }
 
