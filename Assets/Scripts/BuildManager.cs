@@ -189,11 +189,20 @@ public class BuildManager : MonoBehaviour
     public void HandleTapOnGrid(Vector3 worldPosition)
     {
         if (!isInBuildMode || selectedBuilding == null) return;
-        if (!TryGetTargetCell(worldPosition, out int x, out int y)) return;
+        if (!TryGetTargetCell(worldPosition, out int x, out int y))
+        {
+            FeedbackFx.Popup(worldPosition + Vector3.up * 0.3f, "超出地图范围",
+                new Color(1f, 0.62f, 0.45f));
+            DenyBuild();
+            return;
+        }
 
         bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
         if (!canBuild)
         {
+            // 只闪红不够：告诉玩家是越界还是已经占了
+            FeedbackFx.Popup(grid.GetWorldPosition(x, y) + Vector3.up * 0.35f,
+                BuildDenyReason(x, y), new Color(1f, 0.62f, 0.45f));
             DenyBuild();
             return;
         }
@@ -835,6 +844,21 @@ public class BuildManager : MonoBehaviour
     {
         grid.GetXY(worldPosition, out x, out y);
         return x >= 0 && y >= 0 && x < gridWidth && y < gridHeight;
+    }
+
+    private string BuildDenyReason(int x, int y)
+    {
+        BuildingData data = selectedBuilding;
+        if (data == null) return "无法建造";
+        for (int dx = 0; dx < data.width; dx++)
+        {
+            for (int dy = 0; dy < data.height; dy++)
+            {
+                GridObject cell = grid.GetGridObject(x + dx, y + dy);
+                if (cell == null || !cell.isBuildable) return "超出可建造区域";
+            }
+        }
+        return "这里已经有建筑";
     }
 
     private void CreatePreview(int x, int y)
