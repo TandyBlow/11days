@@ -730,7 +730,13 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(1f);
 
         EnsurePresentation();
-        yield return presentation.ShowEnding("good", "审判结束了。");
+        int lost = Mathf.Max(0, totalBuildingCount - activeBuildings.Count);
+        string narrative = lost == 0
+            ? "审判结束了。火没有碰你的岛。"
+            : lost <= Mathf.Max(1, totalBuildingCount / 3)
+                ? $"审判结束了。火带走了 {lost} 栋建筑，但大多数人还在。"
+                : $"审判结束了。你守住了岛，代价是 {lost} 栋建筑。";
+        yield return presentation.ShowEnding("good", narrative);
 
         Time.timeScale = 1f;
         SceneManager.LoadScene(mainMenuSceneName);

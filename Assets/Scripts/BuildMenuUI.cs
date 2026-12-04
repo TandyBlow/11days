@@ -1,6 +1,7 @@
 // BuildMenuUI.cs (修改后)
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,6 +41,7 @@ public class BuildMenuUI : MonoBehaviour
 
     private Coroutine animationCoroutine;
     private Canvas mainCanvas; // 缓存主Canvas
+    private TextMeshProUGUI buildButtonLabel;
 
     private void Awake()
     {
@@ -121,6 +123,10 @@ public class BuildMenuUI : MonoBehaviour
         canvasGroup.alpha = 0;
         canvasGroup.interactable = false;
         canvasGroup.blocksRaycasts = false;
+
+        // 建造模式里同一按钮是取消；把文字也改掉，别让玩家以为是开菜单
+        if (buildButtonRect != null)
+            buildButtonLabel = buildButtonRect.GetComponentInChildren<TextMeshProUGUI>(true);
         
         // 为每个选项卡按钮添加监听器
         foreach (var tab in tabs)
@@ -134,7 +140,29 @@ public class BuildMenuUI : MonoBehaviour
             });
         }
     }
-    
+
+    private void OnEnable()
+    {
+        GameManager.OnGameStateChanged += HandleGameStateChanged;
+        RefreshBuildButtonLabel(GameManager.Existing != null ? GameManager.Existing.CurrentState : GameState.Normal);
+    }
+
+    private void OnDisable()
+    {
+        GameManager.OnGameStateChanged -= HandleGameStateChanged;
+    }
+
+    private void HandleGameStateChanged(GameState state)
+    {
+        RefreshBuildButtonLabel(state);
+    }
+
+    private void RefreshBuildButtonLabel(GameState state)
+    {
+        if (buildButtonLabel != null)
+            buildButtonLabel.text = state == GameState.Building ? "取消" : "建造";
+    }
+
     // 主建设按钮调用的方法
     public void ToggleMenu()
     {
