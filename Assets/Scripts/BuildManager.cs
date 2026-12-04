@@ -42,7 +42,8 @@ public class BuildManager : MonoBehaviour
 
     private GameObject[,] gridVisualArray;
     private List<Vector2Int> highlightedCells;
-    private Color defaultGridColor = new Color(1, 1, 1, 0.2f);
+    // 格子贴图是空心方框；暖墨色在亮草地上才读得清
+    private Color defaultGridColor = new Color(0.22f, 0.16f, 0.10f, 0.42f);
     private BuildingInstance fountainInstance;
 
     [Header("拆除")]
@@ -726,6 +727,8 @@ public class BuildManager : MonoBehaviour
                     if (cellVisual.TryGetComponent<SpriteRenderer>(out var renderer))
                     {
                         renderer.color = defaultGridColor;
+                        // 压在道路/建筑下面，只浮在地面之上
+                        renderer.sortingOrder = -3000;
                     }
                     gridVisualArray[x, y] = cellVisual;
                 }
@@ -808,8 +811,8 @@ public class BuildManager : MonoBehaviour
 
         TintPreview(canBuild);
         Color cellColor = canBuild
-            ? new Color(0f, 1f, 0f, 0.3f)
-            : (denyFlash > 0f ? new Color(1f, 0.15f, 0.1f, 0.6f) : new Color(1f, 0f, 0f, 0.3f));
+            ? new Color(0.15f, 1f, 0.2f, 0.75f)
+            : (denyFlash > 0f ? new Color(1f, 0.1f, 0.05f, 1f) : new Color(1f, 0.15f, 0.1f, 0.75f));
         UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height, cellColor);
     }
 
