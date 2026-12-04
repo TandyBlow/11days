@@ -1,12 +1,15 @@
 param(
-    [int]$TimeScale = 30,
-    [string]$Build = "Builds\Windows\第十一日.exe"
+    [int]$TimeScale = 30
 )
-# 日长对照：120 秒跑 4 策略 x 3 种子；90/180 各跑防御 x 3 种子。
+# Day-length matrix: 120s x 4 strategies x 3 seeds, then 90/180s defense x 3 seeds.
+# Keep this file ASCII-only for Windows PowerShell 5.1.
 $root = Split-Path -Parent $PSScriptRoot
 $runner = Join-Path $PSScriptRoot "run_r25.ps1"
-$exe = Join-Path $root $Build
-if (-not (Test-Path $exe)) { throw "找不到构建：$exe" }
+$exe = Get-ChildItem (Join-Path $root "Builds\Windows") -Filter "*.exe" |
+    Where-Object { $_.Name -notlike "UnityCrashHandler*" } |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+if (-not $exe) { throw "no executable under Builds/Windows" }
 
 $runs = @()
 foreach ($s in @("defense", "commercial", "farm", "prosperity")) {

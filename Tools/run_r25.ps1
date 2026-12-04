@@ -12,6 +12,8 @@ param(
     [string]$Tag = ""
 )
 
+# Keep this file ASCII-only: Windows PowerShell 5.1 reads UTF-8 without BOM as ANSI,
+# and non-ASCII comments can swallow the next line.
 $root = Split-Path -Parent $PSScriptRoot
 $tag = if ($Tag) { $Tag } else { "${Strategy}_d${DayLength}_s${Seed}" }
 $run = "_r25$tag"
@@ -33,7 +35,13 @@ if ($BuildMode -ne "normal") { $argList += @("-buildmode", $BuildMode) }
 if ($TowerPlan -ne "mixed") { $argList += @("-towerplan", $TowerPlan) }
 if ($FixedPlan) { $argList += @("-fixedplan", $FixedPlan) }
 
-$exe = Join-Path $root "Builds\Windows\第十一日.exe"
+# Resolve the exe by wildcard; the game exe name is non-ASCII.
+$exe = Get-ChildItem (Join-Path $root "Builds\Windows") -Filter "*.exe" |
+    Where-Object { $_.Name -notlike "UnityCrashHandler*" } |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+if (-not $exe) { throw "no executable under Builds/Windows" }
+
 $p = Start-Process -FilePath $exe -ArgumentList $argList -PassThru -WindowStyle Hidden
 $deadline = (Get-Date).AddMinutes(10)
 while ((Get-Date) -lt $deadline) {
