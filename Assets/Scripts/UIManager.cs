@@ -96,7 +96,7 @@ public class UIManager : MonoBehaviour
 
     private void HandleDayStart(int newDay)
     {
-        dayText.text = $"第{newDay}日";
+        dayText.text = newDay.ToString();
         if (dayPunch != null) StopCoroutine(dayPunch);
         dayPunch = StartCoroutine(ScalePulse(dayText.rectTransform, 1.18f, 0.35f));
         StartCoroutine(ShowDayBanner(newDay));

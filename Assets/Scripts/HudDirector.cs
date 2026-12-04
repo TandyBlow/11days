@@ -426,6 +426,7 @@ public class HudDirector : MonoBehaviour
 
         objectiveText.rectTransform.sizeDelta = new Vector2(textWidth, textHeight);
         card.sizeDelta = new Vector2(textWidth + 84f, Mathf.Max(62f, textHeight + 6f));
+        if (HudSkin19.Instance != null) HudSkin19.Instance.ApplyObjectiveLayout();
     }
 
     private void HideObjective()

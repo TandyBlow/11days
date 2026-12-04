@@ -34,3 +34,8 @@
 ## 未确认
 - 以上曲目**未经过人工试听**。响度、峰值、时长与路由为技术检查；曲风与场景匹配度需人耳确认。
 - CC BY 4.0 要求署名与许可链接；游戏内主菜单右下角“素材鸣谢”面板与本文档共同满足。
+
+## Round 19 生成素材
+- 四间商店（路边摊/小店/中店/鱼店）细化贴图：SDXL Base 1.0 + ControlNet Union SDXL（xinsir，Apache-2.0）；以项目原占位贴图为控制图与 init，原占地/透视不变；原图备份在 `ArtSource/Backup/r19_pre_refine/`。
+- 琪拉表情整张立绘与三种结局/反转 CG：Animagine XL 3.1（CreativeML Open RAIL++-M）+ IP-Adapter Plus SDXL（Apache-2.0）+ CLIP ViT-H-14（MIT）；均以项目自有琪拉立绘为参考，未输入第三方画师作品。
+- UI 木框、和纸、绘本卡、玻璃面板、分类图标、划掉的木牌涂鸦：`Tools/gen_ui19.py` 程序化绘制，项目自有。

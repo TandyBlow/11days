@@ -459,10 +459,12 @@ public class EconomyTests
             Assert.IsNotNull(effectText);
             StringAssert.Contains("/分", effectText.text, "缺少每分钟数值");
             StringAssert.Contains("回本", effectText.text, "缺少回本时间");
-            Assert.LessOrEqual(effectText.GetPreferredValues(effectText.text, 206f, 0f).y, 42.5f,
-                "ROI 文本溢出卡片: " + effectText.text);
-            Assert.LessOrEqual(costText.GetPreferredValues(costText.text, 200f, 0f).x, 201f,
-                "价格文本溢出卡片: " + costText.text);
+            var effectRect = (RectTransform)effect;
+            var costRect = (RectTransform)costText.transform;
+            Assert.LessOrEqual(effectText.GetPreferredValues(effectText.text, effectRect.rect.width, 0f).y,
+                effectRect.rect.height + 1f, "ROI 文本溢出卡片: " + effectText.text);
+            Assert.LessOrEqual(costText.GetPreferredValues(costText.text, costRect.rect.width, 0f).x,
+                costRect.rect.width + 1f, "价格文本溢出卡片: " + costText.text);
             StringAssert.Contains(gm.GetBuildCost(
                 (BuildingData)typeof(BuildingListItemUI).GetField("buildingData", Private).GetValue(item)).ToString(),
                 costText.text, "列表价与扣款来源不一致");

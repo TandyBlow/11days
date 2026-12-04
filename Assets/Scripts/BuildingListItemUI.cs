@@ -63,6 +63,7 @@ public class BuildingListItemUI : MonoBehaviour
         costText.rectTransform.sizeDelta = new Vector2(200f, 24f);
         costText.rectTransform.anchoredPosition = new Vector2(0f, -56f);
         EnsureEffectText();
+        ApplyTheme();
 
         if (!unlocked)
         {
@@ -93,6 +94,71 @@ public class BuildingListItemUI : MonoBehaviour
             CreateNewBadge();
         }
         if (EconomyMath.IsRecommended(data)) CreateRecommendBadge();
+    }
+
+    public void RefreshTheme() => ApplyTheme();
+
+    private void ApplyTheme()
+    {
+        UiTheme19.Theme19 theme = UiTheme19.Active;
+        var rt = (RectTransform)transform;
+        rt.sizeDelta = theme.CardSize;
+        var bg = GetComponent<Image>();
+        if (bg != null)
+        {
+            bg.sprite = theme.Card;
+            bg.type = Image.Type.Sliced;
+            bg.color = Color.white;
+        }
+        bool row = theme.Id == UiTheme19.ThemeId.NightGlass;
+        if (iconImage != null)
+        {
+            iconImage.preserveAspect = true;
+            iconImage.rectTransform.anchorMin = iconImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            iconImage.rectTransform.anchoredPosition = row
+                ? new Vector2(-118f, 0f)
+                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, 80f) : new Vector2(0f, 84f);
+            iconImage.rectTransform.sizeDelta = row
+                ? new Vector2(96f, 96f)
+                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(260f, 172f) : new Vector2(196f, 134f);
+        }
+        nameText.fontSize = theme.NameSize;
+        nameText.enableAutoSizing = true;
+        nameText.fontSizeMin = 22f;
+        nameText.fontSizeMax = theme.NameSize;
+        nameText.color = theme.CardText;
+        nameText.enableWordWrapping = false;
+        nameText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+        nameText.rectTransform.anchoredPosition = row
+            ? new Vector2(52f, 42f)
+            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -54f) : new Vector2(0f, -38f);
+        nameText.rectTransform.sizeDelta = row ? new Vector2(220f, 36f)
+            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 42f) : new Vector2(212f, 38f);
+        costText.fontSize = theme.CostSize;
+        costText.color = theme.CardText;
+        costBaseColor = theme.CardText;
+        costText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+        costText.rectTransform.anchoredPosition = row
+            ? new Vector2(52f, 8f)
+            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -102f) : new Vector2(0f, -100f);
+        costText.rectTransform.sizeDelta = row ? new Vector2(220f, 30f)
+            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 32f) : new Vector2(212f, 30f);
+        if (effectText != null)
+        {
+            effectText.fontSize = theme.EffectSize;
+            effectText.color = theme.Id == UiTheme19.ThemeId.NightGlass
+                ? new Color(0.66f, 0.78f, 0.78f)
+                : new Color(0.42f, 0.36f, 0.28f);
+            effectText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+            effectText.rectTransform.anchoredPosition = row
+                ? new Vector2(52f, -30f)
+                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -132f) : new Vector2(0f, -128f);
+            effectText.rectTransform.sizeDelta = row ? new Vector2(220f, 48f)
+                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(272f, 52f) : new Vector2(214f, 46f);
+            effectText.fontSize = theme.EffectSize;
+            effectText.lineSpacing = 0f;
+            effectText.enableWordWrapping = true;
+        }
     }
 
     private void EnsureEffectText()

@@ -31,6 +31,13 @@ public class BuildMenuUI : MonoBehaviour
     private bool isMenuOpen = false;
     /// 菜单是否正开着。拆除按钮要据此让出右下角，故此用静态方便其他 UI 直接读。
     public static bool IsAnyMenuOpen { get; private set; }
+
+    public RectTransform PanelRect => buildMenuPanelRect;
+    public ScrollRect ListScroll => buildingListScrollRect;
+    public Transform ContentParent => contentParent;
+    public List<TabButton> Tabs => tabs;
+    public void SetOpenX(float value) => openX = value;
+
     private Coroutine animationCoroutine;
     private Canvas mainCanvas; // 缓存主Canvas
 
@@ -152,6 +159,7 @@ public class BuildMenuUI : MonoBehaviour
         // 2. 设置菜单的高度并与建设按钮对齐，再把左边缘对齐到琪拉右侧
         SetPanelPositionAndHeight();
         AlignRightOfKira();
+        BuildMenuSkin19.Apply(this);
 
         // 3. 默认选中并显示第一个选项卡的内容；第一天先推商业页，配合首个商铺目标
         if (tabs.Count > 0)

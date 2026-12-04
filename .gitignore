@@ -114,3 +114,6 @@ ArtSource/Props/gen_r18/
 # TTS model + logs
 Tools/voice/model/
 Tools/voice/*.log
+
+# Round 19 generation batches (kept local + Drive art_samples/r19)
+ArtSource/Props/gen_r19/

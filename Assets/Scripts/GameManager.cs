@@ -353,6 +353,8 @@ public class GameManager : MonoBehaviour
             Debug.Log("当前阶段不写存档：" + CurrentState);
             return;
         }
+        // 关闭编辑器/退出时单例可能已销毁，别用空引用覆盖存档
+        if (BuildManager.Instance == null || UnlockManager.Instance == null) return;
         SaveData data = new SaveData();
         data.day = this.day;
         data.money = this.money;

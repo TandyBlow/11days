@@ -1,16 +1,12 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
-/// <summary>经营界面三套构图：镜头、琪拉尺寸、喷泉比例与 HUD 排布。</summary>
+/// <summary>经营界面三套镜头构图；HUD 排布交给 HudSkin19。</summary>
 public class Day1Composition : MonoBehaviour
 {
     public static int Layout { get; private set; }
 
-    private Canvas canvas;
-    private Transform panel;
     private KiraController kira;
     private FountainController fountain;
 
@@ -34,13 +30,6 @@ public class Day1Composition : MonoBehaviour
     public void Apply(int index)
     {
         Layout = Mathf.Clamp(index, 0, 2);
-        if (canvas == null)
-        {
-            var ui = UIManager.Instance;
-            if (ui == null || ui.MainCanvas == null) return;
-            canvas = ui.MainCanvas;
-            panel = canvas.transform.Find("mama/Panel");
-        }
         kira = FindObjectOfType<KiraController>();
         fountain = FindObjectOfType<FountainController>();
 
@@ -58,87 +47,22 @@ public class Day1Composition : MonoBehaviour
         {
             cam.orthographicSize = 3.75f;
             cam.transform.position = new Vector3(0.55f, -0.05f, -10f);
-            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(260f, 150f));
-            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
-            SetResourcesTopCenter();
-            Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f));
         }
         else if (Layout == 1)
         {
             cam.orthographicSize = 5.0f;
             cam.transform.position = new Vector3(0.35f, 0.35f, -10f);
-            Move("Day_icon", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-16f, -16f), new Vector2(240f, 140f));
-            Move("Day_text", new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(-226f, -42f), new Vector2(130f, 56f));
-            SetResourcesTopLeft(-70f);
-            Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-70f, -230f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -120f));
-            Move("PauseButton", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-300f, -24f), new Vector2(78f, 78f));
         }
         else
         {
             cam.orthographicSize = 4.15f;
             cam.transform.position = new Vector3(1.25f, 0.05f, -10f);
-            Move("Day_icon", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(260f, 150f));
-            Move("Day_text", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(54f, -38f), new Vector2(140f, 64f));
-            SetResourcesTopLeft(-250f);
-            Move("PopulationChip", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-120f, -24f), new Vector2(180f, 70f));
-            Move("ObjectiveCard", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 370f));
         }
-    }
-
-    private void SetResourcesTopCenter()
-    {
-        Move("MoneyPill", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-120f, -66f), new Vector2(320f, 88f));
-        Move("GoodsPill", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(420f, -66f), new Vector2(320f, 88f));
-        Move("Money_icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-240f, -38f), new Vector2(64f, 64f));
-        Move("Goods_icon", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(300f, -38f), new Vector2(64f, 64f));
-        Move("Money_text", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-112f, -40f), new Vector2(170f, 46f));
-        Move("Goods_text", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(428f, -40f), new Vector2(170f, 46f));
-        Move("MoneyLabel", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-112f, -78f), new Vector2(150f, 24f));
-        Move("GoodsLabel", new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(428f, -78f), new Vector2(150f, 24f));
-    }
-
-    private void SetResourcesTopLeft(float top)
-    {
-        Move("MoneyPill", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(22f, top), new Vector2(300f, 84f));
-        Move("GoodsPill", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(22f, top - 100f), new Vector2(300f, 84f));
-        Move("Money_icon", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(40f, top + 8f), new Vector2(56f, 56f));
-        Move("Goods_icon", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(40f, top - 92f), new Vector2(56f, 56f));
-        Move("Money_text", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(108f, top + 14f), new Vector2(190f, 44f));
-        Move("Goods_text", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(108f, top - 86f), new Vector2(190f, 44f));
-        Move("MoneyLabel", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(108f, top - 20f), new Vector2(150f, 22f));
-        Move("GoodsLabel", new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(108f, top - 120f), new Vector2(150f, 22f));
     }
 
     private IEnumerator Start()
     {
-        // 等 Day1UiSkin 先完成布局，再按当前方案覆盖
-        yield return new WaitForSeconds(2.2f);
+        yield return new WaitForSeconds(1.2f);
         Apply(Layout);
-    }
-
-    private void Move(string name, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2? size = null)
-    {
-        Transform t = Find(panel, name);
-        if (t == null) t = Find(canvas.transform, name);
-        if (t == null) return;
-        var rt = (RectTransform)t;
-        rt.anchorMin = rt.anchorMax = anchor;
-        rt.pivot = pivot;
-        rt.anchoredPosition = pos;
-        if (size.HasValue) rt.sizeDelta = size.Value;
-    }
-
-    private static Transform Find(Transform root, string name)
-    {
-        if (root == null) return null;
-        if (root.name == name) return root;
-        for (int i = 0; i < root.childCount; i++)
-        {
-            Transform found = Find(root.GetChild(i), name);
-            if (found != null) return found;
-        }
-        return null;
     }
 }

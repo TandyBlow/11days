@@ -18,10 +18,23 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI waveSub;
     private TextMeshProUGUI kiraTag;
     private RectTransform finaleKiraRoot;
+    private CanvasGroup finaleKiraGroup;
     private Image finaleKiraSign;
     private bool reversalShown;
     private bool closeUpActive;
     private Coroutine closeUpRoutine;
+    private GameObject reversalRoot;
+    private Coroutine reversalRoutine;
+    private CanvasGroup reversalGroup;
+    private RawImage reversalBackdrop;
+    private Image reversalKira;
+    private CanvasGroup reversalKiraGroup;
+    private Image reversalSignMarks;
+    private CanvasGroup reversalSignGroup;
+    private Image reversalShadow;
+    private RawImage reversalFace;
+    private Image reversalGlow;
+    private readonly List<Image> reversalEmbers = new List<Image>();
     private KiraLineEvent lastKiraLine;
     private static readonly Vector2 FinaleKiraPosition = new Vector2(60f, -40f);
     private const float FinaleKiraScale = 0.55f;
@@ -50,13 +63,21 @@ public class FinalePresentation : MonoBehaviour
     private Image endingGradient;
     private RenderTexture endingCapture;
     private Image endingKira;
+    private Image endingKiraReflection;
+    private CanvasGroup endingKiraGroup;
+    private KiraExpression endingKiraExpression;
+    private KiraMouth endingKiraMouth;
     private TextMeshProUGUI endingKiraName;
     private Image endingGlow;
+    private Image endingGroundShadow;
+    private Image endingStoryBacking;
+    private Image endingTitleShade;
     private TextMeshProUGUI endingKicker;
     private TextMeshProUGUI endingTitle;
     private Image endingDivider;
     private TextMeshProUGUI endingBody;
     private TextMeshProUGUI endingKiraLine;
+    private TextMeshProUGUI endingStatsTitle;
     private Image endingRecapBg;
     private TextMeshProUGUI endingRecapLabel;
     private TextMeshProUGUI endingRecap;
@@ -64,6 +85,7 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI endingMemoryLabel;
     private float endingZoom = 1f;
     private float endingKiraScale = 0.56f;
+    private float endingReflectionAlpha;
     private Vector2 endingKiraPos = new Vector2(-780f, -20f);
     private Vector2 endingKiraNamePos = new Vector2(-780f, -352f);
     private readonly List<Image> endingMotes = new List<Image>();
@@ -103,6 +125,7 @@ public class FinalePresentation : MonoBehaviour
         BuildBattleChip();
         BuildFinaleKira();
         BuildEnding();
+        BuildReversalCutIn();
     }
 
     private void BuildWorldTint()
@@ -237,6 +260,8 @@ public class FinalePresentation : MonoBehaviour
         Sprite portrait = KiraController.Instance != null ? KiraController.Instance.PortraitSprite : null;
         Sprite sign = KiraController.Instance != null ? KiraController.Instance.SuggestionSprite : null;
         finaleKiraRoot = BuildFinaleKiraImage("FinaleKira", portrait);
+        finaleKiraGroup = finaleKiraRoot.GetComponent<CanvasGroup>();
+        if (finaleKiraGroup == null) finaleKiraGroup = finaleKiraRoot.gameObject.AddComponent<CanvasGroup>();
         RectTransform signRoot = BuildFinaleKiraImage("FinaleKiraSign", sign);
         finaleKiraSign = signRoot.GetComponent<Image>();
         finaleKiraRoot.gameObject.SetActive(false);
@@ -266,6 +291,14 @@ public class FinalePresentation : MonoBehaviour
         image.raycastTarget = false;
         rt.gameObject.SetActive(false); // 文字出现前不能先亮一块底
         return image;
+    }
+
+    private static void LeftAnchor(RectTransform rt, float x, float y, float width, float height)
+    {
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = new Vector2(x, y);
+        rt.sizeDelta = new Vector2(width, height);
     }
 
     private static void ApplyOutline(TMP_Text text)
@@ -333,6 +366,12 @@ public class FinalePresentation : MonoBehaviour
 
     private void HideFinaleKira()
     {
+        if (reversalRoutine != null)
+        {
+            StopCoroutine(reversalRoutine);
+            reversalRoutine = null;
+        }
+        if (reversalRoot != null) reversalRoot.SetActive(false);
         if (finaleKiraRoot != null) finaleKiraRoot.gameObject.SetActive(false);
         if (finaleKiraSign != null)
         {
@@ -366,15 +405,123 @@ public class FinalePresentation : MonoBehaviour
             var portrait = finaleKiraRoot.GetComponent<Image>();
             if (portrait != null)
             {
-                // 换成举牌姿势：她用来劝你的木牌，现在成了灾难的注脚
-                if (finaleKiraSign != null && finaleKiraSign.sprite != null) portrait.sprite = finaleKiraSign.sprite;
+                // 木牌已经烧掉，回到空手的立绘
+                Sprite normal = KiraController.Instance != null ? KiraController.Instance.PortraitSprite : null;
+                if (normal != null) portrait.sprite = normal;
                 portrait.color = new Color(0.82f, 0.86f, 0.98f, 1f);
             }
         }
-        if (finaleKiraRoot != null && closeUpRoutine == null)
+        if (reversalRoutine == null) reversalRoutine = StartCoroutine(ReversalCutInSequence());
+    }
+
+    private IEnumerator ReversalCutInSequence()
+    {
+        if (reversalRoot == null) yield break;
+        if (finaleKiraGroup != null) finaleKiraGroup.alpha = 0f;
+        if (title != null) { title.alpha = 0f; title.gameObject.SetActive(false); }
+        if (waveTitle != null) { waveTitle.alpha = 0f; waveTitle.gameObject.SetActive(false); }
+        if (waveSub != null) { waveSub.alpha = 0f; waveSub.gameObject.SetActive(false); }
+        reversalRoot.SetActive(true);
+        reversalRoot.transform.SetAsFirstSibling();
+
+        Texture2D bg = Resources.Load<Texture2D>("Ending/reversal_env");
+        reversalBackdrop.texture = bg;
+        reversalBackdrop.color = bg != null
+            ? new Color(1f, 1f, 1f, 0f)
+            : new Color(0.11f, 0.05f, 0.04f, 0f);
+        Texture2D face = Resources.Load<Texture2D>("Ending/reversal_face_plate");
+        reversalFace.texture = face;
+        reversalFace.color = new Color(1f, 1f, 1f, 0f);
+
+        Sprite sign = KiraController.Instance != null ? KiraController.Instance.SuggestionSprite : null;
+        if (reversalKira != null && sign != null) reversalKira.sprite = sign;
+        reversalKira.color = new Color(1f, 0.94f, 0.9f, 1f);
+        reversalKiraGroup.alpha = 1f;
+        reversalKira.rectTransform.localScale = Vector3.one * 0.94f;
+        if (reversalSignGroup != null) reversalSignGroup.alpha = 1f;
+        if (reversalShadow != null) reversalShadow.color = new Color(0.02f, 0.01f, 0.01f, 0.42f);
+        for (int i = 0; i < reversalEmbers.Count; i++)
         {
-            closeUpRoutine = StartCoroutine(ReversalCloseUp());
+            var rt = reversalEmbers[i].rectTransform;
+            rt.anchoredPosition = new Vector2(Random.Range(-620f, 520f), Random.Range(-460f, 300f));
+            reversalEmbers[i].color = new Color(1f, Random.Range(0.45f, 0.7f), 0.2f,
+                Random.Range(0.35f, 0.8f));
         }
+        reversalGroup.alpha = 0f;
+
+        float t = 0f;
+        while (t < 0.45f)
+        {
+            t += Time.unscaledDeltaTime;
+            reversalGroup.alpha = Mathf.Clamp01(t / 0.45f);
+            yield return null;
+        }
+        StartCoroutine(FadeImage(reversalBackdrop, 1f, 0.8f));
+
+        float signGoneAt = 1.8f;
+        float faceInAt = 2.6f;
+        float faceOutAt = 4.8f;
+        float endAt = 5.6f;
+        float elapsed = 0f;
+        while (elapsed < endAt)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(elapsed / endAt);
+            if (reversalBackdrop != null)
+                reversalBackdrop.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.02f, 1.10f, k);
+            if (reversalKira != null)
+                reversalKira.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.94f, 1.0f, k);
+            if (reversalKiraGroup != null && elapsed > signGoneAt)
+                reversalKiraGroup.alpha = Mathf.Clamp01(1f - (elapsed - signGoneAt) / 0.6f);
+            if (reversalSignGroup != null && elapsed > signGoneAt)
+                reversalSignGroup.alpha = Mathf.Clamp01(1f - (elapsed - signGoneAt) / 0.6f);
+            if (reversalShadow != null && elapsed > signGoneAt)
+                reversalShadow.color = new Color(0.02f, 0.01f, 0.01f,
+                    0.42f * Mathf.Clamp01(1f - (elapsed - signGoneAt) / 0.6f));
+            if (reversalFace != null && face != null)
+            {
+                if (elapsed > faceInAt && elapsed < faceOutAt)
+                    reversalFace.color = new Color(1f, 1f, 1f,
+                        Mathf.Clamp01((elapsed - faceInAt) / 0.4f));
+                else if (elapsed >= faceOutAt)
+                    reversalFace.color = new Color(1f, 1f, 1f,
+                        1f - Mathf.Clamp01((elapsed - faceOutAt) / 0.6f));
+                float fk = Mathf.Clamp01((elapsed - faceInAt) / (faceOutAt - faceInAt));
+                reversalFace.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.0f, 1.06f, fk);
+            }
+            for (int i = 0; i < reversalEmbers.Count; i++)
+            {
+                var rt = reversalEmbers[i].rectTransform;
+                Vector2 p = rt.anchoredPosition;
+                p.y += (40f + (i % 5) * 10f) * Time.unscaledDeltaTime;
+                p.x += Mathf.Sin(Time.unscaledTime * 1.7f + i) * 22f * Time.unscaledDeltaTime;
+                if (p.y > 520f) p.y = -460f;
+                rt.anchoredPosition = p;
+                Color c = reversalEmbers[i].color;
+                c.a = Mathf.Lerp(c.a, 0.0f, Time.unscaledDeltaTime * 0.15f);
+                reversalEmbers[i].color = c;
+            }
+            if (reversalGlow != null)
+            {
+                Color g = reversalGlow.color;
+                g.a = 0.18f + Mathf.Sin(Time.unscaledTime * 5.5f) * 0.05f;
+                reversalGlow.color = g;
+            }
+            yield return null;
+        }
+
+        t = 0f;
+        while (t < 0.6f)
+        {
+            t += Time.unscaledDeltaTime;
+            reversalGroup.alpha = 1f - Mathf.Clamp01(t / 0.6f);
+            yield return null;
+        }
+        reversalRoot.SetActive(false);
+        reversalRoutine = null;
+        if (finaleKiraGroup != null) finaleKiraGroup.alpha = 1f;
+        if (finaleKiraRoot != null && (endingRoot == null || !endingRoot.activeSelf))
+            finaleKiraRoot.gameObject.SetActive(true);
     }
 
     // 反转近景：推近到脸，停 3.6s 再退回原站位
@@ -624,44 +771,68 @@ public class FinalePresentation : MonoBehaviour
         BuildEndingMotes(root);
         BuildEndingKira(root);
 
+        var storyBackingRT = UiKit.CreateRect("StoryBacking", root);
+        storyBackingRT.anchoredPosition = new Vector2(260f, -250f);
+        storyBackingRT.sizeDelta = new Vector2(1560f, 560f);
+        endingStoryBacking = UiKit.AddImage(storyBackingRT, UiKit.DotSprite,
+            new Color(0.02f, 0.02f, 0.03f, 0f));
+        endingStoryBacking.raycastTarget = false;
+
+        var titleShadeRT = UiKit.CreateRect("TitleShade", root);
+        titleShadeRT.anchoredPosition = new Vector2(-560f, 300f);
+        titleShadeRT.sizeDelta = new Vector2(760f, 460f);
+        endingTitleShade = UiKit.AddImage(titleShadeRT, UiKit.DotSprite,
+            new Color(0.02f, 0.02f, 0.03f, 0f));
+        endingTitleShade.raycastTarget = false;
+
         endingKicker = UiKit.CreateText(root, "Kicker", "第 十 一 日 · 结 局", 24f,
-            new Vector2(0f, 330f), new Vector2(900f, 40f), new Color(0.72f, 0.67f, 0.6f));
+            new Vector2(-900f, 372f), new Vector2(760f, 40f), new Color(0.72f, 0.67f, 0.6f),
+            TextAlignmentOptions.Left);
         endingKicker.characterSpacing = 6f;
         endingKicker.enableWordWrapping = false;
+        LeftAnchor(endingKicker.rectTransform, 84f, 372f, 760f, 40f);
 
-        endingTitle = UiKit.CreateText(root, "EndTitle", "", 76f, new Vector2(0f, 258f), new Vector2(1000f, 110f));
+        endingTitle = UiKit.CreateText(root, "EndTitle", "", 74f, new Vector2(-900f, 300f),
+            new Vector2(860f, 110f), new Color(0.95f, 0.93f, 0.87f), TextAlignmentOptions.Left);
         endingTitle.enableWordWrapping = false;
+        LeftAnchor(endingTitle.rectTransform, 80f, 296f, 860f, 110f);
 
         var dividerRT = UiKit.CreateRect("Divider", root);
-        dividerRT.anchoredPosition = new Vector2(0f, 186f);
-        dividerRT.sizeDelta = new Vector2(260f, 2f);
+        LeftAnchor(dividerRT, 84f, 224f, 260f, 2f);
         endingDivider = UiKit.AddImage(dividerRT, null, new Color(1f, 1f, 1f, 0.3f));
         endingDivider.raycastTarget = false;
 
-        endingBody = UiKit.CreateText(root, "EndBody", "", 33f, new Vector2(0f, 96f), new Vector2(1100f, 180f),
-            new Color(0.9f, 0.87f, 0.8f));
+        endingBody = UiKit.CreateText(root, "EndBody", "", 34f, new Vector2(300f, -150f),
+            new Vector2(1100f, 220f), new Color(0.93f, 0.91f, 0.85f), TextAlignmentOptions.Left);
         endingBody.lineSpacing = 14f;
 
-        endingKiraLine = UiKit.CreateText(root, "KiraLine", "", 27f, new Vector2(0f, -24f),
-            new Vector2(1100f, 50f), new Color(0.72f, 0.66f, 0.58f));
+        endingKiraLine = UiKit.CreateText(root, "KiraLine", "", 28f, new Vector2(300f, -292f),
+            new Vector2(1100f, 44f), new Color(0.78f, 0.72f, 0.63f), TextAlignmentOptions.Left);
         endingKiraLine.enableWordWrapping = false;
 
         var recapBgRT = UiKit.CreateRect("RecapPanel", root);
-        recapBgRT.anchoredPosition = new Vector2(0f, -190f);
-        recapBgRT.sizeDelta = new Vector2(1120f, 200f);
+        recapBgRT.anchoredPosition = new Vector2(300f, -130f);
+        recapBgRT.sizeDelta = new Vector2(1040f, 320f);
         endingRecapBg = UiKit.AddImage(recapBgRT, UiKit.PanelSprite, new Color(1f, 1f, 1f, 0.05f));
         endingRecapBg.raycastTarget = false;
 
-        endingRecapLabel = UiKit.CreateText(root, "RecapLabel", "她说过的话", 22f, new Vector2(0f, -112f),
-            new Vector2(1000f, 30f), new Color(0.64f, 0.58f, 0.5f));
-        // 多了一行听劝计数，缩字号避免压到统计行
-        endingRecap = UiKit.CreateText(root, "EndRecap", "", 23f, new Vector2(0f, -192f),
-            new Vector2(1020f, 130f), new Color(0.68f, 0.62f, 0.54f));
-        endingRecap.lineSpacing = 6f;
-        endingStats = UiKit.CreateText(root, "Stats", "", 20f, new Vector2(0f, -272f),
-            new Vector2(1000f, 28f), new Color(0.55f, 0.5f, 0.44f));
+        endingStatsTitle = UiKit.CreateText(root, "StatsTitle", "本 局 统 计", 30f,
+            new Vector2(300f, 0f), new Vector2(960f, 40f), new Color(0.86f, 0.8f, 0.7f),
+            TextAlignmentOptions.Left);
+        endingStatsTitle.characterSpacing = 4f;
+        endingStatsTitle.enableWordWrapping = false;
 
-        var button = UiKit.CreateButton(root, "回到主菜单", new Vector2(320f, 84f), new Vector2(0f, -398f), () =>
+        endingRecapLabel = UiKit.CreateText(root, "RecapLabel", "她说过的话", 22f,
+            new Vector2(300f, -56f), new Vector2(960f, 30f), new Color(0.64f, 0.58f, 0.5f),
+            TextAlignmentOptions.Left);
+        // 多了一行听劝计数，缩字号避免压到统计行
+        endingRecap = UiKit.CreateText(root, "EndRecap", "", 23f, new Vector2(300f, -130f),
+            new Vector2(960f, 120f), new Color(0.68f, 0.62f, 0.54f), TextAlignmentOptions.Left);
+        endingRecap.lineSpacing = 6f;
+        endingStats = UiKit.CreateText(root, "Stats", "", 20f, new Vector2(300f, -250f),
+            new Vector2(960f, 28f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.Left);
+
+        var button = UiKit.CreateButton(root, "回到主菜单", new Vector2(300f, 76f), new Vector2(300f, -360f), () =>
         {
             returnClicked = true;
             AudioManager.PlaySfx("ui_click", 0.9f);
@@ -670,6 +841,84 @@ public class FinalePresentation : MonoBehaviour
         if (label != null) label.color = UiKit.Ink;
 
         root.gameObject.SetActive(false);
+    }
+
+    private void BuildReversalCutIn()
+    {
+        var root = UiKit.CreateRect("ReversalCutIn", transform);
+        root.anchorMin = Vector2.zero;
+        root.anchorMax = Vector2.one;
+        root.offsetMin = Vector2.zero;
+        root.offsetMax = Vector2.zero;
+        reversalGroup = root.gameObject.AddComponent<CanvasGroup>();
+        reversalGroup.alpha = 0f;
+        reversalGroup.blocksRaycasts = false;
+        reversalGroup.interactable = false;
+
+        var bgRT = UiKit.CreateRect("ReversalBackdrop", root);
+        bgRT.anchorMin = Vector2.zero;
+        bgRT.anchorMax = Vector2.one;
+        bgRT.offsetMin = Vector2.zero;
+        bgRT.offsetMax = Vector2.zero;
+        reversalBackdrop = bgRT.gameObject.AddComponent<RawImage>();
+        reversalBackdrop.color = new Color(0.11f, 0.05f, 0.04f, 0f);
+        reversalBackdrop.raycastTarget = false;
+
+        var glowRT = UiKit.CreateRect("ReversalGlow", root);
+        glowRT.anchoredPosition = new Vector2(-420f, 60f);
+        glowRT.sizeDelta = new Vector2(1000f, 1000f);
+        reversalGlow = UiKit.AddImage(glowRT, UiKit.DotSprite, new Color(1f, 0.5f, 0.22f, 0.22f));
+        reversalGlow.raycastTarget = false;
+
+        var shadowRT = UiKit.CreateRect("ReversalShadow", root);
+        shadowRT.anchoredPosition = new Vector2(-360f, -486f);
+        shadowRT.sizeDelta = new Vector2(540f, 92f);
+        reversalShadow = UiKit.AddImage(shadowRT, UiKit.DotSprite, new Color(0.02f, 0.01f, 0.01f, 0f));
+        reversalShadow.raycastTarget = false;
+
+        Sprite sign = KiraController.Instance != null ? KiraController.Instance.SuggestionSprite : null;
+        var kiraRT = UiKit.CreateRect("ReversalKira", root);
+        kiraRT.anchoredPosition = new Vector2(-360f, -10f);
+        kiraRT.sizeDelta = new Vector2(649f, 1009f);
+        kiraRT.localScale = Vector3.one * 0.94f;
+        reversalKira = UiKit.AddImage(kiraRT, sign, Color.white);
+        reversalKira.raycastTarget = false;
+        reversalKiraGroup = kiraRT.gameObject.AddComponent<CanvasGroup>();
+        reversalKiraGroup.alpha = 1f;
+        if (sign != null) kiraRT.gameObject.AddComponent<KiraExpression>();
+
+        var marksRT = UiKit.CreateRect("ReversalSignMarks", root);
+        marksRT.anchoredPosition = new Vector2(-390f, 135f);
+        marksRT.sizeDelta = new Vector2(450f, 220f);
+        marksRT.localEulerAngles = new Vector3(0f, 0f, -4.5f);
+        reversalSignMarks = UiKit.AddImage(marksRT, Resources.Load<Sprite>("UI19/sign_scribbles"),
+            new Color(1f, 1f, 1f, 0.95f));
+        reversalSignMarks.raycastTarget = false;
+        reversalSignGroup = marksRT.gameObject.AddComponent<CanvasGroup>();
+        reversalSignGroup.alpha = 1f;
+
+        var faceRT = UiKit.CreateRect("ReversalFace", root);
+        faceRT.anchorMin = Vector2.zero;
+        faceRT.anchorMax = Vector2.one;
+        faceRT.offsetMin = Vector2.zero;
+        faceRT.offsetMax = Vector2.zero;
+        reversalFace = faceRT.gameObject.AddComponent<RawImage>();
+        reversalFace.color = new Color(1f, 1f, 1f, 0f);
+        reversalFace.raycastTarget = false;
+
+        Color emberColor = new Color(1f, 0.55f, 0.2f, 0f);
+        for (int i = 0; i < 26; i++)
+        {
+            var rt = UiKit.CreateRect("ReversalEmber" + i, root);
+            rt.sizeDelta = Vector2.one * Random.Range(4f, 10f);
+            rt.anchoredPosition = new Vector2(Random.Range(-620f, 520f), Random.Range(-420f, 420f));
+            var img = UiKit.AddImage(rt, UiKit.DotSprite, emberColor);
+            img.raycastTarget = false;
+            reversalEmbers.Add(img);
+        }
+
+        reversalRoot = root.gameObject;
+        reversalRoot.SetActive(false);
     }
 
     private static Image MakeEndingBar(RectTransform root, float y)
@@ -700,22 +949,38 @@ public class FinalePresentation : MonoBehaviour
     {
         Sprite portrait = KiraController.Instance != null ? KiraController.Instance.PortraitSprite : null;
         var glowRT = UiKit.CreateRect("EndingKiraGlow", root);
-        glowRT.anchoredPosition = new Vector2(-780f, 40f);
-        glowRT.sizeDelta = new Vector2(980f, 980f);
-        var glow = UiKit.AddImage(glowRT, UiKit.DotSprite, new Color(1f, 0.9f, 0.74f, 0.07f));
-        glow.raycastTarget = false;
+        glowRT.anchoredPosition = new Vector2(-660f, 90f);
+        glowRT.sizeDelta = new Vector2(860f, 860f);
+        endingGlow = UiKit.AddImage(glowRT, UiKit.DotSprite, new Color(1f, 0.9f, 0.74f, 0.07f));
+        endingGlow.raycastTarget = false;
+
+        var shadowRT = UiKit.CreateRect("EndingKiraShadow", root);
+        shadowRT.anchoredPosition = new Vector2(-660f, -350f);
+        shadowRT.sizeDelta = new Vector2(520f, 92f);
+        endingGroundShadow = UiKit.AddImage(shadowRT, UiKit.DotSprite, new Color(0.06f, 0.04f, 0.03f, 0f));
+        endingGroundShadow.raycastTarget = false;
+
+        var reflRT = UiKit.CreateRect("EndingKiraReflection", root);
+        reflRT.anchoredPosition = new Vector2(-660f, -644f);
+        reflRT.sizeDelta = new Vector2(649f, 1009f);
+        reflRT.localScale = new Vector3(0.60f, -0.60f, 1f);
+        endingKiraReflection = UiKit.AddImage(reflRT, portrait, new Color(0.7f, 0.8f, 0.9f, 0f));
+        endingKiraReflection.raycastTarget = false;
 
         var rt = UiKit.CreateRect("EndingKira", root);
-        rt.anchoredPosition = new Vector2(-780f, -20f);
+        rt.anchoredPosition = new Vector2(-660f, -18f);
         rt.sizeDelta = new Vector2(649f, 1009f);
-        rt.localScale = Vector3.one * 0.56f;
+        rt.localScale = Vector3.one * 0.60f;
         endingKira = UiKit.AddImage(rt, portrait, Color.white);
         endingKira.raycastTarget = false;
+        endingKiraGroup = rt.gameObject.AddComponent<CanvasGroup>();
+        endingKiraGroup.alpha = 0f;
         KiraMouth.Attach(endingKira);
-        if (portrait != null) rt.gameObject.AddComponent<KiraExpression>();
+        endingKiraMouth = endingKira.GetComponent<KiraMouth>();
+        if (portrait != null) endingKiraExpression = rt.gameObject.AddComponent<KiraExpression>();
 
         endingKiraName = UiKit.CreateText(root, "EndingKiraName", "琪拉", 26f,
-            new Vector2(-780f, -352f), new Vector2(200f, 36f), new Color(0.9f, 0.82f, 0.7f));
+            new Vector2(-660f, -392f), new Vector2(200f, 36f), new Color(0.9f, 0.82f, 0.7f));
         endingKiraName.enableWordWrapping = false;
         endingKiraName.alpha = 0f;
     }
@@ -808,7 +1073,7 @@ public class FinalePresentation : MonoBehaviour
             rt.anchoredPosition = p;
         }
 
-        if (endingGlow != null)
+        if (endingGlow != null && (endingKiraGroup == null || endingKiraGroup.alpha > 0.95f))
         {
             Color c = endingGlow.color;
             c.a = endingGlowBaseAlpha + Mathf.Sin(Time.unscaledTime * 0.7f) * 0.03f;
@@ -833,7 +1098,7 @@ public class FinalePresentation : MonoBehaviour
         endingRoot.SetActive(true);
         endingRoot.transform.SetAsLastSibling();
 
-        // 开局岛景 → 现在的岛：先看“第一日”，再淡入被毁的第十日
+        bool hasCapture = endingCapture != null;
         bool hasMemory = TownMemory.Initial != null;
         if (endingBefore != null)
         {
@@ -841,77 +1106,84 @@ public class FinalePresentation : MonoBehaviour
             endingBefore.texture = hasMemory ? TownMemory.Initial : null;
             endingBefore.color = hasMemory ? Color.white : Color.clear;
         }
+        if (hasMemory) StartCoroutine(MemoryLabelRoutine());
         StartCoroutine(FadeImage(endingBarTop, 0.82f, 1.2f));
         StartCoroutine(FadeImage(endingBarBottom, 0.82f, 1.2f));
-        if (hasMemory) StartCoroutine(MemoryLabelRoutine());
 
         bool isTrue = kind == "true";
         bool isBad = kind == "bad";
-        // 三种结局各用一套构图：坏结局退远、压暗；真结局靠近、放大
-        endingKiraScale = isTrue ? 0.58f : isBad ? 0.50f : 0.56f;
-        endingKiraPos = isTrue ? new Vector2(-770f, -16f)
-                      : isBad ? new Vector2(-820f, -36f)
-                      : new Vector2(-780f, -20f);
-        endingKiraNamePos = new Vector2(endingKiraPos.x, endingKiraPos.y - 332f);
-        endingZoom = isTrue ? 1.02f : isBad ? 0.95f : 1f;
-        if (endingKira != null) endingKira.rectTransform.anchoredPosition = endingKiraPos;
-        if (endingKiraName != null) endingKiraName.rectTransform.anchoredPosition = endingKiraNamePos;
-        // 捕获失败时用纯色兜底，保证不是黑屏
-        Color fallback = isTrue
-            ? new Color(0.34f, 0.27f, 0.16f)
-            : isBad
-                ? new Color(0.14f, 0.13f, 0.12f)
-                : new Color(0.1f, 0.14f, 0.22f);
-        bool hasCapture = endingBackground.texture != null;
-        Color tint = isTrue ? new Color(1f, 0.92f, 0.78f)
-                   : isBad ? new Color(0.62f, 0.6f, 0.58f)
-                   : new Color(0.72f, 0.82f, 1f);
-        // 三种结局各用一张独立 CG；没有 CG 时退回玩家岛景截图
-        Texture2D endingCg = hasCapture
-            ? Resources.Load<Texture2D>("Ending/ending_" + kind + "_bg")
-            : null;
-        if (endingCg != null)
+        bool hasCg = false;
+        if (hasCapture)
         {
-            endingBackground.texture = endingCg;
-            tint = Color.white;
+            Texture2D cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_cg");
+            if (cg == null) cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_bg");
+            if (cg != null)
+            {
+                endingBackground.texture = cg;
+                endingBackground.color = new Color(1f, 1f, 1f, 0f);
+                hasCg = true;
+            }
         }
-        Color bg = hasCapture ? tint : fallback;
-        endingBackground.color = new Color(bg.r, bg.g, bg.b, 0f);
-        // 真结局用暖色亮渐变托住深色字，其余用暗渐变
-        endingGradient.color = isTrue
-            ? new Color(0.98f, 0.9f, 0.74f, 1f)
-            : isBad
-                ? new Color(0f, 0f, 0f, 1f)
-                : new Color(0.05f, 0.09f, 0.16f, 0.82f);
-        StartCoroutine(FadeImage(endingBackground, 1f, 2.2f));
+        if (!hasCg)
+        {
+            if (hasCapture)
+            {
+                Color sceneTint = isTrue ? new Color(1f, 0.92f, 0.78f)
+                                : isBad ? new Color(0.62f, 0.6f, 0.58f)
+                                : new Color(0.72f, 0.82f, 1f);
+                endingBackground.texture = endingCapture;
+                endingBackground.color = new Color(sceneTint.r, sceneTint.g, sceneTint.b, 0f);
+            }
+            else
+            {
+                Color fallback = isTrue ? new Color(0.34f, 0.27f, 0.16f)
+                               : isBad ? new Color(0.14f, 0.13f, 0.12f)
+                               : new Color(0.1f, 0.14f, 0.22f);
+                endingBackground.texture = null;
+                endingBackground.color = new Color(fallback.r, fallback.g, fallback.b, 0f);
+            }
+        }
+        StartCoroutine(FadeImage(endingBackground, 1f, hasCg ? 2.0f : 1.2f));
+        if (hasMemory) StartCoroutine(FadeMemoryOut(1.6f));
 
-        Color ink = isTrue ? new Color(0.3f, 0.26f, 0.2f) : new Color(0.92f, 0.9f, 0.84f);
-        Color muted = isTrue ? new Color(0.45f, 0.39f, 0.32f) : new Color(0.7f, 0.64f, 0.55f);
-        endingTitle.color = ink;
-        endingKicker.color = muted;
-        endingDivider.color = new Color(ink.r, ink.g, ink.b, 0.32f);
-        endingBody.color = ink;
-        endingKiraLine.color = muted;
-        endingRecapBg.color = isTrue ? new Color(0.55f, 0.45f, 0.35f, 0.10f) : new Color(1f, 1f, 1f, 0.05f);
-        endingRecapLabel.color = muted;
-        endingRecap.color = muted;
-        endingStats.color = muted;
-        endingGlow.color = isTrue ? new Color(1f, 0.84f, 0.55f, 0.30f)
-                         : isBad ? new Color(0.85f, 0.18f, 0.12f, 0.24f)
-                         : new Color(0.55f, 0.7f, 1f, 0.18f);
-        endingGlowBaseAlpha = endingGlow.color.a;
+        // 故事期只用下方渐变托字幕，不再压整屏色罩
+        endingGradient.color = new Color(0.02f, 0.02f, 0.03f, 0f);
+        StartCoroutine(FadeImage(endingGradient, 0.56f, 1.8f));
 
+        endingKiraScale = 0.60f;
+        endingReflectionAlpha = isBad ? 0f : 0.17f;
+        endingKiraPos = new Vector2(-660f, -40f);
+        endingKiraNamePos = new Vector2(-660f, -392f);
+        endingZoom = isTrue ? 1.02f : isBad ? 1.04f : 1f;
+        // 结局优先用整张重绘立绘；场景 Kira 可能在终局被隐藏，先取图再判断可见
+        string fullName = isTrue ? "relieved" : isBad ? "cold" : "happy";
+        Sprite fullPortrait = Resources.Load<Sprite>("Kira/ExprFull_" + fullName);
+        if (fullPortrait != null && endingKira != null)
+        {
+            endingKira.sprite = fullPortrait;
+            if (endingKiraReflection != null) endingKiraReflection.sprite = fullPortrait;
+        }
         bool showKira = endingKira != null && endingKira.sprite != null;
         if (endingKira != null)
         {
             endingKira.gameObject.SetActive(showKira);
-            endingKira.color = new Color(1f, 1f, 1f, isBad ? 0.82f : 0.94f);
+            endingKira.color = isBad ? new Color(0.82f, 0.84f, 0.88f, 0.94f) : Color.white;
+            endingKira.rectTransform.anchoredPosition = endingKiraPos + new Vector2(0f, -26f);
+            if (endingKiraGroup != null) endingKiraGroup.alpha = 0f;
         }
-        if (endingKiraName != null)
+        if (endingGroundShadow != null)
+            endingGroundShadow.color = new Color(0.06f, 0.04f, 0.03f, 0f);
+        if (endingKiraReflection != null)
+            endingKiraReflection.color = new Color(0.7f, 0.8f, 0.9f, 0f);
+        if (endingGlow != null)
         {
-            endingKiraName.gameObject.SetActive(showKira);
-            endingKiraName.color = muted;
-            endingKiraName.alpha = 0f;
+            endingGlow.color = isTrue ? new Color(1f, 0.84f, 0.55f, 0.28f)
+                             : isBad ? new Color(0.85f, 0.24f, 0.14f, 0.18f)
+                             : new Color(1f, 0.88f, 0.68f, 0.18f);
+            endingGlowBaseAlpha = endingGlow.color.a;
+            Color gc = endingGlow.color;
+            gc.a = 0f;
+            endingGlow.color = gc;
         }
         if (showKira)
         {
@@ -924,7 +1196,64 @@ public class FinalePresentation : MonoBehaviour
             {
                 KiraExpression.SetExpression(isBad ? KiraExpression.State.TurnedAway : KiraExpression.State.Relieved);
             }
+            if (fullPortrait != null)
+            {
+                if (endingKiraExpression != null) endingKiraExpression.enabled = false;
+                if (endingKiraMouth != null) endingKiraMouth.enabled = false;
+                foreach (Transform child in endingKira.transform)
+                    if (child.name.StartsWith("Kira") || child.name == "MouthPatch")
+                        child.gameObject.SetActive(false);
+            }
+            StartCoroutine(FadeEndingKira(1.1f));
         }
+        if (endingKiraName != null)
+        {
+            endingKiraName.gameObject.SetActive(showKira);
+            endingKiraName.color = new Color(0.86f, 0.8f, 0.7f);
+            endingKiraName.alpha = 0f;
+        }
+
+        Color storyInk = new Color(0.96f, 0.94f, 0.88f);
+        Color storyMuted = new Color(0.78f, 0.73f, 0.64f);
+        endingKicker.color = storyMuted;
+        endingTitle.color = storyInk;
+        endingBody.color = storyInk;
+        endingKiraLine.color = storyMuted;
+        endingDivider.color = new Color(1f, 0.95f, 0.85f, 0.32f);
+        ApplyOutline(endingTitle);
+        ApplyOutline(endingBody);
+        ApplyOutline(endingKiraLine);
+        endingKicker.alpha = 0f;
+        endingTitle.alpha = 0f;
+        endingBody.alpha = 0f;
+        endingKiraLine.alpha = 0f;
+        Color dividerColor = endingDivider.color;
+        dividerColor.a = 0f;
+        endingDivider.color = dividerColor;
+        if (endingStoryBacking != null)
+        {
+            endingStoryBacking.color = new Color(0.02f, 0.02f, 0.03f, 0f);
+            StartCoroutine(FadeImage(endingStoryBacking, 0.55f, 1.0f));
+        }
+        if (endingTitleShade != null)
+        {
+            endingTitleShade.color = new Color(0.02f, 0.02f, 0.03f, 0f);
+            StartCoroutine(FadeImage(endingTitleShade, 0.34f, 1.0f));
+        }
+
+        Color statsInk = new Color(0.28f, 0.22f, 0.17f);
+        Color statsMuted = new Color(0.45f, 0.38f, 0.3f);
+        endingStatsTitle.color = statsInk;
+        endingStatsTitle.alpha = 0f;
+        endingRecapLabel.color = statsMuted;
+        endingRecapLabel.alpha = 0f;
+        endingRecap.color = statsMuted;
+        endingRecap.alpha = 0f;
+        endingStats.color = new Color(0.36f, 0.31f, 0.25f);
+        endingStats.alpha = 0f;
+        endingRecapBg.sprite = UiKit.PanelSprite;
+        endingRecapBg.type = Image.Type.Sliced;
+        endingRecapBg.color = new Color(1f, 0.97f, 0.9f, 0f);
 
         KiraLineEvent endEvent = isTrue ? KiraLineEvent.TrueEnd
                               : isBad ? KiraLineEvent.BadEnd
@@ -938,14 +1267,6 @@ public class FinalePresentation : MonoBehaviour
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
-        // 卡片跟着文字收窄，短句不再撑出一大块空面板
-        if (endingRecapBg != null)
-        {
-            Vector2 pref = endingRecap.GetPreferredValues(endingRecap.text, 1020f, 0f);
-            ((RectTransform)endingRecapBg.transform).sizeDelta = new Vector2(
-                Mathf.Clamp(pref.x + 90f, 380f, 1060f),
-                Mathf.Clamp(pref.y + 56f, 96f, 170f));
-        }
 
         int buildingCount = 0;
         if (BuildManager.Instance != null && BuildManager.Instance.GetGrid() != null)
@@ -964,49 +1285,56 @@ public class FinalePresentation : MonoBehaviour
 
         SetupEndingMotes(isBad, isTrue);
 
-        endingKicker.alpha = 0f;
-        endingTitle.alpha = 0f;
-        endingBody.alpha = 0f;
-        endingKiraLine.alpha = 0f;
-        endingRecapLabel.alpha = 0f;
-        endingRecap.alpha = 0f;
-        endingStats.alpha = 0f;
-        Color dividerColor = endingDivider.color;
-        dividerColor.a = 0f;
-        endingDivider.color = dividerColor;
-        Color recapBgColor = endingRecapBg.color;
-        recapBgColor.a = 0f;
-        endingRecapBg.color = recapBgColor;
-
-        var buttonCanvasGroup = endingRoot.transform.Find("回到主菜单_Button");
-        if (buttonCanvasGroup != null)
+        var buttonGroup = endingRoot.transform.Find("回到主菜单_Button");
+        if (buttonGroup != null)
         {
-            var cg = buttonCanvasGroup.GetComponent<CanvasGroup>();
-            if (cg == null) cg = buttonCanvasGroup.gameObject.AddComponent<CanvasGroup>();
+            var cg = buttonGroup.GetComponent<CanvasGroup>();
+            if (cg == null) cg = buttonGroup.gameObject.AddComponent<CanvasGroup>();
             cg.alpha = 0f;
             cg.interactable = false;
             cg.blocksRaycasts = false;
+            var buttonImage = buttonGroup.GetComponent<Image>();
+            Color tealButton = new Color(0.2f, 0.44f, 0.4f);
+            Color tealHover = new Color(0.29f, 0.57f, 0.51f);
+            if (buttonImage != null) buttonImage.color = tealButton;
+            var feedback = buttonGroup.GetComponent<MenuButtonFeedback>();
+            if (feedback != null) feedback.Initialize(1.04f, 0.97f, tealButton, tealHover);
+            var buttonLabel = buttonGroup.GetComponentInChildren<TMP_Text>(true);
+            if (buttonLabel != null) buttonLabel.color = new Color(0.98f, 0.96f, 0.9f);
         }
 
-        StartCoroutine(FadeText(endingKicker, 1f, 1.0f));
-        StartCoroutine(FadeImage(endingDivider, 0.32f, 1.0f));
-        if (endingKiraName != null && endingKiraName.gameObject.activeSelf) StartCoroutine(FadeText(endingKiraName, 1f, 0.9f));
-        yield return FadeText(endingTitle, 1f, 1.2f);
+        StartCoroutine(FadeText(endingKicker, 1f, 0.9f));
+        StartCoroutine(FadeImage(endingDivider, 0.32f, 0.9f));
+        if (endingKiraName != null && endingKiraName.gameObject.activeSelf)
+            StartCoroutine(FadeText(endingKiraName, 1f, 0.9f));
+        yield return FadeText(endingTitle, 1f, 1.1f);
 
-        yield return new WaitForSecondsRealtime(0.45f);
-        yield return FadeText(endingBody, 1f, 1.1f);
-        StartCoroutine(FadeText(endingKiraLine, 1f, 0.8f));
+        yield return new WaitForSecondsRealtime(0.3f);
+        yield return FadeText(endingBody, 1f, 0.9f);
+        StartCoroutine(FadeText(endingKiraLine, 1f, 0.7f));
 
-        yield return new WaitForSecondsRealtime(0.55f);
-        StartCoroutine(FadeImage(endingRecapBg, isTrue ? 0.10f : 0.05f, 0.8f));
+        yield return new WaitForSecondsRealtime(3.4f);
+
+        // 剧情与结算分开：先收故事文字，再升起统计纸
+        StartCoroutine(FadeText(endingTitle, 0f, 0.5f));
+        StartCoroutine(FadeText(endingKicker, 0f, 0.5f));
+        StartCoroutine(FadeText(endingBody, 0f, 0.6f));
+        StartCoroutine(FadeText(endingKiraLine, 0f, 0.5f));
+        StartCoroutine(FadeImage(endingDivider, 0f, 0.5f));
+        StartCoroutine(FadeImage(endingStoryBacking, 0f, 0.6f));
+        if (endingTitleShade != null) StartCoroutine(FadeImage(endingTitleShade, 0f, 0.6f));
+        yield return new WaitForSecondsRealtime(0.7f);
+
+        StartCoroutine(FadeImage(endingRecapBg, 0.94f, 0.8f));
+        StartCoroutine(FadeText(endingStatsTitle, 1f, 0.8f));
         StartCoroutine(FadeText(endingRecapLabel, 1f, 0.8f));
-        yield return FadeText(endingRecap, 1f, 1.0f);
+        yield return FadeText(endingRecap, 1f, 0.8f);
         StartCoroutine(FadeText(endingStats, 1f, 0.6f));
 
         yield return new WaitForSecondsRealtime(0.35f);
-        if (buttonCanvasGroup != null)
+        if (buttonGroup != null)
         {
-            var cg = buttonCanvasGroup.GetComponent<CanvasGroup>();
+            var cg = buttonGroup.GetComponent<CanvasGroup>();
             cg.interactable = true;
             cg.blocksRaycasts = true;
             float t = 0f;
@@ -1023,6 +1351,53 @@ public class FinalePresentation : MonoBehaviour
         ReleaseCapture();
         ReleaseMemory();
         endingRoot.SetActive(false);
+    }
+
+    private IEnumerator FadeMemoryOut(float duration)
+    {
+        yield return new WaitForSecondsRealtime(0.6f);
+        float start = endingBefore != null ? endingBefore.color.a : 0f;
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            if (endingBefore == null) yield break;
+            Color c = endingBefore.color;
+            c.a = Mathf.Lerp(start, 0f, Mathf.Clamp01(t / duration));
+            endingBefore.color = c;
+            yield return null;
+        }
+        if (endingBefore != null)
+        {
+            endingBefore.gameObject.SetActive(false);
+            endingBefore.texture = null;
+        }
+    }
+
+    private IEnumerator FadeEndingKira(float duration)
+    {
+        if (endingKira == null) yield break;
+        Vector2 from = endingKira.rectTransform.anchoredPosition;
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / duration));
+            if (endingKiraGroup != null) endingKiraGroup.alpha = k;
+            endingKira.rectTransform.anchoredPosition = Vector2.Lerp(from, endingKiraPos, k);
+            if (endingGroundShadow != null)
+                endingGroundShadow.color = new Color(0.06f, 0.04f, 0.03f, 0.28f * k);
+            if (endingKiraReflection != null)
+                endingKiraReflection.color = new Color(0.7f, 0.8f, 0.9f, endingReflectionAlpha * k);
+            if (endingGlow != null)
+            {
+                Color c = endingGlow.color;
+                c.a = endingGlowBaseAlpha * k;
+                endingGlow.color = c;
+            }
+            yield return null;
+        }
+        if (endingKiraGroup != null) endingKiraGroup.alpha = 1f;
     }
 
     private IEnumerator MemoryLabelRoutine()
