@@ -1,4 +1,3 @@
-// SaveManager.cs
 using UnityEngine;
 using System.IO;
 
@@ -11,11 +10,30 @@ public static class SaveManager
     public static string DirectoryOverride;
     /// <summary>测试会话兜底目录；保留到 Play Mode 退出，覆盖生命周期回调。</summary>
     public static string TestSessionRoot;
+    /// <summary>编辑器/测试/自动试玩必须为 true；此时禁止 Root 落到真实存档目录。</summary>
+    public static bool IsolationRequired;
+    /// <summary>隔离初始化失败；游戏/测试应终止。</summary>
+    public static bool IsolationFailed;
+    /// <summary>仅测试用：替换“真实存档目录”，避免测试碰到玩家真实文件。</summary>
+    public static string RealRootOverride;
+
+    public static string RealRoot =>
+        string.IsNullOrEmpty(RealRootOverride) ? Application.persistentDataPath : RealRootOverride;
+
+    public static bool IsIsolated
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(DirectoryOverride) && string.IsNullOrEmpty(TestSessionRoot)) return false;
+            try { return Path.GetFullPath(Root) != Path.GetFullPath(RealRoot); }
+            catch { return false; }
+        }
+    }
 
     private static string Root =>
         !string.IsNullOrEmpty(DirectoryOverride) ? DirectoryOverride :
         !string.IsNullOrEmpty(TestSessionRoot) ? TestSessionRoot :
-        Application.persistentDataPath;
+        RealRoot;
 
     public static string GetSaveFilePath()
     {
@@ -26,9 +44,61 @@ public static class SaveManager
     {
         return Path.Combine(Root, completionFlagFile);
     }
+
+    /// <summary>测试/编辑器/自动试玩入口：创建并验证独立目录。失败时置 IsolationFailed。</summary>
+    public static bool BeginIsolation(string root, bool required)
+    {
+        if (string.IsNullOrEmpty(root))
+        {
+            IsolationFailed = true;
+            Debug.LogError("[SaveManager] 隔离目录为空，终止测试/自动试玩。");
+            return false;
+        }
+        try
+        {
+            if (Path.GetFullPath(root) == Path.GetFullPath(RealRoot))
+            {
+                IsolationFailed = true;
+                Debug.LogError("[SaveManager] 隔离目录不能是真实存档目录。");
+                return false;
+            }
+            Directory.CreateDirectory(root);
+            string probe = Path.Combine(root, ".write_probe");
+            File.WriteAllText(probe, "ok");
+            File.Delete(probe);
+            TestSessionRoot = root;
+            if (required) IsolationRequired = true;
+            return true;
+        }
+        catch (System.Exception e)
+        {
+            IsolationFailed = true;
+            Debug.LogError($"[SaveManager] 存档隔离初始化失败：{root}\n{e}");
+            return false;
+        }
+    }
+
+    public static void RequireIsolation()
+    {
+        IsolationRequired = true;
+    }
+
+    /// <summary>所有写盘/删除操作的前置检查；隔离模式下不得落到真实目录。</summary>
+    private static bool CanWrite()
+    {
+        if (IsolationFailed) return false;
+        if (IsolationRequired && !IsIsolated)
+        {
+            Debug.LogError("[SaveManager] 拒绝写入真实存档：当前是编辑器/测试/自动试玩会话。");
+            return false;
+        }
+        return true;
+    }
+
     // --- NEW: Method to set the completion flag ---
     public static void SetCompletionFlag()
     {
+        if (!CanWrite()) return;
         Directory.CreateDirectory(Root);
         File.Create(GetCompletionFlagPath()).Dispose();
         Debug.Log("Completion flag set. Next 'New Game' will be NG+.");
@@ -41,6 +111,7 @@ public static class SaveManager
     // --- NEW: Method to delete the completion flag (for True Ending) ---
     public static void DeleteCompletionFlag()
     {
+        if (!CanWrite()) return;
         string path = GetCompletionFlagPath();
         if (File.Exists(path))
         {
@@ -50,8 +121,9 @@ public static class SaveManager
     }
 
 
-    public static void SaveGame(SaveData data)
+    public static bool SaveGame(SaveData data)
     {
+        if (!CanWrite()) return false;
         try
         {
             string json = JsonUtility.ToJson(data, true); // true for pretty print
@@ -70,11 +142,13 @@ public static class SaveManager
                 File.Move(temp, path);
             }
             Debug.Log("游戏已保存至: " + path);
+            return true;
         }
         catch (System.Exception e)
         {
             // 存档失败不应该把当天的过渡流程直接打断
             Debug.LogError($"存档写入失败: {e.Message}");
+            return false;
         }
     }
 
@@ -121,13 +195,16 @@ public static class SaveManager
         return File.Exists(GetSaveFilePath());
     }
 
-    public static void DeleteSaveData()
+    public static bool DeleteSaveData()
     {
+        if (!CanWrite()) return false;
         string path = GetSaveFilePath();
         if (File.Exists(path))
         {
             File.Delete(path);
             Debug.Log("存档已删除。");
+            return true;
         }
+        return false;
     }
 }

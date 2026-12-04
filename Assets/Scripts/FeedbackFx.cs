@@ -12,6 +12,7 @@ public static class FeedbackFx
 {
     private static Sprite dotSprite;
     private static TMP_FontAsset worldFont;
+    private static Material tracerMaterial;
     private static int activeShake;
     private static CameraShakeRunner shakeRunner;
     private static readonly List<Color> CoinColors = new List<Color>
@@ -81,6 +82,29 @@ public static class FeedbackFx
         runner.Init(dotSprite, scale);
     }
 
+    /// <summary>炮塔射击的瞬时弹道线，让玩家看清防御塔在打谁。</summary>
+    public static void Tracer(Vector3 from, Vector3 to, Color color, float duration = 0.12f)
+    {
+        if (tracerMaterial == null)
+        {
+            tracerMaterial = new Material(Shader.Find("Sprites/Default")) { hideFlags = HideFlags.HideAndDontSave };
+        }
+        var go = new GameObject("[Tracer]");
+        var line = go.AddComponent<LineRenderer>();
+        line.material = tracerMaterial;
+        line.positionCount = 2;
+        line.SetPosition(0, from);
+        line.SetPosition(1, to);
+        line.startWidth = 0.055f;
+        line.endWidth = 0.015f;
+        line.startColor = color;
+        line.endColor = color;
+        line.numCapVertices = 2;
+        line.sortingLayerID = SortingLayer.NameToID("Building");
+        line.sortingOrder = 29950;
+        go.AddComponent<TracerRunner>().Init(line, color, duration);
+    }
+
     /// <summary>终局清场：飘字、烟尘、金币都是短命对象，统一收掉。</summary>
     public static void ClearAll()
     {
@@ -89,6 +113,7 @@ public static class FeedbackFx
         foreach (var runner in Object.FindObjectsOfType<CoinRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<DustRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<DebrisRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<TracerRunner>()) Object.Destroy(runner.gameObject);
     }
 
     public static void Shake(float amplitude = 0.06f, float duration = 0.25f)
@@ -392,6 +417,32 @@ public static class FeedbackFx
                 parts[i] = p;
             }
             if (!alive) Destroy(gameObject);
+        }
+    }
+
+    private class TracerRunner : MonoBehaviour
+    {
+        private LineRenderer line;
+        private Color color;
+        private float duration;
+        private float age;
+
+        public void Init(LineRenderer target, Color tint, float life)
+        {
+            line = target;
+            color = tint;
+            duration = Mathf.Max(0.02f, life);
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float k = Mathf.Clamp01(age / duration);
+            Color faded = color;
+            faded.a *= 1f - k;
+            line.startColor = faded;
+            line.endColor = faded;
+            if (k >= 1f) Destroy(gameObject);
         }
     }
 

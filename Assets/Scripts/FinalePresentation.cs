@@ -50,6 +50,7 @@ public class FinalePresentation : MonoBehaviour
     private float waveSubBackingOpacity;
     private float kiraTagBackingOpacity;
     private Coroutine waveRoutine;
+    private Coroutine nextWaveHintRoutine;
     private RectTransform battleChipRoot;
     private TextMeshProUGUI battleChip;
     private int lastAliveBuildings = -1;
@@ -143,7 +144,9 @@ public class FinalePresentation : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
-        worldTint = UiKit.AddImage(rt, null, new Color(1f, 0.63f, 0.24f, 0f));
+        Sprite gradient = MenuSpriteFactory.CreateVerticalGradient(256, 0.95f, 0.14f);
+        worldTint = UiKit.AddImage(rt, gradient, new Color(1f, 0.63f, 0.24f, 0f));
+        worldTint.type = Image.Type.Simple;
         worldTint.raycastTarget = false;
     }
 
@@ -180,8 +183,8 @@ public class FinalePresentation : MonoBehaviour
                 float dx = (x + 0.5f) / 256f * 2f - 1f;
                 float dy = (y + 0.5f) / 256f * 2f - 1f;
                 float d = Mathf.Sqrt(dx * dx * 0.75f + dy * dy) / 1.35f;
-                float a = Mathf.SmoothStep(0.30f, 1f, d) * 0.72f;
-                px[y * 256 + x] = new Color(0.22f, 0.015f, 0.02f, a);
+                float a = Mathf.SmoothStep(0.30f, 1f, d) * 0.50f;
+                px[y * 256 + x] = new Color(0.12f, 0.08f, 0.10f, a);
             }
         }
         tex.SetPixels32(px);
@@ -220,7 +223,7 @@ public class FinalePresentation : MonoBehaviour
     {
         waveTitleBackingOpacity = 0.4f;
         waveTitleBacking = BuildBacking("WaveTitleBacking", new Vector2(0f, 360f),
-            new Vector2(880f, 108f), waveTitleBackingOpacity);
+            new Vector2(460f, 100f), waveTitleBackingOpacity);
         waveTitle = UiKit.CreateText(transform, "WaveTitle", "", 70f, new Vector2(0f, 360f),
             new Vector2(900f, 96f), new Color(1f, 0.86f, 0.76f));
         waveTitle.enableWordWrapping = false;
@@ -229,7 +232,7 @@ public class FinalePresentation : MonoBehaviour
 
         waveSubBackingOpacity = 0.45f;
         waveSubBacking = BuildBacking("WaveSubBacking", new Vector2(0f, 300f),
-            new Vector2(560f, 52f), waveSubBackingOpacity);
+            new Vector2(360f, 52f), waveSubBackingOpacity);
         waveSub = UiKit.CreateText(transform, "WaveSub", "", 30f, new Vector2(0f, 300f),
             new Vector2(700f, 40f), new Color(0.97f, 0.82f, 0.72f));
         waveSub.alpha = 0f;
@@ -328,10 +331,21 @@ public class FinalePresentation : MonoBehaviour
     public void ShowNextWaveHint(int wave, int count)
     {
         if (waveSub == null) return;
-        if (waveRoutine != null) StopCoroutine(waveRoutine);
+        if (waveRoutine != null) { StopCoroutine(waveRoutine); waveRoutine = null; }
+        if (nextWaveHintRoutine != null) StopCoroutine(nextWaveHintRoutine);
+        waveTitle.gameObject.SetActive(true);
+        waveSub.gameObject.SetActive(true);
         waveTitle.alpha = 0f;
         waveSub.text = $"下一波 · 影子 {count} 只";
         waveSub.alpha = 0.9f;
+        nextWaveHintRoutine = StartCoroutine(NextWaveHintRoutine());
+    }
+
+    private IEnumerator NextWaveHintRoutine()
+    {
+        yield return new WaitForSecondsRealtime(2.8f);
+        if (waveSub != null) yield return FadeText(waveSub, 0f, 0.45f);
+        nextWaveHintRoutine = null;
     }
 
     /// <summary>波次标题：第 N 波 / 影子数量。</summary>
@@ -339,11 +353,14 @@ public class FinalePresentation : MonoBehaviour
     {
         if (waveTitle == null) return;
         if (waveRoutine != null) StopCoroutine(waveRoutine);
+        if (nextWaveHintRoutine != null) { StopCoroutine(nextWaveHintRoutine); nextWaveHintRoutine = null; }
         waveRoutine = StartCoroutine(WaveBannerRoutine(wave, waves, count));
     }
 
     private IEnumerator WaveBannerRoutine(int wave, int waves, int count)
     {
+        waveTitle.gameObject.SetActive(true);
+        waveSub.gameObject.SetActive(true);
         waveTitle.text = waves > 1 ? $"第 {wave} 波" : "最后的夜";
         waveSub.text = $"影子 {count} 只";
         waveTitle.alpha = 0f;
@@ -354,11 +371,19 @@ public class FinalePresentation : MonoBehaviour
         yield return new WaitForSecondsRealtime(1.2f);
         yield return FadeText(waveSub, 0f, 0.35f);
         yield return FadeText(waveTitle, 0f, 0.45f);
+        waveTitle.gameObject.SetActive(false);
+        waveSub.gameObject.SetActive(false);
+        waveRoutine = null;
     }
 
     public void Begin()
     {
         ShowFinaleKira();
+        if (Camera.main != null)
+        {
+            var grade = Camera.main.GetComponent<Day1ColorGrade>();
+            if (grade != null) grade.SetProfile(2);
+        }
         StartCoroutine(FadeImage(vignette, 1f, 1.2f));
         StartCoroutine(WorldTintRoutine());
         StartCoroutine(IntroSequence());
@@ -369,7 +394,24 @@ public class FinalePresentation : MonoBehaviour
         if (finaleKiraRoot == null) return;
         finaleKiraRoot.localScale = Vector3.one * FinaleKiraScale;
         finaleKiraRoot.gameObject.SetActive(true);
+        Color tint = KiraController.Instance != null ? KiraController.Instance.CurrentTint : Color.white;
+        UseFinaleFullPortrait("worried", tint);
         KiraExpression.SetExpression(KiraMood.Expression);
+    }
+
+    /// <summary>用已有的整张表情立绘替换战场立绘，隐藏程序化表情层。</summary>
+    private void UseFinaleFullPortrait(string expressionName, Color tint)
+    {
+        if (finaleKiraRoot == null) return;
+        var image = finaleKiraRoot.GetComponent<Image>();
+        Sprite portrait = Resources.Load<Sprite>("Kira/ExprFull_" + expressionName);
+        if (image != null && portrait != null) image.sprite = portrait;
+        if (image != null) image.color = tint;
+        var expression = finaleKiraRoot.GetComponent<KiraExpression>();
+        if (expression != null) expression.enabled = false;
+        foreach (Transform child in finaleKiraRoot)
+            if (child.name.StartsWith("Kira") || child.name == "MouthPatch")
+                child.gameObject.SetActive(false);
     }
 
     private void HideFinaleKira()
@@ -410,14 +452,7 @@ public class FinalePresentation : MonoBehaviour
             Vector3 scale = finaleKiraRoot.localScale;
             finaleKiraRoot.localScale = new Vector3(-Mathf.Abs(scale.x), scale.y, scale.z);
             finaleKiraRoot.localEulerAngles = new Vector3(0f, 0f, -4f);
-            var portrait = finaleKiraRoot.GetComponent<Image>();
-            if (portrait != null)
-            {
-                // 木牌已经烧掉，回到空手的立绘
-                Sprite normal = KiraController.Instance != null ? KiraController.Instance.PortraitSprite : null;
-                if (normal != null) portrait.sprite = normal;
-                portrait.color = new Color(0.82f, 0.86f, 0.98f, 1f);
-            }
+            UseFinaleFullPortrait("cold", new Color(0.82f, 0.86f, 0.98f, 1f));
         }
         if (reversalRoutine == null) reversalRoutine = StartCoroutine(ReversalCutInSequence());
     }
@@ -578,9 +613,9 @@ public class FinalePresentation : MonoBehaviour
         Color amber = new Color(1f, 0.63f, 0.24f, 0.06f);
         Color ember = new Color(0.9f, 0.22f, 0.08f, 0.10f);
         Color dawn = new Color(1f, 0.86f, 0.62f, 0.08f);
-        Color skyAmber = new Color(0.55f, 0.36f, 0.22f);
-        Color skyEmber = new Color(0.26f, 0.1f, 0.07f);
-        Color skyDawn = new Color(0.72f, 0.62f, 0.52f);
+        Color skyAmber = new Color(0.32f, 0.26f, 0.30f);
+        Color skyEmber = new Color(0.20f, 0.14f, 0.16f);
+        Color skyDawn = new Color(0.62f, 0.56f, 0.55f);
 
         Camera cam = Camera.main;
         float timer = 0f;
@@ -660,6 +695,9 @@ public class FinalePresentation : MonoBehaviour
             int shownWave = Mathf.Max(1, wave);
             int shownWaves = Mathf.Max(shownWave, totalWaves);
             battleChip.text = $"第 {shownWave}/{shownWaves} 波 · 影子 {aliveMonsters}/{totalMonsters} · 建筑 {aliveBuildings}/{totalBuildings}";
+            float width = Mathf.Max(680f, battleChip.preferredWidth + 40f);
+            battleChipRoot.sizeDelta = new Vector2(width, 46f);
+            battleChip.rectTransform.sizeDelta = new Vector2(width - 20f, 40f);
             battleChipRoot.gameObject.SetActive(true);
             if (lastAliveBuildings >= 0 && aliveBuildings < lastAliveBuildings)
             {
@@ -1164,6 +1202,11 @@ public class FinalePresentation : MonoBehaviour
         returnClicked = false;
         HideBattleHud();
         HideFinaleKira();
+        if (Camera.main != null)
+        {
+            var grade = Camera.main.GetComponent<Day1ColorGrade>();
+            if (grade != null) grade.SetProfile(0);
+        }
         // 好/真结局先把火熄掉再截岛景，否则幸存城镇看起来仍在燃烧
         if (kind != "bad")
         {
@@ -1533,6 +1576,8 @@ public class FinalePresentation : MonoBehaviour
         Camera cam = Camera.main;
         if (cam != null)
         {
+            var grade = cam.GetComponent<Day1ColorGrade>();
+            if (grade != null) grade.SetProfile(0);
             // 结局用一张更宽的岛景，和战斗近景分开
             cam.transform.position = new Vector3(1.1f, 0.2f, -10f);
             cam.orthographicSize = 5.4f;
@@ -1614,7 +1659,7 @@ public class FinalePresentation : MonoBehaviour
     private static void SyncBacking(Image backing, TMP_Text text, float baseAlpha)
     {
         if (backing == null || text == null) return;
-        bool visible = text.alpha > 0.01f;
+        bool visible = text.alpha > 0.01f && text.gameObject.activeSelf;
         if (backing.gameObject.activeSelf != visible) backing.gameObject.SetActive(visible);
         if (!visible) return;
         Color color = backing.color;

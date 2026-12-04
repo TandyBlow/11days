@@ -45,6 +45,7 @@ public class CameraController : MonoBehaviour
     private bool pointerActive;
     private bool isDragging;
     private bool cinematicLocked;
+    private Coroutine nudgeRoutine;
 
     public bool CinematicLocked => cinematicLocked;
 
@@ -56,7 +57,38 @@ public class CameraController : MonoBehaviour
         {
             pointerActive = false;
             isDragging = false;
+            if (nudgeRoutine != null)
+            {
+                StopCoroutine(nudgeRoutine);
+                nudgeRoutine = null;
+            }
         }
+    }
+
+    /// <summary>短暂把镜头带向重要战况，不改缩放；玩家一操作就放弃。</summary>
+    public void Nudge(Vector3 worldPoint, float strength = 0.5f, float duration = 0.5f)
+    {
+        if (cinematicLocked || pointerActive || isDragging) return;
+        if (nudgeRoutine != null) StopCoroutine(nudgeRoutine);
+        nudgeRoutine = StartCoroutine(NudgeRoutine(worldPoint, Mathf.Clamp01(strength), duration));
+    }
+
+    private IEnumerator NudgeRoutine(Vector3 worldPoint, float strength, float duration)
+    {
+        Vector3 start = transform.position;
+        Vector3 target = new Vector3(
+            Mathf.Clamp(Mathf.Lerp(start.x, worldPoint.x, strength), panLimitMin.x, panLimitMax.x),
+            Mathf.Clamp(Mathf.Lerp(start.y, worldPoint.y, strength), panLimitMin.y, panLimitMax.y),
+            start.z);
+        float timer = 0f;
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+            transform.position = Vector3.Lerp(start, target, Mathf.SmoothStep(0f, 1f, timer / duration));
+            yield return null;
+        }
+        transform.position = target;
+        nudgeRoutine = null;
     }
 
     private void Awake()
@@ -150,6 +182,11 @@ public class CameraController : MonoBehaviour
 
     private void BeginPointer(Vector2 screenPosition)
     {
+        if (nudgeRoutine != null)
+        {
+            StopCoroutine(nudgeRoutine);
+            nudgeRoutine = null;
+        }
         pointerActive = true;
         isDragging = false;
         pointerStartPosition = screenPosition;

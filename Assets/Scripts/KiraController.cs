@@ -57,6 +57,7 @@ public class KiraController : MonoBehaviour
     public GameObject SuggestionKiraVisual => suggestionKiraVisual;
     public TextMeshProUGUI SuggestionText => suggestionText;
     public Sprite PortraitSprite => normalKiraImage != null ? normalKiraImage.sprite : null;
+    public Color CurrentTint => normalKiraImage != null ? normalKiraImage.color : Color.white;
     public Sprite SuggestionSprite => suggestionKiraImage != null ? suggestionKiraImage.sprite : null;
     public KiraExpression.State CurrentExpression => KiraExpression.Current;
     public void SetExpression(KiraExpression.State state) => KiraExpression.SetExpression(state);

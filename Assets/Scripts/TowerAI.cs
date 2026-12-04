@@ -9,6 +9,9 @@ public class TowerAI : MonoBehaviour
     private float attackTimer;
     private float attackRange = 10f;
 
+    public Health TargetMonster => targetMonster;
+    public float LastShotTime { get; private set; } = -999f;
+
     void Update()
     {
         // 场景卸载/结局收尾时 FinaleManager 可能先于塔消失，不能让它刷空引用
@@ -82,7 +85,11 @@ public class TowerAI : MonoBehaviour
         if (targetMonster == null) return; // 安全检查
 
         AudioManager.PlaySfx("tower_shoot", 0.4f, Random.Range(0.9f, 1.15f));
+        LastShotTime = Time.time;
         FeedbackFx.Crystal(transform.position + Vector3.up * 0.35f, new Color(1f, 0.85f, 0.5f, 0.9f), 3, 0.25f);
+        // 弹道线让玩家立刻看懂这发打向谁
+        FeedbackFx.Tracer(transform.position + Vector3.up * 0.35f, targetMonster.transform.position,
+            new Color(1f, 0.82f, 0.45f, 0.8f), 0.12f);
 
         GameObject projGO = Instantiate(FinaleManager.Instance.projectilePrefab, transform.position, Quaternion.identity);
         

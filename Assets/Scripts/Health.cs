@@ -17,6 +17,7 @@ public class Health : MonoBehaviour
     public float CurrentHealth => Mathf.Max(0f, currentHealth);
     public float MaxHealth => maxHealth;
     public float Normalized => maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
+    public float LastDamageTime { get; private set; } = -999f;
 
     public void Initialize(float maxHealth, GameObject ruinPrefab)
     {
@@ -33,7 +34,9 @@ public class Health : MonoBehaviour
         if (currentHealth <= 0) return;
 
         currentHealth -= amount;
-        bool isMonster = TryGetComponent<MonsterAI>(out _);
+        LastDamageTime = Time.time;
+        bool isMonster = TryGetComponent<MonsterAI>(out var monsterAI);
+        if (isMonster) monsterAI.ReactToHit();
         if (!isMonster && burnFlicker != null) burnFlicker.SetBurning(true);
 
         if (isMonster && Time.unscaledTime - lastHitSfxTime > 0.09f)
@@ -69,7 +72,10 @@ public class Health : MonoBehaviour
 
         if (isMonster)
         {
-            FinaleManager.Instance?.OnMonsterDefeated(GetComponent<MonsterAI>());
+            MonsterAI ai = GetComponent<MonsterAI>();
+            // 死亡动画独占位移/旋转/缩放，AI 停手
+            if (ai != null) ai.enabled = false;
+            FinaleManager.Instance?.OnMonsterDefeated(ai);
             AudioManager.PlaySfx("monster_die", 0.55f, Random.Range(0.9f, 1.1f));
             FeedbackFx.Crystal(transform.position + Vector3.up * 0.1f, new Color(0.45f, 0.28f, 0.5f, 0.9f), 7, 0.55f);
             StartCoroutine(MonsterDeathRoutine());
@@ -93,15 +99,25 @@ public class Health : MonoBehaviour
     private IEnumerator MonsterDeathRoutine()
     {
         Vector3 baseScale = transform.localScale;
+        var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        var colors = new Color[renderers.Length];
+        for (int i = 0; i < renderers.Length; i++) colors[i] = renderers[i].color;
+        float deathTilt = Random.value < 0.5f ? -22f : 22f;
         float t = 0f;
         const float duration = 0.35f;
-        while (t < duration && spriteRenderer != null)
+        while (t < duration)
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / duration);
             transform.localScale = baseScale * (1f - 0.55f * k);
-            Color c = spriteRenderer.color;
-            spriteRenderer.color = new Color(c.r, c.g, c.b, 1f - k);
+            transform.localRotation = Quaternion.Euler(0f, 0f, deathTilt * k);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null) continue;
+                Color c = colors[i];
+                c.a *= 1f - k;
+                renderers[i].color = c;
+            }
             yield return null;
         }
         Destroy(gameObject);

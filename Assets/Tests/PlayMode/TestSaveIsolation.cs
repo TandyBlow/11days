@@ -15,8 +15,8 @@ public static class TestSaveIsolation
         if (refCount++ > 0) return;
         originalOverride = SaveManager.DirectoryOverride;
         sessionRoot = Path.Combine(Application.temporaryCachePath, "TestSaveSession", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(sessionRoot);
-        SaveManager.TestSessionRoot = sessionRoot;
+        if (!SaveManager.BeginIsolation(sessionRoot, true))
+            throw new InvalidOperationException("测试存档隔离初始化失败：" + sessionRoot);
         if (!subscribed)
         {
             Application.quitting += OnQuitting;
@@ -27,7 +27,8 @@ public static class TestSaveIsolation
     public static string NewCaseDir()
     {
         string dir = Path.Combine(sessionRoot, "case_" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
+        try { Directory.CreateDirectory(dir); }
+        catch (Exception e) { throw new InvalidOperationException("测试存档目录创建失败：" + dir, e); }
         SaveManager.DirectoryOverride = dir;
         return dir;
     }

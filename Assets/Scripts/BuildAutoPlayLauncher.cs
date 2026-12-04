@@ -14,9 +14,35 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private static void Boot()
     {
         string[] args = Environment.GetCommandLineArgs();
-        // 验收时可把存档重定向到临时目录，避免碰玩家真实进度
+        // 自动试玩/截图一律隔离；-savedir 可指定独立目录
+        bool testMode = Array.IndexOf(args, "-autoplay") >= 0 || Array.IndexOf(args, "-shot") >= 0 ||
+                        Array.IndexOf(args, "-batchmode") >= 0 || Array.IndexOf(args, "-savedir") >= 0;
         string saveDir = ArgStatic(args, "-savedir");
-        if (!string.IsNullOrEmpty(saveDir)) SaveManager.DirectoryOverride = saveDir;
+        if (testMode)
+        {
+            SaveManager.RequireIsolation();
+            if (!string.IsNullOrEmpty(saveDir))
+            {
+                if (!SaveManager.BeginIsolation(saveDir, true))
+                {
+                    Debug.LogError("[BuildAutoPlay] -savedir 隔离失败，终止。");
+                    Application.Quit(1);
+                    return;
+                }
+            }
+            else if (!SaveManager.IsIsolated)
+            {
+                string root = System.IO.Path.Combine(Application.temporaryCachePath, "SaveIsolation",
+                    "build_" + Guid.NewGuid().ToString("N").Substring(0, 8));
+                if (!SaveManager.BeginIsolation(root, true))
+                {
+                    Debug.LogError("[BuildAutoPlay] 隔离失败，终止。");
+                    Application.Quit(1);
+                    return;
+                }
+            }
+            Debug.Log($"[BuildAutoPlay] 存档隔离：{SaveManager.GetSaveFilePath()}");
+        }
 
         // -shot <png> -shotdelay <s>：截图后自动退出，用于 720p/1080p 检查
         string shot = ArgStatic(args, "-shot");

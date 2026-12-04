@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>受损建筑/炮塔头顶的世界空间血条；只在受伤时出现，结局前统一隐藏。</summary>
 public class WorldHealthBar : MonoBehaviour
 {
-    private const int BarOrder = 32000;
+    private const int BarOrder = 29900;
     private static Sprite barSprite;
 
     private Health health;
@@ -34,8 +34,8 @@ public class WorldHealthBar : MonoBehaviour
         float unit = Mathf.Max(0.001f, barSprite.bounds.size.x);
         background = CreatePart("Back", new Color(0.05f, 0.03f, 0.02f, 0.66f), BarOrder);
         fill = CreatePart("Fill", new Color(0.86f, 0.72f, 0.28f, 1f), BarOrder + 1);
-        background.transform.localScale = new Vector3(barWidth / unit, 0.16f / unit, 1f);
-        fill.transform.localScale = new Vector3(barWidth / unit, 0.11f / unit, 1f);
+        background.transform.localScale = new Vector3(barWidth / unit, 0.12f / unit, 1f);
+        fill.transform.localScale = new Vector3(barWidth / unit, 0.08f / unit, 1f);
         SetVisible(false);
     }
 
@@ -74,22 +74,24 @@ public class WorldHealthBar : MonoBehaviour
         if (owner != null)
         {
             barWidth = isTower
-                ? Mathf.Clamp(owner.bounds.size.x * 0.32f, 0.28f, 0.6f)
-                : Mathf.Clamp(owner.bounds.size.x * 0.52f, 0.4f, 1.0f);
+                ? Mathf.Clamp(owner.bounds.size.x * 0.26f, 0.26f, 0.5f)
+                : Mathf.Clamp(owner.bounds.size.x * 0.42f, 0.38f, 0.7f);
         }
         if (background != null)
         {
             Color bg = background.color;
-            bg.a = isTower ? 0.42f : 0.66f;
+            bg.a = isTower ? 0.30f : 0.45f;
             background.color = bg;
         }
 
-        SetVisible(!hidden && FillAmount < 0.999f && FillAmount > 0f);
+        float recentWindow = isTower ? 1.8f : 2.0f;
+        bool recent = Time.time - health.LastDamageTime < recentWindow;
+        SetVisible(!hidden && recent && FillAmount < 0.999f && FillAmount > 0f);
         if (!IsVisible) return;
 
         float unit = Mathf.Max(0.001f, barSprite.bounds.size.x);
-        background.transform.localScale = new Vector3(barWidth / unit, 0.16f / unit, 1f);
-        fill.transform.localScale = new Vector3(barWidth * FillAmount / unit, 0.11f / unit, 1f);
+        background.transform.localScale = new Vector3(barWidth / unit, 0.12f / unit, 1f);
+        fill.transform.localScale = new Vector3(barWidth * FillAmount / unit, 0.08f / unit, 1f);
         fill.transform.localPosition = new Vector3(-barWidth * 0.5f + barWidth * FillAmount * 0.5f, 0f, 0f);
         fill.color = Color.Lerp(new Color(0.85f, 0.18f, 0.1f), new Color(0.86f, 0.72f, 0.28f), FillAmount);
     }

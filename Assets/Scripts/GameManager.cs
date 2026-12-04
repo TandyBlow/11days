@@ -90,7 +90,14 @@ public class GameManager : MonoBehaviour
             return;
         }
         _instance = this;
-        
+
+        if (SaveManager.IsolationFailed || (SaveManager.IsolationRequired && !SaveManager.IsIsolated))
+        {
+            Debug.LogError("[GameManager] 存档隔离未就绪，终止本局，避免触碰真实存档。");
+            enabled = false;
+            return;
+        }
+
         initialLayout = Resources.Load<LayoutData>("InitialLayout");
         if (initialLayout == null)
         {

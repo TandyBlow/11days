@@ -40,9 +40,16 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         bm = BuildManager.Instance;
         Application.runInBackground = true;
         if (Seed != 0) UnityEngine.Random.InitState(Seed);
-        // 隔离存档，避免覆盖玩家真实进度
-        SaveManager.DirectoryOverride = Path.Combine(Application.temporaryCachePath,
+        // 隔离存档，避免覆盖玩家真实进度；初始化失败直接终止自动试玩
+        string iso = Path.Combine(Application.temporaryCachePath,
             $"AcceptanceAutoPlayer_{Strategy}{RunTag}_{Seed}");
+        if (!SaveManager.BeginIsolation(iso, true))
+        {
+            Debug.LogError("[AutoPlayer] 存档隔离失败，终止自动试玩。");
+            enabled = false;
+            return;
+        }
+        Debug.Log($"[AutoPlayer] 存档隔离：{SaveManager.GetSaveFilePath()}");
         path = Path.GetFullPath($"Acceptance_20261202/logs/strategy_{Strategy}{RunTag}.csv");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         writer = new StreamWriter(path, false);

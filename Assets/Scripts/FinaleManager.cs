@@ -86,6 +86,7 @@ public class FinaleManager : MonoBehaviour
     private float finaleStartTime;
     private bool hasHeartOfOcean = false;
     private bool lastStandCued;
+    private float lastCameraNudgeTime = -999f;
 
     private void Awake()
     {
@@ -378,8 +379,6 @@ public class FinaleManager : MonoBehaviour
     {
         Vector3 finalPos = basePos + new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.6f), 0);
         GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
-        Vector3 finalScale = monsterGO.transform.localScale * 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
-        monsterGO.transform.localScale = finalScale * 0.1f;
 
         // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
         // 不能无条件 AddComponent：Monster.prefab 自身已带 Health，再加一个会得到两个 Health，
@@ -394,10 +393,12 @@ public class FinaleManager : MonoBehaviour
         if (monsterAI != null)
         {
             monsterAI.SetTarget(target, slot);
+            if (Random.value < 0.12f) monsterAI.MarkElite(); // 纯视觉精英，不加速度/血量
             activeMonsters.Add(monsterAI);
             TotalSpawned++;
         }
 
+        Vector3 finalScale = monsterGO.transform.localScale * 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
         StartCoroutine(SpawnPop(monsterGO.transform, finalScale, 0.35f));
         FeedbackFx.Crystal(finalPos + Vector3.up * 0.1f, new Color(0.42f, 0.36f, 0.3f, 0.7f), 4, 0.45f);
     }
@@ -552,6 +553,17 @@ public class FinaleManager : MonoBehaviour
     public void OnBuildingDestroyed(Health building)
     {
         if (activeBuildings.Contains(building)) activeBuildings.Remove(building);
+        if (building == null) return;
+        // 炮塔或海洋之心倒塌是重要战况：把镜头短暂带过去，5 秒内只触发一次
+        bool important = building.GetComponent<TowerAI>() != null || building.GetComponent<PurificationAura>() != null;
+        if (!important || Time.unscaledTime - lastCameraNudgeTime < 5f) return;
+        lastCameraNudgeTime = Time.unscaledTime;
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            var controller = cam.GetComponent<CameraController>();
+            if (controller != null) controller.Nudge(building.transform.position, 0.5f, 0.5f);
+        }
     }
 
     public void OnResidentCreated(ResidentAI resident)

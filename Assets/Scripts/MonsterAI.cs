@@ -29,9 +29,29 @@ public class MonsterAI : MonoBehaviour
     private SpriteRenderer eyeLeft;
     private SpriteRenderer eyeRight;
     private static Sprite sharedShadowSprite;
+    private static readonly Color[] BodyColors =
+    {
+        new Color(0.84f, 0.76f, 1f),
+        new Color(0.58f, 0.72f, 1f),
+        new Color(1f, 0.58f, 0.82f),
+        new Color(0.62f, 0.9f, 0.95f),
+    };
+    private static readonly Color[] EyeColors =
+    {
+        new Color(1f, 0.1f, 0.06f),
+        new Color(1f, 0.5f, 0.12f),
+        new Color(0.95f, 0.12f, 0.5f),
+        new Color(0.95f, 0.85f, 0.2f),
+    };
+    private float moveLean;
+    private float bobPhase;
+    private float hitTilt;
+    private bool elite;
+    private Color eyeColor = new Color(1f, 0.1f, 0.06f);
 
     public Health TargetBuilding => targetBuilding;
     public float TintFactor { get; private set; } = 1f;
+    public bool IsElite => elite;
 
     // --- 新增：净化相关变量 ---
     private float purificationLevel = 0f;
@@ -44,17 +64,38 @@ public class MonsterAI : MonoBehaviour
         sorter.Initialize(false); // 'false' 因为怪物是动态的
         spriteRenderer = GetComponent<SpriteRenderer>();
         TintFactor = Random.Range(0.9f, 1f);
+        int variant = Random.Range(0, BodyColors.Length);
+        // 四档体型/宽高比 + 随机镜像，密集怪群不再是一排复制品
+        Vector3 baseScale = transform.localScale;
+        float bulk = 0.88f + variant * 0.06f;
+        float aspectX = variant == 1 ? 0.9f : variant == 2 ? 1.12f : 1f;
+        float aspectY = variant == 1 ? 1.08f : variant == 2 ? 0.9f : 1f;
+        transform.localScale = new Vector3(
+            baseScale.x * bulk * aspectX, baseScale.y * bulk * aspectY, baseScale.z * bulk);
+        eyeColor = EyeColors[variant];
         if (spriteRenderer != null)
         {
-            // 冷紫调，和燃烧的暖色城镇拉开
-            spriteRenderer.color = new Color(TintFactor * 0.86f, TintFactor * 0.78f, TintFactor, 1f);
+            spriteRenderer.flipX = Random.value < 0.5f;
+            Color body = BodyColors[variant];
+            spriteRenderer.color = new Color(body.r * TintFactor, body.g * TintFactor, body.b * TintFactor, 1f);
         }
+        bobPhase = Random.Range(0f, 10f);
         float angle = Random.Range(0f, Mathf.PI * 2f);
         float radius = Random.Range(1.4f, 2.6f);
         personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
         CreateShadow();
         CreateGlow();
         CreateEye();
+    }
+
+    /// <summary>精英个体只做视觉强化，不改任何数值。</summary>
+    public void MarkElite()
+    {
+        if (elite) return;
+        elite = true;
+        transform.localScale *= 1.16f;
+        if (eyeLeft != null) eyeLeft.transform.localScale *= 1.4f;
+        if (eyeRight != null) eyeRight.transform.localScale *= 1.4f;
     }
 
     // 头顶两只红眼：群体里一眼能认出怪物
@@ -130,14 +171,15 @@ public class MonsterAI : MonoBehaviour
         {
             glowRenderer.sortingOrder = spriteRenderer.sortingOrder - 2;
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.2f + GetInstanceID() * 0.001f);
-            glowRenderer.color = new Color(0.55f, 0.16f, 0.6f, 0.10f + 0.10f * pulse);
+            Color glow = elite ? new Color(0.78f, 0.22f, 0.86f) : new Color(0.55f, 0.16f, 0.6f);
+            glowRenderer.color = new Color(glow.r, glow.g, glow.b, (elite ? 0.16f : 0.10f) + 0.10f * pulse);
         }
         if (eyeLeft != null && eyeRight != null && spriteRenderer != null)
         {
             eyeLeft.sortingOrder = spriteRenderer.sortingOrder + 1;
             eyeRight.sortingOrder = spriteRenderer.sortingOrder + 1;
             float pulse = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6f + GetInstanceID() * 0.01f);
-            var color = new Color(1f, 0.1f, 0.06f, 0.55f + 0.4f * pulse);
+            var color = new Color(eyeColor.r, eyeColor.g, eyeColor.b, 0.55f + 0.4f * pulse);
             eyeLeft.color = color;
             eyeRight.color = color;
         }
@@ -190,6 +232,24 @@ public class MonsterAI : MonoBehaviour
                 }
                 break;
         }
+
+        ApplyPose();
+    }
+
+    // 移动摇摆 + 待机呼吸 + 受击回弹，全用旋转实现，不抢缩放/位置动画
+    private void ApplyPose()
+    {
+        hitTilt = Mathf.MoveTowards(hitTilt, 0f, Time.deltaTime * 55f);
+        float lean = currentState == State.Moving
+            ? moveLean + Mathf.Sin((Time.time + bobPhase) * 7.5f) * 2f
+            : 0f;
+        float breath = Mathf.Sin((Time.time + bobPhase) * 2.2f) * 1.2f;
+        transform.localRotation = Quaternion.Euler(0f, 0f, lean + breath + hitTilt);
+    }
+
+    public void ReactToHit()
+    {
+        hitTilt = Random.Range(-16f, 16f);
     }
 
     /// <summary>
@@ -208,15 +268,26 @@ public class MonsterAI : MonoBehaviour
             return;
         }
 
-        // 遍历所有可攻击的建筑和塔
+        // 遍历所有可攻击的建筑和塔；已挤满的目标加距离惩罚，避免全挤一栋
         foreach(var building in buildings)
         {
             if (building == null) continue;
 
             float distance = Vector3.Distance(transform.position, building.transform.position);
-            if (distance < minDistance)
+            int crowd = 0;
+            List<MonsterAI> monsters = FinaleManager.Instance.activeMonsters;
+            if (monsters != null)
             {
-                minDistance = distance;
+                for (int i = 0; i < monsters.Count; i++)
+                {
+                    MonsterAI other = monsters[i];
+                    if (other != null && other != this && other.targetBuilding == building) crowd++;
+                }
+            }
+            float score = distance + Mathf.Max(0, crowd - 2) * 0.8f;
+            if (score < minDistance)
+            {
+                minDistance = score;
                 closest = building;
             }
         }
@@ -249,6 +320,7 @@ public class MonsterAI : MonoBehaviour
             Vector3 push = Separation();
             if (push != Vector3.zero) direction = (direction + push * 0.4f).normalized;
             transform.position = Vector3.MoveTowards(transform.position, transform.position + direction, moveSpeed * Time.deltaTime);
+            moveLean = Mathf.Clamp(-direction.x * 7f, -7f, 7f);
         }
         else
         {
@@ -292,6 +364,7 @@ public class MonsterAI : MonoBehaviour
         {
             transform.position += push * (moveSpeed * 0.35f) * Time.deltaTime;
         }
+        moveLean = Mathf.MoveTowards(moveLean, 0f, Time.deltaTime * 30f);
 
         attackTimer -= Time.deltaTime;
         if (attackTimer <= 0)
@@ -333,18 +406,38 @@ public class MonsterAI : MonoBehaviour
         }
 
         Vector3 targetPosition = targetBuilding.transform.position + personalOffset;
-        Vector3 lungePosition = originalPosition + (targetPosition - originalPosition).normalized * 0.35f;
+        Vector3 lungeDir = (targetPosition - originalPosition).normalized;
+        Vector3 lungePosition = originalPosition + lungeDir * 0.35f;
+        float tiltSign = lungeDir.x >= 0f ? -1f : 1f;
+        hitTilt = 0f;
+
+        // 先蓄力后仰再扑出，攻击有前摇，密集怪群也能看清节奏
+        float timer = 0f;
+        const float windup = 0.12f;
+        Vector3 windupPos = originalPosition - lungeDir * 0.06f;
+        float windupTilt = -tiltSign * 8f;
+        while (timer < windup)
+        {
+            timer += Time.deltaTime;
+            float k = Mathf.Clamp01(timer / windup);
+            transform.position = Vector3.Lerp(originalPosition, windupPos, k);
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(0f, windupTilt, k));
+            yield return null;
+        }
 
         // 向前冲
-        float lungeDuration = 0.1f;
-        float timer = 0f;
+        float lungeDuration = 0.09f;
+        timer = 0f;
         while (timer < lungeDuration)
         {
-            transform.position = Vector3.Lerp(originalPosition, lungePosition, timer / lungeDuration);
             timer += Time.deltaTime;
+            float k = Mathf.Clamp01(timer / lungeDuration);
+            transform.position = Vector3.Lerp(windupPos, lungePosition, k);
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(windupTilt, tiltSign * 6f, k));
             yield return null;
         }
         transform.position = lungePosition;
+        transform.localRotation = Quaternion.Euler(0f, 0f, tiltSign * 6f);
 
         // 造成伤害
         if (targetBuilding != null)
@@ -359,11 +452,14 @@ public class MonsterAI : MonoBehaviour
         timer = 0f;
         while (timer < returnDuration)
         {
-            transform.position = Vector3.Lerp(lungePosition, originalPosition, timer / returnDuration);
+            float k = Mathf.Clamp01(timer / returnDuration);
+            transform.position = Vector3.Lerp(lungePosition, originalPosition, k);
+            transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(tiltSign * 6f, 0f, k));
             timer += Time.deltaTime;
             yield return null;
         }
         transform.position = originalPosition;
+        transform.localRotation = Quaternion.identity;
         
         // 重置计时器和状态
         attackTimer = FinaleManager.Instance.monsterAttackSpeed;
@@ -420,7 +516,7 @@ public class MonsterAI : MonoBehaviour
         // 2. 在当前位置生成一个居民
         if (residentPrefab != null)
         {
-            Instantiate(residentPrefab, transform.position, transform.rotation);
+            Instantiate(residentPrefab, transform.position, Quaternion.identity);
             AudioManager.PlaySfx("unlock", 0.6f, 1.15f);
             FeedbackFx.Crystal(transform.position + Vector3.up * 0.2f, new Color(0.6f, 1f, 0.75f, 0.95f), 10, 0.8f);
         }

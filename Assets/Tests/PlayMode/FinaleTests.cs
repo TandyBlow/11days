@@ -239,6 +239,14 @@ public class FinaleTests
             Assert.That(monster.TintFactor, Is.InRange(0.9f, 1f), "怪物明度抖动超出范围");
             Assert.IsNotNull(monster.transform.Find("MonsterShadow"), "怪物缺少地面阴影");
         }
+
+        List<MonsterAI> aliveMonsters = finale.activeMonsters.Where(m => m != null).ToList();
+        int distinctSizes = aliveMonsters
+            .Select(m => Mathf.RoundToInt(m.transform.localScale.x * 100f))
+            .Distinct()
+            .Count();
+        Assert.GreaterOrEqual(distinctSizes, 2, "怪物体型完全一致，密集时缺乏层次");
+        Assert.IsTrue(aliveMonsters.Any(m => m.GetComponent<SpriteRenderer>().flipX), "没有镜像朝向的怪物");
     }
 
     // ---------------------------------------------------------------- F4
@@ -305,6 +313,51 @@ public class FinaleTests
         yield return null;
         yield return null;
         Assert.IsNull(Object.FindObjectOfType<WorldHealthBar>(), "建筑销毁后血条未清理");
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_WorldHealthBar_HidesWhenBattleCalm()
+    {
+        yield return LoadGameScene();
+        var go = new GameObject("HealthBarCalmProbe");
+        var spriteRenderer = go.AddComponent<SpriteRenderer>();
+        spriteRenderer.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        var health = go.AddComponent<Health>();
+        health.Initialize(320f, null);
+        var bar = WorldHealthBar.Attach(health);
+
+        health.TakeDamage(60f);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(bar.IsVisible, "受伤瞬间血条应出现");
+
+        yield return new WaitForSeconds(2.4f);
+        Assert.IsFalse(bar.IsVisible, "平静 2.4 秒后血条应自动隐藏");
+
+        Object.Destroy(go);
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Finale_Tracer_FadesAndCleansUp()
+    {
+        yield return LoadGameScene();
+        FeedbackFx.Tracer(Vector3.zero, Vector3.right, new Color(1f, 0.8f, 0.4f, 0.8f), 0.12f);
+        yield return null;
+
+        GameObject tracer = GameObject.Find("[Tracer]");
+        Assert.IsNotNull(tracer, "弹道线未生成");
+        var line = tracer.GetComponent<LineRenderer>();
+        Assert.IsNotNull(line, "弹道线缺少 LineRenderer");
+        Assert.AreEqual(2, line.positionCount, "弹道线端点数量不对");
+
+        float waited = 0f;
+        while (waited < 0.4f)
+        {
+            waited += Time.deltaTime;
+            yield return null;
+        }
+        Assert.IsNull(GameObject.Find("[Tracer]"), "弹道线未按时销毁");
     }
 
     // ---------------------------------------------------------------- F5
