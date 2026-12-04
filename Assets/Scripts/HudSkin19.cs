@@ -175,7 +175,7 @@ public class HudSkin19 : MonoBehaviour
         root.pivot = new Vector2(0f, 1f);
         if (t.Id == UiTheme19.ThemeId.Washi)
         {
-            root.anchoredPosition = new Vector2(22f, -116f);
+            root.anchoredPosition = new Vector2(22f, -108f);
             root.sizeDelta = new Vector2(82f, 4f);
         }
         else if (t.Id == UiTheme19.ThemeId.PictureBook)
@@ -229,7 +229,7 @@ public class HudSkin19 : MonoBehaviour
         if (t.Id == UiTheme19.ThemeId.Washi)
         {
             pr.sizeDelta = new Vector2(94f, 94f);
-            pr.anchoredPosition = new Vector2(16f, -18f);
+            pr.anchoredPosition = new Vector2(16f, -10f);
         }
         else if (t.Id == UiTheme19.ThemeId.PictureBook)
         {
@@ -544,9 +544,10 @@ public class HudSkin19 : MonoBehaviour
             var img = supplyRect.GetComponent<Image>();
             if (img != null)
             {
-                img.sprite = UiKit.ButtonSprite;
+                img.sprite = t.Id == UiTheme19.ThemeId.Washi ? t.Button : UiKit.ButtonSprite;
                 img.type = Image.Type.Sliced;
-                img.color = glass ? new Color(0.06f, 0.1f, 0.13f, 0.94f) : new Color(1f, 0.97f, 0.9f, 1f);
+                img.color = glass ? new Color(0.06f, 0.1f, 0.13f, 0.94f)
+                    : t.Id == UiTheme19.ThemeId.Washi ? Color.white : new Color(1f, 0.97f, 0.9f, 1f);
             }
             var text = supplyRect.Find("Text")?.GetComponent<TMP_Text>();
             if (text != null) { text.color = glass ? t.Ink : new Color(0.33f, 0.28f, 0.22f); text.fontSize = 22f; }
@@ -560,9 +561,10 @@ public class HudSkin19 : MonoBehaviour
             var img = focusRect.GetComponent<Image>();
             if (img != null)
             {
-                img.sprite = UiKit.ButtonSprite;
+                img.sprite = t.Id == UiTheme19.ThemeId.Washi ? t.Button : UiKit.ButtonSprite;
                 img.type = Image.Type.Sliced;
-                img.color = glass ? new Color(0.06f, 0.12f, 0.14f, 0.92f) : new Color(0.93f, 0.98f, 0.92f, 1f);
+                img.color = glass ? new Color(0.06f, 0.12f, 0.14f, 0.92f)
+                    : t.Id == UiTheme19.ThemeId.Washi ? Color.white : new Color(0.93f, 0.98f, 0.92f, 1f);
             }
             var text = focusRect.Find("Text")?.GetComponent<TMP_Text>();
             if (text != null) { text.color = glass ? t.Accent : new Color(0.18f, 0.45f, 0.4f); text.fontSize = 21f; }
@@ -585,11 +587,11 @@ public class HudSkin19 : MonoBehaviour
         var img = b.GetComponent<Image>();
         if (img != null)
         {
-            img.sprite = UiKit.ButtonSprite;
+            img.sprite = t.Id == UiTheme19.ThemeId.Washi ? t.Button : UiKit.ButtonSprite;
             img.type = Image.Type.Sliced;
             img.color = t.Id == UiTheme19.ThemeId.NightGlass
                 ? new Color(0.08f, 0.14f, 0.18f, 0.96f)
-                : new Color(1f, 0.965f, 0.89f, 1f);
+                : t.Id == UiTheme19.ThemeId.Washi ? Color.white : new Color(1f, 0.965f, 0.89f, 1f);
         }
         var text = b.GetComponentInChildren<TMP_Text>(true);
         if (text != null)

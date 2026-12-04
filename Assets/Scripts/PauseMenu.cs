@@ -56,15 +56,15 @@ public class PauseMenu : MonoBehaviour
         rt.pivot = new Vector2(1f, 1f);
         rt.anchoredPosition = new Vector2(-26f, -26f);
         rt.sizeDelta = new Vector2(78f, 78f);
-        var img = UiKit.AddImage(rt, UiKit.DotSprite, new Color(0.16f, 0.13f, 0.1f, 0.35f), true);
-        img.type = Image.Type.Simple;
+        var img = UiKit.AddImage(rt, UiTheme19.Active.Button, Color.white, true);
+        img.type = Image.Type.Sliced;
         var btn = rt.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
         rt.gameObject.AddComponent<UiSound>();
         btn.onClick.AddListener(TogglePause);
 
         var label = UiKit.CreateText(rt, "Icon", "II", 30f, new Vector2(0f, 2f), new Vector2(60f, 50f),
-            new Color(1f, 0.97f, 0.9f), TextAlignmentOptions.Center);
+            UiTheme19.Active.Ink, TextAlignmentOptions.Center);
         label.enableWordWrapping = false;
         pauseButtonRect = rt;
     }
@@ -157,6 +157,7 @@ public class PauseMenu : MonoBehaviour
 
         UiKit.CreateText(panel, "Hint", "进度会在每天结束时自动保存", 24f, new Vector2(0f, -290f),
             new Vector2(500f, 36f), new Color(0.5f, 0.44f, 0.37f));
+        WashiSkin19.ApplyPanel(panel);
     }
 
     private void UpdateInfo()

@@ -76,6 +76,7 @@ public static class OverlayPanels
             AudioManager.PlaySfx("ui_click", 0.8f);
             HideSettings();
         }, 36f);
+        WashiSkin19.ApplyPanel(panel);
     }
 
     public static void HideSettings()
@@ -117,6 +118,7 @@ public static class OverlayPanels
             AudioManager.PlaySfx("ui_click", 0.8f);
             HideHelp();
         }, 34f);
+        WashiSkin19.ApplyPanel(panel);
     }
 
     public static void HideHelp()

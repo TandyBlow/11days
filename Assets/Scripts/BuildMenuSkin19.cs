@@ -57,6 +57,7 @@ public static class BuildMenuSkin19
         rt.sizeDelta = new Vector2(240f, 28f);
         title.alignment = TextAlignmentOptions.Right;
         title.enableWordWrapping = false;
+        if (t.Id == UiTheme19.ThemeId.Washi) rt.anchoredPosition = new Vector2(-26f, -46f);
         if (t.Id == UiTheme19.ThemeId.NightGlass)
         {
             title.text = "B U I L D";
@@ -68,7 +69,7 @@ public static class BuildMenuSkin19
             title.text = "建 造";
             title.fontSize = 22f;
             title.characterSpacing = 4f;
-            title.color = new Color(0.98f, 0.92f, 0.8f, 0.9f);
+            title.color = t.Ink;
         }
         else
         {
@@ -118,21 +119,25 @@ public static class BuildMenuSkin19
             tab.SelectedColor = Color.white;
             tab.DeselectedColor = Color.white;
 
+            bool compactTab = t.Id == UiTheme19.ThemeId.NightGlass
+                || (t.Id == UiTheme19.ThemeId.Washi && !t.VerticalTabs);
+            bool washiTab = t.Id == UiTheme19.ThemeId.Washi && compactTab;
             TMP_Text label = rt.Find("Label")?.GetComponent<TMP_Text>();
             if (label != null)
             {
-                label.fontSize = t.VerticalTabs ? 24f : t.Id == UiTheme19.ThemeId.NightGlass ? 17f : 27f;
+                label.fontSize = t.VerticalTabs ? 24f : washiTab ? 19f
+                    : t.Id == UiTheme19.ThemeId.NightGlass ? 17f : 27f;
                 label.color = t.TabText(tab.Toggle.isOn);
-                label.alignment = t.VerticalTabs || t.Id != UiTheme19.ThemeId.NightGlass
-                    ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
+                label.alignment = compactTab ? TextAlignmentOptions.Center : TextAlignmentOptions.Left;
                 var lr = label.rectTransform;
-                lr.anchorMin = lr.anchorMax = new Vector2(0f, 0.5f);
-                lr.pivot = new Vector2(0f, 0.5f);
+                lr.anchorMin = lr.anchorMax = compactTab ? new Vector2(0.5f, 1f) : new Vector2(0f, 0.5f);
+                lr.pivot = lr.anchorMin;
                 lr.anchoredPosition = t.VerticalTabs ? new Vector2(58f, 0f)
+                    : washiTab ? new Vector2(0f, -48f)
                     : t.Id == UiTheme19.ThemeId.NightGlass ? new Vector2(0f, -26f)
                     : new Vector2(56f, 0f);
                 lr.sizeDelta = t.VerticalTabs ? new Vector2(52f, 68f)
-                    : t.Id == UiTheme19.ThemeId.NightGlass ? new Vector2(88f, 22f)
+                    : compactTab ? new Vector2(88f, 22f)
                     : new Vector2(86f, 60f);
             }
 
@@ -147,16 +152,18 @@ public static class BuildMenuSkin19
             icon.preserveAspect = true;
             icon.color = t.Id == UiTheme19.ThemeId.NightGlass
                 ? (tab.Toggle.isOn ? t.Accent : new Color(0.62f, 0.78f, 0.8f, 0.8f))
-                : (tab.Toggle.isOn ? t.Ink : new Color(t.Muted.r, t.Muted.g, t.Muted.b, 0.8f));
+                : washiTab
+                    ? (tab.Toggle.isOn ? t.Accent : new Color(t.Muted.r, t.Muted.g, t.Muted.b, 0.8f))
+                    : (tab.Toggle.isOn ? t.Ink : new Color(t.Muted.r, t.Muted.g, t.Muted.b, 0.8f));
             var irt = icon.rectTransform;
-            irt.anchorMin = irt.anchorMax = t.VerticalTabs || t.Id != UiTheme19.ThemeId.NightGlass
-                ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 1f);
+            irt.anchorMin = irt.anchorMax = compactTab ? new Vector2(0.5f, 1f) : new Vector2(0f, 0.5f);
             irt.pivot = irt.anchorMin;
             irt.anchoredPosition = t.VerticalTabs ? new Vector2(12f, 0f)
+                : washiTab ? new Vector2(0f, -8f)
                 : t.Id == UiTheme19.ThemeId.NightGlass ? new Vector2(0f, -10f)
                 : new Vector2(12f, 0f);
-            irt.sizeDelta = t.Id == UiTheme19.ThemeId.NightGlass
-                ? new Vector2(38f, 38f) : new Vector2(36f, 36f);
+            irt.sizeDelta = washiTab ? new Vector2(32f, 32f)
+                : t.Id == UiTheme19.ThemeId.NightGlass ? new Vector2(38f, 38f) : new Vector2(36f, 36f);
             icon.rectTransform.SetAsLastSibling();
             label?.rectTransform.SetAsLastSibling();
 
@@ -232,6 +239,8 @@ public class ThemeTabWatcher19 : MonoBehaviour
         if (icon != null)
             icon.color = theme.Id == UiTheme19.ThemeId.NightGlass
                 ? (last ? theme.Accent : new Color(0.62f, 0.78f, 0.8f, 0.8f))
-                : (last ? theme.Ink : new Color(theme.Muted.r, theme.Muted.g, theme.Muted.b, 0.8f));
+                : theme.Id == UiTheme19.ThemeId.Washi
+                    ? (last ? theme.Accent : new Color(theme.Muted.r, theme.Muted.g, theme.Muted.b, 0.8f))
+                    : (last ? theme.Ink : new Color(theme.Muted.r, theme.Muted.g, theme.Muted.b, 0.8f));
     }
 }

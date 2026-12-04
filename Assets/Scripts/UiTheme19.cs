@@ -19,7 +19,7 @@ public static class UiTheme19
             if (!loaded)
             {
                 loaded = true;
-                current = (ThemeId)Mathf.Clamp(PlayerPrefs.GetInt("ui.theme19", 2), 0, All.Length - 1);
+                current = (ThemeId)Mathf.Clamp(PlayerPrefs.GetInt("ui.theme20", 0), 0, All.Length - 1);
             }
             return current;
         }
@@ -38,7 +38,7 @@ public static class UiTheme19
     {
         current = id;
         loaded = true;
-        PlayerPrefs.SetInt("ui.theme19", (int)id);
+        PlayerPrefs.SetInt("ui.theme20", (int)id);
         PlayerPrefs.Save();
         data = Theme19.Create(id);
         HudSkin19.RefreshAll();
@@ -89,15 +89,22 @@ public static class UiTheme19
         public float HudWidth;
         public float HudHeight;
 
-        private Sprite panel, card, tabOn, tabOff, build, hud, banner, stamp;
+        private Sprite panel, card, tabOn, tabOff, build, hud, banner, stamp, button;
 
-        public Sprite Panel => panel != null ? panel : panel = UiTheme19.Load(idPrefix + "_panel_9s");
-        public Sprite Card => card != null ? card : card = UiTheme19.Load(idPrefix + "_card_9s");
-        public Sprite TabOn => tabOn != null ? tabOn : tabOn = UiTheme19.Load(idPrefix + "_tab_on");
-        public Sprite TabOff => tabOff != null ? tabOff : tabOff = UiTheme19.Load(idPrefix + "_tab_off");
+        public Sprite Panel => panel != null ? panel : panel = UiTheme19.Load(
+            Id == ThemeId.Washi ? "a_panel_thin_9s" : idPrefix + "_panel_9s");
+        public Sprite Card => card != null ? card : card = UiTheme19.Load(
+            Id == ThemeId.Washi ? "a_card_row" : idPrefix + "_card_9s");
+        public Sprite TabOn => tabOn != null ? tabOn : tabOn = UiTheme19.Load(
+            Id == ThemeId.Washi ? "a_tab_row_on" : idPrefix + "_tab_on");
+        public Sprite TabOff => tabOff != null ? tabOff : tabOff = UiTheme19.Load(
+            Id == ThemeId.Washi ? "a_tab_row_off" : idPrefix + "_tab_off");
         public Sprite Build => build != null ? build : build = UiTheme19.Load(idPrefix + "_build");
-        public Sprite Hud => hud != null ? hud : hud = UiTheme19.Load(idPrefix + "_hud");
+        public Sprite Hud => hud != null ? hud : hud = UiTheme19.Load(
+            Id == ThemeId.Washi ? "a_hud_thin" : idPrefix + "_hud");
         public Sprite Banner => banner != null ? banner : banner = UiTheme19.Load(idPrefix + "_banner");
+        public Sprite Button => button != null ? button : button = Id == ThemeId.Washi
+            ? UiTheme19.Load("a_button_9s") : UiTheme19.Load(idPrefix + "_build");
         public Sprite Stamp => stamp != null ? stamp : stamp = Id == ThemeId.Washi ? UiTheme19.Load("a_stamp") : null;
 
         private string idPrefix => Id == ThemeId.Washi ? "a" : Id == ThemeId.PictureBook ? "b" : "c";
@@ -135,20 +142,20 @@ public static class UiTheme19
                 t.Positive = new Color(0.2f, 0.47f, 0.3f);
                 t.Negative = new Color(0.68f, 0.2f, 0.16f);
                 t.Shadow = new Color(0.12f, 0.08f, 0.05f, 0.35f);
-                t.CardSize = new Vector2(232f, 330f);
-                t.PanelHeight = 440f;
+                t.CardSize = new Vector2(356f, 176f);
+                t.PanelHeight = 312f;
                 t.PanelRight = 24f;
-                t.VerticalTabs = true;
-                t.TabSize = new Vector2(112f, 72f);
-                t.TabGap = 6f;
-                t.TabStrip = 146f;
-                t.ScrollTop = 18f;
-                t.NameSize = 34f;
-                t.CostSize = 27f;
+                t.VerticalTabs = false;
+                t.TabSize = new Vector2(96f, 84f);
+                t.TabGap = 8f;
+                t.TabStrip = 84f;
+                t.ScrollTop = 100f;
+                t.NameSize = 30f;
+                t.CostSize = 26f;
                 t.EffectSize = 20f;
-                t.BuildButtonSize = 168f;
+                t.BuildButtonSize = 160f;
                 t.HudWidth = 880f;
-                t.HudHeight = 128f;
+                t.HudHeight = 112f;
             }
             else if (id == ThemeId.PictureBook)
             {

@@ -108,6 +108,17 @@ def draw_wood(size, base, seed, horizontal=True):
     return Image.fromarray(np.uint8(np.clip(arr, 0, 255)), "RGBA")
 
 
+def rounded_mask_wh(w, h, radius, inset=0):
+    big = (w * SS, h * SS)
+    mask = Image.new("L", big, 0)
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle(
+        [inset * SS, inset * SS, big[0] - 1 - inset * SS, big[1] - 1 - inset * SS],
+        radius=radius * SS, fill=255,
+    )
+    return mask.resize((w, h), Image.LANCZOS)
+
+
 def outline(img, radius, inset, color, width):
     big = img.size[0] * SS
     layer = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -214,6 +225,73 @@ def theme_a():
     d.ellipse([2, 2, 94, 94], fill=rgba("#b4472e", 235), outline=rgba("#7d2a1a", 255), width=3)
     d.ellipse([10, 10, 86, 86], outline=rgba("#f4e8d0", 170), width=2)
     save("a_stamp", out)
+
+
+# ---------------------------------------------------------------- theme A compact
+
+def theme_a_compact():
+    # thin wood/paper panel for the compact build bar
+    size = 512
+    wood = draw_wood(size, rgba("#3b2a1e"), 71)
+    paper, _ = draw_paper(size, 18, 0, rgba("#f4e8d0"), 72)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(wood, (0, 0), rounded_mask(size, 34, 2))
+    inset = size - 36
+    out.paste(paper.resize((inset, inset), Image.LANCZOS), (18, 18),
+              rounded_mask(inset, 18, 0))
+    out.alpha_composite(outline(out, 31, 6, rgba("#c9a25a", 190), 1))
+    out.alpha_composite(outline(out, 21, 16, rgba("#c9a25a", 110), 1))
+    out.alpha_composite(outline(out, 19, 19, rgba("#2a1c12", 90), 1))
+    save("a_panel_thin_9s", out, border=40)
+
+    # landscape paper card; 1:1 with the 356x176 UI card, so no 9-slice distortion
+    w, h = 712, 352
+    paper, _ = draw_paper(512, 18, 0, rgba("#f8eedb"), 81)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(paper.resize((w, h), Image.LANCZOS), (0, 0), rounded_mask_wh(w, h, 22, 1))
+    out.alpha_composite(outline_img(out, 20, 5, rgba("#9a7449", 210), 2))
+    out.alpha_composite(outline_img(out, 16, 12, rgba("#d8b878", 110), 1))
+    tint = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(tint)
+    draw.rounded_rectangle([6, 18, 228, h - 18], radius=10, fill=rgba("#d8b878", 42))
+    draw.line([(232, 22), (232, h - 22)], fill=rgba("#b08a55", 130), width=2)
+    out.alpha_composite(tint)
+    save("a_card_row", out)
+
+    for name, on in (("a_tab_row_on", True), ("a_tab_row_off", False)):
+        w, h = 192, 168
+        base = rgba("#f6ebd4") if on else rgba("#e9dcc2")
+        paper, _ = draw_paper(192, 16, 0, base, 84 if on else 85)
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        out.paste(paper.resize((w, h), Image.LANCZOS), (0, 0), rounded_mask_wh(w, h, 14, 1))
+        edge = rgba("#b4472e", 220) if on else rgba("#8a6a45", 200)
+        out.alpha_composite(outline_img(out, 12, 3, edge, 2))
+        out.alpha_composite(outline_img(out, 9, 8, rgba("#c9a25a", 110 if on else 70), 1))
+        if on:
+            stripe = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            ImageDraw.Draw(stripe).rectangle([8, 8, 13, h - 8], fill=rgba("#b4472e", 190))
+            out.alpha_composite(stripe)
+        save(name, out)
+
+    # paper plaque for pause/settings/main-menu buttons
+    w, h = 360, 100
+    paper, _ = draw_paper(360, 18, 0, rgba("#f6ebd4"), 91)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(paper.resize((w, h), Image.LANCZOS), (0, 0), rounded_mask_wh(w, h, 18, 2))
+    out.alpha_composite(outline_img(out, 16, 5, rgba("#9a7449", 220), 2))
+    out.alpha_composite(outline_img(out, 13, 10, rgba("#d8b878", 100), 1))
+    save("a_button_9s", out, border=30)
+
+    # slim HUD plate
+    w, h = 1024, 120
+    wood = draw_wood(1024, rgba("#3b2a1e"), 95).resize((w, h), Image.LANCZOS)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(wood, (0, 0), rounded_mask_wh(w, h, 22, 0))
+    paper, _ = draw_paper(1024, 16, 0, rgba("#f4e8d0"), 96)
+    out.paste(paper.resize((w - 28, h - 24), Image.LANCZOS), (14, 12),
+              rounded_mask_wh(w - 28, h - 24, 14, 0))
+    out.alpha_composite(outline_img(out, 26, 4, rgba("#c9a25a", 150), 2))
+    save("a_hud_thin", out)
 
 
 # ---------------------------------------------------------------- theme B
@@ -580,6 +658,7 @@ def contact_sheet():
 
 if __name__ == "__main__":
     theme_a()
+    theme_a_compact()
     theme_b()
     theme_c()
     icons()

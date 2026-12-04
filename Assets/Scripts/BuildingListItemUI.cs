@@ -107,10 +107,10 @@ public class BuildingListItemUI : MonoBehaviour
         if (bg != null)
         {
             bg.sprite = theme.Card;
-            bg.type = Image.Type.Sliced;
+            bg.type = theme.Id == UiTheme19.ThemeId.Washi ? Image.Type.Simple : Image.Type.Sliced;
             bg.color = Color.white;
         }
-        bool row = theme.Id == UiTheme19.ThemeId.NightGlass;
+        bool row = theme.Id != UiTheme19.ThemeId.PictureBook;
         if (iconImage != null)
         {
             iconImage.preserveAspect = true;

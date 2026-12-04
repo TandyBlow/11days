@@ -60,9 +60,7 @@ public class MusicCredits : MonoBehaviour
         var dim = UiKit.AddImage(root, null, new Color(0.03f, 0.03f, 0.04f, 0.78f));
         dim.raycastTarget = true;
 
-        var card = UiKit.CreateRect("Card", root);
-        card.sizeDelta = new Vector2(1180f, 620f);
-        UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.98f, 0.93f, 0.98f));
+        var card = UiKit.CreatePanel(root, "Card", new Vector2(1180f, 620f));
 
         UiKit.CreateText(card, "Title", "素材鸣谢", 40f, new Vector2(0f, 240f),
             new Vector2(800f, 60f), UiKit.Ink);
@@ -84,5 +82,6 @@ public class MusicCredits : MonoBehaviour
         var close = UiKit.CreateButton(card, "关闭", new Vector2(220f, 60f), new Vector2(0f, -250f), Toggle, 24f);
         var label = close.GetComponentInChildren<TextMeshProUGUI>();
         if (label != null) label.color = UiKit.Ink;
+        WashiSkin19.ApplyPanel(card);
     }
 }

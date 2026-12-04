@@ -456,12 +456,12 @@ public class FinalePresentation : MonoBehaviour
             reversalGroup.alpha = Mathf.Clamp01(t / 0.45f);
             yield return null;
         }
-        StartCoroutine(FadeImage(reversalBackdrop, 1f, 0.8f));
+        StartCoroutine(FadeImage(reversalBackdrop, 1f, 0.12f));
 
-        float signGoneAt = 1.8f;
-        float faceInAt = 2.6f;
-        float faceOutAt = 4.8f;
-        float endAt = 5.6f;
+        float signGoneAt = 0.8f;
+        float faceInAt = 1.8f;
+        float faceOutAt = 4.4f;
+        float endAt = 5.2f;
         float elapsed = 0f;
         while (elapsed < endAt)
         {
@@ -762,6 +762,8 @@ public class FinalePresentation : MonoBehaviour
 
         endingBarTop = MakeEndingBar(root, 500f);
         endingBarBottom = MakeEndingBar(root, -500f);
+        endingBarBottom.rectTransform.anchoredPosition = new Vector2(0f, -460f);
+        endingBarBottom.rectTransform.sizeDelta = new Vector2(2100f, 190f);
 
         endingMemoryLabel = UiKit.CreateText(root, "MemoryLabel", "第一日", 28f,
             new Vector2(0f, 398f), new Vector2(320f, 44f), new Color(0.95f, 0.88f, 0.76f, 1f));
@@ -802,12 +804,12 @@ public class FinalePresentation : MonoBehaviour
         endingDivider = UiKit.AddImage(dividerRT, null, new Color(1f, 1f, 1f, 0.3f));
         endingDivider.raycastTarget = false;
 
-        endingBody = UiKit.CreateText(root, "EndBody", "", 34f, new Vector2(300f, -150f),
-            new Vector2(1100f, 220f), new Color(0.93f, 0.91f, 0.85f), TextAlignmentOptions.Left);
-        endingBody.lineSpacing = 14f;
+        endingBody = UiKit.CreateText(root, "EndBody", "", 30f, new Vector2(0f, -470f),
+            new Vector2(1640f, 150f), new Color(0.93f, 0.91f, 0.85f), TextAlignmentOptions.Center);
+        endingBody.lineSpacing = 6f;
 
-        endingKiraLine = UiKit.CreateText(root, "KiraLine", "", 28f, new Vector2(300f, -292f),
-            new Vector2(1100f, 44f), new Color(0.78f, 0.72f, 0.63f), TextAlignmentOptions.Left);
+        endingKiraLine = UiKit.CreateText(root, "KiraLine", "", 26f, new Vector2(0f, -378f),
+            new Vector2(1640f, 32f), new Color(0.78f, 0.72f, 0.63f), TextAlignmentOptions.Center);
         endingKiraLine.enableWordWrapping = false;
 
         var recapBgRT = UiKit.CreateRect("RecapPanel", root);
@@ -1113,9 +1115,12 @@ public class FinalePresentation : MonoBehaviour
         bool isTrue = kind == "true";
         bool isBad = kind == "bad";
         bool hasCg = false;
+        bool fullScene = false;
         if (hasCapture)
         {
-            Texture2D cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_cg");
+            Texture2D cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_full");
+            fullScene = cg != null;
+            if (cg == null) cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_cg");
             if (cg == null) cg = Resources.Load<Texture2D>("Ending/ending_" + kind + "_bg");
             if (cg != null)
             {
@@ -1148,13 +1153,13 @@ public class FinalePresentation : MonoBehaviour
 
         // 故事期只用下方渐变托字幕，不再压整屏色罩
         endingGradient.color = new Color(0.02f, 0.02f, 0.03f, 0f);
-        StartCoroutine(FadeImage(endingGradient, 0.56f, 1.8f));
+        StartCoroutine(FadeImage(endingGradient, fullScene ? 0.22f : 0.56f, 1.8f));
 
         endingKiraScale = 0.60f;
         endingReflectionAlpha = isBad ? 0f : 0.17f;
         endingKiraPos = new Vector2(-660f, -40f);
         endingKiraNamePos = new Vector2(-660f, -392f);
-        endingZoom = isTrue ? 1.02f : isBad ? 1.04f : 1f;
+        endingZoom = fullScene ? 1f : isTrue ? 1.02f : isBad ? 1.04f : 1f;
         // 结局优先用整张重绘立绘；场景 Kira 可能在终局被隐藏，先取图再判断可见
         string fullName = isTrue ? "relieved" : isBad ? "cold" : "happy";
         Sprite fullPortrait = Resources.Load<Sprite>("Kira/ExprFull_" + fullName);
@@ -1204,11 +1209,11 @@ public class FinalePresentation : MonoBehaviour
                     if (child.name.StartsWith("Kira") || child.name == "MouthPatch")
                         child.gameObject.SetActive(false);
             }
-            StartCoroutine(FadeEndingKira(1.1f));
+            if (!fullScene) StartCoroutine(FadeEndingKira(1.1f));
         }
         if (endingKiraName != null)
         {
-            endingKiraName.gameObject.SetActive(showKira);
+            endingKiraName.gameObject.SetActive(showKira && !fullScene);
             endingKiraName.color = new Color(0.86f, 0.8f, 0.7f);
             endingKiraName.alpha = 0f;
         }
@@ -1233,12 +1238,12 @@ public class FinalePresentation : MonoBehaviour
         if (endingStoryBacking != null)
         {
             endingStoryBacking.color = new Color(0.02f, 0.02f, 0.03f, 0f);
-            StartCoroutine(FadeImage(endingStoryBacking, 0.55f, 1.0f));
+            StartCoroutine(FadeImage(endingStoryBacking, fullScene ? 0f : 0.55f, 1.0f));
         }
         if (endingTitleShade != null)
         {
             endingTitleShade.color = new Color(0.02f, 0.02f, 0.03f, 0f);
-            StartCoroutine(FadeImage(endingTitleShade, 0.34f, 1.0f));
+            StartCoroutine(FadeImage(endingTitleShade, fullScene ? 0.30f : 0.34f, 1.0f));
         }
 
         Color statsInk = new Color(0.28f, 0.22f, 0.17f);
@@ -1251,9 +1256,9 @@ public class FinalePresentation : MonoBehaviour
         endingRecap.alpha = 0f;
         endingStats.color = new Color(0.36f, 0.31f, 0.25f);
         endingStats.alpha = 0f;
-        endingRecapBg.sprite = UiKit.PanelSprite;
+        endingRecapBg.sprite = UiTheme19.Active.Panel;
         endingRecapBg.type = Image.Type.Sliced;
-        endingRecapBg.color = new Color(1f, 0.97f, 0.9f, 0f);
+        endingRecapBg.color = new Color(1f, 1f, 1f, 0f);
 
         KiraLineEvent endEvent = isTrue ? KiraLineEvent.TrueEnd
                               : isBad ? KiraLineEvent.BadEnd
@@ -1294,13 +1299,18 @@ public class FinalePresentation : MonoBehaviour
             cg.interactable = false;
             cg.blocksRaycasts = false;
             var buttonImage = buttonGroup.GetComponent<Image>();
-            Color tealButton = new Color(0.2f, 0.44f, 0.4f);
-            Color tealHover = new Color(0.29f, 0.57f, 0.51f);
-            if (buttonImage != null) buttonImage.color = tealButton;
+            Color plate = Color.white;
+            Color plateHover = new Color(1f, 0.96f, 0.86f);
+            if (buttonImage != null)
+            {
+                buttonImage.sprite = UiTheme19.Active.Button;
+                buttonImage.type = Image.Type.Sliced;
+                buttonImage.color = plate;
+            }
             var feedback = buttonGroup.GetComponent<MenuButtonFeedback>();
-            if (feedback != null) feedback.Initialize(1.04f, 0.97f, tealButton, tealHover);
+            if (feedback != null) feedback.Initialize(1.04f, 0.97f, plate, plateHover);
             var buttonLabel = buttonGroup.GetComponentInChildren<TMP_Text>(true);
-            if (buttonLabel != null) buttonLabel.color = new Color(0.98f, 0.96f, 0.9f);
+            if (buttonLabel != null) buttonLabel.color = UiTheme19.Active.Ink;
         }
 
         StartCoroutine(FadeText(endingKicker, 1f, 0.9f));
@@ -1325,7 +1335,9 @@ public class FinalePresentation : MonoBehaviour
         if (endingTitleShade != null) StartCoroutine(FadeImage(endingTitleShade, 0f, 0.6f));
         yield return new WaitForSecondsRealtime(0.7f);
 
-        StartCoroutine(FadeImage(endingRecapBg, 0.94f, 0.8f));
+        StartCoroutine(FadeImage(endingBackground, 0f, 0.7f));
+        StartCoroutine(FadeImage(endingGradient, 0.92f, 0.7f));
+        StartCoroutine(FadeImage(endingRecapBg, 1f, 0.8f));
         StartCoroutine(FadeText(endingStatsTitle, 1f, 0.8f));
         StartCoroutine(FadeText(endingRecapLabel, 1f, 0.8f));
         yield return FadeText(endingRecap, 1f, 0.8f);
