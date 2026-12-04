@@ -84,8 +84,14 @@ Shader "Day1/CelSprite"
                 float aR = tex2D(_MainTex, i.uv + float2( texel.x, 0)).a;
                 float aD = tex2D(_MainTex, i.uv + float2(0, -texel.y)).a;
                 float aU = tex2D(_MainTex, i.uv + float2(0,  texel.y)).a;
+                // 斜向也要采样，否则 45° 边缘的轮廓会断成虚线
+                float aDL = tex2D(_MainTex, i.uv + float2(-texel.x, -texel.y)).a;
+                float aDR = tex2D(_MainTex, i.uv + float2( texel.x, -texel.y)).a;
+                float aUL = tex2D(_MainTex, i.uv + float2(-texel.x,  texel.y)).a;
+                float aUR = tex2D(_MainTex, i.uv + float2( texel.x,  texel.y)).a;
+                float minA = min(min(min(aL, aR), min(aU, aD)), min(min(aDL, aDR), min(aUL, aUR)));
 
-                float edge = step(0.35, c.a) * (1.0 - step(0.12, min(min(aL, aR), min(aD, aU))));
+                float edge = step(0.35, c.a) * (1.0 - step(0.12, minA));
 
                 float lum = dot(c.rgb, float3(0.299, 0.587, 0.114));
                 float band = floor(saturate(lum) * _Bands) / max(1.0, _Bands - 1.0);
