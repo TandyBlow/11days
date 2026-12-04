@@ -205,8 +205,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.076299, y: 3.6813312, z: 0.2}
-  m_Center: {x: -0.13652578, y: 2.7963483, z: 0}
+  m_Size: {x: 5.659998, y: 2.7526162, z: 0.2}
+  m_Center: {x: 0, y: 1.3763081, z: 0}
 --- !u!114 &8866848099893341686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -241,3 +241,5 @@ MonoBehaviour:
   plantableSprite: {fileID: 21300000, guid: 84ef61231587fda4eae06a6064d9021e, type: 3}
   growingSprite: {fileID: 21300000, guid: faec61cbd06dd724d97d6a085c3d1078, type: 3}
   harvestableSprite: {fileID: 21300000, guid: a38ed64fee1857e408c6a9064c8dd145, type: 3}
+  autoCollectFromDay: 3
+  autoCollectDelay: 12

@@ -107,8 +107,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5.66, y: 4.73, z: 0.2}
-  m_Center: {x: 0, y: 2.365, z: 0}
+  m_Size: {x: 5.659998, y: 5.206756, z: 0.2}
+  m_Center: {x: 0, y: 2.603378, z: 0}
 --- !u!114 &8202158593730134032
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,6 +143,8 @@ MonoBehaviour:
   plantableSprite: {fileID: 0}
   growingSprite: {fileID: 0}
   harvestableSprite: {fileID: 0}
+  autoCollectFromDay: 3
+  autoCollectDelay: 12
 --- !u!1 &9149887166571942249
 GameObject:
   m_ObjectHideFlags: 0

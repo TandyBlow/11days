@@ -304,27 +304,60 @@ public class CameraController : MonoBehaviour
     private void HandleTap(Vector2 screenPosition)
     {
         Ray ray = mainCamera.ScreenPointToRay(screenPosition);
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundLayerMask))
+        RaycastHit[] hits = Physics.RaycastAll(ray, 100f, groundLayerMask);
+        if (hits.Length == 0) return;
+
+        // 正交相机下所有命中的 x/y 相同；取最近点的 z 只是为了兼容以后的透视相机
+        float nearest = float.MaxValue;
+        Vector3 mapPoint = Vector3.zero;
+        foreach (RaycastHit h in hits)
         {
-            if (GameManager.Instance.CurrentState == GameState.Building)
+            if (h.distance >= nearest) continue;
+            nearest = h.distance;
+            mapPoint = h.point;
+        }
+
+        if (GameManager.Instance.CurrentState == GameState.Building)
+        {
+            BuildManager.Instance.HandleTapOnGrid(mapPoint);
+        }
+        // 【改动】在Finale状态下，点击不再触发建筑交互，但相机仍然可以移动
+        else if (GameManager.Instance.CurrentState == GameState.Normal)
+        {
+            BuildingInstance target = PickFrontmostBuilding(hits);
+            // 拆除模式下点击是“选中 / 确认拆除”，不应触发收租、种植等交互
+            if (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode)
             {
-                BuildManager.Instance.HandleTapOnGrid(hit.point);
+                BuildManager.Instance.HandleTapInDemolishMode(mapPoint, target);
             }
-            // 【改动】在Finale状态下，点击不再触发建筑交互，但相机仍然可以移动
-            else if (GameManager.Instance.CurrentState == GameState.Normal)
+            else if (target != null)
             {
-                // 拆除模式下点击是“选中 / 确认拆除”，不应触发收租、种植等交互
-                if (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode)
-                {
-                    hit.collider.TryGetComponent<BuildingInstance>(out var demolishTarget);
-                    BuildManager.Instance.HandleTapInDemolishMode(hit.point, demolishTarget);
-                }
-                else if (hit.collider.TryGetComponent<BuildingInstance>(out var buildingInstance))
-                {
-                    buildingInstance.HandleInteraction();
-                }
+                target.HandleInteraction();
             }
         }
+    }
+
+    /// <summary>
+    /// 建筑碰撞盒在等距视角里必然互相重叠。只认光标落在贴图矩形内的候选，
+    /// 再取 sortingOrder 最大的（最靠前）那栋，避免点 A 选中 B。
+    /// </summary>
+    private static BuildingInstance PickFrontmostBuilding(RaycastHit[] hits)
+    {
+        BuildingInstance best = null;
+        int bestOrder = int.MinValue;
+        foreach (RaycastHit hit in hits)
+        {
+            if (!hit.collider.TryGetComponent<BuildingInstance>(out var instance)) continue;
+            SpriteRenderer renderer = instance.GetComponent<SpriteRenderer>();
+            if (renderer == null) continue;
+            Vector3 point = hit.point;
+            point.z = renderer.bounds.center.z;
+            if (!renderer.bounds.Contains(point)) continue;
+            if (renderer.sortingOrder <= bestOrder) continue;
+            best = instance;
+            bestOrder = renderer.sortingOrder;
+        }
+        return best;
     }
 
     public IEnumerator MoveToView(Vector3 targetPosition, float targetSize, float duration)
