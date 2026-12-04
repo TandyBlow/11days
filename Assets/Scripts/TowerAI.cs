@@ -7,10 +7,11 @@ public class TowerAI : MonoBehaviour
 {
     private Health targetMonster;
     private float attackTimer;
-    private float attackRange = 10f;
+    private float attackRange = 4.5f;
 
     public Health TargetMonster => targetMonster;
     public float LastShotTime { get; private set; } = -999f;
+    public float AttackRange => attackRange;
 
     void Update()
     {

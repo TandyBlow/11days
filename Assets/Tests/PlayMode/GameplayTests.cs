@@ -177,6 +177,11 @@ public class GameplayTests
         Assert.IsNotNull(trueData, "二周目应生成真建筑");
 
         var bm = BuildManager.Instance;
+        BuildingData original = bm.buildingDatabase.allBuildings
+            .Find(b => b != null && b.name + UnlockManager.TrueVersionSuffix == trueData.name);
+        Assert.IsNotNull(original, "找不到真建筑对应的原建筑");
+        Assert.AreEqual(Mathf.RoundToInt(original.cost * 1.25f), trueData.cost,
+            "真建筑应有 25% 的防御溢价");
         var grid = bm.GetGrid();
         int x = -1, y = -1;
         for (int yy = 20; yy < 100 && x < 0; yy++)
@@ -430,12 +435,13 @@ public class GameplayTests
         yield return BuildConnectedCommercial(b => shop = b);
 
         ForceState(shop, BuildingInstance.BuildingState.waiting);
-        GameManager.Instance.population = 10000; // 售出概率约 1，20 个游戏秒足够卖空
+        GameManager.Instance.population = 10000; // 旧断言保留：本地客流不读这个全局人口
+        Assert.Greater(EconomyMath.LocalCustomers(shop), 0.5f, "商铺没有道路连通的本地顾客");
 
         int moneyBefore = GameManager.Instance.money;
         int collectedBefore = GameManager.Instance.totalMoneyCollected;
         Time.timeScale = 20f;
-        yield return new WaitForSeconds(20f);
+        yield return new WaitForSeconds(40f);
         Time.timeScale = 1f;
 
         Assert.GreaterOrEqual(GameManager.Instance.money - moneyBefore, shop.GetBuildingData().rewards,
@@ -653,37 +659,43 @@ public class GameplayTests
         changeState.Invoke(building, new object[] { state });
     }
 
+    private static bool HasRoadNeighbor(GridSystem grid, int x, int y, int w, int h)
+    {
+        return grid.GetNeighborsOfArea(x, y, w, h).Any(p =>
+        {
+            BuildingData data = p != null ? p.GetBuildingData() : null;
+            return data != null && data.buildingType == BuildingType.Road;
+        });
+    }
+
     private IEnumerator BuildConnectedCommercial(System.Action<BuildingInstance> onBuilt)
     {
         GameManager.Instance.AddMoney(1000);
         BuildManager bm = BuildManager.Instance;
         GridSystem grid = bm.GetGrid();
-        BuildingData roadData = bm.buildingDatabase.allBuildings.Find(b => b.name == "Road_01");
         BuildingData shopData = bm.buildingDatabase.allBuildings.Find(b => b.name == "Commercial_01");
-        Assert.IsNotNull(roadData);
         Assert.IsNotNull(shopData);
 
+        // 选离初始住宅最近的空地，且直接挨着已有道路，保证本地客流能到
         int x = -1, y = -1;
-        for (int yy = 6; yy < grid.height - 8 && x < 0; yy++)
+        long bestDistance = long.MaxValue;
+        for (int yy = 6; yy < grid.height - 6; yy++)
         {
-            for (int xx = 6; xx < grid.width - 8 && x < 0; xx++)
+            for (int xx = 6; xx < grid.width - 6; xx++)
             {
-                if (grid.CanBuildArea(xx, yy, 2, 2) && grid.CanBuildArea(xx, yy + 2, 4, 4))
+                if (!grid.CanBuildArea(xx, yy, 4, 4)) continue;
+                if (!HasRoadNeighbor(grid, xx, yy, 4, 4)) continue;
+                long dx = xx - 16, dy = yy - 50;
+                long distance = dx * dx + dy * dy;
+                if (distance < bestDistance)
                 {
-                    x = xx;
-                    y = yy;
+                    bestDistance = distance;
+                    x = xx; y = yy;
                 }
             }
         }
-        Assert.GreaterOrEqual(x, 0, "找不到放路和商铺的空地");
-
-        Vector3 roadPos = grid.GetWorldPosition(x, y);
-        Vector3 shopPos = grid.GetWorldPosition(x, y + 2);
-
-        GameManager.Instance.RequestEnterBuildMode(roadData);
-        bm.HandleTapOnGrid(roadPos);
-        bm.HandleTapOnGrid(roadPos);
-        yield return null;
+        Assert.GreaterOrEqual(x, 0, "找不到挨着道路的商铺空地");
+        Vector3 shopPos = grid.GetWorldPosition(x, y);
 
         GameManager.Instance.RequestEnterBuildMode(shopData);
         bm.HandleTapOnGrid(shopPos);

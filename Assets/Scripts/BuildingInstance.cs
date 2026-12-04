@@ -55,6 +55,7 @@ public class BuildingInstance : MonoBehaviour
     [SerializeField] private int autoCollectFromDay = 3;
     [SerializeField] private float autoCollectDelay = 12f;
     private float autoCollectTimer;
+    private static float lastFoodWarnTime;
 
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
@@ -249,10 +250,8 @@ public class BuildingInstance : MonoBehaviour
     private void HandleCommercialSale()
     {
         timer = EconomyMath.CommercialSellIntervalSeconds;
-        // 全城需求由人口决定，按每货收入加权分流：高级店抢到更多顾客
-        float shopWeight = EconomyMath.ShopWeight(buildingData);
-        float sellChance = EconomyMath.SellChanceWeighted(GameManager.Instance.population,
-            shopWeight, EconomyMath.OpenShopWeight());
+        // 只服务道路连通、距离内的住宅；不再按全城人口平均分
+        float sellChance = EconomyMath.LocalSellChance(this);
 
         if (Random.value < sellChance)
         {
@@ -448,25 +447,59 @@ public class BuildingInstance : MonoBehaviour
                         FeedbackFx.Crystal(transform.position + Vector3.up * 0.3f, new Color(1f, 0.88f, 0.55f, 0.9f), 6, 0.45f);
                     }
                 }
-                else // 住宅和商业
+                else if (buildingData.buildingType == BuildingType.Residential)
                 {
-                    GameManager.Instance.AddMoney(buildingData.rewards);
-                    GameManager.Instance.totalMoneyCollected += buildingData.rewards;
-                    HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
-                    if (buildingData.buildingType == BuildingType.Residential)
-                    {
-                        ChangeState(BuildingState.waiting);
-                    }
-                    else // 商业
-                    {
-                        ChangeState(BuildingState.goodsRequired);
-                    }
-                    AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
-                    FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 4);
-                    FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, $"+{buildingData.rewards}", new Color(1f, 0.86f, 0.42f));
+                    CollectResidentialRent();
+                }
+                else
+                {
+                    CollectCommercialReward();
                 }
                 break;
         }
+    }
+
+    // 住户要吃饭：每次收租消耗 population 点货物，缺粮只交一半租金
+    private void CollectResidentialRent()
+    {
+        int food = Mathf.Max(0, buildingData.population);
+        int pay = buildingData.rewards;
+        if (food > 0)
+        {
+            if (GameManager.Instance.goods >= food)
+            {
+                GameManager.Instance.AddGoods(-food);
+            }
+            else
+            {
+                pay = Mathf.Max(1, buildingData.rewards / 2);
+                FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, "缺粮", new Color(1f, 0.55f, 0.45f));
+                if (Time.unscaledTime - lastFoodWarnTime > 20f)
+                {
+                    lastFoodWarnTime = Time.unscaledTime;
+                    HudDirector.Toast("口粮不足：住宅只交一半租金");
+                }
+            }
+        }
+
+        GameManager.Instance.AddMoney(pay);
+        GameManager.Instance.totalMoneyCollected += pay;
+        HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, pay);
+        ChangeState(BuildingState.waiting);
+        AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
+        FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 4);
+        FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, $"+{pay}", new Color(1f, 0.86f, 0.42f));
+    }
+
+    private void CollectCommercialReward()
+    {
+        GameManager.Instance.AddMoney(buildingData.rewards);
+        GameManager.Instance.totalMoneyCollected += buildingData.rewards;
+        HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
+        ChangeState(BuildingState.goodsRequired);
+        AudioManager.PlaySfx("coin", 0.9f, Random.Range(0.98f, 1.04f));
+        FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 4);
+        FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, $"+{buildingData.rewards}", new Color(1f, 0.86f, 0.42f));
     }
     
     /// <summary>批量收获：只结算，不发反馈。返回货物数量。</summary>

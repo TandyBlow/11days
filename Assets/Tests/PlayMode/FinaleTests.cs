@@ -32,6 +32,151 @@ public class FinaleTests
         TestSaveIsolation.EndCase(testSaveDir);
     }
 
+    private static void AddHouses(List<BuildingSaveData> data, int count)
+    {
+        BuildManager bm = BuildManager.Instance;
+        GridSystem grid = bm.GetGrid();
+        BuildingData house = bm.FindBuildingData("Resident_01");
+        Assert.IsNotNull(house, "找不到 Resident_01");
+        var used = new List<RectInt>();
+        foreach (BuildingSaveData b in data)
+        {
+            BuildingData bd = bm.FindBuildingData(b.buildingName);
+            if (bd != null) used.Add(new RectInt(b.gridX, b.gridY, bd.width, bd.height));
+        }
+        for (int i = 0; i < count; i++)
+        {
+            Vector2Int spot = FindTowerSpot(grid, used, house.width, house.height, true);
+            data.Add(new BuildingSaveData
+            {
+                buildingName = "Resident_01",
+                gridX = spot.x,
+                gridY = spot.y,
+                currentState = BuildingInstance.BuildingState.waiting,
+            });
+            used.Add(new RectInt(spot.x, spot.y, house.width, house.height));
+        }
+    }
+
+    private static void AddTowerLayout(List<BuildingSaveData> data, bool near)
+    {
+        BuildManager bm = BuildManager.Instance;
+        GridSystem grid = bm.GetGrid();
+        BuildingData tower = bm.FindBuildingData("Decoration_01");
+        Assert.IsNotNull(tower, "找不到 Decoration_01");
+        int w = tower.width;
+        int h = tower.height;
+
+        var used = new List<RectInt>();
+        foreach (BuildingSaveData b in data)
+        {
+            BuildingData bd = bm.FindBuildingData(b.buildingName);
+            if (bd != null) used.Add(new RectInt(b.gridX, b.gridY, bd.width, bd.height));
+        }
+
+        if (!near)
+        {
+            foreach (BuildingSaveData b in data)
+            {
+                if (b.buildingName != "Decoration_01") continue;
+                Vector2Int spot = FindTowerSpot(grid, used, w, h, false);
+                b.gridX = spot.x;
+                b.gridY = spot.y;
+                used.Add(new RectInt(spot.x, spot.y, w, h));
+            }
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            Vector2Int spot = FindTowerSpot(grid, used, w, h, near);
+            data.Add(new BuildingSaveData
+            {
+                buildingName = "Decoration_01",
+                gridX = spot.x,
+                gridY = spot.y,
+                currentState = BuildingInstance.BuildingState.waiting,
+            });
+            used.Add(new RectInt(spot.x, spot.y, w, h));
+        }
+    }
+
+    private static Vector2Int FindTowerSpot(GridSystem grid, List<RectInt> used, int w, int h, bool near)
+    {
+        Vector2Int houseA = new Vector2Int(13, 50);
+        Vector2Int houseB = new Vector2Int(19, 50);
+        for (int y = 4; y < grid.height - h - 2; y++)
+        {
+            for (int x = 4; x < grid.width - w - 2; x++)
+            {
+                var rect = new RectInt(x, y, w, h);
+                if (!grid.CanBuildArea(x, y, w, h)) continue;
+                if (used.Any(r => r.Overlaps(rect))) continue;
+                int distance = Mathf.Min(
+                    Mathf.Abs(x - houseA.x) + Mathf.Abs(y - houseA.y),
+                    Mathf.Abs(x - houseB.x) + Mathf.Abs(y - houseB.y));
+                if (near ? distance > 10 : distance < 30) continue;
+                return new Vector2Int(x, y);
+            }
+        }
+        Assert.Fail(near ? "找不到靠近住宅的塔位" : "找不到远离住宅的塔位");
+        return Vector2Int.zero;
+    }
+
+    private IEnumerator MeasureLayoutLosses(List<BuildingSaveData> data, int seed, System.Action<int> onDone)
+    {
+        yield return LoadGameScene();
+        BuildManager.Instance.LoadBuildingsFromSave(data);
+        yield return null;
+        yield return null;
+
+        Random.InitState(seed);
+        Time.timeScale = 20f;
+        GameManager.Instance.JumpToFinale();
+
+        float timeout = 20f;
+        while (timeout > 0f &&
+               (FinaleManager.Instance == null || GameManager.Instance.CurrentState != GameState.Finale))
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(GameState.Finale, GameManager.Instance.CurrentState, "未进入第十日");
+        FinaleManager finale = FinaleManager.Instance;
+
+        timeout = 20f;
+        while (finale.TotalSpawned == 0 && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < 45f && GameManager.Instance.CurrentState == GameState.Finale)
+        {
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        int remaining = finale != null ? finale.activeBuildings.Count : 0;
+        float houseIntegrity = 0f;
+        int towersAlive = 0;
+        if (finale != null)
+        {
+            foreach (Health health in finale.activeBuildings)
+            {
+                if (health == null) continue;
+                if (health.GetComponent<TowerAI>() != null) { towersAlive++; continue; }
+                houseIntegrity += health.Normalized;
+            }
+        }
+        int damagePercent = Mathf.RoundToInt((8f - houseIntegrity) / 8f * 100f);
+        int aliveMonsters = finale != null ? finale.activeMonsters.Count : 0;
+        int spawned = finale != null ? finale.TotalSpawned : 0;
+        Debug.Log($"[LayoutTest] spawned={spawned} aliveMonsters={aliveMonsters} aliveBuildings={remaining} towers={towersAlive} houseDamage={damagePercent}%");
+        onDone(damagePercent);
+        Time.timeScale = 1f;
+        yield return null;
+    }
+
     private IEnumerator LoadGameScene()
     {
         SceneManager.LoadScene("SampleScene");
@@ -361,6 +506,28 @@ public class FinaleTests
     }
 
     // ---------------------------------------------------------------- F5
+
+    [UnityTest]
+    public IEnumerator Finale_SameBuildings_DifferentTowerPositions_ChangeLosses()
+    {
+        LayoutData layout = Resources.Load<LayoutData>("InitialLayout");
+        Assert.IsNotNull(layout, "找不到 InitialLayout");
+        List<BuildingSaveData> nearData = layout.GetBuildingSaveData();
+        List<BuildingSaveData> farData = layout.GetBuildingSaveData();
+        yield return LoadGameScene();
+        AddHouses(nearData, 6);
+        AddHouses(farData, 6);
+        AddTowerLayout(nearData, true);
+        AddTowerLayout(farData, false);
+
+        int nearDamage = -1;
+        int farDamage = -1;
+        yield return MeasureLayoutLosses(nearData, 20261204, v => nearDamage = v);
+        yield return MeasureLayoutLosses(farData, 20261204, v => farDamage = v);
+        Debug.Log($"[LayoutTest] nearDamage={nearDamage} farDamage={farDamage}");
+        Assert.Greater(nearDamage + farDamage, 0, "两种布局都没有受到伤害，实验无效");
+        Assert.Less(nearDamage, farDamage - 4, $"塔位靠近建筑应显著减少战损（near={nearDamage}%, far={farDamage}%）");
+    }
 
     [UnityTest]
     public IEnumerator Finale_Camera_ClosesInThenWidens_WithCinematicLock()

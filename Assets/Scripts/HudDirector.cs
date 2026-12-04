@@ -34,6 +34,7 @@ public class HudDirector : MonoBehaviour
     private TextMeshProUGUI focusText;
     private float nextBatchRefresh;
     private float nextSupplyRefresh;
+    private float nextObjectiveRefresh;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -248,10 +249,10 @@ public class HudDirector : MonoBehaviour
         Transform parent = hudParent != null ? hudParent : canvas.transform;
 
         supplyRoot = UiKit.CreateRect("SupplyStrip", parent);
-        supplyRoot.sizeDelta = new Vector2(540f, 40f);
+        supplyRoot.sizeDelta = new Vector2(620f, 40f);
         UiKit.AddImage(supplyRoot, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.72f));
         supplyText = UiKit.CreateText(supplyRoot, "Text", "", 21f, Vector2.zero,
-            new Vector2(516f, 34f), new Color(0.33f, 0.28f, 0.22f));
+            new Vector2(596f, 34f), new Color(0.33f, 0.28f, 0.22f));
         supplyText.enableWordWrapping = false;
         SetBottomCenter(supplyRoot, new Vector2(40f, 112f));
 
@@ -356,7 +357,7 @@ public class HudDirector : MonoBehaviour
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
-        supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Mathf.Max(0f, flow.DemandPerMinute):0}/分";
+        supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0}";
         if (focusText != null)
         {
             focusText.text = gm.DawnChoicePending
@@ -373,7 +374,26 @@ public class HudDirector : MonoBehaviour
 
         if (gm.day > 1)
         {
-            objectiveCard.SetActive(false);
+            // 每天都有目标：从当前最大瓶颈生成，不规定唯一解法
+            if (Time.unscaledTime < nextObjectiveRefresh) return;
+            nextObjectiveRefresh = Time.unscaledTime + 2f;
+            EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
+                gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
+            string dailyHint;
+            if (flow.Shops == 0)
+                dailyHint = "没有商铺：在住宅附近建一间，把货物变成现金";
+            else if (flow.GoodsPerMinute + 0.01f < flow.FoodPerMinute + flow.DemandPerMinute)
+                dailyHint = "口粮/货物偏紧：建一块田，或先把成熟作物收掉";
+            else if (flow.DemandPerMinute < 1f)
+                dailyHint = "商铺缺客：把路连到住宅，或在附近建新住宅";
+            else if (gm.day >= 8)
+                dailyHint = "第十日将近：留几棵树或真建筑做炮塔";
+            else
+                dailyHint = "今天有余量：升级住宅/商铺，或存货物等市场日";
+            objectiveCard.SetActive(true);
+            objectiveText.text = dailyHint;
+            objectiveText.color = new Color(0.32f, 0.28f, 0.22f);
+            FitObjectiveCard();
             return;
         }
 

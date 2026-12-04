@@ -68,16 +68,14 @@ public class EconomyEditTests
         Assert.IsNotNull(shop);
 
         string pop10 = EconomyMath.ListEffectText(shop, 10, shop.cost, 1);
-        StringAssert.Contains("赚266/分", pop10);
-        StringAssert.Contains("需求20/分", pop10);
-        StringAssert.Contains("点2/分", pop10);
-        StringAssert.Contains("回本1分", pop10);
+        StringAssert.Contains("赚195/分", pop10);
+        StringAssert.Contains("回本1.3分", pop10);
+        StringAssert.Contains("需道路连通住宅", pop10);
 
         string pop30 = EconomyMath.ListEffectText(shop, 30, shop.cost, 1);
-        StringAssert.Contains("赚557/分", pop30);
-        StringAssert.Contains("需求43/分", pop30);
-        StringAssert.Contains("点4.3/分", pop30);
-        StringAssert.Contains("回本0.5分", pop30);
+        StringAssert.Contains("赚585/分", pop30);
+        StringAssert.Contains("回本0.4分", pop30);
+        StringAssert.Contains("需道路连通住宅", pop30);
 
         StringAssert.Contains("221", EconomyMath.ListCostText(221, true));
         Assert.IsFalse(EconomyMath.ListCostText(shop.cost, false).Contains("↓"));

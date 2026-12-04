@@ -278,6 +278,16 @@ public class BuildManager : MonoBehaviour
                     new Color(1f, 0.62f, 0.45f));
                 AudioManager.PlaySfx("error", 0.7f);
             }
+            if (selectedBuilding.buildingType == BuildingType.Commercial
+                && buildingInstance.IsConnectedToRoad)
+            {
+                EconomyMath.InvalidateLocalDemand();
+                if (EconomyMath.LocalCustomers(buildingInstance) < 0.5f)
+                {
+                    FeedbackFx.Popup(placementPosition + Vector3.up * 0.6f, "附近没有连通住宅",
+                        new Color(1f, 0.62f, 0.45f));
+                }
+            }
         }
         // 新建筑可能改变人口（住宅），统一按网格重算
         GameManager.Instance.RecalculatePopulation();
@@ -291,6 +301,7 @@ public class BuildManager : MonoBehaviour
         {
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
+        EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
         GameManager.Instance.RequestEnterNormalMode();
 
@@ -566,6 +577,7 @@ public class BuildManager : MonoBehaviour
         grid.PlaceObjectOnArea(originX, originY, next.width, next.height,
             new PlacedObject(next, originX, originY, upgraded));
         upgraded.UpdateRoadConnectionStatus();
+        EconomyMath.InvalidateLocalDemand();
 
         GameManager.Instance.AddMoney(-cost);
         GameManager.Instance.RecalculatePopulation();
@@ -628,6 +640,7 @@ public class BuildManager : MonoBehaviour
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+        EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
         GameManager.Instance.SaveGameState();
@@ -961,6 +974,7 @@ public class BuildManager : MonoBehaviour
         }
         // 先按网格上的住宅重算人口，再更新道路连接
         GameManager.Instance.RecalculatePopulation();
+        EconomyMath.InvalidateLocalDemand();
         StartCoroutine(UpdateAllConnectionsAfterLoad(allLoadedInstances));
     }
 
@@ -984,6 +998,7 @@ public class BuildManager : MonoBehaviour
 
     private void ClearAllBuildings()
     {
+        EconomyMath.InvalidateLocalDemand();
         foreach (Transform child in buildingParent)
         {
             Destroy(child.gameObject);

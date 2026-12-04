@@ -13,6 +13,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     public static int Seed;
     public static int MaxBuildings = 30;
     public static bool CaptureFrames;
+    public static bool IgnoreKira;
 
     private GameManager gm;
     private BuildManager bm;
@@ -71,10 +72,13 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         }
         if (gm.CurrentState != GameState.Normal) return;
 
-        // 自动试玩不等晨卡，直接跟琪拉的建议走
+        // 自动试玩不等晨卡，直接跟琪拉的建议走；IgnoreKira 用于对照“拒绝建议”
         if (gm.DawnChoicePending)
         {
-            gm.ChooseFocus(gm.RecommendedFocus);
+            DailyFocus choice = gm.RecommendedFocus;
+            if (IgnoreKira)
+                choice = choice == DailyFocus.Shop ? DailyFocus.Farm : DailyFocus.Shop;
+            gm.ChooseFocus(choice);
             return;
         }
 
@@ -315,7 +319,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         int trees = CountType(BuildingType.Decoration);
         // 商铺每秒最多卖 1 件；留 15% 余量，再多开店只会摊薄单店客流
         bool shopShort = shops < 1 || shops * 30f < flow.DemandPerMinute * 1.15f;
-        bool goodsShort = flow.GoodsPerMinute < flow.DemandPerMinute * 0.9f;
+        bool goodsShort = flow.GoodsPerMinute < flow.FoodPerMinute + flow.DemandPerMinute * 0.9f;
 
         switch (Strategy)
         {

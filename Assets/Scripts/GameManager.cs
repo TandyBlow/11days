@@ -42,9 +42,11 @@ public class GameManager : MonoBehaviour
     public bool DawnChoicePending { get; private set; }
     private float dawnChoiceTimer;
 
-    public float FarmSpeedMultiplier => CurrentFocus == DailyFocus.Farm ? 1.2f : 1f;
-    public float ShopSpeedMultiplier => CurrentFocus == DailyFocus.Shop ? 1.2f : 1f;
-    public float BuildCostMultiplier => CurrentFocus == DailyFocus.Build ? 0.85f : 1f;
+    public float FarmSpeedMultiplier => CurrentFocus == DailyFocus.Farm ? 1.4f
+        : CurrentFocus == DailyFocus.Shop || CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
+    public float ShopSpeedMultiplier => CurrentFocus == DailyFocus.Shop ? 1.4f
+        : CurrentFocus == DailyFocus.Farm || CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
+    public float BuildCostMultiplier => CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
 
     public int GetBuildCost(BuildingData data)
     {
@@ -302,20 +304,23 @@ public class GameManager : MonoBehaviour
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(population);
         DailyFocus honest;
         if (flow.Shops == 0) honest = DailyFocus.Shop;
-        else if (flow.GoodsPerMinute + 0.01f < flow.DemandPerMinute) honest = DailyFocus.Farm;
+        else if (flow.GoodsPerMinute + 0.01f < flow.FoodPerMinute + flow.DemandPerMinute) honest = DailyFocus.Farm;
         else if (money >= 800) honest = DailyFocus.Build;
         else honest = DailyFocus.Shop;
 
-        // 沿用建议的误导概率：越往后琪拉越可能指错方向
+        // 误导建议要真的诱人：优先推荐“今天就能多卖钱”的商铺，
+        // 代价是田里变慢，几天后口粮会跟不上。越往后她越常这样建议。
         RecommendedFocusMisleading = false;
         float misleadingChance = Mathf.Clamp01((day - 1) / 8f);
         if (UnityEngine.Random.value < misleadingChance)
         {
-            DailyFocus[] alternatives = { DailyFocus.Farm, DailyFocus.Shop, DailyFocus.Build };
-            DailyFocus picked = alternatives[UnityEngine.Random.Range(0, alternatives.Length)];
-            if (picked != honest)
+            DailyFocus tempting = honest;
+            if (honest != DailyFocus.Shop && flow.Shops > 0) tempting = DailyFocus.Shop;
+            else if (honest != DailyFocus.Build && money >= 800) tempting = DailyFocus.Build;
+            else if (honest != DailyFocus.Farm) tempting = DailyFocus.Farm;
+            if (tempting != honest)
             {
-                honest = picked;
+                honest = tempting;
                 RecommendedFocusMisleading = true;
             }
         }

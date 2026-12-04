@@ -285,6 +285,7 @@ public class MonsterAI : MonoBehaviour
                 }
             }
             float score = distance + Mathf.Max(0, crowd - 2) * 0.8f;
+            if (FinaleManager.Instance.IsCoveredByTower(building.transform.position)) score += 3f;
             if (score < minDistance)
             {
                 minDistance = score;
@@ -439,10 +440,13 @@ public class MonsterAI : MonoBehaviour
         transform.position = lungePosition;
         transform.localRotation = Quaternion.Euler(0f, 0f, tiltSign * 6f);
 
-        // 造成伤害
+        // 造成伤害；炮塔覆盖范围内的建筑有交叉火力压制，少吃 25% 伤害
         if (targetBuilding != null)
         {
-            targetBuilding.TakeDamage(FinaleManager.Instance.currentMonsterDamage);
+            float damage = FinaleManager.Instance.currentMonsterDamage;
+            if (FinaleManager.Instance.IsCoveredByTower(targetBuilding.transform.position))
+                damage *= 0.75f;
+            targetBuilding.TakeDamage(damage);
         }
 
         yield return new WaitForSeconds(0.1f); // 短暂等待，增加打击感

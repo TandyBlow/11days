@@ -113,8 +113,8 @@ public class EconomyTests
         GameManager gm = GameManager.Instance;
         yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Farm);
-        Assert.AreEqual(1.2f, gm.FarmSpeedMultiplier, 0.001f);
-        Assert.AreEqual(1f, gm.ShopSpeedMultiplier, 0.001f);
+        Assert.AreEqual(1.4f, gm.FarmSpeedMultiplier, 0.001f);
+        Assert.AreEqual(0.8f, gm.ShopSpeedMultiplier, 0.001f);
         Assert.AreEqual(1f, gm.BuildCostMultiplier, 0.001f);
 
         BuildingInstance farm = FindFarm();
@@ -154,12 +154,12 @@ public class EconomyTests
         GameManager gm = GameManager.Instance;
         yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Build);
-        Assert.AreEqual(0.85f, gm.BuildCostMultiplier, 0.001f);
+        Assert.AreEqual(0.8f, gm.BuildCostMultiplier, 0.001f);
 
         BuildingData house = BuildManager.Instance.buildingDatabase.allBuildings.Find(b => b.name == "Resident_01");
         Assert.IsNotNull(house);
         int discounted = gm.GetBuildCost(house);
-        Assert.AreEqual(170, discounted, "平房折后价应为 170");
+        Assert.AreEqual(160, discounted, "平房折后价应为 160");
 
         BuildMenuUI menu = Object.FindObjectOfType<BuildMenuUI>();
         Assert.IsNotNull(menu);
@@ -176,7 +176,7 @@ public class EconomyTests
             if (nameText != null && costText != null && nameText.text.StartsWith(house.buildingName)) cardCost = costText;
         }
         Assert.IsNotNull(cardCost, "列表里找不到平房");
-        StringAssert.Contains("170", cardCost.text, "列表价未应用建造焦点");
+        StringAssert.Contains("160", cardCost.text, "列表价未应用建造焦点");
         menu.CloseMenuIfOpen();
         yield return null;
 
@@ -331,6 +331,42 @@ public class EconomyTests
         yield return null;
     }
 
+    // ---------------------------------------------------------------- E2b 住户口粮
+
+    [UnityTest]
+    public IEnumerator HouseRent_ConsumesFoodAndHalvesWhenShort()
+    {
+        yield return LoadGameScene();
+        GameManager gm = GameManager.Instance;
+        BuildingInstance house = null;
+        foreach (BuildingInstance candidate in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = candidate.GetBuildingData();
+            if (data != null && data.buildingType == BuildingType.Residential && candidate.IsConnectedToRoad)
+            {
+                house = candidate;
+                break;
+            }
+        }
+        Assert.IsNotNull(house, "初始布局没有连路住宅");
+        int food = house.GetBuildingData().population;
+        int reward = house.GetBuildingData().rewards;
+
+        gm.goods = 0;
+        gm.money = 0;
+        ForceState(house, BuildingInstance.BuildingState.rewardsRequired);
+        house.HandleInteraction();
+        Assert.AreEqual(reward / 2, gm.money, "缺粮时只应收到一半租金");
+
+        gm.goods = food + 10;
+        gm.money = 0;
+        ForceState(house, BuildingInstance.BuildingState.rewardsRequired);
+        house.HandleInteraction();
+        Assert.AreEqual(reward, gm.money, "有粮时应收到全额租金");
+        Assert.AreEqual(10, gm.goods, "应扣除住户口粮");
+        yield return null;
+    }
+
     // ---------------------------------------------------------------- E3 HUD 供需条
 
     [UnityTest]
@@ -351,7 +387,8 @@ public class EconomyTests
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         StringAssert.Contains($"货物 +{flow.GoodsPerMinute:0}/分", supply.text);
-        StringAssert.Contains($"商铺需求 {Mathf.Max(0f, flow.DemandPerMinute):0}/分", supply.text);
+        StringAssert.Contains($"商铺 -{Mathf.Max(0f, flow.DemandPerMinute):0}", supply.text);
+        StringAssert.Contains($"口粮 -{Mathf.Max(0f, flow.FoodPerMinute):0}", supply.text);
         StringAssert.Contains("焦点：无", focus.text);
         yield return null;
     }

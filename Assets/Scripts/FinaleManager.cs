@@ -418,7 +418,7 @@ public class FinaleManager : MonoBehaviour
         if (target != null) target.localScale = finalScale;
     }
 
-    // 60% 建筑 / 40% 炮塔轮转，单目标约 12 只
+    // 60% 建筑 / 40% 炮塔轮转，单目标约 12 只；优先打没有炮塔覆盖的建筑
     private List<(Health target, int slot)> BuildTargetRotation(int count)
     {
         var buildings = new List<Health>();
@@ -431,6 +431,9 @@ public class FinaleManager : MonoBehaviour
         }
         Shuffle(buildings);
         Shuffle(towers);
+        buildings = buildings
+            .OrderBy(b => IsCoveredByTower(b.transform.position) ? 1 : 0)
+            .ToList();
 
         var result = new List<(Health, int)>(Mathf.Max(0, count));
         var perTarget = new Dictionary<Health, int>();
@@ -550,9 +553,21 @@ public class FinaleManager : MonoBehaviour
         }
     }
 
-    public void OnBuildingDestroyed(Health building)
+    public bool IsCoveredByTower(Vector3 position)
     {
-        if (activeBuildings.Contains(building)) activeBuildings.Remove(building);
+        const float range = 4.5f;
+        float sqr = range * range;
+        for (int i = 0; i < activeBuildings.Count; i++)
+        {
+            Health health = activeBuildings[i];
+            if (health == null || health.GetComponent<TowerAI>() == null) continue;
+            if ((health.transform.position - position).sqrMagnitude <= sqr) return true;
+        }
+        return false;
+    }
+
+    public void OnBuildingDestroyed(Health building)
+    {        if (activeBuildings.Contains(building)) activeBuildings.Remove(building);
         if (building == null) return;
         // 炮塔或海洋之心倒塌是重要战况：把镜头短暂带过去，5 秒内只触发一次
         bool important = building.GetComponent<TowerAI>() != null || building.GetComponent<PurificationAura>() != null;
