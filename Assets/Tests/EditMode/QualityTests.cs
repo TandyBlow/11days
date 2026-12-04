@@ -177,9 +177,9 @@ public class QualityTests
             Assert.AreEqual(0f, road.pivot.y, 0.6f, $"road_{i:00} 的 pivot 应在底部中心");
         }
 
-        var island = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/island_final_final.png");
+        var island = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/IslandR21/island_hand.png");
         Assert.IsNotNull(island);
-        foreach (string name in new[] { "water_waves", "water_glints" })
+        foreach (string name in new[] { "island_foam_r22", "island_water_shadow_r22" })
         {
             var water = Resources.Load<Sprite>("Ground/Water/" + name);
             Assert.IsNotNull(water, "缺少水面贴图 " + name);

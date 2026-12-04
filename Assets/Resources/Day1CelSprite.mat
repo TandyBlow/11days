@@ -30,14 +30,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _Bands: 3
-    - _OutlineWidth: 2.6
-    - _RimStrength: 0.36
+    - _OutlineWidth: 6
+    - _RimStrength: 0.18
     - _ToneMix: 0.44
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _HighlightTint: {r: 1.08, g: 1.02, b: 0.92, a: 1}
     - _LightDir: {r: -0.55, g: 0.75, b: 0, a: 0}
-    - _OutlineColor: {r: 0.2, g: 0.13, b: 0.1, a: 1}
+    - _OutlineColor: {r: 0.17, g: 0.12, b: 0.09, a: 1}
     - _RimColor: {r: 1, g: 0.9, b: 0.7, a: 1}
     - _ShadowTint: {r: 0.84, g: 0.91, b: 1.05, a: 1}
   m_BuildTextureStacks: []

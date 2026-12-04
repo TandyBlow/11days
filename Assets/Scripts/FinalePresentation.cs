@@ -61,6 +61,14 @@ public class FinalePresentation : MonoBehaviour
     private Image endingBarTop;
     private Image endingBarBottom;
     private Image endingGradient;
+    private RawImage endingHaze;
+    private Image endingLanternA;
+    private Image endingLanternB;
+    private Image endingSunGlow;
+    private bool endingFullScene;
+    private bool endingAtmosphere;
+    private float endingLanternBase;
+    private float endingSunBase;
     private RenderTexture endingCapture;
     private Image endingKira;
     private Image endingKiraReflection;
@@ -708,6 +716,12 @@ public class FinalePresentation : MonoBehaviour
     {
         if (battleChipRoot != null) battleChipRoot.gameObject.SetActive(false);
         WorldHealthBar.HideAll();
+        if (waveTitle != null) waveTitle.alpha = 0f;
+        if (waveSub != null) waveSub.alpha = 0f;
+        if (subtitle != null) subtitle.alpha = 0f;
+        if (subtitleBacking != null) subtitleBacking.color = Color.clear;
+        if (kiraTag != null) kiraTag.alpha = 0f;
+        if (kiraTagBacking != null) kiraTagBacking.color = Color.clear;
     }
 
     public void ShowHeartLine()
@@ -759,6 +773,35 @@ public class FinalePresentation : MonoBehaviour
         glowRT.sizeDelta = new Vector2(760f, 760f);
         endingGlow = UiKit.AddImage(glowRT, UiKit.DotSprite, new Color(1f, 1f, 1f, 0.14f));
         endingGlow.raycastTarget = false;
+
+        var hazeRT = UiKit.CreateRect("EndingHaze", root);
+        hazeRT.anchorMin = Vector2.zero;
+        hazeRT.anchorMax = Vector2.one;
+        hazeRT.offsetMin = Vector2.zero;
+        hazeRT.offsetMax = Vector2.zero;
+        endingHaze = hazeRT.gameObject.AddComponent<RawImage>();
+        endingHaze.texture = Resources.Load<Texture2D>("Ground/Clouds/cloud_shadow_r22");
+        endingHaze.color = Color.clear;
+        endingHaze.uvRect = new Rect(0f, 0f, 1.8f, 1.3f);
+        endingHaze.raycastTarget = false;
+
+        var lanternART = UiKit.CreateRect("LanternGlowA", root);
+        lanternART.anchoredPosition = new Vector2(700f, 230f);
+        lanternART.sizeDelta = new Vector2(560f, 560f);
+        endingLanternA = UiKit.AddImage(lanternART, UiKit.DotSprite, Color.clear);
+        endingLanternA.raycastTarget = false;
+
+        var lanternBRT = UiKit.CreateRect("LanternGlowB", root);
+        lanternBRT.anchoredPosition = new Vector2(-880f, 330f);
+        lanternBRT.sizeDelta = new Vector2(420f, 420f);
+        endingLanternB = UiKit.AddImage(lanternBRT, UiKit.DotSprite, Color.clear);
+        endingLanternB.raycastTarget = false;
+
+        var sunRT = UiKit.CreateRect("SunGlow", root);
+        sunRT.anchoredPosition = new Vector2(0f, 390f);
+        sunRT.sizeDelta = new Vector2(900f, 900f);
+        endingSunGlow = UiKit.AddImage(sunRT, UiKit.DotSprite, Color.clear);
+        endingSunGlow.raycastTarget = false;
 
         endingBarTop = MakeEndingBar(root, 500f);
         endingBarBottom = MakeEndingBar(root, -500f);
@@ -1053,6 +1096,39 @@ public class FinalePresentation : MonoBehaviour
 
         endingZoom = Mathf.Min(1.06f, endingZoom + Time.unscaledDeltaTime * 0.0025f);
         if (endingBackground != null) endingBackground.rectTransform.localScale = Vector3.one * endingZoom;
+        if (endingFullScene && endingAtmosphere && endingBackground != null)
+        {
+            float t = Time.unscaledTime;
+            endingBackground.rectTransform.anchoredPosition =
+                new Vector2(Mathf.Sin(t * 0.055f) * 8f, Mathf.Cos(t * 0.041f) * 5f);
+        }
+        if (endingHaze != null)
+        {
+            Rect uv = endingHaze.uvRect;
+            uv.x += Time.unscaledDeltaTime * 0.0012f;
+            uv.y += Time.unscaledDeltaTime * 0.0006f;
+            endingHaze.uvRect = uv;
+        }
+        if (endingLanternA != null)
+        {
+            float target = endingLanternBase * (0.82f + 0.18f * Mathf.Sin(Time.unscaledTime * 1.3f));
+            Color c = endingLanternA.color;
+            c.a = Mathf.MoveTowards(c.a, target, Time.unscaledDeltaTime * 0.18f);
+            endingLanternA.color = c;
+            if (endingLanternB != null)
+            {
+                Color b = endingLanternB.color;
+                b.a = c.a * 0.8f;
+                endingLanternB.color = b;
+            }
+        }
+        if (endingSunGlow != null)
+        {
+            float target = endingSunBase * (0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 0.45f));
+            Color c = endingSunGlow.color;
+            c.a = Mathf.MoveTowards(c.a, target, Time.unscaledDeltaTime * 0.10f);
+            endingSunGlow.color = c;
+        }
         if (endingBefore != null && endingBefore.gameObject.activeSelf)
             endingBefore.rectTransform.localScale = Vector3.one * endingZoom;
         if (endingKira != null && endingKira.gameObject.activeSelf)
@@ -1190,6 +1266,23 @@ public class FinalePresentation : MonoBehaviour
             gc.a = 0f;
             endingGlow.color = gc;
         }
+
+        endingFullScene = fullScene;
+        endingAtmosphere = fullScene && !isBad;
+        endingLanternBase = fullScene && !isTrue && !isBad ? 0.16f : 0f;
+        endingSunBase = fullScene && isTrue ? 0.20f : 0f;
+        if (endingLanternA != null)
+            endingLanternA.color = new Color(1f, 0.74f, 0.42f, 0f);
+        if (endingLanternB != null)
+            endingLanternB.color = new Color(1f, 0.62f, 0.32f, 0f);
+        if (endingSunGlow != null)
+            endingSunGlow.color = new Color(1f, 0.86f, 0.58f, 0f);
+        if (endingHaze != null)
+        {
+            endingHaze.color = !endingAtmosphere ? Color.clear
+                            : isTrue ? new Color(0.72f, 0.86f, 1f, 0.10f)
+                            : new Color(1f, 0.83f, 0.58f, 0.07f);
+        }
         if (showKira)
         {
             if (isTrue)
@@ -1268,7 +1361,6 @@ public class FinalePresentation : MonoBehaviour
         endingTitle.text = isTrue ? "真结局" : isBad ? "坏结局" : "好结局";
         endingBody.text = narrative;
         endingKiraLine.text = "琪拉：" + (endLine != null ? endLine.Text : "");
-        if (endLine != null) KiraVoice.PlayFor(endLine.Text);
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
@@ -1323,7 +1415,15 @@ public class FinalePresentation : MonoBehaviour
         yield return FadeText(endingBody, 1f, 0.9f);
         StartCoroutine(FadeText(endingKiraLine, 1f, 0.7f));
 
-        yield return new WaitForSecondsRealtime(3.4f);
+        float lineHold = 3.4f;
+        if (endLine != null)
+        {
+            KiraVoice.PlayFor(endLine.Text);
+            AudioClip clip = KiraVoice.GetClip(endLine.Text);
+            if (clip != null) lineHold = Mathf.Max(lineHold, clip.length + 0.8f);
+        }
+        float readHold = Mathf.Clamp(narrative.Length * 0.09f, 3.4f, 9f);
+        yield return new WaitForSecondsRealtime(Mathf.Max(lineHold, readHold));
 
         // 剧情与结算分开：先收故事文字，再升起统计纸
         StartCoroutine(FadeText(endingTitle, 0f, 0.5f));
@@ -1454,7 +1554,7 @@ public class FinalePresentation : MonoBehaviour
         Color previousBackground = cam.backgroundColor;
         try
         {
-            var rt = new RenderTexture(1280, 720, 16, RenderTextureFormat.ARGB32)
+            var rt = new RenderTexture(1920, 1080, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
             {
                 name = "FinaleIslandCapture"
             };

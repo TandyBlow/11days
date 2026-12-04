@@ -3,15 +3,15 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Round 21: continuous ocean + three island style candidates; F8 cycles.</summary>
+/// <summary>Round 22: the hand-painted island is the official look; animated ocean, foam and water shadow.</summary>
 public class IslandStyleR21 : MonoBehaviour
 {
-    private static readonly string[] Styles = { "hand", "cel", "book" };
-    private static readonly string[] Names = { "手绘幻想", "三渲二", "绘本" };
-
-    private int index;
     private SpriteRenderer island;
     private SpriteRenderer ocean;
+    private SpriteRenderer foamA;
+    private SpriteRenderer foamB;
+    private SpriteRenderer waterShadow;
+    private Material oceanMaterial;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -33,43 +33,79 @@ public class IslandStyleR21 : MonoBehaviour
         island = go.GetComponent<SpriteRenderer>();
         if (island == null) yield break;
 
+        var hand = Resources.Load<Sprite>("IslandR21/island_hand");
+        if (hand != null) island.sprite = hand;
+
+        BuildOcean(go);
+        BuildCoastLayers(go);
+    }
+
+    private void BuildOcean(GameObject islandGo)
+    {
         var oceanGo = new GameObject("OceanBackdrop");
         ocean = oceanGo.AddComponent<SpriteRenderer>();
         ocean.sortingLayerID = island.sortingLayerID;
         ocean.sortingOrder = island.sortingOrder - 20;
-        oceanGo.transform.position = go.transform.position;
-        oceanGo.transform.localScale = new Vector3(4f, 3f, 1f);
-        Apply(index);
+        oceanGo.transform.position = islandGo.transform.position;
+        oceanGo.transform.localScale = new Vector3(5f, 4f, 1f);
 
-        // the old overlays are rectangular half-res plates; the painted ring + backdrop replace them
-        foreach (var name in new[] { "WaterFlowOverlay", "WaveA", "WaveB", "Glints" })
+        var waterTile = Resources.Load<Sprite>("Ground/Water/ocean_hand_r22");
+        if (waterTile != null) ocean.sprite = waterTile;
+
+        Shader shader = Resources.Load<Shader>("Shaders/OceanR22");
+        if (shader != null)
         {
-            var child = go.transform.Find(name);
-            if (child != null) child.gameObject.SetActive(false);
+            oceanMaterial = new Material(shader) { name = "OceanR22 (Runtime)" };
+            oceanMaterial.SetVector("_IslandCenter", island.transform.position);
+            if (waterTile != null) oceanMaterial.SetTexture("_DetailTex", waterTile.texture);
+            ocean.sharedMaterial = oceanMaterial;
         }
+        ocean.color = Color.white;
+    }
+
+    private void BuildCoastLayers(GameObject islandGo)
+    {
+        var foamSprite = Resources.Load<Sprite>("Ground/Water/island_foam_r22");
+        var shadowSprite = Resources.Load<Sprite>("Ground/Water/island_water_shadow_r22");
+        if (foamSprite == null || shadowSprite == null) return;
+
+        waterShadow = CreateLayer(islandGo.transform, "IslandWaterShadow", shadowSprite,
+            new Color(1f, 1f, 1f, 0.5f), -19);
+        waterShadow.transform.localPosition = new Vector3(0.12f, -0.11f, 0f);
+
+        foamA = CreateLayer(islandGo.transform, "ShoreFoamA", foamSprite,
+            new Color(1f, 1f, 1f, 0.14f), -17);
+        foamB = CreateLayer(islandGo.transform, "ShoreFoamB", foamSprite,
+            new Color(1f, 1f, 1f, 0.09f), -16);
+    }
+
+    private SpriteRenderer CreateLayer(Transform parent, string layerName, Sprite sprite, Color color, int order)
+    {
+        var go = new GameObject(layerName);
+        go.transform.SetParent(parent, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.color = color;
+        sr.sortingLayerID = island.sortingLayerID;
+        sr.sortingOrder = island.sortingOrder + order;
+        return sr;
     }
 
     private void Update()
     {
-        if (island == null) return;
-        if (Input.GetKeyDown(KeyCode.F8))
-        {
-            index = (index + 1) % Styles.Length;
-            Apply(index);
-            Debug.Log("[IslandStyleR21] " + Names[index]);
-        }
+        if (foamA == null) return;
+        float t = Time.time;
+        SetAlpha(foamA, 0.12f + 0.06f * Mathf.Sin(t * 0.21f));
+        SetAlpha(foamB, 0.08f + 0.05f * Mathf.Sin(t * 0.21f + Mathf.PI));
+        float tide = 0.0016f * Mathf.Sin(t * 0.13f);
+        foamA.transform.localScale = Vector3.one * (1f + tide);
+        foamB.transform.localScale = Vector3.one * (1f - tide * 1.3f);
     }
 
-    private void Apply(int i)
+    private static void SetAlpha(SpriteRenderer sr, float alpha)
     {
-        if (island == null) return;
-        string style = Styles[i];
-        var sprite = Resources.Load<Sprite>("IslandR21/island_" + style);
-        if (sprite != null) island.sprite = sprite;
-        if (ocean != null)
-        {
-            ocean.sprite = Resources.Load<Sprite>("Ground/Water/ocean_" + style);
-            ocean.color = Color.white;
-        }
+        Color c = sr.color;
+        c.a = Mathf.Clamp01(alpha);
+        sr.color = c;
     }
 }

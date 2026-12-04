@@ -28,7 +28,7 @@ public class GroundShadow : MonoBehaviour
     private SpriteRenderer contactRenderer;
     private Sprite lastSprite;
 
-    /// <summary>挂在建筑实例上。道路这类平铺物不投影。</summary>
+    /// <summary>挂在建筑实例上。道路不投影；农田只留一层薄地影。</summary>
     public static void Attach(BuildingInstance instance, BuildingType buildingType)
     {
         if (instance == null) return;
@@ -37,26 +37,40 @@ public class GroundShadow : MonoBehaviour
         var renderer = instance.GetComponent<SpriteRenderer>();
         if (renderer == null) return;
 
-        // 道路和农田都是平铺在地面上的贴图，投影只会让它们看起来浮起来
-        if (buildingType == BuildingType.Road || buildingType == BuildingType.Farmland) return;
+        if (buildingType == BuildingType.Road) return;
 
         var shadow = instance.gameObject.AddComponent<GroundShadow>();
-        shadow.Init(renderer);
+        shadow.Init(renderer, buildingType == BuildingType.Farmland, false);
     }
 
-    private void Init(SpriteRenderer owner)
+    /// <summary>街景小道具的简化地影。</summary>
+    public static void AttachProp(SpriteRenderer owner)
+    {
+        if (owner == null || owner.GetComponent<GroundShadow>() != null) return;
+        var shadow = owner.gameObject.AddComponent<GroundShadow>();
+        shadow.Init(owner, true, true);
+    }
+
+    private void Init(SpriteRenderer owner, bool softOnly, bool small)
     {
         ownerRenderer = owner;
+        soft = softOnly;
+        prop = small;
 
-        // 影子固定压在所有建筑下方、岛面之上，避免前排建筑的地影盖到后排建筑
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
-            new Color(0.20f, 0.24f, 0.15f, 0.55f), ShadowOrder);
+            new Color(0.20f, 0.24f, 0.15f, prop ? 0.30f : soft ? 0.38f : 0.58f), ShadowOrder);
 
-        contactRenderer = CreateChild("ContactShadow", GetSharedContactSprite(),
-            new Color(0.13f, 0.14f, 0.09f, 0.62f), ShadowOrder + 1);
+        if (!soft)
+        {
+            contactRenderer = CreateChild("ContactShadow", GetSharedContactSprite(),
+                new Color(0.13f, 0.14f, 0.09f, 0.68f), ShadowOrder + 1);
+        }
 
         RefreshShape();
     }
+
+    private bool soft;
+    private bool prop;
 
     private SpriteRenderer CreateChild(string childName, Sprite sprite, Color color, int sortingOrder)
     {
@@ -72,12 +86,13 @@ public class GroundShadow : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (ownerRenderer == null || groundRenderer == null || contactRenderer == null) return;
+        if (ownerRenderer == null || groundRenderer == null) return;
 
         if (ownerRenderer.sprite != lastSprite) RefreshShape();
 
         if (groundRenderer.sortingOrder != ShadowOrder) groundRenderer.sortingOrder = ShadowOrder;
-        if (contactRenderer.sortingOrder != ShadowOrder + 1) contactRenderer.sortingOrder = ShadowOrder + 1;
+        if (contactRenderer != null && contactRenderer.sortingOrder != ShadowOrder + 1)
+            contactRenderer.sortingOrder = ShadowOrder + 1;
     }
 
     private void RefreshShape()
@@ -91,15 +106,19 @@ public class GroundShadow : MonoBehaviour
         float width = sprite.bounds.size.x;
         if (width <= 0.01f) return;
 
-        // ---- 地影：比建筑宽一圈，大部分铺在底部基线之下 ----
-        float groundWidth = width * 1.12f;
-        float groundHeight = groundWidth * 0.40f;
-        Place(groundRenderer, groundWidth, groundHeight, width * 0.04f, -groundHeight * 0.24f);
+        // ---- 地影：比建筑宽一圈，向下、向右偏，和左上光照一致 ----
+        float groundWidth = width * (prop ? 0.62f : 1.12f);
+        float groundHeight = groundWidth * (prop ? 0.20f : soft ? 0.28f : 0.42f);
+        Place(groundRenderer, groundWidth, groundHeight,
+            width * (prop ? 0.06f : soft ? 0.08f : 0.10f), -groundHeight * (prop ? 0.18f : 0.26f));
 
-        // ---- 接触影：横向几乎等于建筑宽度，纵向很薄，压在基线上 ----
-        float contactWidth = width * 1.02f;
-        float contactHeight = width * 0.20f;
-        Place(contactRenderer, contactWidth, contactHeight, width * 0.02f, 0f);
+        if (contactRenderer != null)
+        {
+            // ---- 接触影：横向几乎等于建筑宽度，纵向很薄，压在基线上 ----
+            float contactWidth = width * 1.02f;
+            float contactHeight = width * 0.20f;
+            Place(contactRenderer, contactWidth, contactHeight, width * 0.04f, 0f);
+        }
     }
 
     private void Place(SpriteRenderer sr, float targetWidth, float targetHeight, float offsetX, float offsetY)

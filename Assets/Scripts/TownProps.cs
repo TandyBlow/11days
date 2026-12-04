@@ -112,6 +112,7 @@ public class TownProps : MonoBehaviour
                     go.transform.localScale = new Vector3(scale, scale, 1f);
                     var sorter = go.AddComponent<IsometricSorter>();
                     sorter.Initialize(false);
+                    GroundShadow.AttachProp(sr);
                     placed++;
                     if (placed >= 36) return;
                 }

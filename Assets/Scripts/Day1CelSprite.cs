@@ -62,10 +62,10 @@ public static class Day1CelSprite
         }
         else
         {
-            material.SetColor("_OutlineColor", new Color(0.20f, 0.13f, 0.10f, 1f));
-            material.SetFloat("_OutlineWidth", 2.6f);
+            material.SetColor("_OutlineColor", new Color(0.17f, 0.12f, 0.09f, 1f));
+            material.SetFloat("_OutlineWidth", 6f);
             material.SetColor("_RimColor", new Color(1f, 0.90f, 0.70f, 1f));
-            material.SetFloat("_RimStrength", 0.36f);
+            material.SetFloat("_RimStrength", 0.18f);
             material.SetColor("_ShadowTint", new Color(0.84f, 0.91f, 1.05f, 1f));
             material.SetColor("_HighlightTint", new Color(1.08f, 1.02f, 0.92f, 1f));
             material.SetFloat("_ToneMix", 0.44f);

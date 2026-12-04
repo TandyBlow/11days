@@ -16,7 +16,7 @@ public static class TownMemory
         Camera cam = Camera.main;
         if (cam == null) yield break;
 
-        var rt = new RenderTexture(1280, 720, 16, RenderTextureFormat.ARGB32)
+        var rt = new RenderTexture(1920, 1080, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
         {
             name = "TownMemoryInitial"
         };

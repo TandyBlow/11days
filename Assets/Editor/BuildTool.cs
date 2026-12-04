@@ -63,5 +63,30 @@ public static class BuildTool
         {
             Debug.LogError("[Build] 构建失败：" + summary.result);
         }
+        WritePackedAssets(report);
+    }
+
+    private static void WritePackedAssets(BuildReport report)
+    {
+        var totals = new System.Collections.Generic.Dictionary<string, ulong>();
+        foreach (var bundle in report.packedAssets)
+        {
+            foreach (var content in bundle.contents)
+            {
+                string path = content.sourceAssetPath;
+                if (string.IsNullOrEmpty(path)) path = content.type.ToString();
+                totals.TryGetValue(path, out ulong sum);
+                totals[path] = sum + content.packedSize;
+            }
+        }
+        var ordered = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<string, ulong>>(totals);
+        ordered.Sort((a, b) => b.Value.CompareTo(a.Value));
+        var lines = new System.Text.StringBuilder();
+        lines.AppendLine("packed assets, largest first (bytes)");
+        for (int i = 0; i < ordered.Count && i < 80; i++)
+        {
+            lines.AppendLine($"{ordered[i].Value}\t{ordered[i].Key}");
+        }
+        System.IO.File.WriteAllText("Library/BuildTool-assets.txt", lines.ToString());
     }
 }

@@ -3,9 +3,9 @@ using UnityEngine;
 /// <summary>装饰物绕底部轻微摆动；低频阵风让不同树不同步。</summary>
 public class WindSway : MonoBehaviour
 {
-    [SerializeField, Range(0f, 4f)] private float amplitude = 0.9f;
+    [SerializeField, Range(0f, 4f)] private float amplitude = 1.5f;
     [SerializeField, Range(0.05f, 3f)] private float speed = 0.6f;
-    [SerializeField, Range(0f, 1f)] private float gust = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float gust = 0.45f;
 
     public static float GlobalStrength = 1f;
 
