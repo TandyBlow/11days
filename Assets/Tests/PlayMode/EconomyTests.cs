@@ -635,7 +635,7 @@ public class EconomyTests
         gm.day = 2;
         int moneyBefore = gm.money;
         int expected = TradeManager.Quote(200, 10, 2);
-        Assert.AreEqual(96, expected, "总价应为 120 余货 × 0.8");
+        Assert.AreEqual(144, expected, "总价应为 120 余货 × 1.2");
         Assert.AreEqual(expected, TradeManager.SellSurplus(), "外销入账不对");
         Assert.AreEqual(80, gm.goods, "必须保留口粮储备");
         Assert.AreEqual(moneyBefore + expected, gm.money);
@@ -643,8 +643,8 @@ public class EconomyTests
 
         gm.day = 3;
         gm.goods = 100;
-        Assert.AreEqual(24, TradeManager.Quote(100, 10, 3), "集市日应按 1.2 金/货");
-        Assert.AreEqual(24, TradeManager.SellSurplus(), "次日应能再下一单");
+        Assert.AreEqual(36, TradeManager.Quote(100, 10, 3), "集市日应按 1.8 金/货");
+        Assert.AreEqual(36, TradeManager.SellSurplus(), "次日应能再下一单");
         Assert.AreEqual(80, gm.goods, "集市日也只卖储备以上的 20 货");
         Assert.AreEqual(0, TradeManager.SellSurplus(), "同一天只能下一单");
         yield return null;

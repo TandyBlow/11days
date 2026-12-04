@@ -484,6 +484,8 @@ public class GameplayTests
         shop.HandleInteraction();
         Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState, "补货后应开始营业");
         GameManager.Instance.population = 10000; // 旧断言保留：本地客流不读这个全局人口
+        // 这是人为人口，不要把口粮判成短缺，否则商铺成交被 0.6 倍惩罚
+        GameManager.Instance.goods = GameManager.Instance.population + 100;
         Assert.Greater(EconomyMath.LocalCustomers(shop), 0.5f, "商铺没有道路连通的本地顾客");
 
         int moneyBefore = GameManager.Instance.money;

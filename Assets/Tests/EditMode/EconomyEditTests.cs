@@ -89,13 +89,13 @@ public class EconomyEditTests
         Assert.AreEqual(160, TradeManager.Reserve(20));
         Assert.AreEqual(120, TradeManager.Surplus(200, 10));
         Assert.AreEqual(0, TradeManager.Surplus(50, 10));
-        Assert.AreEqual(1.2f, TradeManager.PricePerGood(3), 0.001f);
-        Assert.AreEqual(0.8f, TradeManager.PricePerGood(2), 0.001f);
-        Assert.AreEqual(96, TradeManager.Quote(200, 10, 2));
-        Assert.AreEqual(144, TradeManager.Quote(200, 10, 3));
-        // 2000 货时受每日船单上限约束；180 秒局 800，120 秒局 533
-        Assert.AreEqual(800, TradeManager.OrderSize(2000, 10));
-        Assert.AreEqual(800, TradeManager.DailyOrderCapAt180Seconds);
+        Assert.AreEqual(1.8f, TradeManager.PricePerGood(3), 0.001f);
+        Assert.AreEqual(1.2f, TradeManager.PricePerGood(2), 0.001f);
+        Assert.AreEqual(144, TradeManager.Quote(200, 10, 2));
+        Assert.AreEqual(216, TradeManager.Quote(200, 10, 3));
+        // 2000 货时受每日船单上限约束；180 秒局 1200，120 秒局 800
+        Assert.AreEqual(1200, TradeManager.OrderSize(2000, 10));
+        Assert.AreEqual(1200, TradeManager.DailyOrderCapAt180Seconds);
     }
 
     [Test]

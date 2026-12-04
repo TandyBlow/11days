@@ -3,11 +3,11 @@ using UnityEngine;
 /// <summary>港口外销：把高于口粮储备的货物换成现金，集市日价格更高。</summary>
 public static class TradeManager
 {
-    public const float BasePricePerGood = 0.8f;
+    public const float BasePricePerGood = 1.2f;
     public const float MarketDayPriceMultiplier = 1.5f;
     public const int ReservePerPopulation = 8;
     public const int MinimumReserve = 80;
-    public const int DailyOrderCapAt180Seconds = 800;
+    public const int DailyOrderCapAt180Seconds = 1200;
 
     // runtime-only：一天只能下一单；读档可再下一单（Round25 接受这个简化）
     public static int LastOrderDay { get; private set; } = -1;

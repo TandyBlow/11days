@@ -12,11 +12,11 @@ public enum TowerRole
 
 public static class TowerRoles
 {
-    public const float SingleRange = 4.5f;
-    public const float AoeRange = 5f;
-    public const float SlowRange = 3f;
-    public const float ProtectRange = 2f;
-    public const float SupportRange = 2f;
+    public const float SingleRange = 3.2f;
+    public const float AoeRange = 3.8f;
+    public const float SlowRange = 2.6f;
+    public const float ProtectRange = 1.8f;
+    public const float SupportRange = 1.8f;
 
     public const float AoeDamageScale = 0.4f;
     public const float AoeSplashRadius = 1.6f;
