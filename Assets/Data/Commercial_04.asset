@@ -18,7 +18,7 @@ MonoBehaviour:
   width: 4
   height: 4
   buildingType: 2
-  rewards: 2550
+  rewards: 1750
   rewardsTime: 0
   population: 0
   goodsNeeded: 50

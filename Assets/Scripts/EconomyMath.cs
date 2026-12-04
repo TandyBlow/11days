@@ -34,7 +34,11 @@ public static class EconomyMath
     public static float LocalSellChance(BuildingInstance shop)
     {
         // 线性上限：全镇总成交速度 = 连通居民 / 20 每秒，多开店只会摊薄、不会凭空造顾客
-        return Mathf.Clamp01(LocalCustomers(shop) / LocalSellScale);
+        float chance = Mathf.Clamp01(LocalCustomers(shop) / LocalSellScale);
+        // 存粮不够全镇吃一轮时，居民不买货；与缺粮半租叠加
+        GameManager gm = GameManager.Existing;
+        if (gm != null && gm.goods < gm.population) chance *= 0.6f;
+        return chance;
     }
 
 

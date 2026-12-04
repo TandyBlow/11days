@@ -373,7 +373,11 @@ public class HudDirector : MonoBehaviour
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
-        supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0}";
+        bool hungry = gm.goods < gm.population;
+        supplyText.text = hungry
+            ? $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0} · 缺粮 {gm.goods}/{gm.population}"
+            : $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0}";
+        supplyText.color = hungry ? new Color(0.72f, 0.22f, 0.16f) : new Color(0.33f, 0.28f, 0.22f);
         if (focusText != null)
         {
             focusText.text = gm.DawnChoicePending
