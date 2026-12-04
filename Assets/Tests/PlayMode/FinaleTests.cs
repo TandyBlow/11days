@@ -631,7 +631,13 @@ public class FinaleTests
         monster.transform.position = new Vector3(80f, 80f, 0f);
         monster.ApplySlow(0.4f, 0.4f);
         Assert.AreEqual(0.4f, monster.SpeedMultiplier, 0.001f);
-        yield return new WaitForSeconds(0.8f);
+        // 不用固定等待：整套跑时偶发大帧会让 0.4s 的减速看起来还没过期
+        float recoverWait = 3f;
+        while (monster != null && monster.SpeedMultiplier < 0.999f && recoverWait > 0f)
+        {
+            recoverWait -= Time.deltaTime;
+            yield return null;
+        }
         Assert.AreEqual(1f, monster.SpeedMultiplier, 0.001f, "离开减速场后应恢复速度");
     }
 

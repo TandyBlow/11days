@@ -775,6 +775,8 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         try
         {
             method.Invoke(bm, new object[] { x, y });
+            // 连续铺路会留在 Building；自动试玩必须回到 Normal 才继续经营
+            if (gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
             placed++;
             lastBuildGameTime = Time.time;
             Log($"build:{data.name}@{x}|{y}|{reason}", "build");

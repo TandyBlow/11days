@@ -394,6 +394,45 @@ public class GameplayTests
     }
 
     [UnityTest]
+    public IEnumerator RoadPlacement_StaysInBuildModeForChaining()
+    {
+        yield return LoadGameScene();
+        GameManager.Instance.AddMoney(1000);
+        var bm = BuildManager.Instance;
+        var grid = bm.GetGrid();
+        var road = bm.buildingDatabase.allBuildings.Find(b => b.name == "Road_01");
+        Assert.IsNotNull(road);
+
+        int x = -1, y = -1;
+        for (int yy = 10; yy < 80 && x < 0; yy++)
+        {
+            for (int xx = 10; xx < 80 && x < 0; xx++)
+            {
+                if (grid.CanBuildArea(xx, yy, 6, 2)) { x = xx; y = yy; }
+            }
+        }
+        Assert.GreaterOrEqual(x, 0, "找不到连续铺路的空地");
+
+        GameManager.Instance.RequestEnterBuildMode(road);
+        bm.HandleTapOnGrid(grid.GetWorldPosition(x, y));
+        bm.HandleTapOnGrid(grid.GetWorldPosition(x, y));
+        Assert.AreEqual(GameState.Building, GameManager.Instance.CurrentState, "铺路后应留在建造模式");
+
+        bm.HandleTapOnGrid(grid.GetWorldPosition(x + 2, y));
+        bm.HandleTapOnGrid(grid.GetWorldPosition(x + 2, y));
+        yield return null;
+
+        int roads = 0;
+        foreach (var instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            var data = instance.GetBuildingData();
+            if (data != null && data.name == "Road_01") roads++;
+        }
+        Assert.GreaterOrEqual(roads, 2, "连续铺路应放下第二块道路");
+        GameManager.Instance.RequestEnterNormalMode();
+    }
+
+    [UnityTest]
     public IEnumerator SaveState_KeepsCropAndConstruction()
     {
         yield return LoadGameScene();

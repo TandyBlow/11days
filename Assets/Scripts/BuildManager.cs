@@ -57,6 +57,7 @@ public class BuildManager : MonoBehaviour
     private BuildingBurnFlicker demolishCandidateFlicker;
     private Color demolishCandidateBaseColor = Color.white;
     private float autoHarvestTimer;
+    private static bool roadChainHintShown;
 
     public bool IsInDemolishMode => isInDemolishMode;
 
@@ -312,30 +313,44 @@ public class BuildManager : MonoBehaviour
         }
         EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
-        GameManager.Instance.RequestEnterNormalMode();
 
-        // 行为台词走气泡；真建筑那句“这是什么？”是唯一线索，不能省。
-        bool moodSignal = KiraMood.NotifyPlaced(placingBuilding);
-        if (KiraController.Instance != null)
+        // 道路连续铺设：留在建造模式，下一帧虚影会跟着光标重新出现
+        bool chainRoad = placingBuilding.buildingType == BuildingType.Road;
+        if (chainRoad)
         {
-            bool lineShown = false;
-            // 第一次建造只留一句，不抢教学的注意力
-            if (GameManager.Instance.totalBuildingsPlaced == 1 && !placingBuilding.isTrueVersion)
+            if (!roadChainHintShown)
             {
-                KiraController.Instance.ShowComment("第一栋建筑，落成了。", 3.6f);
-                lineShown = true;
+                roadChainHintShown = true;
+                HudDirector.Toast("连续铺路：继续点击 · 再点“建造”退出");
             }
-            if (!lineShown && !placingBuilding.isTrueVersion)
+        }
+        else
+        {
+            GameManager.Instance.RequestEnterNormalMode();
+
+            // 行为台词走气泡；真建筑那句“这是什么？”是唯一线索，不能省。
+            bool moodSignal = KiraMood.NotifyPlaced(placingBuilding);
+            if (KiraController.Instance != null)
             {
-                if (moodSignal && placingBuilding.buildingType == BuildingType.Residential
-                    && KiraMood.HousingBuiltCount >= 2)
-                    lineShown = KiraController.Instance.ShowLine(KiraLineEvent.HousingBoom);
-                else if (moodSignal && placingBuilding.buildingType == BuildingType.Decoration)
-                    lineShown = KiraController.Instance.ShowLine(KiraLineEvent.DefenseBuilt);
+                bool lineShown = false;
+                // 第一次建造只留一句，不抢教学的注意力
+                if (GameManager.Instance.totalBuildingsPlaced == 1 && !placingBuilding.isTrueVersion)
+                {
+                    KiraController.Instance.ShowComment("第一栋建筑，落成了。", 3.6f);
+                    lineShown = true;
+                }
+                if (!lineShown && !placingBuilding.isTrueVersion)
+                {
+                    if (moodSignal && placingBuilding.buildingType == BuildingType.Residential
+                        && KiraMood.HousingBuiltCount >= 2)
+                        lineShown = KiraController.Instance.ShowLine(KiraLineEvent.HousingBoom);
+                    else if (moodSignal && placingBuilding.buildingType == BuildingType.Decoration)
+                        lineShown = KiraController.Instance.ShowLine(KiraLineEvent.DefenseBuilt);
+                }
+                if (!lineShown) KiraController.Instance.ShowComment(
+                    placingBuilding.isTrueVersion ? "这是什么？" : PlacementComment(placingBuilding),
+                    placingBuilding.isTrueVersion ? 4f : 3.4f);
             }
-            if (!lineShown) KiraController.Instance.ShowComment(
-                placingBuilding.isTrueVersion ? "这是什么？" : PlacementComment(placingBuilding),
-                placingBuilding.isTrueVersion ? 4f : 3.4f);
         }
 
         // 放下/拆掉建筑就落一次盘，避免中途退出丢掉整天的布置
