@@ -626,7 +626,17 @@ public class FinaleTests
         MonsterAI monster = finale.activeMonsters.FirstOrDefault(m =>
             m != null && m.gameObject.activeInHierarchy);
         Assert.IsNotNull(monster, "第一波应有存活怪物");
-        // 移到岛内但远离喷泉：界外会被判逃逸而停更，场内会被持续减速
+        // 光环内确认确实减速
+        monster.transform.position = fountain.transform.position + new Vector3(0.6f, 0.3f, 0f);
+        float auraWait = 1.5f;
+        while (monster.SpeedMultiplier >= 0.999f && auraWait > 0f)
+        {
+            auraWait -= Time.deltaTime;
+            yield return null;
+        }
+        Assert.Less(monster.SpeedMultiplier, 0.999f, "喷泉光环内应减速");
+        // 关塔隔离：怪物会朝目标走回光环，持续刷新会让到期判定偶发失败
+        tower.enabled = false;
         monster.transform.position = fountain.transform.position + new Vector3(6f, 3f, 0f);
         monster.ApplySlow(0.4f, 0.4f);
         Assert.AreEqual(0.4f, monster.SpeedMultiplier, 0.001f);
