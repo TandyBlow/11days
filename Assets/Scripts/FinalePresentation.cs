@@ -772,6 +772,9 @@ public class FinalePresentation : MonoBehaviour
     {
         foreach (BuildingInstance instance in Object.FindObjectsOfType<BuildingInstance>())
             if (instance != null) instance.EnterFinalePresentation();
+        // 角色光环是战斗读数，结局镜头里必须收掉
+        foreach (TowerRoleAura aura in Object.FindObjectsOfType<TowerRoleAura>())
+            if (aura != null) aura.SetVisible(false);
         FeedbackFx.ClearAll();
         HudDirector.ClearFlights();
         if (UIManager.Instance != null) UIManager.Instance.HideInGameUI();

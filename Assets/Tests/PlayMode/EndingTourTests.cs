@@ -68,10 +68,18 @@ public class EndingTourTests
         yield return LoadGameScene();
         FinalePresentation presentation = FinalePresentation.Create();
         yield return null;
+
+        BuildingInstance host = Object.FindObjectsOfType<BuildingInstance>()[0];
+        TowerRoleAura.AttachRing(host.gameObject, 2.5f, new Color(0.35f, 0.9f, 1f, 0.24f), 0.5f);
+        yield return null;
+        Transform ring = host.transform.Find("RoleAura");
+        Assert.IsNotNull(ring, "测试光环没有生成");
+
         presentation.PrepareForEndingTour();
         yield return null;
 
         Assert.IsFalse(UIManager.Instance.InGameUIParent.gameObject.activeSelf, "经营 HUD 没有收起");
+        Assert.IsFalse(ring.GetComponent<SpriteRenderer>().enabled, "结局运镜里战斗光环未隐藏");
         foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
             Assert.IsFalse(b.InteractionBubbleActive, "建筑气泡没有收起：" + b.name);
 

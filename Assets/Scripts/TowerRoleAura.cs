@@ -12,6 +12,12 @@ public class TowerRoleAura : MonoBehaviour
     private float phase;
     private Vector3 baseScale;
 
+    /// <summary>结局运镜里不再显示战斗光环。</summary>
+    public void SetVisible(bool visible)
+    {
+        if (ring != null) ring.enabled = visible;
+    }
+
     public static void Attach(GameObject host, TowerRole role, float range)
     {
         switch (role)
