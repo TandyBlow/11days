@@ -142,7 +142,7 @@ public static class UiTheme19
                 t.Positive = new Color(0.2f, 0.47f, 0.3f);
                 t.Negative = new Color(0.68f, 0.2f, 0.16f);
                 t.Shadow = new Color(0.12f, 0.08f, 0.05f, 0.35f);
-                t.CardSize = new Vector2(356f, 176f);
+                t.CardSize = new Vector2(372f, 190f);
                 t.PanelHeight = 312f;
                 t.PanelRight = 24f;
                 t.VerticalTabs = false;
@@ -150,8 +150,8 @@ public static class UiTheme19
                 t.TabGap = 8f;
                 t.TabStrip = 84f;
                 t.ScrollTop = 100f;
-                t.NameSize = 30f;
-                t.CostSize = 26f;
+                t.NameSize = 32f;
+                t.CostSize = 24f;
                 t.EffectSize = 20f;
                 t.BuildButtonSize = 160f;
                 t.HudWidth = 880f;

@@ -31,7 +31,12 @@ public static class UiKit
     {
         get
         {
-            if (panelSprite == null) panelSprite = MenuSpriteFactory.CreateRoundedRect(28, 2, 1f, 1f);
+            if (panelSprite == null)
+            {
+                // 所有临时面板统一和纸 9-slice；缺失时才退回运行时圆角
+                panelSprite = Resources.Load<Sprite>("UI19/a_panel_thin_9s");
+                if (panelSprite == null) panelSprite = MenuSpriteFactory.CreateRoundedRect(28, 2, 1f, 1f);
+            }
             return panelSprite;
         }
     }

@@ -20,7 +20,7 @@ public class HudSkin19 : MonoBehaviour
     private GameObject dayIcon;
     private GameObject objectiveCard;
     private RectTransform supplyRect, focusRect;
-    private Button harvest, restock, buildButton, demolishButton;
+    private Button harvest, restock, trade, buildButton, demolishButton;
     private GameObject noteBacking;
     private TextMeshProUGUI suggestionText;
     private Image dayBarFill;
@@ -111,7 +111,8 @@ public class HudSkin19 : MonoBehaviour
             root.pivot = new Vector2(0f, 1f);
             cluster = root.gameObject;
             clusterBg = UiKit.AddImage(root, t.Hud, Color.white);
-            clusterBg.type = Image.Type.Simple;
+            clusterBg.type = Image.Type.Sliced;
+            clusterBg.pixelsPerUnitMultiplier = 1.6f;
             clusterBg.raycastTarget = false;
         }
         var rt = (RectTransform)cluster.transform;
@@ -175,7 +176,7 @@ public class HudSkin19 : MonoBehaviour
         root.pivot = new Vector2(0f, 1f);
         if (t.Id == UiTheme19.ThemeId.Washi)
         {
-            root.anchoredPosition = new Vector2(22f, -108f);
+            root.anchoredPosition = new Vector2(22f, -96f);
             root.sizeDelta = new Vector2(82f, 4f);
         }
         else if (t.Id == UiTheme19.ThemeId.PictureBook)
@@ -572,8 +573,10 @@ public class HudSkin19 : MonoBehaviour
 
         harvest = FindButton("收获全部");
         restock = FindButton("补货全部");
+        trade = FindButton("外销余货");
         StyleChipButton(harvest, new Vector2(-110f, 60f), t);
         StyleChipButton(restock, new Vector2(104f, 60f), t);
+        StyleChipButton(trade, new Vector2(310f, 60f), t);
     }
 
     private void StyleChipButton(Button b, Vector2 pos, UiTheme19.Theme19 t)
@@ -603,39 +606,60 @@ public class HudSkin19 : MonoBehaviour
 
     private void StyleButtons(UiTheme19.Theme19 t)
     {
+        bool washi = t.Id == UiTheme19.ThemeId.Washi;
         if (buildButton != null)
         {
             var rt = (RectTransform)buildButton.transform;
-            rt.sizeDelta = new Vector2(t.BuildButtonSize, t.BuildButtonSize);
-            rt.anchoredPosition = new Vector2(-108f, 112f);
+            if (washi)
+            {
+                rt.sizeDelta = new Vector2(200f, 72f);
+                rt.anchoredPosition = new Vector2(-116f, 56f);
+            }
+            else
+            {
+                rt.sizeDelta = new Vector2(t.BuildButtonSize, t.BuildButtonSize);
+                rt.anchoredPosition = new Vector2(-108f, 112f);
+            }
             var img = buildButton.GetComponent<Image>();
-            if (img != null) { img.sprite = t.Build; img.type = Image.Type.Simple; img.color = Color.white; }
+            if (img != null)
+            {
+                img.sprite = washi ? t.Button : t.Build;
+                img.type = washi ? Image.Type.Sliced : Image.Type.Simple;
+                img.color = Color.white;
+            }
             var label = buildButton.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
                 label.text = "建造";
-                label.fontSize = t.Id == UiTheme19.ThemeId.Washi ? 42f : 38f;
-                label.color = t.Id == UiTheme19.ThemeId.Washi ? new Color(0.99f, 0.95f, 0.86f) : Color.white;
+                label.fontSize = washi ? 30f : 38f;
+                label.color = washi ? t.Ink : Color.white;
             }
         }
         if (demolishButton != null)
         {
             var rt = (RectTransform)demolishButton.transform;
-            rt.sizeDelta = new Vector2(104f, 104f);
-            rt.anchoredPosition = new Vector2(-96f, 246f);
+            if (washi)
+            {
+                rt.sizeDelta = new Vector2(168f, 60f);
+                rt.anchoredPosition = new Vector2(-132f, 132f);
+            }
+            else
+            {
+                rt.sizeDelta = new Vector2(104f, 104f);
+                rt.anchoredPosition = new Vector2(-96f, 246f);
+            }
             var img = demolishButton.GetComponent<Image>();
             if (img != null)
             {
-                img.sprite = t.Build;
-                img.type = Image.Type.Simple;
-                img.color = t.Id == UiTheme19.ThemeId.Washi
-                    ? new Color(0.62f, 0.55f, 0.46f)
+                img.sprite = washi ? t.Button : t.Build;
+                img.type = washi ? Image.Type.Sliced : Image.Type.Simple;
+                img.color = washi ? Color.white
                     : t.Id == UiTheme19.ThemeId.PictureBook
                         ? new Color(0.64f, 0.72f, 0.76f)
                         : new Color(0.35f, 0.45f, 0.48f);
             }
             var label = demolishButton.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) { label.fontSize = 26f; label.color = Color.white; }
+            if (label != null) { label.fontSize = washi ? 24f : 26f; label.color = washi ? t.Ink : Color.white; }
         }
     }
 

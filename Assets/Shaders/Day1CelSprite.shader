@@ -91,7 +91,8 @@ Shader "Day1/CelSprite"
                 float aUR = tex2D(_MainTex, i.uv + float2( texel.x,  texel.y)).a;
                 float minA = min(min(min(aL, aR), min(aU, aD)), min(min(aDL, aDR), min(aUL, aUR)));
 
-                float edge = step(0.35, c.a) * (1.0 - step(0.12, minA));
+                // 只给不透明主体描边，避免把烘焙的软阴影也描一圈
+                float edge = step(0.9, c.a) * (1.0 - step(0.12, minA));
 
                 float lum = dot(c.rgb, float3(0.299, 0.587, 0.114));
                 float band = floor(saturate(lum) * _Bands) / max(1.0, _Bands - 1.0);
@@ -99,11 +100,11 @@ Shader "Day1/CelSprite"
                 c.rgb = lerp(c.rgb, c.rgb * grade, _ToneMix);
 
                 // 顶亮底暗，给平面贴图一点体积
-                c.rgb *= lerp(1.0, 0.94, 1.0 - i.uv.y);
+                c.rgb *= lerp(1.0, 0.97, 1.0 - i.uv.y);
 
-                // 左上轮廓光：朝光方向的外缘
+                // 左上轮廓光：朝光方向的外缘（采样光侧，而不是阴影侧）
                 float2 ld = normalize(_LightDir.xy + float2(0.0001, 0.0001));
-                float2 rimUV = i.uv - ld * texel * 2.2;
+                float2 rimUV = i.uv + ld * texel * 2.2;
                 float aBack = tex2D(_MainTex, rimUV).a;
                 float rim = saturate((1.0 - aBack) * step(0.25, c.a));
                 c.rgb += rim * _RimColor.rgb * _RimStrength;

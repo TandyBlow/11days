@@ -87,6 +87,8 @@ public class FinaleManager : MonoBehaviour
     private bool hasHeartOfOcean = false;
     private bool lastStandCued;
     private float lastCameraNudgeTime = -999f;
+    private readonly HashSet<Health> fireSpreadStarted = new HashSet<Health>();
+    private int burningCount;
 
     private void Awake()
     {
@@ -127,6 +129,7 @@ public class FinaleManager : MonoBehaviour
         yield return StartCoroutine(UIManager.Instance.FadeScreen(false, 0.5f));
 
         isFinaleRunning = true;
+        if (GetComponent<FinaleEnvironment>() == null) gameObject.AddComponent<FinaleEnvironment>();
         Debug.Log("--- 第十日审判开始 ---");
         if (KiraController.Instance != null) KiraController.Instance.gameObject.SetActive(false);
 
@@ -198,6 +201,7 @@ public class FinaleManager : MonoBehaviour
                 health.Initialize(towerHealth * 5, ruinPrefab);
                 WorldHealthBar.Attach(health);
                 buildingInstance.gameObject.AddComponent<PurificationAura>();
+                TowerRoleAura.AttachRing(buildingInstance.gameObject, 8f, new Color(0.55f, 1f, 0.75f, 0.10f), 0.3f);
                 activeBuildings.Add(health);
                 hasHeartOfOcean = true;
                 Debug.Log("<color=cyan>海洋之心已激活！</color>");
@@ -207,14 +211,16 @@ public class FinaleManager : MonoBehaviour
             {
                 // 喷泉是不可拆的地标：只提供减速场，不进入可攻击列表，避免吸走怪物仇恨
                 buildingInstance.gameObject.AddComponent<TowerAI>();
+                TowerRoleAura.Attach(buildingInstance.gameObject, TowerRole.Slow, TowerRoles.SlowRange);
             }
             else if ((data.buildingType == BuildingType.Decoration || (GameManager.Instance.isNewGamePlus && data.isTrueVersion))
                      && !data.doesNotBecomeTower)
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
-                health.Initialize(TowerRoles.Health(data.towerRole, towerHealth), null);
+                health.Initialize(TowerRoles.Health(data.towerRole, towerHealth), ruinPrefab);
                 WorldHealthBar.Attach(health);
                 buildingInstance.gameObject.AddComponent<TowerAI>();
+                TowerRoleAura.Attach(buildingInstance.gameObject, data.towerRole, TowerRoles.Range(data.towerRole));
                 // 只有树换成战斗炮塔图；瞭望塔本身已是塔图，喷泉/真建筑保留原貌
                 if (towerSprite != null && data.buildingType == BuildingType.Decoration
                     && data.towerRole == TowerRole.Single)
@@ -284,7 +290,13 @@ public class FinaleManager : MonoBehaviour
             }
 
             presentation.ShowWaveBanner(wave + 1, counts.Length, counts[wave]);
-            if (wave == 0) presentation.NotifyFirstWave();
+            if (wave == 0)
+            {
+                presentation.NotifyFirstWave();
+                // 逆转 cut-in 5.2s；先让画面演完，再从门里涌出来
+                yield return new WaitForSeconds(5.4f);
+                if (!isFinaleRunning) yield break;
+            }
             if (wave > 0)
             {
                 AudioManager.PlaySfx("monster_spawn", 0.9f, 1f + wave * 0.12f);
@@ -319,7 +331,7 @@ public class FinaleManager : MonoBehaviour
                     target = pick.target;
                     slot = pick.slot;
                 }
-                SpawnMonster(spawnPoints[i % spawnPoints.Count], target, slot);
+                StartCoroutine(SpawnConversion(spawnPoints[i % spawnPoints.Count], target, slot));
                 yield return new WaitForSeconds(interval);
             }
             yield return new WaitForSeconds(0.2f);
@@ -357,15 +369,15 @@ public class FinaleManager : MonoBehaviour
             }
         }
 
-        // 最多 4 个门，超过就洗牌截断
-        if (spawnPoints.Count > 4)
+        // 最多 8 个门，超过就洗牌截断
+        if (spawnPoints.Count > 8)
         {
             for (int i = spawnPoints.Count - 1; i > 0; i--)
             {
                 int j = Random.Range(0, i + 1);
                 (spawnPoints[i], spawnPoints[j]) = (spawnPoints[j], spawnPoints[i]);
             }
-            spawnPoints.RemoveRange(4, spawnPoints.Count - 4);
+            spawnPoints.RemoveRange(8, spawnPoints.Count - 8);
         }
         return spawnPoints;
     }
@@ -391,6 +403,46 @@ public class FinaleManager : MonoBehaviour
     private void SpawnMonster(Vector3 basePos, Health target, int slot)
     {
         Vector3 finalPos = basePos + new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.6f), 0);
+        SpawnMonsterAt(finalPos, target, slot);
+    }
+
+    // 先让一个居民身影在原地扭曲 0.75s，再变成怪物；没有居民贴图时退回晶体特效。
+    private IEnumerator SpawnConversion(Vector3 basePos, Health target, int slot)
+    {
+        Vector3 finalPos = basePos + new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.6f, 0.6f), 0);
+        Sprite villager = Resources.Load<Sprite>("Town/villager");
+        if (villager != null)
+        {
+            var ghost = new GameObject("ResidentToMonster");
+            ghost.transform.position = finalPos;
+            var sr = ghost.AddComponent<SpriteRenderer>();
+            sr.sprite = villager;
+            sr.sortingLayerID = SortingLayer.NameToID("Building");
+            var sorter = ghost.AddComponent<IsometricSorter>();
+            sorter.Initialize(false);
+            // 居民贴图本身很大，按目标身高 0.6 世界单位缩，不能直接用 1 倍缩放
+            float targetHeight = 0.6f;
+            float ghostScale = targetHeight / Mathf.Max(0.001f, villager.bounds.size.y);
+            float timer = 0f;
+            const float duration = 0.75f;
+            while (timer < duration)
+            {
+                if (ghost == null) break;
+                timer += Time.deltaTime;
+                float k = Mathf.Clamp01(timer / duration);
+                ghost.transform.localScale = Vector3.one * ghostScale * Mathf.Lerp(0.9f, 1.25f, k);
+                float purple = 0.5f + 0.5f * Mathf.Sin(timer * 40f);
+                sr.color = Color.Lerp(new Color(0.75f, 0.62f, 0.95f), new Color(0.55f, 0.2f, 0.7f), purple);
+                yield return null;
+            }
+            FeedbackFx.Crystal(finalPos + Vector3.up * 0.15f, new Color(0.62f, 0.25f, 0.8f, 0.95f), 8, 0.55f);
+            Destroy(ghost);
+        }
+        SpawnMonsterAt(finalPos, target, slot);
+    }
+
+    private void SpawnMonsterAt(Vector3 finalPos, Health target, int slot)
+    {
         GameObject monsterGO = Instantiate(monsterPrefab, finalPos, Quaternion.identity);
 
         // 复用 Prefab 上已有的 Health，只有缺失时才补一个。
@@ -411,7 +463,7 @@ public class FinaleManager : MonoBehaviour
             TotalSpawned++;
         }
 
-        Vector3 finalScale = monsterGO.transform.localScale * 0.82f; // 群体围攻时单体小一点，避免叠成一团黑块
+        Vector3 finalScale = monsterGO.transform.localScale * 0.68f; // 群体围攻时单体小一点，避免叠成一团黑块
         StartCoroutine(SpawnPop(monsterGO.transform, finalScale, 0.35f));
         FeedbackFx.Crystal(finalPos + Vector3.up * 0.1f, new Color(0.42f, 0.36f, 0.3f, 0.7f), 4, 0.45f);
     }
@@ -632,6 +684,39 @@ public class FinaleManager : MonoBehaviour
         }
     }
 
+    public void OnBuildingDamaged(Health building)
+    {
+        if (building == null || fireSpreadStarted.Contains(building)) return;
+        fireSpreadStarted.Add(building);
+        StartCoroutine(SpreadFire(building));
+    }
+
+    // 3 秒后火向 1.5 单位内的邻居蔓延，每 2 秒 25%，同时最多 6 处
+    private IEnumerator SpreadFire(Health origin)
+    {
+        yield return new WaitForSeconds(3f);
+        for (int tick = 0; tick < 4; tick++)
+        {
+            if (!isFinaleRunning || origin == null) yield break;
+            Vector3 source = origin.transform.position;
+            for (int i = 0; i < activeBuildings.Count && burningCount < 6; i++)
+            {
+                Health health = activeBuildings[i];
+                if (health == null || health == origin) continue;
+                var burn = health.GetComponent<BuildingBurnFlicker>();
+                if (burn == null || burn.IsBurning) continue;
+                if ((health.transform.position - source).sqrMagnitude > 2.25f) continue;
+                if (Random.value < 0.25f)
+                {
+                    burn.SetBurning(true);
+                    burn.SetDamage(health.Normalized);
+                    burningCount++;
+                }
+            }
+            yield return new WaitForSeconds(2f);
+        }
+    }
+
     public void OnResidentCreated(ResidentAI resident)
     {
         if (!activeResidents.Contains(resident)) activeResidents.Add(resident);
@@ -698,7 +783,7 @@ public class FinaleManager : MonoBehaviour
         if (presentation == null) presentation = FinalePresentation.Create();
     }
 
-    // 第十日运镜：2s 推近，40s 第一波高潮后拉广；运镜期间锁住拖拽
+    // 第十日运镜：按实际城镇取景，给 Kira 留出左侧空间；5s 后交还玩家。
     private IEnumerator FinaleCameraStage()
     {
         Camera cam = Camera.main;
@@ -706,19 +791,45 @@ public class FinaleManager : MonoBehaviour
         var controller = cam.GetComponent<CameraController>();
         if (controller != null) controller.SetCinematic(true);
 
-        if (controller != null)
-        {
-            yield return controller.MoveToView(new Vector3(2.9f, 0.3f, -10f), 3.6f, 2f);
-        }
-
-        while (FinaleElapsed < 55f) yield return null;
+        Vector3 view;
+        float size;
+        ComputeBattleView(out view, out size);
 
         if (controller != null)
         {
-            yield return controller.MoveToView(new Vector3(1.4f, 0.2f, -10f), 4.8f, 2.5f);
+            yield return controller.MoveToView(new Vector3(view.x, view.y, -10f), size, 2f);
+            yield return new WaitForSeconds(3f);
+            ComputeBattleView(out view, out size);
+            yield return controller.MoveToView(new Vector3(view.x, view.y, -10f),
+                Mathf.Min(size * 1.06f, 6.5f), 1.2f);
             controller.SetCinematic(false);
         }
         CameraWidened = true;
+    }
+
+    // 取所有存活建筑的包围盒，再向左下偏移，避开 Kira 和底部战斗条。
+    private void ComputeBattleView(out Vector3 center, out float size)
+    {
+        Bounds bounds = default;
+        bool hasBounds = false;
+        for (int i = 0; i < activeBuildings.Count; i++)
+        {
+            Health health = activeBuildings[i];
+            if (health == null) continue;
+            Renderer renderer = health.GetComponent<Renderer>();
+            if (renderer == null) continue;
+            if (!hasBounds) { bounds = renderer.bounds; hasBounds = true; }
+            else bounds.Encapsulate(renderer.bounds);
+        }
+        if (!hasBounds)
+        {
+            center = new Vector3(1.4f, -0.1f, -10f);
+            size = 4.8f;
+            return;
+        }
+        float aspect = Camera.main != null ? Camera.main.aspect : 16f / 9f;
+        size = Mathf.Clamp(Mathf.Max(bounds.extents.y, bounds.extents.x / aspect) * 1.12f, 3.2f, 6.5f);
+        center = new Vector3(bounds.center.x - 1.2f, bounds.center.y - 0.3f, -10f);
     }
 
     // 结局：叙事 → 建议结算 → 菜单，节奏交给玩家（点击后离开）

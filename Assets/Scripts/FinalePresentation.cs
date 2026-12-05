@@ -465,7 +465,7 @@ public class FinalePresentation : MonoBehaviour
         if (waveTitle != null) { waveTitle.alpha = 0f; waveTitle.gameObject.SetActive(false); }
         if (waveSub != null) { waveSub.alpha = 0f; waveSub.gameObject.SetActive(false); }
         reversalRoot.SetActive(true);
-        reversalRoot.transform.SetAsFirstSibling();
+        reversalRoot.transform.SetAsLastSibling();
 
         Texture2D bg = Resources.Load<Texture2D>("Ending/reversal_env");
         reversalBackdrop.texture = bg;
@@ -610,9 +610,9 @@ public class FinalePresentation : MonoBehaviour
     // 世界色罩：琥珀 → 余烬红 → 黎明；相机背景同步，避免天空穿帮
     private IEnumerator WorldTintRoutine()
     {
-        Color amber = new Color(1f, 0.63f, 0.24f, 0.06f);
-        Color ember = new Color(0.9f, 0.22f, 0.08f, 0.10f);
-        Color dawn = new Color(1f, 0.86f, 0.62f, 0.08f);
+        Color amber = new Color(1f, 0.63f, 0.24f, 0.14f);
+        Color ember = new Color(0.9f, 0.22f, 0.08f, 0.24f);
+        Color dawn = new Color(1f, 0.86f, 0.62f, 0.12f);
         Color skyAmber = new Color(0.32f, 0.26f, 0.30f);
         Color skyEmber = new Color(0.20f, 0.14f, 0.16f);
         Color skyDawn = new Color(0.62f, 0.56f, 0.55f);
@@ -629,12 +629,19 @@ public class FinalePresentation : MonoBehaviour
             yield return null;
         }
 
-        timer = 0f;
-        while (timer < 20f)
+        // 余烬一直保持到战斗结束；胜利后才转黎明，不再在第三波时自己变亮
+        while (!calmWorld)
         {
-            if (calmWorld) yield break;
+            if (worldTint != null) worldTint.color = ember;
+            if (cam != null) cam.backgroundColor = skyEmber;
+            yield return null;
+        }
+
+        timer = 0f;
+        while (timer < 2f)
+        {
             timer += Time.deltaTime;
-            float k = Mathf.Clamp01(timer / 20f);
+            float k = Mathf.Clamp01(timer / 2f);
             if (worldTint != null) worldTint.color = Color.Lerp(ember, dawn, k);
             if (cam != null) cam.backgroundColor = Color.Lerp(skyEmber, skyDawn, k);
             yield return null;

@@ -83,7 +83,7 @@ public class KiraController : MonoBehaviour
     // 行为台词气泡：380×150，贴脸，30 字/秒打字机
     private const float SpeechCharsPerSecond = 30f;
     private const float SuggestionGlobalCooldown = 22f;
-    private static readonly Vector2 SpeechBubbleSize = new Vector2(380f, 150f);
+    private static readonly Vector2 SpeechBubbleSize = new Vector2(440f, 180f);
     private RectTransform bubbleRoot;
     private TextMeshProUGUI bubbleText;
     private readonly HashSet<KiraLineEvent> playedLines = new HashSet<KiraLineEvent>();
@@ -233,7 +233,8 @@ public class KiraController : MonoBehaviour
         bubbleRoot = UiKit.CreateRect("KiraSpeechBubble", parent);
         bubbleRoot.anchorMin = bubbleRoot.anchorMax = Vector2.zero;
         bubbleRoot.pivot = Vector2.zero;
-        bubbleRoot.anchoredPosition = new Vector2(300f, 560f);
+        // Kira 常态右边缘约 369（0.56 缩放）；气泡从 390 起，不再压住立绘
+        bubbleRoot.anchoredPosition = new Vector2(390f, 560f);
         bubbleRoot.sizeDelta = SpeechBubbleSize;
         UiKit.AddImage(bubbleRoot, UiKit.PanelSprite, UiKit.Cream);
         if (kiraRoot != null) bubbleRoot.SetSiblingIndex(kiraRoot.GetSiblingIndex() + 1);

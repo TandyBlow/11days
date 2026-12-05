@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 public class KiraIdle : MonoBehaviour
 {
     private RectTransform rect;
-    public static float LayoutScale = 0.75f;
+    public static float LayoutScale = 0.56f;
     public static Vector2 LayoutOffset = Vector2.zero;
     public static float SwayScale = 1f;
     public static bool Freeze;
@@ -52,6 +52,11 @@ public class KiraIdle : MonoBehaviour
     private void Update()
     {
         if (rect == null) return;
+
+        // 常态 0.56；说话/建议时回到 0.75，别再一直占满左半屏
+        KiraController kira = KiraController.Instance;
+        bool talking = kira != null && (kira.SpeechBubbleVisible || kira.IsSpeaking);
+        LayoutScale = Mathf.MoveTowards(LayoutScale, talking ? 0.75f : 0.56f, Time.unscaledDeltaTime * 0.9f);
         if (Freeze)
         {
             rect.anchoredPosition = basePosition + LayoutOffset;

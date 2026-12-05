@@ -38,15 +38,16 @@ public class Day1Composition : MonoBehaviour
         if (fountain != null) fountain.transform.localScale = Vector3.one * 0.08f;
         if (kira != null)
         {
-            float kiraScale = Layout == 1 ? 0.66f : (Layout == 2 ? 0.70f : 0.75f);
+            float kiraScale = 0.56f;
             KiraIdle.LayoutScale = kiraScale;
             KiraIdle.LayoutOffset = new Vector2(Layout == 1 ? -30f : 6f, Layout == 1 ? -40f : -20f);
         }
 
         if (Layout == 0)
         {
+            // 把可建造区中心 (3.03,-0.10) 放进 Kira/HUD 之间的安全框中心
             cam.orthographicSize = 3.75f;
-            cam.transform.position = new Vector3(0.55f, -0.05f, -10f);
+            cam.transform.position = new Vector3(1.97f, 0.40f, -10f);
         }
         else if (Layout == 1)
         {

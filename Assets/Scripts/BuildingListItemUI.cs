@@ -123,25 +123,24 @@ public class BuildingListItemUI : MonoBehaviour
                 : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(260f, 172f) : new Vector2(196f, 134f);
         }
         nameText.fontSize = theme.NameSize;
-        nameText.enableAutoSizing = true;
-        nameText.fontSizeMin = 22f;
-        nameText.fontSizeMax = theme.NameSize;
+        // 名字锁定字号，不再靠 auto-size 缩到 22
+        nameText.enableAutoSizing = false;
         nameText.color = theme.CardText;
         nameText.enableWordWrapping = false;
         nameText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
         nameText.rectTransform.anchoredPosition = row
-            ? new Vector2(52f, 42f)
+            ? new Vector2(52f, 46f)
             : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -54f) : new Vector2(0f, -38f);
-        nameText.rectTransform.sizeDelta = row ? new Vector2(220f, 36f)
+        nameText.rectTransform.sizeDelta = row ? new Vector2(232f, 34f)
             : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 42f) : new Vector2(212f, 38f);
         costText.fontSize = theme.CostSize;
         costText.color = theme.CardText;
         costBaseColor = theme.CardText;
         costText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
         costText.rectTransform.anchoredPosition = row
-            ? new Vector2(52f, 8f)
+            ? new Vector2(52f, 10f)
             : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -102f) : new Vector2(0f, -100f);
-        costText.rectTransform.sizeDelta = row ? new Vector2(220f, 30f)
+        costText.rectTransform.sizeDelta = row ? new Vector2(232f, 28f)
             : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 32f) : new Vector2(212f, 30f);
         if (effectText != null)
         {
@@ -151,9 +150,9 @@ public class BuildingListItemUI : MonoBehaviour
                 : new Color(0.42f, 0.36f, 0.28f);
             effectText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             effectText.rectTransform.anchoredPosition = row
-                ? new Vector2(52f, -30f)
+                ? new Vector2(52f, -34f)
                 : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -132f) : new Vector2(0f, -128f);
-            effectText.rectTransform.sizeDelta = row ? new Vector2(220f, 48f)
+            effectText.rectTransform.sizeDelta = row ? new Vector2(232f, 52f)
                 : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(272f, 52f) : new Vector2(214f, 46f);
             effectText.fontSize = theme.EffectSize;
             effectText.lineSpacing = 0f;
@@ -198,6 +197,7 @@ public class BuildingListItemUI : MonoBehaviour
         }
         bool canAfford = GameManager.Instance.money >= GameManager.Instance.GetBuildCost(buildingData);
         if (button.interactable != canAfford) button.interactable = canAfford;
+        costText.color = canAfford ? costBaseColor : new Color(0.72f, 0.24f, 0.2f);
     }
 
     private void CreateRecommendBadge()

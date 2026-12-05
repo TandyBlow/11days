@@ -11,6 +11,7 @@ using UnityEngine;
 public static class FeedbackFx
 {
     private static Sprite dotSprite;
+    private static Sprite ringSprite;
     private static TMP_FontAsset worldFont;
     private static Material tracerMaterial;
     private static int activeShake;
@@ -105,6 +106,51 @@ public static class FeedbackFx
         go.AddComponent<TracerRunner>().Init(line, color, duration);
     }
 
+    /// <summary>范围弹命中：一圈贴地扩散的冲击波，和单体弹区分开。</summary>
+    public static void Shockwave(Vector3 worldPosition, float radius, Color color)
+    {
+        if (ringSprite == null) ringSprite = CreateRingSprite();
+        var go = new GameObject("[Shockwave]");
+        go.transform.position = worldPosition;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = ringSprite;
+        sr.color = color;
+        sr.sortingLayerID = SortingLayer.NameToID("Building");
+        sr.sortingOrder = 29900;
+        go.AddComponent<ShockwaveRunner>().Init(sr, radius, color);
+    }
+
+    private static Sprite CreateRingSprite()
+    {
+        const int w = 128, h = 64;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.DontSave
+        };
+        var pixels = new Color32[w * h];
+        float halfW = w * 0.5f, halfH = h * 0.5f;
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                float dx = (x + 0.5f - halfW) / halfW;
+                float dy = (y + 0.5f - halfH) / halfH;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float band = Mathf.Abs(d - 0.84f);
+                float k = Mathf.Clamp01((band - 0.02f) / 0.10f);
+                float a = 1f - k * k * (3f - 2f * k);
+                pixels[y * w + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, false);
+        var sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        sprite.hideFlags = HideFlags.DontSave;
+        return sprite;
+    }
+
     /// <summary>终局清场：飘字、烟尘、金币都是短命对象，统一收掉。</summary>
     public static void ClearAll()
     {
@@ -114,6 +160,7 @@ public static class FeedbackFx
         foreach (var runner in Object.FindObjectsOfType<DustRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<DebrisRunner>()) Object.Destroy(runner.gameObject);
         foreach (var runner in Object.FindObjectsOfType<TracerRunner>()) Object.Destroy(runner.gameObject);
+        foreach (var runner in Object.FindObjectsOfType<ShockwaveRunner>()) Object.Destroy(runner.gameObject);
     }
 
     public static void Shake(float amplitude = 0.06f, float duration = 0.25f)
@@ -442,6 +489,33 @@ public static class FeedbackFx
             faded.a *= 1f - k;
             line.startColor = faded;
             line.endColor = faded;
+            if (k >= 1f) Destroy(gameObject);
+        }
+    }
+
+    private class ShockwaveRunner : MonoBehaviour
+    {
+        private SpriteRenderer sr;
+        private Color color;
+        private float radius;
+        private float age;
+        private const float Life = 0.38f;
+
+        public void Init(SpriteRenderer renderer, float targetRadius, Color tint)
+        {
+            sr = renderer;
+            radius = targetRadius;
+            color = tint;
+        }
+
+        private void Update()
+        {
+            age += Time.deltaTime;
+            float k = Mathf.Clamp01(age / Life);
+            float unit = Mathf.Max(0.001f, sr.sprite.bounds.size.x);
+            float width = radius * 2f * Mathf.Lerp(0.2f, 1f, k);
+            transform.localScale = new Vector3(width / unit, width / unit, 1f);
+            sr.color = new Color(color.r, color.g, color.b, color.a * (1f - k));
             if (k >= 1f) Destroy(gameObject);
         }
     }

@@ -36,8 +36,12 @@ public class BuildingBurnFlicker : MonoBehaviour
     private float flickerTimer;
     private bool persistentBurn;
     private SpriteRenderer glow;
+    private SpriteRenderer[] flames;
+    private float[] flameBaseAlpha;
+    private float[] flameBaseScale;
     private float glowScale = 1f;
     private float smokeTimer;
+    private float damageLevel;
 
     public bool IsBurning => persistentBurn || flickerTimer > 0f;
 
@@ -54,7 +58,16 @@ public class BuildingBurnFlicker : MonoBehaviour
         {
             RestoreColor();
             if (glow != null) glow.enabled = false;
+            if (flames != null)
+                for (int i = 0; i < flames.Length; i++) if (flames[i] != null) flames[i].enabled = false;
         }
+    }
+
+    /// <summary>0=完好，1=即将倒塌；用于三档损伤压暗。</summary>
+    public void SetDamage(float normalized)
+    {
+        damageLevel = Mathf.Clamp01(1f - normalized);
+        if (persistentBurn) EnsureGlow();
     }
 
     // 世界空间火光：局部暖光比全屏红罩更接近真实燃烧
@@ -65,17 +78,45 @@ public class BuildingBurnFlicker : MonoBehaviour
             if (glow != null) glow.enabled = true;
             return;
         }
+        float ps = Mathf.Max(0.001f, transform.lossyScale.x);
+        Vector3 center = targetRenderer.bounds.center - transform.position;
         var go = new GameObject("BurnGlow");
         go.transform.SetParent(transform, false);
-        Vector3 center = targetRenderer.bounds.center - transform.position;
-        go.transform.localPosition = new Vector3(center.x, center.y, 0f);
+        go.transform.localPosition = new Vector3(center.x / ps, center.y / ps, 0f);
         glowScale = Mathf.Max(targetRenderer.bounds.size.x, targetRenderer.bounds.size.y) * 1.1f;
         glow = go.AddComponent<SpriteRenderer>();
         glow.sprite = MenuSpriteFactory.CreateSoftDot(64);
         glow.color = new Color(1f, 0.42f, 0.12f, 0.22f);
         glow.sortingLayerID = targetRenderer.sortingLayerID;
         glow.sortingOrder = targetRenderer.sortingOrder - 1;
-        glow.transform.localScale = new Vector3(glowScale, glowScale, 1f);
+        glow.transform.localScale = new Vector3(glowScale / ps, glowScale / ps, 1f);
+
+        // 三簇火舌：暖色小软点叠在屋顶/墙面，替代纯泛红
+        Vector3 size = targetRenderer.bounds.size;
+        Vector3 baseWorld = targetRenderer.bounds.center - transform.position;
+        flames = new SpriteRenderer[3];
+        flameBaseAlpha = new float[3];
+        flameBaseScale = new float[3];
+        for (int i = 0; i < flames.Length; i++)
+        {
+            var f = new GameObject("Flame" + i);
+            f.transform.SetParent(transform, false);
+            var fsr = f.AddComponent<SpriteRenderer>();
+            fsr.sprite = glow.sprite;
+            fsr.color = i == 0 ? new Color(1f, 0.45f, 0.12f, 0.9f)
+                : i == 1 ? new Color(1f, 0.72f, 0.22f, 0.8f)
+                : new Color(1f, 0.28f, 0.06f, 0.7f);
+            fsr.sortingLayerID = targetRenderer.sortingLayerID;
+            fsr.sortingOrder = targetRenderer.sortingOrder + 3;
+            float wx = (i - 1) * size.x * 0.24f + Random.Range(-0.04f, 0.04f);
+            float wy = size.y * 0.36f + i * size.y * 0.10f;
+            f.transform.localPosition = new Vector3((baseWorld.x + wx) / ps, (baseWorld.y + wy) / ps, 0f);
+            float ws = Random.Range(0.2f, 0.32f) * size.x;
+            f.transform.localScale = new Vector3(ws / ps, ws / ps, 1f);
+            flameBaseAlpha[i] = fsr.color.a;
+            flameBaseScale[i] = ws / ps;
+            flames[i] = fsr;
+        }
     }
 
     private void Awake()
@@ -114,15 +155,35 @@ public class BuildingBurnFlicker : MonoBehaviour
         {
             if (!persistentBurn) flickerTimer -= Time.deltaTime;
             float wave = (Mathf.Sin(Time.time * flickerSpeed) + 1f) * 0.5f;
-            targetRenderer.color = Color.Lerp(baseColor, burnTint, Mathf.Lerp(minBlend, maxBlend, wave));
+            Color damaged = new Color(baseColor.r * (1f - 0.28f * damageLevel),
+                baseColor.g * (1f - 0.28f * damageLevel), baseColor.b * (1f - 0.30f * damageLevel), baseColor.a);
+            targetRenderer.color = Color.Lerp(damaged, burnTint, Mathf.Lerp(minBlend, maxBlend, wave));
 
             if (persistentBurn && glow != null)
             {
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.1f + GetInstanceID() * 0.001f);
-                glow.color = new Color(1f, 0.42f, 0.12f, 0.14f + 0.14f * pulse);
+                glow.color = new Color(1f, 0.42f, 0.12f, (0.14f + 0.14f * pulse) * (1f + damageLevel));
                 glow.sortingOrder = targetRenderer.sortingOrder - 1;
-                float s = glowScale * (0.94f + 0.10f * pulse);
+                float ps = Mathf.Max(0.001f, transform.lossyScale.x);
+                float s = glowScale * (0.94f + 0.10f * pulse) / ps;
                 glow.transform.localScale = new Vector3(s, s, 1f);
+
+                if (flames != null)
+                {
+                    for (int i = 0; i < flames.Length; i++)
+                    {
+                        SpriteRenderer flame = flames[i];
+                        if (flame == null) continue;
+                        flame.enabled = true;
+                        float fw = 0.5f + 0.5f * Mathf.Sin(Time.time * (6f + i * 1.7f) + i);
+                        Color fc = flame.color;
+                        fc.a = flameBaseAlpha[i] * (0.55f + 0.45f * fw);
+                        flame.color = fc;
+                        float fs = flameBaseScale[i] * (0.85f + 0.30f * fw);
+                        flame.transform.localScale = new Vector3(fs, fs, 1f);
+                    }
+                }
+
                 smokeTimer -= Time.deltaTime;
                 if (smokeTimer <= 0f)
                 {
@@ -135,11 +196,14 @@ public class BuildingBurnFlicker : MonoBehaviour
             return;
         }
 
+        // 第十日只有真正受损的建筑才着火，未受损建筑不再随机泛红
+        if (finale) return;
+
         rollTimer -= Time.deltaTime;
         if (rollTimer > 0f) return;
 
         rollTimer = rollInterval * Random.Range(0.7f, 1.3f);
-        float chance = finale ? 0.5f : ChanceForDay(gm.day);
+        float chance = ChanceForDay(gm.day);
         if (Random.value < chance)
         {
             flickerTimer = flickerDuration;

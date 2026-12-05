@@ -68,7 +68,7 @@ public static class Day1CelSprite
             material.SetFloat("_RimStrength", 0.18f);
             material.SetColor("_ShadowTint", new Color(0.84f, 0.91f, 1.05f, 1f));
             material.SetColor("_HighlightTint", new Color(1.08f, 1.02f, 0.92f, 1f));
-            material.SetFloat("_ToneMix", 0.44f);
+            material.SetFloat("_ToneMix", 0.36f);
         }
     }
 }

@@ -114,7 +114,7 @@ public class MonsterAI : MonoBehaviour
     {
         if (eyeLeft != null || spriteRenderer == null) return;
         Vector3 size = spriteRenderer.bounds.size;
-        float s = Mathf.Max(0.09f, size.x * 0.22f);
+        float s = Mathf.Max(0.06f, size.x * 0.09f);
         eyeLeft = MakeEye("MonsterEyeL", -size.x * 0.09f, size.y * 0.22f, s);
         eyeRight = MakeEye("MonsterEyeR", size.x * 0.09f, size.y * 0.22f, s);
     }
@@ -123,8 +123,10 @@ public class MonsterAI : MonoBehaviour
     {
         var go = new GameObject(name);
         go.transform.SetParent(transform, false);
-        go.transform.localPosition = new Vector3(x, y, 0f);
-        go.transform.localScale = new Vector3(size, size, 1f);
+        // 怪物根节点带 ~0.18 缩放；子物体参数是世界尺寸，必须除掉父缩放。
+        float ps = Mathf.Max(0.001f, transform.lossyScale.x);
+        go.transform.localPosition = new Vector3(x / ps, y / ps, 0f);
+        go.transform.localScale = new Vector3(size / ps, size / ps, 1f);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
         sr.color = new Color(1f, 0.1f, 0.06f, 0.9f);
@@ -143,9 +145,10 @@ public class MonsterAI : MonoBehaviour
         glowRenderer.color = new Color(0.55f, 0.16f, 0.6f, 0.16f);
         glowRenderer.sortingLayerID = SortingLayer.NameToID("Building");
         glowRenderer.sortingOrder = -2;
-        float width = spriteRenderer != null ? spriteRenderer.bounds.size.x * 1.5f : 0.9f;
-        go.transform.localScale = new Vector3(width, width, 1f);
-        go.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+        float width = spriteRenderer != null ? spriteRenderer.bounds.size.x * 0.9f : 0.7f;
+        float ps = Mathf.Max(0.001f, transform.lossyScale.x);
+        go.transform.localScale = new Vector3(width / ps, width / ps, 1f);
+        go.transform.localPosition = new Vector3(0f, 0.05f / ps, 0f);
     }
 
     // 小地面阴影，让黑块从草皮上“落地”
@@ -202,11 +205,15 @@ public class MonsterAI : MonoBehaviour
         targetBuilding = target;
         currentState = target != null ? State.Moving : State.Seeking;
 
-        // 12 个角度槽 + 4 档半径，单目标 12 只内站位不重叠
-        int slot = Mathf.Abs(index) % 12;
-        float angle = slot * (Mathf.PI * 2f / 12f);
-        float radius = 1.8f + (slot % 4) * 0.27f;
-        personalOffset = new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * 0.6f, 0f);
+        // 站位贴着建筑底座的 2:1 菱形，而不是围着锚点画大圈。
+        var sr = target != null ? target.GetComponent<SpriteRenderer>() : null;
+        float halfW = sr != null ? sr.bounds.size.x * 0.5f : 0.55f;
+        float baseCenterY = sr != null ? sr.bounds.size.x * 0.25f : 0.28f;
+        int slot = Mathf.Abs(index) % 8;
+        float angle = (slot + 0.5f) * (Mathf.PI * 2f / 8f);
+        float rx = halfW + 0.45f;
+        float ry = halfW * 0.5f + 0.35f;
+        personalOffset = new Vector3(Mathf.Cos(angle) * rx, baseCenterY + Mathf.Sin(angle) * ry, 0f);
     }
 
     void Update()
@@ -328,7 +335,7 @@ public class MonsterAI : MonoBehaviour
             return;
         }
 
-        float attackRange = 1.0f; // 近战攻击距离
+        float attackRange = 0.12f; // 已经贴着底座边缘
         Vector3 slot = targetBuilding.transform.position + personalOffset;
 
         float distanceToTarget = Vector3.Distance(transform.position, slot);
@@ -362,7 +369,7 @@ public class MonsterAI : MonoBehaviour
             Vector3 delta = transform.position - other.transform.position;
             delta.z = 0f;
             float sqr = delta.sqrMagnitude;
-            if (sqr > 0.0001f && sqr < 0.81f) push += delta / sqr;
+            if (sqr > 0.0001f && sqr < 1.21f) push += delta / sqr;
         }
         return push.sqrMagnitude > 4f ? push.normalized : push * 0.5f;
     }
@@ -392,7 +399,7 @@ public class MonsterAI : MonoBehaviour
         }
 
         // 如果目标跑出范围，回去追
-        float escapeRange = 1.2f;
+        float escapeRange = 0.45f;
         if (Vector3.Distance(transform.position, targetBuilding.transform.position + personalOffset) > escapeRange)
         {
             currentState = State.Moving;
@@ -424,17 +431,22 @@ public class MonsterAI : MonoBehaviour
             yield break;
         }
 
-        Vector3 targetPosition = targetBuilding.transform.position + personalOffset;
-        Vector3 lungeDir = (targetPosition - originalPosition).normalized;
-        Vector3 lungePosition = originalPosition + lungeDir * 0.35f;
+        // 扑向墙体底部，而不是扑向自己的站位点（那样原地不动）。
+        var targetRenderer = targetBuilding.GetComponent<SpriteRenderer>();
+        Vector3 wall = targetRenderer != null
+            ? new Vector3(targetRenderer.bounds.center.x,
+                targetRenderer.bounds.min.y + targetRenderer.bounds.size.x * 0.25f, 0f)
+            : targetBuilding.transform.position;
+        Vector3 lungeDir = (wall - originalPosition).normalized;
+        Vector3 lungePosition = originalPosition + lungeDir * 0.38f;
         float tiltSign = lungeDir.x >= 0f ? -1f : 1f;
         hitTilt = 0f;
 
         // 先蓄力后仰再扑出，攻击有前摇，密集怪群也能看清节奏
         float timer = 0f;
-        const float windup = 0.12f;
-        Vector3 windupPos = originalPosition - lungeDir * 0.06f;
-        float windupTilt = -tiltSign * 8f;
+        const float windup = 0.26f;
+        Vector3 windupPos = originalPosition - lungeDir * 0.08f;
+        float windupTilt = -tiltSign * 12f;
         while (timer < windup)
         {
             timer += Time.deltaTime;
@@ -445,7 +457,7 @@ public class MonsterAI : MonoBehaviour
         }
 
         // 向前冲
-        float lungeDuration = 0.09f;
+        float lungeDuration = 0.12f;
         timer = 0f;
         while (timer < lungeDuration)
         {
@@ -469,6 +481,12 @@ public class MonsterAI : MonoBehaviour
             taken *= FinaleManager.Instance.DamageTakenMultiplier(targetBuilding.transform.position, targetBuilding.transform);
             damage *= Mathf.Max(taken, 0.6f);
             targetBuilding.TakeDamage(damage);
+            if (targetRenderer != null)
+            {
+                FeedbackFx.Dust(new Vector3(targetRenderer.bounds.center.x,
+                    targetRenderer.bounds.min.y + 0.04f, 0f), 0.55f);
+            }
+            FeedbackFx.Shake(0.025f, 0.06f);
         }
 
         yield return new WaitForSeconds(0.1f); // 短暂等待，增加打击感

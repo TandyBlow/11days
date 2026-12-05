@@ -37,7 +37,15 @@ public class Health : MonoBehaviour
         LastDamageTime = Time.time;
         bool isMonster = TryGetComponent<MonsterAI>(out var monsterAI);
         if (isMonster) monsterAI.ReactToHit();
-        if (!isMonster && burnFlicker != null) burnFlicker.SetBurning(true);
+        if (!isMonster)
+        {
+            if (burnFlicker != null)
+            {
+                burnFlicker.SetBurning(true);
+                burnFlicker.SetDamage(Normalized);
+            }
+            FinaleManager.Instance?.OnBuildingDamaged(this);
+        }
 
         if (isMonster && Time.unscaledTime - lastHitSfxTime > 0.09f)
         {
@@ -143,7 +151,22 @@ public class Health : MonoBehaviour
             spriteRenderer.color = new Color(c.r, c.g, c.b, Mathf.Lerp(1f, 0.25f, k));
             yield return null;
         }
-        if (ruinPrefab != null) Instantiate(ruinPrefab, transform.position, transform.rotation);
+        if (ruinPrefab != null)
+        {
+            GameObject ruin = Instantiate(ruinPrefab, transform.position, transform.rotation);
+            var ruinSr = ruin.GetComponent<SpriteRenderer>();
+            if (ruinSr != null)
+            {
+                // 废墟按被毁建筑的实际尺寸缩放，心和塔不能只剩一块小石头
+                float targetW = spriteRenderer != null ? spriteRenderer.bounds.size.x : 0f;
+                float ruinW = ruinSr.bounds.size.x;
+                if (targetW > 0.01f && ruinW > 0.01f)
+                    ruin.transform.localScale *= targetW / ruinW;
+                if (ruin.GetComponent<IsometricSorter>() == null)
+                    ruin.AddComponent<IsometricSorter>().Initialize(true);
+                GroundShadow.AttachProp(ruinSr);
+            }
+        }
         Destroy(gameObject);
     }
 }

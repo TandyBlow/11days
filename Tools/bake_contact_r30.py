@@ -8,6 +8,7 @@ Originals are copied to ArtSource/Backup/r30_contact/ first.
 """
 import os
 import shutil
+import sys
 
 from PIL import Image, ImageChops
 
@@ -52,7 +53,8 @@ def bake(path):
 
 def main():
     os.makedirs(BACKUP, exist_ok=True)
-    for name in NAMES:
+    names = sys.argv[1:] if len(sys.argv) > 1 else NAMES
+    for name in names:
         path = os.path.join(SPRITES, name + ".png")
         if not os.path.exists(path):
             print("missing", name)

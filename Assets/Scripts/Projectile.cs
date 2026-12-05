@@ -59,6 +59,7 @@ public class Projectile : MonoBehaviour
                     if (monster.TryGetComponent<Health>(out var splashHealth)) splashHealth.TakeDamage(damage);
                 }
                 FeedbackFx.Crystal(transform.position, new Color(1f, 0.55f, 0.3f, 0.95f), 8, 0.4f);
+                FeedbackFx.Shockwave(transform.position, splashRadius, new Color(1f, 0.55f, 0.3f, 0.8f));
             }
             else if (target.TryGetComponent<Health>(out var health))
             {
