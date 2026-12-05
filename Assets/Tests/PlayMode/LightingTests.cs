@@ -84,6 +84,18 @@ public class LightingTests
     }
 
     [UnityTest]
+    public IEnumerator DayLighting_NightTint_IsBlueGray()
+    {
+        yield return LoadGameScene();
+        DayLighting.ProgressOverride = 1f;
+        yield return null;
+        yield return null;
+        Color tint = Shader.GetGlobalColor("_DayLightTint");
+        Assert.Greater(tint.b, tint.r + 0.05f, "夜间环境色不够冷");
+        Assert.Greater(WindowGlow.GlobalStrength, 0.9f, "夜间窗光没有全开");
+    }
+
+    [UnityTest]
     public IEnumerator DayLighting_DoesNotOverride_BuildingFade()
     {
         yield return LoadGameScene();

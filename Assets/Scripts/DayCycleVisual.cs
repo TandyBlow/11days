@@ -51,14 +51,14 @@ public class DayCycleVisual : MonoBehaviour
     private int currentDay = 1;
     private float lastVisualUpdate;
 
-    // 默认的关键帧：前半段几乎不动，最后三分之一才开始沉下去
+    // 默认的关键帧：午后转金，暮色转蓝灰；夜里靠窗光提亮，而不是把整屏压成黄褐
     private static readonly GradeKey[] DefaultKeys =
     {
         new GradeKey { at = 0f,    color = new Color(1f,    1f,    1f,    0f)    },
-        new GradeKey { at = 0.50f, color = new Color(0.75f, 0.62f, 0.38f, 0.05f) },
-        new GradeKey { at = 0.70f, color = new Color(0.52f, 0.30f, 0.16f, 0.15f) },
-        new GradeKey { at = 0.85f, color = new Color(0.42f, 0.17f, 0.12f, 0.30f) },
-        new GradeKey { at = 1f,    color = new Color(0.32f, 0.08f, 0.09f, 0.52f) },
+        new GradeKey { at = 0.50f, color = new Color(0.72f, 0.64f, 0.48f, 0.05f) },
+        new GradeKey { at = 0.70f, color = new Color(0.58f, 0.47f, 0.34f, 0.14f) },
+        new GradeKey { at = 0.85f, color = new Color(0.24f, 0.30f, 0.42f, 0.34f) },
+        new GradeKey { at = 1f,    color = new Color(0.13f, 0.18f, 0.34f, 0.54f) },
     };
 
     private void OnEnable()
@@ -126,8 +126,11 @@ public class DayCycleVisual : MonoBehaviour
             }
         }
 
-        // 天数越靠后，整座岛越褪色、越偏红；与琪拉立绘的染色同步叙事
-        color = Blend(color, DayTint(GameManager.Instance != null ? GameManager.Instance.day : currentDay));
+        // 天数越靠后，整座岛越褪色、越偏红；与琪拉立绘的染色同步叙事。
+        // 暮色后收掉这层红，避免把蓝灰夜色染成紫褐
+        Color dayTint = DayTint(GameManager.Instance != null ? GameManager.Instance.day : currentDay);
+        dayTint.a *= Mathf.Clamp01((0.75f - dayProgress) / 0.20f);
+        color = Blend(color, dayTint);
 
         // 最后 dangerSeconds 秒叠一层暗红呼吸：不看 UI 也知道今天要收了
         if (remaining <= dangerSeconds && remaining > 0f)

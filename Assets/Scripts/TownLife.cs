@@ -83,8 +83,8 @@ public class TownLife : MonoBehaviour
             BuildingData data = b.GetBuildingData();
             if (data == null || data.buildingType != BuildingType.Commercial) continue;
             if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
-            AddWindowGlow(b, new Color(1f, 0.8f, 0.5f, 0.12f),
-                new Vector3(0f, 0.24f, 0f), new Vector3(0.55f, 0.32f, 1f));
+            AddWindowGlow(b, new Color(1f, 0.80f, 0.45f, 0.28f),
+                new Vector3(0f, 0.24f, 0f), new Vector3(0.62f, 0.36f, 1f));
         }
         // 住宅窗光弱一档；亮度由 DayLighting 按时段统一调
         foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
@@ -92,8 +92,8 @@ public class TownLife : MonoBehaviour
             BuildingData data = b.GetBuildingData();
             if (data == null || data.buildingType != BuildingType.Residential) continue;
             if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
-            AddWindowGlow(b, new Color(1f, 0.82f, 0.55f, 0.09f),
-                new Vector3(0f, 0.30f, 0f), new Vector3(0.50f, 0.30f, 1f));
+            AddWindowGlow(b, new Color(1f, 0.84f, 0.52f, 0.20f),
+                new Vector3(0f, 0.30f, 0f), new Vector3(0.56f, 0.34f, 1f));
         }
     }
 

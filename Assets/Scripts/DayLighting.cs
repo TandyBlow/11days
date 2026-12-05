@@ -24,9 +24,9 @@ public class DayLighting : MonoBehaviour
     {
         new Key { at = 0.00f, tint = new Color(1.04f, 1.01f, 0.95f), rim = new Color(1.00f, 0.90f, 0.72f), rimStrength = 0.26f, lightDir = new Vector2(-0.60f, 0.80f), windows = 0.12f },
         new Key { at = 0.35f, tint = Color.white,                         rim = new Color(1.00f, 0.95f, 0.85f), rimStrength = 0.16f, lightDir = new Vector2(-0.15f, 0.99f), windows = 0.05f },
-        new Key { at = 0.65f, tint = new Color(1.06f, 0.97f, 0.88f), rim = new Color(1.00f, 0.72f, 0.45f), rimStrength = 0.42f, lightDir = new Vector2(0.65f, 0.60f),  windows = 0.45f },
-        new Key { at = 0.85f, tint = new Color(0.94f, 0.96f, 1.06f), rim = new Color(0.78f, 0.84f, 1.00f), rimStrength = 0.24f, lightDir = new Vector2(0.85f, 0.25f),  windows = 0.90f },
-        new Key { at = 1.00f, tint = new Color(0.88f, 0.91f, 1.05f), rim = new Color(0.62f, 0.70f, 0.98f), rimStrength = 0.12f, lightDir = new Vector2(0.90f, 0.10f),  windows = 1.00f },
+        new Key { at = 0.65f, tint = new Color(1.04f, 0.98f, 0.92f), rim = new Color(1.00f, 0.72f, 0.45f), rimStrength = 0.42f, lightDir = new Vector2(0.65f, 0.60f),  windows = 0.55f },
+        new Key { at = 0.85f, tint = new Color(0.90f, 0.94f, 1.08f), rim = new Color(0.74f, 0.82f, 1.00f), rimStrength = 0.20f, lightDir = new Vector2(0.85f, 0.25f),  windows = 1.00f },
+        new Key { at = 1.00f, tint = new Color(0.88f, 0.92f, 1.06f), rim = new Color(0.60f, 0.70f, 0.98f), rimStrength = 0.10f, lightDir = new Vector2(0.90f, 0.10f),  windows = 1.00f },
     };
 
     private float remaining = 1f;
