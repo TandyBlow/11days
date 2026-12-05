@@ -43,7 +43,8 @@ public class BuildSpecTests
 
             Vector2 pivot = new Vector2(-sprite.min.x / sprite.size.x, -sprite.min.y / sprite.size.y);
             Assert.AreEqual(0.5f, pivot.x, 0.02f, label + " 水平 pivot 不在中心");
-            float pivotLimit = data.buildingType == BuildingType.Decoration ? 0.08f : 0.02f;
+            // 树带烘焙地面阴影，pivot 需上移 0.134 才能让树干落地
+            float pivotLimit = data.buildingType == BuildingType.Decoration ? 0.14f : 0.02f;
             Assert.LessOrEqual(pivot.y, pivotLimit, label + " 贴图没有落在底部锚点上");
 
             BoxCollider collider = data.prefab.GetComponent<BoxCollider>();

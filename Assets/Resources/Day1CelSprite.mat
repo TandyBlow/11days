@@ -32,7 +32,7 @@ Material:
     - _Bands: 3
     - _OutlineWidth: 6
     - _RimStrength: 0.18
-    - _ToneMix: 0.44
+    - _ToneMix: 0.36
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _HighlightTint: {r: 1.08, g: 1.02, b: 0.92, a: 1}

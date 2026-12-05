@@ -209,10 +209,10 @@ public class MonsterAI : MonoBehaviour
         var sr = target != null ? target.GetComponent<SpriteRenderer>() : null;
         float halfW = sr != null ? sr.bounds.size.x * 0.5f : 0.55f;
         float baseCenterY = sr != null ? sr.bounds.size.x * 0.25f : 0.28f;
-        int slot = Mathf.Abs(index) % 8;
-        float angle = (slot + 0.5f) * (Mathf.PI * 2f / 8f);
-        float rx = halfW + 0.45f;
-        float ry = halfW * 0.5f + 0.35f;
+        int slot = Mathf.Abs(index) % 6;
+        float angle = (slot + 0.5f) * (Mathf.PI * 2f / 6f);
+        float rx = halfW + 0.80f;
+        float ry = halfW * 0.5f + 0.65f;
         personalOffset = new Vector3(Mathf.Cos(angle) * rx, baseCenterY + Mathf.Sin(angle) * ry, 0f);
     }
 
@@ -335,7 +335,8 @@ public class MonsterAI : MonoBehaviour
             return;
         }
 
-        float attackRange = 0.12f; // 已经贴着底座边缘
+        // 攻击判定至少覆盖一帧的移动量，否则高 timeScale / 低帧率会跨过站位永远不攻击
+        float attackRange = 0.12f + moveSpeed * SpeedMultiplier * Time.deltaTime;
         Vector3 slot = targetBuilding.transform.position + personalOffset;
 
         float distanceToTarget = Vector3.Distance(transform.position, slot);
@@ -369,7 +370,7 @@ public class MonsterAI : MonoBehaviour
             Vector3 delta = transform.position - other.transform.position;
             delta.z = 0f;
             float sqr = delta.sqrMagnitude;
-            if (sqr > 0.0001f && sqr < 1.21f) push += delta / sqr;
+            if (sqr > 0.0001f && sqr < 1.82f) push += delta / sqr;
         }
         return push.sqrMagnitude > 4f ? push.normalized : push * 0.5f;
     }
@@ -388,7 +389,8 @@ public class MonsterAI : MonoBehaviour
         Vector3 push = Separation();
         if (push != Vector3.zero)
         {
-            transform.position += push * (moveSpeed * 0.35f) * Time.deltaTime;
+            // 围攻时也持续分开，避免站定后叠成一团
+            transform.position += Vector3.ClampMagnitude(push, 2f) * (moveSpeed * 0.6f) * Time.deltaTime;
         }
         moveLean = Mathf.MoveTowards(moveLean, 0f, Time.deltaTime * 30f);
 
@@ -398,8 +400,8 @@ public class MonsterAI : MonoBehaviour
             StartCoroutine(LungeAttackCoroutine());
         }
 
-        // 如果目标跑出范围，回去追
-        float escapeRange = 0.45f;
+        // 如果目标跑出范围，回去追（同样覆盖一帧移动量）
+        float escapeRange = 0.45f + moveSpeed * SpeedMultiplier * Time.deltaTime;
         if (Vector3.Distance(transform.position, targetBuilding.transform.position + personalOffset) > escapeRange)
         {
             currentState = State.Moving;
@@ -438,7 +440,7 @@ public class MonsterAI : MonoBehaviour
                 targetRenderer.bounds.min.y + targetRenderer.bounds.size.x * 0.25f, 0f)
             : targetBuilding.transform.position;
         Vector3 lungeDir = (wall - originalPosition).normalized;
-        Vector3 lungePosition = originalPosition + lungeDir * 0.38f;
+        Vector3 lungePosition = originalPosition + lungeDir * 0.50f;
         float tiltSign = lungeDir.x >= 0f ? -1f : 1f;
         hitTilt = 0f;
 

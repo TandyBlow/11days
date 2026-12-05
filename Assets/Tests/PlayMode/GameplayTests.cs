@@ -619,7 +619,8 @@ public class GameplayTests
         Assert.AreEqual(1009f, suggestionRect.sizeDelta.y, 0.01f);
         Assert.AreEqual("Kira_01_final", kira.PortraitSprite.name);
         Assert.AreEqual("Kira_02_final", kira.SuggestionSprite.name);
-        Assert.AreEqual(0.75f, KiraIdle.LayoutScale, 0.001f);
+        // Round 30：常态 0.56，对话时 KiraIdle 自动过渡到 0.75
+        Assert.AreEqual(0.56f, KiraIdle.LayoutScale, 0.02f);
         Assert.IsNotNull(normalRect.GetComponent<KiraExpression>(), "普通立绘缺少表情层");
         Assert.IsNotNull(suggestionRect.GetComponent<KiraExpression>(), "举牌立绘缺少表情层");
     }

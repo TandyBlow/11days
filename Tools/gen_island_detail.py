@@ -16,8 +16,8 @@ from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TARGET = os.path.join(ROOT, "Assets", "Sprites", "island_final_final.png")
-BACKUP = os.path.join(ROOT, "ArtSource", "Backup", "island_final_final.pre_ground_detail.png")
+TARGET = os.path.join(ROOT, "Assets", "Resources", "IslandR21", "island_hand.png")
+BACKUP = os.path.join(ROOT, "ArtSource", "Backup", "island_hand.pre_ground_detail.png")
 
 rng = np.random.default_rng(20261202)
 

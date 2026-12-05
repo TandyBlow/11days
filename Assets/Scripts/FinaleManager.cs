@@ -534,7 +534,7 @@ public class FinaleManager : MonoBehaviour
             Health candidate = list[index % list.Count];
             index++;
             perTarget.TryGetValue(candidate, out int assigned);
-            if (assigned >= 12) continue;
+            if (assigned >= 5) continue;
             perTarget[candidate] = assigned + 1;
             return candidate;
         }
@@ -686,6 +686,8 @@ public class FinaleManager : MonoBehaviour
 
     public void OnBuildingDamaged(Health building)
     {
+        // 非终局/管理器未激活时只记录伤害，不启动火蔓延协程
+        if (!isFinaleRunning || !isActiveAndEnabled) return;
         if (building == null || fireSpreadStarted.Contains(building)) return;
         fireSpreadStarted.Add(building);
         StartCoroutine(SpreadFire(building));
