@@ -93,7 +93,7 @@ function Start-Recording([string]$mkvPath) {
     $log = [IO.Path]::ChangeExtension($mkvPath, ".ffmpeg.log")
     $argList = @(
         "-hide_banner", "-y", "-f", "gdigrab", "-framerate", "30", "-i", "desktop",
-        "-f", "dshow", "-i", "audio=$script:AudioDevice",
+        "-f", "dshow", "-i", "`"audio=$script:AudioDevice`"",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", $mkvPath
     )
