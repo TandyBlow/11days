@@ -6,6 +6,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 /// <summary>K2/K3/F7 的运行时验收：行为情绪、气泡台词、终局立绘与反转。</summary>
 public class KiraTests
@@ -29,6 +30,7 @@ public class KiraTests
     public void TearDown()
     {
         Time.timeScale = 1f;
+        KiraIdle.IgnorePointerForTest = false;
         KiraExpression.SetExpression(KiraExpression.State.Soft);
         KiraMood.Reset();
         TestSaveIsolation.EndCase(testSaveDir);
@@ -107,6 +109,45 @@ public class KiraTests
         Assert.LessOrEqual(KiraIdle.LayoutScale, 0.35f, "进入建造模式后琪拉没有立即收起");
         GameManager.Instance.RequestEnterNormalMode();
         yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator Kira_Collapsed_ShowsAvatarBookmark_AndExpandsOnClick()
+    {
+        yield return LoadGameScene();
+        KiraIdle.IgnorePointerForTest = true;
+        KiraController kira = KiraController.Instance;
+        yield return WaitUntilKiraIdle(kira);
+
+        float wait = 25f;
+        while (KiraIdle.LayoutScale > 0.35f && wait > 0f)
+        {
+            wait -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.LessOrEqual(KiraIdle.LayoutScale, 0.35f,
+            $"琪拉没有收起 bubble={kira.SpeechBubbleVisible} suggestion={(kira.SuggestionKiraVisual != null && kira.SuggestionKiraVisual.activeSelf)}");
+        yield return null;
+
+        GameObject badge = GameObject.Find("KiraBookmark");
+        Assert.IsNotNull(badge, "收起后没有头像书签");
+        Assert.IsTrue(badge.activeInHierarchy, "头像书签没有显示");
+
+        var portrait = (RectTransform)kira.NormalKiraVisual.transform;
+        var corners = new Vector3[4];
+        portrait.GetWorldCorners(corners);
+        float maxX = Mathf.Max(corners[2].x, corners[3].x);
+        Assert.Less(maxX, 10f, "收起后立绘仍露出屏幕");
+
+        badge.GetComponent<Button>().onClick.Invoke();
+        wait = 3f;
+        while (KiraIdle.LayoutScale < 0.5f && wait > 0f)
+        {
+            wait -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.Greater(KiraIdle.LayoutScale, 0.5f, "点击书签没有展开");
+        Assert.IsFalse(badge.activeSelf, "展开后书签还在");
     }
 
     // ---------------------------------------------------------------- K2
