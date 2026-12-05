@@ -387,10 +387,18 @@ public class EconomyTests
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         StringAssert.Contains($"货物 +{flow.GoodsPerMinute:0}/分", supply.text);
-        StringAssert.Contains($"商铺 -{Mathf.Max(0f, flow.DemandPerMinute):0}", supply.text);
-        StringAssert.Contains($"口粮 -{Mathf.Max(0f, flow.FoodPerMinute):0}", supply.text);
+        StringAssert.Contains($"商铺 {SignedExpect(flow.DemandPerMinute)}", supply.text);
+        StringAssert.Contains($"口粮 {SignedExpect(flow.FoodPerMinute)}", supply.text);
+        StringAssert.DoesNotContain("-0", supply.text);
         StringAssert.Contains("焦点：无", focus.text);
         yield return null;
+    }
+
+    // 与 HudDirector.Signed 同规则：0 显示 0，正数显示 -N
+    private static string SignedExpect(float value)
+    {
+        int rounded = Mathf.RoundToInt(value);
+        return rounded > 0 ? "-" + rounded : "0";
     }
 
     // ---------------------------------------------------------------- E4 换作物

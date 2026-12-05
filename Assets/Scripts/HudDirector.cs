@@ -375,8 +375,8 @@ public class HudDirector : MonoBehaviour
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         bool hungry = gm.goods < gm.population;
         supplyText.text = hungry
-            ? $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0} · 缺粮 {gm.goods}/{gm.population}"
-            : $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 -{flow.DemandPerMinute:0} · 口粮 -{flow.FoodPerMinute:0}";
+            ? $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 {Signed(flow.DemandPerMinute)} · 口粮 {Signed(flow.FoodPerMinute)} · 缺粮 {gm.goods}/{gm.population}"
+            : $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 {Signed(flow.DemandPerMinute)} · 口粮 {Signed(flow.FoodPerMinute)}";
         supplyText.color = hungry ? new Color(0.72f, 0.22f, 0.16f) : new Color(0.33f, 0.28f, 0.22f);
         if (focusText != null)
         {
@@ -384,6 +384,13 @@ public class HudDirector : MonoBehaviour
                 ? "焦点：待选"
                 : "焦点：" + GameManager.FocusName(gm.CurrentFocus);
         }
+    }
+
+    // 零需求显示 0，不显示 -0
+    private static string Signed(float value)
+    {
+        int rounded = Mathf.RoundToInt(value);
+        return rounded > 0 ? "-" + rounded : "0";
     }
 
     private void UpdateObjective(bool force)
