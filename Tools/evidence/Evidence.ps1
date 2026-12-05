@@ -11,6 +11,12 @@ public class EvWin {
     [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] public static extern void SwitchToThisWindow(IntPtr hWnd, bool fAltTab);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
     [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, int dwData, UIntPtr dwExtraInfo);
@@ -32,9 +38,21 @@ function Get-GameProcess {
 function Focus-Game {
     $p = Get-GameProcess
     if (-not $p) { throw "game window not found" }
-    [EvWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null
-    [EvWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
-    Start-Sleep -Milliseconds 250
+    $h = $p.MainWindowHandle
+    $fg = [EvWin]::GetForegroundWindow()
+    if ($fg -eq $h) { return $p }
+    [uint32]$fgPid = 0
+    $fgThread = [EvWin]::GetWindowThreadProcessId($fg, [ref]$fgPid)
+    $self = [EvWin]::GetCurrentThreadId()
+    if ($fgThread -ne 0) { [EvWin]::AttachThreadInput($self, $fgThread, $true) | Out-Null }
+    [EvWin]::ShowWindow($h, 9) | Out-Null
+    [EvWin]::BringWindowToTop($h) | Out-Null
+    [EvWin]::SetForegroundWindow($h) | Out-Null
+    [EvWin]::SwitchToThisWindow($h, $true)
+    if ($fgThread -ne 0) { [EvWin]::AttachThreadInput($self, $fgThread, $false) | Out-Null }
+    Start-Sleep -Milliseconds 400
+    $now = [EvWin]::GetForegroundWindow()
+    if ($now -ne $h) { Write-Warning "foreground is not the game (fg=$now game=$h)" }
     return $p
 }
 
