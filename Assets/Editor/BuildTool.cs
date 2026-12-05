@@ -19,6 +19,8 @@ public static class BuildTool
 
     public static void ScheduleBuildR31() => Schedule(BuildWindowsR31);
 
+    public static void ScheduleBuildR32() => Schedule(BuildWindowsR32);
+
     private static void Schedule(System.Action build)
     {
         pendingBuild = build;
@@ -43,6 +45,9 @@ public static class BuildTool
 
     // 阶段性评审用：独立目录，不覆盖 Round 30 对照构建
     public static void BuildWindowsR31() => BuildWindowsTo("Builds/Windows_R31");
+
+    // Round 32 验收构建：验证乘法夜景 shader 打包与四栋重绘
+    public static void BuildWindowsR32() => BuildWindowsTo("Builds/Windows_R32");
 
     private static void BuildWindowsTo(string outputDir)
     {
