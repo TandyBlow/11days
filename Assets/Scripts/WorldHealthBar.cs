@@ -89,6 +89,8 @@ public class WorldHealthBar : MonoBehaviour
         SetVisible(!hidden && recent && FillAmount < 0.999f && FillAmount > 0f);
         if (!IsVisible) return;
 
+        if (barSprite == null) barSprite = MenuSpriteFactory.CreateRoundedRect(2, 0, 1f, 1f);
+        if (barSprite == null) return;
         float unit = Mathf.Max(0.001f, barSprite.bounds.size.x);
         background.transform.localScale = new Vector3(barWidth / unit, 0.12f / unit, 1f);
         fill.transform.localScale = new Vector3(barWidth * FillAmount / unit, 0.08f / unit, 1f);
