@@ -133,6 +133,16 @@ public class LightingTests
         yield return null;
     }
 
+    [UnityTest]
+    public IEnumerator ShopLight_OpenIsWarm_ClosedIsCool()
+    {
+        Color open = WindowGlowOverlay.ShopLightColor(true, 0.2f);
+        Color closed = WindowGlowOverlay.ShopLightColor(false, 0.2f);
+        Assert.Greater(open.r, open.b + 0.2f, "营业光应偏暖");
+        Assert.Greater(closed.b, closed.r + 0.05f, "打烊光应偏冷");
+        yield return null;
+    }
+
     private static float MaxGlowAlpha(GameObject overlay)
     {
         float max = 0f;

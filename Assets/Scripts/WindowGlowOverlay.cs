@@ -16,11 +16,20 @@ public class WindowGlowOverlay : MonoBehaviour
         public float baseAlpha;
         public bool fixedWorld;
         public Vector3 worldPos;
+        public BuildingInstance shop;
         public Image image;
     }
 
     /// <summary>沿道路取的夜间暖光池数量（测试/诊断用）。</summary>
     public int RoadLampCount => lampSpots.Count;
+
+    /// <summary>营业暖光 / 打烊冷暗；alpha 为时段强度。</summary>
+    public static Color ShopLightColor(bool open, float alpha)
+    {
+        return open
+            ? new Color(1f, 0.80f, 0.42f, alpha)
+            : new Color(0.72f, 0.82f, 0.95f, alpha * 0.55f);
+    }
 
     private RectTransform container;
     private Canvas canvas;
@@ -98,9 +107,24 @@ public class WindowGlowOverlay : MonoBehaviour
                 ? 1f
                 : 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.1f + glowWorld.x * 3f);
             float alpha = e.baseAlpha * strength * pulse;
-            e.image.color = e.groundPool
-                ? new Color(1f, 0.72f, 0.38f, alpha)
-                : new Color(1f, 0.82f, 0.50f, alpha);
+            bool closedShop = e.shop != null
+                && e.shop.CurrentState == BuildingInstance.BuildingState.goodsRequired;
+            if (closedShop)
+            {
+                e.image.color = e.groundPool
+                    ? ShopLightColor(false, alpha)
+                    : new Color(1f, 0.84f, 0.62f, alpha * 0.25f);
+            }
+            else if (e.groundPool && e.shop != null)
+            {
+                e.image.color = ShopLightColor(true, alpha);
+            }
+            else
+            {
+                e.image.color = e.groundPool
+                    ? new Color(1f, 0.72f, 0.38f, alpha)
+                    : new Color(1f, 0.82f, 0.50f, alpha);
+            }
             bool visible = alpha > 0.01f;
             if (e.image.gameObject.activeSelf != visible) e.image.gameObject.SetActive(visible);
         }
@@ -151,18 +175,20 @@ public class WindowGlowOverlay : MonoBehaviour
             var sr = house.GetComponent<SpriteRenderer>();
             float h = sr != null ? sr.bounds.size.y : 1.2f;
             float w = sr != null ? sr.bounds.size.x : 1.1f;
-            // 两扇前窗：立面中上部左右各一枚小暖点
-            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f);
-            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f);
             bool shop = house.GetBuildingData().buildingType == BuildingType.Commercial;
-            // 商铺门口一片暖光池，住宅只留很小一圈
+            // 两扇前窗：立面中上部左右各一枚小暖点；打烊商铺随之变暗
+            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
+                default, shop ? house : null);
+            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
+                default, shop ? house : null);
+            // 商铺门口一片光池（营业暖/打烊冷），住宅只留很小一圈
             AddEntry(house.transform, new Vector3(0f, -0.12f, 0f), true, shop ? 0.9f : 0.55f,
-                shop ? 0.20f : 0.08f);
+                shop ? 0.20f : 0.08f, default, shop ? house : null);
         }
     }
 
     private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld, float baseAlpha,
-        Vector3 fixedWorld = default)
+        Vector3 fixedWorld = default, BuildingInstance shop = null)
     {
         var go = new GameObject(groundPool ? "ShopPool" : "Window", typeof(RectTransform));
         var rt = (RectTransform)go.transform;
@@ -181,6 +207,7 @@ public class WindowGlowOverlay : MonoBehaviour
             baseAlpha = baseAlpha,
             fixedWorld = target == null,
             worldPos = fixedWorld,
+            shop = shop,
             image = img,
         });
     }
