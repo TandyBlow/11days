@@ -29,14 +29,17 @@ function Capture([string]$exe, [string]$tag, [int]$w, [int]$h) {
     Start-Game $exe $saveDir $w $h
     Focus-Game | Out-Null
     # splash scene runs before the main menu; wait it out
-    Start-Sleep -Milliseconds 8000
+    Start-Sleep -Milliseconds 12000
     Save-Shot (Join-Path $out ($tag + "_" + $w + "_menu.png")) | Out-Null
 
-    # first click activates the window, second hits "旧的时光 / 继续"
+    # first click activates the window, then press "旧的时光 / 继续" twice;
+    # the second press is swallowed by the load fade if the first one already worked
     Click-Mouse ([int]($w / 2)) ([int]($h * 0.5))
     Start-Sleep -Milliseconds 700
     $cx = [int]($w / 2)
     $cy = [int]($h * 0.822)
+    Click-Mouse $cx $cy
+    Start-Sleep -Milliseconds 1200
     Click-Mouse $cx $cy
     Start-Sleep -Milliseconds 16000
     Save-Shot (Join-Path $out ($tag + "_" + $w + ".png")) | Out-Null
