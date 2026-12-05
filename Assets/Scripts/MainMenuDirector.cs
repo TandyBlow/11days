@@ -688,6 +688,8 @@ public class MainMenuDirector : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(0.5f);
         SetInteractable(true);
+        // 入场期间按钮配色会被重刷，结束补一次禁用态，避免“继续”无存档时看着可点
+        if (!continueAvailable) StyleDisabledButton(continueButton);
     }
 
     private IEnumerator TitleIntro()
