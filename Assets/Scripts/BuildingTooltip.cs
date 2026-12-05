@@ -75,10 +75,27 @@ public class BuildingTooltip : MonoBehaviour
             return;
         }
 
-        if (current != building) Show(building);
+        // 建造模式只做悬停透明，不弹状态卡挡住落点
+        if (gm.CurrentState == GameState.Building)
+        {
+            if (current != building || (panel != null && panel.gameObject.activeSelf))
+                ShowHoverOnly(building);
+            return;
+        }
+
+        if (current != building || panel == null || !panel.gameObject.activeSelf) Show(building);
         UpdateText(building);
         UpdateGlow(building);
         FollowPointer();
+    }
+
+    private void ShowHoverOnly(BuildingInstance building)
+    {
+        SetHoverFade(current, false);
+        current = building;
+        SetHoverFade(building, !InDemolishMode);
+        if (panel != null) panel.gameObject.SetActive(false);
+        if (hoverGlow != null) hoverGlow.enabled = false;
     }
 
     private void Show(BuildingInstance building)
