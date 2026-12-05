@@ -221,7 +221,8 @@ public class KiraTests
         Assert.IsFalse(kira.SuggestionKiraVisual.activeSelf, "气泡不应切到举牌 Kira_02");
         Assert.IsNotNull(kira.SpeechBubbleText, "气泡缺少文本");
         Assert.AreEqual(440f, kira.SpeechBubbleRect.sizeDelta.x, 0.01f, "气泡宽度不是 440");
-        Assert.AreEqual(180f, kira.SpeechBubbleRect.sizeDelta.y, 0.01f, "气泡高度不是 180");
+        float bubbleHeight = kira.SpeechBubbleRect.sizeDelta.y;
+        Assert.IsTrue(bubbleHeight >= 96f && bubbleHeight <= 180f, "气泡高度越界: " + bubbleHeight);
 
         string shown = kira.SpeechBubbleText.text;
         Assert.IsTrue(KiraLineBank.GetLines(KiraLineEvent.TreeCut).Any(l => l.Text == shown),

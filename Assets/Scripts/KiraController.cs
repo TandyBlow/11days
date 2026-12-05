@@ -252,6 +252,15 @@ public class KiraController : MonoBehaviour
         bubbleRoot.gameObject.SetActive(false);
     }
 
+    // 气泡按文字高度收缩，短句不再留大片空白
+    private void FitBubbleHeight()
+    {
+        float textHeight = Mathf.Clamp(bubbleText.preferredHeight, 24f, SpeechBubbleSize.y - 26f);
+        float height = Mathf.Clamp(textHeight + 26f, 96f, SpeechBubbleSize.y);
+        bubbleRoot.sizeDelta = new Vector2(SpeechBubbleSize.x, height);
+        bubbleText.rectTransform.sizeDelta = new Vector2(SpeechBubbleSize.x - 40f, textHeight);
+    }
+
     private void Start()
     {
         // 确保游戏开始时显示的是普通立绘
@@ -493,6 +502,8 @@ public class KiraController : MonoBehaviour
         {
             bubbleRoot.gameObject.SetActive(true);
             bubbleText.text = text;
+            bubbleText.ForceMeshUpdate();
+            FitBubbleHeight();
             bubbleText.maxVisibleCharacters = 0;
             bubbleText.ForceMeshUpdate();
             int total = bubbleText.textInfo.characterCount;
