@@ -72,14 +72,14 @@ public class GroundCover : MonoBehaviour
 
         halfCell = builder.transform.TransformVector(new Vector3(builder.cellSize, builder.cellSize, 0f)) * 0.5f;
         var rng = new System.Random(Seed);
-        int clusters = Mathf.Clamp(buildings.Count, 6, 14);
+        int clusters = Mathf.Clamp(buildings.Count, 5, 10);
         for (int i = 0; i < clusters; i++)
         {
             BuildingInstance host = buildings[rng.Next(buildings.Count)];
             if (TryFindSpot(rng, host.transform.position, buildings, out Vector3 center))
-                SpawnCluster(rng, center, 4 + rng.Next(4), buildings);
+                SpawnCluster(rng, center, 3 + rng.Next(4), buildings);
         }
-        for (int i = 0; i < 12; i++)
+        for (int i = 0; i < 8; i++)
         {
             float x = (float)rng.NextDouble() * builder.gridWidth;
             float y = (float)rng.NextDouble() * builder.gridHeight;
@@ -128,15 +128,17 @@ public class GroundCover : MonoBehaviour
         var go = new GameObject("Tuft");
         go.transform.SetParent(transform, false);
         go.transform.position = position;
-        float scale = 0.22f + (float)rng.NextDouble() * 0.16f;
-        go.transform.localScale = new Vector3(scale, scale, 1f);
+        float scale = 0.14f + (float)rng.NextDouble() * 0.10f;
+        float flip = rng.NextDouble() < 0.5 ? 1f : -1f;
+        go.transform.localScale = new Vector3(scale * flip, scale, 1f);
+        go.transform.localRotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 16f);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = tuftSprites[rng.Next(tuftSprites.Length)];
         sr.color = new Color(
-            0.28f + (float)rng.NextDouble() * 0.08f,
-            0.45f + (float)rng.NextDouble() * 0.11f,
-            0.23f + (float)rng.NextDouble() * 0.08f,
-            0.70f + (float)rng.NextDouble() * 0.20f);
+            0.30f + (float)rng.NextDouble() * 0.08f,
+            0.44f + (float)rng.NextDouble() * 0.10f,
+            0.22f + (float)rng.NextDouble() * 0.08f,
+            0.50f + (float)rng.NextDouble() * 0.25f);
         sr.sortingLayerID = SortingLayer.NameToID("Ground");
         sr.sortingOrder = 2;
         spawned.Add(go.transform);
@@ -168,39 +170,70 @@ public class GroundCover : MonoBehaviour
 
     private static void BuildSprites()
     {
-        tuftSprites = new Sprite[3];
+        tuftSprites = new Sprite[5];
         for (int i = 0; i < tuftSprites.Length; i++) tuftSprites[i] = CreateTuftSprite(Seed + i * 97);
     }
 
+    // 64px 水彩笔触：软边草叶 + 两次模糊，避免 1px 像素感
     private static Sprite CreateTuftSprite(int seed)
     {
-        const int w = 32, h = 32;
+        const int w = 64, h = 64;
         var rng = new System.Random(seed);
-        var px = new Color32[w * h];
-        int blades = 4 + rng.Next(3);
+        var alpha = new float[w * h];
+        int blades = 3 + rng.Next(3);
         for (int b = 0; b < blades; b++)
         {
-            float bx = 5f + (float)rng.NextDouble() * 22f;
-            float bh = 9f + (float)rng.NextDouble() * 15f;
-            float lean = ((float)rng.NextDouble() - 0.5f) * 7f;
-            for (int s = 0; s < (int)bh; s++)
+            float bx = 12f + (float)rng.NextDouble() * 40f;
+            float bh = 20f + (float)rng.NextDouble() * 26f;
+            float lean = ((float)rng.NextDouble() - 0.5f) * 14f;
+            float radius = 1.0f + (float)rng.NextDouble() * 0.8f;
+            for (float t = 0f; t <= 1f; t += 0.015f)
             {
-                float k = s / bh;
-                int x = Mathf.RoundToInt(bx + lean * k * k);
-                int y = 2 + s;
-                if (x < 0 || x >= w || y < 0 || y >= h) continue;
-                px[y * w + x] = new Color32(255, 255, 255, 255);
-                if (s < bh * 0.5f && x + 1 < w)
-                    px[y * w + x + 1] = new Color32(255, 255, 255, 190);
+                float x = bx + lean * t * t;
+                float y = 4f + bh * t;
+                float rr = radius * (1f - 0.35f * t);
+                int x0 = Mathf.FloorToInt(x - rr - 1f), x1 = Mathf.CeilToInt(x + rr + 1f);
+                int y0 = Mathf.FloorToInt(y - rr - 1f), y1 = Mathf.CeilToInt(y + rr + 1f);
+                for (int py = y0; py <= y1; py++)
+                for (int px = x0; px <= x1; px++)
+                {
+                    if (px < 0 || px >= w || py < 0 || py >= h) continue;
+                    float dx = px + 0.5f - x, dy = py + 0.5f - y;
+                    float g = Mathf.Exp(-(dx * dx + dy * dy) / (2f * rr * rr));
+                    int idx = py * w + px;
+                    if (g > alpha[idx]) alpha[idx] = g;
+                }
             }
         }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var blurred = new float[w * h];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float sum = 0f;
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int px = x + dx, py = y + dy;
+                    if (px < 0 || px >= w || py < 0 || py >= h) continue;
+                    sum += alpha[py * w + px];
+                }
+                blurred[y * w + x] = sum / 9f;
+            }
+            alpha = blurred;
+        }
+        var px32 = new Color32[w * h];
+        for (int i = 0; i < px32.Length; i++)
+            px32[i] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(alpha[i] * 1.35f) * 255f));
+
         var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
         {
             wrapMode = TextureWrapMode.Clamp,
             filterMode = FilterMode.Bilinear,
             hideFlags = HideFlags.DontSave
         };
-        tex.SetPixels32(px);
+        tex.SetPixels32(px32);
         tex.Apply(false, false);
         Sprite sprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0f), 100f, 0, SpriteMeshType.FullRect);
         sprite.hideFlags = HideFlags.DontSave;

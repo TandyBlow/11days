@@ -80,12 +80,12 @@ public class GroundShadow : MonoBehaviour
         }
 
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
-            new Color(0.22f, 0.20f, 0.14f, prop ? 0.26f : soft ? 0.30f : 0.42f), ShadowOrder);
+            new Color(0.24f, 0.22f, 0.16f, prop ? 0.18f : soft ? 0.22f : 0.30f), ShadowOrder);
 
         if (!soft)
         {
             contactRenderer = CreateChild("ContactShadow", GetSharedContactSprite(),
-                new Color(0.10f, 0.09f, 0.07f, 0.72f), ShadowOrder + 1);
+                new Color(0.10f, 0.09f, 0.07f, 0.50f), ShadowOrder + 1);
         }
 
         RefreshShape();
@@ -170,10 +170,10 @@ public class GroundShadow : MonoBehaviour
             Place(apronRenderer, width * 0.62f, width * 0.24f, 0f, -width * 0.04f);
         }
 
-        // ---- 投影：略大于足迹、偏右下，和左上光照一致 ----
-        float groundWidth = width * 1.10f;
-        float groundHeight = width * 0.50f;
-        Place(groundRenderer, groundWidth, groundHeight, width * 0.06f, width * 0.20f);
+        // ---- 投影：贴住足迹、只偏右下一点，边缘更软 ----
+        float groundWidth = width * 1.05f;
+        float groundHeight = width * 0.46f;
+        Place(groundRenderer, groundWidth, groundHeight, width * 0.04f, width * 0.15f);
 
         if (contactRenderer != null)
         {
@@ -211,11 +211,11 @@ public class GroundShadow : MonoBehaviour
                 float dy = (y + 0.5f - halfH) / halfH;
                 float d = Mathf.Sqrt(dx * dx + dy * dy);
 
-                // 内圈保持实、只在外圈柔和淡出
-                float a = 1f - Smooth01(0.50f, 1f, d);
+                // 从中心就开始柔和衰减，避免投射影出现多边形硬边
+                float a = 1f - Smooth01(0.12f, 1f, d);
 
                 // 上边（贴图上方=靠近建筑的一侧）实，往下逐渐放开
-                float vertical = Mathf.Lerp(1f, 0.60f, Mathf.Clamp01((dy + 1f) * 0.5f));
+                float vertical = Mathf.Lerp(1f, 0.85f, Mathf.Clamp01((dy + 1f) * 0.5f));
                 a *= vertical;
 
                 pixels[y * GroundTextureWidth + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
@@ -275,7 +275,7 @@ public class GroundShadow : MonoBehaviour
                 // 沿 2:1 菱形足迹的窄环：|dx|+|dy|=1 就是足迹边。
                 float d = Mathf.Abs(dx) + Mathf.Abs(dy);
                 float band = Mathf.Abs(d - 1f);
-                float a = 1f - Smooth01(0.02f, 0.16f, band);
+                float a = 1f - Smooth01(0.0f, 0.22f, band);
                 pixels[y * ContactTextureWidth + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
             }
         }

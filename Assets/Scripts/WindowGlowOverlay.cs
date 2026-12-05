@@ -1,0 +1,149 @@
+// WindowGlowOverlay.cs
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>把窗光画在日色层之后：蓝灰夜色上叠暖窗与少量门口暖光。</summary>
+public class WindowGlowOverlay : MonoBehaviour
+{
+    private class Entry
+    {
+        public Transform target;
+        public Vector3 offset;
+        public bool groundPool;
+        public float sizeWorld;
+        public Image image;
+    }
+
+    private RectTransform container;
+    private Canvas canvas;
+    private readonly List<Entry> entries = new List<Entry>();
+    private int lastGlowCount = -1;
+    private float refreshTimer;
+    private Sprite dot;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        SceneManager.sceneLoaded += (scene, mode) =>
+        {
+            if (scene.name != "SampleScene") return;
+            var go = new GameObject("[WindowGlowOverlay]");
+            go.AddComponent<WindowGlowOverlay>();
+        };
+        if (SceneManager.GetActiveScene().name == "SampleScene")
+        {
+            var go = new GameObject("[WindowGlowOverlay]");
+            go.AddComponent<WindowGlowOverlay>();
+        }
+    }
+
+    private void Start()
+    {
+        UIManager ui = UIManager.Instance;
+        Transform parent = ui != null ? ui.InGameUIParent : null;
+        if (parent == null) return;
+        var go = new GameObject("WindowGlowOverlay", typeof(RectTransform));
+        container = (RectTransform)go.transform;
+        container.SetParent(parent, false);
+        container.anchorMin = Vector2.zero;
+        container.anchorMax = Vector2.one;
+        container.offsetMin = Vector2.zero;
+        container.offsetMax = Vector2.zero;
+        // 0 是日色层；窗光要盖在它上面、HUD 下面
+        container.SetSiblingIndex(1);
+        canvas = container.GetComponentInParent<Canvas>();
+        dot = MenuSpriteFactory.CreateSoftDot(64);
+    }
+
+    private void Update()
+    {
+        if (container == null) return;
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        refreshTimer -= Time.unscaledDeltaTime;
+        if (refreshTimer <= 0f)
+        {
+            refreshTimer = 1.5f;
+            RebuildIfNeeded();
+        }
+
+        float strength = WindowGlow.GlobalStrength;
+        float scale = canvas != null ? Mathf.Max(0.01f, canvas.scaleFactor) : 1f;
+        float pxPerWorld = Screen.height / (2f * Mathf.Max(0.01f, cam.orthographicSize)) / scale;
+        foreach (Entry e in entries)
+        {
+            if (e.target == null) continue;
+            Vector3 sp = cam.WorldToScreenPoint(e.target.position + e.offset);
+            if (sp.z < 0f)
+            {
+                if (e.image.gameObject.activeSelf) e.image.gameObject.SetActive(false);
+                continue;
+            }
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(container, sp, null, out Vector2 local);
+            e.image.rectTransform.anchoredPosition = local;
+            float world = e.sizeWorld;
+            e.image.rectTransform.sizeDelta = new Vector2(world * 1.6f * pxPerWorld, world * pxPerWorld);
+            float pulse = e.groundPool
+                ? 1f
+                : 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.1f + e.target.position.x * 3f);
+            float alpha = (e.groundPool ? 0.10f : 0.80f) * strength * pulse;
+            e.image.color = e.groundPool
+                ? new Color(1f, 0.72f, 0.38f, alpha)
+                : new Color(1f, 0.82f, 0.50f, alpha);
+            bool visible = alpha > 0.01f;
+            if (e.image.gameObject.activeSelf != visible) e.image.gameObject.SetActive(visible);
+        }
+    }
+
+    private void RebuildIfNeeded()
+    {
+        var houses = new List<BuildingInstance>();
+        foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (b == null || !b.isActiveAndEnabled) continue;
+            BuildingData data = b.GetBuildingData();
+            if (data == null) continue;
+            if (data.buildingType != BuildingType.Residential && data.buildingType != BuildingType.Commercial) continue;
+            if (b.transform.Find("WindowGlow") == null) continue;
+            houses.Add(b);
+        }
+        if (houses.Count == lastGlowCount && houses.Count > 0) return;
+        lastGlowCount = houses.Count;
+
+        foreach (Entry e in entries) if (e.image != null) Destroy(e.image.gameObject);
+        entries.Clear();
+        foreach (BuildingInstance house in houses)
+        {
+            var sr = house.GetComponent<SpriteRenderer>();
+            float h = sr != null ? sr.bounds.size.y : 1.2f;
+            float w = sr != null ? sr.bounds.size.x : 1.1f;
+            // 两扇前窗：立面中上部左右各一枚小暖点
+            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f);
+            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f);
+            if (house.GetBuildingData().buildingType == BuildingType.Commercial)
+                AddEntry(house.transform, new Vector3(0f, -0.12f, 0f), true, 0.9f);
+        }
+    }
+
+    private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld)
+    {
+        var go = new GameObject(groundPool ? "ShopPool" : "Window", typeof(RectTransform));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(container, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        var img = go.AddComponent<Image>();
+        img.sprite = dot;
+        img.raycastTarget = false;
+        entries.Add(new Entry
+        {
+            target = target,
+            offset = offset,
+            groundPool = groundPool,
+            sizeWorld = sizeWorld,
+            image = img,
+        });
+    }
+}

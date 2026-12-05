@@ -57,8 +57,8 @@ public class DayCycleVisual : MonoBehaviour
         new GradeKey { at = 0f,    color = new Color(1f,    1f,    1f,    0f)    },
         new GradeKey { at = 0.50f, color = new Color(0.72f, 0.64f, 0.48f, 0.05f) },
         new GradeKey { at = 0.70f, color = new Color(0.58f, 0.47f, 0.34f, 0.14f) },
-        new GradeKey { at = 0.85f, color = new Color(0.24f, 0.30f, 0.42f, 0.34f) },
-        new GradeKey { at = 1f,    color = new Color(0.13f, 0.18f, 0.34f, 0.54f) },
+        new GradeKey { at = 0.85f, color = new Color(0.20f, 0.26f, 0.38f, 0.40f) },
+        new GradeKey { at = 1f,    color = new Color(0.10f, 0.14f, 0.28f, 0.60f) },
     };
 
     private void OnEnable()

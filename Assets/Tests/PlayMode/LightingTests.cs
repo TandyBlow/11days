@@ -84,6 +84,36 @@ public class LightingTests
     }
 
     [UnityTest]
+    public IEnumerator WindowGlowOverlay_RendersAboveDayGrade()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSecondsRealtime(3.5f);
+
+        GameObject overlay = GameObject.Find("WindowGlowOverlay");
+        GameObject grade = GameObject.Find("DayGrade");
+        Assert.IsNotNull(overlay, "没有 WindowGlowOverlay");
+        Assert.IsNotNull(grade, "没有 DayGrade");
+        Assert.Greater(overlay.transform.GetSiblingIndex(), grade.transform.GetSiblingIndex(),
+            "窗光层必须在日色层之后渲染");
+
+        DayLighting.ProgressOverride = 1f;
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.Greater(MaxGlowAlpha(overlay), 0.3f, "夜间窗光太暗");
+
+        DayLighting.ProgressOverride = 0.3f;
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.Less(MaxGlowAlpha(overlay), 0.12f, "白天窗光太亮");
+    }
+
+    private static float MaxGlowAlpha(GameObject overlay)
+    {
+        float max = 0f;
+        foreach (var img in overlay.GetComponentsInChildren<UnityEngine.UI.Image>())
+            if (img.gameObject.activeSelf) max = Mathf.Max(max, img.color.a);
+        return max;
+    }
+
+    [UnityTest]
     public IEnumerator DayLighting_NightTint_IsBlueGray()
     {
         yield return LoadGameScene();
