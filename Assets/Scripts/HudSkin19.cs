@@ -347,7 +347,8 @@ public class HudSkin19 : MonoBehaviour
             sub.text = "日";
             sub.fontSize = 16f;
             sub.color = new Color(1f, 0.95f, 0.88f, 0.9f);
-            rt.anchoredPosition = new Vector2(0f, 6f);
+            // 抬高避开印章圆环，原 6 会压到双环
+            rt.anchoredPosition = new Vector2(0f, 20f);
             rt.sizeDelta = new Vector2(40f, 20f);
         }
         sub.alignment = t.Id == UiTheme19.ThemeId.NightGlass
