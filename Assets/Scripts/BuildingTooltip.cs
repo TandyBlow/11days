@@ -45,6 +45,7 @@ public class BuildingTooltip : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (canvas == null || Time.timeScale <= 0f || gm == null
+            || (hudParent != null && !hudParent.gameObject.activeInHierarchy)
             || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
         {
             Hide();

@@ -63,6 +63,23 @@ public class EndingTourTests
     }
 
     [UnityTest]
+    public IEnumerator EndingTour_PrepareForTour_HidesHudAndBubbles()
+    {
+        yield return LoadGameScene();
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+        presentation.PrepareForEndingTour();
+        yield return null;
+
+        Assert.IsFalse(UIManager.Instance.InGameUIParent.gameObject.activeSelf, "经营 HUD 没有收起");
+        foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
+            Assert.IsFalse(b.InteractionBubbleActive, "建筑气泡没有收起：" + b.name);
+
+        Object.Destroy(presentation.gameObject);
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator EndingTour_Play_CompletesAndMovesCamera()
     {
         yield return LoadGameScene();

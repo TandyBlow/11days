@@ -763,7 +763,18 @@ public class FinalePresentation : MonoBehaviour
     {
         HideBattleHud();
         HideFinaleKira();
+        HideManagementPrompts();
         CalmWorldForEnding();
+    }
+
+    // 运镜只留岛景：建筑气泡、飘字与经营 HUD 全部收起
+    private void HideManagementPrompts()
+    {
+        foreach (BuildingInstance instance in Object.FindObjectsOfType<BuildingInstance>())
+            if (instance != null) instance.EnterFinalePresentation();
+        FeedbackFx.ClearAll();
+        HudDirector.ClearFlights();
+        if (UIManager.Instance != null) UIManager.Instance.HideInGameUI();
     }
 
     public void HideBattleHud()
