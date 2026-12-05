@@ -24,7 +24,7 @@ NEG = ("photo, photorealistic, 3d render, harsh shadows, text, watermark, signat
 
 
 def main(jobs_path):
-    jobs = json.loads(Path(jobs_path).read_text(encoding="utf-8"))
+    jobs = json.loads(Path(jobs_path).read_text(encoding="utf-8-sig"))
     OUT.mkdir(parents=True, exist_ok=True)
     client = str(uuid.uuid4())
     for job in jobs:

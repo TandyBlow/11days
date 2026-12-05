@@ -116,6 +116,9 @@ public class BuildingInstance : MonoBehaviour
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
 
+        // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
+        if (data.buildingType == BuildingType.Road) RoadShoulder.Attach(this);
+
         // 树会随风轻摆；喷泉/海洋之心不动
         if (data.buildingType == BuildingType.Decoration && data.towerRole == TowerRole.Single
             && !data.doesNotBecomeTower && !data.isSpecialReplacement

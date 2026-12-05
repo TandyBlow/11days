@@ -91,6 +91,7 @@ public class FinalePresentation : MonoBehaviour
     private TextMeshProUGUI endingRecapLabel;
     private TextMeshProUGUI endingRecap;
     private TextMeshProUGUI endingStats;
+    private TextMeshProUGUI endingStats2;
     private TextMeshProUGUI endingMemoryLabel;
     private float endingZoom = 1f;
     private float endingKiraScale = 0.56f;
@@ -901,8 +902,8 @@ public class FinalePresentation : MonoBehaviour
         endingKiraLine.enableWordWrapping = false;
 
         var recapBgRT = UiKit.CreateRect("RecapPanel", root);
-        recapBgRT.anchoredPosition = new Vector2(300f, -130f);
-        recapBgRT.sizeDelta = new Vector2(1040f, 320f);
+        recapBgRT.anchoredPosition = new Vector2(300f, -175f);
+        recapBgRT.sizeDelta = new Vector2(1040f, 410f);
         endingRecapBg = UiKit.AddImage(recapBgRT, UiKit.PanelSprite, new Color(1f, 1f, 1f, 0.05f));
         endingRecapBg.raycastTarget = false;
 
@@ -919,10 +920,14 @@ public class FinalePresentation : MonoBehaviour
         endingRecap = UiKit.CreateText(root, "EndRecap", "", 23f, new Vector2(300f, -130f),
             new Vector2(960f, 120f), new Color(0.68f, 0.62f, 0.54f), TextAlignmentOptions.Left);
         endingRecap.lineSpacing = 6f;
-        endingStats = UiKit.CreateText(root, "Stats", "", 20f, new Vector2(300f, -250f),
-            new Vector2(960f, 28f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.Left);
+        endingStats = UiKit.CreateText(root, "Stats", "", 24f, new Vector2(60f, -272f),
+            new Vector2(470f, 190f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
+        endingStats.lineSpacing = 7f;
+        endingStats2 = UiKit.CreateText(root, "Stats2", "", 24f, new Vector2(540f, -272f),
+            new Vector2(470f, 190f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
+        endingStats2.lineSpacing = 7f;
 
-        var button = UiKit.CreateButton(root, "回到主菜单", new Vector2(300f, 76f), new Vector2(300f, -360f), () =>
+        var button = UiKit.CreateButton(root, "回到主菜单", new Vector2(300f, 76f), new Vector2(300f, -430f), () =>
         {
             returnClicked = true;
             AudioManager.PlaySfx("ui_click", 0.9f);
@@ -1214,12 +1219,9 @@ public class FinalePresentation : MonoBehaviour
             var grade = Camera.main.GetComponent<Day1ColorGrade>();
             if (grade != null) grade.SetProfile(0);
         }
-        // 好/真结局先把火熄掉再截岛景，否则幸存城镇看起来仍在燃烧
-        if (kind != "bad")
-        {
-            CalmWorldForEnding();
-            yield return null;
-        }
+        // 三个结局都先熄火再截岛景；坏结局留下废墟，好/真留下幸存城镇
+        CalmWorldForEnding();
+        yield return null;
         yield return new WaitForEndOfFrame();
         CaptureIsland();
 
@@ -1371,6 +1373,7 @@ public class FinalePresentation : MonoBehaviour
         ApplyOutline(endingTitle);
         ApplyOutline(endingBody);
         ApplyOutline(endingKiraLine);
+        ApplyOutline(endingKicker);
         endingKicker.alpha = 0f;
         endingTitle.alpha = 0f;
         endingBody.alpha = 0f;
@@ -1399,6 +1402,8 @@ public class FinalePresentation : MonoBehaviour
         endingRecap.alpha = 0f;
         endingStats.color = new Color(0.36f, 0.31f, 0.25f);
         endingStats.alpha = 0f;
+        endingStats2.color = new Color(0.36f, 0.31f, 0.25f);
+        endingStats2.alpha = 0f;
         endingRecapBg.sprite = UiTheme19.Active.Panel;
         endingRecapBg.type = Image.Type.Sliced;
         endingRecapBg.color = new Color(1f, 1f, 1f, 0f);
@@ -1416,19 +1421,36 @@ public class FinalePresentation : MonoBehaviour
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
 
         int buildingCount = 0;
+        int roads = 0;
+        int farms = 0;
         if (BuildManager.Instance != null && BuildManager.Instance.GetGrid() != null)
         {
-            buildingCount = BuildManager.Instance.GetGrid().GetAllPlacedObjects().Count(o =>
+            foreach (PlacedObject o in BuildManager.Instance.GetGrid().GetAllPlacedObjects())
             {
                 var data = o.GetBuildingData();
-                return o.GetInstance() != null && data != null
-                       && data.buildingType != BuildingType.Road
-                       && data.buildingType != BuildingType.Farmland;
-            });
+                if (o.GetInstance() == null || data == null) continue;
+                if (data.buildingType == BuildingType.Road) roads++;
+                else if (data.buildingType == BuildingType.Farmland) farms++;
+                else buildingCount++;
+            }
         }
-        int day = GameManager.Instance != null ? GameManager.Instance.day : 10;
-        int population = GameManager.Instance != null ? GameManager.Instance.population : 0;
-        endingStats.text = $"第 {day} 日 · 建筑 {buildingCount} · 居民 {population}";
+        GameManager gm = GameManager.Instance;
+        int day = gm != null ? gm.day : 10;
+        int population = gm != null ? gm.population : 0;
+        int money = gm != null ? gm.money : 0;
+        int collected = gm != null ? gm.totalMoneyCollected : 0;
+        int shopIncome = gm != null ? gm.totalShopIncome : 0;
+        int tradeIncome = gm != null ? gm.totalTradeIncome : 0;
+        int buildSpend = gm != null ? gm.totalBuildSpend : 0;
+        int shortage = gm != null ? gm.foodShortageCount : 0;
+        int alive = FinaleManager.Instance != null ? FinaleManager.Instance.activeBuildings.Count : buildingCount;
+        int spawned = FinaleManager.Instance != null ? FinaleManager.Instance.TotalSpawned : 0;
+        int killed = FinaleManager.Instance != null
+            ? Mathf.Max(0, spawned - FinaleManager.Instance.activeMonsters.Count) : 0;
+        endingStats.text =
+            $"第 {day} 日\n建筑 {alive}/{buildingCount}\n居民 {population}\n道路 {roads}\n农田 {farms}\n金币 {money}";
+        endingStats2.text =
+            $"累计收入 {collected}\n商铺收入 {shopIncome}\n外销收入 {tradeIncome}\n建设支出 {buildSpend}\n缺粮 {shortage} 次\n影子 {killed}/{spawned}";
 
         SetupEndingMotes(isBad, isTrue);
 
@@ -1485,13 +1507,33 @@ public class FinalePresentation : MonoBehaviour
         if (endingTitleShade != null) StartCoroutine(FadeImage(endingTitleShade, 0f, 0.6f));
         yield return new WaitForSecondsRealtime(0.7f);
 
-        StartCoroutine(FadeImage(endingBackground, 0f, 0.7f));
-        StartCoroutine(FadeImage(endingGradient, 0.92f, 0.7f));
+        if (hasCapture)
+        {
+            // 结局第三段：让玩家先看见自己建/失去的岛，再进统计
+            endingBackground.texture = endingCapture;
+            endingBackground.color = new Color(1f, 1f, 1f, 0f);
+            StartCoroutine(FadeImage(endingBackground, 1f, 1f));
+            endingKicker.fontSize = 30f;
+            endingKicker.text = isTrue ? "重 生 的 岛" : isBad ? "你 失 去 的 岛" : "你 守 住 的 岛";
+            endingKicker.alpha = 0f;
+            yield return FadeText(endingKicker, 1f, 0.8f);
+            yield return new WaitForSecondsRealtime(4f);
+            StartCoroutine(FadeText(endingKicker, 0f, 0.6f));
+            StartCoroutine(FadeImage(endingBackground, 0.35f, 0.8f));
+            StartCoroutine(FadeImage(endingGradient, 0.78f, 0.8f));
+            yield return new WaitForSecondsRealtime(0.9f);
+        }
+        else
+        {
+            StartCoroutine(FadeImage(endingBackground, 0f, 0.7f));
+            StartCoroutine(FadeImage(endingGradient, 0.92f, 0.7f));
+        }
         StartCoroutine(FadeImage(endingRecapBg, 1f, 0.8f));
         StartCoroutine(FadeText(endingStatsTitle, 1f, 0.8f));
         StartCoroutine(FadeText(endingRecapLabel, 1f, 0.8f));
         yield return FadeText(endingRecap, 1f, 0.8f);
         StartCoroutine(FadeText(endingStats, 1f, 0.6f));
+        StartCoroutine(FadeText(endingStats2, 1f, 0.6f));
 
         yield return new WaitForSecondsRealtime(0.35f);
         if (buttonGroup != null)
@@ -1585,9 +1627,28 @@ public class FinalePresentation : MonoBehaviour
         {
             var grade = cam.GetComponent<Day1ColorGrade>();
             if (grade != null) grade.SetProfile(0);
-            // 结局用一张更宽的岛景，和战斗近景分开
-            cam.transform.position = new Vector3(1.1f, 0.2f, -10f);
-            cam.orthographicSize = 5.4f;
+            // 结局岛景按实际建筑范围取景，避免固定裁切只拍到半个城镇
+            Bounds b = default;
+            bool hasBounds = false;
+            foreach (BuildingInstance instance in FindObjectsOfType<BuildingInstance>())
+            {
+                var renderer = instance != null ? instance.GetComponent<Renderer>() : null;
+                if (renderer == null) continue;
+                if (!hasBounds) { b = renderer.bounds; hasBounds = true; }
+                else b.Encapsulate(renderer.bounds);
+            }
+            if (hasBounds)
+            {
+                float aspect = Mathf.Max(0.1f, cam.aspect);
+                float size = Mathf.Clamp(Mathf.Max(b.extents.y, b.extents.x / aspect) * 1.12f, 3.2f, 7f);
+                cam.transform.position = new Vector3(b.center.x, b.center.y, -10f);
+                cam.orthographicSize = size;
+            }
+            else
+            {
+                cam.transform.position = new Vector3(1.1f, 0.2f, -10f);
+                cam.orthographicSize = 5.4f;
+            }
             cam.backgroundColor = new Color(0.74f, 0.66f, 0.58f, 1f);
         }
         foreach (BuildingBurnFlicker burn in FindObjectsOfType<BuildingBurnFlicker>())

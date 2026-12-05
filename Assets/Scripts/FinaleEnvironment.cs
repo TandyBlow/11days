@@ -6,6 +6,7 @@ public class FinaleEnvironment : MonoBehaviour
 {
     private static readonly Color IslandEmber = new Color(0.58f, 0.46f, 0.32f, 1f);
     private static readonly Color OceanEmber = new Color(0.30f, 0.34f, 0.38f, 1f);
+    private static readonly Color SceneryEmber = new Color(0.55f, 0.48f, 0.36f, 1f);
 
     private SpriteRenderer island;
     private SpriteRenderer ocean;
@@ -60,6 +61,14 @@ public class FinaleEnvironment : MonoBehaviour
         {
             if (farms[i] == null) continue;
             farms[i].color = Color.Lerp(farmBases[i], new Color(0.55f, 0.42f, 0.28f), factor * 0.85f);
+        }
+
+        // 岩石/灌木也要跟着焦土化，不能还是鲜绿
+        for (int i = IslandScenery.All.Count - 1; i >= 0; i--)
+        {
+            SpriteRenderer scenery = IslandScenery.All[i];
+            if (scenery == null) { IslandScenery.All.RemoveAt(i); continue; }
+            scenery.color = Color.Lerp(Color.white, SceneryEmber, factor * 0.75f);
         }
 
         if (factor > 0.2f && edgeFires.Count == 0) SpawnEdgeFires();
