@@ -49,9 +49,9 @@ public class CropPicker : MonoBehaviour
         dimRect = dim;
 
         root = UiKit.CreateRect("CropPanel", parent);
-        root.sizeDelta = new Vector2(660f, 240f);
+        root.sizeDelta = new Vector2(660f, 268f);
         UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f), true);
-        title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 84f),
+        title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 96f),
             new Vector2(400f, 40f), UiKit.Ink);
 
         for (int i = 0; i < CropTable.All.Length; i++)
@@ -60,8 +60,8 @@ public class CropPicker : MonoBehaviour
             float x = -220f + i * 220f;
             int index = i;
             var card = UiKit.CreateRect("Crop_" + crop.Name, root);
-            card.anchoredPosition = new Vector2(x, -18f);
-            card.sizeDelta = new Vector2(198f, 150f);
+            card.anchoredPosition = new Vector2(x, -14f);
+            card.sizeDelta = new Vector2(198f, 170f);
             var img = UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.99f, 0.95f, 1f), true);
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
@@ -73,16 +73,16 @@ public class CropPicker : MonoBehaviour
             card.gameObject.AddComponent<UiSound>();
 
             var icon = UiKit.CreateRect("Icon", card);
-            icon.anchoredPosition = new Vector2(0f, 42f);
-            icon.sizeDelta = new Vector2(62f, 62f);
+            icon.anchoredPosition = new Vector2(0f, 44f);
+            icon.sizeDelta = new Vector2(58f, 58f);
             var iconImg = UiKit.AddImage(icon, Resources.Load<Sprite>(crop.Icon), Color.white);
             iconImg.preserveAspect = true;
 
-            UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -10f),
+            UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -8f),
                 new Vector2(160f, 32f), UiKit.Ink);
             var info = UiKit.CreateText(card, "Info",
                 $"{crop.Seconds:0} 秒 · {EconomyMath.FarmGoodsPerMinute(crop):0} 货/分\n{crop.Goods} 货/次",
-                17f, new Vector2(0f, -52f), new Vector2(186f, 44f),
+                17f, new Vector2(0f, -46f), new Vector2(186f, 42f),
                 new Color(0.45f, 0.39f, 0.32f));
             info.lineSpacing = 0f;
         }
@@ -111,7 +111,8 @@ public class CropPicker : MonoBehaviour
             local = Vector2.zero;
         Vector2 half = parentRect.rect.size * 0.5f;
         local.x = Mathf.Clamp(local.x, -half.x + 340f, half.x - 340f);
-        local.y = Mathf.Clamp(local.y + 120f, -half.y + 120f, half.y - 120f);
+        // 面板高 268，留 140 避免顶边出屏
+        local.y = Mathf.Clamp(local.y + 120f, -half.y + 140f, half.y - 140f);
         root.anchoredPosition = local;
     }
 
