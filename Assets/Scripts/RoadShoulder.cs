@@ -16,7 +16,8 @@ public class RoadShoulder : MonoBehaviour
         go.transform.SetParent(instance.transform, false);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = GetSprite();
-        sr.color = new Color(0.42f, 0.34f, 0.22f, 0.62f);
+        // 与门前土台同一土色；靠羽化过渡而不是靠重色压出暗边
+        sr.color = new Color(0.45f, 0.36f, 0.24f, 0.42f);
         sr.sortingLayerID = road.sortingLayerID;
         // 压在建筑土台/投影（-1002..-1000）下面，避免和建筑补丁叠色
         sr.sortingOrder = -1004;
@@ -51,8 +52,8 @@ public class RoadShoulder : MonoBehaviour
                 // 纹理已 2:1，正方形菱形拉伸后正好是 4×4 格足迹
                 float d = Mathf.Abs(dx) + Mathf.Abs(dy);
                 float noise = Mathf.PerlinNoise(dx * 2.3f + 7.1f, dy * 2.3f + 3.7f);
-                float edge = 1f + (noise - 0.5f) * 0.08f;
-                float k = Mathf.Clamp01((d - (edge - 0.04f)) / 0.08f);
+                float edge = 1f + (noise - 0.5f) * 0.10f;
+                float k = Mathf.Clamp01((d - (edge - 0.26f)) / 0.30f);
                 float a = 1f - k * k * (3f - 2f * k);
                 float mott = 0.75f + Mathf.PerlinNoise(dx * 6f + 1.3f, dy * 6f + 9.2f) * 0.25f;
                 byte tone = (byte)(200f * mott);
