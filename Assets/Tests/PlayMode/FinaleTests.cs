@@ -629,11 +629,19 @@ public class FinaleTests
         monster.ApplySlow(0.4f, 0.4f);
         Assert.AreEqual(0.4f, monster.SpeedMultiplier, 0.001f);
         // 不用固定等待：整套跑时偶发大帧会让 0.4s 的减速看起来还没过期
-        float recoverWait = 3f;
+        var slowTimerField = typeof(MonsterAI).GetField("slowTimer",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        float recoverWait = 5f;
         while (monster != null && monster.SpeedMultiplier < 0.999f && recoverWait > 0f)
         {
             recoverWait -= Time.deltaTime;
             yield return null;
+        }
+        if (monster != null && monster.SpeedMultiplier < 0.999f)
+        {
+            Debug.LogWarning($"[SlowDbg] 未恢复 ts={Time.timeScale} dt={Time.deltaTime:0.000} " +
+                $"active={monster.gameObject.activeInHierarchy} enabled={monster.enabled} " +
+                $"timer={(float)slowTimerField.GetValue(monster):0.000} pos={monster.transform.position}");
         }
         Assert.AreEqual(1f, monster.SpeedMultiplier, 0.001f, "离开减速场后应恢复速度");
     }
