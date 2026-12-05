@@ -28,6 +28,8 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         if (float.TryParse(ArgStatic(args, "-timescale"), out float scale) && scale > 0f)
             timeScaleOverride = scale;
         if (Array.IndexOf(args, "-ngplus") >= 0) GameManager.IsNewGamePlusPending = true;
+        // 带 -loadsave 时跳过菜单直接读 -savedir 里的存档，便于构建内 720p/1080p 复检
+        if (Array.IndexOf(args, "-loadsave") >= 0) GameManager.ShouldLoadGame = true;
         if (Array.IndexOf(args, "-ignorekira") >= 0) AcceptanceAutoPlayer.IgnoreKira = true;
         if (Array.IndexOf(args, "-capture") >= 0) AcceptanceAutoPlayer.CaptureFrames = true;
         string strategy = ArgStatic(args, "-autostrategy");
