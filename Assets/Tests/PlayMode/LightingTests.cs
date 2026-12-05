@@ -143,6 +143,18 @@ public class LightingTests
         yield return null;
     }
 
+    [UnityTest]
+    public IEnumerator StreetLanterns_PlacedAlongRoads()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSecondsRealtime(2.5f);
+
+        var lanterns = Object.FindObjectOfType<StreetLanterns>();
+        Assert.IsNotNull(lanterns, "没有 StreetLanterns");
+        Assert.Greater(lanterns.LampCount, 0, "道路上没有灯柱");
+        yield return null;
+    }
+
     private static float MaxGlowAlpha(GameObject overlay)
     {
         float max = 0f;

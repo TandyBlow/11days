@@ -169,7 +169,11 @@ public class WindowGlowOverlay : MonoBehaviour
         foreach (Entry e in entries) if (e.image != null) Destroy(e.image.gameObject);
         entries.Clear();
         foreach (Vector3 spot in lampSpots)
+        {
             AddEntry(null, Vector3.zero, true, 1.2f, 0.10f, spot);
+            // 灯头小暖点，和 StreetLanterns 的灯身高度对齐
+            AddEntry(null, Vector3.zero, false, 0.16f, 0.85f, spot + new Vector3(0f, 0.29f, 0f));
+        }
         foreach (BuildingInstance house in houses)
         {
             var sr = house.GetComponent<SpriteRenderer>();
