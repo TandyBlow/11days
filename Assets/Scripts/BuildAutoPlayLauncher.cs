@@ -11,6 +11,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private static float shotDelay = 3f;
     private static float timeScaleOverride = 1f;
     private static bool openBuildMenu;
+    private static bool shotMenu;
 
     // 场景加载前解析实验参数：NG+ 必须在 GameManager.Awake 之前生效
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -33,6 +34,8 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         if (Array.IndexOf(args, "-loadsave") >= 0) GameManager.ShouldLoadGame = true;
         // 带 -buildmenu 时截图前自动打开建造菜单，复检 720p 遮挡
         if (Array.IndexOf(args, "-buildmenu") >= 0) openBuildMenu = true;
+        // 带 -shotmenu 时停在主菜单截图，不跳 SampleScene
+        if (Array.IndexOf(args, "-shotmenu") >= 0) shotMenu = true;
         if (Array.IndexOf(args, "-ignorekira") >= 0) AcceptanceAutoPlayer.IgnoreKira = true;
         if (Array.IndexOf(args, "-capture") >= 0) AcceptanceAutoPlayer.CaptureFrames = true;
         string strategy = ArgStatic(args, "-autostrategy");
@@ -107,9 +110,9 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     {
         if (!string.IsNullOrEmpty(shotPath))
         {
-            SceneManager.LoadScene("SampleScene");
+            if (!shotMenu) SceneManager.LoadScene("SampleScene");
             StartCoroutine(ShotRoutine());
-            if (openBuildMenu) StartCoroutine(OpenMenuRoutine());
+            if (!shotMenu && openBuildMenu) StartCoroutine(OpenMenuRoutine());
             return;
         }
         SceneManager.sceneLoaded += OnSceneLoaded;
