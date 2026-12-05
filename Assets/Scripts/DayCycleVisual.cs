@@ -50,19 +50,21 @@ public class DayCycleVisual : MonoBehaviour
     private bool hasTime;
     private int currentDay = 1;
     private float lastVisualUpdate;
+    private Material gradeMultiply;
 
-    // 默认的关键帧：午后转金，暮色转蓝灰；夜里靠窗光提亮，而不是把整屏压成黄褐
+    // 乘法色罩：key 的 rgb × alpha 权重 = 压暗系数；午后压暖、夜里压深蓝
     private static readonly GradeKey[] DefaultKeys =
     {
         new GradeKey { at = 0f,    color = new Color(1f,    1f,    1f,    0f)    },
-        new GradeKey { at = 0.50f, color = new Color(0.72f, 0.64f, 0.48f, 0.05f) },
-        new GradeKey { at = 0.70f, color = new Color(0.58f, 0.47f, 0.34f, 0.14f) },
-        new GradeKey { at = 0.85f, color = new Color(0.20f, 0.26f, 0.38f, 0.40f) },
-        new GradeKey { at = 1f,    color = new Color(0.10f, 0.14f, 0.28f, 0.60f) },
+        new GradeKey { at = 0.50f, color = new Color(0.86f, 0.74f, 0.54f, 0.28f) },
+        new GradeKey { at = 0.70f, color = new Color(0.80f, 0.60f, 0.40f, 0.50f) },
+        new GradeKey { at = 0.85f, color = new Color(0.22f, 0.30f, 0.52f, 0.52f) },
+        new GradeKey { at = 1f,    color = new Color(0.14f, 0.19f, 0.42f, 0.76f) },
     };
 
     private void OnEnable()
     {
+        EnsureGradeMaterial();
         GameManager.OnTimeUpdated += HandleTimeUpdated;
         GameManager.OnDayStart += HandleDayStart;
     }
@@ -71,6 +73,25 @@ public class DayCycleVisual : MonoBehaviour
     {
         GameManager.OnTimeUpdated -= HandleTimeUpdated;
         GameManager.OnDayStart -= HandleDayStart;
+    }
+
+    private void OnDestroy()
+    {
+        if (gradeMultiply != null) Destroy(gradeMultiply);
+    }
+
+    // 普通 UI 色罩只是蒙灰；乘法压暗才让夜色真正变暗、窗光才有对比
+    private void EnsureGradeMaterial()
+    {
+        if (gradeOverlay == null || gradeMultiply != null) return;
+        Shader shader = Shader.Find("UI/DayGradeMultiply");
+        if (shader == null)
+        {
+            Debug.LogWarning("[DayCycleVisual] 找不到乘法色罩 shader，退回普通叠色。");
+            return;
+        }
+        gradeMultiply = new Material(shader) { hideFlags = HideFlags.DontSave };
+        gradeOverlay.material = gradeMultiply;
     }
 
     private void HandleDayStart(int day)

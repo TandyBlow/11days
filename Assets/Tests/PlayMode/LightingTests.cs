@@ -105,6 +105,22 @@ public class LightingTests
         Assert.Less(MaxGlowAlpha(overlay), 0.12f, "白天窗光太亮");
     }
 
+    [UnityTest]
+    public IEnumerator DayGrade_Multiplies_InsteadOfAlphaVeil()
+    {
+        yield return LoadGameScene();
+        yield return null;
+
+        GameObject grade = GameObject.Find("DayGrade");
+        Assert.IsNotNull(grade, "没有 DayGrade");
+        var img = grade.GetComponent<UnityEngine.UI.Image>();
+        Assert.IsNotNull(img, "DayGrade 不是 Image");
+        Assert.IsNotNull(img.material, "DayGrade 没有材质");
+        Assert.AreEqual("UI/DayGradeMultiply", img.material.shader.name,
+            "夜景色罩退回了 alpha 蒙灰，夜景会像白天盖灰滤镜");
+        yield return null;
+    }
+
     private static float MaxGlowAlpha(GameObject overlay)
     {
         float max = 0f;

@@ -13,6 +13,7 @@ public class WindowGlowOverlay : MonoBehaviour
         public Vector3 offset;
         public bool groundPool;
         public float sizeWorld;
+        public float baseAlpha;
         public Image image;
     }
 
@@ -88,7 +89,7 @@ public class WindowGlowOverlay : MonoBehaviour
             float pulse = e.groundPool
                 ? 1f
                 : 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.1f + e.target.position.x * 3f);
-            float alpha = (e.groundPool ? 0.10f : 0.80f) * strength * pulse;
+            float alpha = e.baseAlpha * strength * pulse;
             e.image.color = e.groundPool
                 ? new Color(1f, 0.72f, 0.38f, alpha)
                 : new Color(1f, 0.82f, 0.50f, alpha);
@@ -120,14 +121,16 @@ public class WindowGlowOverlay : MonoBehaviour
             float h = sr != null ? sr.bounds.size.y : 1.2f;
             float w = sr != null ? sr.bounds.size.x : 1.1f;
             // 两扇前窗：立面中上部左右各一枚小暖点
-            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f);
-            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f);
-            if (house.GetBuildingData().buildingType == BuildingType.Commercial)
-                AddEntry(house.transform, new Vector3(0f, -0.12f, 0f), true, 0.9f);
+            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f);
+            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f);
+            bool shop = house.GetBuildingData().buildingType == BuildingType.Commercial;
+            // 商铺门口一片暖光池，住宅只留很小一圈
+            AddEntry(house.transform, new Vector3(0f, -0.12f, 0f), true, shop ? 0.9f : 0.55f,
+                shop ? 0.20f : 0.08f);
         }
     }
 
-    private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld)
+    private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld, float baseAlpha)
     {
         var go = new GameObject(groundPool ? "ShopPool" : "Window", typeof(RectTransform));
         var rt = (RectTransform)go.transform;
@@ -143,6 +146,7 @@ public class WindowGlowOverlay : MonoBehaviour
             offset = offset,
             groundPool = groundPool,
             sizeWorld = sizeWorld,
+            baseAlpha = baseAlpha,
             image = img,
         });
     }
