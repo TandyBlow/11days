@@ -104,7 +104,8 @@ public static class OverlayPanels
         UiKit.CreateText(panel, "Title", "岛上的规矩", 50f, new Vector2(0f, 322f), new Vector2(500f, 66f));
         string body =
             "每天大约 3 分钟。时间走完，岛就翻过一页。\n\n" +
-            "· 点击住宅收租金，点击农田种植／收获，点击商铺补货和结账\n" +
+            "· 点击住宅收租金\n" +
+            "· 点击农田种植／收获，点击商铺补货结账\n" +
             "· 住宅和商铺都要挨着道路，否则不会工作\n" +
             "· 农田产货物，商铺用货物换现金——点击商铺可以补货\n" +
             "· 建造按钮在右下角，拖拽地图、滚轮缩放，Esc 暂停\n\n" +
