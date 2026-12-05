@@ -113,8 +113,8 @@ public class BuildingInstance : MonoBehaviour
             gameObject.AddComponent<BuildingBurnFlicker>();
         }
 
-        // 落地阴影：同样在这三条创建路径上统一挂载
-        GroundShadow.Attach(this, data.buildingType);
+        // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
+        GroundShadow.Attach(this, data.buildingType, data.width, data.height);
 
         // 树会随风轻摆；喷泉/海洋之心不动
         if (data.buildingType == BuildingType.Decoration && data.towerRole == TowerRole.Single

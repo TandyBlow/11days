@@ -28,9 +28,10 @@ public class GroundShadow : MonoBehaviour
     private SpriteRenderer contactRenderer;
     private SpriteRenderer patchRenderer;
     private Sprite lastSprite;
+    private float footprintWidth;
 
-    /// <summary>挂在建筑实例上。道路不投影；农田用土色过渡，不加接触线。</summary>
-    public static void Attach(BuildingInstance instance, BuildingType buildingType)
+    /// <summary>挂在建筑实例上。道路不投影；装饰用自带底座；农田只铺土台。</summary>
+    public static void Attach(BuildingInstance instance, BuildingType buildingType, int width, int height)
     {
         if (instance == null) return;
         if (instance.GetComponent<GroundShadow>() != null) return;
@@ -39,9 +40,12 @@ public class GroundShadow : MonoBehaviour
         if (renderer == null) return;
 
         if (buildingType == BuildingType.Road) return;
+        // 装饰（树/喷泉/心）的贴图自带手绘底座，再叠一层会双重发黑。
+        if (buildingType == BuildingType.Decoration) return;
 
+        float footprint = (width + height) * 0.70710678f;
         var shadow = instance.gameObject.AddComponent<GroundShadow>();
-        shadow.Init(renderer, buildingType, buildingType == BuildingType.Farmland, false);
+        shadow.Init(renderer, buildingType, buildingType == BuildingType.Farmland, false, footprint);
     }
 
     /// <summary>街景小道具的简化地影。</summary>
@@ -49,14 +53,15 @@ public class GroundShadow : MonoBehaviour
     {
         if (owner == null || owner.GetComponent<GroundShadow>() != null) return;
         var shadow = owner.gameObject.AddComponent<GroundShadow>();
-        shadow.Init(owner, BuildingType.Decoration, true, true);
+        shadow.Init(owner, BuildingType.Decoration, true, true, 0f);
     }
 
-    private void Init(SpriteRenderer owner, BuildingType type, bool softOnly, bool small)
+    private void Init(SpriteRenderer owner, BuildingType type, bool softOnly, bool small, float footprint)
     {
         ownerRenderer = owner;
         soft = softOnly;
         prop = small;
+        footprintWidth = footprint;
 
         if (!prop)
         {
@@ -65,12 +70,12 @@ public class GroundShadow : MonoBehaviour
         }
 
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
-            new Color(0.22f, 0.20f, 0.14f, prop ? 0.28f : soft ? 0.34f : 0.52f), ShadowOrder);
+            new Color(0.22f, 0.20f, 0.14f, prop ? 0.26f : soft ? 0.30f : 0.42f), ShadowOrder);
 
         if (!soft)
         {
             contactRenderer = CreateChild("ContactShadow", GetSharedContactSprite(),
-                new Color(0.10f, 0.08f, 0.05f, 0.85f), ShadowOrder + 1);
+                new Color(0.10f, 0.09f, 0.07f, 0.72f), ShadowOrder + 1);
         }
 
         RefreshShape();
@@ -81,13 +86,13 @@ public class GroundShadow : MonoBehaviour
         switch (type)
         {
             case BuildingType.Commercial:
-                return new Color(0.52f, 0.50f, 0.44f, 0.40f);
+                return new Color(0.52f, 0.50f, 0.45f, 0.40f);
             case BuildingType.Farmland:
-                return new Color(0.36f, 0.28f, 0.17f, 0.50f);
+                return new Color(0.36f, 0.28f, 0.18f, 0.50f);
             case BuildingType.Decoration:
-                return new Color(0.33f, 0.38f, 0.22f, 0.34f);
+                return new Color(0.36f, 0.42f, 0.24f, 0.34f);
             default:
-                return new Color(0.45f, 0.37f, 0.24f, 0.42f);
+                return new Color(0.45f, 0.36f, 0.24f, 0.42f);
         }
     }
 
@@ -125,30 +130,37 @@ public class GroundShadow : MonoBehaviour
         lastSprite = sprite;
         if (sprite == null) return;
 
-        // prefab 根节点带 0.2 缩放，尺寸和位移都用 sprite 本地尺寸，避免二次缩放。
-        float width = sprite.bounds.size.x;
+        // prefab 根节点带 0.2 缩放，尺寸和位移都用本地单位；1 本地单位 = 1 格。
+        float width = footprintWidth > 0.01f ? footprintWidth : sprite.bounds.size.x;
         if (width <= 0.01f) return;
+
+        if (prop)
+        {
+            float pw = width * 0.62f;
+            float ph = pw * 0.20f;
+            Place(groundRenderer, pw, ph, width * 0.06f, -ph * 0.18f);
+            return;
+        }
+
+        // 2:1 足迹菱形：锚点是前角，菱形中心在锚点上方 0.25W。
+        float height = width * 0.5f;
+        float centerY = width * 0.25f;
 
         if (patchRenderer != null)
         {
-            // 地表过渡：略宽于基座，压在草地/道路边缘上。
-            float patchWidth = width * 1.30f;
-            float patchHeight = width * 0.54f;
-            Place(patchRenderer, patchWidth, patchHeight, width * 0.02f, -patchHeight * 0.10f);
+            // 地表过渡与足迹同尺寸，相邻地块刚好拼接、不重叠发黑。
+            Place(patchRenderer, width, height, 0f, centerY);
         }
 
-        // ---- 投影：偏右下，和左上光照一致 ----
-        float groundWidth = width * (prop ? 0.62f : 1.16f);
-        float groundHeight = groundWidth * (prop ? 0.20f : soft ? 0.30f : 0.46f);
-        Place(groundRenderer, groundWidth, groundHeight,
-            width * (prop ? 0.06f : 0.12f), -groundHeight * (prop ? 0.18f : 0.30f));
+        // ---- 投影：略大于足迹、偏右下，和左上光照一致 ----
+        float groundWidth = width * 1.10f;
+        float groundHeight = width * 0.50f;
+        Place(groundRenderer, groundWidth, groundHeight, width * 0.06f, width * 0.20f);
 
         if (contactRenderer != null)
         {
-            // 接触影：窄而硬，中心压在基线上，下半部分露在建筑外。
-            float contactWidth = width * 0.96f;
-            float contactHeight = width * 0.18f;
-            Place(contactRenderer, contactWidth, contactHeight, width * 0.03f, 0f);
+            // 接触影：沿 2:1 菱形足迹的环，真正贴在基座四周。
+            Place(contactRenderer, width, height, 0f, centerY);
         }
     }
 
@@ -208,18 +220,19 @@ public class GroundShadow : MonoBehaviour
             {
                 float dx = (x + 0.5f - halfW) / halfW;
                 float dy = (y + 0.5f - halfH) / halfH;
-                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                // 纹理本身 2:1，正方形菱形拉伸后正好是 2:1 足迹。
+                float d = Mathf.Abs(dx) + Mathf.Abs(dy);
                 float angle = Mathf.Atan2(dy, dx);
 
-                // 不规则边缘：低频噪声 + 几个花瓣状起伏，避免规则椭圆像贴纸。
+                // 不规则边缘：低频噪声 + 几个花瓣状起伏，避免规则菱形像贴纸。
                 float noise = Mathf.PerlinNoise(dx * 1.7f + 11.3f, dy * 1.7f + 4.7f);
-                float lobes = Mathf.Sin(angle * 5f + 1.7f) * 0.05f;
-                float edge = 0.68f + lobes + (noise - 0.5f) * 0.20f;
-                float a = 1f - Smooth01(edge - 0.14f, edge + 0.12f, d);
+                float lobes = Mathf.Sin(angle * 5f + 1.7f) * 0.03f;
+                float edge = 1f + lobes + (noise - 0.5f) * 0.10f;
+                float a = 1f - Smooth01(edge - 0.05f, edge + 0.07f, d);
 
                 // 土面颗粒：轻微明暗斑驳，给地表一点笔触感。
                 float mottle = Mathf.PerlinNoise(dx * 5.1f + 2.1f, dy * 5.1f + 8.4f);
-                byte tone = (byte)(196f + mottle * 59f);
+                byte tone = (byte)(150f + mottle * 80f);
                 pixels[y * PatchTextureWidth + x] = new Color32(tone, tone, tone, (byte)(Mathf.Clamp01(a) * 255f));
             }
         }
@@ -239,15 +252,12 @@ public class GroundShadow : MonoBehaviour
             for (int x = 0; x < ContactTextureWidth; x++)
             {
                 float dx = (x + 0.5f - halfW) / halfW;
-
-                // 横向：中间一条实带，两端快速收口。
-                float horizontal = 1f - Smooth01(0.55f, 1f, Mathf.Abs(dx));
-
-                // 纵向：窄高斯，只在基线附近实，避免变成大片灰雾。
                 float dy = (y + 0.5f - halfH) / halfH;
-                float vertical = Mathf.Exp(-(dy * dy) / (2f * 0.35f * 0.35f));
 
-                float a = horizontal * vertical;
+                // 沿 2:1 菱形足迹的窄环：|dx|+|dy|=1 就是足迹边。
+                float d = Mathf.Abs(dx) + Mathf.Abs(dy);
+                float band = Mathf.Abs(d - 1f);
+                float a = 1f - Smooth01(0.02f, 0.16f, band);
                 pixels[y * ContactTextureWidth + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
             }
         }
