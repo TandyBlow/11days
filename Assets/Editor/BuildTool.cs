@@ -31,7 +31,12 @@ public static class BuildTool
     }
 
     [MenuItem("游戏工具 (Game Tools)/构建 Windows 版")]
-    public static void BuildWindows()
+    public static void BuildWindows() => BuildWindowsTo(OutputDir);
+
+    // 阶段性评审用：独立目录，不覆盖 Round 30 对照构建
+    public static void BuildWindowsR31() => BuildWindowsTo("Builds/Windows_R31");
+
+    private static void BuildWindowsTo(string outputDir)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         var scenes = new System.Collections.Generic.List<string>();
@@ -45,11 +50,11 @@ public static class BuildTool
             return;
         }
 
-        Directory.CreateDirectory(OutputDir);
+        Directory.CreateDirectory(outputDir);
         var options = new BuildPlayerOptions
         {
             scenes = scenes.ToArray(),
-            locationPathName = Path.Combine(OutputDir, ExeName),
+            locationPathName = Path.Combine(outputDir, ExeName),
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None,
         };

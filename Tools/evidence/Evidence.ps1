@@ -31,7 +31,7 @@ public class EvWin {
 $script:AudioDevice = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("56uL5L2T5aOw5re36Z+zIChSZWFsdGVrKFIpIEF1ZGlvKQ=="))
 
 function Get-GameProcess {
-    Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "*\Builds\Windows\*" } |
+    Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "*\Builds\*" } |
         Sort-Object StartTime -Descending | Select-Object -First 1
 }
 
