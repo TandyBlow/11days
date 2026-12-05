@@ -541,7 +541,7 @@ public class HudSkin19 : MonoBehaviour
             supplyRect.anchorMin = supplyRect.anchorMax = new Vector2(1f, 1f);
             supplyRect.pivot = new Vector2(1f, 1f);
             supplyRect.anchoredPosition = new Vector2(-24f, -96f);
-            supplyRect.sizeDelta = new Vector2(520f, 44f);
+            supplyRect.sizeDelta = new Vector2(648f, 44f);
             var img = supplyRect.GetComponent<Image>();
             if (img != null)
             {
@@ -551,7 +551,15 @@ public class HudSkin19 : MonoBehaviour
                     : t.Id == UiTheme19.ThemeId.Washi ? Color.white : new Color(1f, 0.97f, 0.9f, 1f);
             }
             var text = supplyRect.Find("Text")?.GetComponent<TMP_Text>();
-            if (text != null) { text.color = glass ? t.Ink : new Color(0.33f, 0.28f, 0.22f); text.fontSize = 22f; }
+            if (text != null)
+            {
+                // 缺粮时句子最长；自适应防止顶到屏幕右缘
+                text.rectTransform.sizeDelta = new Vector2(600f, 36f);
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 16f;
+                text.fontSizeMax = 22f;
+                text.color = glass ? t.Ink : new Color(0.33f, 0.28f, 0.22f);
+            }
         }
         if (focusRect != null)
         {
