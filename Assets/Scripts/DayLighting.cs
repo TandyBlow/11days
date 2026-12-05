@@ -33,6 +33,11 @@ public class DayLighting : MonoBehaviour
     private float total = 1f;
     private bool hasTime;
     private float lastApply;
+    private SpriteRenderer island;
+    private SpriteRenderer ocean;
+    private Color islandBase = Color.white;
+    private Color oceanBase = Color.white;
+    private bool groundFound;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -91,6 +96,38 @@ public class DayLighting : MonoBehaviour
         Shader.SetGlobalFloat("_DayRimStrength", k.rimStrength);
         Shader.SetGlobalVector("_DayLightDir", new Vector4(k.lightDir.x, k.lightDir.y, 0f, 0f));
         WindowGlow.GlobalStrength = k.windows;
+        ApplyGround(t);
+    }
+
+    // 只给岛面/海面加冷色：夜里草地不再亮黄绿，建筑与 UI 不受影响
+    private void ApplyGround(float t)
+    {
+        if (!groundFound)
+        {
+            GameObject islandGo = GameObject.Find("island_draw_1");
+            GameObject oceanGo = GameObject.Find("OceanBackdrop");
+            if (islandGo != null)
+            {
+                island = islandGo.GetComponent<SpriteRenderer>();
+                if (island != null) islandBase = island.color;
+            }
+            if (oceanGo != null)
+            {
+                ocean = oceanGo.GetComponent<SpriteRenderer>();
+                if (ocean != null) oceanBase = ocean.color;
+            }
+            groundFound = island != null && ocean != null;
+            if (!groundFound) return;
+        }
+        float night = Mathf.Clamp01((t - 0.70f) / 0.30f);
+        Color islandTint = Color.Lerp(Color.white, new Color(0.80f, 0.87f, 1.05f), night);
+        Color oceanTint = Color.Lerp(Color.white, new Color(0.74f, 0.84f, 1.06f), night);
+        if (island != null)
+            island.color = new Color(islandBase.r * islandTint.r, islandBase.g * islandTint.g,
+                islandBase.b * islandTint.b, islandBase.a);
+        if (ocean != null)
+            ocean.color = new Color(oceanBase.r * oceanTint.r, oceanBase.g * oceanTint.g,
+                oceanBase.b * oceanTint.b, oceanBase.a);
     }
 
     private static Key Sample(float t)
