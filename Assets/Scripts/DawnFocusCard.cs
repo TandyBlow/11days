@@ -35,9 +35,10 @@ public class DawnFocusCard : MonoBehaviour
             $"三选一：收益与代价同时生效；{GameManager.DawnChoiceSeconds:0} 秒后自动跳过。", 21f,
             new Vector2(0f, 60f), new Vector2(720f, 30f), new Color(0.45f, 0.39f, 0.32f));
 
-        CreateFocusButton(card, "农田\n作物 +40% / 商铺 -25%", DailyFocus.Farm, -260f);
-        CreateFocusButton(card, "商铺\n销售 +40% / 作物 -25%", DailyFocus.Shop, 0f);
-        CreateFocusButton(card, "建造\n造价 -20% / 产销 -20%", DailyFocus.Build, 260f);
+        // 效果行去掉空格与斜杠两侧留白，避免 720p 下“-25%”被拆行
+        CreateFocusButton(card, "农田\n作物+40%/商铺-25%", DailyFocus.Farm, -260f);
+        CreateFocusButton(card, "商铺\n销售+40%/作物-25%", DailyFocus.Shop, 0f);
+        CreateFocusButton(card, "建造\n造价-20%/产销-20%", DailyFocus.Build, 260f);
 
         string line = recommended == DailyFocus.Shop
             ? "琪拉建议：开市。钱先落袋，田里慢一点没关系。"
