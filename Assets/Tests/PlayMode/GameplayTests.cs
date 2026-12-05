@@ -244,7 +244,8 @@ public class GameplayTests
         gm.JumpToFinale();
 
         GameObject endingRoot = null;
-        float timeout = 45f;
+        // Round 30 第一波延后 5.4s + 居民转化 + 每目标最多 5 只，推平 14 栋需要更久
+        float timeout = 90f;
         while (timeout > 0f)
         {
             timeout -= Time.unscaledDeltaTime;
