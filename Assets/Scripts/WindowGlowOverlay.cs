@@ -14,13 +14,20 @@ public class WindowGlowOverlay : MonoBehaviour
         public bool groundPool;
         public float sizeWorld;
         public float baseAlpha;
+        public bool fixedWorld;
+        public Vector3 worldPos;
         public Image image;
     }
+
+    /// <summary>沿道路取的夜间暖光池数量（测试/诊断用）。</summary>
+    public int RoadLampCount => lampSpots.Count;
 
     private RectTransform container;
     private Canvas canvas;
     private readonly List<Entry> entries = new List<Entry>();
+    private readonly List<Vector3> lampSpots = new List<Vector3>();
     private int lastGlowCount = -1;
+    private int lastLampCount = -1;
     private float refreshTimer;
     private Sprite dot;
 
@@ -75,8 +82,9 @@ public class WindowGlowOverlay : MonoBehaviour
         float pxPerWorld = Screen.height / (2f * Mathf.Max(0.01f, cam.orthographicSize)) / scale;
         foreach (Entry e in entries)
         {
-            if (e.target == null) continue;
-            Vector3 sp = cam.WorldToScreenPoint(e.target.position + e.offset);
+            if (!e.fixedWorld && e.target == null) continue;
+            Vector3 glowWorld = e.fixedWorld ? e.worldPos : e.target.position + e.offset;
+            Vector3 sp = cam.WorldToScreenPoint(glowWorld);
             if (sp.z < 0f)
             {
                 if (e.image.gameObject.activeSelf) e.image.gameObject.SetActive(false);
@@ -88,7 +96,7 @@ public class WindowGlowOverlay : MonoBehaviour
             e.image.rectTransform.sizeDelta = new Vector2(world * 1.6f * pxPerWorld, world * pxPerWorld);
             float pulse = e.groundPool
                 ? 1f
-                : 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.1f + e.target.position.x * 3f);
+                : 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.1f + glowWorld.x * 3f);
             float alpha = e.baseAlpha * strength * pulse;
             e.image.color = e.groundPool
                 ? new Color(1f, 0.72f, 0.38f, alpha)
@@ -110,11 +118,34 @@ public class WindowGlowOverlay : MonoBehaviour
             if (b.transform.Find("WindowGlow") == null) continue;
             houses.Add(b);
         }
-        if (houses.Count == lastGlowCount && houses.Count > 0) return;
+        // 路灯：沿道路取间距 ≥2.4 的暖光池，最多 14 处
+        lampSpots.Clear();
+        GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
+        if (grid != null)
+        {
+            foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+            {
+                BuildingData d = placed.GetBuildingData();
+                if (d == null || d.buildingType != BuildingType.Road) continue;
+                Vector3 c = grid.GetWorldPosition(
+                    placed.GetOriginX() + d.width / 2, placed.GetOriginY() + d.height / 2);
+                bool near = false;
+                foreach (Vector3 s in lampSpots)
+                    if ((s - c).sqrMagnitude < 5.76f) { near = true; break; }
+                if (near) continue;
+                lampSpots.Add(c);
+                if (lampSpots.Count >= 14) break;
+            }
+        }
+
+        if (houses.Count == lastGlowCount && lampSpots.Count == lastLampCount && houses.Count > 0) return;
         lastGlowCount = houses.Count;
+        lastLampCount = lampSpots.Count;
 
         foreach (Entry e in entries) if (e.image != null) Destroy(e.image.gameObject);
         entries.Clear();
+        foreach (Vector3 spot in lampSpots)
+            AddEntry(null, Vector3.zero, true, 1.2f, 0.10f, spot);
         foreach (BuildingInstance house in houses)
         {
             var sr = house.GetComponent<SpriteRenderer>();
@@ -130,7 +161,8 @@ public class WindowGlowOverlay : MonoBehaviour
         }
     }
 
-    private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld, float baseAlpha)
+    private void AddEntry(Transform target, Vector3 offset, bool groundPool, float sizeWorld, float baseAlpha,
+        Vector3 fixedWorld = default)
     {
         var go = new GameObject(groundPool ? "ShopPool" : "Window", typeof(RectTransform));
         var rt = (RectTransform)go.transform;
@@ -147,6 +179,8 @@ public class WindowGlowOverlay : MonoBehaviour
             groundPool = groundPool,
             sizeWorld = sizeWorld,
             baseAlpha = baseAlpha,
+            fixedWorld = target == null,
+            worldPos = fixedWorld,
             image = img,
         });
     }

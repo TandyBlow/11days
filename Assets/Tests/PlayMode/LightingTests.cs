@@ -121,6 +121,18 @@ public class LightingTests
         yield return null;
     }
 
+    [UnityTest]
+    public IEnumerator WindowGlowOverlay_PlacesRoadLamps()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSecondsRealtime(2.5f);
+
+        var overlay = Object.FindObjectOfType<WindowGlowOverlay>();
+        Assert.IsNotNull(overlay, "没有 WindowGlowOverlay");
+        Assert.Greater(overlay.RoadLampCount, 0, "夜间街道没有暖光池");
+        yield return null;
+    }
+
     private static float MaxGlowAlpha(GameObject overlay)
     {
         float max = 0f;
