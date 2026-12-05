@@ -11,11 +11,17 @@ public static class BuildTool
     private const string ExeName = "第十一日.exe";
     private const string ReportPath = "Library/BuildTool-last.txt";
     private static double pendingAt = -1;
+    private static System.Action pendingBuild;
 
     /// 通过编辑器 update 延迟到脚本执行栈之外再构建，
     /// 避免在热重载/代码片段调用栈里直接 BuildPipeline 触发编译器状态异常。
-    public static void ScheduleBuild()
+    public static void ScheduleBuild() => Schedule(BuildWindows);
+
+    public static void ScheduleBuildR31() => Schedule(BuildWindowsR31);
+
+    private static void Schedule(System.Action build)
     {
+        pendingBuild = build;
         pendingAt = UnityEditor.EditorApplication.timeSinceStartup + 1.5;
         UnityEditor.EditorApplication.update -= Tick;
         UnityEditor.EditorApplication.update += Tick;
@@ -27,7 +33,9 @@ public static class BuildTool
         if (pendingAt < 0 || UnityEditor.EditorApplication.timeSinceStartup < pendingAt) return;
         pendingAt = -1;
         UnityEditor.EditorApplication.update -= Tick;
-        BuildWindows();
+        System.Action build = pendingBuild;
+        pendingBuild = null;
+        build?.Invoke();
     }
 
     [MenuItem("游戏工具 (Game Tools)/构建 Windows 版")]
