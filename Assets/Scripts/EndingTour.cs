@@ -30,10 +30,12 @@ public static class EndingTour
 
         if (bad)
         {
-            // 废墟全景 → 城镇近景 → 空岛远景
+            // 废墟全景 → 城镇近景 → 空岛远景（最后一镜固定拉远，避免和全景重复）
             if (hasTown) shots.Add(Fit(town, 4.2f, 6.2f, -0.9f, 1.2f));
             if (hasTown) shots.Add(Fit(town, 2.8f, 4.2f, 0f, 1.2f));
-            shots.Add(hasTown ? Wide(town, -0.9f, 5.4f) : ShotAt(fallback + new Vector3(1f, -0.6f, 0f), 4.6f));
+            shots.Add(hasTown
+                ? ShotAt(new Vector3(town.center.x - 0.9f, town.center.y - 0.2f, 0f), 5.4f)
+                : ShotAt(fallback + new Vector3(1f, -0.6f, 0f), 4.6f));
         }
         else
         {
