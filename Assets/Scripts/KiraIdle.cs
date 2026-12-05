@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>琪拉立绘的呼吸与轻微摆动，避免整块 UI 像贴纸。</summary>
+/// <summary>琪拉立绘的呼吸与轻微摆动；空闲时收成屏边书签。</summary>
 public class KiraIdle : MonoBehaviour
 {
     private RectTransform rect;
@@ -10,6 +10,20 @@ public class KiraIdle : MonoBehaviour
     public static Vector2 LayoutOffset = Vector2.zero;
     public static float SwayScale = 1f;
     public static bool Freeze;
+
+    private const float ExpandedScale = 0.56f;
+    private const float TalkingScale = 0.75f;
+    private const float CollapsedScale = 0.34f;
+    private const float CollapseDelay = 3f;
+    private const float PoseSpeed = 0.9f;
+    private const float ClickHoldSeconds = 4f;
+    // 静默 3 秒后收成书签；左移与缩放同步
+    private static readonly Vector2 CollapseShift = new Vector2(-150f, 0f);
+
+    private enum Pose { Expanded, Collapsing, Collapsed, Expanding }
+    private Pose pose;
+    private float quietTime;
+    private float holdUntil;
 
     private Vector2 basePosition;
     private Vector3 baseScale;
@@ -47,22 +61,25 @@ public class KiraIdle : MonoBehaviour
         phase = Random.Range(0f, 10f);
         Freeze = false;
         SwayScale = 1f;
+        LayoutScale = ExpandedScale; // 测试与布局依赖 0.56
+        pose = Pose.Expanded;
+        quietTime = 0f;
+        holdUntil = 0f;
     }
 
     private void Update()
     {
         if (rect == null) return;
 
-        // 常态 0.56；说话/建议时回到 0.75，别再一直占满左半屏
-        KiraController kira = KiraController.Instance;
-        bool talking = kira != null && (kira.SpeechBubbleVisible || kira.IsSpeaking);
-        LayoutScale = Mathf.MoveTowards(LayoutScale, talking ? 0.75f : 0.56f, Time.unscaledDeltaTime * 0.9f);
         if (Freeze)
         {
-            rect.anchoredPosition = basePosition + LayoutOffset;
+            rect.anchoredPosition = basePosition + LayoutOffset + CollapseShift * CollapseAmount();
             rect.localScale = baseScale * LayoutScale;
             return;
         }
+
+        UpdatePose();
+        Vector2 collapse = CollapseShift * CollapseAmount();
 
         float t = Time.unscaledTime * 0.55f + phase;
         Vector2 position = basePosition
@@ -83,8 +100,82 @@ public class KiraIdle : MonoBehaviour
             if (now < glitchEnd) position += glitchOffset;
         }
 
-        rect.anchoredPosition = position + LayoutOffset;
+        rect.anchoredPosition = position + LayoutOffset + collapse;
         float breathe = 1f + Mathf.Sin(t) * 0.0035f * SwayScale;
         rect.localScale = new Vector3(baseScale.x * LayoutScale, baseScale.y * breathe * LayoutScale, baseScale.z * LayoutScale);
+    }
+
+    private void UpdatePose()
+    {
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        KiraController kira = KiraController.Instance;
+        GameManager gm = GameManager.Instance;
+        bool finale = gm != null && gm.CurrentState == GameState.Finale;
+        bool building = (gm != null && gm.CurrentState == GameState.Building)
+            || (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode);
+        // Build 状态气泡会被强制隐藏，看两个可见性
+        bool talking = !finale && kira != null
+            && (kira.SpeechBubbleVisible
+                || (kira.SuggestionKiraVisual != null && kira.SuggestionKiraVisual.activeSelf));
+        bool hover = !finale && !building && Application.isFocused && IsPointerOverKira(kira);
+        if (hover && Input.GetMouseButtonDown(0))
+            holdUntil = Time.unscaledTime + ClickHoldSeconds;
+        bool wantExpanded = talking || hover || (!finale && Time.unscaledTime < holdUntil);
+
+        switch (pose)
+        {
+            case Pose.Expanded:
+                LayoutScale = Mathf.MoveTowards(LayoutScale,
+                    talking ? TalkingScale : ExpandedScale, dt * PoseSpeed);
+                quietTime = wantExpanded ? 0f : quietTime + dt;
+                if (quietTime >= CollapseDelay)
+                {
+                    pose = Pose.Collapsing;
+                    quietTime = 0f;
+                }
+                break;
+            case Pose.Collapsing:
+                LayoutScale = Mathf.MoveTowards(LayoutScale, CollapsedScale, dt * PoseSpeed);
+                if (wantExpanded) pose = Pose.Expanding;
+                else if (LayoutScale <= CollapsedScale + 0.001f) pose = Pose.Collapsed;
+                break;
+            case Pose.Collapsed:
+                LayoutScale = CollapsedScale;
+                if (wantExpanded) pose = Pose.Expanding;
+                break;
+            case Pose.Expanding:
+            {
+                float target = talking ? TalkingScale : ExpandedScale;
+                LayoutScale = Mathf.MoveTowards(LayoutScale, target, dt * PoseSpeed);
+                if (Mathf.Abs(LayoutScale - target) <= 0.001f)
+                {
+                    pose = Pose.Expanded;
+                    quietTime = 0f;
+                }
+                break;
+            }
+        }
+    }
+
+    // 0=常态，1=收起；偏移与缩放同步
+    private static float CollapseAmount()
+    {
+        return Mathf.Clamp01(Mathf.InverseLerp(ExpandedScale, CollapsedScale, LayoutScale));
+    }
+
+    // Overlay 画布：camera 传 null
+    private static bool IsPointerOverKira(KiraController kira)
+    {
+        if (kira == null) return false;
+        Vector2 pointer = Input.mousePosition;
+        return ScreenContains(kira.NormalKiraVisual, pointer)
+            || ScreenContains(kira.SuggestionKiraVisual, pointer);
+    }
+
+    private static bool ScreenContains(GameObject visual, Vector2 screenPoint)
+    {
+        if (visual == null || !visual.activeInHierarchy) return false;
+        return RectTransformUtility.RectangleContainsScreenPoint(
+            (RectTransform)visual.transform, screenPoint, null);
     }
 }
