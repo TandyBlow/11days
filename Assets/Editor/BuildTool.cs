@@ -21,6 +21,8 @@ public static class BuildTool
 
     public static void ScheduleBuildR32() => Schedule(BuildWindowsR32);
 
+    public static void ScheduleBuildR34() => Schedule(BuildWindowsR34);
+
     private static void Schedule(System.Action build)
     {
         pendingBuild = build;
@@ -48,6 +50,9 @@ public static class BuildTool
 
     // Round 32 验收构建：验证乘法夜景 shader 打包与四栋重绘
     public static void BuildWindowsR32() => BuildWindowsTo("Builds/Windows_R32");
+
+    // Round 34 验收构建：当前分支（路灯/商铺状态/地面降温/结局清理）
+    public static void BuildWindowsR34() => BuildWindowsTo("Builds/Windows_R34");
 
     private static void BuildWindowsTo(string outputDir)
     {
