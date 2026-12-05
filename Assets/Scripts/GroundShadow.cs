@@ -27,8 +27,10 @@ public class GroundShadow : MonoBehaviour
     private SpriteRenderer groundRenderer;
     private SpriteRenderer contactRenderer;
     private SpriteRenderer patchRenderer;
+    private SpriteRenderer apronRenderer;
     private Sprite lastSprite;
     private float footprintWidth;
+    private BuildingType buildingType;
 
     /// <summary>挂在建筑实例上。道路不投影；装饰用自带底座；农田只铺土台。</summary>
     public static void Attach(BuildingInstance instance, BuildingType buildingType, int width, int height)
@@ -59,6 +61,7 @@ public class GroundShadow : MonoBehaviour
     private void Init(SpriteRenderer owner, BuildingType type, bool softOnly, bool small, float footprint)
     {
         ownerRenderer = owner;
+        buildingType = type;
         soft = softOnly;
         prop = small;
         footprintWidth = footprint;
@@ -67,6 +70,13 @@ public class GroundShadow : MonoBehaviour
         {
             patchRenderer = CreateChild("GroundPatch", GetSharedPatchSprite(),
                 PatchColor(type), PatchOrder);
+        }
+
+        // 门前踩踏土：住宅/商铺固定前侧，盖住入口草簇
+        if (!prop && (type == BuildingType.Residential || type == BuildingType.Commercial))
+        {
+            apronRenderer = CreateChild("EntranceApron", GetSharedPatchSprite(),
+                new Color(0.42f, 0.33f, 0.22f, 0.85f), PatchOrder - 1);
         }
 
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
@@ -122,6 +132,8 @@ public class GroundShadow : MonoBehaviour
             contactRenderer.sortingOrder = ShadowOrder + 1;
         if (patchRenderer != null && patchRenderer.sortingOrder != PatchOrder)
             patchRenderer.sortingOrder = PatchOrder;
+        if (apronRenderer != null && apronRenderer.sortingOrder != PatchOrder - 1)
+            apronRenderer.sortingOrder = PatchOrder - 1;
     }
 
     private void RefreshShape()
@@ -150,6 +162,12 @@ public class GroundShadow : MonoBehaviour
         {
             // 地表过渡与足迹同尺寸，相邻地块刚好拼接、不重叠发黑。
             Place(patchRenderer, width, height, 0f, centerY);
+        }
+
+        if (apronRenderer != null)
+        {
+            // 门前土台：前角（本地 y=0）再下探一点，边缘靠贴图羽化
+            Place(apronRenderer, width * 0.62f, width * 0.24f, 0f, -width * 0.04f);
         }
 
         // ---- 投影：略大于足迹、偏右下，和左上光照一致 ----
