@@ -54,6 +54,24 @@ public class GroundLayerTests
     }
 
     [UnityTest]
+    public IEnumerator DoorstepPath_ConnectsConnectedHouseToRoad()
+    {
+        yield return LoadGameScene();
+        yield return new WaitForSecondsRealtime(2.5f);
+        BuildingInstance house = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.isActiveAndEnabled && b.GetBuildingData() != null
+                && b.GetBuildingData().buildingType == BuildingType.Residential && b.IsConnectedToRoad);
+        Assert.IsNotNull(house, "初始布局没有连路的住宅");
+        Transform path = house.transform.Find("DoorstepPath");
+        Assert.IsNotNull(path, "连路住宅没有门前小径");
+        Assert.IsTrue(path.gameObject.activeSelf, "门前小径被隐藏");
+        var sr = path.GetComponent<SpriteRenderer>();
+        var bsr = house.GetComponent<SpriteRenderer>();
+        Assert.IsNotNull(sr);
+        Assert.Less(sr.sortingOrder, bsr.sortingOrder, "小径应在建筑下面");
+    }
+
+    [UnityTest]
     public IEnumerator GroundLayers_ResidenceHasEntranceApron()
     {
         yield return LoadGameScene();
