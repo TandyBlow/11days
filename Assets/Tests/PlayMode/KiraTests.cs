@@ -75,6 +75,40 @@ public class KiraTests
         Assert.IsFalse(kira.IsSpeaking, "琪拉一直在说话，测试无法开始");
     }
 
+    [UnityTest]
+    public IEnumerator Kira_BuildMode_CollapsesImmediately()
+    {
+        yield return LoadGameScene();
+        KiraController kira = KiraController.Instance;
+        yield return WaitUntilKiraIdle(kira);
+
+        KiraIdle idle = GameObject.Find("Kira").GetComponent<KiraIdle>();
+        var hold = typeof(KiraIdle).GetField("holdUntil", BindingFlags.NonPublic | BindingFlags.Instance);
+        hold.SetValue(idle, Time.unscaledTime + 2f);
+        float wait = 2f;
+        while (KiraIdle.LayoutScale < 0.55f && wait > 0f)
+        {
+            wait -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        hold.SetValue(idle, 0f);
+        Assert.GreaterOrEqual(KiraIdle.LayoutScale, 0.55f, "琪拉没有先展开");
+
+        BuildingData data = BuildManager.Instance.buildingDatabase.allBuildings
+            .First(d => d.buildingType == BuildingType.Residential && !d.doesNotBecomeTower);
+        GameManager.Instance.RequestEnterBuildMode(data);
+        float collapse = 0f;
+        while (KiraIdle.LayoutScale > 0.35f && collapse < 1f)
+        {
+            collapse += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(GameState.Building, GameManager.Instance.CurrentState);
+        Assert.LessOrEqual(KiraIdle.LayoutScale, 0.35f, "进入建造模式后琪拉没有立即收起");
+        GameManager.Instance.RequestEnterNormalMode();
+        yield return null;
+    }
+
     // ---------------------------------------------------------------- K2
 
     [UnityTest]

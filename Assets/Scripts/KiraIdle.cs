@@ -120,7 +120,9 @@ public class KiraIdle : MonoBehaviour
         bool hover = !finale && !building && Application.isFocused && IsPointerOverKira(kira);
         if (hover && Input.GetMouseButtonDown(0))
             holdUntil = Time.unscaledTime + ClickHoldSeconds;
-        bool wantExpanded = talking || hover || (!finale && Time.unscaledTime < holdUntil);
+        // 建造/拆除时强制收起，避免挡住左侧格子
+        bool wantExpanded = !building
+            && (talking || hover || (!finale && Time.unscaledTime < holdUntil));
 
         switch (pose)
         {
@@ -128,14 +130,15 @@ public class KiraIdle : MonoBehaviour
                 LayoutScale = Mathf.MoveTowards(LayoutScale,
                     talking ? TalkingScale : ExpandedScale, dt * PoseSpeed);
                 quietTime = wantExpanded ? 0f : quietTime + dt;
-                if (quietTime >= CollapseDelay)
+                if (quietTime >= (building ? 0f : CollapseDelay))
                 {
                     pose = Pose.Collapsing;
                     quietTime = 0f;
                 }
                 break;
             case Pose.Collapsing:
-                LayoutScale = Mathf.MoveTowards(LayoutScale, CollapsedScale, dt * PoseSpeed);
+                LayoutScale = Mathf.MoveTowards(LayoutScale, CollapsedScale,
+                    dt * (building ? PoseSpeed * 4f : PoseSpeed));
                 if (wantExpanded) pose = Pose.Expanding;
                 else if (LayoutScale <= CollapsedScale + 0.001f) pose = Pose.Collapsed;
                 break;
@@ -145,6 +148,7 @@ public class KiraIdle : MonoBehaviour
                 break;
             case Pose.Expanding:
             {
+                if (building) { pose = Pose.Collapsing; break; }
                 float target = talking ? TalkingScale : ExpandedScale;
                 LayoutScale = Mathf.MoveTowards(LayoutScale, target, dt * PoseSpeed);
                 if (Mathf.Abs(LayoutScale - target) <= 0.001f)
