@@ -758,6 +758,14 @@ public class FinalePresentation : MonoBehaviour
         battleChipRoot.localScale = Vector3.one;
     }
 
+    /// <summary>结局运镜前：灭火、收起战斗 HUD 与终局立绘；ShowEnding 里会再执行一次，幂等。</summary>
+    public void PrepareForEndingTour()
+    {
+        HideBattleHud();
+        HideFinaleKira();
+        CalmWorldForEnding();
+    }
+
     public void HideBattleHud()
     {
         if (battleChipRoot != null) battleChipRoot.gameObject.SetActive(false);

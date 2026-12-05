@@ -1,0 +1,76 @@
+// EndingTourTests.cs
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+/// <summary>结局运镜：三镜/结局，且能真正推进相机。</summary>
+public class EndingTourTests
+{
+    private string testSaveDir;
+
+    [OneTimeSetUp]
+    public void OneTimeSetUp() => TestSaveIsolation.Enter();
+
+    [OneTimeTearDown]
+    public void OneTimeTearDown() => TestSaveIsolation.Exit();
+
+    [SetUp]
+    public void SetUp()
+    {
+        testSaveDir = TestSaveIsolation.NewCaseDir();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Time.timeScale = 1f;
+        TestSaveIsolation.EndCase(testSaveDir);
+    }
+
+    private IEnumerator LoadGameScene()
+    {
+        SceneManager.LoadScene("SampleScene");
+        yield return null;
+        float timeout = 10f;
+        while (GameManager.Instance == null && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsNotNull(GameManager.Instance, "GameManager 未初始化");
+        yield return null;
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator EndingTour_BuildShots_ThreeSegmentsPerEnding()
+    {
+        yield return LoadGameScene();
+        foreach (string kind in new[] { "good", "bad", "true" })
+        {
+            var shots = EndingTour.BuildShots(kind);
+            Assert.AreEqual(3, shots.Count, kind + " 结局镜头数不对");
+            foreach (EndingTour.Shot shot in shots)
+            {
+                Assert.IsFalse(float.IsNaN(shot.center.x) || float.IsInfinity(shot.center.x), kind + " 镜头坐标非法");
+                Assert.IsFalse(float.IsNaN(shot.center.y) || float.IsInfinity(shot.center.y), kind + " 镜头坐标非法");
+                Assert.That(shot.size, Is.InRange(2.4f, 6.6f), kind + " 镜头尺寸越界");
+            }
+        }
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator EndingTour_Play_CompletesAndMovesCamera()
+    {
+        yield return LoadGameScene();
+        Camera cam = Camera.main;
+        Assert.IsNotNull(cam);
+        Time.timeScale = 10f;
+        yield return EndingTour.Play("good");
+        Assert.That(cam.orthographicSize, Is.InRange(2.4f, 6.6f), "镜头没有落到取景尺寸");
+        yield return null;
+    }
+}

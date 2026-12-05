@@ -843,6 +843,8 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(1f);
 
         EnsurePresentation();
+        presentation.PrepareForEndingTour();
+        yield return EndingTour.Play("good");
         int lost = Mathf.Max(0, totalBuildingCount - activeBuildings.Count);
         string narrative = lost == 0
             ? "审判结束了。火没有碰你的岛。"
@@ -870,6 +872,8 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(5f);
 
         EnsurePresentation();
+        presentation.PrepareForEndingTour();
+        yield return EndingTour.Play("bad");
         yield return presentation.ShowEnding("bad", "一切归于沉寂。\n沉寂。");
 
         Time.timeScale = 1f;
@@ -886,6 +890,8 @@ public class FinaleManager : MonoBehaviour
         yield return new WaitForSeconds(2f);
 
         EnsurePresentation();
+        presentation.PrepareForEndingTour();
+        yield return EndingTour.Play("true");
         yield return presentation.ShowEnding("true", "你记起来了。\n火焰散尽，她终于得到解脱。\n岛屿迎来了真正的黎明。");
 
         Time.timeScale = 1f;
