@@ -113,6 +113,13 @@ public class BuildingInstance : MonoBehaviour
             gameObject.AddComponent<BuildingBurnFlicker>();
         }
 
+        // 悬停/选中淡出；道路与农田是地面贴图，不参与
+        if (data.buildingType != BuildingType.Road && data.buildingType != BuildingType.Farmland
+            && GetComponent<BuildingFade>() == null)
+        {
+            gameObject.AddComponent<BuildingFade>();
+        }
+
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
 

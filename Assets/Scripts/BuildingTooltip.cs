@@ -83,7 +83,9 @@ public class BuildingTooltip : MonoBehaviour
 
     private void Show(BuildingInstance building)
     {
+        SetHoverFade(current, false);
         current = building;
+        if (!InDemolishMode) SetHoverFade(building, true);
         if (panel == null)
         {
             var root = UiKit.CreateRect("Tooltip", hudParent != null ? hudParent : canvas.transform);
@@ -104,9 +106,19 @@ public class BuildingTooltip : MonoBehaviour
 
     private void Hide()
     {
+        SetHoverFade(current, false);
         current = null;
         if (panel != null) panel.gameObject.SetActive(false);
         if (hoverGlow != null) hoverGlow.enabled = false;
+    }
+
+    private static bool InDemolishMode =>
+        BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode;
+
+    private static void SetHoverFade(BuildingInstance b, bool on)
+    {
+        if (b == null) return;
+        if (b.TryGetComponent(out BuildingFade fade)) fade.SetHovered(on);
     }
 
     private void UpdateGlow(BuildingInstance building)

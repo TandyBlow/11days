@@ -687,6 +687,7 @@ public class BuildManager : MonoBehaviour
 
         BuildingInstance instance = placedObject.GetInstance();
         if (instance == null) return;
+        if (instance.TryGetComponent(out BuildingFade fade)) fade.SetSelected(true);
 
         // 燃烧征兆也会改颜色，选中期间先停掉，避免两者抢颜色
         demolishCandidateFlicker = instance.GetComponent<BuildingBurnFlicker>();
@@ -714,6 +715,7 @@ public class BuildManager : MonoBehaviour
             BuildingInstance instance = demolishCandidate.GetInstance();
             if (instance != null)
             {
+                if (instance.TryGetComponent(out BuildingFade fade)) fade.SetSelected(false);
                 SpriteRenderer renderer = instance.GetComponent<SpriteRenderer>();
                 if (renderer != null) renderer.color = demolishCandidateBaseColor;
             }
