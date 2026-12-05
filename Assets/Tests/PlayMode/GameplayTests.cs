@@ -238,21 +238,52 @@ public class GameplayTests
     {
         yield return LoadGameScene();
         var gm = GameManager.Instance;
+        // 初始装饰树在终局会变塔，先移除
+        foreach (var instance in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            var data = instance.GetBuildingData();
+            if (data != null && data.buildingType == BuildingType.Decoration && !data.doesNotBecomeTower)
+                Object.Destroy(instance.gameObject);
+        }
+        yield return null;
         gm.population = 100; // 高人口且不补装饰，按设计应被怪物推平
 
         Time.timeScale = 4f;
         gm.JumpToFinale();
 
         GameObject endingRoot = null;
-        // Round 30 第一波延后 5.4s + 居民转化 + 每目标最多 5 只，推平 14 栋需要更久
-        float timeout = 90f;
-        while (timeout > 0f)
+        // 实测约 158 游戏秒；按游戏时间等待，避免编辑器掉帧/失焦拉长墙钟
+        float gameBudget = 240f;
+        float realCap = 180f;
+        float realWatch = 0f;
+        float gameWatch = 0f;
+        int startFrame = Time.frameCount;
+        while (gameBudget > 0f && realCap > 0f)
         {
-            timeout -= Time.unscaledDeltaTime;
+            gameBudget -= Time.deltaTime;
+            realCap -= Time.unscaledDeltaTime;
+            realWatch += Time.unscaledDeltaTime;
+            gameWatch += Time.deltaTime;
             endingRoot = GameObject.Find("EndingRoot");
             if (endingRoot != null && endingRoot.activeSelf) break;
             yield return null;
         }
+        int frames = Time.frameCount - startFrame;
+        FinaleManager fm = FinaleManager.Instance;
+        string metrics = $"[HighPop] real={realWatch:0.00}s game={gameWatch:0.00}s frames={frames} " +
+                  $"avgFps={(realWatch > 0f ? frames / realWatch : 0f):0.0} " +
+                  $"gamePerReal={(realWatch > 0f ? gameWatch / realWatch : 0f):0.00} " +
+                  $"maxDt={Time.maximumDeltaTime:0.00} focused={Application.isFocused} " +
+                  $"buildings={(fm != null ? fm.activeBuildings.Count : -1)} " +
+                  $"monsters={(fm != null ? fm.activeMonsters.Count : -1)} " +
+                  $"ending={(endingRoot != null)}";
+        Debug.Log(metrics);
+        try
+        {
+            System.IO.File.WriteAllText(
+                System.IO.Path.Combine(Application.dataPath, "..", "Library", "HighPop-last.txt"), metrics);
+        }
+        catch (System.Exception e) { Debug.LogWarning("HighPop log write failed: " + e.Message); }
         Time.timeScale = 1f;
 
         Assert.IsNotNull(endingRoot, "结局面板未出现");

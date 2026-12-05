@@ -335,8 +335,8 @@ public class MonsterAI : MonoBehaviour
             return;
         }
 
-        // 攻击判定至少覆盖一帧的移动量，否则高 timeScale / 低帧率会跨过站位永远不攻击
-        float attackRange = 0.12f + moveSpeed * SpeedMultiplier * Time.deltaTime;
+        // 0.45 覆盖内圈，避免拥挤时无人出手
+        float attackRange = 0.45f + moveSpeed * SpeedMultiplier * Time.deltaTime;
         Vector3 slot = targetBuilding.transform.position + personalOffset;
 
         float distanceToTarget = Vector3.Distance(transform.position, slot);
@@ -401,7 +401,7 @@ public class MonsterAI : MonoBehaviour
         }
 
         // 如果目标跑出范围，回去追（同样覆盖一帧移动量）
-        float escapeRange = 0.45f + moveSpeed * SpeedMultiplier * Time.deltaTime;
+        float escapeRange = 1.0f + moveSpeed * SpeedMultiplier * Time.deltaTime;
         if (Vector3.Distance(transform.position, targetBuilding.transform.position + personalOffset) > escapeRange)
         {
             currentState = State.Moving;
