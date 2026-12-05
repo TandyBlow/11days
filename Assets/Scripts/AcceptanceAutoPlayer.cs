@@ -40,6 +40,9 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private bool endingSeen;
     private int lastTradeDay = -1;
     private float lastBuildGameTime;
+    private float frameAccum;
+    private float frameMax;
+    private int frameCount;
     private bool heartPlaced;
     private int planIndex;
     private List<PlanEntry> fixedPlan;
@@ -71,7 +74,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         path = Path.GetFullPath($"Acceptance_20261202/logs/strategy_{Strategy}{RunTag}_s{Seed}.csv");
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         writer = new StreamWriter(path, false);
-        writer.WriteLine("real_seconds,day,state,money,goods,pop,houses,shops,farms,trees,roads,other,suggestions,misleading,placed,interactions,build_failures,note,day_duration,time_scale,game_seconds,action_type,seed,buildmode,recommended,honest,chosen,focus_misleading,coverage,tower_single,tower_aoe,tower_slow,tower_protect,tower_support,income_rent,income_shop,income_trade,spend_build,food_short,idle_build_seconds");
+        writer.WriteLine("real_seconds,day,state,money,goods,pop,houses,shops,farms,trees,roads,other,suggestions,misleading,placed,interactions,build_failures,note,day_duration,time_scale,game_seconds,action_type,seed,buildmode,recommended,honest,chosen,focus_misleading,coverage,tower_single,tower_aoe,tower_slow,tower_protect,tower_support,income_rent,income_shop,income_trade,spend_build,food_short,idle_build_seconds,avg_frame_ms,max_frame_ms");
         writer.Flush();
         lastBuildGameTime = Time.time;
         Debug.Log($"[AutoPlayer] start strategy={Strategy} mode={BuildMode} seed={Seed} path={path}");
@@ -95,6 +98,11 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private void Update()
     {
         if (gm == null) return;
+        // 每帧采样真实帧时长，随 10s 日志写入 CSV（构建内性能取证）
+        float frameDt = Time.unscaledDeltaTime;
+        frameAccum += frameDt;
+        frameCount++;
+        if (frameDt > frameMax) frameMax = frameDt;
         CaptureEvidence();
         if (done) return;
         if (gm.CurrentState == GameState.Finale || gm.day >= 10)
@@ -875,8 +883,13 @@ public class AcceptanceAutoPlayer : MonoBehaviour
             gm.RecommendedFocus.ToString(), gm.HonestFocus.ToString(), gm.CurrentFocus.ToString(), gm.RecommendedFocusMisleading ? 1 : 0,
             Coverage().ToString("0.00"), single, aoe, slow, protect, support,
             gm.totalRentIncome, gm.totalShopIncome, gm.totalTradeIncome, gm.totalBuildSpend, gm.foodShortageCount,
-            (Time.time - lastBuildGameTime).ToString("0.0")
+            (Time.time - lastBuildGameTime).ToString("0.0"),
+            frameCount > 0 ? (frameAccum / frameCount * 1000f).ToString("0.0") : "0",
+            (frameMax * 1000f).ToString("0.0")
         }));
+        frameAccum = 0f;
+        frameMax = 0f;
+        frameCount = 0;
         writer.Flush();
     }
 
