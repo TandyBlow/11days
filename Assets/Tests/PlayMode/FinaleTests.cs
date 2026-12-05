@@ -623,9 +623,11 @@ public class FinaleTests
         Assert.IsNotNull(tower, "喷泉应在第十日提供减速场");
         Assert.AreEqual(TowerRole.Slow, tower.Role, "喷泉角色应为减速");
 
-        MonsterAI monster = finale.activeMonsters.FirstOrDefault(m => m != null);
+        MonsterAI monster = finale.activeMonsters.FirstOrDefault(m =>
+            m != null && m.gameObject.activeInHierarchy);
         Assert.IsNotNull(monster, "第一波应有存活怪物");
-        monster.transform.position = new Vector3(80f, 80f, 0f);
+        // 移到岛内但远离喷泉：界外会被判逃逸而停更，场内会被持续减速
+        monster.transform.position = fountain.transform.position + new Vector3(6f, 3f, 0f);
         monster.ApplySlow(0.4f, 0.4f);
         Assert.AreEqual(0.4f, monster.SpeedMultiplier, 0.001f);
         // 不用固定等待：整套跑时偶发大帧会让 0.4s 的减速看起来还没过期
