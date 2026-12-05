@@ -67,24 +67,24 @@ public class DoorstepPaths : MonoBehaviour
     private void UpdatePath(BuildingInstance b, BuildingData data, List<Vector3> roads, GridSystem grid)
     {
         Vector3 door = b.transform.position;
-        // 门固定朝屏幕下方；只连前侧扇区内的路，避免小径钻到屋后
+        // 门朝屏幕下方；允许接近横向的路，仍不钻到屋后
         Vector2 front = new Vector2(0f, -1f);
         Vector3 best = Vector3.zero;
-        float bestDistance = 1.6f;
+        float bestDistance = 1.9f;
         foreach (Vector3 road in roads)
         {
             Vector2 delta = new Vector2(road.x - door.x, road.y - door.y);
             if (delta.y > 0.1f) continue;
             float d = delta.magnitude;
             if (d < 0.2f || d >= bestDistance) continue;
-            if (Vector2.Angle(delta.normalized, front) > 65f) continue;
+            if (Vector2.Angle(delta.normalized, front) > 82f) continue;
             bestDistance = d;
             best = road;
         }
 
         Vector2 direction;
         float length;
-        if (bestDistance < 1.6f)
+        if (bestDistance < 1.9f)
         {
             Vector2 delta = new Vector2(best.x - door.x, best.y - door.y);
             direction = delta.normalized;
