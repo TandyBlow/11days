@@ -200,6 +200,10 @@ public class GameplayTests
 
         Vector3 position = grid.GetWorldPosition(x, y);
         gm.RequestEnterBuildMode(trueData);
+        // 进建造模式会自动把虚影放到光标下；先清掉，否则光标格与本例目标格重叠时，
+        // 第一次点击会确认那个虚影，落点跑到别处（测试对鼠标位置敏感）
+        typeof(BuildManager).GetMethod("DestroyPreview", BindingFlags.NonPublic | BindingFlags.Instance)
+            .Invoke(bm, null);
         bm.HandleTapOnGrid(position);
         bm.HandleTapOnGrid(position);
         yield return null;
