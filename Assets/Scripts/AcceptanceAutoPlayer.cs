@@ -57,9 +57,10 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         if (Seed != 0) UnityEngine.Random.InitState(Seed);
         ParseFixedPlan();
         // 隔离存档，避免覆盖玩家真实进度；初始化失败直接终止自动试玩
+        // 启动器已按 -savedir 隔离时不再覆盖，否则读档参数会被换到空目录
         string iso = Path.Combine(Application.temporaryCachePath,
             $"AcceptanceAutoPlayer_{Strategy}{RunTag}_{Seed}");
-        if (!SaveManager.BeginIsolation(iso, true))
+        if (!SaveManager.IsIsolated && !SaveManager.BeginIsolation(iso, true))
         {
             Debug.LogError("[AutoPlayer] 存档隔离失败，终止自动试玩。");
             enabled = false;
