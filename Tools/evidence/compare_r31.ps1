@@ -28,14 +28,17 @@ function Capture([string]$exe, [string]$tag, [int]$w, [int]$h) {
     Stop-Existing
     Start-Game $exe $saveDir $w $h
     Focus-Game | Out-Null
-    Start-Sleep -Milliseconds 1500
+    # splash scene runs before the main menu; wait it out
+    Start-Sleep -Milliseconds 8000
     Save-Shot (Join-Path $out ($tag + "_" + $w + "_menu.png")) | Out-Null
 
-    # "旧的时光 / 继续" button: centered, y = 0.822 of the client height
+    # first click activates the window, second hits "旧的时光 / 继续"
+    Click-Mouse ([int]($w / 2)) ([int]($h * 0.5))
+    Start-Sleep -Milliseconds 700
     $cx = [int]($w / 2)
     $cy = [int]($h * 0.822)
     Click-Mouse $cx $cy
-    Start-Sleep -Milliseconds 8000
+    Start-Sleep -Milliseconds 16000
     Save-Shot (Join-Path $out ($tag + "_" + $w + ".png")) | Out-Null
     Stop-Game
     Start-Sleep -Milliseconds 900
