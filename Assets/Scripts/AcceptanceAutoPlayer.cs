@@ -36,6 +36,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private float captureDayDelay;
     private int finaleShot;
     private float endingDelay;
+    private float statsDelay;
     private bool endingSeen;
     private int lastTradeDay = -1;
     private float lastBuildGameTime;
@@ -184,7 +185,16 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         else if (endingDelay > 0f)
         {
             endingDelay -= Time.unscaledDeltaTime;
-            if (endingDelay <= 0f) ScreenCapture.CaptureScreenshot($"_simshots/{tag}_ending.png");
+            if (endingDelay <= 0f)
+            {
+                ScreenCapture.CaptureScreenshot($"_simshots/{tag}_ending.png");
+                statsDelay = 12f; // 结局 CG 之后补一张统计页
+            }
+        }
+        else if (statsDelay > 0f)
+        {
+            statsDelay -= Time.unscaledDeltaTime;
+            if (statsDelay <= 0f) ScreenCapture.CaptureScreenshot($"_simshots/{tag}_stats.png");
         }
     }
 
