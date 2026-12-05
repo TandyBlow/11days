@@ -10,8 +10,14 @@ public class Day1ColorGrade : MonoBehaviour
 
     private void Awake()
     {
-        material = Resources.Load<Material>("Day1ColorGrade");
-        if (material == null)
+        // 必须用实例：直接改 Resources 里的材质会把测试/结局的 profile 写进资源
+        Material source = Resources.Load<Material>("Day1ColorGrade");
+        if (source != null)
+        {
+            material = new Material(source) { name = "Day1ColorGrade (Instance)", hideFlags = HideFlags.DontSave };
+            ownsMaterial = true;
+        }
+        else
         {
             Shader shader = Shader.Find("Hidden/Day1/ColorGrade");
             if (shader != null)
