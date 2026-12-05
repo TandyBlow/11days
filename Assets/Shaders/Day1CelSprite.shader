@@ -64,6 +64,12 @@ Shader "Day1/CelSprite"
             float _Bands;
             float _ToneMix;
             float4 _LightDir;
+            // 全局时段光（DayLighting 写入；未启用时保持材质原参数）
+            float4 _DayLightTint;
+            float4 _DayLightDir;
+            float4 _DayRimColor;
+            float _DayRimStrength;
+            float _DayLightingOn;
 
             v2f vert(appdata v)
             {
@@ -102,12 +108,21 @@ Shader "Day1/CelSprite"
                 // 顶亮底暗，给平面贴图一点体积
                 c.rgb *= lerp(1.0, 0.97, 1.0 - i.uv.y);
 
-                // 左上轮廓光：朝光方向的外缘（采样光侧，而不是阴影侧）
-                float2 ld = normalize(_LightDir.xy + float2(0.0001, 0.0001));
+                // 时段环境色只乘主体，不碰描边与轮廓光
+                if (_DayLightingOn > 0.5)
+                {
+                    c.rgb *= _DayLightTint.rgb;
+                }
+
+                // 轮廓光：方向与强度随时段变化（左上晨光 → 右下夕照）
+                float2 lightDir = _DayLightingOn > 0.5 ? _DayLightDir.xy : _LightDir.xy;
+                float rimStrength = _DayLightingOn > 0.5 ? _DayRimStrength : _RimStrength;
+                float3 rimColor = _DayLightingOn > 0.5 ? _DayRimColor.rgb : _RimColor.rgb;
+                float2 ld = normalize(lightDir + float2(0.0001, 0.0001));
                 float2 rimUV = i.uv + ld * texel * 2.2;
                 float aBack = tex2D(_MainTex, rimUV).a;
                 float rim = saturate((1.0 - aBack) * step(0.25, c.a));
-                c.rgb += rim * _RimColor.rgb * _RimStrength;
+                c.rgb += rim * rimColor * rimStrength;
 
                 c.rgb = lerp(c.rgb, _OutlineColor.rgb, edge * 0.88);
                 return c;

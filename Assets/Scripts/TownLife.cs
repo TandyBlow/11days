@@ -83,17 +83,32 @@ public class TownLife : MonoBehaviour
             BuildingData data = b.GetBuildingData();
             if (data == null || data.buildingType != BuildingType.Commercial) continue;
             if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
-            var go = new GameObject("WindowGlow");
-            go.transform.SetParent(b.transform, false);
-            go.transform.localPosition = new Vector3(0f, 0.24f, 0f);
-            go.transform.localScale = new Vector3(0.55f, 0.32f, 1f);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
-            sr.color = new Color(1f, 0.8f, 0.5f, 0.12f);
-            var bsr = b.GetComponent<SpriteRenderer>();
-            sr.sortingLayerID = bsr != null ? bsr.sortingLayerID : SortingLayer.NameToID("Building");
-            sr.sortingOrder = bsr != null ? bsr.sortingOrder + 1 : 32000;
-            go.AddComponent<WindowGlow>();
+            AddWindowGlow(b, new Color(1f, 0.8f, 0.5f, 0.12f),
+                new Vector3(0f, 0.24f, 0f), new Vector3(0.55f, 0.32f, 1f));
         }
+        // 住宅窗光弱一档；亮度由 DayLighting 按时段统一调
+        foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = b.GetBuildingData();
+            if (data == null || data.buildingType != BuildingType.Residential) continue;
+            if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
+            AddWindowGlow(b, new Color(1f, 0.82f, 0.55f, 0.09f),
+                new Vector3(0f, 0.30f, 0f), new Vector3(0.50f, 0.30f, 1f));
+        }
+    }
+
+    private static void AddWindowGlow(BuildingInstance b, Color color, Vector3 localPos, Vector3 localScale)
+    {
+        var go = new GameObject("WindowGlow");
+        go.transform.SetParent(b.transform, false);
+        go.transform.localPosition = localPos;
+        go.transform.localScale = localScale;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
+        sr.color = color;
+        var bsr = b.GetComponent<SpriteRenderer>();
+        sr.sortingLayerID = bsr != null ? bsr.sortingLayerID : SortingLayer.NameToID("Building");
+        sr.sortingOrder = bsr != null ? bsr.sortingOrder + 1 : 32000;
+        go.AddComponent<WindowGlow>();
     }
 }

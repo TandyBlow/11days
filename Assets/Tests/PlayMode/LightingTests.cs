@@ -1,0 +1,114 @@
+// LightingTests.cs
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+/// <summary>时段光与悬停透明的兼容性。</summary>
+public class LightingTests
+{
+    private string testSaveDir;
+
+    [OneTimeSetUp]
+    public void OneTimeSetUp() => TestSaveIsolation.Enter();
+
+    [OneTimeTearDown]
+    public void OneTimeTearDown() => TestSaveIsolation.Exit();
+
+    [SetUp]
+    public void SetUp()
+    {
+        testSaveDir = TestSaveIsolation.NewCaseDir();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        Time.timeScale = 1f;
+        DayLighting.ProgressOverride = -1f;
+        WindowGlow.GlobalStrength = 1f;
+        TestSaveIsolation.EndCase(testSaveDir);
+    }
+
+    private IEnumerator LoadGameScene()
+    {
+        SceneManager.LoadScene("SampleScene");
+        yield return null;
+        float timeout = 10f;
+        while (GameManager.Instance == null && timeout > 0f)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.IsNotNull(GameManager.Instance, "GameManager 未初始化");
+        yield return null;
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator DayLighting_WindowGlow_RampsTowardDusk()
+    {
+        yield return LoadGameScene();
+        DayLighting.ProgressOverride = 0.1f;
+        yield return null;
+        yield return null;
+        float day = WindowGlow.GlobalStrength;
+
+        DayLighting.ProgressOverride = 0.95f;
+        yield return null;
+        yield return null;
+        float dusk = WindowGlow.GlobalStrength;
+
+        Assert.AreEqual(1f, Shader.GetGlobalFloat("_DayLightingOn"), "时段光未启用全局参数");
+        Assert.Greater(dusk, day + 0.4f, "窗光没有随天色变暗增强");
+    }
+
+    [UnityTest]
+    public IEnumerator DayLighting_RimDirection_MovesAcrossDay()
+    {
+        yield return LoadGameScene();
+        DayLighting.ProgressOverride = 0.1f;
+        yield return null;
+        yield return null;
+        Vector4 morning = Shader.GetGlobalVector("_DayLightDir");
+
+        DayLighting.ProgressOverride = 0.8f;
+        yield return null;
+        yield return null;
+        Vector4 evening = Shader.GetGlobalVector("_DayLightDir");
+
+        Assert.Less(morning.x, 0f, "晨光应从左上打来");
+        Assert.Greater(evening.x, 0.5f, "夕照应转到右侧");
+    }
+
+    [UnityTest]
+    public IEnumerator DayLighting_DoesNotOverride_BuildingFade()
+    {
+        yield return LoadGameScene();
+        BuildingInstance house = Object.FindObjectsOfType<BuildingInstance>()
+            .FirstOrDefault(b => b.GetBuildingData() != null
+                && b.GetBuildingData().buildingType == BuildingType.Residential);
+        Assert.IsNotNull(house, "初始布局没有住宅");
+        var fade = house.GetComponent<BuildingFade>();
+        Assert.IsNotNull(fade, "住宅缺少悬停淡出组件");
+
+        fade.SetHovered(true);
+        yield return null;
+        var sr = house.GetComponent<SpriteRenderer>();
+        var block = new MaterialPropertyBlock();
+        sr.GetPropertyBlock(block);
+        float before = block.GetColor("_Color").a;
+
+        DayLighting.ProgressOverride = 0.95f;
+        yield return null;
+        yield return null;
+        sr.GetPropertyBlock(block);
+        float after = block.GetColor("_Color").a;
+
+        Assert.AreEqual(0.62f, before, 0.01f, "悬停淡出没有生效");
+        Assert.AreEqual(before, after, 0.01f, "DayLighting 覆盖了悬停透明");
+        fade.SetHovered(false);
+    }
+}
