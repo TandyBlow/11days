@@ -82,7 +82,7 @@ def classify(a: float):
 def measure(path: str, min_len: int = 35) -> dict:
     im, gray, fg = load_masks(path)
     e = edge_map(gray, fg)
-    lines = probabilistic_hough_line(e, threshold=16, line_length=min_len, line_gap=4)
+    lines = probabilistic_hough_line(e, threshold=16, line_length=min_len, line_gap=4, rng=0)
     segs = []
     for p, q in lines:
         L = float(math.hypot(q[0] - p[0], q[1] - p[1]))
