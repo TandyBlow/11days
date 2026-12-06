@@ -173,10 +173,10 @@ public static class IsoRefRig
             for (int i = 0; i < n; i++)
             {
                 float p = -f * 0.5f + step * (i + 0.5f);
-                AddBox(go.transform, new Vector3(step * 0.55f, 0.06f, 0.14f), new Vector3(p, f * 0.5f - 0.03f, top + 0.07f));
-                AddBox(go.transform, new Vector3(step * 0.55f, 0.06f, 0.14f), new Vector3(p, -f * 0.5f + 0.03f, top + 0.07f));
-                AddBox(go.transform, new Vector3(0.06f, step * 0.55f, 0.14f), new Vector3(f * 0.5f - 0.03f, p, top + 0.07f));
-                AddBox(go.transform, new Vector3(0.06f, step * 0.55f, 0.14f), new Vector3(-f * 0.5f + 0.03f, p, top + 0.07f));
+                AddBox(go.transform, new Vector3(step * 0.55f, 0.05f, 0.07f), new Vector3(p, f * 0.5f - 0.025f, top + 0.035f));
+                AddBox(go.transform, new Vector3(step * 0.55f, 0.05f, 0.07f), new Vector3(p, -f * 0.5f + 0.025f, top + 0.035f));
+                AddBox(go.transform, new Vector3(0.05f, step * 0.55f, 0.07f), new Vector3(f * 0.5f - 0.025f, p, top + 0.035f));
+                AddBox(go.transform, new Vector3(0.05f, step * 0.55f, 0.07f), new Vector3(-f * 0.5f + 0.025f, p, top + 0.035f));
             }
         }
         return go;

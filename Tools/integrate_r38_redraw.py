@@ -108,7 +108,7 @@ def grade(im: Image.Image, params) -> Image.Image:
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
-def watercolor_pass(im: Image.Image, grain: float = 0.06, blur: float = 0.45) -> Image.Image:
+def watercolor_pass(im: Image.Image, grain: float = 0.11, blur: float = 0.6) -> Image.Image:
     """纸纹 + 轻柔化，把生成稿拉回水彩质感。"""
     arr = np.asarray(im.convert("RGBA")).astype(np.float32)
     rgb = Image.fromarray(arr[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))

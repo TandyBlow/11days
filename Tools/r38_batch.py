@@ -84,7 +84,7 @@ JOBS = {
 }
 
 # 身份特征弱的栋提高 IP-Adapter 权重
-IP_WEIGHT = {"Resident_01_final": 0.70, "Resident_04_final": 0.55, "Shop_4": 0.60}
+IP_WEIGHT = {"Resident_01_final": 0.70, "Resident_04_final": 0.65, "Shop_4": 0.60}
 # 用原素材做低强度线稿约束，恢复门窗细节（几何仍由深度/剪影约束主导）
 LINEART = {"Resident_01_final", "Resident_03_final", "Resident_04_final", "Resident_05_final", "Resident_07_final"}
 
@@ -119,7 +119,7 @@ def workflow(staged, prompt, neg, seed, name):
         "17": {"class_type": "LoadImage", "inputs": {"image": staged["sil"]}},
         "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["18", 0], "image": ["5", 0], "strength": 0.90, "start_percent": 0.0, "end_percent": 1.0}},
         "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["18b", 0], "image": ["17", 0], "strength": 0.85, "start_percent": 0.0, "end_percent": 1.0}},
-        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["9", 0], "strength": 0.50 if name in LINEART else 0.0, "start_percent": 0.0, "end_percent": 0.8}},
+        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["9", 0], "strength": 0.60 if name in LINEART else 0.0, "start_percent": 0.0, "end_percent": 0.8}},
         "7": {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"}},
         "8": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
         "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
