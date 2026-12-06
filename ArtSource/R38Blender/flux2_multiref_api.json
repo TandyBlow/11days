@@ -1,0 +1,343 @@
+{
+ "107": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Load UNET"
+  }
+ },
+ "108": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b.safetensors",
+   "type": "flux2",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Load CLIP"
+  }
+ },
+ "110": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "_meta": {
+   "title": "Load VAE"
+  }
+ },
+ "109": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "Paint image1 (a 3D structure block of a stilt hut) with the watercolour material, colours and brush textures of image2 (the original painting); keep image1 geometry, 2:1 isometric view, ground edges 26.57 degrees, vertical stilts.",
+   "clip": [
+    "108",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Prompt"
+  }
+ },
+ "86": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "109",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Negative zero"
+  }
+ },
+ "a": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "r38mx_hut_base.png"
+  },
+  "_meta": {
+   "title": "Load structure"
+  }
+ },
+ "b": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "r38mx_hut_orig.png"
+  },
+  "_meta": {
+   "title": "Load original"
+  }
+ },
+ "111": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "a",
+    0
+   ],
+   "upscale_method": "nearest-exact",
+   "megapixels": 0.35,
+   "resolution_steps": 1
+  },
+  "_meta": {
+   "title": "Scale structure"
+  }
+ },
+ "85": {
+  "class_type": "ImageScaleToTotalPixels",
+  "inputs": {
+   "image": [
+    "b",
+    0
+   ],
+   "upscale_method": "nearest-exact",
+   "megapixels": 0.35,
+   "resolution_steps": 1
+  },
+  "_meta": {
+   "title": "Scale original"
+  }
+ },
+ "114": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "111",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Get size"
+  }
+ },
+ "113": {
+  "class_type": "EmptyFlux2LatentImage",
+  "inputs": {
+   "width": [
+    "114",
+    0
+   ],
+   "height": [
+    "114",
+    1
+   ],
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "Empty latent"
+  }
+ },
+ "116": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "111",
+    0
+   ],
+   "vae": [
+    "110",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE encode struct"
+  }
+ },
+ "115": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "109",
+    0
+   ],
+   "latent": [
+    "116",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Ref latent pos1"
+  }
+ },
+ "117": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "86",
+    0
+   ],
+   "latent": [
+    "116",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Ref latent neg1"
+  }
+ },
+ "119": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "85",
+    0
+   ],
+   "vae": [
+    "110",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAE encode orig"
+  }
+ },
+ "118": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "115",
+    0
+   ],
+   "latent": [
+    "119",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Ref latent pos2"
+  }
+ },
+ "120": {
+  "class_type": "ReferenceLatent",
+  "inputs": {
+   "conditioning": [
+    "117",
+    0
+   ],
+   "latent": [
+    "119",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Ref latent neg2"
+  }
+ },
+ "103": {
+  "class_type": "CFGGuider",
+  "inputs": {
+   "model": [
+    "107",
+    0
+   ],
+   "positive": [
+    "118",
+    0
+   ],
+   "negative": [
+    "120",
+    0
+   ],
+   "cfg": 1.0
+  },
+  "_meta": {
+   "title": "CFG guider"
+  }
+ },
+ "101": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "Sampler"
+  }
+ },
+ "106": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 380607
+  },
+  "_meta": {
+   "title": "Noise"
+  }
+ },
+ "102": {
+  "class_type": "Flux2Scheduler",
+  "inputs": {
+   "steps": 4,
+   "width": [
+    "114",
+    0
+   ],
+   "height": [
+    "114",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Sigmas"
+  }
+ },
+ "104": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "106",
+    0
+   ],
+   "guider": [
+    "103",
+    0
+   ],
+   "sampler": [
+    "101",
+    0
+   ],
+   "sigmas": [
+    "102",
+    0
+   ],
+   "latent_image": [
+    "113",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Sample"
+  }
+ },
+ "105": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "104",
+    0
+   ],
+   "vae": [
+    "110",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Decode"
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "105",
+    0
+   ],
+   "filename_prefix": "r38multiref"
+  },
+  "_meta": {
+   "title": "Save"
+  }
+ }
+}
