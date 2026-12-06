@@ -31,7 +31,8 @@ def main():
     src_mask = Image.new("L", im.size, 255)
     sd = ImageDraw.Draw(src_mask)
     for p in planes:
-        sd.polygon([tuple(q) for q in p["src"]], fill=0)
+        if p.get("residual_exclude", True):
+            sd.polygon([tuple(q) for q in p["src"]], fill=0)
     src_mask = src_mask.filter(ImageFilter_Max(13))
     residual = im.copy()
     residual.putalpha(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), src_mask))
