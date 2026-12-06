@@ -1,0 +1,18 @@
+[
+ {
+  "path": "ArtSource\\R38Plane\\r01_v2_raw.png",
+  "left_angle": 26.57,
+  "right_angle": 153.43,
+  "left_pass": true,
+  "right_pass": true,
+  "pass": true
+ },
+ {
+  "path": "ArtSource\\R38Plane\\r01_v2.png",
+  "left_angle": 26.57,
+  "right_angle": 153.43,
+  "left_pass": true,
+  "right_pass": true,
+  "pass": true
+ }
+]

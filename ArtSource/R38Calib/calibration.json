@@ -1,240 +1,36 @@
 [
  {
-  "path": "Assets\\Sprites\\Resident_01_final.png",
+  "path": "ArtSource\\R38Plane\\r01_v2_raw.png",
   "canvas": [
-   512,
-   628
+   640,
+   752
   ],
   "vertex": [
-   263,
-   625
+   318,
+   750
   ],
-  "center_offset_x": 7,
-  "bottom_margin": 2,
-  "base_width": 223,
-  "scale_to_target": 2.538,
-  "width_deficit": -343.0,
-  "footprint_matches": false
+  "center_offset_x": -2,
+  "bottom_margin": 1,
+  "base_width": 562,
+  "scale_to_target": 1.007,
+  "width_deficit": -4.0,
+  "footprint_matches": true
  },
  {
-  "path": "Assets\\Sprites\\Resident_02_final.png",
+  "path": "ArtSource\\R38Plane\\r01_v2.png",
   "canvas": [
-   512,
-   671
+   640,
+   752
   ],
   "vertex": [
-   250,
-   668
-  ],
-  "center_offset_x": -6,
-  "bottom_margin": 2,
-  "base_width": 297,
-  "scale_to_target": 1.906,
-  "width_deficit": -269.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Resident_03_final.png",
-  "canvas": [
-   512,
-   471
-  ],
-  "vertex": [
-   237,
-   468
-  ],
-  "center_offset_x": -19,
-  "bottom_margin": 2,
-  "base_width": 466,
-  "scale_to_target": 1.215,
-  "width_deficit": -100.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Resident_04_final.png",
-  "canvas": [
-   512,
-   601
-  ],
-  "vertex": [
-   261,
-   597
-  ],
-  "center_offset_x": 5,
-  "bottom_margin": 3,
-  "base_width": 438,
-  "scale_to_target": 1.292,
-  "width_deficit": -128.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Resident_05_final.png",
-  "canvas": [
-   512,
-   440
-  ],
-  "vertex": [
-   247,
-   436
-  ],
-  "center_offset_x": -9,
-  "bottom_margin": 3,
-  "base_width": 331,
-  "scale_to_target": 1.71,
-  "width_deficit": -235.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Resident_07_final.png",
-  "canvas": [
-   512,
-   471
-  ],
-  "vertex": [
-   265,
-   468
-  ],
-  "center_offset_x": 9,
-  "bottom_margin": 2,
-  "base_width": 488,
-  "scale_to_target": 1.16,
-  "width_deficit": -78.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_1.png",
-  "canvas": [
-   512,
-   502
-  ],
-  "vertex": [
-   247,
-   497
-  ],
-  "center_offset_x": -9,
-  "bottom_margin": 4,
-  "base_width": 501,
-  "scale_to_target": 1.13,
-  "width_deficit": -65.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_2.png",
-  "canvas": [
-   512,
-   517
-  ],
-  "vertex": [
-   242,
-   513
-  ],
-  "center_offset_x": -14,
-  "bottom_margin": 3,
-  "base_width": 454,
-  "scale_to_target": 1.247,
-  "width_deficit": -112.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_3.png",
-  "canvas": [
-   512,
-   501
-  ],
-  "vertex": [
-   265,
-   497
-  ],
-  "center_offset_x": 9,
-  "bottom_margin": 3,
-  "base_width": 480,
-  "scale_to_target": 1.179,
-  "width_deficit": -86.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_4.png",
-  "canvas": [
-   512,
-   489
-  ],
-  "vertex": [
-   250,
-   484
-  ],
-  "center_offset_x": -6,
-  "bottom_margin": 4,
-  "base_width": 395,
-  "scale_to_target": 1.433,
-  "width_deficit": -171.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_5.png",
-  "canvas": [
-   512,
-   449
-  ],
-  "vertex": [
-   251,
-   446
-  ],
-  "center_offset_x": -5,
-  "bottom_margin": 2,
-  "base_width": 463,
-  "scale_to_target": 1.222,
-  "width_deficit": -103.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Shop_6.png",
-  "canvas": [
-   512,
-   511
-  ],
-  "vertex": [
-   231,
-   510
-  ],
-  "center_offset_x": -25,
-  "bottom_margin": 0,
-  "base_width": 488,
-  "scale_to_target": 1.16,
-  "width_deficit": -78.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Farmland_00_final.png",
-  "canvas": [
-   512,
-   249
-  ],
-  "vertex": [
-   256,
-   246
+   320,
+   751
   ],
   "center_offset_x": 0,
-  "bottom_margin": 2,
-  "base_width": 373,
-  "scale_to_target": 1.517,
-  "width_deficit": -193.0,
-  "footprint_matches": false
- },
- {
-  "path": "Assets\\Sprites\\Tower.png",
-  "canvas": [
-   566,
-   660
-  ],
-  "vertex": [
-   280,
-   645
-  ],
-  "center_offset_x": -3,
-  "bottom_margin": 14,
-  "base_width": 448,
-  "scale_to_target": 1.263,
-  "width_deficit": -118.0,
-  "footprint_matches": false
+  "bottom_margin": 0,
+  "base_width": 564,
+  "scale_to_target": 1.004,
+  "width_deficit": -2.0,
+  "footprint_matches": true
  }
 ]

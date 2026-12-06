@@ -52,7 +52,7 @@ def main():
     import math
     canvas_w, canvas_h = 900, 1100
     cx = canvas_w / 2.0
-    base_y = canvas_h - 1.0
+    base_y = canvas_h - 150.0  # 留出台阶/基座的下方余量
     lf = math.hypot(lx - fx, ly - fy)
     rf = math.hypot(rx - fx, ry - fy)
     c = math.cos(math.radians(26.565))

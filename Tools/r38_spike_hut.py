@@ -215,32 +215,35 @@ def make_measure(flat_path, dst):
     return dst
 
 
-def run(tag, st):
-    wf = build(tag, st)
+def run(tag, st, out_name=None):
+    return run_wf(build(tag, st), out_name or tag)
+
+
+def run_wf(wf, name):
     try:
         res = post_json("/prompt", {"prompt": wf})
     except urllib.error.HTTPError as e:
-        print("PROMPT_ERROR", tag, e.code, e.read().decode("utf-8", "replace")[:3000], flush=True)
+        print("PROMPT_ERROR", name, e.code, e.read().decode("utf-8", "replace")[:3000], flush=True)
         return None
     pid = res["prompt_id"]
-    print("queued", tag, pid, flush=True)
+    print("queued", name, pid, flush=True)
     t0 = time.time()
     while time.time() - t0 < 1800:
         entry = get_json("/history/" + pid).get(pid)
         if entry:
             status = entry.get("status") or {}
             if status.get("status_str") == "error":
-                print("RUN_ERROR", tag, json.dumps(status)[:3000], flush=True)
+                print("RUN_ERROR", name, json.dumps(status)[:3000], flush=True)
                 return None
             outs = (entry.get("outputs") or {}).get("14", {}).get("images", [])
             if outs:
                 o = outs[0]
                 url = COMFY + "/view?filename=" + urllib.parse.quote(o["filename"]) + "&type=output"
-                raw = os.path.join(SPIKE, "hut_" + tag + ".png")
+                raw = os.path.join(SPIKE, "hut_" + name + ".png")
                 with urllib.request.urlopen(url, timeout=120) as r, open(raw, "wb") as f:
                     f.write(r.read())
-                flat = flatten_file(raw, os.path.join(SPIKE, "hut_" + tag + "_flat.png"))
-                make_measure(flat, os.path.join(SPIKE, "hut_" + tag + "_measure.png"))
+                flat = flatten_file(raw, os.path.join(SPIKE, "hut_" + name + "_flat.png"))
+                make_measure(flat, os.path.join(SPIKE, "hut_" + name + "_measure.png"))
                 print("saved", raw, "%.0fs" % (time.time() - t0), flush=True)
                 return raw
             if status.get("completed"):

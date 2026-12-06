@@ -84,7 +84,11 @@ def main():
     res_img = residual.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
     res_dst0 = to_canvas(pts[ref["vertex_names"][0]])
     res_src0 = ref_src[0] * s
-    canvas.alpha_composite(res_img, (int(round(res_dst0[0] - res_src0[0])), int(round(res_dst0[1] - res_src0[1]))))
+    res_pos = (int(round(res_dst0[0] - res_src0[0])), int(round(res_dst0[1] - res_src0[1])))
+    if plan.get("residual_top"):
+        deferred_res = (res_img, res_pos)
+    else:
+        canvas.alpha_composite(res_img, res_pos)
 
     for pl in plan["planes"]:
         dst = [to_canvas(pts[n]) for n in pl["vertex_names"]]
@@ -109,6 +113,8 @@ def main():
         warped.putalpha(Image.composite(warped.getchannel("A"), Image.new("L", (W, H), 0), mask))
         canvas.alpha_composite(warped)
         print("plane", pl["name"], "ok")
+    if plan.get("residual_top"):
+        canvas.alpha_composite(*deferred_res)
     canvas.save(out_path)
     print("saved", out_path, canvas.size, "scale=%.3f" % s)
 
