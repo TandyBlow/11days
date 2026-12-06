@@ -43,12 +43,18 @@ def main():
         pts[name] = project(p, base_world)
     xs = [q[0] for q in pts.values()]
     ys = [q[1] for q in pts.values()]
-    margin = 24
-    miny = min(ys)
-    W = int(max(xs) - min(xs) + margin * 2)
-    H = int(max(ys) - miny + margin * 2)
-    ox = margin - min(xs)
-    oy = margin - miny  # 相对 base 的 y=0 位于 base_y 附近
+    if "canvas" in plan and isinstance(plan["canvas"], list) and len(plan["canvas"]) == 2:
+        # 固定画布：地面前角固定在画布底边中心（精灵 pivot 0.5,0）
+        W, H = int(plan["canvas"][0]), int(plan["canvas"][1])
+        ox = W / 2.0
+        oy = H - 1.0
+    else:
+        margin = 24
+        miny = min(ys)
+        W = int(max(xs) - min(xs) + margin * 2)
+        H = int(max(ys) - miny + margin * 2)
+        ox = margin - min(xs)
+        oy = margin - miny
 
     def to_canvas(q):
         return (float(q[0] + ox), float(q[1] + oy))
@@ -68,11 +74,11 @@ def main():
     ref = next((pl for pl in plan["planes"] if pl["name"] == ref_name), None)
     if ref is None:
         ref = next((pl for pl in plan["planes"] if "deck" in pl["name"]), plan["planes"][0])
-    ref_dst = [to_canvas(pts[n]) for n in ref["vertex_names"]]
+    ref_dst = [np.array(to_canvas(pts[n])) for n in ref["vertex_names"]]
     ref_src = [np.array(q, float) for q in ref["src_corners"]]
     d_edge = np.linalg.norm(ref_dst[0] - ref_dst[1])
     s_edge = max(1e-6, np.linalg.norm(ref_src[0] - ref_src[1]))
-    s = float(d_edge / s_edge)
+    s = float(plan.get("residual_scale", d_edge / s_edge))
     res_img = residual.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
     res_dst0 = to_canvas(pts[ref["vertex_names"][0]])
     res_src0 = ref_src[0] * s
