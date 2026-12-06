@@ -15,6 +15,7 @@
 | Shop_5.png | 新 | 28.1 | 152.1 | 1 | OK | 567.0 ok | PASS |
 | Shop_6.png | 新 | 26.9 | 153.1 | 13 | OK | 564.0 ok | PASS |
 | Farmland_00_final.png | 新 | 153.9 | 153.1 | 0 | OK | 564.0 ok | PASS |
+| Tower.png | 新 | 26.9 | 153.2 | 21 | OK | None unverified | PASS |
 | Resident_01_final.png | 原画 | 24.6 | 25.1 | 17 | OK | 494.0 mismatch | FAIL |
 | Resident_02_final.png | 原画 | 26.6 | 151.7 | 19 | OK | 28.0 unverified | FAIL |
 | Resident_03_final.png | 原画 | 155.2 | 153.9 | 4 | OK | 395.0 unverified | PASS |
