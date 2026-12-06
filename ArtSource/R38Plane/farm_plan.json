@@ -1,0 +1,70 @@
+{
+ "vertices": [
+  {
+   "name": "ground_front",
+   "world": [
+    0.4,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "gl",
+   "world": [
+    -0.4,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "gb",
+   "world": [
+    -0.4,
+    -0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "gr",
+   "world": [
+    0.4,
+    -0.4,
+    0.0
+   ]
+  }
+ ],
+ "planes": [
+  {
+   "name": "field",
+   "vertex_names": [
+    "gl",
+    "gb",
+    "gr",
+    "ground_front"
+   ],
+   "src_corners": [
+    [
+     2,
+     124.5
+    ],
+    [
+     256,
+     10
+    ],
+    [
+     509,
+     124.5
+    ],
+    [
+     256.5,
+     246
+    ]
+   ]
+  }
+ ],
+ "canvas": [
+  640,
+  360
+ ],
+ "ground_offset_y": 0
+}
