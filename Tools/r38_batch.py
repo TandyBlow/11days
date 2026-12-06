@@ -170,13 +170,109 @@ def run_one(name):
         time.sleep(4)
 
 
+
+
+# ---- 结构模式（R38_MODE=struct）：色块 img2img + 深度/线稿/剪影，AI 只补材质 ----
+STRUCT_DIR = os.path.join(ROOT, "ArtSource", "R38Struct")
+STRUCT_MODE = os.environ.get("R38_MODE") == "struct"
+STRUCT_PROMPTS = {
+    "Resident_01_final": ("hand-painted watercolor pass over the given structure, weathered dark brown horizontal wooden planks, dusty blue wooden shingles, deep dark window openings, aged timber with grey weathering, stone door step, soft paper grain, muted earthy palette, darker shaded walls, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
+    "Resident_02_final": ("hand-painted watercolor pass over the given structure, weathered wooden planks, teal-green straw thatch roof, dark wooden stilts and ladder, soft paper grain, muted earthy palette, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
+    "Resident_04_final": ("hand-painted watercolor pass over the given structure, weathered pale limestone blocks with moss stains, dark stone window reveals, soft paper grain, muted earthy palette, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
+    "Shop_4": ("hand-painted watercolor pass over the given structure, orange and cream striped fabric awning, weathered wooden posts and counter, crates of blue fish, soft paper grain, muted earthy palette, plain cream background",
+                "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
+}
+
+
+def stage_struct(name):
+    import shutil
+    os.makedirs(COMFY_INPUT, exist_ok=True)
+    staged = {}
+    for suffix, fn in (("depth", "_depth.png"), ("sil", "_sil.png"), ("line", "_line.png"), ("block", "_block.png")):
+        src = os.path.join(STRUCT_DIR, name + fn)
+        if not os.path.exists(src):
+            print("MISSING", src)
+            return None
+        dst = os.path.join(COMFY_INPUT, f"r38s_{name}_{suffix}.png")
+        shutil.copy2(src, dst)
+        staged[suffix] = f"r38s_{name}_{suffix}.png"
+    ref = os.path.join(SPRITES, name + ".png")
+    dst = os.path.join(COMFY_INPUT, f"r38s_{name}_ref.png")
+    shutil.copy2(ref, dst)
+    staged["ref"] = f"r38s_{name}_ref.png"
+    return staged
+
+
+def workflow_struct(staged, prompt, neg, seed, name):
+    return {
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sd_xl_base_1.0.safetensors"}},
+        "2": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": prompt}},
+        "3": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": "photo, 3d render, glossy, text, watermark, people, " + neg}},
+        "4": {"class_type": "ControlNetLoader", "inputs": {"control_net_name": "controlnet-union-sdxl-1.0.safetensors"}},
+        "18": {"class_type": "SetUnionControlNetType", "inputs": {"control_net": ["4", 0], "type": "depth"}},
+        "18b": {"class_type": "SetUnionControlNetType", "inputs": {"control_net": ["4", 0], "type": "segment"}},
+        "19": {"class_type": "SetUnionControlNetType", "inputs": {"control_net": ["4", 0], "type": "canny/lineart/anime_lineart/mlsd"}},
+        "5": {"class_type": "LoadImage", "inputs": {"image": staged["depth"]}},
+        "17": {"class_type": "LoadImage", "inputs": {"image": staged["sil"]}},
+        "22": {"class_type": "LoadImage", "inputs": {"image": staged["line"]}},
+        "20": {"class_type": "LoadImage", "inputs": {"image": staged["block"]}},
+        "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["18", 0], "image": ["5", 0], "strength": 0.85, "start_percent": 0.0, "end_percent": 1.0}},
+        "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["18b", 0], "image": ["17", 0], "strength": 0.45, "start_percent": 0.0, "end_percent": 1.0}},
+        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["22", 0], "strength": 0.70, "start_percent": 0.0, "end_percent": 0.9}},
+        "7": {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"}},
+        "8": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
+        "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
+        "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": 0.45, "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
+        "21": {"class_type": "VAEEncode", "inputs": {"pixels": ["20", 0], "vae": ["1", 2]}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 30, "cfg": 6.5, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["21", 0], "denoise": 0.62}},
+        "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["1", 2]}},
+        "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "r38s_" + str(seed)}},
+    }
+
+
+def run_struct(name):
+    prompt, neg = STRUCT_PROMPTS[name]
+    seed = JOBS[name][2]
+    staged = stage_struct(name)
+    if staged is None:
+        return None
+    wf = workflow_struct(staged, prompt, neg, seed, name)
+    res = post_json("/prompt", {"prompt": wf})
+    pid = res["prompt_id"]
+    print("queued struct", name, pid, flush=True)
+    while True:
+        hist = get_json("/history/" + pid)
+        entry = hist.get(pid)
+        if entry and entry.get("outputs"):
+            outs = entry["outputs"].get("14", {}).get("images", [])
+            if outs:
+                fn = outs[0]["filename"]
+                url = COMFY + "/view?filename=" + urllib.parse.quote(fn) + "&type=output"
+                os.makedirs(OUT, exist_ok=True)
+                dst = os.path.join(OUT, f"{name}__{seed}.png")
+                with urllib.request.urlopen(url, timeout=60) as r, open(dst, "wb") as f:
+                    f.write(r.read())
+                print("saved", dst, flush=True)
+                return dst
+        time.sleep(4)
+
+
 def main():
     targets = sys.argv[1:] or list(JOBS.keys())
     for name in targets:
         if name not in JOBS:
             print("unknown", name)
             continue
-        run_one(name)
+        if STRUCT_MODE:
+            if name not in STRUCT_PROMPTS:
+                print("no struct spec", name)
+                continue
+            run_struct(name)
+        else:
+            run_one(name)
 
 
 if __name__ == "__main__":

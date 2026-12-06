@@ -34,6 +34,12 @@ PAPER = (245, 238, 225)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from r38_batch import DIMS as CANVAS  # noqa: E402
 
+_struct_dims = os.path.join(ROOT, "ArtSource", "R38Struct", "dims.json")
+if os.path.exists(_struct_dims):
+    with open(_struct_dims, encoding="utf-8") as _f:
+        import json as _json
+        CANVAS.update({k: tuple(v) for k, v in _json.load(_f).items()})
+
 R30 = {  # (亮度, 对比, 饱和, 纸色混合, 暖色)
     "default": (0.98, 1.05, 1.04, 0.02, (1.00, 0.98, 0.93)),
     "Shop_4": (0.97, 1.06, 1.05, 0.03, (1.00, 0.98, 0.93)),
@@ -139,7 +145,10 @@ def contact_line(rgba: Image.Image, band: int = 5, strength: float = 0.5, ink=(2
 def integrate(name: str, gen_path: str) -> str:
     canvas_w, canvas_h = CANVAS[name]
     src = Image.open(gen_path).convert("RGB")
-    alpha = foreground_alpha(src, os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png"))
+    sil_struct = os.path.join(ROOT, "ArtSource", "R38Struct", name + "_sil.png")
+    sil_grey = os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png")
+    sil_use = sil_struct if os.path.exists(sil_struct) else sil_grey
+    alpha = foreground_alpha(src, sil_use)
     rgba = src.convert("RGBA")
     rgba.putalpha(Image.fromarray(alpha))
 
@@ -148,8 +157,12 @@ def integrate(name: str, gen_path: str) -> str:
         raise SystemExit("empty foreground " + name)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     crop0 = rgba.crop((x0, y0, x1 + 1, y1 + 1))
-    scale = BASE_WIDTH / max(1, base_width(alpha))
-    # 与验收器同法的收敛修正：缩放到 calibrate 测得的底宽=566
+    # 目标底宽：结构模式下用结构模型自身底宽，否则 566
+    target_w = BASE_WIDTH
+    if os.path.exists(sil_struct):
+        target_w = calibrate_r38.calibrate(sil_struct)["base_width"]
+    scale = target_w / max(1, base_width(alpha))
+    # 与验收器同法的收敛修正
     crop = crop0
     for _ in range(5):
         new_size = (max(1, int(round(crop0.width * scale))), max(1, int(round(crop0.height * scale))))
@@ -161,9 +174,9 @@ def integrate(name: str, gen_path: str) -> str:
         crop.save(tmp)
         m = calibrate_r38.calibrate(tmp)["base_width"]
         os.remove(tmp)
-        if abs(m - BASE_WIDTH) <= 2:
+        if abs(m - target_w) <= 2:
             break
-        scale *= BASE_WIDTH / max(1, m)
+        scale *= target_w / max(1, m)
 
     graded = grade(crop.convert("RGB"), R30.get(name, R30["default"]))
     graded.putalpha(crop.getchannel("A"))
