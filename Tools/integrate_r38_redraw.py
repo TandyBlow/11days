@@ -15,6 +15,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.join(ROOT, "ArtSource", "Props", "gen_r38")
@@ -35,7 +36,7 @@ R30 = {  # (亮度, 对比, 饱和, 纸色混合, 暖色)
 }
 
 
-def foreground_alpha(im: Image.Image) -> np.ndarray:
+def foreground_alpha(im: Image.Image, sil_path: str | None = None) -> np.ndarray:
     rgb = np.asarray(im.convert("RGB")).astype(np.int32)
     h, w = rgb.shape[:2]
     # 角点纸色估计
@@ -57,16 +58,36 @@ def foreground_alpha(im: Image.Image) -> np.ndarray:
         sizes = ndimage.sum(fg, lab2, range(1, n2 + 1))
         keep = int(np.argmax(sizes)) + 1
         fg = lab2 == keep
-    alpha = ndimage.binary_fill_holes(fg).astype(np.uint8) * 255
+    fg = ndimage.binary_fill_holes(fg)
+    if sil_path and os.path.exists(sil_path):
+        sil = np.asarray(Image.open(sil_path).convert("L")) > 128
+        if sil.shape != fg.shape:
+            sil = np.asarray(Image.fromarray(sil).resize((fg.shape[1], fg.shape[0]), Image.NEAREST))
+        fg &= ndimage.binary_dilation(sil, iterations=8)
+        # 只保留含底尖的连通域，去掉贴边的背景道具
+        lab3, n3 = ndimage.label(fg)
+        if n3 > 1:
+            ys3, xs3 = np.nonzero(fg)
+            vy3 = int(ys3.max())
+            vx3 = int(np.nonzero(fg[vy3])[0].mean())
+            keep3 = lab3[vy3, vx3]
+            fg = lab3 == keep3
+    alpha = fg.astype(np.uint8) * 255
     a = Image.fromarray(alpha).filter(ImageFilter.GaussianBlur(0.8))
     return np.asarray(a)
 
 
 def base_width(mask: np.ndarray) -> int:
+    """底部菱形宽：取底部 28% 高度带内最宽的一行（菱形角点处），而非底尖宽度。"""
     ys, xs = np.nonzero(mask > 128)
     ymax, ymin = ys.max(), ys.min()
-    band = (ys > ymax - (ymax - ymin) * 0.22) & (ys > ymax - 80)
-    return int(xs[band].max() - xs[band].min() + 1)
+    y0 = ymax - int((ymax - ymin) * 0.28)
+    best = 0
+    for y in range(max(0, y0), ymax + 1):
+        row = np.nonzero(mask[y] > 128)[0]
+        if len(row) > 0:
+            best = max(best, int(row.max() - row.min() + 1))
+    return best
 
 
 def grade(im: Image.Image, params) -> Image.Image:
@@ -113,7 +134,7 @@ def contact_line(rgba: Image.Image, band: int = 5, strength: float = 0.5, ink=(2
 def integrate(name: str, gen_path: str) -> str:
     canvas_w, canvas_h = CANVAS[name]
     src = Image.open(gen_path).convert("RGB")
-    alpha = foreground_alpha(src)
+    alpha = foreground_alpha(src, os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png"))
     rgba = src.convert("RGBA")
     rgba.putalpha(Image.fromarray(alpha))
 
@@ -132,9 +153,9 @@ def integrate(name: str, gen_path: str) -> str:
     graded = watercolor_pass(graded)
     crop = contact_line(graded)
 
+    canvas_w = max(canvas_w, crop.width)
+    canvas_h = max(canvas_h, crop.height)
     canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
-    if crop.height > canvas_h:
-        print("WARN sprite exceeds canvas height", name, crop.height, ">", canvas_h)
     px = (canvas_w - crop.width) // 2
     py = canvas_h - crop.height
     canvas.alpha_composite(crop, (px, py))

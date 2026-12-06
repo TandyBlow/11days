@@ -16,15 +16,18 @@ public static class IsoRefRig
         public float roofH;
         public bool round;
         public float yShift;
+        public float stiltH;      // 架空高度（高脚屋）
+        public bool battlement;   // 顶部雉堞
+        public bool chimney;      // 屋顶烟囱
     }
 
     // 网格单位：1 格 0.2；4×4 占 0.8，8×8 占 1.6，2×2 占 0.4
     private static readonly Spec[] Specs =
     {
-        new Spec { name = "Resident_01_final", canvasW = 640, canvasH = 754, footprint = 0.8f, bodyH = 0.82f, roofH = 0.24f },
-        new Spec { name = "Resident_02_final", canvasW = 640, canvasH = 805, footprint = 0.8f, bodyH = 0.78f, roofH = 0.26f },
+        new Spec { name = "Resident_01_final", canvasW = 640, canvasH = 754, footprint = 0.8f, bodyH = 0.82f, roofH = 0.24f, chimney = true },
+        new Spec { name = "Resident_02_final", canvasW = 640, canvasH = 805, footprint = 0.8f, bodyH = 0.78f, roofH = 0.26f, stiltH = 0.34f },
         new Spec { name = "Resident_03_final", canvasW = 640, canvasH = 565, footprint = 0.8f, bodyH = 0.55f, roofH = 0.22f },
-        new Spec { name = "Resident_04_final", canvasW = 640, canvasH = 721, footprint = 0.8f, bodyH = 1.25f, roofH = 0f },
+        new Spec { name = "Resident_04_final", canvasW = 640, canvasH = 721, footprint = 0.8f, bodyH = 1.25f, roofH = 0f, battlement = true },
         new Spec { name = "Resident_05_final", canvasW = 640, canvasH = 528, footprint = 0.8f, bodyH = 0.38f, roofH = 0f },
         new Spec { name = "Resident_07_final", canvasW = 640, canvasH = 565, footprint = 0.8f, bodyH = 0.72f, roofH = 0.3f },
         new Spec { name = "Shop_1", canvasW = 640, canvasH = 602, footprint = 0.8f, bodyH = 0.5f, roofH = 0.2f },
@@ -139,7 +142,16 @@ public static class IsoRefRig
         Object.DestroyImmediate(box.GetComponent<Collider>());
         box.transform.SetParent(go.transform, false);
         box.transform.localScale = new Vector3(spec.footprint, spec.footprint, spec.bodyH);
-        box.transform.localPosition = new Vector3(0f, 0f, spec.bodyH * 0.5f);
+        box.transform.localPosition = new Vector3(0f, 0f, spec.stiltH + spec.bodyH * 0.5f);
+        if (spec.stiltH > 0.01f)
+        {
+            float inset = spec.footprint * 0.5f - 0.06f;
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sy = -1; sy <= 1; sy += 2)
+                    AddBox(go.transform, new Vector3(0.1f, 0.1f, spec.stiltH),
+                        new Vector3(sx * inset, sy * inset, spec.stiltH * 0.5f));
+        }
+        float top = spec.stiltH + spec.bodyH;
         if (spec.roofH > 0.01f)
         {
             var roof = new GameObject("Roof");
@@ -147,9 +159,36 @@ public static class IsoRefRig
             var mf = roof.AddComponent<MeshFilter>();
             var mr = roof.AddComponent<MeshRenderer>();
             mf.sharedMesh = BuildGable(spec.footprint * 1.08f, spec.footprint * 1.08f, spec.roofH);
-            roof.transform.localPosition = new Vector3(0f, 0f, spec.bodyH);
+            roof.transform.localPosition = new Vector3(0f, 0f, top);
+        }
+        if (spec.chimney)
+        {
+            AddBox(go.transform, new Vector3(0.1f, 0.1f, 0.36f), new Vector3(0.16f, 0.04f, top + 0.1f));
+        }
+        if (spec.battlement)
+        {
+            float f = spec.footprint;
+            int n = 4;
+            float step = f / n;
+            for (int i = 0; i < n; i++)
+            {
+                float p = -f * 0.5f + step * (i + 0.5f);
+                AddBox(go.transform, new Vector3(step * 0.55f, 0.06f, 0.14f), new Vector3(p, f * 0.5f - 0.03f, top + 0.07f));
+                AddBox(go.transform, new Vector3(step * 0.55f, 0.06f, 0.14f), new Vector3(p, -f * 0.5f + 0.03f, top + 0.07f));
+                AddBox(go.transform, new Vector3(0.06f, step * 0.55f, 0.14f), new Vector3(f * 0.5f - 0.03f, p, top + 0.07f));
+                AddBox(go.transform, new Vector3(0.06f, step * 0.55f, 0.14f), new Vector3(-f * 0.5f + 0.03f, p, top + 0.07f));
+            }
         }
         return go;
+    }
+
+    private static void AddBox(Transform parent, Vector3 size, Vector3 localPos)
+    {
+        var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Object.DestroyImmediate(b.GetComponent<Collider>());
+        b.transform.SetParent(parent, false);
+        b.transform.localScale = size;
+        b.transform.localPosition = localPos;
     }
 
     // 三角棱柱屋顶：脊线沿 X

@@ -33,6 +33,8 @@ INK = (52, 47, 40)
 
 CELL_W = 141.5
 CELL_H = CELL_W / 2
+INGAME_W, INGAME_H = 760, 1200  # 游戏内截图尺寸（相机会把底角放在截图底边中点）
+INGAME_CROP = (60, 700)  # 居中裁到 640 宽，避免相邻列重叠
 PLOT_W = 4 * CELL_W
 PLOT_H = 4 * CELL_H
 
@@ -122,6 +124,9 @@ def main():
         for name, _ in PILOTS:
             p = row_image(row, name)
             if os.path.exists(p):
+                if row == "ingame":
+                    hmax = max(hmax, INGAME_H)
+                    continue
                 im = load_rgba(p)
                 m = fg_mask(np.asarray(im), sil_for(row, name))
                 vx, vy = anchor(im, m)
@@ -161,6 +166,12 @@ def main():
             if not os.path.exists(p):
                 d.text((cx - 60, yb - 220), "待生成" if row == "redraw" else "待截图",
                        font=font(26), fill=(150, 130, 110, 255))
+                continue
+            if row == "ingame":
+                im = load_rgba(p).crop((INGAME_CROP[0], 0, INGAME_CROP[1], INGAME_H))
+                ox, oy = int(cx - im.width / 2), int(yb - INGAME_H)
+                img.alpha_composite(im, (ox, oy))
+                d.rectangle([ox, oy, ox + im.width - 1, oy + im.height - 1], outline=(120, 108, 92, 255), width=2)
                 continue
             im = load_rgba(p)
             if row == "greybox":
