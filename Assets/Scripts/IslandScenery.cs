@@ -15,6 +15,10 @@ public class IslandScenery : MonoBehaviour
         new Vector2(4.5f, 6.8f), new Vector2(3.7f, 10.2f), new Vector2(-2.1f, 4.0f),
         new Vector2(6.7f, -4.9f), new Vector2(3.9f, -4.9f), new Vector2(11.9f, 2.3f),
         new Vector2(8.5f, -3.2f),
+        // 西北崖坡补细节，终局远景不再是一整块平滑米色
+        new Vector2(-1.55f, 4.55f), new Vector2(-2.85f, 3.10f), new Vector2(-3.62f, 2.25f),
+        new Vector2(-4.05f, 1.15f), new Vector2(-4.85f, -0.60f), new Vector2(-5.45f, -1.35f),
+        new Vector2(-6.05f, -2.10f),
     };
 
     private static readonly Vector2[] Bushes =
@@ -25,6 +29,7 @@ public class IslandScenery : MonoBehaviour
         new Vector2(9.0f, -2.8f), new Vector2(7.0f, -4.0f), new Vector2(4.5f, -5.0f),
         new Vector2(2.0f, -5.5f), new Vector2(-0.5f, -5.0f), new Vector2(-2.5f, -3.5f),
         new Vector2(-3.5f, -1.0f), new Vector2(-3.0f, 1.5f), new Vector2(-2.0f, 3.5f),
+        new Vector2(-2.45f, 2.55f), new Vector2(-4.48f, 0.25f), new Vector2(-5.85f, -0.55f),
     };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
