@@ -54,7 +54,7 @@
 ## 未决问题
 
 - A 已补齐（见上）；多参考模板经展平 API 工作流运行成功，原 UI 模板在本机 comfy-cli 转换只执行单图分支（已绕开）。
-- 实机已补并完成素材安装：14 张新稿已覆盖 Assets/Sprites（原件备份 `ArtSource/InstallBackup/`，隔离验收分支，可回退），14 个 prefab 的气泡偏移按新画重算；正常 prefab 路径下 dense 镇白天/夜间 1920×1080 验证通过（`round38/installed/`），气泡落屋顶正上方、窗光落窗、接地阴影齐全。此前的换图验证（四栋/扩展/悬停/遮挡/战斗/全陈列）与 Round 37 对照（`r37_vs_r38_day/night.png`）均保留。
+- 实机已补并完成过一次完整安装验证：14 张新稿 + Tower meta + 14 prefab 气泡偏移曾安装并通过正常 prefab 路径的 dense 镇白天/夜间 1920×1080 验证（`round38/installed/`：气泡落屋顶正上方、窗光落窗、接地阴影齐全）。**按"候选资产不覆盖正式素材"的约束，安装已回退**（官方贴图恢复原样）；`Tools/install_r38_assets.py` 可在签核后一键重放同一安装（已验证的逻辑）。此前的换图验证（四栋/扩展/悬停/遮挡/战斗/全陈列）与 Round 37 对照（`r37_vs_r38_day/night.png`）均保留。
 - 扩展已完成全部 14 个建筑资产：4 栋试点 + 石头房、合院、大豪斯(Resident_07)、路边摊(Shop_1)、小店(Shop_2)、中店(Shop_3)、陶罐店(Shop_5)、大店(Shop_6)、农田、瞭望塔(Tower) 共 10 栋初测后新增；全部通过拼合+整合验收（`asset_status.md` 28 行：新稿全 PASS、旧原画多数 FAIL），石头房/合院/路边摊已实机换图确认。平面见 `ArtSource/R38Plane/*_plan.json`，成品 `ArtSource/R38ExtOut/`。单栋成本 15–60 分钟（多数一次成型）；已知瑕疵：大豪斯右檐为源画裁角后的重建（`r06_corner_crop.png` 目检：屋角完整、瓦纹略压、墙石略柔，可读；属源素材信息上限）、中店沙地裙边按足迹裁切属设计取舍、大店 v2 补板为平滑合成色（色调匹配）、各代理记录的小问题；合院内院与大店白墙已分别用 v2 修复（`r05_plan_v2.json`、`rshop6_v2_plan.json`）；瞭望塔安装时须用 `ArtSource/R38ExtOut/Tower.png.meta-ready`（pivot 0.5/0）。
 - 高脚屋底宽只能由模型侧保证（开敞底层栅格不可测）。
 
