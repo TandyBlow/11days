@@ -1,0 +1,74 @@
+[
+ {
+  "cfg": "none",
+  "seed": 380701,
+  "file": "ArtSource\\R38Ablation\\none_380701.png",
+  "seconds": 45.2
+ },
+ {
+  "cfg": "none",
+  "seed": 380702,
+  "file": "ArtSource\\R38Ablation\\none_380702.png",
+  "seconds": 33.2
+ },
+ {
+  "cfg": "none",
+  "seed": 380703,
+  "file": "ArtSource\\R38Ablation\\none_380703.png",
+  "seconds": 27.2
+ },
+ {
+  "cfg": "cn",
+  "seed": 380701,
+  "file": "ArtSource\\R38Ablation\\cn_380701.png",
+  "seconds": 60.2
+ },
+ {
+  "cfg": "cn",
+  "seed": 380702,
+  "file": "ArtSource\\R38Ablation\\cn_380702.png",
+  "seconds": 51.2
+ },
+ {
+  "cfg": "cn",
+  "seed": 380703,
+  "file": "ArtSource\\R38Ablation\\cn_380703.png",
+  "seconds": 48.2
+ },
+ {
+  "cfg": "ip",
+  "seed": 380701,
+  "file": "ArtSource\\R38Ablation\\ip_380701.png",
+  "seconds": 48.6
+ },
+ {
+  "cfg": "ip",
+  "seed": 380702,
+  "file": "ArtSource\\R38Ablation\\ip_380702.png",
+  "seconds": 30.1
+ },
+ {
+  "cfg": "ip",
+  "seed": 380703,
+  "file": "ArtSource\\R38Ablation\\ip_380703.png",
+  "seconds": 30.1
+ },
+ {
+  "cfg": "both",
+  "seed": 380701,
+  "file": "ArtSource\\R38Ablation\\both_380701.png",
+  "seconds": 60.3
+ },
+ {
+  "cfg": "both",
+  "seed": 380702,
+  "file": "ArtSource\\R38Ablation\\both_380702.png",
+  "seconds": 51.3
+ },
+ {
+  "cfg": "both",
+  "seed": 380703,
+  "file": "ArtSource\\R38Ablation\\both_380703.png",
+  "seconds": 54.2
+ }
+]
