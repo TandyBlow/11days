@@ -49,7 +49,7 @@
 
 - B（结构渲染→AI 水彩化）：用真实结构块（原木墙层/窗/门/烟囱/台阶/屋檐）+ SDXL repair（lineart 0.55 + IP 原画 0.55 + denoise 0.45）→ 结构完整保留、材质仍接近平涂色块，未达原画纸感。可作"缺件补建后的统一质感"环节，不能替代逐平面保真。
 - C（Blender UV Project 单视角投射）：几何由代理网格决定（26.0/153.9 达标），但单相机把整张原画按一套视锥铺到所有面，贴错区域、严重拉伸 → 单视角投射不可用；逐面投射等价于 Python 单应且更手工。负面警示范例：几何正确≠原画正确。
-- A（FLUX.2 Klein 4B，Apache-2.0，未设门槛）：组件已配置到 D:/ai-models（约 16GB，`extra_model_paths.yaml`），下载中；完成前 A 不可结论。
+- A（FLUX.2 Klein 4B，Apache-2.0，未设门槛）：组件下载到 D:/ai-models（约 16GB，`extra_model_paths.yaml` 已配）；下载在约 2.3GB 时被系统内存保护终止（可断点续传），A 暂不可结论。模板与槽位已盘点，恢复步骤见 docs/progress.md。
 
 ## 未决问题
 
