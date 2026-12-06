@@ -1,0 +1,40 @@
+{
+ "vertices": [
+  {"name": "gf", "world": [0.4, 0.4, 0]},
+  {"name": "gl", "world": [-0.4, 0.4, 0]},
+  {"name": "gr", "world": [0.4, -0.4, 0]},
+  {"name": "wl", "world": [-0.4, 0.4, 0.586]},
+  {"name": "wf", "world": [0.4, 0.4, 0.586]},
+  {"name": "wr", "world": [0.4, -0.4, 0.586]},
+  {"name": "el", "world": [-0.425, 0.425, 0.586]},
+  {"name": "ef", "world": [0.425, 0.425, 0.586]},
+  {"name": "er", "world": [0.425, -0.425, 0.586]},
+  {"name": "pk", "world": [0, 0, 0.891]},
+  {"name": "tb_l", "world": [-0.25, 0.4, 0.02]},
+  {"name": "tb_r", "world": [0.18, 0.4, 0.02]},
+  {"name": "tf_r", "world": [0.18, 0.55, 0]},
+  {"name": "tf_l", "world": [-0.25, 0.55, 0]}
+ ],
+ "planes": [
+  {"name": "left_wall",
+   "vertex_names": ["wl", "wf", "gf", "gl"],
+   "src_corners": [[18, 117], [269, 243], [269, 468], [18, 343]]},
+  {"name": "right_wall",
+   "vertex_names": ["wf", "wr", "gr", "gf"],
+   "src_corners": [[269, 243], [513, 120.5], [513, 351], [269, 468]]},
+  {"name": "terrace",
+   "vertex_names": ["tb_l", "tb_r", "tf_r", "tf_l"],
+   "src_corners": [[65, 358], [200, 426], [153, 468], [18, 398]]},
+  {"name": "roof_left",
+   "vertex_names": ["el", "ef", "pk"],
+   "src_corners": [[2, 117], [269, 251], [241, 0]]},
+  {"name": "roof_right",
+   "vertex_names": ["ef", "er", "pk"],
+   "src_corners": [[269, 251], [514, 126.5], [241, 0]]}
+ ],
+ "canvas": [760, 640],
+ "residual_ref": "left_wall",
+ "residual_exclude_polys": [
+  [[0, 100], [20, 100], [20, 348], [0, 348]]
+ ]
+}
