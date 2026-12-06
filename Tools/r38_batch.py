@@ -28,7 +28,7 @@ DIMS = {
     "Resident_05_final": (640, 528), "Resident_07_final": (640, 565),
     "Shop_1": (640, 602), "Shop_2": (640, 620), "Shop_3": (640, 601),
     "Shop_4": (640, 587), "Shop_5": (640, 539), "Shop_6": (640, 613),
-    "Farmland_00_final": (640, 299), "Tower": (566, 792),
+    "Farmland_00_final": (640, 299), "Tower": (640, 792),
 }
 
 # name: (提示词, 负向补充, 种子)

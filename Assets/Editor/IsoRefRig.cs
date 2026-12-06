@@ -38,7 +38,7 @@ public static class IsoRefRig
         new Spec { name = "Decoration_02", canvasW = 900, canvasH = 1384, footprint = 1.6f, bodyH = 0.55f, roofH = 0f, round = true },
         new Spec { name = "Decoration_03", canvasW = 900, canvasH = 1797, footprint = 1.6f, bodyH = 0.9f, roofH = 0f, round = true },
         new Spec { name = "Decoration_04", canvasW = 512, canvasH = 567, footprint = 0.4f, bodyH = 0.9f, roofH = 0f, round = true },
-        new Spec { name = "Tower", canvasW = 566, canvasH = 792, footprint = 0.8f, bodyH = 1.1f, roofH = 0f },
+        new Spec { name = "Tower", canvasW = 640, canvasH = 792, footprint = 0.8f, bodyH = 1.1f, roofH = 0f },
     };
 
     public static string RenderAll(string outDir)

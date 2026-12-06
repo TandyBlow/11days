@@ -24,14 +24,9 @@ SPRITES = os.path.join(ROOT, "Assets", "Sprites")
 BASE_WIDTH = 566  # 4 格建筑底座菱形宽（px）
 PAPER = (245, 238, 225)
 
-CANVAS = {
-    "Resident_01_final": (640, 628), "Resident_02_final": (640, 671),
-    "Resident_03_final": (640, 471), "Resident_04_final": (640, 601),
-    "Resident_05_final": (640, 440), "Resident_07_final": (640, 471),
-    "Shop_1": (640, 502), "Shop_2": (640, 517), "Shop_3": (640, 501),
-    "Shop_4": (640, 489), "Shop_5": (640, 449), "Shop_6": (640, 511),
-    "Farmland_00_final": (640, 249), "Tower": (640, 660),
-}
+# 画布与生成尺寸一致（灰模留白即画布留白，避免顶部裁切）
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from r38_batch import DIMS as CANVAS  # noqa: E402
 
 R30 = {  # (亮度, 对比, 饱和, 纸色混合, 暖色)
     "default": (0.98, 1.05, 1.04, 0.02, (1.00, 0.98, 0.93)),
@@ -138,6 +133,8 @@ def integrate(name: str, gen_path: str) -> str:
     crop = contact_line(graded)
 
     canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
+    if crop.height > canvas_h:
+        print("WARN sprite exceeds canvas height", name, crop.height, ">", canvas_h)
     px = (canvas_w - crop.width) // 2
     py = canvas_h - crop.height
     canvas.alpha_composite(crop, (px, py))
