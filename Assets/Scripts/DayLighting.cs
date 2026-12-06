@@ -120,7 +120,7 @@ public class DayLighting : MonoBehaviour
             if (!groundFound) return;
         }
         float night = Mathf.Clamp01((t - 0.70f) / 0.30f);
-        Color islandTint = Color.Lerp(Color.white, new Color(0.80f, 0.87f, 1.05f), night);
+        Color islandTint = Color.Lerp(Color.white, new Color(0.72f, 0.76f, 0.95f), night);
         Color oceanTint = Color.Lerp(Color.white, new Color(0.74f, 0.84f, 1.06f), night);
         if (island != null)
             island.color = new Color(islandBase.r * islandTint.r, islandBase.g * islandTint.g,
