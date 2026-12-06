@@ -21,6 +21,16 @@ OUT = os.path.join(ROOT, "ArtSource", "Props", "gen_r38")
 COMFY_INPUT = r"C:/ComfyUI/input"
 COMFY = "http://127.0.0.1:8188"
 
+# 生成尺寸：宽 640，高随画布（留白后）取 8 的倍数
+DIMS = {
+    "Resident_01_final": (640, 754), "Resident_02_final": (640, 805),
+    "Resident_03_final": (640, 565), "Resident_04_final": (640, 721),
+    "Resident_05_final": (640, 528), "Resident_07_final": (640, 565),
+    "Shop_1": (640, 602), "Shop_2": (640, 620), "Shop_3": (640, 601),
+    "Shop_4": (640, 587), "Shop_5": (640, 539), "Shop_6": (640, 613),
+    "Farmland_00_final": (640, 299), "Tower": (566, 792),
+}
+
 # name: (提示词, 负向补充, 种子)
 JOBS = {
     "Resident_01_final": ("watercolor storybook game asset, whole three story half-timbered wooden cottage, steep gable roof with wooden shingles, small lattice windows, warm ochre timber frame, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background", "glossy 3d render, plastic", 380101),
@@ -56,7 +66,8 @@ def stage_inputs(names):
     return staged
 
 
-def workflow(staged, prompt, neg, seed):
+def workflow(staged, prompt, neg, seed, name):
+    W, H = DIMS.get(name, (640, 640))
     return {
         "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sd_xl_base_1.0.safetensors"}},
         "2": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["1", 1], "text": prompt}},
@@ -64,13 +75,13 @@ def workflow(staged, prompt, neg, seed):
         "4": {"class_type": "ControlNetLoader", "inputs": {"control_net_name": "controlnet-union-sdxl-1.0.safetensors"}},
         "5": {"class_type": "LoadImage", "inputs": {"image": staged["depth"]}},
         "17": {"class_type": "LoadImage", "inputs": {"image": staged["sil"]}},
-        "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["4", 0], "image": ["5", 0], "strength": 0.85, "start_percent": 0.0, "end_percent": 1.0}},
-        "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["4", 0], "image": ["17", 0], "strength": 0.7, "start_percent": 0.0, "end_percent": 0.7}},
+        "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["4", 0], "image": ["5", 0], "strength": 0.80, "start_percent": 0.0, "end_percent": 1.0}},
+        "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["4", 0], "image": ["17", 0], "strength": 0.75, "start_percent": 0.0, "end_percent": 1.0}},
         "7": {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"}},
         "8": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
         "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
         "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": 0.45, "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
-        "11": {"class_type": "EmptyLatentImage", "inputs": {"width": 640, "height": 640, "batch_size": 1}},
+        "11": {"class_type": "EmptyLatentImage", "inputs": {"width": W, "height": H, "batch_size": 1}},
         "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 32, "cfg": 6.0, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6b", 0], "negative": ["6b", 1], "latent_image": ["11", 0], "denoise": 1.0}},
         "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["1", 2]}},
         "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "r38b_" + str(seed)}},
@@ -94,7 +105,7 @@ def run_one(name):
     staged = stage_inputs([name]) if not name.startswith("r38_") else None
     if staged is None:
         return None
-    wf = workflow(staged, prompt, neg, seed)
+    wf = workflow(staged, prompt, neg, seed, name)
     res = post_json("/prompt", {"prompt": wf})
     pid = res["prompt_id"]
     print("queued", name, pid, flush=True)

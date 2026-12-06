@@ -21,24 +21,24 @@ public static class IsoRefRig
     // 网格单位：1 格 0.2；4×4 占 0.8，8×8 占 1.6，2×2 占 0.4
     private static readonly Spec[] Specs =
     {
-        new Spec { name = "Resident_01_final", canvasW = 640, canvasH = 628, footprint = 0.8f, bodyH = 0.82f, roofH = 0.24f },
-        new Spec { name = "Resident_02_final", canvasW = 640, canvasH = 671, footprint = 0.8f, bodyH = 0.78f, roofH = 0.26f },
-        new Spec { name = "Resident_03_final", canvasW = 640, canvasH = 471, footprint = 0.8f, bodyH = 0.55f, roofH = 0.22f },
-        new Spec { name = "Resident_04_final", canvasW = 640, canvasH = 601, footprint = 0.8f, bodyH = 1.25f, roofH = 0f },
-        new Spec { name = "Resident_05_final", canvasW = 640, canvasH = 440, footprint = 0.8f, bodyH = 0.38f, roofH = 0f },
-        new Spec { name = "Resident_07_final", canvasW = 640, canvasH = 471, footprint = 0.8f, bodyH = 0.72f, roofH = 0.3f },
-        new Spec { name = "Shop_1", canvasW = 640, canvasH = 502, footprint = 0.8f, bodyH = 0.5f, roofH = 0.2f },
-        new Spec { name = "Shop_2", canvasW = 640, canvasH = 517, footprint = 0.8f, bodyH = 0.48f, roofH = 0.24f },
-        new Spec { name = "Shop_3", canvasW = 640, canvasH = 501, footprint = 0.8f, bodyH = 0.46f, roofH = 0.24f },
-        new Spec { name = "Shop_4", canvasW = 640, canvasH = 489, footprint = 0.8f, bodyH = 0.46f, roofH = 0.22f },
-        new Spec { name = "Shop_5", canvasW = 640, canvasH = 449, footprint = 0.8f, bodyH = 0.42f, roofH = 0.2f },
-        new Spec { name = "Shop_6", canvasW = 640, canvasH = 511, footprint = 0.8f, bodyH = 0.5f, roofH = 0.26f },
-        new Spec { name = "Farmland_00_final", canvasW = 640, canvasH = 249, footprint = 0.8f, bodyH = 0.05f, roofH = 0f },
+        new Spec { name = "Resident_01_final", canvasW = 640, canvasH = 754, footprint = 0.8f, bodyH = 0.82f, roofH = 0.24f },
+        new Spec { name = "Resident_02_final", canvasW = 640, canvasH = 805, footprint = 0.8f, bodyH = 0.78f, roofH = 0.26f },
+        new Spec { name = "Resident_03_final", canvasW = 640, canvasH = 565, footprint = 0.8f, bodyH = 0.55f, roofH = 0.22f },
+        new Spec { name = "Resident_04_final", canvasW = 640, canvasH = 721, footprint = 0.8f, bodyH = 1.25f, roofH = 0f },
+        new Spec { name = "Resident_05_final", canvasW = 640, canvasH = 528, footprint = 0.8f, bodyH = 0.38f, roofH = 0f },
+        new Spec { name = "Resident_07_final", canvasW = 640, canvasH = 565, footprint = 0.8f, bodyH = 0.72f, roofH = 0.3f },
+        new Spec { name = "Shop_1", canvasW = 640, canvasH = 602, footprint = 0.8f, bodyH = 0.5f, roofH = 0.2f },
+        new Spec { name = "Shop_2", canvasW = 640, canvasH = 620, footprint = 0.8f, bodyH = 0.48f, roofH = 0.24f },
+        new Spec { name = "Shop_3", canvasW = 640, canvasH = 601, footprint = 0.8f, bodyH = 0.46f, roofH = 0.24f },
+        new Spec { name = "Shop_4", canvasW = 640, canvasH = 587, footprint = 0.8f, bodyH = 0.46f, roofH = 0.22f },
+        new Spec { name = "Shop_5", canvasW = 640, canvasH = 539, footprint = 0.8f, bodyH = 0.42f, roofH = 0.2f },
+        new Spec { name = "Shop_6", canvasW = 640, canvasH = 613, footprint = 0.8f, bodyH = 0.5f, roofH = 0.26f },
+        new Spec { name = "Farmland_00_final", canvasW = 640, canvasH = 299, footprint = 0.8f, bodyH = 0.05f, roofH = 0f },
         new Spec { name = "Decoration_01", canvasW = 512, canvasH = 567, footprint = 0.4f, bodyH = 0.9f, roofH = 0f, round = true },
         new Spec { name = "Decoration_02", canvasW = 900, canvasH = 1384, footprint = 1.6f, bodyH = 0.55f, roofH = 0f, round = true },
         new Spec { name = "Decoration_03", canvasW = 900, canvasH = 1797, footprint = 1.6f, bodyH = 0.9f, roofH = 0f, round = true },
         new Spec { name = "Decoration_04", canvasW = 512, canvasH = 567, footprint = 0.4f, bodyH = 0.9f, roofH = 0f, round = true },
-        new Spec { name = "Tower", canvasW = 566, canvasH = 660, footprint = 0.8f, bodyH = 1.1f, roofH = 0f },
+        new Spec { name = "Tower", canvasW = 566, canvasH = 792, footprint = 0.8f, bodyH = 1.1f, roofH = 0f },
     };
 
     public static string RenderAll(string outDir)

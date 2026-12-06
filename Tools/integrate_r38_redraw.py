@@ -87,6 +87,23 @@ def grade(im: Image.Image, params) -> Image.Image:
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
+def watercolor_pass(im: Image.Image, grain: float = 0.06, blur: float = 0.45) -> Image.Image:
+    """纸纹 + 轻柔化，把生成稿拉回水彩质感。"""
+    arr = np.asarray(im.convert("RGBA")).astype(np.float32)
+    rgb = Image.fromarray(arr[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
+    rgb_arr = np.asarray(rgb).astype(np.float32)
+    h, w = rgb_arr.shape[:2]
+    rng = np.random.default_rng(1234)
+    fine = rng.normal(0, 1, (h, w)).astype(np.float32)
+    fine_img = Image.fromarray(np.clip((fine * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8))
+    fine = np.asarray(fine_img.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255.0
+    coarse_small = (rng.random((max(2, h // 24), max(2, w // 24))) * 255).astype(np.uint8)
+    coarse = np.asarray(Image.fromarray(coarse_small).resize((w, h), Image.BICUBIC), np.float32) / 255.0
+    tex = 1.0 + (coarse - 0.5) * grain * 2.0 + (fine - 0.5) * grain
+    rgb_arr = np.clip(rgb_arr * tex[..., None], 0, 255)
+    return Image.fromarray(np.dstack([rgb_arr, arr[..., 3]]).astype(np.uint8), "RGBA")
+
+
 def contact_line(rgba: Image.Image, band: int = 5, strength: float = 0.5, ink=(26, 20, 15)) -> Image.Image:
     arr = np.asarray(rgba).astype(np.float32)
     alpha = arr[..., 3] / 255.0
@@ -117,6 +134,7 @@ def integrate(name: str, gen_path: str) -> str:
 
     graded = grade(crop.convert("RGB"), R30.get(name, R30["default"]))
     graded.putalpha(crop.getchannel("A"))
+    graded = watercolor_pass(graded)
     crop = contact_line(graded)
 
     canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
