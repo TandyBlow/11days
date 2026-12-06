@@ -55,7 +55,7 @@
 
 - FLUX.2 Klein 4B 权重下载未完成（约 16GB，中断后续传）；完成后按 512×512/768 分辨率做编辑与结构参考测试，8GB 显存有 OOM 风险，将记录实测。
 - 实机已补：高密度城镇/夜间/战斗 1920×1080（Drive `round38/ingame/`），真实夜色用 dayTimer=12/120 + DayCycleVisual 0.9 强制。Round 37 直接对照：`r37_vs_r38_day/night.png`（同机位同分辨率）。气泡已改为按贴图顶部自动定位，四栋窗口锚点按新画重标定并实机复验（暖光落在窗上）。
-- 扩展已验证：石头房 Resident_03（24 顶点/7 平面）与合院 Resident_05（7 平面，复杂内院）均用同一流程建平面并通过验收（含整合稿），见 `ArtSource/R38Plane/r03_plan.json`、`r05_plan.json`、`ArtSource/R38ExtOut/`。单栋成本约 30 分钟人工读图（合院一次成型）；合院已知瑕疵：内院立面压平（z=0.33）。路边摊扩展进行中；其余 6 栋未建。
+- 扩展已验证 3 栋未参与初测的建筑：石头房 Resident_03（24 顶点/7 平面）、合院 Resident_05（7 平面，复杂内院）、路边摊 Shop_1（31 顶点/9 平面，道具作共面延伸）；均通过拼合+整合验收，且实机换图确认（`_simshots/r38_ingame_ext_*.png`）。见 `ArtSource/R38Plane/r03_plan.json`、`r05_plan.json`、`rshop1_plan.json`、`ArtSource/R38ExtOut/`。单栋成本约 30 分钟人工读图；合院已知瑕疵：内院立面压平（z=0.33）。其余 5 栋未建。
 - 高脚屋底宽只能由模型侧保证（开敞底层栅格不可测）。
 
 
