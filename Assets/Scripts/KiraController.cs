@@ -261,21 +261,27 @@ public class KiraController : MonoBehaviour
         bubbleText.rectTransform.sizeDelta = new Vector2(textWidth, textHeight);
     }
 
-    // 中文断行平衡：末行只剩一两个字时收窄文本框，避免孤字
+    // 中文断行平衡：末行孤字时逐步收窄，取末行最满的宽度
     private float BalanceTextWidth()
     {
-        float width = SpeechBubbleSize.x - 40f;
-        for (int i = 0; i < 5; i++)
+        float baseWidth = SpeechBubbleSize.x - 40f;
+        float best = baseWidth;
+        int bestChars = -1;
+        for (int i = 0; i <= 10; i++)
         {
+            float width = baseWidth - i * 8f;
             bubbleText.rectTransform.sizeDelta = new Vector2(width, bubbleText.rectTransform.sizeDelta.y);
             bubbleText.ForceMeshUpdate();
             var info = bubbleText.textInfo;
+            if (info.lineCount <= 1) return width;
             int last = info.lineCount - 1;
-            int chars = last >= 0 ? info.lineInfo[last].characterCount : 0;
-            if (info.lineCount > 1 && chars <= 3) width -= 12f;
-            else break;
+            int chars = info.lineInfo[last].characterCount;
+            if (chars > bestChars) { bestChars = chars; best = width; }
+            if (chars >= 4) break;
         }
-        return width;
+        bubbleText.rectTransform.sizeDelta = new Vector2(best, bubbleText.rectTransform.sizeDelta.y);
+        bubbleText.ForceMeshUpdate();
+        return best;
     }
 
     private void Start()
