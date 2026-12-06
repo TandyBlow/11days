@@ -265,14 +265,14 @@ public class KiraController : MonoBehaviour
     private float BalanceTextWidth()
     {
         float width = SpeechBubbleSize.x - 40f;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             bubbleText.rectTransform.sizeDelta = new Vector2(width, bubbleText.rectTransform.sizeDelta.y);
             bubbleText.ForceMeshUpdate();
             var info = bubbleText.textInfo;
             int last = info.lineCount - 1;
             int chars = last >= 0 ? info.lineInfo[last].characterCount : 0;
-            if (info.lineCount > 1 && chars <= 2) width -= 12f;
+            if (info.lineCount > 1 && chars <= 3) width -= 12f;
             else break;
         }
         return width;
