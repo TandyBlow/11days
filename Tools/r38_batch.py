@@ -284,7 +284,7 @@ def stage_repair(name):
     from PIL import Image as _Img
     from skimage.feature import canny
     from skimage.morphology import dilation
-    src = os.path.join(REPAIR_DIR, "r02_v4_raw.png")
+    src = os.environ.get("R38_REPAIR_SRC", os.path.join(REPAIR_DIR, "r02_v4_raw.png"))
     if not os.path.exists(src):
         print("MISSING", src)
         return None
@@ -296,7 +296,7 @@ def stage_repair(name):
     e = dilation(canny(g, sigma=1.2, low_threshold=0.08, high_threshold=0.22), _np.ones((3, 3), bool))
     line = _np.zeros((*e.shape, 3), _np.uint8); line[e] = (255, 255, 255)
     line_path = os.path.join(COMFY_INPUT, "r38rep_line.png"); _Img.fromarray(line).save(line_path)
-    ref = os.path.join(SPRITES, "Resident_02_final.png")
+    ref = os.environ.get("R38_REPAIR_REF", os.path.join(SPRITES, "Resident_02_final.png"))
     ref_dst = os.path.join(COMFY_INPUT, "r38rep_ref.png"); shutil.copy2(ref, ref_dst)
     return {"base": "r38rep_base.png", "line": "r38rep_line.png", "ref": "r38rep_ref.png"}
 
@@ -323,9 +323,8 @@ def workflow_repair(staged, prompt, neg, seed):
 
 
 def run_repair():
-    prompt, neg = STRUCT_PROMPTS["Resident_02_final"]
-    prompt = ("hand-painted watercolor repair of the given isometric hut, natural thatch eave overhangs, continuous wooden beams, weathered planks, soft paper grain, preserve all structure and proportions, " + prompt)
-    neg = "changed architecture, extra beams, straight hard edges, patchwork, collage, warped perspective, glossy 3d render, text, " + neg
+    prompt = ("hand-painted watercolor repair of the given isometric building, preserve every structural line and proportion, restore natural material edges and brushwork, soft paper grain, muted earthy palette")
+    neg = "changed architecture, extra beams, straight hard edges, patchwork, collage, warped perspective, glossy 3d render, text, watermark"
     staged = stage_repair("Resident_02_final")
     if staged is None:
         return
@@ -342,7 +341,7 @@ def run_repair():
             if outs:
                 fn = outs[0]["filename"]
                 url = COMFY + "/view?filename=" + urllib.parse.quote(fn) + "&type=output"
-                dst = os.path.join(REPAIR_DIR, "r02_v4_repaired.png")
+                dst = os.environ.get("R38_REPAIR_OUT", os.path.join(REPAIR_DIR, "r02_v4_repaired.png"))
                 with urllib.request.urlopen(url, timeout=60) as r, open(dst, "wb") as f:
                     f.write(r.read())
                 print("saved", dst, flush=True)
