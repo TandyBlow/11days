@@ -66,6 +66,8 @@ def main():
     sd = ImageDraw.Draw(src_mask)
     for pl in plan["planes"]:
         sd.polygon([tuple(q) for q in pl["src_corners"]], fill=0)
+    for poly in plan.get("residual_exclude_polys", []):
+        sd.polygon([tuple(q) for q in poly], fill=0)
     src_mask = src_mask.filter(__import__("PIL.ImageFilter", fromlist=["MaxFilter"]).MinFilter(11))
     residual = im.copy()
     residual.putalpha(Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), src_mask))
