@@ -1,0 +1,130 @@
+{
+ "vertices": [
+  {
+   "name": "ground_front",
+   "world": [
+    0.4,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "sc_tl",
+   "world": [
+    -1.09004,
+    -0.29631,
+    0.25
+   ]
+  },
+  {
+   "name": "sc_tr",
+   "world": [
+    -0.2869,
+    -1.09945,
+    0.25
+   ]
+  },
+  {
+   "name": "sc_br",
+   "world": [
+    1.12173,
+    0.30918,
+    0.25
+   ]
+  },
+  {
+   "name": "sc_bl",
+   "world": [
+    0.31859,
+    1.11231,
+    0.25
+   ]
+  },
+  {
+   "name": "sr_out",
+   "world": [
+    0.4,
+    -0.3749,
+    0.0
+   ]
+  },
+  {
+   "name": "sr_in",
+   "world": [
+    0.25255,
+    -0.47529,
+    0.0
+   ]
+  },
+  {
+   "name": "sf_in",
+   "world": [
+    0.2949,
+    0.34196,
+    0.0
+   ]
+  }
+ ],
+ "planes": [
+  {
+   "name": "scene",
+   "vertex_names": [
+    "sc_tl",
+    "sc_tr",
+    "sc_br",
+    "sc_bl"
+   ],
+   "src_corners": [
+    [
+     0,
+     0
+    ],
+    [
+     512,
+     0
+    ],
+    [
+     512,
+     449
+    ],
+    [
+     0,
+     449
+    ]
+   ]
+  },
+  {
+   "name": "ground_fr",
+   "vertex_names": [
+    "ground_front",
+    "sr_out",
+    "sr_in",
+    "sf_in"
+   ],
+   "src_corners": [
+    [
+     253,
+     446
+    ],
+    [
+     500,
+     309
+    ],
+    [
+     485,
+     283
+    ],
+    [
+     238,
+     420
+    ]
+   ]
+  }
+ ],
+ "canvas": [
+  640,
+  608
+ ],
+ "ground_offset_y": 2,
+ "residual_ref": "scene"
+}
