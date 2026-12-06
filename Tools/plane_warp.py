@@ -12,7 +12,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -43,6 +43,7 @@ def main():
         warped = im.transform(canvas.size, Image.PERSPECTIVE, coef, Image.BICUBIC)
         mask = Image.new("L", canvas.size, 0)
         ImageDraw.Draw(mask).polygon([tuple(q) for q in p["dst"]], fill=255)
+        mask = mask.filter(ImageFilter.MaxFilter(5))  # 边缘外扩 2px，盖住拼缝
         warped.putalpha(Image.composite(warped.getchannel("A"), Image.new("L", canvas.size, 0), mask))
         canvas.alpha_composite(warped)
         print("plane", p.get("name", "?"), "ok")
