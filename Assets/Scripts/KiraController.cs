@@ -253,12 +253,29 @@ public class KiraController : MonoBehaviour
     }
 
     // 气泡按文字高度收缩，短句不再留大片空白
-    private void FitBubbleHeight()
+    private void FitBubbleHeight(float textWidth)
     {
         float textHeight = Mathf.Clamp(bubbleText.preferredHeight, 24f, SpeechBubbleSize.y - 26f);
         float height = Mathf.Clamp(textHeight + 26f, 96f, SpeechBubbleSize.y);
         bubbleRoot.sizeDelta = new Vector2(SpeechBubbleSize.x, height);
-        bubbleText.rectTransform.sizeDelta = new Vector2(SpeechBubbleSize.x - 40f, textHeight);
+        bubbleText.rectTransform.sizeDelta = new Vector2(textWidth, textHeight);
+    }
+
+    // 中文断行平衡：末行只剩一两个字时收窄文本框，避免孤字
+    private float BalanceTextWidth()
+    {
+        float width = SpeechBubbleSize.x - 40f;
+        for (int i = 0; i < 4; i++)
+        {
+            bubbleText.rectTransform.sizeDelta = new Vector2(width, bubbleText.rectTransform.sizeDelta.y);
+            bubbleText.ForceMeshUpdate();
+            var info = bubbleText.textInfo;
+            int last = info.lineCount - 1;
+            int chars = last >= 0 ? info.lineInfo[last].characterCount : 0;
+            if (info.lineCount > 1 && chars <= 2) width -= 12f;
+            else break;
+        }
+        return width;
     }
 
     private void Start()
@@ -503,7 +520,7 @@ public class KiraController : MonoBehaviour
             bubbleRoot.gameObject.SetActive(true);
             bubbleText.text = text;
             bubbleText.ForceMeshUpdate();
-            FitBubbleHeight();
+            FitBubbleHeight(BalanceTextWidth());
             bubbleText.maxVisibleCharacters = 0;
             bubbleText.ForceMeshUpdate();
             int total = bubbleText.textInfo.characterCount;
