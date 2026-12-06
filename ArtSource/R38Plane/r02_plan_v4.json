@@ -847,8 +847,8 @@
   }
  ],
  "canvas": [
-  640,
-  1000
+  760,
+  1120
  ],
  "residual_ref": "deck",
  "residual_scale": 1.0,
@@ -951,5 +951,6 @@
     609
    ]
   ]
- ]
+ ],
+ "ground_offset_y": 120
 }

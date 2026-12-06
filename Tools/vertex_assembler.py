@@ -47,7 +47,7 @@ def main():
         # 固定画布：地面前角固定在画布底边中心（精灵 pivot 0.5,0）
         W, H = int(plan["canvas"][0]), int(plan["canvas"][1])
         ox = W / 2.0
-        oy = H - 1.0
+        oy = H - 1.0 - float(plan.get("ground_offset_y", 0))
     else:
         margin = 24
         miny = min(ys)
