@@ -57,7 +57,10 @@ public static class IsoRefRig
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Directional;
         light.intensity = 1.1f;
-        lightGo.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
+
+        float az = 45f * Mathf.Deg2Rad, el = 30f * Mathf.Deg2Rad;
+        Vector3 dir = new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Cos(el) * Mathf.Sin(az), Mathf.Sin(el));
+        lightGo.transform.rotation = Quaternion.LookRotation(-dir); // 从相机侧打光，三面可见
 
         var flatMat = new Material(Shader.Find("Standard")) { color = new Color(0.74f, 0.72f, 0.68f) };
         var whiteMat = new Material(Shader.Find("Unlit/Color")) { color = Color.white };
@@ -65,28 +68,49 @@ public static class IsoRefRig
         depthMat.SetFloat("_Near", 5.2f);
         depthMat.SetFloat("_Far", 6.8f);
 
-        float az = 45f * Mathf.Deg2Rad, el = 30f * Mathf.Deg2Rad;
-        Vector3 dir = new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Cos(el) * Mathf.Sin(az), Mathf.Sin(el));
-
         var report = new System.Text.StringBuilder();
+        var dims = new System.Text.StringBuilder();
+        dims.Append("{");
+        bool firstDim = true;
         foreach (Spec spec in Specs)
         {
             var model = BuildModel(root.transform, spec);
             var renderers = model.GetComponentsInChildren<Renderer>();
-            float top = spec.bodyH + spec.roofH;
-            Vector3 target = new Vector3(0f, 0f, top * 0.5f);
-            cam.orthographicSize = spec.canvasH / 1000f; // 500 px/单位，与贴图 PPU100×prefab0.2 一致
+            var b = renderers[0].bounds;
+            foreach (Renderer r in renderers) b.Encapsulate(r.bounds);
+            // 相机看向包围盒中心，按 500px/单位投影，留 10% 边距
+            Vector3 target = b.center;
             cam.transform.position = target + dir * 6f;
             cam.transform.LookAt(target, Vector3.forward);
+            float halfW = 0f, halfH = 0f;
+            var vm = cam.worldToCameraMatrix;
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 c = new Vector3(
+                    (i & 1) == 0 ? b.min.x : b.max.x,
+                    (i & 2) == 0 ? b.min.y : b.max.y,
+                    (i & 4) == 0 ? b.min.z : b.max.z);
+                Vector3 v = vm.MultiplyPoint3x4(c);
+                halfW = Mathf.Max(halfW, Mathf.Abs(v.x));
+                halfH = Mathf.Max(halfH, Mathf.Abs(v.y));
+            }
+            int w = RoundUp8(Mathf.Max(spec.canvasW, Mathf.CeilToInt(2f * halfW * 500f * 1.10f)));
+            int h = RoundUp8(Mathf.Max(spec.canvasH, Mathf.CeilToInt(2f * halfH * 500f * 1.10f)));
+            cam.orthographicSize = h / 1000f; // 500 px/单位，与贴图 PPU100×prefab0.2 一致
 
-            RenderPass(cam, renderers, whiteMat, spec, Path.Combine(outDir, spec.name + "_sil.png"));
-            RenderPass(cam, renderers, depthMat, spec, Path.Combine(outDir, spec.name + "_depth.png"));
+            RenderPass(cam, renderers, whiteMat, w, h, Path.Combine(outDir, spec.name + "_sil.png"));
+            RenderPass(cam, renderers, depthMat, w, h, Path.Combine(outDir, spec.name + "_depth.png"));
             light.enabled = true;
-            RenderPass(cam, renderers, flatMat, spec, Path.Combine(outDir, spec.name + "_flat.png"));
+            RenderPass(cam, renderers, flatMat, w, h, Path.Combine(outDir, spec.name + "_flat.png"));
             light.enabled = false;
-            report.AppendLine(spec.name + " ok");
+            report.AppendLine(spec.name + " ok " + w + "x" + h);
+            dims.Append(firstDim ? "" : ", ");
+            dims.Append("\"" + spec.name + "\": [" + w + ", " + h + "]");
+            firstDim = false;
             Object.DestroyImmediate(model);
         }
+        dims.Append("}");
+        File.WriteAllText(Path.Combine(outDir, "dims.json"), dims.ToString());
         Object.DestroyImmediate(root);
         Object.DestroyImmediate(camGo);
         Object.DestroyImmediate(lightGo);
@@ -149,16 +173,21 @@ public static class IsoRefRig
         return m;
     }
 
-    private static void RenderPass(Camera cam, Renderer[] renderers, Material mat, Spec spec, string path)
+    private static int RoundUp8(int n)
+    {
+        return ((n + 7) / 8) * 8;
+    }
+
+    private static void RenderPass(Camera cam, Renderer[] renderers, Material mat, int w, int h, string path)
     {
         foreach (Renderer r in renderers) r.sharedMaterial = mat;
-        var rt = new RenderTexture(spec.canvasW, spec.canvasH, 24, RenderTextureFormat.ARGB32);
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
         rt.Create();
         cam.targetTexture = rt;
         cam.Render();
         RenderTexture.active = rt;
-        var tex = new Texture2D(spec.canvasW, spec.canvasH, TextureFormat.RGB24, false);
-        tex.ReadPixels(new Rect(0, 0, spec.canvasW, spec.canvasH), 0, 0);
+        var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
         tex.Apply();
         RenderTexture.active = null;
         cam.targetTexture = null;

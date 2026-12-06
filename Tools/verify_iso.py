@@ -16,7 +16,6 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-from scipy.spatial import ConvexHull
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "ArtSource", "R38Verify")
@@ -80,26 +79,6 @@ def base_slopes(mask: np.ndarray) -> dict:
             "vertex": (vx, int(vy))}
 
 
-def vertical_edges(mask: np.ndarray, min_len: float = 40.0) -> int:
-    ys, xs = np.nonzero(mask)
-    pts = np.column_stack([xs, ys]).astype(float)
-    hull = ConvexHull(pts)
-    hv = pts[hull.vertices]
-    n = len(hv)
-    count = 0
-    for i in range(n):
-        p, q = hv[i], hv[(i + 1) % n]
-        dx, dy = q[0] - p[0], q[1] - p[1]
-        L = float(np.hypot(dx, dy))
-        if L < min_len:
-            continue
-        ang = math.degrees(math.atan2(dy, dx)) % 180.0
-        d = min(abs(ang - 90), 180 - abs(ang - 90))
-        if d <= 1.0:
-            count += 1
-    return count
-
-
 def dev(angle, target):
     d = abs(angle - target)
     return min(d, 180 - d)
@@ -111,23 +90,17 @@ def analyze(path: str) -> dict:
     if mask.sum() < 50:
         return {"path": os.path.relpath(path, ROOT), "error": "empty"}
     bs = base_slopes(mask)
-    vt = 0 if "Farmland" in path else (25 if "Tower" in path else 40)
-    va = vertical_edges(mask, vt) if vt > 0 else None
     la, ra = bs["left_angle"], bs["right_angle"]
     ok_l = la is not None and dev(la % 180, ISO) <= 2.0
     ok_r = ra is not None and dev(ra, ISO2) <= 2.0
-    # 平铺地块（农田）不要求竖直边；塔楼等允许更短的竖直边
-    flat_type = "Farmland" in path
-    v_required = 0 if flat_type else (25 if "Tower" in path else 40)
+    # 竖直边由 measure_edges.py 的实测线段判定（凸包会被屋檐遮挡漏检）
     return {
         "path": os.path.relpath(path, ROOT),
         "left_angle": la,
         "right_angle": ra,
         "left_pass": ok_l,
         "right_pass": ok_r,
-        "vertical_edges": va,
-        "vertical_pass": va is None or va > 0,
-        "pass": bool(ok_l and ok_r and (va is None or va > 0)),
+        "pass": bool(ok_l and ok_r),
     }
 
 
