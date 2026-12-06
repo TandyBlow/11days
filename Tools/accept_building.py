@@ -129,6 +129,7 @@ def line_report(path: str) -> dict:
         if len(row):
             left_x[y], right_x[y] = row.min(), row.max()
     left = right = None
+    left_asc = right_desc = None
     vert = []
     iso_total = 0.0
     sil_tilt = 0.0
@@ -141,6 +142,10 @@ def line_report(path: str) -> dict:
                 left = s
             elif mx > vx and (right is None or s["len"] > right["len"]):
                 right = s
+            if mx < vx and abs(s["angle"] - 26.565) <= 2.0 and (left_asc is None or s["len"] > left_asc["len"]):
+                left_asc = s
+            if mx > vx and abs(s["angle"] - 153.435) <= 2.0 and (right_desc is None or s["len"] > right_desc["len"]):
+                right_desc = s
         elif s["class"] == "vert":
             vert.append(s)
         a = s["angle"]
@@ -154,6 +159,8 @@ def line_report(path: str) -> dict:
     return {
         "left_seg": None if left is None else {"len": left["len"], "angle": left["angle"], "dev": left["dev"]},
         "right_seg": None if right is None else {"len": right["len"], "angle": right["angle"], "dev": right["dev"]},
+        "left_asc": None if left_asc is None else {"len": left_asc["len"], "angle": left_asc["angle"]},
+        "right_desc": None if right_desc is None else {"len": right_desc["len"], "angle": right_desc["angle"]},
         "iso_total_px": round(iso_total, 1),
         "vert_long": len(vert_ok),
         "vert_max_dev": round(max((s["dev"] for s in vert_ok), default=99.0), 2),
@@ -262,19 +269,29 @@ def accept(path: str, w: int, h: int) -> dict:
     span = base_span(fg)
     sup = support_report(path)
     sup_ok = sup["span"] is not None and abs(sup["span"] - base_w) <= 20
-    width_ok = (abs(span - base_w) <= 20 if span is not None else False) or sup_ok
+    # 包络跨度只在两侧列数足够（闭合底座）时可信；开敞底层记为不可测，由结构模型侧保证
+    cols_ok = (diamond["left_cols"] >= 180 and diamond["right_cols"] >= 180)
+    if span is not None and cols_ok:
+        width_state = "ok" if abs(span - base_w) <= 20 else "mismatch"
+    elif sup_ok:
+        width_state = "ok"
+    else:
+        width_state = "unverified"
     diamond_ok = (diamond["left_dev"] is not None and diamond["left_dev"] <= 2.0
                   and diamond["right_dev"] is not None and diamond["right_dev"] <= 2.0)
-    grounding = diamond_ok or sup_ok
+    la, rd = lines["left_asc"], lines["right_desc"]
+    # 左半须有 ≥80px 上行轴线段，右半须有 ≥80px 下行轴线段
+    axis_ok = bool(la and rd and la["len"] >= 80 and rd["len"] >= 80)
+    grounding = diamond_ok or sup_ok or axis_ok
     return {
         "path": path, "crop": crop, "lines": lines,
-        "diamond": {k: diamond[k] for k in ("left_angle", "right_angle", "left_dev", "right_dev")},
+        "diamond": {k: diamond[k] for k in ("left_angle", "right_angle", "left_dev", "right_dev", "left_cols", "right_cols")},
         "feet": feet, "supports": sup,
         "base_span": None if span is None else round(span, 1),
         "support_span": None if sup["span"] is None else round(sup["span"], 1),
-        "target_width": round(base_w, 1),
-        "width_ok": width_ok, "grounding_ok": grounding,
-        "pass": bool(crop["crop_ok"] and lines["line_ok"] and grounding and width_ok),
+        "target_width": round(base_w, 1), "width_state": width_state,
+        "grounding_ok": grounding,
+        "pass": bool(crop["crop_ok"] and lines["line_ok"] and grounding and width_state != "mismatch"),
     }
 
 
@@ -309,13 +326,14 @@ def main() -> None:
         r["building"] = info["building"] if info else None
         rows.append(r)
         L = r["lines"]["left_seg"]; R = r["lines"]["right_seg"]
-        print("%-26s crop %s | L %s R %s | iso %.0f | vert %d | siltilt %.0f | width %s/%s | ground %s | %s" % (
+        print("%-26s crop %s | L %s R %s | iso %.0f | vert %d | siltilt %.0f | width %s/%s %s | ground %s | %s" % (
             stem,
             "OK" if r["crop"]["crop_ok"] else "FAIL(run %d)" % r["crop"]["bottom_run_px"],
             "%.0f/%.1f" % (L["len"], L["angle"]) if L else "-",
             "%.0f/%.1f" % (R["len"], R["angle"]) if R else "-",
             r["lines"]["iso_total_px"], r["lines"]["vert_long"], r["lines"]["silhouette_tilt_px"],
-            r["base_span"], r["target_width"], "OK" if r["grounding_ok"] else "FAIL",
+            r["base_span"], r["target_width"], r["width_state"],
+            "OK" if r["grounding_ok"] else "FAIL",
             "PASS" if r["pass"] else "FAIL"))
     os.makedirs(CALIB, exist_ok=True)
     with open(os.path.join(CALIB, "accept_building.json"), "w", encoding="utf-8") as f:

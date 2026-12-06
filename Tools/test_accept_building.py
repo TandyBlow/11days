@@ -82,7 +82,7 @@ def main() -> None:
         print("%-18s expect %-5s got %-5s %s  [crop %s line %s ground %s width %s]" % (
             name, expect, r["pass"], "ok" if ok else "MISMATCH",
             r["crop"]["crop_ok"], r["lines"]["line_ok"],
-            r["grounding_ok"], r["width_ok"]))
+            r["grounding_ok"], r["width_state"]))
     print("%d/%d as expected" % (len(cases) - bad, len(cases)))
     sys.exit(1 if bad else 0)
 
