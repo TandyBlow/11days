@@ -1,0 +1,164 @@
+{
+ "A": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_measure.png",
+   "left_angle": 26.57,
+   "right_angle": 153.43,
+   "left_pass": true,
+   "right_pass": true,
+   "pass": true
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    106,
+    999
+   ],
+   "center_offset_x": -214,
+   "bottom_margin": 0,
+   "base_width": 603,
+   "scale_to_target": 0.939,
+   "width_deficit": 37.0,
+   "footprint_matches": false
+  }
+ },
+ "A_no_CN": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_no_CN_measure.png",
+   "left_angle": null,
+   "right_angle": 158.2,
+   "left_pass": false,
+   "right_pass": false,
+   "pass": false
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_no_CN_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    0,
+    999
+   ],
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "base_width": 603,
+   "scale_to_target": 0.939,
+   "width_deficit": 37.0,
+   "footprint_matches": false
+  }
+ },
+ "A_no_IP": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_no_IP_measure.png",
+   "left_angle": null,
+   "right_angle": 158.2,
+   "left_pass": false,
+   "right_pass": false,
+   "pass": false
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_no_IP_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    0,
+    999
+   ],
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "base_width": 603,
+   "scale_to_target": 0.939,
+   "width_deficit": 37.0,
+   "footprint_matches": false
+  }
+ },
+ "A_plain": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_plain_measure.png",
+   "left_angle": null,
+   "right_angle": 158.2,
+   "left_pass": false,
+   "right_pass": false,
+   "pass": false
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_A_plain_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    0,
+    999
+   ],
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "base_width": 603,
+   "scale_to_target": 0.939,
+   "width_deficit": 37.0,
+   "footprint_matches": false
+  }
+ },
+ "inpaint_deck": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_inpaint_deck_measure.png",
+   "left_angle": null,
+   "right_angle": 158.2,
+   "left_pass": false,
+   "right_pass": false,
+   "pass": false
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_inpaint_deck_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    0,
+    999
+   ],
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "base_width": 602,
+   "scale_to_target": 0.94,
+   "width_deficit": 36.0,
+   "footprint_matches": false
+  }
+ },
+ "cheyenne": {
+  "verify_iso": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_cheyenne_measure.png",
+   "left_angle": 26.57,
+   "right_angle": 153.43,
+   "left_pass": true,
+   "right_pass": true,
+   "pass": true
+  },
+  "calibrate": {
+   "path": "ArtSource\\R38Plane\\spike\\hut_cheyenne_measure.png",
+   "canvas": [
+    640,
+    1000
+   ],
+   "vertex": [
+    108,
+    999
+   ],
+   "center_offset_x": -212,
+   "bottom_margin": 0,
+   "base_width": 602,
+   "scale_to_target": 0.94,
+   "width_deficit": 36.0,
+   "footprint_matches": false
+  }
+ }
+}
