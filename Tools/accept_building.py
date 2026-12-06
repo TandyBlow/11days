@@ -7,6 +7,7 @@
 2. 实际线段：≥1 条 ≥40px 竖直线（偏差 ≤1°）；轴线段总长 ≥100px；
    贴剪影的 1.5–6° 歪竖线仅报告（曲边会被霍夫拟合成长弦，不作否决）
 3. 接地：菱形法通过，或实测支撑脚（前景连通块最低点）落在预期地格角 ±15px 内
+5. 平地图层（农田）加 --flat 免竖线项，其余同标准。
 4. 底座宽：下缘包络实测跨度与 (w+h)/2×141.5 差 ≤20px（开敞结构用支撑点跨度）
 用法：python Tools/accept_building.py <png...> [--size WxH] [--building 平房]
 输出：表格 + ArtSource/R38Calib/accept_building.json
@@ -114,7 +115,7 @@ def crop_report(fg: np.ndarray) -> dict:
     }
 
 
-def line_report(path: str) -> dict:
+def line_report(path: str, flat: bool = False) -> dict:
     e = measure_edges.measure(path)
     w, h = e["size"]
     m = foreground(path)
@@ -155,7 +156,7 @@ def line_report(path: str) -> dict:
             if abs(mx - left_x[my]) <= 10 or abs(mx - right_x[my]) <= 10:
                 sil_tilt += s["len"]
     vert_ok = [s for s in vert if s["len"] >= 40 and s["dev"] <= 1.0]
-    line_ok = bool(vert_ok and iso_total >= 100.0)
+    line_ok = bool((flat or vert_ok) and iso_total >= 100.0)
     return {
         "left_seg": None if left is None else {"len": left["len"], "angle": left["angle"], "dev": left["dev"]},
         "right_seg": None if right is None else {"len": right["len"], "angle": right["angle"], "dev": right["dev"]},
@@ -259,11 +260,11 @@ def support_report(path: str) -> dict:
     return {"span": span, "points": [[round(x), int(y)] for x, y in reps]}
 
 
-def accept(path: str, w: int, h: int) -> dict:
+def accept(path: str, w: int, h: int, flat: bool = False) -> dict:
     base_w = (w + h) / 2.0 * CELL_PX
     fg = foreground(path)
     crop = crop_report(fg)
-    lines = line_report(path)
+    lines = line_report(path, flat)
     diamond = check_diamond.check(path)
     feet = feet_report(fg, base_w)
     span = base_span(fg)
@@ -299,6 +300,7 @@ def main() -> None:
     files = [a for a in sys.argv[1:] if not a.startswith("--")]
     size = None
     building = None
+    flat = "--flat" in sys.argv[1:]
     for a in sys.argv[1:]:
         if a.startswith("--size="):
             w, h = a.split("=", 1)[1].split("x")
@@ -322,7 +324,7 @@ def main() -> None:
         else:
             print("%-40s no BuildingData match, need --size or --building" % stem)
             continue
-        r = accept(p, *dims)
+        r = accept(p, *dims, flat=flat)
         r["building"] = info["building"] if info else None
         rows.append(r)
         L = r["lines"]["left_seg"]; R = r["lines"]["right_seg"]
