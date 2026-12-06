@@ -5,7 +5,7 @@
 - 按真实占地缩放：底座菱形宽 566px（4 格 × 0.2 × √2 × 500px/单位）
 - R30 分级（亮度/对比/饱和/暖色）
 - 5px 接触线
-- 落到 640×canvasH 画布，底座底角对齐画布底边中心（pivot 0.5,0）
+- 落到生成尺寸画布（= 灰模尺寸），底座底角对齐画布底边中心（pivot 0.5,0）
 - 输出到 Assets/Sprites/<name>.png（.meta 保留），并另存 ArtSource/R38Out/<name>.png 供复核
 """
 from __future__ import annotations
