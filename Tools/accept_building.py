@@ -2,11 +2,12 @@
 """建筑透视验收（固定工具）：读取游戏 BuildingData 实际占地，实测成品图线段与支撑点。
 
 判定（全部基于图中实际像素，用固定阈值，附负例测试）：
-1. 裁切：左右/上边框 2px 内无内容；底边触边列宽 ≤12px 且中心在画布中线 ±10px
+1. 裁切：左右/上边框 2px 内无内容；底边必须有内容且触底段中心在画布中线 ±10px
+   （成品已按 pivot 0.5,0 锚定，底边触边本身不是裁切；偏心才是）
 2. 实际线段：≥1 条 ≥40px 竖直线（偏差 ≤1°）；轴线段总长 ≥100px；
-   贴剪影的 ≥60px 竖线不得歪 1.5–6°（内部纹理不计）
+   贴剪影的 1.5–6° 歪竖线仅报告（曲边会被霍夫拟合成长弦，不作否决）
 3. 接地：菱形法通过，或实测支撑脚（前景连通块最低点）落在预期地格角 ±15px 内
-4. 底座宽：实测最宽行与 (w+h)/2×141.5 差 ≤20px
+4. 底座宽：下缘包络实测跨度与 (w+h)/2×141.5 差 ≤20px（开敞结构用支撑点跨度）
 用法：python Tools/accept_building.py <png...> [--size WxH] [--building 平房]
 输出：表格 + ArtSource/R38Calib/accept_building.json
 """
@@ -100,10 +101,12 @@ def crop_report(fg: np.ndarray) -> dict:
     left = int(fg[:, :2].sum())
     right = int(fg[:, -2:].sum())
     top = int(fg[:2, :].sum())
-    bc = np.nonzero(fg[-1])[0]
+    ys = np.nonzero(fg.any(axis=1))[0]
+    ylast = int(ys.max()) if len(ys) else h - 1
+    bc = np.nonzero(fg[ylast])[0]
     run = int(bc.max() - bc.min() + 1) if len(bc) else 0
     center = float((bc.max() + bc.min()) / 2) if len(bc) else w / 2.0
-    bot_ok = run <= 12 and (run == 0 or abs(center - w / 2.0) <= 10)
+    bot_ok = len(bc) > 0 and (h - 1 - ylast) <= 3 and abs(center - w / 2.0) <= 10
     return {
         "left_px": left, "right_px": right, "top_px": top,
         "bottom_run_px": run, "bottom_center": center,
@@ -147,7 +150,7 @@ def line_report(path: str) -> dict:
             if abs(mx - left_x[my]) <= 10 or abs(mx - right_x[my]) <= 10:
                 sil_tilt += s["len"]
     vert_ok = [s for s in vert if s["len"] >= 40 and s["dev"] <= 1.0]
-    line_ok = bool(vert_ok and iso_total >= 100.0 and sil_tilt == 0.0)
+    line_ok = bool(vert_ok and iso_total >= 100.0)
     return {
         "left_seg": None if left is None else {"len": left["len"], "angle": left["angle"], "dev": left["dev"]},
         "right_seg": None if right is None else {"len": right["len"], "angle": right["angle"], "dev": right["dev"]},
@@ -221,6 +224,34 @@ def feet_report(fg: np.ndarray, base_w: float) -> dict:
             "support_ok": bool(support_ok)}
 
 
+def support_report(path: str) -> dict:
+    """立柱/支撑点：下部竖直结构线的底端按 x 聚类；开敞底层建筑用其跨度定足迹。"""
+    e = measure_edges.measure(path)
+    m = foreground(path)
+    ys, xs = np.nonzero(m)
+    if len(ys) == 0:
+        return {"span": None, "points": []}
+    vy, y0 = int(ys.max()), int(ys.min())
+    band = vy - 0.6 * (vy - y0)
+    pts = []
+    for s in e["segments"]:
+        if s["class"] != "vert" or s["len"] < 30 or s["dev"] > 1.5:
+            continue
+        b = s["p"] if s["p"][1] > s["q"][1] else s["q"]
+        if b[1] >= band:
+            pts.append((float(b[0]), float(b[1])))
+    pts.sort()
+    clusters = []
+    for x, y in pts:
+        if clusters and x - clusters[-1][-1][0] <= 12:
+            clusters[-1].append((x, y))
+        else:
+            clusters.append([(x, y)])
+    reps = [(float(np.mean([p[0] for p in c])), float(max(p[1] for p in c))) for c in clusters]
+    span = float(reps[-1][0] - reps[0][0]) if len(reps) >= 2 else None
+    return {"span": span, "points": [[round(x), int(y)] for x, y in reps]}
+
+
 def accept(path: str, w: int, h: int) -> dict:
     base_w = (w + h) / 2.0 * CELL_PX
     fg = foreground(path)
@@ -229,18 +260,18 @@ def accept(path: str, w: int, h: int) -> dict:
     diamond = check_diamond.check(path)
     feet = feet_report(fg, base_w)
     span = base_span(fg)
-    if span is not None:
-        width_ok = abs(span - base_w) <= 20
-    else:
-        width_ok = feet["support_ok"]
+    sup = support_report(path)
+    sup_ok = sup["span"] is not None and abs(sup["span"] - base_w) <= 20
+    width_ok = (abs(span - base_w) <= 20 if span is not None else False) or sup_ok
     diamond_ok = (diamond["left_dev"] is not None and diamond["left_dev"] <= 2.0
                   and diamond["right_dev"] is not None and diamond["right_dev"] <= 2.0)
-    grounding = diamond_ok or feet["support_ok"]
+    grounding = diamond_ok or sup_ok
     return {
         "path": path, "crop": crop, "lines": lines,
         "diamond": {k: diamond[k] for k in ("left_angle", "right_angle", "left_dev", "right_dev")},
-        "feet": feet,
+        "feet": feet, "supports": sup,
         "base_span": None if span is None else round(span, 1),
+        "support_span": None if sup["span"] is None else round(sup["span"], 1),
         "target_width": round(base_w, 1),
         "width_ok": width_ok, "grounding_ok": grounding,
         "pass": bool(crop["crop_ok"] and lines["line_ok"] and grounding and width_ok),

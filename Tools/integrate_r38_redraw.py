@@ -147,13 +147,18 @@ def contact_line(rgba: Image.Image, band: int = 5, strength: float = 0.5, ink=(2
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
-def integrate(name: str, gen_path: str) -> str:
+def integrate(name: str, gen_path: str, target_scale: float | None = None) -> str:
     canvas_w, canvas_h = CANVAS[name]
     src = Image.open(gen_path).convert("RGB")
-    sil_struct = os.path.join(ROOT, "ArtSource", "R38Struct", name + "_sil.png")
-    sil_grey = os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png")
-    sil_use = sil_struct if os.path.exists(sil_struct) else sil_grey
-    alpha = foreground_alpha(src, sil_use)
+    plan_mode = target_scale is not None
+    if plan_mode:
+        # 世界单位拼合稿：几何已正确，不缩放、不加剪影约束
+        alpha = foreground_alpha(src)
+    else:
+        sil_struct = os.path.join(ROOT, "ArtSource", "R38Struct", name + "_sil.png")
+        sil_grey = os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png")
+        sil_use = sil_struct if os.path.exists(sil_struct) else sil_grey
+        alpha = foreground_alpha(src, sil_use)
     rgba = src.convert("RGBA")
     rgba.putalpha(Image.fromarray(alpha))
 
@@ -162,36 +167,45 @@ def integrate(name: str, gen_path: str) -> str:
         raise SystemExit("empty foreground " + name)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     crop0 = rgba.crop((x0, y0, x1 + 1, y1 + 1))
-    # 目标底宽：结构模式下用结构模型自身底宽，否则 566
-    target_w = BASE_WIDTH
-    if os.path.exists(sil_struct):
-        target_w = calibrate_r38.calibrate(sil_struct)["base_width"]
-    scale = target_w / max(1, base_width(alpha))
-    # 与验收器同法的收敛修正
-    crop = crop0
-    for _ in range(5):
-        new_size = (max(1, int(round(crop0.width * scale))), max(1, int(round(crop0.height * scale))))
-        if new_size == crop.size:
-            break
-        crop = crop0.resize(new_size, Image.LANCZOS)
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
-            tmp = tf.name
-        crop.save(tmp)
-        m = calibrate_r38.calibrate(tmp)["base_width"]
-        os.remove(tmp)
-        if abs(m - target_w) <= 2:
-            break
-        scale *= target_w / max(1, m)
+    if plan_mode:
+        scale = float(target_scale)
+        crop = crop0 if scale == 1.0 else crop0.resize(
+            (max(1, round(crop0.width * scale)), max(1, round(crop0.height * scale))), Image.LANCZOS)
+    else:
+        target_w = BASE_WIDTH
+        scale = target_w / max(1, base_width(alpha))
+        crop = crop0
+        # 与验收器同法的收敛修正；度量失真或尺寸失控时停止
+        for _ in range(5):
+            new_size = (max(1, int(round(crop0.width * scale))), max(1, int(round(crop0.height * scale))))
+            if new_size == crop.size:
+                break
+            if max(new_size) > 4096:
+                print("warn: scale capped at", scale)
+                break
+            crop = crop0.resize(new_size, Image.LANCZOS)
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+                tmp = tf.name
+            crop.save(tmp)
+            m = calibrate_r38.calibrate(tmp)["base_width"]
+            os.remove(tmp)
+            if m < 64 or abs(m - target_w) <= 2:
+                break
+            scale *= target_w / max(1, m)
 
     graded = grade(crop.convert("RGB"), R30.get(name, R30["default"]))
     graded.putalpha(crop.getchannel("A"))
     graded = watercolor_pass(graded)
     crop = contact_line(graded)
 
-    canvas_w = max(canvas_w, crop.width)
+    # 锚定：最低内容点置于画布底边中点（pivot 0.5,0）
+    a = np.asarray(crop.getchannel("A"))
+    row = np.nonzero(a[-1] > 128)[0]
+    x_bot = float(row.mean()) if len(row) else crop.width / 2.0
+    canvas_w = max(canvas_w, crop.width + 6, 2 * int(max(x_bot, crop.width - 1 - x_bot)) + 7)
     canvas_h = max(canvas_h, crop.height)
     canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
-    px = (canvas_w - crop.width) // 2
+    px = int(round(canvas_w / 2.0 - x_bot))
     py = canvas_h - crop.height
     canvas.alpha_composite(crop, (px, py))
     os.makedirs(OUT, exist_ok=True)

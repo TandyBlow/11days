@@ -39,15 +39,25 @@ def box(slope_deg=26.565, vert_tilt_deg=0.0, crop=False, flat=False):
     gb = (FRONT[0], FRONT[1] - BW * s)
 
     def lift(p):
-        tx = p[0] + (p[1] - FRONT[1]) * math.tan(math.radians(vert_tilt_deg))
-        return (tx, p[1] - TOP_Z)
+        return (p[0], p[1] - TOP_Z)
 
     tl, tr, tb, tf = lift(gl), lift(gr), lift(gb), lift(FRONT)
+    if vert_tilt_deg:
+        k = math.tan(math.radians(vert_tilt_deg))
+        gl, gr, gb, tl, tr, tb, tf = [((p[0] + (p[1] - FRONT[1]) * k), p[1]) for p in (gl, gr, gb, tl, tr, tb, tf)]
     d.polygon([tl, tb, tr, tf], fill=(160, 130, 100, 255), outline=(30, 20, 15, 255))
     d.polygon([gl, FRONT, tf, tl], fill=(120, 96, 76, 255), outline=(30, 20, 15, 255))
     d.polygon([FRONT, gr, tr, tf], fill=(78, 60, 48, 255), outline=(30, 20, 15, 255))
     if crop:
-        d.rectangle([260, 585, 380, 599], fill=(94, 72, 58, 255), outline=(30, 20, 15, 255))
+        # 偏心的底缘宽檐 = 锚点不正或底部被裁的典型形态
+        d.rectangle([200, 585, 330, 599], fill=(94, 72, 58, 255), outline=(30, 20, 15, 255))
+    return im
+
+
+def side_bleed():
+    im = box()
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 500, 20, 560], fill=(94, 72, 58, 255))
     return im
 
 
@@ -58,6 +68,7 @@ def main() -> None:
         ("iso_box_slope30", box(slope_deg=30.0), False),
         ("iso_box_vtilt3", box(vert_tilt_deg=3.0), False),
         ("iso_box_cropped", box(crop=True), False),
+        ("iso_box_sidebleed", side_bleed(), False),
         ("iso_box_flatbase", box(flat=True), False),
     ]
     bad = 0

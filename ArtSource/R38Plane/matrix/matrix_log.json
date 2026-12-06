@@ -1,0 +1,899 @@
+{
+ "params": {
+  "steps": 28,
+  "cfg": 6.0,
+  "denoise": 0.42,
+  "ip_adapter": 0.55,
+  "lineart_cn": 0.55,
+  "lineart_end_percent": 0.85,
+  "seeds": [
+   380401,
+   380402,
+   380403
+  ],
+  "prompt": "hand-painted watercolor repair of the given isometric building, preserve every structural line and proportion, restore natural material edges and brushwork, soft paper grain, muted earthy palette",
+  "neg": "changed architecture, extra beams, straight hard edges, patchwork, collage, warped perspective, glossy 3d render, text, watermark",
+  "paper": [
+   245,
+   238,
+   225
+  ]
+ },
+ "baseline": {
+  "hut": {
+   "assembly": {
+    "name": "hut_assembly",
+    "canvas": [
+     640,
+     1000
+    ],
+    "left_angle": 26.57,
+    "right_angle": null,
+    "left_dev": 0.0,
+    "right_dev": null,
+    "left_cols": 139,
+    "right_cols": 14,
+    "vertex": [
+     221,
+     999
+    ],
+    "base_width": 601,
+    "width_deficit": 35.0,
+    "footprint_matches": false,
+    "center_offset_x": -211,
+    "bottom_margin": 0,
+    "bbox": [
+     0,
+     154,
+     620,
+     999
+    ],
+    "edges_touched": [
+     "left",
+     "bottom"
+    ],
+    "bbox_touches_edge": true,
+    "source": "ArtSource/R38Plane/r02_v4_raw.png"
+   },
+   "original": {
+    "name": "hut_original",
+    "canvas": [
+     512,
+     671
+    ],
+    "left_angle": 177.95,
+    "right_angle": 175.91,
+    "left_dev": 151.39,
+    "right_dev": 22.48,
+    "left_cols": 104,
+    "right_cols": 63,
+    "vertex": [
+     251,
+     669
+    ],
+    "base_width": 299,
+    "width_deficit": -267.0,
+    "footprint_matches": false,
+    "center_offset_x": -6,
+    "bottom_margin": 1,
+    "bbox": [
+     2,
+     1,
+     510,
+     669
+    ],
+    "edges_touched": [],
+    "bbox_touches_edge": false,
+    "source": "Assets/Sprites/Resident_02_final.png"
+   }
+  },
+  "fishshop": {
+   "assembly": {
+    "name": "fishshop_assembly",
+    "canvas": [
+     700,
+     640
+    ],
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229,
+    "vertex": [
+     350,
+     639
+    ],
+    "base_width": 566,
+    "width_deficit": 0.0,
+    "footprint_matches": true,
+    "center_offset_x": 0,
+    "bottom_margin": 0,
+    "bbox": [
+     67,
+     38,
+     632,
+     639
+    ],
+    "edges_touched": [
+     "bottom"
+    ],
+    "bbox_touches_edge": true,
+    "source": "ArtSource/R38Plane/r04_v2_raw.png"
+   },
+   "original": {
+    "name": "fishshop_original",
+    "canvas": [
+     512,
+     489
+    ],
+    "left_angle": 29.74,
+    "right_angle": 147.26,
+    "left_dev": 3.18,
+    "right_dev": 6.17,
+    "left_cols": 198,
+    "right_cols": 217,
+    "vertex": [
+     253,
+     484
+    ],
+    "base_width": 393,
+    "width_deficit": -173.0,
+    "footprint_matches": false,
+    "center_offset_x": -5,
+    "bottom_margin": 4,
+    "bbox": [
+     3,
+     3,
+     507,
+     484
+    ],
+    "edges_touched": [],
+    "bbox_touches_edge": false,
+    "source": "Assets/Sprites/Shop_4.png"
+   }
+  }
+ },
+ "runs": [
+  {
+   "name": "hut_V1_380401",
+   "seed": 380401,
+   "variant": "V1",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 68.8
+  },
+  {
+   "name": "hut_V1_380402",
+   "seed": 380402,
+   "variant": "V1",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 52.9
+  },
+  {
+   "name": "hut_V1_380403",
+   "seed": 380403,
+   "variant": "V1",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 54.7
+  },
+  {
+   "name": "fishshop_V1_380401",
+   "seed": 380401,
+   "variant": "V1",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 60.5
+  },
+  {
+   "name": "fishshop_V1_380402",
+   "seed": 380402,
+   "variant": "V1",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 55.0
+  },
+  {
+   "name": "fishshop_V1_380403",
+   "seed": 380403,
+   "variant": "V1",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 54.8
+  },
+  {
+   "name": "hut_V2_380401",
+   "seed": 380401,
+   "variant": "V2",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 71.1
+  },
+  {
+   "name": "hut_V2_380402",
+   "seed": 380402,
+   "variant": "V2",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 45.2
+  },
+  {
+   "name": "hut_V2_380403",
+   "seed": 380403,
+   "variant": "V2",
+   "building": "hut",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 77.9
+  },
+  {
+   "name": "fishshop_V2_380401",
+   "seed": 380401,
+   "variant": "V2",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 64.6
+  },
+  {
+   "name": "fishshop_V2_380402",
+   "seed": 380402,
+   "variant": "V2",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 71.6
+  },
+  {
+   "name": "fishshop_V2_380403",
+   "seed": 380403,
+   "variant": "V2",
+   "building": "fishshop",
+   "checkpoint": "CHEYENNE_v22_VAE_baked.safetensors",
+   "wall_s": 75.2
+  },
+  {
+   "name": "hut_V3_380401",
+   "seed": 380401,
+   "variant": "V3",
+   "building": "hut",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 75.7
+  },
+  {
+   "name": "hut_V3_380402",
+   "seed": 380402,
+   "variant": "V3",
+   "building": "hut",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 49.8
+  },
+  {
+   "name": "hut_V3_380403",
+   "seed": 380403,
+   "variant": "V3",
+   "building": "hut",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 46.2
+  },
+  {
+   "name": "fishshop_V3_380401",
+   "seed": 380401,
+   "variant": "V3",
+   "building": "fishshop",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 60.1
+  },
+  {
+   "name": "fishshop_V3_380402",
+   "seed": 380402,
+   "variant": "V3",
+   "building": "fishshop",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 46.1
+  },
+  {
+   "name": "fishshop_V3_380403",
+   "seed": 380403,
+   "variant": "V3",
+   "building": "fishshop",
+   "checkpoint": "sd_xl_base_1.0.safetensors",
+   "wall_s": 48.8
+  }
+ ],
+ "measure": {
+  "hut_V1_380401": {
+   "name": "hut_V1_380401",
+   "canvas": [
+    512,
+    664
+   ],
+   "left_angle": 160.35,
+   "right_angle": 165.96,
+   "left_dev": 133.78,
+   "right_dev": 12.53,
+   "left_cols": 101,
+   "right_cols": 78,
+   "vertex": [
+    232,
+    663
+   ],
+   "base_width": 406,
+   "width_deficit": -160.0,
+   "footprint_matches": false,
+   "center_offset_x": -24,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    0,
+    511,
+    663
+   ],
+   "edges_touched": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V1_380402": {
+   "name": "hut_V1_380402",
+   "canvas": [
+    512,
+    664
+   ],
+   "left_angle": 169.88,
+   "right_angle": 175.91,
+   "left_dev": 143.31,
+   "right_dev": 22.48,
+   "left_cols": 104,
+   "right_cols": 63,
+   "vertex": [
+    250,
+    663
+   ],
+   "base_width": 395,
+   "width_deficit": -171.0,
+   "footprint_matches": false,
+   "center_offset_x": -19,
+   "bottom_margin": 0,
+   "bbox": [
+    1,
+    0,
+    509,
+    663
+   ],
+   "edges_touched": [
+    "top",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V1_380403": {
+   "name": "hut_V1_380403",
+   "canvas": [
+    512,
+    664
+   ],
+   "left_angle": 0.0,
+   "right_angle": null,
+   "left_dev": 26.57,
+   "right_dev": null,
+   "left_cols": 71,
+   "right_cols": 0,
+   "vertex": [
+    510,
+    663
+   ],
+   "base_width": 299,
+   "width_deficit": -267.0,
+   "footprint_matches": false,
+   "center_offset_x": 254,
+   "bottom_margin": 0,
+   "bbox": [
+    3,
+    0,
+    511,
+    663
+   ],
+   "edges_touched": [
+    "top",
+    "right",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V1_380401": {
+   "name": "fishshop_V1_380401",
+   "canvas": [
+    512,
+    488
+   ],
+   "left_angle": 29.74,
+   "right_angle": 147.26,
+   "left_dev": 3.18,
+   "right_dev": 6.17,
+   "left_cols": 230,
+   "right_cols": 159,
+   "vertex": [
+    311,
+    487
+   ],
+   "base_width": 389,
+   "width_deficit": -177.0,
+   "footprint_matches": false,
+   "center_offset_x": 54,
+   "bottom_margin": 0,
+   "bbox": [
+    2,
+    3,
+    509,
+    487
+   ],
+   "edges_touched": [
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V1_380402": {
+   "name": "fishshop_V1_380402",
+   "canvas": [
+    512,
+    488
+   ],
+   "left_angle": null,
+   "right_angle": 29.74,
+   "left_dev": null,
+   "right_dev": 123.69,
+   "left_cols": 0,
+   "right_cols": 112,
+   "vertex": [
+    6,
+    487
+   ],
+   "base_width": 389,
+   "width_deficit": -177.0,
+   "footprint_matches": false,
+   "center_offset_x": -256,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    0,
+    511,
+    487
+   ],
+   "edges_touched": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V1_380403": {
+   "name": "fishshop_V1_380403",
+   "canvas": [
+    512,
+    488
+   ],
+   "left_angle": 29.74,
+   "right_angle": 156.8,
+   "left_dev": 3.18,
+   "right_dev": 3.37,
+   "left_cols": 225,
+   "right_cols": 198,
+   "vertex": [
+    273,
+    487
+   ],
+   "base_width": 414,
+   "width_deficit": -152.0,
+   "footprint_matches": false,
+   "center_offset_x": 8,
+   "bottom_margin": 0,
+   "bbox": [
+    2,
+    0,
+    511,
+    487
+   ],
+   "edges_touched": [
+    "top",
+    "right",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V2_380401": {
+   "name": "hut_V2_380401",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": 23.2,
+   "right_angle": null,
+   "left_dev": 3.37,
+   "right_dev": null,
+   "left_cols": 125,
+   "right_cols": 5,
+   "vertex": [
+    167,
+    999
+   ],
+   "base_width": 603,
+   "width_deficit": 37.0,
+   "footprint_matches": false,
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    152,
+    622,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V2_380402": {
+   "name": "hut_V2_380402",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": 107.65,
+   "right_angle": null,
+   "left_dev": 81.09,
+   "right_dev": null,
+   "left_cols": 41,
+   "right_cols": 0,
+   "vertex": [
+    334,
+    999
+   ],
+   "base_width": 601,
+   "width_deficit": 35.0,
+   "footprint_matches": false,
+   "center_offset_x": -236,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    149,
+    621,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V2_380403": {
+   "name": "hut_V2_380403",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": 26.57,
+   "right_angle": null,
+   "left_dev": 0.0,
+   "right_dev": null,
+   "left_cols": 77,
+   "right_cols": 38,
+   "vertex": [
+    98,
+    999
+   ],
+   "base_width": 602,
+   "width_deficit": 36.0,
+   "footprint_matches": false,
+   "center_offset_x": -243,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    151,
+    621,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V2_380401": {
+   "name": "fishshop_V2_380401",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": 26.57,
+   "right_angle": 153.43,
+   "left_dev": 0.0,
+   "right_dev": 0.0,
+   "left_cols": 230,
+   "right_cols": 229,
+   "vertex": [
+    345,
+    639
+   ],
+   "base_width": 566,
+   "width_deficit": 0.0,
+   "footprint_matches": true,
+   "center_offset_x": -6,
+   "bottom_margin": 0,
+   "bbox": [
+    63,
+    41,
+    632,
+    639
+   ],
+   "edges_touched": [
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V2_380402": {
+   "name": "fishshop_V2_380402",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": 26.57,
+   "right_angle": 153.43,
+   "left_dev": 0.0,
+   "right_dev": 0.0,
+   "left_cols": 230,
+   "right_cols": 229,
+   "vertex": [
+    347,
+    638
+   ],
+   "base_width": 567,
+   "width_deficit": 1.0,
+   "footprint_matches": true,
+   "center_offset_x": -2,
+   "bottom_margin": 1,
+   "bbox": [
+    63,
+    38,
+    631,
+    638
+   ],
+   "edges_touched": [],
+   "bbox_touches_edge": false
+  },
+  "fishshop_V2_380403": {
+   "name": "fishshop_V2_380403",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": 26.57,
+   "right_angle": 153.43,
+   "left_dev": 0.0,
+   "right_dev": 0.0,
+   "left_cols": 230,
+   "right_cols": 229,
+   "vertex": [
+    344,
+    637
+   ],
+   "base_width": 567,
+   "width_deficit": 1.0,
+   "footprint_matches": true,
+   "center_offset_x": -6,
+   "bottom_margin": 2,
+   "bbox": [
+    62,
+    37,
+    632,
+    637
+   ],
+   "edges_touched": [],
+   "bbox_touches_edge": false
+  },
+  "hut_V3_380401": {
+   "name": "hut_V3_380401",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": null,
+   "right_angle": null,
+   "left_dev": null,
+   "right_dev": null,
+   "left_cols": 31,
+   "right_cols": 0,
+   "vertex": [
+    319,
+    999
+   ],
+   "base_width": 603,
+   "width_deficit": 37.0,
+   "footprint_matches": false,
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    153,
+    639,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "right",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V3_380402": {
+   "name": "hut_V3_380402",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": null,
+   "right_angle": null,
+   "left_dev": null,
+   "right_dev": null,
+   "left_cols": 29,
+   "right_cols": 0,
+   "vertex": [
+    300,
+    999
+   ],
+   "base_width": 601,
+   "width_deficit": 35.0,
+   "footprint_matches": false,
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    154,
+    621,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "hut_V3_380403": {
+   "name": "hut_V3_380403",
+   "canvas": [
+    640,
+    1000
+   ],
+   "left_angle": null,
+   "right_angle": null,
+   "left_dev": null,
+   "right_dev": null,
+   "left_cols": 32,
+   "right_cols": 0,
+   "vertex": [
+    318,
+    999
+   ],
+   "base_width": 602,
+   "width_deficit": 36.0,
+   "footprint_matches": false,
+   "center_offset_x": -320,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    153,
+    636,
+    999
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V3_380401": {
+   "name": "fishshop_V3_380401",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": null,
+   "right_angle": 18.39,
+   "left_dev": null,
+   "right_dev": 135.05,
+   "left_cols": 0,
+   "right_cols": 154,
+   "vertex": [
+    174,
+    639
+   ],
+   "base_width": 565,
+   "width_deficit": -1.0,
+   "footprint_matches": true,
+   "center_offset_x": -348,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    41,
+    632,
+    639
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V3_380402": {
+   "name": "fishshop_V3_380402",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": null,
+   "right_angle": 19.65,
+   "left_dev": null,
+   "right_dev": 133.78,
+   "left_cols": 0,
+   "right_cols": 156,
+   "vertex": [
+    174,
+    639
+   ],
+   "base_width": 567,
+   "width_deficit": 1.0,
+   "footprint_matches": true,
+   "center_offset_x": -348,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    39,
+    631,
+    639
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  },
+  "fishshop_V3_380403": {
+   "name": "fishshop_V3_380403",
+   "canvas": [
+    696,
+    640
+   ],
+   "left_angle": null,
+   "right_angle": 26.57,
+   "left_dev": null,
+   "right_dev": 126.87,
+   "left_cols": 0,
+   "right_cols": 92,
+   "vertex": [
+    0,
+    639
+   ],
+   "base_width": 568,
+   "width_deficit": 2.0,
+   "footprint_matches": true,
+   "center_offset_x": -348,
+   "bottom_margin": 0,
+   "bbox": [
+    0,
+    38,
+    631,
+    639
+   ],
+   "edges_touched": [
+    "left",
+    "bottom"
+   ],
+   "bbox_touches_edge": true
+  }
+ },
+ "total_wall_s": 1088.0
+}
