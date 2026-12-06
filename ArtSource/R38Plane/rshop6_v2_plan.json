@@ -1,0 +1,502 @@
+{
+ "vertices": [
+  {
+   "name": "ground_front",
+   "world": [
+    0.4,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "g_l",
+   "world": [
+    -0.4,
+    0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "g_r",
+   "world": [
+    0.4,
+    -0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "g_b",
+   "world": [
+    -0.4,
+    -0.4,
+    0.0
+   ]
+  },
+  {
+   "name": "lw_bl",
+   "world": [
+    -0.32,
+    0.18,
+    0.0
+   ]
+  },
+  {
+   "name": "corner_0",
+   "world": [
+    0.22,
+    0.18,
+    0.0
+   ]
+  },
+  {
+   "name": "corner_t",
+   "world": [
+    0.22,
+    0.18,
+    0.58
+   ]
+  },
+  {
+   "name": "lw_tl",
+   "world": [
+    -0.32,
+    0.18,
+    0.58
+   ]
+  },
+  {
+   "name": "rw_bb",
+   "world": [
+    0.22,
+    -0.38,
+    0.0
+   ]
+  },
+  {
+   "name": "rw_tb",
+   "world": [
+    0.22,
+    -0.38,
+    0.58
+   ]
+  },
+  {
+   "name": "roof_eb",
+   "world": [
+    0.28,
+    -0.38,
+    0.60451
+   ]
+  },
+  {
+   "name": "apex",
+   "world": [
+    -0.06399,
+    0.18,
+    0.85407
+   ]
+  },
+  {
+   "name": "roof_rb",
+   "world": [
+    -0.06399,
+    -0.38,
+    0.85407
+   ]
+  },
+  {
+   "name": "gext_barrel_0",
+   "world": [
+    -0.34173,
+    0.45082,
+    0.0
+   ]
+  },
+  {
+   "name": "gext_barrel_1",
+   "world": [
+    -0.20778,
+    0.31687,
+    0.0
+   ]
+  },
+  {
+   "name": "gext_barrel_2",
+   "world": [
+    -0.51323,
+    0.01142,
+    0.0
+   ]
+  },
+  {
+   "name": "gext_barrel_3",
+   "world": [
+    -0.64719,
+    0.14537,
+    0.0
+   ]
+  },
+  {
+   "name": "horn_0",
+   "world": [
+    -0.5248,
+    0.18,
+    0.50328
+   ]
+  },
+  {
+   "name": "horn_1",
+   "world": [
+    -0.32,
+    0.18,
+    0.58
+   ]
+  },
+  {
+   "name": "horn_2",
+   "world": [
+    -0.06399,
+    0.18,
+    0.85407
+   ]
+  },
+  {
+   "name": "horn_3",
+   "world": [
+    -0.49433,
+    0.18,
+    0.7337
+   ]
+  },
+  {
+   "name": "awning_tip_0",
+   "world": [
+    -0.51957,
+    0.18,
+    0.06426
+   ]
+  },
+  {
+   "name": "awning_tip_1",
+   "world": [
+    -0.31997,
+    0.18,
+    0.13795
+   ]
+  },
+  {
+   "name": "awning_tip_2",
+   "world": [
+    -0.32008,
+    0.18,
+    0.40947
+   ]
+  },
+  {
+   "name": "awning_tip_3",
+   "world": [
+    -0.49546,
+    0.18,
+    0.35999
+   ]
+  },
+  {
+   "name": "rprops_0",
+   "world": [
+    0.22,
+    -0.37411,
+    -0.09288
+   ]
+  },
+  {
+   "name": "rprops_1",
+   "world": [
+    0.22,
+    -0.52798,
+    -0.11432
+   ]
+  },
+  {
+   "name": "rprops_2",
+   "world": [
+    0.22,
+    -0.52573,
+    0.33089
+   ]
+  },
+  {
+   "name": "rprops_3",
+   "world": [
+    0.22,
+    -0.37421,
+    0.3878
+   ]
+  }
+ ],
+ "planes": [
+  {
+   "name": "ground",
+   "vertex_names": [
+    "g_l",
+    "ground_front",
+    "g_r",
+    "g_b"
+   ],
+   "src_corners": [
+    [
+     18,
+     395
+    ],
+    [
+     233,
+     505
+    ],
+    [
+     448,
+     395
+    ],
+    [
+     233,
+     285
+    ]
+   ]
+  },
+  {
+   "name": "gext_barrel",
+   "vertex_names": [
+    "gext_barrel_0",
+    "gext_barrel_1",
+    "gext_barrel_2",
+    "gext_barrel_3"
+   ],
+   "src_corners": [
+    [
+     20,
+     410
+    ],
+    [
+     92,
+     410
+    ],
+    [
+     92,
+     326
+    ],
+    [
+     20,
+     326
+    ]
+   ]
+  },
+  {
+   "name": "left_wall",
+   "vertex_names": [
+    "lw_bl",
+    "corner_0",
+    "corner_t",
+    "lw_tl"
+   ],
+   "src_corners": [
+    [
+     90,
+     372
+    ],
+    [
+     256,
+     452
+    ],
+    [
+     252,
+     238
+    ],
+    [
+     80,
+     190
+    ]
+   ]
+  },
+  {
+   "name": "gable",
+   "vertex_names": [
+    "lw_tl",
+    "apex",
+    "corner_t"
+   ],
+   "src_corners": [
+    [
+     80,
+     190
+    ],
+    [
+     150,
+     112
+    ],
+    [
+     252,
+     238
+    ]
+   ]
+  },
+  {
+   "name": "right_wall",
+   "vertex_names": [
+    "corner_0",
+    "rw_bb",
+    "rw_tb",
+    "corner_t"
+   ],
+   "src_corners": [
+    [
+     256,
+     452
+    ],
+    [
+     450,
+     372
+    ],
+    [
+     450,
+     160
+    ],
+    [
+     252,
+     238
+    ]
+   ]
+  },
+  {
+   "name": "roof",
+   "vertex_names": [
+    "apex",
+    "roof_rb",
+    "roof_eb",
+    "corner_t"
+   ],
+   "src_corners": [
+    [
+     150,
+     112
+    ],
+    [
+     390,
+     3
+    ],
+    [
+     452,
+     128
+    ],
+    [
+     252,
+     238
+    ]
+   ]
+  },
+  {
+   "name": "horn",
+   "vertex_names": [
+    "horn_0",
+    "horn_1",
+    "horn_2",
+    "horn_3"
+   ],
+   "src_corners": [
+    [
+     18,
+     200
+    ],
+    [
+     80,
+     190
+    ],
+    [
+     150,
+     112
+    ],
+    [
+     18,
+     118
+    ]
+   ]
+  },
+  {
+   "name": "awning_tip",
+   "vertex_names": [
+    "awning_tip_0",
+    "awning_tip_1",
+    "awning_tip_2",
+    "awning_tip_3"
+   ],
+   "src_corners": [
+    [
+     40,
+     330
+    ],
+    [
+     87.7,
+     330
+    ],
+    [
+     83,
+     245
+    ],
+    [
+     40,
+     245
+    ]
+   ]
+  },
+  {
+   "name": "rprops",
+   "vertex_names": [
+    "rprops_0",
+    "rprops_1",
+    "rprops_2",
+    "rprops_3"
+   ],
+   "src_corners": [
+    [
+     448,
+     406
+    ],
+    [
+     500,
+     392
+    ],
+    [
+     500,
+     232
+    ],
+    [
+     448,
+     232
+    ]
+   ]
+  }
+ ],
+ "canvas": [
+  656,
+  620
+ ],
+ "ground_offset_y": 0,
+ "residual_ref": "ground",
+ "residual_exclude_polys": [
+  [
+   [
+    0,
+    0
+   ],
+   [
+    512,
+    0
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    0,
+    512
+   ]
+  ]
+ ]
+}
