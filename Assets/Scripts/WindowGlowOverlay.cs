@@ -179,12 +179,27 @@ public class WindowGlowOverlay : MonoBehaviour
             var sr = house.GetComponent<SpriteRenderer>();
             float h = sr != null ? sr.bounds.size.y : 1.2f;
             float w = sr != null ? sr.bounds.size.x : 1.1f;
-            bool shop = house.GetBuildingData().buildingType == BuildingType.Commercial;
-            // 两扇前窗：立面中上部左右各一枚小暖点；打烊商铺随之变暗
-            AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
-                default, shop ? house : null);
-            AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
-                default, shop ? house : null);
+            BuildingData data = house.GetBuildingData();
+            bool shop = data.buildingType == BuildingType.Commercial;
+            // 窗光位置：优先用每栋的窗锚点，避免暖点落到屋顶；缺省退回 0.44h 估计
+            if (data.windowAnchors != null && data.windowAnchors.Length > 0)
+            {
+                Bounds b = sr != null ? sr.bounds : new Bounds(house.transform.position, new Vector3(1f, 1f, 0f));
+                foreach (Vector2 a in data.windowAnchors)
+                {
+                    Vector3 wp = new Vector3(b.min.x + Mathf.Clamp01(a.x) * b.size.x,
+                        b.min.y + Mathf.Clamp01(a.y) * b.size.y, b.min.z);
+                    AddEntry(house.transform, wp - house.transform.position, false, 0.30f, 0.80f,
+                        default, shop ? house : null);
+                }
+            }
+            else
+            {
+                AddEntry(house.transform, new Vector3(-0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
+                    default, shop ? house : null);
+                AddEntry(house.transform, new Vector3(0.14f * w, 0.44f * h, 0f), false, 0.30f, 0.80f,
+                    default, shop ? house : null);
+            }
             // 商铺门口一片光池（营业暖/打烊冷），住宅只留很小一圈
             AddEntry(house.transform, new Vector3(0f, -0.12f, 0f), true, shop ? 0.9f : 0.55f,
                 shop ? 0.20f : 0.08f, default, shop ? house : null);

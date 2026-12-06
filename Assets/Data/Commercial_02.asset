@@ -26,3 +26,7 @@ MonoBehaviour:
   isTrueVersion: 0
   isSpecialReplacement: 0
   newGamePlusOnly: 0
+  doesNotBecomeTower: 0
+  towerRole: 0
+  windowAnchors:
+  - {x: 0.55, y: 0.38}
