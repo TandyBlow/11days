@@ -1,6 +1,40 @@
 [
  {
-  "path": "ArtSource\\R38Plane\\spike2\\hut_base_measure.png",
+  "path": "Assets\\Sprites\\Resident_02_final.png",
+  "canvas": [
+   512,
+   671
+  ],
+  "vertex": [
+   250,
+   668
+  ],
+  "center_offset_x": -6,
+  "bottom_margin": 2,
+  "base_width": 297,
+  "scale_to_target": 1.906,
+  "width_deficit": -269.0,
+  "footprint_matches": false
+ },
+ {
+  "path": "Assets\\Sprites\\Shop_4.png",
+  "canvas": [
+   512,
+   489
+  ],
+  "vertex": [
+   250,
+   484
+  ],
+  "center_offset_x": -6,
+  "bottom_margin": 4,
+  "base_width": 395,
+  "scale_to_target": 1.433,
+  "width_deficit": -171.0,
+  "footprint_matches": false
+ },
+ {
+  "path": "ArtSource\\R38Plane\\r02_v4_raw.png",
   "canvas": [
    640,
    1000
@@ -11,9 +45,26 @@
   ],
   "center_offset_x": -211,
   "bottom_margin": 0,
-  "base_width": 601,
-  "scale_to_target": 0.942,
-  "width_deficit": 35.0,
+  "base_width": 600,
+  "scale_to_target": 0.943,
+  "width_deficit": 34.0,
   "footprint_matches": false
+ },
+ {
+  "path": "ArtSource\\R38Plane\\r04_v2_raw.png",
+  "canvas": [
+   700,
+   640
+  ],
+  "vertex": [
+   350,
+   639
+  ],
+  "center_offset_x": 0,
+  "bottom_margin": 0,
+  "base_width": 566,
+  "scale_to_target": 1.0,
+  "width_deficit": 0.0,
+  "footprint_matches": true
  }
 ]
