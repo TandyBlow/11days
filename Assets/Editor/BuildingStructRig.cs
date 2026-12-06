@@ -210,8 +210,17 @@ public static class BuildingStructRig
         // 门阶
         for (int i = 0; i < 3; i++)
             AddBox(t, parts, new Vector3(0.22f, 0.08f, 0.05f), new Vector3(0f, 0.46f + i * 0.07f, 0.03f + (2 - i) * 0.03f), STONE);
-        // 蓝瓦双坡屋顶（脊沿 X）
+        // 墙面原木横线（提供木纹线索）
+        for (int i = 0; i < 8; i++)
+        {
+            float z = 0.06f + i * 0.07f;
+            AddBox(t, parts, new Vector3(0.82f, 0.006f, 0.012f), new Vector3(0f, 0.402f, z), DARK);
+            AddBox(t, parts, new Vector3(0.006f, 0.82f, 0.012f), new Vector3(0.402f, 0f, z), DARK);
+        }
+        // 蓝瓦双坡屋顶（脊沿 X）+ 深色木山墙封住两端
         AddGable(t, parts, 0.88f, 0.88f, 0.26f, new Vector3(0f, 0f, 0.62f), ROOF_BLUE);
+        AddGable(t, parts, 0.02f, 0.88f, 0.26f, new Vector3(0.445f, 0f, 0.62f), WOOD_DARK);
+        AddGable(t, parts, 0.02f, 0.88f, 0.26f, new Vector3(-0.445f, 0f, 0.62f), WOOD_DARK);
         // 烟囱
         AddBox(t, parts, new Vector3(0.10f, 0.10f, 0.38f), new Vector3(0.18f, 0.10f, 0.80f), STONE_DARK);
     }

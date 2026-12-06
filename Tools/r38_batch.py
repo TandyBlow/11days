@@ -176,14 +176,14 @@ def run_one(name):
 STRUCT_DIR = os.path.join(ROOT, "ArtSource", "R38Struct")
 STRUCT_MODE = os.environ.get("R38_MODE") == "struct"
 STRUCT_PROMPTS = {
-    "Resident_01_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, deep shaded dark brown log walls, dusty blue wooden shingles, deep dark window openings, aged timber with grey weathering, dim warm interior glow, stone door step, soft paper grain, muted earthy palette, plain cream background",
+    "Resident_01_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, deep shaded dark brown log walls on both visible faces, dusty blue wooden shingles, deep dark window openings, aged timber with grey weathering, dark wooden gable ends, dim warm interior glow, stone door step, soft paper grain, muted earthy palette, plain cream background",
                            "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, bright orange walls, overexposed"),
     "Resident_02_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, weathered wooden planks, teal-green straw thatch roof, dark wooden stilts and ladder, soft paper grain, muted earthy palette, plain cream background",
-                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, glossy highlight, glass reflection, specular"),
     "Resident_04_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, weathered pale limestone blocks with moss stains, dark stone window reveals, soft paper grain, muted earthy palette, plain cream background",
-                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, glossy highlight, glass reflection, specular"),
     "Shop_4": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, orange and cream striped fabric awning, weathered wooden posts and counter, crates of blue fish, soft paper grain, muted earthy palette, plain cream background",
-                "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
+                "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, glossy highlight, glass reflection, specular"),
 }
 
 
@@ -238,7 +238,7 @@ def workflow_struct(staged, prompt, neg, seed, name):
         "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
         "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": 0.40, "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
         "21": {"class_type": "VAEEncode", "inputs": {"pixels": ["20", 0], "vae": ["1", 2]}},
-        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 30, "cfg": 6.5, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["21", 0], "denoise": 0.75}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 30, "cfg": 6.5, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["21", 0], "denoise": float(os.environ.get("R38_DENOISE", "0.75"))}},
         "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["1", 2]}},
         "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "r38s_" + str(seed)}},
     }

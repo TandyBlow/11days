@@ -115,7 +115,7 @@ def grade(im: Image.Image, params) -> Image.Image:
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
-def watercolor_pass(im: Image.Image, grain: float = 0.11, blur: float = 0.6) -> Image.Image:
+def watercolor_pass(im: Image.Image, grain: float = 0.14, blur: float = 0.7) -> Image.Image:
     """纸纹 + 轻柔化，把生成稿拉回水彩质感。"""
     arr = np.asarray(im.convert("RGBA")).astype(np.float32)
     rgb = Image.fromarray(arr[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(blur))
@@ -128,6 +128,10 @@ def watercolor_pass(im: Image.Image, grain: float = 0.11, blur: float = 0.6) -> 
     coarse_small = (rng.random((max(2, h // 24), max(2, w // 24))) * 255).astype(np.uint8)
     coarse = np.asarray(Image.fromarray(coarse_small).resize((w, h), Image.BICUBIC), np.float32) / 255.0
     tex = 1.0 + (coarse - 0.5) * grain * 2.0 + (fine - 0.5) * grain
+    # 低频颜料斑驳（模拟水彩沉积）
+    mottle = rng.random((max(2, h // 18), max(2, w // 18))).astype(np.float32)
+    mottle = np.asarray(Image.fromarray((mottle * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255.0
+    tex = tex * (1.0 + (mottle - 0.5) * 0.10)
     rgb_arr = np.clip(rgb_arr * tex[..., None], 0, 255)
     return Image.fromarray(np.dstack([rgb_arr, arr[..., 3]]).astype(np.uint8), "RGBA")
 
