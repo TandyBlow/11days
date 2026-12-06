@@ -1,0 +1,154 @@
+{
+ "ab": {
+  "params": "lineart CN 0.55, IP 0.55, denoise 0.42, 28 steps, seed 380301",
+  "stats_before": {
+   "vram_free": 7440695296,
+   "vram_total": 8585216000,
+   "ram_free": 996233216
+  },
+  "wall_A": 95.0,
+  "stats_mid": {
+   "vram_free": 2883820282,
+   "vram_total": 8585216000,
+   "ram_free": 3392430080
+  },
+  "wall_B": 79.0,
+  "stats_after": {
+   "vram_free": 2034924826,
+   "vram_total": 8585216000,
+   "ram_free": 2483560448
+  }
+ },
+ "inpaint": {
+  "poly": [
+   [
+    93,
+    628
+   ],
+   [
+    212,
+    726
+   ],
+   [
+    212,
+    729
+   ],
+   [
+    93,
+    665
+   ]
+  ],
+  "feather": 2,
+  "denoise": 0.55,
+  "steps": 28,
+  "stats_before": {
+   "vram_free": 2034924826,
+   "vram_total": 8585216000,
+   "ram_free": 2510569472
+  },
+  "wall": 42.7,
+  "stats_after": {
+   "vram_free": 1877187322,
+   "vram_total": 8585216000,
+   "ram_free": 2879266816
+  }
+ },
+ "measure": {
+  "ab_A": {
+   "check_diamond": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_ab_A_measure.png",
+    "vertex": [
+     166,
+     999
+    ],
+    "left_angle": 23.2,
+    "right_angle": null,
+    "left_cols": 127,
+    "right_cols": 5,
+    "left_dev": 3.37,
+    "right_dev": null
+   },
+   "calibrate": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_ab_A_measure.png",
+    "canvas": [
+     640,
+     1000
+    ],
+    "vertex": [
+     0,
+     999
+    ],
+    "center_offset_x": -320,
+    "bottom_margin": 0,
+    "base_width": 603,
+    "scale_to_target": 0.939,
+    "width_deficit": 37.0,
+    "footprint_matches": false
+   }
+  },
+  "ab_B": {
+   "check_diamond": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_ab_B_measure.png",
+    "vertex": [
+     219,
+     999
+    ],
+    "left_angle": 23.2,
+    "right_angle": null,
+    "left_cols": 153,
+    "right_cols": 16,
+    "left_dev": 3.37,
+    "right_dev": null
+   },
+   "calibrate": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_ab_B_measure.png",
+    "canvas": [
+     640,
+     1000
+    ],
+    "vertex": [
+     108,
+     999
+    ],
+    "center_offset_x": -212,
+    "bottom_margin": 0,
+    "base_width": 602,
+    "scale_to_target": 0.94,
+    "width_deficit": 36.0,
+    "footprint_matches": false
+   }
+  },
+  "inpaint_deck2": {
+   "check_diamond": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_inpaint_deck2_measure.png",
+    "vertex": [
+     221,
+     999
+    ],
+    "left_angle": 26.57,
+    "right_angle": null,
+    "left_cols": 139,
+    "right_cols": 14,
+    "left_dev": 0.0,
+    "right_dev": null
+   },
+   "calibrate": {
+    "path": "ArtSource\\R38Plane\\spike2\\hut_inpaint_deck2_measure.png",
+    "canvas": [
+     640,
+     1000
+    ],
+    "vertex": [
+     109,
+     999
+    ],
+    "center_offset_x": -211,
+    "bottom_margin": 0,
+    "base_width": 601,
+    "scale_to_target": 0.942,
+    "width_deficit": 35.0,
+    "footprint_matches": false
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "path": "ArtSource\\R38Plane\\r01_v3_raw.png",
+ "vertex": [
+  320,
+  751
+ ],
+ "left_angle": 26.57,
+ "right_angle": 153.43,
+ "left_cols": 230,
+ "right_cols": 229,
+ "left_dev": 0.0,
+ "right_dev": 0.0
+}

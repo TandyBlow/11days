@@ -1,36 +1,19 @@
 [
  {
-  "path": "ArtSource\\R38Plane\\r01_v2_raw.png",
+  "path": "ArtSource\\R38Plane\\spike2\\hut_base_measure.png",
   "canvas": [
    640,
-   752
+   1000
   ],
   "vertex": [
-   318,
-   750
+   109,
+   999
   ],
-  "center_offset_x": -2,
-  "bottom_margin": 1,
-  "base_width": 562,
-  "scale_to_target": 1.007,
-  "width_deficit": -4.0,
-  "footprint_matches": true
- },
- {
-  "path": "ArtSource\\R38Plane\\r01_v2.png",
-  "canvas": [
-   640,
-   752
-  ],
-  "vertex": [
-   320,
-   751
-  ],
-  "center_offset_x": 0,
+  "center_offset_x": -211,
   "bottom_margin": 0,
-  "base_width": 564,
-  "scale_to_target": 1.004,
-  "width_deficit": -2.0,
-  "footprint_matches": true
+  "base_width": 601,
+  "scale_to_target": 0.942,
+  "width_deficit": 35.0,
+  "footprint_matches": false
  }
 ]
