@@ -90,11 +90,6 @@ public class BuildingInstance : MonoBehaviour
                 bubbleRenderer.sortingLayerID = buildingRenderer.sortingLayerID;
                 // 将泡泡的Order设置得比建筑高一点
                 bubbleRenderer.sortingOrder = buildingRenderer.sortingOrder + 1;
-                // 气泡按当前贴图实际顶部定位，换画后不悬空
-                float scaleY = Mathf.Max(0.0001f, transform.lossyScale.y);
-                float topLocal = (buildingRenderer.bounds.max.y - transform.position.y) / scaleY;
-                Vector3 lp = interactionBubble.transform.localPosition;
-                interactionBubble.transform.localPosition = new Vector3(lp.x, topLocal + 0.05f / scaleY, lp.z);
             }
 
         }
