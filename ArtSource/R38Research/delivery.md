@@ -55,7 +55,7 @@
 
 - A 已补齐（见上）；多参考模板经展平 API 工作流运行成功，原 UI 模板在本机 comfy-cli 转换只执行单图分支（已绕开）。
 - 实机已补：高密度城镇/夜间/战斗 1920×1080（Drive `round38/ingame/`），真实夜色用 dayTimer=12/120 + DayCycleVisual 0.9 强制。Round 37 直接对照：`r37_vs_r38_day/night.png`（同机位同分辨率）。气泡已改为按贴图顶部自动定位，四栋窗口锚点按新画重标定并实机复验（暖光落在窗上）。
-- 扩展已完成全部 14 个建筑资产：4 栋试点 + 石头房、合院、大豪斯(Resident_07)、路边摊(Shop_1)、小店(Shop_2)、中店(Shop_3)、陶罐店(Shop_5)、大店(Shop_6)、农田、瞭望塔(Tower) 共 10 栋初测后新增；全部通过拼合+整合验收（`asset_status.md` 28 行：新稿全 PASS、旧原画多数 FAIL），石头房/合院/路边摊已实机换图确认。平面见 `ArtSource/R38Plane/*_plan.json`，成品 `ArtSource/R38ExtOut/`。单栋成本 15–60 分钟（多数一次成型）；已知瑕疵见各代理记录（合院内院压平、大店白墙灰斑、瞭望塔 meta pivot 若安装需改 0.5/0）。
+- 扩展已完成全部 14 个建筑资产：4 栋试点 + 石头房、合院、大豪斯(Resident_07)、路边摊(Shop_1)、小店(Shop_2)、中店(Shop_3)、陶罐店(Shop_5)、大店(Shop_6)、农田、瞭望塔(Tower) 共 10 栋初测后新增；全部通过拼合+整合验收（`asset_status.md` 28 行：新稿全 PASS、旧原画多数 FAIL），石头房/合院/路边摊已实机换图确认。平面见 `ArtSource/R38Plane/*_plan.json`，成品 `ArtSource/R38ExtOut/`。单栋成本 15–60 分钟（多数一次成型）；已知瑕疵：大豪斯右檐因原画被裁角需拉伸补全（源素材限制）、中店沙地裙边按足迹裁切、各代理记录的小问题；合院内院与大店白墙已分别用 v2 修复（`r05_plan_v2.json`、`rshop6_v2_plan.json`）；瞭望塔安装时须用 `ArtSource/R38ExtOut/Tower.png.meta-ready`（pivot 0.5/0）。
 - 高脚屋底宽只能由模型侧保证（开敞底层栅格不可测）。
 
 
