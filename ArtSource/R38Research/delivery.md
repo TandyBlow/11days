@@ -48,7 +48,7 @@
 ## 未决问题
 
 - FLUX（FLUX.2 Klein 4B 8.4GB / FLUX.3 Klein int8 ~11GB）未测：需先把模型库迁到 D:（extra_model_paths.yaml），显存临界。Qwen-Image-Edit-2511 需 ~31GB 权重，排除。
-- 实机同机位截图：需 Unity 运行窗口（内存窗口期），脚本步骤已记录在 `docs/progress.md`（放置四栋 x=8/14/20/26,y=50 → 换贴图 → 正交相机 1920×1080 RenderTexture）。
+- 实机同机位截图：已完成（`_simshots/r38_ingame_four_1080.png` / `_720.png`，Drive `round38/ingame/`）。四栋为手工实例化、不经过网格注册与 GroundShadow/窗光/排序逻辑，接触阴影缺失；网格内建造流程与阴影重标定未验证。
 - 其余 10 栋建筑尚未建顶点共享平面；批量前需用户确认四栋试点的美术质量。
 - 高脚屋底宽只能由模型侧保证（开敞底层栅格不可测）。
 
