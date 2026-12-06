@@ -88,6 +88,41 @@ public class EndingTourTests
     }
 
     [UnityTest]
+    public IEnumerator EndingTour_PrepareForTour_PetrifiesResidents()
+    {
+        yield return LoadGameScene();
+        FinaleManager manager = FinaleManager.Instance;
+        if (manager == null)
+        {
+            var managerGo = new GameObject("FinaleManagerTest");
+            manager = managerGo.AddComponent<FinaleManager>();
+            yield return null;
+        }
+        FinalePresentation presentation = FinalePresentation.Create();
+        yield return null;
+
+        var residentGo = new GameObject("ResidentTest");
+        residentGo.transform.localScale = Vector3.one * 0.2f;
+        var residentRenderer = residentGo.AddComponent<SpriteRenderer>();
+        residentRenderer.sprite = Resources.Load<Sprite>("Props/rock_a");
+        var resident = residentGo.AddComponent<ResidentAI>();
+        yield return null;
+        Assert.IsTrue(manager.activeResidents.Contains(resident), "居民没有注册到 FinaleManager");
+
+        presentation.PrepareForEndingTour();
+        yield return null;
+
+        Assert.That(residentGo.transform.localScale.x, Is.EqualTo(0.14f).Within(0.01f), "居民没有缩小 30%");
+        Sprite stone = Resources.Load<Sprite>("Town/human_statue");
+        if (stone != null) Assert.AreSame(stone, residentRenderer.sprite, "居民没有换成石像贴图");
+        Assert.IsFalse(resident.enabled, "居民 AI 没有停用");
+
+        Object.Destroy(residentGo);
+        Object.Destroy(presentation.gameObject);
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator EndingTour_Play_CompletesAndMovesCamera()
     {
         yield return LoadGameScene();

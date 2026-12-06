@@ -765,6 +765,26 @@ public class FinalePresentation : MonoBehaviour
         HideFinaleKira();
         HideManagementPrompts();
         CalmWorldForEnding();
+        PetrifyResidents();
+    }
+
+    // 结局运镜前把净化居民石化：缩小、换石像贴图、停用闲逛
+    private void PetrifyResidents()
+    {
+        if (FinaleManager.Instance == null) return;
+        Sprite stone = Resources.Load<Sprite>("Town/human_statue");
+        foreach (ResidentAI resident in FinaleManager.Instance.activeResidents)
+        {
+            if (resident == null) continue;
+            resident.transform.localScale *= 0.7f;
+            var sr = resident.GetComponent<SpriteRenderer>();
+            if (sr != null)
+            {
+                if (stone != null) sr.sprite = stone;
+                else sr.color = new Color(0.68f, 0.70f, 0.74f, 1f);
+            }
+            resident.enabled = false;
+        }
     }
 
     // 运镜只留岛景：建筑气泡、飘字与经营 HUD 全部收起
@@ -1298,8 +1318,17 @@ public class FinalePresentation : MonoBehaviour
                 endingBackground.color = new Color(fallback.r, fallback.g, fallback.b, 0f);
             }
         }
-        StartCoroutine(FadeImage(endingBackground, 1f, hasCg ? 2.0f : 1.2f));
-        if (hasMemory) StartCoroutine(FadeMemoryOut(1.6f));
+        if (hasMemory && hasCg)
+        {
+            // 独立一幕：先单独停留“第一日”岛景，再淡入结局 CG
+            StartCoroutine(RevealCgAfterMemory(2.2f, 1.4f));
+            StartCoroutine(FadeMemoryOut(1.2f, 2.2f));
+        }
+        else
+        {
+            StartCoroutine(FadeImage(endingBackground, 1f, hasCg ? 2.0f : 1.2f));
+            if (hasMemory) StartCoroutine(FadeMemoryOut(1.6f));
+        }
 
         // 故事期只用下方渐变托字幕，不再压整屏色罩
         endingGradient.color = new Color(0.02f, 0.02f, 0.03f, 0f);
@@ -1579,9 +1608,9 @@ public class FinalePresentation : MonoBehaviour
         endingRoot.SetActive(false);
     }
 
-    private IEnumerator FadeMemoryOut(float duration)
+    private IEnumerator FadeMemoryOut(float duration, float delay = 0.6f)
     {
-        yield return new WaitForSecondsRealtime(0.6f);
+        yield return new WaitForSecondsRealtime(delay);
         float start = endingBefore != null ? endingBefore.color.a : 0f;
         float t = 0f;
         while (t < duration)
@@ -1630,8 +1659,14 @@ public class FinalePresentation : MonoBehaviour
     {
         endingMemoryLabel.alpha = 0f;
         yield return FadeText(endingMemoryLabel, 1f, 0.6f);
-        yield return new WaitForSecondsRealtime(1.2f);
-        yield return FadeText(endingMemoryLabel, 0f, 0.9f);
+        yield return new WaitForSecondsRealtime(0.9f);
+        yield return FadeText(endingMemoryLabel, 0f, 0.6f);
+    }
+
+    private IEnumerator RevealCgAfterMemory(float hold, float fade)
+    {
+        yield return new WaitForSecondsRealtime(hold);
+        yield return FadeImage(endingBackground, 1f, fade);
     }
 
     private IEnumerator TrueEndingExpression()
