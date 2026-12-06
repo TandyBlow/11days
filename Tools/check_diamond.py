@@ -80,8 +80,12 @@ def check(path):
         return math.degrees(math.atan(s)) % 180
     la = slope(left)
     ra = slope(right)
+    try:
+        rel = os.path.relpath(path, ROOT)
+    except ValueError:
+        rel = path
     return {
-        "path": os.path.relpath(path, ROOT),
+        "path": rel,
         "vertex": [vx, vy],
         "left_angle": None if la is None else round(la, 2),
         "right_angle": None if ra is None else round(ra, 2),
