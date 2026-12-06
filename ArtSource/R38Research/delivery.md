@@ -45,11 +45,17 @@
 - 自行添加的栏杆柱（无横梁）被评审判为设计污染；原画无栏杆 → 已删除（r02_plan_v5）。
 - 用结构剪影强制缩放整合（旧 integrate 行为）：平房被误缩 1.45×，且 alpha 被旧剪影裁掉构件。
 
+## 方向实验结论（B/C 已测，A 待下载）
+
+- B（结构渲染→AI 水彩化）：用真实结构块（原木墙层/窗/门/烟囱/台阶/屋檐）+ SDXL repair（lineart 0.55 + IP 原画 0.55 + denoise 0.45）→ 结构完整保留、材质仍接近平涂色块，未达原画纸感。可作"缺件补建后的统一质感"环节，不能替代逐平面保真。
+- C（Blender UV Project 单视角投射）：几何由代理网格决定（26.0/153.9 达标），但单相机把整张原画按一套视锥铺到所有面，贴错区域、严重拉伸 → 单视角投射不可用；逐面投射等价于 Python 单应且更手工。负面警示范例：几何正确≠原画正确。
+- A（FLUX.2 Klein 4B，Apache-2.0，未设门槛）：组件已配置到 D:/ai-models（约 16GB，`extra_model_paths.yaml`），下载中；完成前 A 不可结论。
+
 ## 未决问题
 
-- FLUX（FLUX.2 Klein 4B 8.4GB / FLUX.3 Klein int8 ~11GB）未测：需先把模型库迁到 D:（extra_model_paths.yaml），显存临界。Qwen-Image-Edit-2511 需 ~31GB 权重，排除。
-- 实机同机位截图：已完成（`_simshots/r38_ingame_four_1080.png` / `_720.png`，Drive `round38/ingame/`）。四栋为手工实例化、不经过网格注册与 GroundShadow/窗光/排序逻辑，接触阴影缺失；网格内建造流程与阴影重标定未验证。
-- 其余 10 栋建筑尚未建顶点共享平面；批量前需用户确认四栋试点的美术质量。
+- FLUX.2 Klein 4B 权重下载未完成（约 16GB，中断后续传）；完成后按 512×512/768 分辨率做编辑与结构参考测试，8GB 显存有 OOM 风险，将记录实测。
+- 实机已补：高密度城镇/夜间/战斗 1920×1080（Drive `round38/ingame/`，`r38_ingame_dense_*`、`r38_ingame_battle_*`），真实夜色用 dayTimer=12/120 + DayCycleVisual 0.9 强制。对照基线为同一 dense 测试存档的早期截图（`_simshots/r31_compare/before_1920.png`）；界面交互气泡仍按旧锚点漂浮，WindowAnchors/气泡偏移需按新画重标定。
+- 其余建筑扩展：石头房（Resident_03）平面由并行代理进行中；其余 9 栋尚未建顶点共享平面。
 - 高脚屋底宽只能由模型侧保证（开敞底层栅格不可测）。
 
 ## 复现步骤
