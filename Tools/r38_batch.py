@@ -176,19 +176,21 @@ def run_one(name):
 STRUCT_DIR = os.path.join(ROOT, "ArtSource", "R38Struct")
 STRUCT_MODE = os.environ.get("R38_MODE") == "struct"
 STRUCT_PROMPTS = {
-    "Resident_01_final": ("hand-painted watercolor pass over the given structure, weathered dark brown horizontal wooden planks, dusty blue wooden shingles, deep dark window openings, aged timber with grey weathering, stone door step, soft paper grain, muted earthy palette, darker shaded walls, plain cream background",
-                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
-    "Resident_02_final": ("hand-painted watercolor pass over the given structure, weathered wooden planks, teal-green straw thatch roof, dark wooden stilts and ladder, soft paper grain, muted earthy palette, plain cream background",
-                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
-    "Resident_04_final": ("hand-painted watercolor pass over the given structure, weathered pale limestone blocks with moss stains, dark stone window reveals, soft paper grain, muted earthy palette, plain cream background",
-                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
-    "Shop_4": ("hand-painted watercolor pass over the given structure, orange and cream striped fabric awning, weathered wooden posts and counter, crates of blue fish, soft paper grain, muted earthy palette, plain cream background",
-                "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient"),
+    "Resident_01_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, deep shaded dark brown log walls, dusty blue wooden shingles, deep dark window openings, aged timber with grey weathering, dim warm interior glow, stone door step, soft paper grain, muted earthy palette, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, bright orange walls, overexposed"),
+    "Resident_02_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, weathered wooden planks, teal-green straw thatch roof, dark wooden stilts and ladder, soft paper grain, muted earthy palette, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
+    "Resident_04_final": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, weathered pale limestone blocks with moss stains, dark stone window reveals, soft paper grain, muted earthy palette, plain cream background",
+                           "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
+    "Shop_4": ("loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, orange and cream striped fabric awning, weathered wooden posts and counter, crates of blue fish, soft paper grain, muted earthy palette, plain cream background",
+                "glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed"),
 }
 
 
 def stage_struct(name):
     import shutil
+    import numpy as _np
+    from PIL import Image as _Img
     os.makedirs(COMFY_INPUT, exist_ok=True)
     staged = {}
     for suffix, fn in (("depth", "_depth.png"), ("sil", "_sil.png"), ("line", "_line.png"), ("block", "_block.png")):
@@ -197,7 +199,16 @@ def stage_struct(name):
             print("MISSING", src)
             return None
         dst = os.path.join(COMFY_INPUT, f"r38s_{name}_{suffix}.png")
-        shutil.copy2(src, dst)
+        if suffix == "block":
+            # 色块铺到纸色底（img2img 底图不能是黑色背景）
+            block = _Img.open(src).convert("RGB")
+            sil = _np.asarray(_Img.open(os.path.join(STRUCT_DIR, name + "_sil.png")).convert("L")) > 128
+            bg = _Img.new("RGB", block.size, (245, 238, 225))
+            mask = _Img.fromarray((sil * 255).astype(_np.uint8), "L")
+            bg.paste(block, (0, 0), mask)
+            bg.convert("RGBA").save(dst)
+        else:
+            shutil.copy2(src, dst)
         staged[suffix] = f"r38s_{name}_{suffix}.png"
     ref = os.path.join(SPRITES, name + ".png")
     dst = os.path.join(COMFY_INPUT, f"r38s_{name}_ref.png")
@@ -220,14 +231,14 @@ def workflow_struct(staged, prompt, neg, seed, name):
         "22": {"class_type": "LoadImage", "inputs": {"image": staged["line"]}},
         "20": {"class_type": "LoadImage", "inputs": {"image": staged["block"]}},
         "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["18", 0], "image": ["5", 0], "strength": 0.85, "start_percent": 0.0, "end_percent": 1.0}},
-        "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["18b", 0], "image": ["17", 0], "strength": 0.45, "start_percent": 0.0, "end_percent": 1.0}},
-        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["22", 0], "strength": 0.70, "start_percent": 0.0, "end_percent": 0.9}},
+        "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["18b", 0], "image": ["17", 0], "strength": 0.35, "start_percent": 0.0, "end_percent": 1.0}},
+        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["22", 0], "strength": 0.75, "start_percent": 0.0, "end_percent": 0.9}},
         "7": {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"}},
         "8": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
         "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
-        "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": 0.45, "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
+        "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": 0.40, "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
         "21": {"class_type": "VAEEncode", "inputs": {"pixels": ["20", 0], "vae": ["1", 2]}},
-        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 30, "cfg": 6.5, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["21", 0], "denoise": 0.62}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 30, "cfg": 6.5, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["21", 0], "denoise": 0.75}},
         "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["1", 2]}},
         "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "r38s_" + str(seed)}},
     }

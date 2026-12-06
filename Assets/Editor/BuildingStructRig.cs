@@ -228,12 +228,12 @@ public static class BuildingStructRig
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sy = -1; sy <= 1; sy += 2)
                 AddBox(t, parts, new Vector3(0.04f, 0.04f, 0.14f), new Vector3(sx * 0.38f, sy * 0.38f, 0.45f), WOOD_DARK);
-        AddBox(t, parts, new Vector3(0.8f, 0.04f, 0.04f), new Vector3(0f, -0.38f, 0.52f), WOOD_DARK);
-        AddBox(t, parts, new Vector3(0.04f, 0.8f, 0.04f), new Vector3(-0.38f, 0f, 0.52f), WOOD_DARK);
+        AddBox(t, parts, new Vector3(0.04f, 0.76f, 0.04f), new Vector3(0.38f, 0f, 0.48f), WOOD_DARK);
         // 屋体 + 门窗
         AddBox(t, parts, new Vector3(0.54f, 0.54f, 0.42f), new Vector3(0f, 0.06f, 0.59f), WOOD);
-        AddBox(t, parts, new Vector3(0.12f, 0.03f, 0.18f), new Vector3(-0.10f, 0.22f, 0.50f), DOOR);
-        AddBox(t, parts, new Vector3(0.10f, 0.03f, 0.10f), new Vector3(0.12f, 0.22f, 0.62f), DARK);
+        AddBox(t, parts, new Vector3(0.12f, 0.03f, 0.18f), new Vector3(-0.10f, 0.345f, 0.50f), DOOR);
+        AddBox(t, parts, new Vector3(0.10f, 0.03f, 0.10f), new Vector3(0.12f, 0.345f, 0.62f), DARK);
+        AddBox(t, parts, new Vector3(0.03f, 0.10f, 0.10f), new Vector3(0.285f, 0.06f, 0.62f), DARK);
         // 梯子（正面 +Y）
         AddBox(t, parts, new Vector3(0.03f, 0.03f, 0.52f), new Vector3(0.10f, 0.44f, 0.26f), WOOD_DARK);
         AddBox(t, parts, new Vector3(0.03f, 0.03f, 0.52f), new Vector3(0.24f, 0.44f, 0.26f), WOOD_DARK);
@@ -283,26 +283,26 @@ public static class BuildingStructRig
         // 四柱
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sy = -1; sy <= 1; sy += 2)
-                AddBox(t, parts, new Vector3(0.07f, 0.07f, 0.50f), new Vector3(sx * 0.36f, sy * 0.36f, 0.25f), WOOD_DARK);
+                AddBox(t, parts, new Vector3(0.07f, 0.07f, 0.62f), new Vector3(sx * 0.36f, sy * 0.36f, 0.31f), WOOD_DARK);
         // 条纹布雨棚 + 垂边
-        AddBox(t, parts, new Vector3(0.92f, 0.92f, 0.05f), new Vector3(0f, 0f, 0.525f), CLOTH_B);
+        AddBox(t, parts, new Vector3(0.92f, 0.92f, 0.05f), new Vector3(0f, 0f, 0.645f), CLOTH_B);
         int stripes = 6;
         float sw = 0.92f / stripes;
         for (int i = 0; i < stripes; i++)
         {
             float x = -0.46f + sw * (i + 0.5f);
             Color c = (i % 2 == 0) ? CLOTH_A : CLOTH_B;
-            AddBox(t, parts, new Vector3(sw, 0.92f, 0.015f), new Vector3(x, 0f, 0.555f), c);
-            AddBox(t, parts, new Vector3(sw, 0.02f, 0.10f), new Vector3(x, 0.455f, 0.50f), c);
+            AddBox(t, parts, new Vector3(sw, 0.92f, 0.015f), new Vector3(x, 0f, 0.675f), c);
+            AddBox(t, parts, new Vector3(sw, 0.02f, 0.14f), new Vector3(x, 0.455f, 0.59f), c);
         }
         // 开放式柜台（台面+前板+层板）
         AddBox(t, parts, new Vector3(0.72f, 0.30f, 0.30f), new Vector3(0f, 0.18f, 0.15f), WOOD);
         AddBox(t, parts, new Vector3(0.76f, 0.34f, 0.03f), new Vector3(0f, 0.18f, 0.315f), WOOD_DARK);
         AddBox(t, parts, new Vector3(0.72f, 0.03f, 0.10f), new Vector3(0f, 0.335f, 0.10f), WOOD_DARK);
         // 鱼箱
-        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(-0.20f, 0.18f, 0.40f), WOOD_DARK);
-        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(0.02f, 0.18f, 0.40f), WOOD_DARK);
-        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(0.24f, 0.18f, 0.40f), WOOD_DARK);
+        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(-0.20f, 0.18f, 0.42f), WOOD_DARK);
+        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(0.02f, 0.18f, 0.42f), WOOD_DARK);
+        AddBox(t, parts, new Vector3(0.16f, 0.14f, 0.10f), new Vector3(0.24f, 0.18f, 0.42f), WOOD_DARK);
         // 吊牌
         AddBox(t, parts, new Vector3(0.12f, 0.02f, 0.10f), new Vector3(0.36f, 0.40f, 0.40f), CLOTH_A);
     }
