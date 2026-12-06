@@ -83,8 +83,12 @@ def calibrate(path: str) -> dict:
             break
         bw = 0.5 * bw + 0.5 * w_at
     base_w = int(round(bw))
+    try:
+        rel = os.path.relpath(path, ROOT)
+    except ValueError:
+        rel = path
     return {
-        "path": os.path.relpath(path, ROOT),
+        "path": rel,
         "canvas": [w, h],
         "vertex": [vx, vy],
         "center_offset_x": vx - w // 2,

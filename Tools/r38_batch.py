@@ -39,24 +39,54 @@ if os.path.exists(_dims_path):
 # name: (提示词, 负向补充, 种子)
 JOBS = {
     "Resident_01_final": (
-        "watercolor storybook game asset, two story log cabin, steep dusty blue-grey wooden shingle roof with a few missing shingles, horizontal round log walls, tall wooden chimney stack with metal pipe, small attic window, two square windows with dark wooden shutters and visible window frames, plank door with iron hinges, horizontal weathered wood boards, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background",
+        "watercolor storybook game asset, two story log cabin, steep dusty blue-grey wooden shingle roof with a few missing shingles, horizontal round log walls, tall wooden chimney stack with metal pipe, small attic window, two square windows with dark wooden shutters on the front wall, plank door with iron hinges and small steps, horizontal weathered wood boards, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background",
         "glossy 3d render, plastic, red roof, stone house, blank featureless wall, glowing paper wall, light rays, lantern, background scenery, workbench, ruler, shelf, props", 380101),
     "Resident_02_final": (
-        "watercolor storybook game asset, small hut raised on tall wooden stilts, large teal-green thatched roof with layered straw texture, open wooden deck, wooden ladder stairs up to the door, hanging rope, exposed timber piles underneath, single small window, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background",
-        "glossy 3d render, plastic, stone, tiled roof", 380102),
+        "watercolor storybook game asset, small hut raised on tall wooden stilts, large teal-green thatched roof with layered straw texture, plain weathered wooden plank walls, open wooden deck, wooden ladder stairs up to the door, hanging rope, exposed timber piles underneath, single small window, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background",
+        "glossy 3d render, plastic, stone, tiled roof, blue stripes, striped walls", 380102),
     "Resident_04_final": (
-        "watercolor storybook game asset, square stone watchtower with crenellated flat battlements, wide square stone base filling the plot, tall arched windows with wooden shutters on the upper floor, dark arched passage at the base, weathered pale limestone block masonry with moss stains, small stone balcony, muted earthy palette, hand-painted watercolor wash, soft paper grain, single isolated tower centered, plain cream background",
-        "glossy 3d render, plastic, house roof, pitched roof, trees, foliage, landscape painting, forest, painting on wall, narrow base", 380104),
+        "watercolor storybook game asset, square stone watchtower with crenellated flat battlements, wide square stone base filling the plot, two tall arched windows with dark stone reveals on the front wall, a dark arched passage at the base, weathered pale limestone block masonry with moss stains, small stone balcony, muted earthy palette, hand-painted watercolor wash, soft paper grain, single isolated tower centered, plain cream background",
+        "glossy 3d render, plastic, house roof, pitched roof, trees, foliage, landscape painting, forest, painting on wall, narrow base, blank featureless wall, plain stone wall", 380104),
     "Shop_4": (
-        "watercolor storybook game asset, open wooden fish stall, large orange and cream striped cloth awning on timber posts, wooden counter with crates of blue fish on ice, hanging fish sign board, stacked wooden crates and baskets, muted earthy palette, hand-painted watercolor wash, soft paper grain, single stall centered, plain cream background",
-        "glossy 3d render, plastic, house, tower, walls, frame, border, picture frame, striped border, shelves, pots, background scenery, props", 380110),
+        "watercolor storybook game asset, open fish market stall, large orange and cream striped fabric awning stretched tight on four wooden posts with a scalloped hem, wooden counter with crates of blue fish on ice, hanging fish sign, wooden counter under the awning with blue fish crates at the front, stacked baskets, muted earthy palette, hand-painted watercolor wash, soft paper grain, single stall centered, plain cream background",
+        "glossy 3d render, plastic, house, tower, walls, frame, border, picture frame, striped border, shelves, pots, background scenery, props, wooden roof, planks, tiles, solid roof", 380110),
+    # 以下 10 栋提示词于 2026-12-06 按原素材逐栋重写（含各自屋顶/结构特征）
+    "Resident_03_final": (
+        "watercolor storybook game asset, small stone cottage, steep damaged purple-grey scalloped shingle roof with a ragged hole showing rafters, rubble stone walls with plaster patches, two stone chimneys, timber framed gable above an arched wooden door, small lattice windows, stone steps, muted earthy palette, hand-painted watercolor wash, soft paper grain, single cottage centered, plain cream background",
+        "glossy 3d render, plastic, red roof, tower, snow", 380103),
+    "Resident_05_final": (
+        "watercolor storybook game asset, square courtyard house with a central open courtyard, hipped red clay tile roof with a square courtyard opening, cream stucco walls, green wooden shutters and doors, potted plants and a small table inside the courtyard, tiled steps, muted earthy palette, hand-painted watercolor wash, soft paper grain, single building centered, plain cream background",
+        "glossy 3d render, plastic, tower, thatched roof", 380105),
+    "Resident_07_final": (
+        "watercolor storybook game asset, grand two story manor of weathered red brick and pale stone, large terracotta tiled hipped roof, tall arched windows with dark frames, stone quoins at the corners, columned entrance porch with steps, muted earthy palette, hand-painted watercolor wash, soft paper grain, single manor centered, plain cream background",
+        "glossy 3d render, plastic, thatch, modern", 380106),
+    "Shop_1": (
+        "watercolor storybook game asset, small roadside stall, teal blue cloth awning stretched on two wooden posts, wooden table with bottles and jars, a white cloth, stacked crates, muted earthy palette, hand-painted watercolor wash, soft paper grain, single stall centered, plain cream background",
+        "glossy 3d render, plastic, house, tower, walls", 380107),
+    "Shop_2": (
+        "watercolor storybook game asset, cozy little shop stall with a small thatched roof on two timber posts, wooden counter with trays of produce, a barrel and a basket, a cloth hanging on one post, stone rubble base, muted earthy palette, hand-painted watercolor wash, soft paper grain, single stall centered, plain cream background",
+        "glossy 3d render, plastic, modern, house", 380108),
+    "Shop_3": (
+        "watercolor storybook game asset, mid size open market stall with a broad thatched roof, stone slab base, timber counters with trays of produce, a barrel and stacked crates, a wooden signboard on the right post, muted earthy palette, hand-painted watercolor wash, soft paper grain, single stall centered, plain cream background",
+        "glossy 3d render, plastic, modern, house", 380109),
+    "Shop_5": (
+        "watercolor storybook game asset, pottery shop with an open lean-to shelter, orange clay tile roof on wooden posts, rows of clay pots and jars on a stone base, a potter's wheel, muted earthy palette, hand-painted watercolor wash, soft paper grain, single shop centered, plain cream background",
+        "glossy 3d render, plastic, modern, house, tower", 380111),
+    "Shop_6": (
+        "watercolor storybook game asset, two story shop with a large thatched roof, blue painted wooden window frames and counter, open ground floor counter with goods, hanging sign, wooden beams, muted earthy palette, hand-painted watercolor wash, soft paper grain, single shop centered, plain cream background",
+        "glossy 3d render, plastic, tower, modern", 380112),
+    "Farmland_00_final": (
+        "watercolor storybook game asset, flat farm plot with a low wooden border, dark tilled soil rows with young green vegetable sprouts in neat rows, muted earthy palette, hand-painted watercolor wash, soft paper grain, single plot centered, plain cream background",
+        "glossy 3d render, plastic, buildings, trees, flowers", 380113),
+    "Tower": (
+        "watercolor storybook game asset, wooden watchtower on four splayed timber legs, octagonal wooden platform with railing and a central pole, small flag on a pole, teal crystal floating above the platform, fenced base on the ground, muted earthy palette, hand-painted watercolor wash, soft paper grain, single tower centered, plain cream background",
+        "glossy 3d render, plastic, stone, house", 380114),
 }
-# 其余 10 栋的提示词待四栋试点通过后按原素材逐栋重写，避免再次走形。
 
 # 身份特征弱的栋提高 IP-Adapter 权重
 IP_WEIGHT = {"Resident_01_final": 0.70, "Resident_04_final": 0.55, "Shop_4": 0.60}
 # 用原素材做低强度线稿约束，恢复门窗细节（几何仍由深度/剪影约束主导）
-LINEART = {"Resident_01_final", "Resident_04_final"}
+LINEART = {"Resident_01_final", "Resident_03_final", "Resident_04_final", "Resident_05_final", "Resident_07_final"}
 
 
 def stage_inputs(names):
@@ -89,13 +119,13 @@ def workflow(staged, prompt, neg, seed, name):
         "17": {"class_type": "LoadImage", "inputs": {"image": staged["sil"]}},
         "6": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["2", 0], "negative": ["3", 0], "control_net": ["18", 0], "image": ["5", 0], "strength": 0.90, "start_percent": 0.0, "end_percent": 1.0}},
         "6b": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6", 0], "negative": ["6", 1], "control_net": ["18b", 0], "image": ["17", 0], "strength": 0.85, "start_percent": 0.0, "end_percent": 1.0}},
-        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["9", 0], "strength": 0.35 if name in LINEART else 0.0, "start_percent": 0.0, "end_percent": 0.8}},
+        "6c": {"class_type": "ControlNetApplyAdvanced", "inputs": {"positive": ["6b", 0], "negative": ["6b", 1], "control_net": ["19", 0], "image": ["9", 0], "strength": 0.50 if name in LINEART else 0.0, "start_percent": 0.0, "end_percent": 0.8}},
         "7": {"class_type": "IPAdapterModelLoader", "inputs": {"ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"}},
         "8": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"}},
         "9": {"class_type": "LoadImage", "inputs": {"image": staged["ref"]}},
         "10": {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["1", 0], "ipadapter": ["7", 0], "image": ["9", 0], "clip_vision": ["8", 0], "weight": IP_WEIGHT.get(name, 0.55), "weight_type": "ease in-out", "combine_embeds": "concat", "start_at": 0.0, "end_at": 0.85, "embeds_scaling": "K+V"}},
         "11": {"class_type": "EmptyLatentImage", "inputs": {"width": W, "height": H, "batch_size": 1}},
-        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": 32, "cfg": 6.0, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["11", 0], "denoise": 1.0}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": seed, "steps": int(os.environ.get("R38_STEPS", "32")), "cfg": 6.0, "sampler_name": "euler_ancestral", "scheduler": "karras", "positive": ["6c", 0], "negative": ["6c", 1], "latent_image": ["11", 0], "denoise": 1.0}},
         "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["1", 2]}},
         "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": "r38b_" + str(seed)}},
     }

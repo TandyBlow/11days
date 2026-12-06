@@ -13,9 +13,14 @@ from __future__ import annotations
 import os
 import sys
 
+import tempfile
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 from scipy import ndimage
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import calibrate_r38  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.join(ROOT, "ArtSource", "Props", "gen_r38")
@@ -142,11 +147,23 @@ def integrate(name: str, gen_path: str) -> str:
     if len(xs) == 0:
         raise SystemExit("empty foreground " + name)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
-    bw = base_width(alpha)
-    scale = BASE_WIDTH / max(1, bw)
-    crop = rgba.crop((x0, y0, x1 + 1, y1 + 1))
-    new_size = (max(1, int(crop.width * scale)), max(1, int(crop.height * scale)))
-    crop = crop.resize(new_size, Image.LANCZOS)
+    crop0 = rgba.crop((x0, y0, x1 + 1, y1 + 1))
+    scale = BASE_WIDTH / max(1, base_width(alpha))
+    # 与验收器同法的收敛修正：缩放到 calibrate 测得的底宽=566
+    crop = crop0
+    for _ in range(5):
+        new_size = (max(1, int(round(crop0.width * scale))), max(1, int(round(crop0.height * scale))))
+        if new_size == crop.size:
+            break
+        crop = crop0.resize(new_size, Image.LANCZOS)
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+            tmp = tf.name
+        crop.save(tmp)
+        m = calibrate_r38.calibrate(tmp)["base_width"]
+        os.remove(tmp)
+        if abs(m - BASE_WIDTH) <= 2:
+            break
+        scale *= BASE_WIDTH / max(1, m)
 
     graded = grade(crop.convert("RGB"), R30.get(name, R30["default"]))
     graded.putalpha(crop.getchannel("A"))
