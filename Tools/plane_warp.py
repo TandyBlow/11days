@@ -31,6 +31,25 @@ def inv(c):
     return [Hi[0, 0], Hi[0, 1], Hi[0, 2], Hi[1, 0], Hi[1, 1], Hi[1, 2], Hi[2, 0], Hi[2, 1]]
 
 
+def fill_holes(canvas: Image.Image) -> Image.Image:
+    """用最近邻不透明像素填充建筑轮廓内的透明缺口（小缺口补绘）。"""
+    from scipy import ndimage
+    from skimage.morphology import convex_hull_image
+    arr = np.asarray(canvas).copy()
+    alpha = arr[..., 3]
+    opaque = alpha > 8
+    if not opaque.any():
+        return canvas
+    hull = convex_hull_image(opaque)
+    holes = hull & ~opaque
+    if holes.any():
+        ind = ndimage.distance_transform_edt(~opaque, return_distances=False, return_indices=True)
+        filled = arr[ind[0], ind[1]]
+        arr[holes] = filled[holes]
+        print("holes filled:", int(holes.sum()))
+    return Image.fromarray(arr, "RGBA")
+
+
 def main():
     sprite, out_path, spec_path = sys.argv[1:4]
     im = Image.open(sprite).convert("RGBA")
@@ -47,6 +66,7 @@ def main():
         warped.putalpha(Image.composite(warped.getchannel("A"), Image.new("L", canvas.size, 0), mask))
         canvas.alpha_composite(warped)
         print("plane", p.get("name", "?"), "ok")
+    canvas = fill_holes(canvas)
     canvas.save(out_path)
     print("saved", out_path, canvas.size)
 

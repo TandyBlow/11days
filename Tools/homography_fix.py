@@ -48,13 +48,19 @@ def main():
     R = (rx, ry)
     B = (lx + rx - fx, ly + ry - fy)  # 后角由菱形关系推算
 
-    canvas_w, canvas_h = 768, 920
+    # 保边长的目标菱形：仅把两条底边旋到 ±26.565°，不改变建筑尺度
+    import math
+    canvas_w, canvas_h = 900, 1100
     cx = canvas_w / 2.0
     base_y = canvas_h - 1.0
-    tL = (cx - BASE_W / 2, base_y - BASE_H / 2)
+    lf = math.hypot(lx - fx, ly - fy)
+    rf = math.hypot(rx - fx, ry - fy)
+    c = math.cos(math.radians(26.565))
+    s_ = math.sin(math.radians(26.565))
     tF = (cx, base_y)
-    tR = (cx + BASE_W / 2, base_y - BASE_H / 2)
-    tB = (cx, base_y - BASE_H)
+    tL = (cx - c * lf, base_y - s_ * lf)
+    tR = (cx + c * rf, base_y - s_ * rf)
+    tB = (tL[0] + tR[0] - tF[0], tL[1] + tR[1] - tF[1])
 
     coef = invert_perspective(solve_perspective([L, F, R, B], [tL, tF, tR, tB]))
     warped = im.transform((canvas_w, canvas_h), Image.PERSPECTIVE, coef, Image.BICUBIC)
