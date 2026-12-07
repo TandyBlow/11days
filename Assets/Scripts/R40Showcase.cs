@@ -9,6 +9,15 @@ using UnityEngine.SceneManagement;
 public class R40Showcase : MonoBehaviour
 {
     private static readonly string[] Names = { "hut", "shop", "bungalow", "tower" };
+    private static readonly List<Material> lightMats = new List<Material>();
+    public static float LightMix = 0.35f;
+
+    public static void SetLightMix(float value)
+    {
+        LightMix = Mathf.Clamp01(value);
+        foreach (Material m in lightMats)
+            if (m != null && m.HasProperty("_LightMix")) m.SetFloat("_LightMix", LightMix);
+    }
     private static readonly Vector2Int[] Cells =
     {
         new Vector2Int(8, 44), new Vector2Int(13, 44), new Vector2Int(18, 44), new Vector2Int(23, 44)
@@ -96,7 +105,8 @@ public class R40Showcase : MonoBehaviour
 
     private Transform Spawn(GridSystem grid, string name, Vector2Int cell)
     {
-        var prefab = Resources.Load<GameObject>("R40Npr/" + name);
+        var prefab = Resources.Load<GameObject>("R40Npr/merged/" + name + "_merged");
+        if (prefab == null) prefab = Resources.Load<GameObject>("R40Npr/" + name);
         if (prefab == null)
         {
             Debug.LogError("[R40] missing prefab " + name);
@@ -109,12 +119,44 @@ public class R40Showcase : MonoBehaviour
         go.transform.rotation = Quaternion.identity;
 
         Texture2D paint = Resources.Load<Texture2D>("R40Npr/" + name + "_paint");
-        var bmat = new Material(Shader.Find("R40/NprBuilding"));
+        Shader paintShader = Resources.Load<Shader>("Shaders/R41NprBuilding");
+        if (paintShader == null) paintShader = Shader.Find("R41/NprBuilding");
+        var bmat = new Material(paintShader);
         bmat.mainTexture = paint;
-        var gmat = new Material(Shader.Find("R40/NprGlass"));
+        Texture2D normal = Resources.Load<Texture2D>("R41Ground/" + name + "_normal");
+        Texture2D ao = Resources.Load<Texture2D>("R41Ground/" + name + "_ao");
+        if (normal != null) bmat.SetTexture("_NormalTex", normal);
+        if (ao != null) bmat.SetTexture("_AOTex", ao);
+        bmat.SetFloat("_LightMix", LightMix);
+        if (name == "shop")
+        {
+            bmat.SetFloat("_Saturation", 0.74f); bmat.SetFloat("_Exposure", 0.90f);
+            bmat.SetColor("_Tint2", new Color(0.98f, 0.98f, 0.96f));
+        }
+        else if (name == "bungalow")
+        {
+            bmat.SetFloat("_Saturation", 0.82f); bmat.SetFloat("_Exposure", 0.88f);
+            bmat.SetColor("_Tint2", new Color(1.02f, 0.98f, 0.93f));
+        }
+        else if (name == "hut")
+        {
+            bmat.SetFloat("_Saturation", 0.90f); bmat.SetFloat("_Exposure", 0.94f);
+            bmat.SetColor("_Tint2", new Color(1.00f, 0.99f, 0.95f));
+        }
+        else
+        {
+            bmat.SetFloat("_Saturation", 0.90f); bmat.SetFloat("_Exposure", 0.96f);
+            bmat.SetColor("_Tint2", new Color(0.99f, 0.98f, 0.96f));
+        }
+        lightMats.Add(bmat);
+        Shader glassShader = Resources.Load<Shader>("Shaders/R40NprGlass");
+        if (glassShader == null) glassShader = Shader.Find("R40/NprGlass");
+        Shader flagShader = Resources.Load<Shader>("Shaders/R40NprFlag");
+        if (flagShader == null) flagShader = Shader.Find("R40/NprFlag");
+        var gmat = new Material(glassShader);
         gmat.mainTexture = paint;
         gmat.SetFloat("_Glow", 0f);
-        var fmat = new Material(Shader.Find("R40/NprFlag"));
+        var fmat = new Material(flagShader);
 
         foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>(true))
         {
