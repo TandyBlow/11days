@@ -36,6 +36,10 @@ public class BuildingBurnFlicker : MonoBehaviour
     private float flickerTimer;
     private bool persistentBurn;
     private SpriteRenderer glow;
+    private SpriteRenderer fireWash;
+    private SpriteRenderer groundPool;
+    private float groundBaseScale;
+    private static Material additiveGlow;
     private SpriteRenderer[] flames;
     private float[] flameBaseAlpha;
     private float[] flameBaseScale;
@@ -58,6 +62,8 @@ public class BuildingBurnFlicker : MonoBehaviour
         {
             RestoreColor();
             if (glow != null) glow.enabled = false;
+            if (groundPool != null) groundPool.enabled = false;
+            if (fireWash != null) fireWash.enabled = false;
             if (flames != null)
                 for (int i = 0; i < flames.Length; i++) if (flames[i] != null) flames[i].enabled = false;
         }
@@ -79,21 +85,80 @@ public class BuildingBurnFlicker : MonoBehaviour
             return;
         }
         float ps = Mathf.Max(0.001f, transform.lossyScale.x);
-        Vector3 center = targetRenderer.bounds.center - transform.position;
+        Bounds fx = targetRenderer.bounds;
+        var marker = GetComponent<R41ThreeDVisual>();
+        if (marker != null)
+        {
+            Transform vis = transform.Find("R40_" + marker.typeName);
+            if (vis != null)
+            {
+                bool has = false;
+                Bounds bb = new Bounds(vis.position, Vector3.zero);
+                foreach (Renderer r in vis.GetComponentsInChildren<Renderer>())
+                {
+                    if (!(r is MeshRenderer)) continue;
+                    if (has) bb.Encapsulate(r.bounds); else { bb = r.bounds; has = true; }
+                }
+                if (has) fx = bb;
+            }
+        }
+        Vector3 center = fx.center - transform.position;
         var go = new GameObject("BurnGlow");
         go.transform.SetParent(transform, false);
         go.transform.localPosition = new Vector3(center.x / ps, center.y / ps, 0f);
-        glowScale = Mathf.Max(targetRenderer.bounds.size.x, targetRenderer.bounds.size.y) * 1.1f;
+        glowScale = Mathf.Max(fx.size.x, fx.size.y) * 1.5f;
         glow = go.AddComponent<SpriteRenderer>();
         glow.sprite = MenuSpriteFactory.CreateSoftDot(64);
-        glow.color = new Color(1f, 0.42f, 0.12f, 0.22f);
+        glow.color = new Color(1f, 0.42f, 0.12f, 0.30f);
         glow.sortingLayerID = targetRenderer.sortingLayerID;
         glow.sortingOrder = targetRenderer.sortingOrder - 1;
         glow.transform.localScale = new Vector3(glowScale / ps, glowScale / ps, 1f);
 
+        // R41：火光落到地面上，随火势闪动
+        if (additiveGlow == null)
+        {
+            Shader sh = Resources.Load<Shader>("Shaders/R41AdditiveGlow");
+            if (sh != null) additiveGlow = new Material(sh) { name = "R41FireGlow (Runtime)" };
+        }
+        if (additiveGlow != null)
+        {
+            var g = new GameObject("BurnGroundPool");
+            g.transform.SetParent(transform, false);
+            var gsr = g.AddComponent<SpriteRenderer>();
+            gsr.sprite = glow.sprite;
+            gsr.sharedMaterial = additiveGlow;
+            gsr.color = new Color(1f, 0.42f, 0.12f, 0f);
+            gsr.sortingLayerID = targetRenderer.sortingLayerID;
+            gsr.sortingOrder = targetRenderer.sortingOrder - 1;
+            float poolW = Mathf.Max(0.6f, fx.size.x * 1.8f) / ps;
+            groundBaseScale = poolW;
+            g.transform.localPosition = new Vector3(
+                (fx.center.x - transform.position.x) / ps,
+                (fx.min.y - transform.position.y + 0.03f) / ps, 0f);
+            g.transform.localScale = new Vector3(poolW, poolW * 0.45f, 1f);
+            gsr.enabled = false;
+            groundPool = gsr;
+
+            // R41：墙面前方的暖光洗，让火真的照亮建筑而不是只在背后发光
+            var w = new GameObject("BurnWash");
+            w.transform.SetParent(transform, false);
+            var wsr = w.AddComponent<SpriteRenderer>();
+            wsr.sprite = glow.sprite;
+            wsr.sharedMaterial = additiveGlow;
+            wsr.color = new Color(1f, 0.40f, 0.10f, 0f);
+            wsr.sortingLayerID = targetRenderer.sortingLayerID;
+            wsr.sortingOrder = targetRenderer.sortingOrder + 2;
+            w.transform.localPosition = new Vector3(
+                (fx.center.x - transform.position.x) / ps,
+                (fx.center.y - transform.position.y) / ps, -0.02f);
+            w.transform.localScale = new Vector3(glowScale * 1.15f / ps, glowScale * 1.15f / ps, 1f);
+            wsr.enabled = false;
+            fireWash = wsr;
+        }
+
         // 三簇火舌：暖色小软点叠在屋顶/墙面，替代纯泛红
-        Vector3 size = targetRenderer.bounds.size;
-        Vector3 baseWorld = targetRenderer.bounds.center - transform.position;
+        Vector3 size = fx.size;
+        Vector3 baseWorld = fx.center - transform.position;
         flames = new SpriteRenderer[3];
         flameBaseAlpha = new float[3];
         flameBaseScale = new float[3];
@@ -109,9 +174,9 @@ public class BuildingBurnFlicker : MonoBehaviour
             fsr.sortingLayerID = targetRenderer.sortingLayerID;
             fsr.sortingOrder = targetRenderer.sortingOrder + 3;
             float wx = (i - 1) * size.x * 0.24f + Random.Range(-0.04f, 0.04f);
-            float wy = size.y * 0.36f + i * size.y * 0.10f;
+            float wy = size.y * 0.52f + i * size.y * 0.12f;
             f.transform.localPosition = new Vector3((baseWorld.x + wx) / ps, (baseWorld.y + wy) / ps, 0f);
-            float ws = Random.Range(0.2f, 0.32f) * size.x;
+            float ws = Random.Range(0.30f, 0.44f) * size.x;
             f.transform.localScale = new Vector3(ws / ps, ws / ps, 1f);
             flameBaseAlpha[i] = fsr.color.a;
             flameBaseScale[i] = ws / ps;
@@ -134,6 +199,8 @@ public class BuildingBurnFlicker : MonoBehaviour
     private void OnDisable()
     {
         RestoreColor();
+        if (groundPool != null) groundPool.enabled = false;
+        if (fireWash != null) fireWash.enabled = false;
     }
 
     private void Update()
@@ -162,7 +229,7 @@ public class BuildingBurnFlicker : MonoBehaviour
             if (persistentBurn && glow != null)
             {
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.1f + GetInstanceID() * 0.001f);
-                glow.color = new Color(1f, 0.42f, 0.12f, (0.14f + 0.14f * pulse) * (1f + damageLevel));
+                glow.color = new Color(1f, 0.42f, 0.12f, (0.28f + 0.20f * pulse) * (1f + damageLevel));
                 glow.sortingOrder = targetRenderer.sortingOrder - 1;
                 float ps = Mathf.Max(0.001f, transform.lossyScale.x);
                 float s = glowScale * (0.94f + 0.10f * pulse) / ps;
@@ -182,6 +249,24 @@ public class BuildingBurnFlicker : MonoBehaviour
                         float fs = flameBaseScale[i] * (0.85f + 0.30f * fw);
                         flame.transform.localScale = new Vector3(fs, fs, 1f);
                     }
+                }
+
+                if (groundPool != null)
+                {
+                    float gp = 0.5f + 0.5f * Mathf.Sin(Time.time * 4.3f + GetInstanceID() * 0.002f);
+                    groundPool.enabled = true;
+                    groundPool.color = new Color(1f, 0.44f, 0.12f, (0.42f + 0.22f * gp) * (1f + damageLevel * 0.6f));
+                    float gs = groundBaseScale * (0.92f + 0.16f * gp);
+                    groundPool.transform.localScale = new Vector3(gs, gs * 0.45f, 1f);
+                }
+                if (fireWash != null)
+                {
+                    float fwp = 0.5f + 0.5f * Mathf.Sin(Time.time * 5.7f + GetInstanceID() * 0.003f);
+                    fireWash.enabled = true;
+                    fireWash.color = new Color(1f, 0.40f, 0.10f, (0.22f + 0.16f * fwp) * (1f + damageLevel));
+                    float pscale = Mathf.Max(0.001f, transform.lossyScale.x);
+                    float fws = glowScale * 1.15f * (0.92f + 0.10f * fwp) / pscale;
+                    fireWash.transform.localScale = new Vector3(fws, fws, 1f);
                 }
 
                 smokeTimer -= Time.deltaTime;

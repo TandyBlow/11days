@@ -8,6 +8,14 @@ public class DayLighting : MonoBehaviour
     /// <summary>测试/截图用：强制时段进度 0–1；负值表示按真实时间。</summary>
     public static float ProgressOverride = -1f;
     public static float Progress { get; private set; }
+    /// <summary>屏幕坐标系里指向太阳的方向（R41 用）。</summary>
+    public static Vector2 LightDir { get; private set; } = new Vector2(-0.15f, 0.99f);
+    /// <summary>太阳高度 0–1（R41 动态阴影长度用）。</summary>
+    public static float SunElevation { get; private set; } = 1f;
+    /// <summary>白昼强度 0–1；日落后退场（R41）。</summary>
+    public static float SunStrength { get; private set; } = 1f;
+    /// <summary>连续太阳色（R41）。</summary>
+    public static Color SunColor { get; private set; } = Color.white;
 
     private struct Key
     {
@@ -97,6 +105,17 @@ public class DayLighting : MonoBehaviour
         Shader.SetGlobalVector("_DayLightDir", new Vector4(k.lightDir.x, k.lightDir.y, 0f, 0f));
         WindowGlow.GlobalStrength = k.windows;
         ApplyGround(t);
+
+        // R41: continuous sun for dynamic shadows, window pools and NPR lighting
+        LightDir = k.lightDir;
+        SunElevation = Mathf.Clamp01(k.lightDir.y);
+        SunStrength = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.66f, 0.84f, t));
+        Shader.SetGlobalVector("_R41SunDir", new Vector4(k.lightDir.x, k.lightDir.y, 0f, 0f));
+        Shader.SetGlobalFloat("_R41SunElev", SunElevation);
+        Shader.SetGlobalFloat("_R41SunStrength", SunStrength);
+        SunColor = Color.Lerp(Color.white, k.rim, 0.85f);
+        Shader.SetGlobalColor("_R41SunColor", SunColor);
+        Shader.SetGlobalFloat("_R41Night", Mathf.Clamp01((t - 0.70f) / 0.30f));
     }
 
     // 只给岛面/海面加冷色：夜里草地不再亮黄绿，建筑与 UI 不受影响
