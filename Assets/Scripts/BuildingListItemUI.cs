@@ -93,6 +93,8 @@ public class BuildingListItemUI : MonoBehaviour
         {
             CreateNewBadge();
         }
+        // 二周目真建筑与基础建筑同名，加「真」角标避免误买
+        if (data.isTrueVersion) CreateTrueBadge();
         if (EconomyMath.IsRecommended(data)) CreateRecommendBadge();
     }
 
@@ -178,6 +180,21 @@ public class BuildingListItemUI : MonoBehaviour
         badge.sizeDelta = new Vector2(40f, 40f);
         UiKit.AddImage(badge, UiKit.DotSprite, new Color(0.95f, 0.55f, 0.33f, 1f));
         var label = UiKit.CreateText(badge, "Text", "新", 20f, new Vector2(0f, 1f),
+            new Vector2(36f, 34f), new Color(1f, 0.98f, 0.9f));
+        label.fontStyle = FontStyles.Bold;
+        label.enableWordWrapping = false;
+    }
+
+    // 真建筑角标：朱红圆点，和「新」的橙色区分
+    private void CreateTrueBadge()
+    {
+        var badge = UiKit.CreateRect("TrueBadge", transform);
+        badge.anchorMin = badge.anchorMax = new Vector2(1f, 1f);
+        badge.pivot = new Vector2(1f, 1f);
+        badge.anchoredPosition = new Vector2(-6f, -4f);
+        badge.sizeDelta = new Vector2(40f, 40f);
+        UiKit.AddImage(badge, UiKit.DotSprite, new Color(0.78f, 0.24f, 0.2f, 1f));
+        var label = UiKit.CreateText(badge, "Text", "真", 20f, new Vector2(0f, 1f),
             new Vector2(36f, 34f), new Color(1f, 0.98f, 0.9f));
         label.fontStyle = FontStyles.Bold;
         label.enableWordWrapping = false;
