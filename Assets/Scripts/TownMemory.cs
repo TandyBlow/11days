@@ -28,11 +28,26 @@ public static class TownMemory
 
         RenderTexture previousTarget = cam.targetTexture;
         Color previousBackground = cam.backgroundColor;
+        // 首日记忆图里不能带经济气泡和飘字，否则三种结局的回忆镜头都会留着它们
+        var hidden = new System.Collections.Generic.List<GameObject>();
+        foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (b == null) continue;
+            Transform bubble = b.transform.Find("InteractionBubble");
+            if (bubble != null && bubble.gameObject.activeSelf)
+            {
+                hidden.Add(bubble.gameObject);
+                bubble.gameObject.SetActive(false);
+            }
+        }
+        FeedbackFx.ClearAll();
+        yield return null;
         cam.backgroundColor = new Color(previousBackground.r, previousBackground.g, previousBackground.b, 1f);
         cam.targetTexture = rt;
         cam.Render();
         cam.targetTexture = previousTarget;
         cam.backgroundColor = previousBackground;
+        foreach (GameObject go in hidden) if (go != null) go.SetActive(true);
         Initial = rt;
     }
 
