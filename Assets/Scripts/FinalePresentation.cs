@@ -1498,8 +1498,11 @@ public class FinalePresentation : MonoBehaviour
         int spawned = FinaleManager.Instance != null ? FinaleManager.Instance.TotalSpawned : 0;
         int killed = FinaleManager.Instance != null
             ? Mathf.Max(0, spawned - FinaleManager.Instance.activeMonsters.Count) : 0;
+        // 结束时建筑已被销毁，基数要用开战时的总数
+        int battleBuildings = FinaleManager.Instance != null
+            ? Mathf.Max(FinaleManager.Instance.TotalBuildings, buildingCount) : buildingCount;
         endingStats.text =
-            $"第 {day} 日\n建筑 {alive}/{buildingCount}\n居民 {population}\n道路 {roads}\n农田 {farms}\n金币 {money}";
+            $"第 {day} 日\n建筑 {alive}/{battleBuildings}\n居民 {population}\n道路 {roads}\n农田 {farms}\n金币 {money}";
         endingStats2.text =
             $"累计收入 {collected}\n商铺收入 {shopIncome}\n外销收入 {tradeIncome}\n建设支出 {buildSpend}\n缺粮 {shortage} 次\n影子 {killed}/{spawned}";
 

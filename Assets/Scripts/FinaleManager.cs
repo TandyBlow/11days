@@ -69,6 +69,9 @@ public class FinaleManager : MonoBehaviour
     private int totalMonsterCount;
     private int totalBuildingCount;
     private FinalePresentation presentation;
+
+    /// <summary>开战时参与审判的建筑/塔总数，结局统计的基数。</summary>
+    public int TotalBuildings => totalBuildingCount;
     
     public List<MonsterAI> activeMonsters = new List<MonsterAI>();
     public List<Health> activeBuildings = new List<Health>();
