@@ -4,13 +4,19 @@ using System.Text;
 using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 
-public class R41TestCallbacks : ICallbacks
+// ScriptableObject + DontDestroyOnLoad so the callbacks survive the play-mode domain reload
+public class R41TestCallbacks : ScriptableObject, ICallbacks
 {
-    public static bool Finished;
-    public static int Passed, Failed, Skipped;
-    private static readonly StringBuilder Failures = new StringBuilder();
+    public int Passed, Failed, Skipped;
+    private readonly StringBuilder Failures = new StringBuilder();
 
-    public void RunStarted(ITestAdaptor testsToRun) { }
+    public static void Trace(string m)
+    {
+        try { File.AppendAllText("Library/R41TestRun.log", System.DateTime.Now.ToString("HH:mm:ss.fff") + " " + m + "\n"); }
+        catch { }
+    }
+
+    public void RunStarted(ITestAdaptor testsToRun) { Trace("run started"); }
     public void TestStarted(ITestAdaptor test) { }
 
     public void TestFinished(ITestResultAdaptor result)
@@ -27,15 +33,33 @@ public class R41TestCallbacks : ICallbacks
 
     public void RunFinished(ITestResultAdaptor result)
     {
-        Finished = true;
+        Trace("run finished");
         string text = "passed=" + Passed + " failed=" + Failed + " skipped=" + Skipped + "\n" + Failures;
         File.WriteAllText("Library/R41TestResults.txt", text);
+        if (File.Exists(R41TestRunner.PendingPath)) File.Delete(R41TestRunner.PendingPath);
         Debug.Log("[R41Tests] " + text);
+    }
+}
+
+// Play-mode entry reloads the domain and wipes CallbacksHolder; re-register after the reload
+[UnityEditor.InitializeOnLoad]
+public static class R41TestRunWatch
+{
+    static R41TestRunWatch()
+    {
+        R41TestCallbacks.Trace("domain reload, pending=" + File.Exists(R41TestRunner.PendingPath));
+        if (!File.Exists(R41TestRunner.PendingPath)) return;
+        var cb = ScriptableObject.CreateInstance<R41TestCallbacks>();
+        Object.DontDestroyOnLoad(cb);
+        var api = ScriptableObject.CreateInstance<TestRunnerApi>();
+        Object.DontDestroyOnLoad(api);
+        api.RegisterCallbacks(cb);
     }
 }
 
 public static class R41TestRunner
 {
+    public const string PendingPath = "Library/R41TestRunPending.txt";
     private static TestRunnerApi api;
     private static R41TestCallbacks callbacks;
 
@@ -52,14 +76,16 @@ public static class R41TestRunner
     private static string Start(TestMode mode, string group)
     {
         api = ScriptableObject.CreateInstance<TestRunnerApi>();
-        UnityEngine.Object.DontDestroyOnLoad(api);
-        callbacks = new R41TestCallbacks();
+        Object.DontDestroyOnLoad(api);
+        callbacks = ScriptableObject.CreateInstance<R41TestCallbacks>();
+        Object.DontDestroyOnLoad(callbacks);
         api.RegisterCallbacks(callbacks);
         var filter = new Filter { testMode = mode };
         if (!string.IsNullOrEmpty(group)) filter.groupNames = group.Split(';');
         var settings = new ExecutionSettings { filters = new[] { filter } };
-        R41TestCallbacks.Finished = false;
         if (File.Exists("Library/R41TestResults.txt")) File.Delete("Library/R41TestResults.txt");
+        File.WriteAllText(PendingPath, mode + ";" + group);
+        R41TestCallbacks.Trace("start " + mode + " " + group);
         return api.Execute(settings);
     }
 }
