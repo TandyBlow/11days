@@ -2,6 +2,20 @@
 
 分支：`experiment/blender-npr-r40`（本地，不推远端）。
 
+## 用户提供的 GPT 实验包（2026-12-07 09:06–09:23）
+
+来源：`D:\others	days_art_pilot.zip`、`D:\others	days_watercolor_C7-C10.zip`；仓库/Drive 里此前没有这两包，已复制到 `ArtSource/R40Blender/gpt_source/`。
+
+- **Art pilot**（Blender 4.3，1200×1200，43° 正交）：`build.py` 用真实几何（4.2×4.0 世界、双层、独立瓦片、烟囱、窗框/百叶、石砌散水）建了模型；`texture.py` 用 AI 生成的四象限材质图集按材质投影 + 暖/冷三点光，`C_texture_day/night` 证明几何/相机不变；`export.py` 输出窗玻璃遮罩、烟囱/旗杆/地面锚点（`anchors.json`）。A_full 是整图 AI paintover，B_* 是局部 AI 编辑（无硬遮罩）。
+- **C7–C10 水彩 NPR**：C7 世界空间晕染 + 屏幕空间纸纹/枯笔；C8 3px 湿画扩散 + 预乘 alpha 归一；C9 7px 邻域梯度形成颜料沉积边；C10 更强的方向笔触（陶瓦过橙）。C9 是当前最佳基线；六张输出 alpha 与 C6 完全一致（`verification.txt`），RGB-MAE 不是美术评分。引用 Montesdeoca et al. 2016（简化近似）。
+- **明确限制（作者自述）**：43° 仰角与游戏 2:1 地格不兼容；没有 Unity 安装/测试；没有替换正式素材；无动画。
+
+## 与现有工作的关系
+
+- GPT 包解决的是"**3D 模型 + AI 材质图集 + 程序化水彩 NPR**"的美术表现；缺的是**游戏相机/足迹**与 Unity 集成。
+- 本轮 R40 proxy 解决的是"**按 plan 的游戏 2:1 几何**"；缺的是**分面材质/NPR**。
+- 合并路线：以 R40 proxy 的 2:1 几何为骨架，移植 GPT 的材质图集投影 + C9 水彩节点/合成器（Blender 5.3 需适配 4.3 节点），在 4×4 足迹、640×752/游戏尺度下重渲，再进 Unity URP 内置管线做同一套 NPR，与 R39 精灵同机位对比。
+
 ## 已能看到的既有 Blender 实验（R38）
 
 - `ArtSource/R38Blender/uvproj_render.png`、`uvproj_baked.png`、`uvproj_report.json`：Blender 单相机 UV Project + 烘焙 + 正交重渲染（`Tools/blender_r38_uvproj.py`）。

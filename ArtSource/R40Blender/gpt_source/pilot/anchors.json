@@ -1,0 +1,80 @@
+{
+  "camera": {
+    "azimuth": 45,
+    "elevation": 43,
+    "type": "ORTHO",
+    "resolution": [
+      1200,
+      1200
+    ]
+  },
+  "positions_uv_top_left": {
+    "smoke": [
+      0.644768,
+      0.296029
+    ],
+    "flag_mount_start": [
+      0.171969,
+      0.493477
+    ],
+    "flag_mount_end": [
+      0.125945,
+      0.524865
+    ],
+    "ground_pivot": [
+      0.5,
+      0.657522
+    ]
+  },
+  "windows": [
+    {
+      "name": "dark glass",
+      "center_uv": [
+        0.239751,
+        0.646475
+      ]
+    },
+    {
+      "name": "dark glass.001",
+      "center_uv": [
+        0.239751,
+        0.547807
+      ]
+    },
+    {
+      "name": "dark glass.002",
+      "center_uv": [
+        0.412135,
+        0.665372
+      ]
+    },
+    {
+      "name": "dark glass.003",
+      "center_uv": [
+        0.596233,
+        0.769747
+      ]
+    },
+    {
+      "name": "dark glass.004",
+      "center_uv": [
+        0.768617,
+        0.652182
+      ]
+    },
+    {
+      "name": "dark glass.005",
+      "center_uv": [
+        0.596233,
+        0.671079
+      ]
+    },
+    {
+      "name": "dark glass.006",
+      "center_uv": [
+        0.768617,
+        0.553514
+      ]
+    }
+  ]
+}

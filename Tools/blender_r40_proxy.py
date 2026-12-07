@@ -10,6 +10,7 @@ import os
 import sys
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 ROOT = "D:/others/TapTapGameJam/11days_2"
@@ -74,6 +75,19 @@ fwd = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1))
 right = cam.rotation_euler.to_matrix() @ Vector((1, 0, 0))
 up = cam.rotation_euler.to_matrix() @ Vector((0, 1, 0))
 cam.location = Vector((0, 0, 0.7)) - fwd * 4.0
+
+# 每个面片法线朝向相机，否则背面在 3D 渲染里会采错 UV / 不显示
+for ob in scene.objects:
+    if ob.type != "MESH":
+        continue
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    for f in bm.faces:
+        if f.normal.dot(cam.location - f.calc_center_median()) < 0:
+            bmesh.ops.reverse_faces(bm, faces=[f])
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
 
 
 def align(path):

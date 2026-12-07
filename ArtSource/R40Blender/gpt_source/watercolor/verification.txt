@@ -1,0 +1,10 @@
+C7_surface_0001.png alpha differing pixels: 0
+C8_bleed_0001.png alpha differing pixels: 0
+C9_day.png alpha differing pixels: 0
+C9_night.png alpha differing pixels: 0
+C10_day.png alpha differing pixels: 0
+C10_night.png alpha differing pixels: 0
+C6_day.png -> C7_surface_0001.png RGB-MAE 16.545 pixels with any channel diff >5 (%): 95.06
+C7_surface_0001.png -> C8_bleed_0001.png RGB-MAE 1.095 pixels with any channel diff >5 (%): 6.11
+C8_bleed_0001.png -> C9_day.png RGB-MAE 1.046 pixels with any channel diff >5 (%): 8.41
+C9_day.png -> C10_day.png RGB-MAE 14.584 pixels with any channel diff >5 (%): 85.35
