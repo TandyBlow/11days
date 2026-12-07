@@ -207,6 +207,54 @@ public class R41GroundContact : MonoBehaviour
             patches++;
             PlaceFlowerPatch(p, arng, ps);
         }
+
+        // 全图稀疏野草：开岛远处也要有植被，不只围着建筑
+        GridSystem g = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
+        if (g != null)
+        {
+            var irng = new System.Random(771);
+            int placedFar = 0;
+            for (int i = 0; i < 280 && placedFar < 48; i++)
+            {
+                int gx = irng.Next(0, g.width);
+                int gy = irng.Next(0, g.height);
+                if (!g.CanBuildArea(gx, gy, 1, 1)) continue;
+                Vector3 p = g.GetWorldPosition(gx, gy);
+                bool blocked = NearRoad(p, roads, new Vector4(float.MaxValue, float.MaxValue, 0f, 0f));
+                if (!blocked)
+                    foreach (Vector4 o in occupied)
+                    {
+                        float dx = p.x - o.x, dy = p.y - o.y;
+                        float rr = o.z + 0.28f;
+                        if (dx * dx + dy * dy < rr * rr) { blocked = true; break; }
+                    }
+                if (!blocked)
+                    foreach (Vector3 q in r40) if ((q - p).sqrMagnitude < 0.56f) { blocked = true; break; }
+                if (blocked) continue;
+                placedFar++;
+                double r = irng.NextDouble();
+                if (r < 0.50) PlaceClump(p, irng, ps);
+                else if (r < 0.86) PlaceFlowerPatch(p, irng, ps);
+                else PlacePebble(p, irng, ps);
+            }
+        }
+    }
+
+    private void PlacePebble(Vector3 p, System.Random rng, float ps)
+    {
+        if (pebbles == null || pebbles.Length == 0) return;
+        var go = new GameObject("R41MeadowPebble");
+        go.transform.SetParent(container, false);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = pebbles[rng.Next(pebbles.Length)];
+        sr.sortingLayerName = "Building";
+        sr.sortingOrder = 1 + rng.Next(4);
+        float size = 0.07f + (float)rng.NextDouble() * 0.09f;
+        sr.color = new Color(0.90f + (float)rng.NextDouble() * 0.10f, 0.90f + (float)rng.NextDouble() * 0.10f,
+            0.90f + (float)rng.NextDouble() * 0.10f, 0.85f + (float)rng.NextDouble() * 0.15f);
+        go.transform.position = new Vector3(p.x, p.y, 0.006f);
+        go.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 360f);
+        go.transform.localScale = new Vector3(size / (0.64f * ps), size / (0.64f * ps), 1f);
     }
 
     private void PlaceFlowerPatch(Vector3 p, System.Random rng, float ps)
