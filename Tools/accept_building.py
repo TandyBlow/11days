@@ -82,6 +82,7 @@ def load_buildings() -> dict[str, dict]:
         name = re.search(r'buildingName: "?([^"\n]+)"?', txt)
         w = re.search(r"^  width: (\d+)", txt, re.M)
         h = re.search(r"^  height: (\d+)", txt, re.M)
+        bt = re.search(r"^  buildingType: (\d+)", txt, re.M)
         p = re.search(r"prefab: \{fileID: -?\d+, guid: ([0-9a-f]+)", txt)
         if not (name and w and h and p and p.group(1) in prefabs):
             continue
@@ -89,7 +90,8 @@ def load_buildings() -> dict[str, dict]:
         if not guid or guid not in sprites:
             continue
         stem = os.path.splitext(os.path.basename(sprites[guid]))[0]
-        out[stem] = {"building": name.group(1), "w": int(w.group(1)), "h": int(h.group(1))}
+        out[stem] = {"building": name.group(1), "w": int(w.group(1)), "h": int(h.group(1)),
+                     "type": int(bt.group(1)) if bt else -1}
     return out
 
 
@@ -143,9 +145,11 @@ def line_report(path: str, flat: bool = False) -> dict:
                 left = s
             elif mx > vx and (right is None or s["len"] > right["len"]):
                 right = s
-            if mx < vx and abs(s["angle"] - 26.565) <= 2.0 and (left_asc is None or s["len"] > left_asc["len"]):
+            # 线段方向与遍历方向无关：26.565° 与 206.565° 是同一条轴
+            a180 = s["angle"] % 180.0
+            if mx < vx and abs(a180 - 26.565) <= 2.0 and (left_asc is None or s["len"] > left_asc["len"]):
                 left_asc = s
-            if mx > vx and abs(s["angle"] - 153.435) <= 2.0 and (right_desc is None or s["len"] > right_desc["len"]):
+            if mx > vx and abs(a180 - 153.435) <= 2.0 and (right_desc is None or s["len"] > right_desc["len"]):
                 right_desc = s
         elif s["class"] == "vert":
             vert.append(s)
@@ -260,6 +264,22 @@ def support_report(path: str) -> dict:
     return {"span": span, "points": [[round(x), int(y)] for x, y in reps]}
 
 
+def pixel_report(path: str) -> dict:
+    """透明通道与黑填充：不透明黑块是整合阶段填洞的典型症状。"""
+    from scipy import ndimage
+    a = np.asarray(Image.open(path).convert("RGBA"))
+    alpha = a[..., 3]
+    opaque = alpha > 128
+    dark = (a[..., :3].max(axis=2) < 20) & opaque
+    holes = ndimage.binary_fill_holes(opaque) & ~opaque
+    n_opaque = int(opaque.sum())
+    ratio = float(dark.sum()) / max(1, n_opaque)
+    return {"opaque_px": n_opaque, "dark_opaque_px": int(dark.sum()),
+            "dark_ratio": round(ratio, 5), "enclosed_holes_px": int(holes.sum()),
+            "alpha_zero_ratio": round(float((alpha == 0).mean()), 4),
+            "alpha_ok": bool(dark.sum() <= max(64, 0.005 * n_opaque))}
+
+
 def accept(path: str, w: int, h: int, flat: bool = False) -> dict:
     base_w = (w + h) / 2.0 * CELL_PX
     fg = foreground(path)
@@ -284,15 +304,17 @@ def accept(path: str, w: int, h: int, flat: bool = False) -> dict:
     # 左半须有 ≥80px 上行轴线段，右半须有 ≥80px 下行轴线段
     axis_ok = bool(la and rd and la["len"] >= 80 and rd["len"] >= 80)
     grounding = diamond_ok or sup_ok or axis_ok
+    pixels = pixel_report(path)
     return {
         "path": path, "crop": crop, "lines": lines,
         "diamond": {k: diamond[k] for k in ("left_angle", "right_angle", "left_dev", "right_dev", "left_cols", "right_cols")},
-        "feet": feet, "supports": sup,
+        "feet": feet, "supports": sup, "pixels": pixels,
         "base_span": None if span is None else round(span, 1),
         "support_span": None if sup["span"] is None else round(sup["span"], 1),
         "target_width": round(base_w, 1), "width_state": width_state,
         "grounding_ok": grounding,
-        "pass": bool(crop["crop_ok"] and lines["line_ok"] and grounding and width_state != "mismatch"),
+        "pass": bool(crop["crop_ok"] and lines["line_ok"] and grounding
+                     and width_state != "mismatch" and pixels["alpha_ok"]),
     }
 
 
@@ -324,11 +346,12 @@ def main() -> None:
         else:
             print("%-40s no BuildingData match, need --size or --building" % stem)
             continue
-        r = accept(p, *dims, flat=flat)
+        # 农田是平铺图层（buildingType 1），本来就没有竖线；自动按 flat 规则测
+        r = accept(p, *dims, flat=flat or (info is not None and info.get("type") == 1))
         r["building"] = info["building"] if info else None
         rows.append(r)
         L = r["lines"]["left_seg"]; R = r["lines"]["right_seg"]
-        print("%-26s crop %s | L %s R %s | iso %.0f | vert %d | siltilt %.0f | width %s/%s %s | ground %s | %s" % (
+        print("%-26s crop %s | L %s R %s | iso %.0f | vert %d | siltilt %.0f | width %s/%s %s | ground %s | dark %d | %s" % (
             stem,
             "OK" if r["crop"]["crop_ok"] else "FAIL(run %d)" % r["crop"]["bottom_run_px"],
             "%.0f/%.1f" % (L["len"], L["angle"]) if L else "-",
@@ -336,6 +359,7 @@ def main() -> None:
             r["lines"]["iso_total_px"], r["lines"]["vert_long"], r["lines"]["silhouette_tilt_px"],
             r["base_span"], r["target_width"], r["width_state"],
             "OK" if r["grounding_ok"] else "FAIL",
+            r["pixels"]["dark_opaque_px"],
             "PASS" if r["pass"] else "FAIL"))
     os.makedirs(CALIB, exist_ok=True)
     with open(os.path.join(CALIB, "accept_building.json"), "w", encoding="utf-8") as f:

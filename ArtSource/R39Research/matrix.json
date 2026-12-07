@@ -1,0 +1,3758 @@
+[
+ {
+  "tag": "r39_hut_deck_B_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 112.7,
+  "out_of_mask_mean": 2.64066536886693,
+  "out_of_mask_max": 201,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2284.1,
+    "vert_long": 31,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 206.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.3333333333333,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      524,
+      597
+     ],
+     [
+      576,
+      526
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      630,
+      620
+     ],
+     [
+      708,
+      870
+     ],
+     [
+      757,
+      696
+     ],
+     [
+      830,
+      611
+     ],
+     [
+      980,
+      766
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.3,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.88,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_B_d25_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390201,
+  "denoise": 0.25,
+  "seconds": 68.7,
+  "out_of_mask_mean": 2.64066536886693,
+  "out_of_mask_max": 201,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_d25_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 119.9,
+     "angle": 26.78,
+     "dev": 0.21
+    },
+    "right_seg": {
+     "len": 200.0,
+     "angle": 154.84,
+     "dev": 1.41
+    },
+    "left_asc": {
+     "len": 119.9,
+     "angle": 26.78
+    },
+    "right_desc": {
+     "len": 200.0,
+     "angle": 154.84
+    },
+    "iso_total_px": 2954.1,
+    "vert_long": 22,
+    "vert_max_dev": 0.97,
+    "silhouette_tilt_px": 79.1,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      512,
+      579
+     ],
+     [
+      530,
+      597
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      589,
+      592
+     ],
+     [
+      634,
+      687
+     ],
+     [
+      714,
+      832
+     ],
+     [
+      757,
+      694
+     ],
+     [
+      981,
+      670
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 26.78,
+  "right": 154.84
+ },
+ {
+  "tag": "r39_hut_deck_B_d55_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390201,
+  "denoise": 0.55,
+  "seconds": 90.2,
+  "out_of_mask_mean": 2.64066536886693,
+  "out_of_mask_max": 201,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_d55_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.0,
+     "angle": 26.05,
+     "dev": 0.52
+    },
+    "right_seg": {
+     "len": 202.2,
+     "angle": 154.83,
+     "dev": 1.39
+    },
+    "left_asc": {
+     "len": 148.0,
+     "angle": 26.05
+    },
+    "right_desc": {
+     "len": 202.2,
+     "angle": 154.83
+    },
+    "iso_total_px": 2249.7,
+    "vert_long": 26,
+    "vert_max_dev": 0.86,
+    "silhouette_tilt_px": 163.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      512,
+      579
+     ],
+     [
+      530,
+      597
+     ],
+     [
+      572,
+      629
+     ],
+     [
+      589,
+      618
+     ],
+     [
+      629,
+      689
+     ],
+     [
+      699,
+      816
+     ],
+     [
+      730,
+      690
+     ],
+     [
+      755,
+      692
+     ],
+     [
+      979,
+      748
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 26.05,
+  "right": 154.83
+ },
+ {
+  "tag": "r39_hut_deck_A_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "whole",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 81.7,
+  "out_of_mask_mean": 20.91155108387597,
+  "out_of_mask_max": 233,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_A_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 151.2,
+     "angle": 25.89,
+     "dev": 0.68
+    },
+    "right_seg": {
+     "len": 181.6,
+     "angle": 153.15,
+     "dev": 0.28
+    },
+    "left_asc": {
+     "len": 151.2,
+     "angle": 25.89
+    },
+    "right_desc": {
+     "len": 181.6,
+     "angle": 153.15
+    },
+    "iso_total_px": 1757.9,
+    "vert_long": 33,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 128.1,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 592.4,
+    "points": [
+     [
+      393,
+      556
+     ],
+     [
+      431,
+      593
+     ],
+     [
+      513,
+      554
+     ],
+     [
+      536,
+      590
+     ],
+     [
+      584,
+      624
+     ],
+     [
+      610,
+      652
+     ],
+     [
+      635,
+      692
+     ],
+     [
+      697,
+      834
+     ],
+     [
+      718,
+      833
+     ],
+     [
+      736,
+      674
+     ],
+     [
+      777,
+      692
+     ],
+     [
+      944,
+      545
+     ],
+     [
+      985,
+      749
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 592.4,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.89,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_C_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "struct",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 102.1,
+  "out_of_mask_mean": 2.64066536886693,
+  "out_of_mask_max": 201,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_C_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 188.3,
+     "angle": 153.84,
+     "dev": 0.41
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 188.3,
+     "angle": 153.84
+    },
+    "iso_total_px": 2467.6,
+    "vert_long": 25,
+    "vert_max_dev": 0.9,
+    "silhouette_tilt_px": 136.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      429,
+      587
+     ],
+     [
+      520,
+      597
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      613,
+      647
+     ],
+     [
+      630,
+      611
+     ],
+     [
+      710,
+      870
+     ],
+     [
+      764,
+      695
+     ],
+     [
+      980,
+      766
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.88,
+  "right": 153.84
+ },
+ {
+  "tag": "r39_stone_roof_A_s390201",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "whole",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 85.3,
+  "out_of_mask_mean": 32.94014518059213,
+  "out_of_mask_max": 205,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_A_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 162.3,
+     "angle": 25.93,
+     "dev": 0.63
+    },
+    "right_seg": {
+     "len": 304.1,
+     "angle": 153.01,
+     "dev": 0.42
+    },
+    "left_asc": {
+     "len": 162.3,
+     "angle": 25.93
+    },
+    "right_desc": {
+     "len": 304.1,
+     "angle": 153.01
+    },
+    "iso_total_px": 2509.3,
+    "vert_long": 17,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 565.0,
+    "points": [
+     [
+      57,
+      652
+     ],
+     [
+      113,
+      633
+     ],
+     [
+      140,
+      583
+     ],
+     [
+      171,
+      664
+     ],
+     [
+      216,
+      633
+     ],
+     [
+      263,
+      696
+     ],
+     [
+      331,
+      706
+     ],
+     [
+      373,
+      689
+     ],
+     [
+      509,
+      587
+     ],
+     [
+      522,
+      585
+     ],
+     [
+      622,
+      418
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 565.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 25.93,
+  "right": 153.01
+ },
+ {
+  "tag": "r39_stone_roof_C_s390201",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "struct",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 95.7,
+  "out_of_mask_mean": 14.360513875522722,
+  "out_of_mask_max": 190,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_C_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 177.1,
+     "angle": 26.85,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 313.9,
+     "angle": 153.11,
+     "dev": 0.33
+    },
+    "left_asc": {
+     "len": 177.1,
+     "angle": 26.85
+    },
+    "right_desc": {
+     "len": 313.9,
+     "angle": 153.11
+    },
+    "iso_total_px": 2204.0,
+    "vert_long": 10,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 565.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      116,
+      625
+     ],
+     [
+      141,
+      577
+     ],
+     [
+      182,
+      601
+     ],
+     [
+      201,
+      604
+     ],
+     [
+      226,
+      585
+     ],
+     [
+      286,
+      603
+     ],
+     [
+      322,
+      601
+     ],
+     [
+      340,
+      761
+     ],
+     [
+      354,
+      666
+     ],
+     [
+      622,
+      648
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 565.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 26.85,
+  "right": 153.11
+ },
+ {
+  "tag": "r39_hut_deck_A_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "whole",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 75.1,
+  "out_of_mask_mean": 18.907481097379904,
+  "out_of_mask_max": 233,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_A_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 151.2,
+     "angle": 25.89,
+     "dev": 0.68
+    },
+    "right_seg": {
+     "len": 181.6,
+     "angle": 153.15,
+     "dev": 0.28
+    },
+    "left_asc": {
+     "len": 151.2,
+     "angle": 25.89
+    },
+    "right_desc": {
+     "len": 181.6,
+     "angle": 153.15
+    },
+    "iso_total_px": 1757.9,
+    "vert_long": 33,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 128.1,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 592.4,
+    "points": [
+     [
+      393,
+      556
+     ],
+     [
+      431,
+      593
+     ],
+     [
+      513,
+      554
+     ],
+     [
+      536,
+      590
+     ],
+     [
+      584,
+      624
+     ],
+     [
+      610,
+      652
+     ],
+     [
+      635,
+      692
+     ],
+     [
+      697,
+      834
+     ],
+     [
+      718,
+      833
+     ],
+     [
+      736,
+      674
+     ],
+     [
+      777,
+      692
+     ],
+     [
+      944,
+      545
+     ],
+     [
+      985,
+      749
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 592.4,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.89,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_A_s390202",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "whole",
+  "seed": 390202,
+  "denoise": 0.45,
+  "seconds": 75.8,
+  "out_of_mask_mean": 18.75974446246507,
+  "out_of_mask_max": 225,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_A_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 132.4,
+     "angle": 25.98,
+     "dev": 0.58
+    },
+    "right_seg": {
+     "len": 120.3,
+     "angle": 152.8,
+     "dev": 0.64
+    },
+    "left_asc": {
+     "len": 132.4,
+     "angle": 25.98
+    },
+    "right_desc": {
+     "len": 120.3,
+     "angle": 152.8
+    },
+    "iso_total_px": 2309.0,
+    "vert_long": 35,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 603.1,
+    "points": [
+     [
+      394,
+      621
+     ],
+     [
+      432,
+      576
+     ],
+     [
+      524,
+      606
+     ],
+     [
+      579,
+      642
+     ],
+     [
+      614,
+      647
+     ],
+     [
+      639,
+      669
+     ],
+     [
+      697,
+      834
+     ],
+     [
+      715,
+      719
+     ],
+     [
+      770,
+      687
+     ],
+     [
+      820,
+      635
+     ],
+     [
+      838,
+      601
+     ],
+     [
+      962,
+      521
+     ],
+     [
+      997,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 1,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 603.1,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 1,
+  "holes": 967,
+  "left": 25.98,
+  "right": 152.8
+ },
+ {
+  "tag": "r39_hut_deck_A_s390203",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "whole",
+  "seed": 390203,
+  "denoise": 0.45,
+  "seconds": 72.4,
+  "out_of_mask_mean": 19.548106692250876,
+  "out_of_mask_max": 220,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_A_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 89.9,
+     "angle": 27.14,
+     "dev": 0.57
+    },
+    "right_seg": {
+     "len": 181.6,
+     "angle": 153.15,
+     "dev": 0.28
+    },
+    "left_asc": {
+     "len": 89.9,
+     "angle": 27.14
+    },
+    "right_desc": {
+     "len": 181.6,
+     "angle": 153.15
+    },
+    "iso_total_px": 2005.7,
+    "vert_long": 40,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 126.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 562.7142857142858,
+    "points": [
+     [
+      434,
+      589
+     ],
+     [
+      525,
+      593
+     ],
+     [
+      568,
+      568
+     ],
+     [
+      597,
+      623
+     ],
+     [
+      630,
+      689
+     ],
+     [
+      712,
+      899
+     ],
+     [
+      764,
+      705
+     ],
+     [
+      831,
+      622
+     ],
+     [
+      871,
+      571
+     ],
+     [
+      921,
+      555
+     ],
+     [
+      974,
+      766
+     ],
+     [
+      997,
+      748
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 562.7,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 967,
+  "left": 27.14,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_B_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 91.2,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2284.1,
+    "vert_long": 31,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 206.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.3333333333333,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      524,
+      597
+     ],
+     [
+      576,
+      526
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      630,
+      620
+     ],
+     [
+      708,
+      870
+     ],
+     [
+      757,
+      696
+     ],
+     [
+      830,
+      611
+     ],
+     [
+      980,
+      766
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.3,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.88,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_D_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "D",
+  "seed": 390201,
+  "denoise": null,
+  "seconds": 30.4,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_D_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.0,
+     "angle": 26.05,
+     "dev": 0.52
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 148.0,
+     "angle": 26.05
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 3039.3,
+    "vert_long": 29,
+    "vert_max_dev": 0.91,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 610.0,
+    "points": [
+     [
+      394,
+      554
+     ],
+     [
+      427,
+      587
+     ],
+     [
+      512,
+      579
+     ],
+     [
+      530,
+      584
+     ],
+     [
+      568,
+      634
+     ],
+     [
+      596,
+      555
+     ],
+     [
+      717,
+      882
+     ],
+     [
+      768,
+      696
+     ],
+     [
+      830,
+      611
+     ],
+     [
+      980,
+      747
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 149,
+    "dark_ratio": 0.00049,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 610.0,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 149,
+  "holes": 967,
+  "left": 26.05,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_B_s390202",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390202,
+  "denoise": 0.45,
+  "seconds": 116.1,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2901.6,
+    "vert_long": 25,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 139.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 574.4285714285714,
+    "points": [
+     [
+      430,
+      587
+     ],
+     [
+      521,
+      594
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      617,
+      647
+     ],
+     [
+      633,
+      604
+     ],
+     [
+      704,
+      832
+     ],
+     [
+      732,
+      712
+     ],
+     [
+      756,
+      700
+     ],
+     [
+      830,
+      611
+     ],
+     [
+      980,
+      759
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 574.4,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.88,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_stone_roof_D_s390201",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "D",
+  "seed": 390201,
+  "denoise": null,
+  "seconds": 112.4,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_D_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 170.4,
+     "angle": 26.11,
+     "dev": 0.45
+    },
+    "right_seg": {
+     "len": 313.9,
+     "angle": 153.11,
+     "dev": 0.33
+    },
+    "left_asc": {
+     "len": 170.4,
+     "angle": 26.11
+    },
+    "right_desc": {
+     "len": 313.9,
+     "angle": 153.11
+    },
+    "iso_total_px": 1591.0,
+    "vert_long": 5,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 297.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      116,
+      625
+     ],
+     [
+      201,
+      604
+     ],
+     [
+      340,
+      761
+     ],
+     [
+      354,
+      666
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 128,
+    "dark_ratio": 0.00044,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 297.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 128,
+  "holes": 30509,
+  "left": 26.11,
+  "right": 153.11
+ },
+ {
+  "tag": "r39_hut_deck_B_s390203",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "local",
+  "seed": 390203,
+  "denoise": 0.45,
+  "seconds": 111.5,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_B_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 149.4,
+     "angle": 26.22,
+     "dev": 0.34
+    },
+    "right_seg": {
+     "len": 254.6,
+     "angle": 24.85,
+     "dev": 1.71
+    },
+    "left_asc": {
+     "len": 149.4,
+     "angle": 26.22
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2512.3,
+    "vert_long": 23,
+    "vert_max_dev": 0.95,
+    "silhouette_tilt_px": 79.1,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      519,
+      595
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      589,
+      604
+     ],
+     [
+      635,
+      689
+     ],
+     [
+      699,
+      833
+     ],
+     [
+      720,
+      870
+     ],
+     [
+      757,
+      700
+     ],
+     [
+      979,
+      766
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 26.22,
+  "right": 24.85
+ },
+ {
+  "tag": "r39_hut_deck_D_s390202",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "D",
+  "seed": 390202,
+  "denoise": null,
+  "seconds": 111.1,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_D_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.0,
+     "angle": 26.05,
+     "dev": 0.52
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 148.0,
+     "angle": 26.05
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2750.0,
+    "vert_long": 24,
+    "vert_max_dev": 0.9,
+    "silhouette_tilt_px": 136.4,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 609.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      524,
+      585
+     ],
+     [
+      584,
+      653
+     ],
+     [
+      633,
+      595
+     ],
+     [
+      712,
+      848
+     ],
+     [
+      760,
+      700
+     ],
+     [
+      981,
+      674
+     ],
+     [
+      1005,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 70,
+    "dark_ratio": 0.00023,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 609.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 70,
+  "holes": 967,
+  "left": 26.05,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_C_s390201",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "struct",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 131.0,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_C_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 188.3,
+     "angle": 153.84,
+     "dev": 0.41
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 188.3,
+     "angle": 153.84
+    },
+    "iso_total_px": 2467.6,
+    "vert_long": 25,
+    "vert_max_dev": 0.9,
+    "silhouette_tilt_px": 136.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.5,
+    "points": [
+     [
+      396,
+      621
+     ],
+     [
+      429,
+      587
+     ],
+     [
+      520,
+      597
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      613,
+      647
+     ],
+     [
+      630,
+      611
+     ],
+     [
+      710,
+      870
+     ],
+     [
+      764,
+      695
+     ],
+     [
+      980,
+      766
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.5,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.88,
+  "right": 153.84
+ },
+ {
+  "tag": "r39_stone_roof_D_s390202",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "D",
+  "seed": 390202,
+  "denoise": null,
+  "seconds": 131.4,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_D_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 177.1,
+     "angle": 26.85,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 313.1,
+     "angle": 153.03,
+     "dev": 0.41
+    },
+    "left_asc": {
+     "len": 177.1,
+     "angle": 26.85
+    },
+    "right_desc": {
+     "len": 313.1,
+     "angle": 153.03
+    },
+    "iso_total_px": 1898.6,
+    "vert_long": 9,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 410.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      113,
+      625
+     ],
+     [
+      182,
+      576
+     ],
+     [
+      201,
+      604
+     ],
+     [
+      215,
+      585
+     ],
+     [
+      274,
+      559
+     ],
+     [
+      322,
+      601
+     ],
+     [
+      340,
+      761
+     ],
+     [
+      354,
+      666
+     ],
+     [
+      467,
+      626
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 92,
+    "dark_ratio": 0.00032,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 410.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 92,
+  "holes": 30509,
+  "left": 26.85,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_hut_deck_C_s390202",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "struct",
+  "seed": 390202,
+  "denoise": 0.45,
+  "seconds": 145.3,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_C_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 149.4,
+     "angle": 26.22,
+     "dev": 0.34
+    },
+    "right_seg": {
+     "len": 179.3,
+     "angle": 153.15,
+     "dev": 0.29
+    },
+    "left_asc": {
+     "len": 149.4,
+     "angle": 26.22
+    },
+    "right_desc": {
+     "len": 179.3,
+     "angle": 153.15
+    },
+    "iso_total_px": 2963.8,
+    "vert_long": 24,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 205.3,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 608.0,
+    "points": [
+     [
+      396,
+      554
+     ],
+     [
+      430,
+      587
+     ],
+     [
+      516,
+      593
+     ],
+     [
+      542,
+      569
+     ],
+     [
+      576,
+      523
+     ],
+     [
+      590,
+      555
+     ],
+     [
+      617,
+      647
+     ],
+     [
+      634,
+      688
+     ],
+     [
+      652,
+      663
+     ],
+     [
+      710,
+      870
+     ],
+     [
+      757,
+      699
+     ],
+     [
+      830,
+      611
+     ],
+     [
+      980,
+      693
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 608.0,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 0,
+  "holes": 967,
+  "left": 26.22,
+  "right": 153.15
+ },
+ {
+  "tag": "r39_hut_deck_D_s390203",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "D",
+  "seed": 390203,
+  "denoise": null,
+  "seconds": 145.4,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_D_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 148.9,
+     "angle": 25.88,
+     "dev": 0.69
+    },
+    "right_seg": {
+     "len": 181.2,
+     "angle": 154.85,
+     "dev": 1.41
+    },
+    "left_asc": {
+     "len": 148.9,
+     "angle": 25.88
+    },
+    "right_desc": {
+     "len": 181.2,
+     "angle": 154.85
+    },
+    "iso_total_px": 1842.6,
+    "vert_long": 17,
+    "vert_max_dev": 0.86,
+    "silhouette_tilt_px": 62.2,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 609.75,
+    "points": [
+     [
+      394,
+      590
+     ],
+     [
+      430,
+      589
+     ],
+     [
+      520,
+      580
+     ],
+     [
+      576,
+      541
+     ],
+     [
+      589,
+      587
+     ],
+     [
+      627,
+      594
+     ],
+     [
+      748,
+      624
+     ],
+     [
+      770,
+      643
+     ],
+     [
+      971,
+      766
+     ],
+     [
+      990,
+      585
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 651,
+    "dark_ratio": 0.00215,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 609.8,
+   "target_width": 566.0,
+   "width_state": "unverified",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "unverified",
+  "dark": 651,
+  "holes": 967,
+  "left": 25.88,
+  "right": 154.85
+ },
+ {
+  "tag": "r39_hut_deck_C_s390203",
+  "name": "Resident_02_final",
+  "mask": "deck",
+  "variant": "struct",
+  "seed": 390203,
+  "denoise": 0.45,
+  "seconds": 124.2,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_hut_deck_C_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 2,
+    "bottom_center": 505.5,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 149.8,
+     "angle": 25.71,
+     "dev": 0.86
+    },
+    "right_seg": {
+     "len": 191.9,
+     "angle": 153.03,
+     "dev": 0.4
+    },
+    "left_asc": {
+     "len": 149.8,
+     "angle": 25.71
+    },
+    "right_desc": {
+     "len": 191.9,
+     "angle": 153.03
+    },
+    "iso_total_px": 2964.1,
+    "vert_long": 23,
+    "vert_max_dev": 0.92,
+    "silhouette_tilt_px": 137.4,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 149.07,
+    "left_dev": 0.0,
+    "right_dev": 4.37,
+    "left_cols": 113,
+    "right_cols": 72
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 574.4,
+    "points": [
+     [
+      430,
+      587
+     ],
+     [
+      520,
+      583
+     ],
+     [
+      576,
+      541
+     ],
+     [
+      595,
+      603
+     ],
+     [
+      618,
+      680
+     ],
+     [
+      635,
+      689
+     ],
+     [
+      704,
+      836
+     ],
+     [
+      762,
+      700
+     ],
+     [
+      982,
+      677
+     ],
+     [
+      1004,
+      663
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 303318,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 967,
+    "alpha_zero_ratio": 0.6634,
+    "alpha_ok": true
+   },
+   "base_span": 173.0,
+   "support_span": 574.4,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 967,
+  "left": 25.71,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_stone_roof_D_s390203",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "D",
+  "seed": 390203,
+  "denoise": null,
+  "seconds": 124.9,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_D_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 181.1,
+     "angle": 25.86,
+     "dev": 0.71
+    },
+    "right_seg": {
+     "len": 313.1,
+     "angle": 153.03,
+     "dev": 0.41
+    },
+    "left_asc": {
+     "len": 181.1,
+     "angle": 25.86
+    },
+    "right_desc": {
+     "len": 313.1,
+     "angle": 153.03
+    },
+    "iso_total_px": 1692.1,
+    "vert_long": 12,
+    "vert_max_dev": 0.99,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 441.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      114,
+      625
+     ],
+     [
+      182,
+      601
+     ],
+     [
+      201,
+      604
+     ],
+     [
+      264,
+      559
+     ],
+     [
+      322,
+      601
+     ],
+     [
+      354,
+      666
+     ],
+     [
+      467,
+      626
+     ],
+     [
+      498,
+      526
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 441.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 25.86,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_stone_roof_A_s390201",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "whole",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 100.9,
+  "out_of_mask_mean": 24.530388839743065,
+  "out_of_mask_max": 203,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_A_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 162.3,
+     "angle": 25.93,
+     "dev": 0.63
+    },
+    "right_seg": {
+     "len": 304.1,
+     "angle": 153.01,
+     "dev": 0.42
+    },
+    "left_asc": {
+     "len": 162.3,
+     "angle": 25.93
+    },
+    "right_desc": {
+     "len": 304.1,
+     "angle": 153.01
+    },
+    "iso_total_px": 2509.3,
+    "vert_long": 17,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 565.0,
+    "points": [
+     [
+      57,
+      652
+     ],
+     [
+      113,
+      633
+     ],
+     [
+      140,
+      583
+     ],
+     [
+      171,
+      664
+     ],
+     [
+      216,
+      633
+     ],
+     [
+      263,
+      696
+     ],
+     [
+      331,
+      706
+     ],
+     [
+      373,
+      689
+     ],
+     [
+      509,
+      587
+     ],
+     [
+      522,
+      585
+     ],
+     [
+      622,
+      418
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 565.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 25.93,
+  "right": 153.01
+ },
+ {
+  "tag": "r39_stone_roof_A_s390202",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "whole",
+  "seed": 390202,
+  "denoise": 0.45,
+  "seconds": 84.2,
+  "out_of_mask_mean": 24.42250412672935,
+  "out_of_mask_max": 190,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_A_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 174.9,
+     "angle": 26.86,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 319.8,
+     "angle": 153.03,
+     "dev": 0.4
+    },
+    "left_asc": {
+     "len": 174.9,
+     "angle": 26.86
+    },
+    "right_desc": {
+     "len": 319.8,
+     "angle": 153.03
+    },
+    "iso_total_px": 1845.8,
+    "vert_long": 10,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 410.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      117,
+      646
+     ],
+     [
+      174,
+      664
+     ],
+     [
+      276,
+      651
+     ],
+     [
+      300,
+      601
+     ],
+     [
+      339,
+      689
+     ],
+     [
+      362,
+      672
+     ],
+     [
+      467,
+      630
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 410.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 26.86,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_stone_roof_A_s390203",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "whole",
+  "seed": 390203,
+  "denoise": 0.45,
+  "seconds": 74.8,
+  "out_of_mask_mean": 23.358257866625323,
+  "out_of_mask_max": 206,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_A_s390203.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 135.5,
+     "angle": 25.81,
+     "dev": 0.76
+    },
+    "right_seg": {
+     "len": 186.0,
+     "angle": 153.16,
+     "dev": 0.28
+    },
+    "left_asc": {
+     "len": 135.5,
+     "angle": 25.81
+    },
+    "right_desc": {
+     "len": 186.0,
+     "angle": 153.16
+    },
+    "iso_total_px": 1978.4,
+    "vert_long": 7,
+    "vert_max_dev": 0.84,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 465.0,
+    "points": [
+     [
+      57,
+      647
+     ],
+     [
+      108,
+      547
+     ],
+     [
+      144,
+      580
+     ],
+     [
+      198,
+      593
+     ],
+     [
+      216,
+      616
+     ],
+     [
+      260,
+      409
+     ],
+     [
+      280,
+      748
+     ],
+     [
+      306,
+      597
+     ],
+     [
+      522,
+      574
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 23,
+    "dark_ratio": 8e-05,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 465.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 23,
+  "holes": 30509,
+  "left": 25.81,
+  "right": 153.16
+ },
+ {
+  "tag": "r39_stone_roof_B_s390201",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "local",
+  "seed": 390201,
+  "denoise": 0.45,
+  "seconds": 83.2,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_B_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 177.1,
+     "angle": 26.85,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 317.5,
+     "angle": 153.03,
+     "dev": 0.4
+    },
+    "left_asc": {
+     "len": 177.1,
+     "angle": 26.85
+    },
+    "right_desc": {
+     "len": 317.5,
+     "angle": 153.03
+    },
+    "iso_total_px": 1692.3,
+    "vert_long": 9,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 297.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      117,
+      645
+     ],
+     [
+      141,
+      578
+     ],
+     [
+      182,
+      601
+     ],
+     [
+      215,
+      583
+     ],
+     [
+      264,
+      559
+     ],
+     [
+      286,
+      603
+     ],
+     [
+      354,
+      666
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 297.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 26.85,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_house_roof_D_s390301",
+  "name": "Resident_01_final",
+  "mask": "roof",
+  "variant": "D",
+  "seed": 390301,
+  "denoise": null,
+  "seconds": 70.9,
+  "out_of_mask_mean": null,
+  "out_of_mask_max": null,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_house_roof_D_s390301.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 388.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 89.0,
+     "angle": 25.99,
+     "dev": 0.58
+    },
+    "right_seg": {
+     "len": 215.6,
+     "angle": 152.96,
+     "dev": 0.48
+    },
+    "left_asc": {
+     "len": 89.0,
+     "angle": 25.99
+    },
+    "right_desc": {
+     "len": 215.6,
+     "angle": 152.96
+    },
+    "iso_total_px": 1933.7,
+    "vert_long": 13,
+    "vert_max_dev": 0.9,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 558.8333333333334,
+    "points": [
+     [
+      106,
+      722
+     ],
+     [
+      237,
+      475
+     ],
+     [
+      264,
+      754
+     ],
+     [
+      392,
+      817
+     ],
+     [
+      437,
+      596
+     ],
+     [
+      485,
+      749
+     ],
+     [
+      551,
+      708
+     ],
+     [
+      664,
+      681
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 300130,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 15723,
+    "alpha_zero_ratio": 0.5406,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 558.8,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 15723,
+  "left": 25.99,
+  "right": 152.96
+ },
+ {
+  "tag": "r39_stone_roof_B_s390202",
+  "name": "Resident_03_final",
+  "mask": "roof",
+  "variant": "local",
+  "seed": 390202,
+  "denoise": 0.45,
+  "seconds": 115.2,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_roof_B_s390202.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 177.1,
+     "angle": 26.85,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 317.5,
+     "angle": 153.03,
+     "dev": 0.4
+    },
+    "left_asc": {
+     "len": 177.1,
+     "angle": 26.85
+    },
+    "right_desc": {
+     "len": 317.5,
+     "angle": 153.03
+    },
+    "iso_total_px": 1482.7,
+    "vert_long": 8,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 297.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      116,
+      625
+     ],
+     [
+      182,
+      601
+     ],
+     [
+      201,
+      604
+     ],
+     [
+      220,
+      585
+     ],
+     [
+      280,
+      603
+     ],
+     [
+      340,
+      760
+     ],
+     [
+      354,
+      666
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 297.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 26.85,
+  "right": 153.03
+ },
+ {
+  "tag": "r39_stone_chimney_Bimp_d65_s390201",
+  "name": "Resident_03_final",
+  "mask": "chimney",
+  "variant": "inpaint",
+  "seed": 390201,
+  "denoise": 0.65,
+  "seconds": 201.3,
+  "out_of_mask_mean": 0.0,
+  "out_of_mask_max": 0,
+  "raw": {
+   "path": "D:\\others\\TapTapGameJam\\11days_2\\ArtSource\\R39Inpaint\\r39_stone_chimney_Bimp_d65_s390201.png",
+   "crop": {
+    "left_px": 0,
+    "right_px": 0,
+    "top_px": 0,
+    "bottom_run_px": 1,
+    "bottom_center": 340.0,
+    "crop_ok": true
+   },
+   "lines": {
+    "left_seg": {
+     "len": 177.1,
+     "angle": 26.85,
+     "dev": 0.29
+    },
+    "right_seg": {
+     "len": 217.3,
+     "angle": 153.79,
+     "dev": 0.35
+    },
+    "left_asc": {
+     "len": 177.1,
+     "angle": 26.85
+    },
+    "right_desc": {
+     "len": 217.3,
+     "angle": 153.79
+    },
+    "iso_total_px": 1365.2,
+    "vert_long": 7,
+    "vert_max_dev": 0.0,
+    "silhouette_tilt_px": 0.0,
+    "line_ok": true
+   },
+   "diamond": {
+    "left_angle": 26.57,
+    "right_angle": 153.43,
+    "left_dev": 0.0,
+    "right_dev": 0.0,
+    "left_cols": 230,
+    "right_cols": 229
+   },
+   "feet": {
+    "n_feet": 1,
+    "corner_dist": {
+     "right": 424.5,
+     "left": 424.5
+    },
+    "support_ok": false
+   },
+   "supports": {
+    "span": 283.0,
+    "points": [
+     [
+      57,
+      648
+     ],
+     [
+      117,
+      645
+     ],
+     [
+      182,
+      601
+     ],
+     [
+      201,
+      593
+     ],
+     [
+      226,
+      585
+     ],
+     [
+      322,
+      601
+     ],
+     [
+      340,
+      761
+     ]
+    ]
+   },
+   "pixels": {
+    "opaque_px": 290827,
+    "dark_opaque_px": 0,
+    "dark_ratio": 0.0,
+    "enclosed_holes_px": 30509,
+    "alpha_zero_ratio": 0.3967,
+    "alpha_ok": true
+   },
+   "base_span": 566.0,
+   "support_span": 283.0,
+   "target_width": 566.0,
+   "width_state": "ok",
+   "grounding_ok": true,
+   "pass": true
+  },
+  "pass": true,
+  "width_state": "ok",
+  "dark": 0,
+  "holes": 30509,
+  "left": 26.85,
+  "right": 153.79
+ }
+]

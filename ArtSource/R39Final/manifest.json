@@ -1,0 +1,58 @@
+{
+ "Farmland_00_final": {
+  "file": "Farmland_00_final.png",
+  "source": "R39Out"
+ },
+ "Resident_01_final": {
+  "file": "r39_house_roof_v2_D_s390301.png",
+  "source": "R39Inpaint"
+ },
+ "Resident_02_final": {
+  "file": "r39_hut_deck_D_s390201.png",
+  "source": "R39Inpaint"
+ },
+ "Resident_03_final": {
+  "file": "r39_stone_roof_v4_D_s390301.png",
+  "source": "R39Inpaint"
+ },
+ "Resident_04_final": {
+  "file": "Resident_04_final.png",
+  "source": "R39Out"
+ },
+ "Resident_05_final": {
+  "file": "Resident_05_final.png",
+  "source": "R39Out"
+ },
+ "Resident_07_final": {
+  "file": "Resident_07_final.png",
+  "source": "R39Out"
+ },
+ "Shop_1": {
+  "file": "Shop_1.png",
+  "source": "R39Out"
+ },
+ "Shop_2": {
+  "file": "Shop_2.png",
+  "source": "R39Out"
+ },
+ "Shop_3": {
+  "file": "Shop_3.png",
+  "source": "R39Out"
+ },
+ "Shop_4": {
+  "file": "r39_fish_stall_D_s390301.png",
+  "source": "R39Inpaint"
+ },
+ "Shop_5": {
+  "file": "Shop_5.png",
+  "source": "R39Out"
+ },
+ "Shop_6": {
+  "file": "Shop_6.png",
+  "source": "R39Out"
+ },
+ "Tower": {
+  "file": "Tower.png",
+  "source": "R39Out"
+ }
+}

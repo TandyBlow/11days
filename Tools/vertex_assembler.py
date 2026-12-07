@@ -90,6 +90,16 @@ def main():
     else:
         canvas.alpha_composite(res_img, res_pos)
 
+    # 平面覆盖区先清空残差，避免残差从平面自身的透空孔里透出来
+    if plan.get("clear_under_planes", True):
+        clear = Image.new("L", (W, H), 0)
+        cd = ImageDraw.Draw(clear)
+        for pl in plan["planes"]:
+            cd.polygon([tuple(to_canvas(pts[n])) for n in pl["vertex_names"]], fill=255)
+        arr = np.array(canvas)
+        arr[:, :, 3][np.array(clear) > 0] = 0
+        canvas = Image.fromarray(arr, "RGBA")
+
     for pl in plan["planes"]:
         dst = [to_canvas(pts[n]) for n in pl["vertex_names"]]
         src = [np.array(q, float) for q in pl["src_corners"]]

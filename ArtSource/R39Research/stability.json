@@ -1,0 +1,44 @@
+[
+ {
+  "name": "Resident_02_final",
+  "variant": "A",
+  "seeds": 4,
+  "mean_abs": 6.68
+ },
+ {
+  "name": "Resident_02_final",
+  "variant": "B",
+  "seeds": 6,
+  "mean_abs": 0.81
+ },
+ {
+  "name": "Resident_02_final",
+  "variant": "C",
+  "seeds": 4,
+  "mean_abs": 0.77
+ },
+ {
+  "name": "Resident_02_final",
+  "variant": "D",
+  "seeds": 3,
+  "mean_abs": 2.87
+ },
+ {
+  "name": "Resident_03_final",
+  "variant": "A",
+  "seeds": 4,
+  "mean_abs": 13.86
+ },
+ {
+  "name": "Resident_03_final",
+  "variant": "B",
+  "seeds": 2,
+  "mean_abs": 4.14
+ },
+ {
+  "name": "Resident_03_final",
+  "variant": "D",
+  "seeds": 3,
+  "mean_abs": 6.38
+ }
+]

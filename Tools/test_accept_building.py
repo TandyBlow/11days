@@ -54,6 +54,14 @@ def box(slope_deg=26.565, vert_tilt_deg=0.0, crop=False, flat=False):
     return im
 
 
+def black_fill():
+    # 整合阶段把封闭透空填成不透明黑块：几何可以全对，但像素判罚
+    im = box()
+    d = ImageDraw.Draw(im)
+    d.rectangle([260, 300, 380, 420], fill=(0, 0, 0, 255))
+    return im
+
+
 def side_bleed():
     im = box()
     d = ImageDraw.Draw(im)
@@ -70,6 +78,7 @@ def main() -> None:
         ("iso_box_cropped", box(crop=True), False),
         ("iso_box_sidebleed", side_bleed(), False),
         ("iso_box_flatbase", box(flat=True), False),
+        ("iso_box_blackfill", black_fill(), False),
     ]
     bad = 0
     for name, im, expect in cases:
