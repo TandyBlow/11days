@@ -117,3 +117,6 @@ Tools/voice/*.log
 
 # Round 19 generation batches (kept local + Drive art_samples/r19)
 ArtSource/Props/gen_r19/
+
+# Round 39 local inpaint staging (reproducible from runs.jsonl)
+ArtSource/R39Inpaint/_stage_*/

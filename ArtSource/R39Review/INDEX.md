@@ -30,8 +30,8 @@
 
 ## 5. 游戏内与构建（`ingame/`、`../round39/build/`）
 
-- `ingame/r39_ingame_dense_day2.png` — R39Final 安装态，dense 镇第 3 日白天，1920×1080
-- `ingame/r39_ingame_dense_night2.png` — 同机位夜间（dayProgress 0.99），窗光/气泡/遮挡
+- `ingame/final_dense_day.png` — R39Final 安装态，dense 镇第 4 日近景白天，1920×1080
+- `ingame/final_dense_night.png` — 同机位夜间（DayLighting 0.99），喷泉/窗光/气泡/遮挡
 - `ingame/r39_ingame_day.png` — 初始岛，两栋新平房接地与阴影
 - `ingame/lineup_r39final.png` — 安装态建筑陈列导出
 - 构建：`Builds/Windows_R39/第十一日.exe`（309 MB，Succeeded），元数据见 Drive `round39/build/build.md`

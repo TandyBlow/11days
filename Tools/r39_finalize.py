@@ -16,6 +16,7 @@ ADOPT = {
     "Resident_02_final": "r39_hut_deck_D_s390201.png",
     "Resident_03_final": "r39_stone_roof_v4_D_s390301.png",
     "Shop_4": "r39_fish_stall_D_s390301.png",
+    "Resident_04_final": "r39_tower_stone_D_s390301.png",
 }
 
 
