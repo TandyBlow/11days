@@ -1,0 +1,19 @@
+{
+  "name": "hut",
+  "source_blend": "ArtSource\\R40Blender\\projected\\hut_projected.blend",
+  "paint": "ArtSource\\R40Blender\\paint\\hut_local2.png",
+  "ground_side_source": 4.25,
+  "scale_to_0_8": 0.18823529411764706,
+  "ground_front_corner_blender": [
+    0.4,
+    -0.4,
+    0.0
+  ],
+  "ground_front_corner_unity": [
+    0.0,
+    -0.2828427,
+    -0.4898979
+  ],
+  "view": "baked RotX60/RotZ45",
+  "anchors": []
+}

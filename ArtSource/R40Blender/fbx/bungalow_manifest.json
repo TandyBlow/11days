@@ -1,0 +1,21 @@
+{
+  "name": "bungalow",
+  "source_blend": "ArtSource\\R40Blender\\projected\\bungalow_projected.blend",
+  "paint": "ArtSource\\R40Blender\\paint\\bungalow_local.png",
+  "ground_side_source": 4.05,
+  "scale_to_0_8": 0.19753086419753088,
+  "ground_front_corner_blender": [
+    0.4,
+    -0.4,
+    0.0
+  ],
+  "ground_front_corner_unity": [
+    0.0,
+    -0.2828427,
+    -0.4898979
+  ],
+  "view": "baked RotX60/RotZ45",
+  "anchors": [
+    "Anchor_Smoke"
+  ]
+}

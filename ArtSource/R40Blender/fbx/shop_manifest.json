@@ -1,0 +1,19 @@
+{
+  "name": "shop",
+  "source_blend": "ArtSource\\R40Blender\\projected\\shop_projected.blend",
+  "paint": "ArtSource\\R40Blender\\paint\\shop_local.png",
+  "ground_side_source": 4.15,
+  "scale_to_0_8": 0.19277108433734938,
+  "ground_front_corner_blender": [
+    0.4,
+    -0.4,
+    0.0
+  ],
+  "ground_front_corner_unity": [
+    0.0,
+    -0.2828427,
+    -0.4898979
+  ],
+  "view": "baked RotX60/RotZ45",
+  "anchors": []
+}
