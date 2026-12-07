@@ -90,6 +90,8 @@ public class R41DensityTest : MonoBehaviour
         var samples = new List<float>();
         for (int i = 0; i < 320; i++)
         {
+            // FrameTimingManager needs a capture every frame; a single capture at the end returns nothing
+            FrameTimingManager.CaptureFrameTimings();
             yield return null;
             if (i > 40) samples.Add(Time.unscaledDeltaTime * 1000f);
         }
@@ -100,6 +102,8 @@ public class R41DensityTest : MonoBehaviour
         float p95 = samples[Mathf.Clamp((int)(samples.Count * 0.95f), 0, samples.Count - 1)];
         float p99 = samples[Mathf.Clamp((int)(samples.Count * 0.99f), 0, samples.Count - 1)];
 
+        yield return null;
+        yield return null;
         FrameTimingManager.CaptureFrameTimings();
         var timings = new FrameTiming[1];
         uint got = FrameTimingManager.GetLatestTimings(1, timings);
