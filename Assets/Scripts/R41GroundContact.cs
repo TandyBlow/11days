@@ -9,7 +9,7 @@ public class R41GroundContact : MonoBehaviour
     private const int ScatterOrder = -2990;
 
     private static Sprite dirtPatch, stonePatch, farmPatch, mossPatch, pathStone, gravelPatch;
-    private static Sprite[] pebbles, tufts;
+    private static Sprite[] pebbles, tufts, flowers;
     private static Transform container;
 
     private static Sprite LoadSprite(string name)
@@ -34,6 +34,8 @@ public class R41GroundContact : MonoBehaviour
         for (int i = 0; i < pebbles.Length; i++) pebbles[i] = LoadSprite("scatter_pebble_" + i);
         tufts = new Sprite[4];
         for (int i = 0; i < tufts.Length; i++) tufts[i] = LoadSprite("scatter_tuft_" + i);
+        flowers = new Sprite[3];
+        for (int i = 0; i < flowers.Length; i++) flowers[i] = LoadSprite("flower_" + i);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -186,6 +188,48 @@ public class R41GroundContact : MonoBehaviour
             scattered++;
             PlaceClump(p, arng, ps);
         }
+        // 独立的野花小丛：草甸要有花色，不能只靠草簇附带
+        int patches = 0;
+        for (int i = 0; i < 96 && patches < 14; i++)
+        {
+            Vector3 p = new Vector3(
+                area.center.x + ((float)arng.NextDouble() - 0.5f) * area.size.x,
+                area.center.y + ((float)arng.NextDouble() - 0.5f) * area.size.y, 0f);
+            bool blocked = NearRoad(p, roads, new Vector4(float.MaxValue, float.MaxValue, 0f, 0f));
+            if (!blocked)
+                foreach (Vector4 o in occupied)
+                {
+                    float dx = p.x - o.x, dy = p.y - o.y;
+                    float rr = o.z + 0.30f;
+                    if (dx * dx + dy * dy < rr * rr) { blocked = true; break; }
+                }
+            if (blocked) continue;
+            patches++;
+            PlaceFlowerPatch(p, arng, ps);
+        }
+    }
+
+    private void PlaceFlowerPatch(Vector3 p, System.Random rng, float ps)
+    {
+        if (flowers == null || flowers.Length == 0) return;
+        int n = 2 + rng.Next(3);
+        for (int i = 0; i < n; i++)
+        {
+            var go = new GameObject("R41MeadowFlower");
+            go.transform.SetParent(container, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = flowers[rng.Next(flowers.Length)];
+            sr.sortingLayerName = "Building";
+            sr.sortingOrder = 2 + rng.Next(5);
+            float size = 0.09f + (float)rng.NextDouble() * 0.08f;
+            sr.color = new Color(0.90f + (float)rng.NextDouble() * 0.10f, 0.90f + (float)rng.NextDouble() * 0.10f,
+                0.86f + (float)rng.NextDouble() * 0.12f, 0.85f + (float)rng.NextDouble() * 0.15f);
+            go.transform.position = new Vector3(
+                p.x + ((float)rng.NextDouble() - 0.5f) * 0.42f,
+                p.y + ((float)rng.NextDouble() - 0.5f) * 0.26f, 0.007f);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 24f);
+            go.transform.localScale = new Vector3(size / (0.48f * ps), size / (0.48f * ps), 1f);
+        }
     }
 
     private void PlaceClump(Vector3 p, System.Random rng, float ps)
@@ -209,6 +253,28 @@ public class R41GroundContact : MonoBehaviour
             go.transform.position = new Vector3(p.x + ox, p.y + oy, 0.008f);
             go.transform.rotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 16f);
             go.transform.localScale = new Vector3(size / (0.32f * ps), size / (0.32f * ps), 1f);
+        }
+        // 约三成草簇带一朵野花，稀疏地点亮草甸
+        if (flowers != null && flowers.Length > 0 && rng.NextDouble() < 0.30)
+        {
+            int extra = rng.NextDouble() < 0.25 ? 2 : 1;
+            for (int i = 0; i < extra; i++)
+            {
+                var go = new GameObject("R41MeadowFlower");
+                go.transform.SetParent(container, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = flowers[rng.Next(flowers.Length)];
+                sr.sortingLayerName = "Building";
+                sr.sortingOrder = 2 + rng.Next(5);
+                float size = 0.09f + (float)rng.NextDouble() * 0.08f;
+                sr.color = new Color(0.90f + (float)rng.NextDouble() * 0.10f, 0.90f + (float)rng.NextDouble() * 0.10f,
+                    0.86f + (float)rng.NextDouble() * 0.12f, 0.85f + (float)rng.NextDouble() * 0.15f);
+                go.transform.position = new Vector3(
+                    p.x + ((float)rng.NextDouble() - 0.5f) * 0.5f,
+                    p.y + ((float)rng.NextDouble() - 0.5f) * 0.3f, 0.007f);
+                go.transform.rotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 24f);
+                go.transform.localScale = new Vector3(size / (0.48f * ps), size / (0.48f * ps), 1f);
+            }
         }
     }
 

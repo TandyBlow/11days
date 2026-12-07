@@ -38,8 +38,23 @@ public class R41LocalLights : MonoBehaviour
 
     private void Start()
     {
+        EnsurePool();
+        QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, MaxLights);
+        Shader shader = Resources.Load<Shader>("Shaders/R41LitSprite");
+        if (shader != null)
+        {
+            roadMaterial = new Material(shader) { name = "R41LitSprite (Runtime)" };
+            Texture2D paper = Resources.Load<Texture2D>("R41Ground/road_paper");
+            if (paper != null) roadMaterial.SetTexture("_PaperTex", paper);
+        }
+    }
+
+    // 场景切换会连子物体一起销毁灯光；按需补建，避免 Assign 空引用
+    private void EnsurePool()
+    {
         for (int i = 0; i < MaxLights; i++)
         {
+            if (pool[i] != null) continue;
             var go = new GameObject("R41Light" + i);
             go.transform.SetParent(transform, false);
             var l = go.AddComponent<Light>();
@@ -52,14 +67,6 @@ public class R41LocalLights : MonoBehaviour
             l.enabled = false;
             pool[i] = l;
         }
-        QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, MaxLights);
-        Shader shader = Resources.Load<Shader>("Shaders/R41LitSprite");
-        if (shader != null)
-        {
-            roadMaterial = new Material(shader) { name = "R41LitSprite (Runtime)" };
-            Texture2D paper = Resources.Load<Texture2D>("R41Ground/road_paper");
-            if (paper != null) roadMaterial.SetTexture("_PaperTex", paper);
-        }
     }
 
     private void Update()
@@ -67,6 +74,7 @@ public class R41LocalLights : MonoBehaviour
         scanTimer -= Time.unscaledDeltaTime;
         if (scanTimer > 0f) return;
         scanTimer = 0.25f;
+        EnsurePool();
         float night = Mathf.Clamp01((0.55f - DayLighting.SunStrength) / 0.55f);
         LitRoads();
         Gather(night);
