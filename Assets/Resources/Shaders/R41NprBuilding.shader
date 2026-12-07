@@ -87,6 +87,76 @@ Shader "R41/NprBuilding"
             }
             ENDCG
         }
+
+        // real local point lights (windows, lanterns, fire) on the painted walls
+        Pass
+        {
+            Tags { "LightMode"="ForwardAdd" }
+            ZWrite Off
+            ZTest Always
+            Cull Back
+            Blend One One
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fwdadd
+            #include "UnityCG.cginc"
+            #include "Lighting.cginc"
+            #include "AutoLight.cginc"
+            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; SHADOW_COORDS(2) };
+
+            sampler2D _MainTex;
+            sampler2D _NormalTex;
+
+            v2f vert (appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.uv = v.uv;
+                o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
+                TRANSFER_SHADOW(o);
+                return o;
+            }
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+                float4 nt = tex2D(_NormalTex, i.uv);
+                float3 n = normalize(nt.xyz * 2.0 - 1.0);
+                n = lerp(float3(0, 0, 1), n, step(0.5, nt.a));
+                float3 lightVec = _WorldSpaceLightPos0.xyz - i.world * _WorldSpaceLightPos0.w;
+                float3 L = normalize(lightVec);
+                float ndl = smoothstep(0.05, 0.85, saturate(dot(n, L)));
+                UNITY_LIGHT_ATTENUATION(atten, i, i.world);
+                fixed4 c = tex2D(_MainTex, i.uv);
+                float3 add = c.rgb * _LightColor0.rgb * (ndl * atten * 1.5);
+                return fixed4(add, 1);
+            }
+            ENDCG
+        }
+
+        // real-time shadow map casting for the 3D building mesh
+        Pass
+        {
+            Tags { "LightMode"="ShadowCaster" }            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_shadowcaster
+            #include "UnityCG.cginc"
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
+            struct v2f { V2F_SHADOW_CASTER; };
+            v2f vert (appdata v)
+            {
+                v2f o;
+                TRANSFER_SHADOW_CASTER_NORMALOFFSET(o);
+                return o;
+            }
+            float4 frag (v2f i) : SV_Target
+            {
+                SHADOW_CASTER_FRAGMENT(i)
+            }
+            ENDCG
+        }
     }
     FallBack Off
 }

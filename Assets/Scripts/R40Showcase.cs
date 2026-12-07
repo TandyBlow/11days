@@ -56,6 +56,7 @@ public class R40Showcase : MonoBehaviour
             if (t != null) roots.Add(t);
         }
         SpawnWalkers(grid);
+        R41GroundContact.Invalidate();
         yield return new WaitForSeconds(0.5f);
         FrameCamera(roots);
         if (UIManager.Instance != null) UIManager.Instance.ShowInGameUI();

@@ -8,6 +8,9 @@ public class StreetLanterns : MonoBehaviour
 {
     public int LampCount => lamps.Count;
 
+    /// <summary>灯头世界坐标，供 R41 真实点光池使用。</summary>
+    public static readonly List<Vector3> LightPoints = new List<Vector3>();
+
     private const float Spacing = 2.4f;
     private const int MaxLamps = 14;
     private static Sprite lampSprite;
@@ -78,6 +81,8 @@ public class StreetLanterns : MonoBehaviour
             sorter.Initialize(true, 100f, 0);
             lamps.Add(go);
         }
+        LightPoints.Clear();
+        foreach (Vector3 spot in spots) LightPoints.Add(spot + new Vector3(0f, 0.32f, 0f));
     }
 
     // 32x56：深木柱 + 和纸灯身 + 深红上下盖；pivot 在柱脚

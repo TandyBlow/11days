@@ -8,7 +8,7 @@ public class R41GroundContact : MonoBehaviour
     private const int PatchOrder = -3000;
     private const int ScatterOrder = -2990;
 
-    private static Sprite dirtPatch, stonePatch, farmPatch, mossPatch, pathStone;
+    private static Sprite dirtPatch, stonePatch, farmPatch, mossPatch, pathStone, gravelPatch;
     private static Sprite[] pebbles, tufts;
     private static Transform container;
 
@@ -26,8 +26,9 @@ public class R41GroundContact : MonoBehaviour
         if (dirtPatch != null) return;
         dirtPatch = LoadSprite("contact_dirt");
         stonePatch = LoadSprite("contact_stone");
-        farmPatch = LoadSprite("contact_farm");
+        farmPatch = LoadSprite("contact_farm_v3");
         mossPatch = LoadSprite("contact_moss");
+        gravelPatch = LoadSprite("contact_gravel");
         pathStone = LoadSprite("path_stone");
         pebbles = new Sprite[6];
         for (int i = 0; i < pebbles.Length; i++) pebbles[i] = LoadSprite("scatter_pebble_" + i);
@@ -77,7 +78,9 @@ public class R41GroundContact : MonoBehaviour
     private void Rebuild(GridSystem grid)
     {
         LoadAssets();
-        if (container != null) Destroy(container.gameObject);
+        // stale containers from earlier rebuilds/duplicate instances
+        foreach (var t in Object.FindObjectsOfType<Transform>())
+            if (t.name == "[R41ContactRoots]") Destroy(t.gameObject);
         container = new GameObject("[R41ContactRoots]").transform;
 
         var footprints = new List<Vector4>();
@@ -96,15 +99,15 @@ public class R41GroundContact : MonoBehaviour
         BuildR40(footprints);
     }
 
-    private void BuildOne(Transform root, Bounds bounds, BuildingType type, int order, List<Vector4> others, GridSystem grid, float footprintWidth)
+    private void BuildOne(Transform root, Bounds bounds, BuildingType type, int order, List<Vector4> others, GridSystem grid, float footprintWidth, string kind = null)
     {
         if (type == BuildingType.Decoration) return;
         Vector3 basePoint = new Vector3(bounds.center.x, bounds.min.y, 0f);
         float w = footprintWidth > 0.01f ? footprintWidth : Mathf.Max(0.35f, bounds.size.x);
-        AddPatch(root, basePoint, w, type);
-        Scatter(root, basePoint, w, type, others, root.position);
+        AddPatch(root, basePoint, w, type, order, kind);
+        Scatter(root, basePoint, w, type, others, root.position, order);
         if (type == BuildingType.Residential || type == BuildingType.Commercial)
-            AddEntrance(root, basePoint, w, grid);
+            AddEntrance(root, basePoint, w, grid, order);
         // the legacy uniform patch is replaced by the type-aware layers
         foreach (Transform child in root)
         {
@@ -136,7 +139,9 @@ public class R41GroundContact : MonoBehaviour
             string n = root.name.ToLowerInvariant();
             BuildingType type = n.Contains("shop") || n.Contains("tower") ? BuildingType.Commercial : BuildingType.Residential;
             footprintsAdd(others, bounds, type);
-            BuildOne(root, new Bounds(new Vector3(bounds.center.x, bounds.center.y, 0f), bounds.size), type, 0, others, null, bounds.size.x);
+            string kindName = n.Contains("hut") ? "hut" : n.Contains("shop") ? "shop" : n.Contains("tower") ? "tower" : "bungalow";
+            var cb = new Bounds(new Vector3(root.position.x, bounds.center.y, 0f), bounds.size);
+            BuildOne(root, cb, type, r.sortingOrder, others, null, 1.13f, kindName);
         }
     }
 
@@ -145,34 +150,65 @@ public class R41GroundContact : MonoBehaviour
         list.Add(new Vector4(b.center.x, b.center.y, b.size.x, (int)type));
     }
 
-    private void AddPatch(Transform root, Vector3 basePoint, float w, BuildingType type)
+    private void AddPatch(Transform root, Vector3 basePoint, float w, BuildingType type, int order, string kind)
     {
-        Sprite s = null;
-        switch (type)
+        Sprite top = null, under = null;
+        Color topColor = Color.white, underColor = Color.white;
+        float topScale = 1.36f, underScale = 1f;
+        if (kind == "hut")
         {
-            case BuildingType.Commercial: s = stonePatch; break;
-            case BuildingType.Farmland: s = farmPatch; break;
-            case BuildingType.Decoration: s = mossPatch; break;
-            default: s = dirtPatch; break;
+            top = dirtPatch; topColor = new Color(0.92f, 0.78f, 0.60f, 0.74f); topScale = 1.90f;
+            under = gravelPatch; underColor = new Color(0.92f, 0.87f, 0.80f, 0.52f); underScale = 2.25f;
         }
+        else if (kind == "bungalow")
+        {
+            top = stonePatch; topColor = new Color(1f, 0.96f, 0.88f, 0.66f); topScale = 1.95f;
+            under = dirtPatch; underColor = new Color(1f, 0.92f, 0.78f, 0.46f); underScale = 2.30f;
+        }
+        else if (kind == "shop")
+        {
+            top = stonePatch; topColor = new Color(1f, 0.97f, 0.90f, 0.68f); topScale = 1.95f;
+            under = dirtPatch; underColor = new Color(1f, 0.93f, 0.82f, 0.40f); underScale = 2.30f;
+        }
+        else if (kind == "tower")
+        {
+            top = stonePatch; topColor = new Color(1f, 0.96f, 0.88f, 0.68f); topScale = 1.85f;
+            under = gravelPatch; underColor = new Color(0.96f, 0.93f, 0.86f, 0.44f); underScale = 2.15f;
+        }
+        else
+        {
+            switch (type)
+            {
+                case BuildingType.Commercial: top = stonePatch; topColor = new Color(1f, 0.97f, 0.90f, 0.58f); topScale = 1.50f; break;
+                case BuildingType.Farmland: top = farmPatch; topColor = new Color(1f, 0.96f, 0.88f, 0.66f); topScale = 1.0f; break;
+                case BuildingType.Decoration: top = mossPatch; topColor = new Color(1f, 1f, 1f, 0.26f); topScale = 1.2f; break;
+                default: top = dirtPatch; topColor = new Color(1f, 0.94f, 0.82f, 0.55f); topScale = 1.24f; break;
+            }
+        }
+        if (under != null) AddDecal(root, basePoint, w * underScale, under, underColor, order - 4, 0.004f);
+        if (top != null) AddDecal(root, basePoint, w * topScale, top, topColor, order - 3, 0.005f);
+        if (kind == "tower")
+            AddDecal(root, basePoint + new Vector3(0f, -w * 0.42f, 0f), w * 0.50f, dirtPatch,
+                new Color(1f, 0.90f, 0.78f, 0.40f), order - 3, 0.006f);
+    }
+
+    private void AddDecal(Transform root, Vector3 basePoint, float targetW, Sprite s, Color color, int order, float z)
+    {
         if (s == null) return;
         var go = new GameObject("R41ContactPatch");
         go.transform.SetParent(container, false);
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = s;
-        sr.color = type == BuildingType.Decoration ? new Color(1f, 1f, 1f, 0.26f)
-            : type == BuildingType.Commercial ? new Color(1.0f, 0.97f, 0.90f, 0.52f)
-            : new Color(1.0f, 0.95f, 0.86f, 0.44f);
+        sr.color = color;
         sr.sortingLayerName = "Building";
-        sr.sortingOrder = PatchOrder;
-        float targetW = w * (type == BuildingType.Commercial ? 1.50f : 1.36f);
+        sr.sortingOrder = order;
         float targetH = targetW * 0.5f;
         float ps = Mathf.Max(0.001f, Mathf.Abs(root.lossyScale.x));
-        go.transform.position = new Vector3(basePoint.x, basePoint.y + targetH * 0.5f, 0.005f);
+        go.transform.position = new Vector3(basePoint.x, basePoint.y + targetH * 0.5f, z);
         go.transform.localScale = new Vector3(targetW / (s.bounds.size.x * ps), targetH / (s.bounds.size.y * ps), 1f);
     }
 
-    private void Scatter(Transform root, Vector3 basePoint, float w, BuildingType type, List<Vector4> others, Vector3 self)
+    private void Scatter(Transform root, Vector3 basePoint, float w, BuildingType type, List<Vector4> others, Vector3 self, int order)
     {
         if (pebbles == null || tufts == null) return;
         int seed = Mathf.RoundToInt(basePoint.x * 131f) ^ Mathf.RoundToInt(basePoint.y * 977f);
@@ -191,7 +227,7 @@ public class R41GroundContact : MonoBehaviour
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = s;
             sr.sortingLayerName = "Building";
-            sr.sortingOrder = ScatterOrder + rng.Next(0, 4);
+            sr.sortingOrder = order - 2 + rng.Next(0, 2);
             float size = stone ? 0.07f + (float)rng.NextDouble() * 0.06f : 0.10f + (float)rng.NextDouble() * 0.08f;
             if (stone)
                 sr.color = new Color(0.82f + (float)rng.NextDouble() * 0.12f, 0.78f, 0.70f, 0.55f + (float)rng.NextDouble() * 0.2f);
@@ -216,7 +252,7 @@ public class R41GroundContact : MonoBehaviour
         return false;
     }
 
-    private void AddEntrance(Transform root, Vector3 basePoint, float w, GridSystem grid)
+    private void AddEntrance(Transform root, Vector3 basePoint, float w, GridSystem grid, int order)
     {
         bool hasRoad = false;
         float roadDistance = 0.45f;
@@ -238,29 +274,33 @@ public class R41GroundContact : MonoBehaviour
                 roadDistance = Mathf.Min(best, 1.25f);
             }
         }
-        Vector2 dir = new Vector2(target.x - basePoint.x, target.y - basePoint.y);
-        if (dir.sqrMagnitude < 0.01f) dir = new Vector2(0f, -1f);
-        dir.Normalize();
+        Vector2 toTarget = new Vector2(target.x - basePoint.x, target.y - basePoint.y);
+        Vector2 rightDown = new Vector2(0.894f, -0.447f);
+        Vector2 leftDown = new Vector2(-0.894f, -0.447f);
+        Vector2 dir = Vector2.Dot(toTarget, rightDown) >= Vector2.Dot(toTarget, leftDown) ? rightDown : leftDown;
+        float along = hasRoad ? Mathf.Clamp(Vector2.Dot(toTarget, dir), 0.34f, 1.10f) : 0.42f;
         if (pathStone == null) return;
-        int steps = hasRoad ? 6 : 4;
-        float length = hasRoad ? roadDistance : 0.42f;
+        int steps = hasRoad ? 5 : 4;
+        float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+        Vector2 side = new Vector2(-dir.y, dir.x);
+        var rng = new System.Random(Mathf.RoundToInt(basePoint.x * 733f) ^ Mathf.RoundToInt(basePoint.y * 997f));
         for (int i = 0; i < steps; i++)
         {
             float t = (i + 0.5f) / steps;
-            Vector3 p = basePoint + new Vector3(dir.x, dir.y, 0f) * (0.10f + t * length) + new Vector3(0f, 0.01f, 0f);
+            float lateral = (i % 2 == 0 ? 1f : -1f) * 0.028f;
+            Vector3 p = basePoint + new Vector3(dir.x, dir.y, 0f) * (0.10f + t * along)
+                + new Vector3(side.x, side.y, 0f) * lateral + new Vector3(0f, 0.008f, 0f);
             var go = new GameObject("R41Step");
             go.transform.SetParent(container, false);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = pathStone;
             sr.sortingLayerName = "Building";
-            sr.sortingOrder = ScatterOrder + 4;
-            sr.color = new Color(1f, 0.93f, 0.80f, (hasRoad ? 0.42f : 0.34f) - i * 0.03f);
+            sr.sortingOrder = order - 1;
+            sr.color = new Color(1f, 0.93f, 0.80f, (hasRoad ? 0.38f : 0.30f) - i * 0.025f);
             float ps = Mathf.Max(0.001f, Mathf.Abs(root.lossyScale.x));
             go.transform.position = new Vector3(p.x, p.y, 0.007f);
-            go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
-            float sw = 0.14f / (pathStone.bounds.size.x * ps);
-            float sh = 0.26f / (pathStone.bounds.size.y * ps);
-            go.transform.localScale = new Vector3(sw, sh, 1f);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, angle + (float)rng.NextDouble() * 14f - 7f);
+            go.transform.localScale = new Vector3(0.13f / (pathStone.bounds.size.x * ps), 0.10f / (pathStone.bounds.size.y * ps), 1f);
         }
     }
 }

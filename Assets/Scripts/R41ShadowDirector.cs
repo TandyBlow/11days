@@ -104,8 +104,16 @@ public class R41ShadowDirector : MonoBehaviour
                 if (tex == null) continue;
                 sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.02f), 100f, 0, SpriteMeshType.FullRect);
             }
-            var caster = root.gameObject.AddComponent<R41ShadowCaster>();
-            caster.Init(r, sprite, bounds, order, 1f, 0.18f);
+            if (R41CastShadow.Exists(r, nm))
+            {
+                var cast = root.gameObject.AddComponent<R41CastShadow>();
+                cast.Init(r, bounds, order, nm);
+            }
+            else
+            {
+                var caster = root.gameObject.AddComponent<R41ShadowCaster>();
+                caster.Init(r, sprite, bounds, order, 1f, 0.18f);
+            }
             attached.Add(id);
         }
     }

@@ -21,6 +21,31 @@ public static class R41MergeR40Prefabs
         Debug.Log("[R41Merge] done");
     }
 
+    private static void SortTrianglesBackToFront(Mesh mesh)
+    {
+        Vector3[] verts = mesh.vertices;
+        int[] tris = mesh.triangles;
+        int count = tris.Length / 3;
+        if (count == 0) return;
+        var depth = new float[count];
+        var order = new int[count];
+        for (int i = 0; i < count; i++)
+        {
+            order[i] = i;
+            depth[i] = (verts[tris[i * 3]].z + verts[tris[i * 3 + 1]].z + verts[tris[i * 3 + 2]].z) / 3f;
+        }
+        System.Array.Sort(order, (a, b) => depth[b].CompareTo(depth[a]));
+        var sorted = new int[tris.Length];
+        for (int i = 0; i < count; i++)
+        {
+            int src = order[i] * 3;
+            sorted[i * 3] = tris[src];
+            sorted[i * 3 + 1] = tris[src + 1];
+            sorted[i * 3 + 2] = tris[src + 2];
+        }
+        mesh.triangles = sorted;
+    }
+
     private static void Merge(string name)
     {
         var fbx = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/{name}.fbx");
@@ -73,6 +98,7 @@ public static class R41MergeR40Prefabs
             var combined = new Mesh { name = $"{name}_{pair.Key}" };
             combined.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             combined.CombineMeshes(combines.ToArray(), true, true);
+            SortTrianglesBackToFront(combined);
             combined.RecalculateBounds();
             string meshPath = $"{OutDir}/{name}_{pair.Key}.asset";
             AssetDatabase.DeleteAsset(meshPath);

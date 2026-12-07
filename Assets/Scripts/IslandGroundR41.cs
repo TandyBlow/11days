@@ -1,11 +1,11 @@
-// R41: swap the island sprite material for the watercolor detail layer.
+// R41 v2: replace the blurry island meadow with a high-resolution watercolor primary material.
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class IslandGroundR41 : MonoBehaviour
 {
-    public static float Strength = 0.48f;
+    public static float Strength = 1f;
 
     private Material mat;
     private float tick;
@@ -29,9 +29,8 @@ public class IslandGroundR41 : MonoBehaviour
         tick = 0.1f;
         Camera cam = Camera.main;
         if (cam == null) return;
-        // keep the meadow calm at the wide island view and crisp when zoomed in
         float zoom = Mathf.InverseLerp(5.5f, 2.2f, cam.orthographicSize);
-        mat.SetFloat("_DetailStrength", Strength * Mathf.Lerp(0.55f, 0.90f, zoom));
+        mat.SetFloat("_MeadowStrength", Strength * Mathf.Lerp(0.96f, 1f, zoom));
     }
 
     private System.Collections.IEnumerator Start()
@@ -44,31 +43,39 @@ public class IslandGroundR41 : MonoBehaviour
         var sr = islandGo != null ? islandGo.GetComponent<SpriteRenderer>() : null;
         if (sr == null) yield break;
 
-        Shader shader = Resources.Load<Shader>("Shaders/IslandGroundR41");
-        Texture2D detail = Resources.Load<Texture2D>("R41Ground/grass_detail_r41");
-        Texture2D detailB = Resources.Load<Texture2D>("R41Ground/grass_detail_b");
-        Texture2D mask = Resources.Load<Texture2D>("R41Ground/grass_mask_half");
-        Texture2D noise = Resources.Load<Texture2D>("R41Ground/ground_noise");
-        if (shader == null || detail == null || mask == null || detailB == null || noise == null)
+        Shader shader = Resources.Load<Shader>("Shaders/IslandGroundV2");
+        Texture2D meadow = Resources.Load<Texture2D>("R41Ground/meadow_primary");
+        Texture2D meadow2 = Resources.Load<Texture2D>("R41Ground/grass_fine");
+        Texture2D sand = Resources.Load<Texture2D>("R41Ground/sand_primary");
+        Texture2D rock = Resources.Load<Texture2D>("R41Ground/rock_primary_v3");
+        Texture2D mask = Resources.Load<Texture2D>("R41Ground/island_regions_v8");
+        Texture2D low = Resources.Load<Texture2D>("R41Ground/island_lowfreq");
+        if (shader == null || meadow == null || sand == null || rock == null || mask == null || low == null)
         {
-            Debug.LogWarning("[R41Ground] missing shader or textures");
+            Debug.LogWarning("[R41Ground] missing V2 shader or textures");
             yield break;
         }
-        mat = new Material(shader) { name = "IslandGroundR41 (Runtime)" };
-        mat.SetTexture("_GrassDetail", detail);
-        mat.SetTexture("_GrassDetailB", detailB);
-        mat.SetTexture("_GrassMask", mask);
-        mat.SetTexture("_GroundNoise", noise);
-        mat.SetFloat("_DetailStrength", Strength);
+        mat = new Material(shader) { name = "IslandGroundV2 (Runtime)" };
+        mat.SetTexture("_MeadowTex", meadow);
+        mat.SetTexture("_MeadowTex2", meadow2 != null ? meadow2 : meadow);
+        mat.SetTexture("_SandTex", sand);
+        mat.SetTexture("_RockTex", rock);
+        mat.SetTexture("_RegionMask", mask);
+        mat.SetTexture("_LowFreqTex", low);
+        mat.SetFloat("_MeadowStrength", Strength);
+        mat.SetFloat("_MeadowScale1", 0.37f);
+        mat.SetFloat("_MeadowScale2", 0.62f);
+        mat.SetFloat("_SandStrength", 0.85f);
+        mat.SetFloat("_RockStrength", 0.95f);
         sr.sharedMaterial = mat;
     }
 
-    /// <summary>测试/对比用：0 = 原岛面，1 = 全强度细节。</summary>
+    /// <summary>测试/对比用：0 = 原岛面，1 = 全强度水彩地表。</summary>
     public static void SetStrength(float value)
     {
         Strength = Mathf.Clamp01(value);
         var sr = GameObject.Find("island_draw_1")?.GetComponent<SpriteRenderer>();
-        if (sr != null && sr.sharedMaterial != null && sr.sharedMaterial.HasProperty("_DetailStrength"))
-            sr.sharedMaterial.SetFloat("_DetailStrength", Strength);
+        if (sr != null && sr.sharedMaterial != null && sr.sharedMaterial.HasProperty("_MeadowStrength"))
+            sr.sharedMaterial.SetFloat("_MeadowStrength", Strength);
     }
 }

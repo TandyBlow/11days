@@ -16,6 +16,9 @@ public class R41WindowLights : MonoBehaviour
         public float size;
     }
 
+    /// <summary>窗光世界坐标，供 R41 真实点光池使用。</summary>
+    public static readonly List<Vector3> LightPoints = new List<Vector3>();
+
     private static Material glowMaterial;
     private static Sprite dot;
     private readonly List<Entry> entries = new List<Entry>();
@@ -52,6 +55,9 @@ public class R41WindowLights : MonoBehaviour
 
         float night = Mathf.Clamp01((WindowGlow.GlobalStrength - 0.18f) / 0.82f);
         float t = Time.unscaledTime;
+        LightPoints.Clear();
+        for (int i = 0; i < entries.Count; i++)
+            if (entries[i].pool != null && entries[i].pool.enabled) LightPoints.Add(entries[i].pool.transform.position);
         for (int i = entries.Count - 1; i >= 0; i--)
         {
             Entry e = entries[i];

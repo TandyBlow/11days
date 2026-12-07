@@ -21,8 +21,14 @@ public class R41SunLight : MonoBehaviour
     {
         sun = gameObject.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.shadows = LightShadows.None;
+        sun.shadows = LightShadows.Soft;
+        sun.shadowStrength = 0.75f;
+        sun.shadowBias = 0.02f;
+        sun.shadowNormalBias = 0.2f;
+        sun.shadowNearPlane = 0.2f;
         sun.renderMode = LightRenderMode.ForcePixel;
+        RenderSettings.sun = sun;
+        QualitySettings.shadowDistance = 30f;
     }
 
     private void Update()
@@ -30,7 +36,7 @@ public class R41SunLight : MonoBehaviour
         if (sun == null) return;
         Vector2 dir = DayLighting.LightDir;
         float elev = Mathf.Clamp(DayLighting.SunElevation, 0.08f, 1f);
-        Vector3 forward = new Vector3(-dir.x, -dir.y * elev, 0.65f);
+        Vector3 forward = new Vector3(-dir.x, -dir.y, -0.85f);
         if (forward.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(forward.normalized);
         sun.color = DayLighting.SunColor;
         sun.intensity = 1.15f * DayLighting.SunStrength;
