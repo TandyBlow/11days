@@ -93,17 +93,17 @@ public class R41LocalLights : MonoBehaviour
         if (R41WindowLights.LightPoints != null)
         {
             foreach (Vector3 p in R41WindowLights.LightPoints)
-                candidates.Add(new Candidate { pos = p, color = new Color(1f, 0.78f, 0.50f), intensity = 0.9f, range = 1.6f, flicker = 1.3f, phase = p.x * 7f, priority = 2 });
+                candidates.Add(new Candidate { pos = p, color = new Color(1f, 0.78f, 0.50f), intensity = 0.9f, range = 2.1f, flicker = 1.3f, phase = p.x * 7f, priority = 2 });
         }
         if (StreetLanterns.LightPoints != null)
         {
             foreach (Vector3 p in StreetLanterns.LightPoints)
-                candidates.Add(new Candidate { pos = p, color = new Color(1f, 0.74f, 0.42f), intensity = 1.4f, range = 2.0f, flicker = 2.1f, phase = p.y * 5f, priority = 1 });
+                candidates.Add(new Candidate { pos = p, color = new Color(1f, 0.74f, 0.42f), intensity = 1.4f, range = 2.6f, flicker = 2.1f, phase = p.y * 5f, priority = 1 });
         }
         foreach (BuildingBurnFlicker b in Object.FindObjectsOfType<BuildingBurnFlicker>())
         {
             if (b == null || !b.IsBurning) continue;
-            candidates.Add(new Candidate { pos = b.transform.position + Vector3.up * 0.45f, color = new Color(1f, 0.42f, 0.14f), intensity = 2.6f, range = 2.6f, flicker = 8f, phase = b.transform.position.x * 3f, priority = 0 });
+            candidates.Add(new Candidate { pos = b.transform.position + Vector3.up * 0.45f, color = new Color(1f, 0.42f, 0.14f), intensity = 2.6f, range = 3.0f, flicker = 8f, phase = b.transform.position.x * 3f, priority = 0 });
         }
 
         // nearest to the camera first; fire outranks lamps and windows

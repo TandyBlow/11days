@@ -36,6 +36,9 @@ public class R41TestCallbacks : ICallbacks
 
 public static class R41TestRunner
 {
+    private static TestRunnerApi api;
+    private static R41TestCallbacks callbacks;
+
     public static string StartEdit(string group)
     {
         return Start(TestMode.EditMode, group);
@@ -48,8 +51,9 @@ public static class R41TestRunner
 
     private static string Start(TestMode mode, string group)
     {
-        var api = ScriptableObject.CreateInstance<TestRunnerApi>();
-        var callbacks = new R41TestCallbacks();
+        api = ScriptableObject.CreateInstance<TestRunnerApi>();
+        UnityEngine.Object.DontDestroyOnLoad(api);
+        callbacks = new R41TestCallbacks();
         api.RegisterCallbacks(callbacks);
         var filter = new Filter { testMode = mode };
         if (!string.IsNullOrEmpty(group)) filter.groupNames = group.Split(';');

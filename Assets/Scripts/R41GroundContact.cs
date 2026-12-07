@@ -98,6 +98,134 @@ public class R41GroundContact : MonoBehaviour
         }
         BuildR40(footprints);
         AddRoadEdges(footprints);
+        ScatterMeadow(footprints);
+    }
+
+    // local grass-density patches: a few seeded clumps around homes, no uniform lawn
+    private void ScatterMeadow(List<Vector4> buildings)
+    {
+        if (tufts == null) return;
+        var roads = new List<Vector4>();
+        var occupied = new List<Vector4>();
+        foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (b == null || !b.isActiveAndEnabled) continue;
+            BuildingData data = b.GetBuildingData();
+            if (data == null) continue;
+            if (data.buildingType == BuildingType.Road)
+            {
+                roads.Add(new Vector4(b.transform.position.x, b.transform.position.y, 0f, 0f));
+                continue;
+            }
+            occupied.Add(new Vector4(b.transform.position.x, b.transform.position.y, FootRadius(b), 0f));
+        }
+        var r40 = new List<Vector3>();
+        foreach (Transform t in Object.FindObjectsOfType<Transform>())
+            if (t.name.StartsWith("R40_")) r40.Add(t.position);
+        float ps = Mathf.Max(0.001f, Mathf.Abs(transform.lossyScale.x));
+        foreach (BuildingInstance b in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            if (b == null || !b.isActiveAndEnabled) continue;
+            BuildingData data = b.GetBuildingData();
+            if (data == null || (data.buildingType != BuildingType.Residential && data.buildingType != BuildingType.Commercial)) continue;
+            float r0 = FootRadius(b);
+            int seed = Mathf.RoundToInt(b.transform.position.x * 733f) ^ Mathf.RoundToInt(b.transform.position.y * 511f);
+            var rng = new System.Random(seed);
+            int placed = 0;
+            for (int attempt = 0; attempt < 12 && placed < 2; attempt++)
+            {
+                float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
+                float dist = r0 + 0.30f + (float)rng.NextDouble() * 0.60f;
+                Vector3 p = new Vector3(b.transform.position.x + Mathf.Cos(ang) * dist * 1.1f,
+                    b.transform.position.y + Mathf.Sin(ang) * dist * 0.65f, 0f);
+                if (NearRoad(p, roads, new Vector4(float.MaxValue, float.MaxValue, 0f, 0f))) continue;
+                bool blocked = false;
+                foreach (Vector4 o in occupied)
+                {
+                    float dx = p.x - o.x, dy = p.y - o.y;
+                    float rr = o.z + 0.22f;
+                    if (dx * dx + dy * dy < rr * rr) { blocked = true; break; }
+                }
+                if (blocked) continue;
+                foreach (Vector3 q in r40) if ((q - p).sqrMagnitude < 0.56f) { blocked = true; break; }
+                if (blocked) continue;
+                placed++;
+                PlaceClump(p, rng, ps);
+            }
+        }
+
+        // broad density patches in the open meadow between the buildings
+        var area = new Bounds();
+        bool hasArea = false;
+        foreach (Vector4 o in occupied)
+        {
+            var c = new Vector3(o.x, o.y, 0f);
+            if (hasArea) area.Encapsulate(c); else { area = new Bounds(c, Vector3.zero); hasArea = true; }
+        }
+        if (!hasArea) return;
+        area.Expand(new Vector3(4.0f, 2.6f, 0f));
+        var arng = new System.Random(20261207);
+        int scattered = 0;
+        for (int i = 0; i < 48 && scattered < 10; i++)
+        {
+            Vector3 p = new Vector3(
+                area.center.x + ((float)arng.NextDouble() - 0.5f) * area.size.x,
+                area.center.y + ((float)arng.NextDouble() - 0.5f) * area.size.y, 0f);
+            bool blocked = false;
+            if (NearRoad(p, roads, new Vector4(float.MaxValue, float.MaxValue, 0f, 0f))) blocked = true;
+            if (!blocked)
+                foreach (Vector4 o in occupied)
+                {
+                    float dx = p.x - o.x, dy = p.y - o.y;
+                    float rr = o.z + 0.25f;
+                    if (dx * dx + dy * dy < rr * rr) { blocked = true; break; }
+                }
+            if (!blocked)
+                foreach (Vector3 q in r40) if ((q - p).sqrMagnitude < 0.56f) { blocked = true; break; }
+            if (blocked) continue;
+            scattered++;
+            PlaceClump(p, arng, ps);
+        }
+    }
+
+    private void PlaceClump(Vector3 p, System.Random rng, float ps)
+    {
+        int n = 3 + rng.Next(3);
+        for (int i = 0; i < n; i++)
+        {
+            float ox = (float)(rng.NextDouble() - 0.5) * 0.42f;
+            float oy = (float)(rng.NextDouble() - 0.5) * 0.28f;
+            var go = new GameObject("R41MeadowTuft");
+            go.transform.SetParent(container, false);
+            var tsr = go.AddComponent<SpriteRenderer>();
+            tsr.sprite = tufts[rng.Next(tufts.Length)];
+            tsr.sortingLayerName = "Building";
+            tsr.sortingOrder = 1 + rng.Next(6);
+            float size = 0.10f + (float)rng.NextDouble() * 0.09f;
+            tsr.color = new Color(0.62f + (float)rng.NextDouble() * 0.14f, 0.84f,
+                0.60f + (float)rng.NextDouble() * 0.10f, 0.75f + (float)rng.NextDouble() * 0.25f);
+            go.transform.position = new Vector3(p.x + ox, p.y + oy, 0.008f);
+            go.transform.localScale = new Vector3(size / (0.32f * ps), size / (0.32f * ps), 1f);
+        }
+    }
+
+    private static float FootRadius(BuildingInstance b)
+    {
+        var vis = b.GetComponent<R41ThreeDVisual>();
+        if (vis != null && vis.renderers != null)
+        {
+            var bb = new Bounds(b.transform.position, Vector3.zero);
+            bool any = false;
+            foreach (var r in vis.renderers)
+            {
+                if (r == null) continue;
+                if (any) bb.Encapsulate(r.bounds); else { bb = r.bounds; any = true; }
+            }
+            if (any) return Mathf.Max(bb.extents.x, bb.extents.y);
+        }
+        var sr = b.GetComponent<SpriteRenderer>();
+        if (sr != null && sr.sprite != null) return Mathf.Max(sr.bounds.extents.x, sr.bounds.extents.y);
+        return 0.35f;
     }
 
     // road-edge weeds and gravel: only on grass sides, one or two per road tile
@@ -137,7 +265,7 @@ public class R41GroundContact : MonoBehaviour
                 sr.sortingOrder = (int)r.w + 2 + rng.Next(0, 3);
                 float size = 0.08f + (float)rng.NextDouble() * 0.06f;
                 if (s == pebbles[0] || System.Array.IndexOf(pebbles, s) >= 0)
-                    sr.color = new Color(0.82f + (float)rng.NextDouble() * 0.10f, 0.76f, 0.68f, 0.55f + (float)rng.NextDouble() * 0.2f);
+                    sr.color = new Color(0.95f, 0.90f, 0.82f, 0.40f + (float)rng.NextDouble() * 0.15f);
                 else
                     sr.color = new Color(0.82f + (float)rng.NextDouble() * 0.12f, 0.94f, 0.82f, 0.7f + (float)rng.NextDouble() * 0.25f);
                 go.transform.position = new Vector3(p.x, p.y, 0.009f);
@@ -180,7 +308,7 @@ public class R41GroundContact : MonoBehaviour
         // the legacy uniform patch is replaced by the type-aware layers
         foreach (Transform child in root)
         {
-            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow")
+            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow" || child.name == "ContactShadow")
                 child.gameObject.SetActive(false);
         }
     }
@@ -302,7 +430,7 @@ public class R41GroundContact : MonoBehaviour
             sr.sortingOrder = order - 2 + rng.Next(0, 2);
             float size = stone ? 0.07f + (float)rng.NextDouble() * 0.06f : 0.10f + (float)rng.NextDouble() * 0.08f;
             if (stone)
-                sr.color = new Color(0.82f + (float)rng.NextDouble() * 0.12f, 0.78f, 0.70f, 0.55f + (float)rng.NextDouble() * 0.2f);
+                sr.color = new Color(0.95f, 0.90f, 0.82f, 0.40f + (float)rng.NextDouble() * 0.15f);
             else
                 sr.color = new Color(0.85f + (float)rng.NextDouble() * 0.15f, 0.95f, 0.85f, 0.75f + (float)rng.NextDouble() * 0.25f);
             float ps = 1f; // decals live under the global container, not the scaled building root

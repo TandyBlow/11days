@@ -80,7 +80,7 @@ public class GroundShadow : MonoBehaviour
         }
 
         groundRenderer = CreateChild("GroundShadow", GetSharedGroundSprite(),
-            new Color(0.24f, 0.22f, 0.16f, prop ? 0.18f : soft ? 0.22f : 0.30f), ShadowOrder);
+            new Color(0.30f, 0.27f, 0.21f, prop ? 0.10f : soft ? 0.18f : 0.26f), ShadowOrder);
 
         if (!soft)
         {

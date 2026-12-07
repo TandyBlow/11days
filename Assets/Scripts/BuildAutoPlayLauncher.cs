@@ -100,6 +100,12 @@ public class BuildAutoPlayLauncher : MonoBehaviour
             return;
         }
 
+        // density harness needs SampleScene without the autoplayer
+        if (Array.IndexOf(args, "-r41density") >= 0)
+        {
+            if (SceneManager.GetActiveScene().name != "SampleScene") SceneManager.LoadScene("SampleScene");
+            return;
+        }
         if (Array.IndexOf(args, "-autoplay") < 0) return;
         var go = new GameObject("[BuildAutoPlay]");
         DontDestroyOnLoad(go);

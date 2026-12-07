@@ -36,7 +36,8 @@ public class R41SunLight : MonoBehaviour
         if (sun == null) return;
         Vector2 dir = DayLighting.LightDir;
         float elev = Mathf.Clamp(DayLighting.SunElevation, 0.08f, 1f);
-        Vector3 forward = new Vector3(-dir.x, -dir.y, -0.85f);
+        // world "up" is -z (camera side); light must travel away from the camera
+        Vector3 forward = new Vector3(-dir.x, -dir.y, 0.85f);
         if (forward.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(forward.normalized);
         sun.color = DayLighting.SunColor;
         sun.intensity = 1.15f * DayLighting.SunStrength;

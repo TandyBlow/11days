@@ -40,6 +40,21 @@ public class R41RealShadows : MonoBehaviour
         if (shader == null) { Debug.LogWarning("[R41RealShadows] missing shader"); yield break; }
         mat = new Material(shader) { name = "R41GroundShadowMap (Runtime)" };
         mat.SetFloat("_Strength", 0.42f);
+        // screen-space shadows need a camera depth texture, and the transparent ground
+        // writes no depth, so an invisible depth proxy supplies the receiver depth
+        Camera.main.depthTextureMode |= DepthTextureMode.Depth;
+        Shader depthShader = Resources.Load<Shader>("Shaders/R41DepthProxy");
+        if (depthShader != null)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "R41DepthProxy";
+            var qmr = quad.GetComponent<MeshRenderer>();
+            qmr.sharedMaterial = new Material(depthShader) { name = "R41DepthProxy (Runtime)" };
+            qmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Bounds qb = island.bounds;
+            quad.transform.position = new Vector3(qb.center.x, qb.center.y, 0.002f);
+            quad.transform.localScale = new Vector3(qb.size.x, qb.size.y, 1f);
+        }
 
         var go = new GameObject("R41GroundShadowCatcher");
         go.transform.SetParent(island.transform, false);
@@ -49,6 +64,7 @@ public class R41RealShadows : MonoBehaviour
         catcher.sprite = island.sprite;
         lastSprite = island.sprite;
         catcher.sharedMaterial = mat;
+        mat.mainTexture = island.sprite.texture;
         catcher.sortingLayerID = island.sortingLayerID;
         catcher.sortingOrder = island.sortingOrder + 1;
         catcher.color = Color.white;

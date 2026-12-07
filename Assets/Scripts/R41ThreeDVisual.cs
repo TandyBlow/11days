@@ -38,7 +38,7 @@ public class R41ThreeDVisual : MonoBehaviour
         foreach (Transform child in transform)
         {
             if (!child.gameObject.activeSelf) continue;
-            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow")
+            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow" || child.name == "ContactShadow")
                 child.gameObject.SetActive(false);
         }
     }
@@ -157,7 +157,7 @@ public class R41BuildingVisuals : MonoBehaviour
         sr.enabled = false;
         foreach (Transform child in b.transform)
         {
-            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow")
+            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow" || child.name == "ContactShadow")
                 child.gameObject.SetActive(false);
         }
         if (glass != null)
@@ -172,8 +172,6 @@ public class R41BuildingVisuals : MonoBehaviour
             smoke.Init(smokeAnchor, sr.sortingOrder);
         }
 
-        var fade = b.GetComponent<BuildingFade>();
-        if (fade != null) fade.enabled = false;
         var gs = b.GetComponent<GroundShadow>();
         if (gs != null) gs.enabled = false;
     }
@@ -185,7 +183,7 @@ public class R41BuildingVisuals : MonoBehaviour
         if (marker.sprite != null) marker.sprite.enabled = true;
         foreach (Transform child in b.transform)
         {
-            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow")
+            if (child.name == "GroundPatch" || child.name == "EntranceApron" || child.name == "GroundShadow" || child.name == "ContactShadow")
                 child.gameObject.SetActive(true);
         }
         var fade = b.GetComponent<BuildingFade>();

@@ -24,6 +24,7 @@ Shader "R41/LitSprite"
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             sampler2D _MainTex;
             fixed4 _Color;
+            float _R41Night;
             v2f vert (appdata v)
             {
                 v2f o;
@@ -34,7 +35,9 @@ Shader "R41/LitSprite"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                return tex2D(_MainTex, i.uv) * i.color * _Color;
+                fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
+                c.rgb *= lerp(float3(1, 1, 1), float3(1.05, 1.0, 0.95), saturate(_R41Night) * 0.1);
+                return c;
             }
             ENDCG
         }
@@ -45,7 +48,7 @@ Shader "R41/LitSprite"
             ZWrite Off
             ZTest Always
             Cull Off
-            Blend One One
+            Blend DstColor One
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -69,9 +72,10 @@ Shader "R41/LitSprite"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                return fixed4(c.rgb * _LightColor0.rgb * (atten * 0.6), 1);
+                float3 factor = _LightColor0.rgb * (atten * 0.6);
+                factor = min(factor, float3(1.4, 1.4, 1.4));
+                return fixed4(factor, 0);
             }
             ENDCG
         }

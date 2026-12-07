@@ -190,7 +190,7 @@ public class R40Showcase : MonoBehaviour
         foreach (Renderer r in renderers) minY = Mathf.Min(minY, r.bounds.min.y);
         int order = Mathf.RoundToInt(-minY * 100f);
         foreach (Renderer r in renderers) r.sortingOrder = order;
-        AddGroundShadow(go.transform.position, order);
+        // R41 cast shadow replaces the legacy soft dot; the old blob reads as a black dot
 
         Transform anchor = go.transform.Find("Anchor_Smoke");
         if (anchor != null)

@@ -33,11 +33,23 @@ public class BuildingFade : MonoBehaviour
 
     private void Apply()
     {
-        if (sr == null) return;
-        sr.GetPropertyBlock(block);
-        block.SetColor(ColorId, hovered || selected
-            ? new Color(1f, 1f, 1f, FadedAlpha)
-            : Color.white);
-        sr.SetPropertyBlock(block);
+        float alpha = hovered || selected ? FadedAlpha : 1f;
+        if (sr != null)
+        {
+            sr.GetPropertyBlock(block);
+            block.SetColor(ColorId, hovered || selected
+                ? new Color(1f, 1f, 1f, FadedAlpha)
+                : Color.white);
+            sr.SetPropertyBlock(block);
+        }
+
+        // the 3D visual shares paint materials across buildings, so fade per renderer
+        var vis = GetComponent<R41ThreeDVisual>();
+        if (vis != null && vis.renderers != null)
+        {
+            block.SetColor(ColorId, new Color(1f, 1f, 1f, alpha));
+            foreach (Renderer r in vis.renderers)
+                if (r != null) r.SetPropertyBlock(block);
+        }
     }
 }

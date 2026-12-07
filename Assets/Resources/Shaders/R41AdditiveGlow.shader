@@ -33,10 +33,8 @@ Shader "R41/AdditiveGlow"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                fixed4 c = tex2D(_MainTex, i.uv);
-                c *= _Color * i.color;
-                c.rgb *= c.a;
-                c.a = c.a;
+                // SrcAlpha One applies alpha once; premultiplying here squared it
+                fixed4 c = tex2D(_MainTex, i.uv) * _Color * i.color;
                 return c;
             }
             ENDCG

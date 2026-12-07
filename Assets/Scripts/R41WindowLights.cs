@@ -71,7 +71,7 @@ public class R41WindowLights : MonoBehaviour
             float pulse = 0.78f + 0.22f * Mathf.Sin(t * 1.9f + e.phase);
             float a = e.alpha * night * pulse;
             SetAlpha(e.pool, a);
-            SetAlpha(e.wall, a * 0.22f);
+            SetAlpha(e.wall, a * 0.05f);
         }
     }
 
@@ -197,6 +197,6 @@ public class R41WindowLights : MonoBehaviour
         wallGo.transform.position = new Vector3(wallPos.x, wallPos.y, -0.02f);
         wallGo.transform.localScale = new Vector3(size * 1.0f * k, size * 1.0f * k, 1f);
 
-        entries.Add(new Entry { building = b, root = root, pool = pool, wall = wall, alpha = 0.55f, phase = phase, size = size });
+        entries.Add(new Entry { building = b, root = root, pool = pool, wall = wall, alpha = 0.30f, phase = phase, size = size });
     }
 }

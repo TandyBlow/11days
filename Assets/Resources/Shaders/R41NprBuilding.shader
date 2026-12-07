@@ -47,6 +47,7 @@ Shader "R41/NprBuilding"
             float4 _R41SunDir;
             float _R41SunStrength;
             fixed4 _R41SunColor;
+            float _R41Night;
 
             v2f vert (appdata v)
             {
@@ -82,7 +83,9 @@ Shader "R41/NprBuilding"
                 c.rgb = c.rgb * _Exposure * _Tint2.rgb * _GradeR.rgb;
                 c.rgb = lerp(c.rgb, float3(lum, lum, lum), _Desat);
                 if (_DayLightingOn > 0.5) c.rgb *= _DayLightTint.rgb;
-                c.a = 1.0;
+                // warmer ambient at night without touching the local light intensities
+                c.rgb *= lerp(float3(1, 1, 1), float3(1.10, 1.02, 0.90), saturate(_R41Night) * 0.15);
+                c.a = _Color.a;
                 return c;
             }
             ENDCG
@@ -95,7 +98,7 @@ Shader "R41/NprBuilding"
             ZWrite Off
             ZTest Always
             Cull Back
-            Blend One One
+            Blend DstColor One
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -128,9 +131,10 @@ Shader "R41/NprBuilding"
                 float3 L = normalize(lightVec);
                 float ndl = smoothstep(0.05, 0.85, saturate(dot(n, L)));
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                fixed4 c = tex2D(_MainTex, i.uv);
-                float3 add = c.rgb * _LightColor0.rgb * (ndl * atten * 0.5);
-                return fixed4(add, 1);
+                // multiply warm light: preserves the watercolor texture instead of adding white
+                float3 factor = _LightColor0.rgb * (ndl * atten * 0.5);
+                factor = min(factor, float3(1.4, 1.4, 1.4));
+                return fixed4(factor, 0);
             }
             ENDCG
         }
