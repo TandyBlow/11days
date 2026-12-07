@@ -12,10 +12,7 @@ public static class SaveIsolationBootstrap
     private static void Init()
     {
         string[] args = Environment.GetCommandLineArgs();
-        bool testMode = Application.isEditor || Application.isBatchMode ||
-                        Has(args, "-autoplay") || Has(args, "-shot") || Has(args, "-savedir") ||
-                        Has(args, "-r41density") || Has(args, "-r40showcase");
-        if (!testMode) return;
+        if (!IsTestInvocation(args)) return;
 
         SaveManager.RequireIsolation();
         if (SaveManager.IsIsolated) return;
@@ -26,6 +23,18 @@ public static class SaveIsolationBootstrap
 
         Debug.LogError("[SaveIsolation] 隔离初始化失败，终止本次运行。");
         if (!Application.isEditor) Application.Quit(1);
+    }
+
+    /// <summary>任何会进入游戏场景的调试/取证入口都必须命中这里，否则会碰到玩家存档。</summary>
+    public static bool IsTestInvocation(string[] args)
+    {
+        if (Application.isEditor || Application.isBatchMode) return true;
+        if (Has(args, "-autoplay") || Has(args, "-shot") || Has(args, "-savedir") ||
+            Has(args, "-loadsave") || Has(args, "-shotmenu") || Has(args, "-buildmenu")) return true;
+        foreach (string arg in args)
+            if (arg.StartsWith("-r41", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r40", StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     private static bool Has(string[] args, string key)

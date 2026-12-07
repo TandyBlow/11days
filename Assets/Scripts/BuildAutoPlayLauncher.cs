@@ -58,10 +58,8 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private static void Boot()
     {
         string[] args = Environment.GetCommandLineArgs();
-        // 自动试玩/截图一律隔离；-savedir 可指定独立目录
-        bool testMode = Array.IndexOf(args, "-autoplay") >= 0 || Array.IndexOf(args, "-shot") >= 0 ||
-                        Array.IndexOf(args, "-batchmode") >= 0 || Array.IndexOf(args, "-savedir") >= 0 ||
-                        Array.IndexOf(args, "-r41density") >= 0 || Array.IndexOf(args, "-r40showcase") >= 0;
+        // 自动试玩/截图一律隔离；-savedir 可指定独立目录（判定与 SaveIsolationBootstrap 同源）
+        bool testMode = SaveIsolationBootstrap.IsTestInvocation(args);
         string saveDir = ArgStatic(args, "-savedir");
         if (testMode)
         {
