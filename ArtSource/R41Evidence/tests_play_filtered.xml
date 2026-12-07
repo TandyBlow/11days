@@ -1,0 +1,2801 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Passed" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-07 12:04:39Z" end-time="2026-12-07 12:05:22Z" duration="42.8484865">
+  <test-suite type="TestSuite" id="1000" name="第十一日" fullname="第十一日" runstate="Runnable" testcasecount="356" result="Passed" start-time="2026-12-07 12:04:39Z" end-time="2026-12-07 12:05:22Z" duration="42.848487" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties />
+    <test-suite type="Assembly" id="1104" name="Tests.PlayMode.dll" fullname="D:/others/TapTapGameJam/11days_2/Library/ScriptAssemblies/Tests.PlayMode.dll" runstate="Runnable" testcasecount="92" result="Passed" start-time="2026-12-07 12:04:39Z" end-time="2026-12-07 12:05:22Z" duration="42.791435" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="55548" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+      </properties>
+      <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+      <test-suite type="TestFixture" id="1062" name="GroundLayerTests" fullname="GroundLayerTests" classname="GroundLayerTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-07 12:04:39Z" end-time="2026-12-07 12:04:54Z" duration="15.487321" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+        <test-case id="1063" name="DoorstepPath_ConnectsConnectedHouseToRoad" fullname="GroundLayerTests.DoorstepPath_ConnectsConnectedHouseToRoad" methodname="DoorstepPath_ConnectsConnectedHouseToRoad" classname="GroundLayerTests" runstate="Runnable" seed="965989174" result="Passed" start-time="2026-12-07 12:04:39Z" end-time="2026-12-07 12:04:46Z" duration="7.293636" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1066" name="GroundLayers_ApronFollowsDemolishAndBuild" fullname="GroundLayerTests.GroundLayers_ApronFollowsDemolishAndBuild" methodname="GroundLayers_ApronFollowsDemolishAndBuild" classname="GroundLayerTests" runstate="Runnable" seed="336673351" result="Passed" start-time="2026-12-07 12:04:46Z" end-time="2026-12-07 12:04:49Z" duration="2.289163" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+进入拆除模式：第一次点击选中，再点同一栋确认拆除。
+拆除了 平房，返还 200。
+游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\0549ccdf10ba4762b6588ddd4badef89\case_7b323ba3a7a647578da53c8b219e7053\savegame.json
+退出拆除模式
+进入建造模式
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+在 (0,9) 放置了建筑 Resident_01。
+退出建造模式
+游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\0549ccdf10ba4762b6588ddd4badef89\case_7b323ba3a7a647578da53c8b219e7053\savegame.json
+]]></output>
+        </test-case>
+        <test-case id="1065" name="GroundLayers_CoverOnlyOnFreeCells_AndAvoidsAprons" fullname="GroundLayerTests.GroundLayers_CoverOnlyOnFreeCells_AndAvoidsAprons" methodname="GroundLayers_CoverOnlyOnFreeCells_AndAvoidsAprons" classname="GroundLayerTests" runstate="Runnable" seed="780466866" result="Passed" start-time="2026-12-07 12:04:49Z" end-time="2026-12-07 12:04:53Z" duration="3.999659" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1064" name="GroundLayers_ResidenceHasEntranceApron" fullname="GroundLayerTests.GroundLayers_ResidenceHasEntranceApron" methodname="GroundLayers_ResidenceHasEntranceApron" classname="GroundLayerTests" runstate="Runnable" seed="1637969559" result="Passed" start-time="2026-12-07 12:04:53Z" end-time="2026-12-07 12:04:54Z" duration="1.855485" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1080" name="LightingTests" fullname="LightingTests" classname="LightingTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-07 12:04:54Z" end-time="2026-12-07 12:05:20Z" duration="25.625281" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1084" name="DayGrade_Multiplies_InsteadOfAlphaVeil" fullname="LightingTests.DayGrade_Multiplies_InsteadOfAlphaVeil" methodname="DayGrade_Multiplies_InsteadOfAlphaVeil" classname="LightingTests" runstate="Runnable" seed="1150179580" result="Passed" start-time="2026-12-07 12:04:55Z" end-time="2026-12-07 12:04:56Z" duration="1.941926" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1089" name="DayLighting_DoesNotOverride_BuildingFade" fullname="LightingTests.DayLighting_DoesNotOverride_BuildingFade" methodname="DayLighting_DoesNotOverride_BuildingFade" classname="LightingTests" runstate="Runnable" seed="1252741718" result="Passed" start-time="2026-12-07 12:04:56Z" end-time="2026-12-07 12:04:58Z" duration="2.014443" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1088" name="DayLighting_NightTint_IsBlueGray" fullname="LightingTests.DayLighting_NightTint_IsBlueGray" methodname="DayLighting_NightTint_IsBlueGray" classname="LightingTests" runstate="Runnable" seed="1495731888" result="Passed" start-time="2026-12-07 12:04:58Z" end-time="2026-12-07 12:05:01Z" duration="2.133207" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1082" name="DayLighting_RimDirection_MovesAcrossDay" fullname="LightingTests.DayLighting_RimDirection_MovesAcrossDay" methodname="DayLighting_RimDirection_MovesAcrossDay" classname="LightingTests" runstate="Runnable" seed="1150386459" result="Passed" start-time="2026-12-07 12:05:01Z" end-time="2026-12-07 12:05:03Z" duration="2.185898" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1081" name="DayLighting_WindowGlow_RampsTowardDusk" fullname="LightingTests.DayLighting_WindowGlow_RampsTowardDusk" methodname="DayLighting_WindowGlow_RampsTowardDusk" classname="LightingTests" runstate="Runnable" seed="1886471168" result="Passed" start-time="2026-12-07 12:05:03Z" end-time="2026-12-07 12:05:05Z" duration="2.248827" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1086" name="ShopLight_OpenIsWarm_ClosedIsCool" fullname="LightingTests.ShopLight_OpenIsWarm_ClosedIsCool" methodname="ShopLight_OpenIsWarm_ClosedIsCool" classname="LightingTests" runstate="Runnable" seed="2126237639" result="Passed" start-time="2026-12-07 12:05:05Z" end-time="2026-12-07 12:05:05Z" duration="0.016097" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1087" name="StreetLanterns_PlacedAlongRoads" fullname="LightingTests.StreetLanterns_PlacedAlongRoads" methodname="StreetLanterns_PlacedAlongRoads" classname="LightingTests" runstate="Runnable" seed="1251061028" result="Passed" start-time="2026-12-07 12:05:05Z" end-time="2026-12-07 12:05:10Z" duration="4.654270" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1085" name="WindowGlowOverlay_PlacesRoadLamps" fullname="LightingTests.WindowGlowOverlay_PlacesRoadLamps" methodname="WindowGlowOverlay_PlacesRoadLamps" classname="LightingTests" runstate="Runnable" seed="1460508668" result="Passed" start-time="2026-12-07 12:05:10Z" end-time="2026-12-07 12:05:14Z" duration="4.493368" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+        <test-case id="1083" name="WindowGlowOverlay_RendersAboveDayGrade" fullname="LightingTests.WindowGlowOverlay_RendersAboveDayGrade" methodname="WindowGlowOverlay_RendersAboveDayGrade" classname="LightingTests" runstate="Runnable" seed="1196496371" result="Passed" start-time="2026-12-07 12:05:14Z" end-time="2026-12-07 12:05:20Z" duration="5.920123" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1090" name="SaveIsolationPlayTests" fullname="SaveIsolationPlayTests" classname="SaveIsolationPlayTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-07 12:05:20Z" end-time="2026-12-07 12:05:22Z" duration="1.667982" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1092" name="Autosave_WritesOnlyInsideIsolatedRoot" fullname="SaveIsolationPlayTests.Autosave_WritesOnlyInsideIsolatedRoot" methodname="Autosave_WritesOnlyInsideIsolatedRoot" classname="SaveIsolationPlayTests" runstate="Runnable" seed="220924732" result="Passed" start-time="2026-12-07 12:05:20Z" end-time="2026-12-07 12:05:22Z" duration="1.543007" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\f8a0a39eed9b4a929b816cb68715dded\case_bac75e7da8ff4857adafeebfae6ff685\savegame.json
+]]></output>
+        </test-case>
+        <test-case id="1091" name="SaveAndSceneSwitch_KeepRealSaveUntouched" fullname="SaveIsolationPlayTests.SaveAndSceneSwitch_KeepRealSaveUntouched" methodname="SaveAndSceneSwitch_KeepRealSaveUntouched" classname="SaveIsolationPlayTests" runstate="Runnable" seed="1499253425" result="Passed" start-time="2026-12-07 12:05:22Z" end-time="2026-12-07 12:05:22Z" duration="0.112117" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\f8a0a39eed9b4a929b816cb68715dded\case_45858d1630874aeeb31e8b50352248f8\savegame.json
+游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\f8a0a39eed9b4a929b816cb68715dded\case_45858d1630874aeeb31e8b50352248f8\savegame.json
+游戏已保存至: C:/Users/26494/AppData/Local/Temp/玉振翼工作室/第十一日\TestSaveSession\f8a0a39eed9b4a929b816cb68715dded\savegame.json
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
