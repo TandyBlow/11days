@@ -166,7 +166,7 @@ public class R41GroundContact : MonoBehaviour
         area.Expand(new Vector3(4.0f, 2.6f, 0f));
         var arng = new System.Random(20261207);
         int scattered = 0;
-        for (int i = 0; i < 48 && scattered < 10; i++)
+        for (int i = 0; i < 64 && scattered < 16; i++)
         {
             Vector3 p = new Vector3(
                 area.center.x + ((float)arng.NextDouble() - 0.5f) * area.size.x,
@@ -190,7 +190,7 @@ public class R41GroundContact : MonoBehaviour
 
     private void PlaceClump(Vector3 p, System.Random rng, float ps)
     {
-        int n = 3 + rng.Next(3);
+        int n = 3 + rng.Next(4);
         for (int i = 0; i < n; i++)
         {
             float ox = (float)(rng.NextDouble() - 0.5) * 0.42f;
@@ -199,12 +199,15 @@ public class R41GroundContact : MonoBehaviour
             go.transform.SetParent(container, false);
             var tsr = go.AddComponent<SpriteRenderer>();
             tsr.sprite = tufts[rng.Next(tufts.Length)];
+            tsr.flipX = rng.NextDouble() < 0.5;
             tsr.sortingLayerName = "Building";
             tsr.sortingOrder = 1 + rng.Next(6);
-            float size = 0.10f + (float)rng.NextDouble() * 0.09f;
-            tsr.color = new Color(0.62f + (float)rng.NextDouble() * 0.14f, 0.84f,
-                0.60f + (float)rng.NextDouble() * 0.10f, 0.75f + (float)rng.NextDouble() * 0.25f);
+            // long tail of small tufts, few taller ones; varied hue stops the mechanical rows
+            float size = 0.08f + Mathf.Pow((float)rng.NextDouble(), 1.6f) * 0.20f;
+            tsr.color = new Color(0.56f + (float)rng.NextDouble() * 0.22f, 0.78f + (float)rng.NextDouble() * 0.12f,
+                0.50f + (float)rng.NextDouble() * 0.20f, 0.72f + (float)rng.NextDouble() * 0.28f);
             go.transform.position = new Vector3(p.x + ox, p.y + oy, 0.008f);
+            go.transform.rotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 16f);
             go.transform.localScale = new Vector3(size / (0.32f * ps), size / (0.32f * ps), 1f);
         }
     }
