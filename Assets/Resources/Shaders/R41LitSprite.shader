@@ -5,6 +5,10 @@ Shader "R41/LitSprite"
     {
         _MainTex ("Sprite", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
+        _PaperTex ("Paper", 2D) = "white" {}
+        _PaperScale ("Paper Scale", Float) = 5.5
+        _PaperStrength ("Paper Strength", Range(0,1)) = 0.16
+        _WashStrength ("Wash Strength", Range(0,1)) = 0.08
     }
     SubShader
     {
@@ -21,9 +25,13 @@ Shader "R41/LitSprite"
             #pragma fragment frag
             #include "UnityCG.cginc"
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; float3 world : TEXCOORD1; };
             sampler2D _MainTex;
+            sampler2D _PaperTex;
             fixed4 _Color;
+            float _PaperScale;
+            float _PaperStrength;
+            float _WashStrength;
             float _R41Night;
             v2f vert (appdata v)
             {
@@ -31,11 +39,16 @@ Shader "R41/LitSprite"
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
                 o.color = v.color;
+                o.world = mul(unity_ObjectToWorld, v.vertex).xyz;
                 return o;
             }
             fixed4 frag (v2f i) : SV_Target
             {
                 fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
+                // watercolor paper grain and broad wash in world space, so tiles stop repeating
+                float grain = tex2D(_PaperTex, i.world.xy * _PaperScale).r;
+                float wash = tex2D(_PaperTex, i.world.xy * 0.55 + 0.31).g;
+                c.rgb *= lerp(1.0, grain, _PaperStrength) * lerp(1.0, wash, _WashStrength);
                 c.rgb *= lerp(float3(1, 1, 1), float3(1.05, 1.0, 0.95), saturate(_R41Night) * 0.1);
                 return c;
             }
@@ -48,7 +61,7 @@ Shader "R41/LitSprite"
             ZWrite Off
             ZTest Always
             Cull Off
-            Blend DstColor One
+            Blend One One
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -72,10 +85,13 @@ Shader "R41/LitSprite"
             }
             fixed4 frag (v2f i) : SV_Target
             {
+                // mask by sprite texel alpha: transparent quad corners must not take light
+                fixed4 tex = tex2D(_MainTex, i.uv) * i.color * _Color;
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                float3 factor = _LightColor0.rgb * (atten * 0.6);
-                factor = min(factor, float3(1.4, 1.4, 1.4));
-                return fixed4(factor, 0);
+                float3 light = _LightColor0.rgb * (atten * 0.9);
+                light = min(light, float3(1.0, 1.0, 1.0));
+                float3 add = tex.rgb * light * tex.a;
+                return fixed4(add, 0);
             }
             ENDCG
         }

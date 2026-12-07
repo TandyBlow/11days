@@ -301,10 +301,22 @@ public class R41GroundContact : MonoBehaviour
         if (type == BuildingType.Decoration) return;
         Vector3 basePoint = new Vector3(bounds.center.x, bounds.min.y, 0f);
         float w = footprintWidth > 0.01f ? footprintWidth : Mathf.Max(0.35f, bounds.size.x);
-        AddPatch(root, basePoint, w, type, order, kind);
-        Scatter(root, basePoint, w, type, others, root.position, order);
+        // dense rows leave no room; shrinking the contact layers stops the brown overlap
+        float free = 9f;
+        foreach (Vector4 o in others)
+        {
+            if (Mathf.Abs(o.x - root.position.x) < 0.01f && Mathf.Abs(o.y - root.position.y) < 0.01f) continue;
+            float dx = o.x - root.position.x, dy = o.y - root.position.y;
+            float d = Mathf.Sqrt(dx * dx + dy * dy) - (w * 0.5f + Mathf.Max(0.25f, o.z) * 0.5f);
+            if (d < free) free = d;
+        }
+        if (free < 0.10f) return;
+        float shrink = Mathf.Clamp01(0.55f + 0.45f * (free - 0.10f) / 0.35f);
+        float cw = w * shrink;
+        AddPatch(root, basePoint, cw, type, order, kind);
+        Scatter(root, basePoint, cw, type, others, root.position, order);
         if (type == BuildingType.Residential || type == BuildingType.Commercial)
-            AddEntrance(root, basePoint, w, grid, order);
+            AddEntrance(root, basePoint, cw, grid, order);
         // the legacy uniform patch is replaced by the type-aware layers
         foreach (Transform child in root)
         {

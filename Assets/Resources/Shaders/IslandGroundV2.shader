@@ -105,7 +105,7 @@ Shader "R41/IslandGroundV2"
             ZWrite Off
             ZTest Always
             Cull Off
-            Blend DstColor One
+            Blend One One
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -131,9 +131,9 @@ Shader "R41/IslandGroundV2"
             {
                 fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                float3 factor = _LightColor0.rgb * (atten * 0.5) * c.a;
-                factor = min(factor, float3(1.3, 1.3, 1.3));
-                return fixed4(factor, 0);
+                float3 light = _LightColor0.rgb * (atten * 0.4);
+                light = min(light, float3(0.9, 0.9, 0.9));
+                return fixed4(c.rgb * light * c.a, 0);
             }
             ENDCG
         }

@@ -54,7 +54,12 @@ public class R41LocalLights : MonoBehaviour
         }
         QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, MaxLights);
         Shader shader = Resources.Load<Shader>("Shaders/R41LitSprite");
-        if (shader != null) roadMaterial = new Material(shader) { name = "R41LitSprite (Runtime)" };
+        if (shader != null)
+        {
+            roadMaterial = new Material(shader) { name = "R41LitSprite (Runtime)" };
+            Texture2D paper = Resources.Load<Texture2D>("R41Ground/road_paper");
+            if (paper != null) roadMaterial.SetTexture("_PaperTex", paper);
+        }
     }
 
     private void Update()
@@ -63,7 +68,7 @@ public class R41LocalLights : MonoBehaviour
         if (scanTimer > 0f) return;
         scanTimer = 0.25f;
         float night = Mathf.Clamp01((0.55f - DayLighting.SunStrength) / 0.55f);
-        if (night > 0.02f) LitRoads();
+        LitRoads();
         Gather(night);
         Assign(night);
     }

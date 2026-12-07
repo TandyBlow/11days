@@ -98,7 +98,7 @@ Shader "R41/NprBuilding"
             ZWrite Off
             ZTest Always
             Cull Back
-            Blend DstColor One
+            Blend One One
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -111,6 +111,7 @@ Shader "R41/NprBuilding"
 
             sampler2D _MainTex;
             sampler2D _NormalTex;
+            fixed4 _Color;
 
             v2f vert (appdata v)
             {
@@ -131,10 +132,11 @@ Shader "R41/NprBuilding"
                 float3 L = normalize(lightVec);
                 float ndl = smoothstep(0.05, 0.85, saturate(dot(n, L)));
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                // multiply warm light: preserves the watercolor texture instead of adding white
-                float3 factor = _LightColor0.rgb * (ndl * atten * 0.5);
-                factor = min(factor, float3(1.4, 1.4, 1.4));
-                return fixed4(factor, 0);
+                // albedo-modulated light: dark wood stays dark instead of washing to white
+                fixed4 tex = tex2D(_MainTex, i.uv) * _Color;
+                float3 light = _LightColor0.rgb * (ndl * atten * 0.55);
+                light = min(light, float3(1.0, 1.0, 1.0));
+                return fixed4(tex.rgb * light * tex.a, 0);
             }
             ENDCG
         }
