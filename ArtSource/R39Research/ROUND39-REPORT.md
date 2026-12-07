@@ -126,11 +126,11 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 - B：同模型/参数，局部裁切
 - C：B + 正确目标平面结构线稿（`Tools/r39_struct.py`，按 plan 几何绘制甲板/瓦垄，不从变形候选提取）
 - D：FLUX.2 双参考局部编辑 + 掩码合成
-- 种子：390201/390202/390203；两栋共 24 张唯一组合全部完成（`runs.jsonl` 共 42 条：24 主实验 + 5 次同 tag 重跑 + 13 次 denoise/Cheyenne/inpaint/生产运行；`R39Workflows` 37 个唯一 JSON）。
+- 种子：390201/390202/390203；两栋共 24 张唯一组合全部完成（`runs.jsonl` 共 49 条：24 个主实验唯一组合 + 5 次同 tag 重跑 + 20 次参数扫描/生产/审计后重跑；`R39Workflows` 含 37+ 个唯一 JSON）。
 
 | 指标（均值） | A 整图 | B 局部 | C 局部+结构 | D FLUX |
 |---|---|---|---|---|
-| 掩码外变化（mask+16px，alpha=255） | 112,583–223,682 px | **0 px** | **0 px** | 53–266 px，max Δ2 |
+| 掩码外变化（mask+16px，alpha=255） | 112,583–223,682 px | **0 px** | **0 px** | 矩阵旧驱动 53–266 px / max Δ2；采用稿重跑（直通 alpha 合成）**0 px** |
 | 掩码内平均变化 | 16.1–22.6 | 11.6–12.7（0.45）；含 d25/d55 为 6.6–17.2 | 12.2–13.1 | 22.4–51.8 |
 | 单张耗时（24 张主实验） | 72–101 s | 83–320 s | 96–247 s | 30–145 s |
 | 种子稳定性（种子间 mean abs） | 6.7 / 13.9 | 0.8 / 4.1 | 0.8 | 2.9 / 6.4 |
@@ -142,6 +142,7 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 - **B（SDXL 0.45）**：甲板檐板出现板缝，但立柱绳结被抹掉；石头房瓦片仍偏软。0.25 保细节、几乎不改；0.55 更平滑。Cheyenne 0.45 木纹更明显，但同样丢绳结。
 - **C**：结构线稿把板缝/瓦垄方向拉正，种子间最稳（0.77）；细节仍受 0.45 去噪限制。
 - **D**：**材质质量最好**。甲板板缝 + 绳结保留（种子 1/2）；石头房石板边缘与笔触接近原画（3/3）；塔楼石墙从灰绿模糊变为清晰石灰岩块（窗位/窗形保留，窗框细节略增强）。但种子 3 的甲板出现大面积青绿色涂抹（失败样本）；塔楼的窗内细节会随种子变化。
+- **审计修正（交付前）**：原 D 驱动把生成结果合到纸色底再恢复 alpha，导致半透明边缘被纸色污染；已改为直接写入 R39Out 的直通 alpha RGB、保留原 alpha 并重新做 24px 边缘扩散。5 张采用稿重跑后：掩码外（含羽化带）**0 像素变化**、半透明像素（掩码外）**0 变化**。
 - **InpaintModelConditioning 0.65/0.85**：石头房烟囱被改成另一座（0.85 甚至出现门洞），证明"结构补绘"不能替代原设计；结构问题回到几何平面处理。
 
 **选型**：生产工作流 = **几何修复 + FLUX.2 局部材质（紧掩码）**；SDXL 局部用于需要"只轻微加细节、绝不改结构"的场合；整图 A 弃用。
@@ -153,7 +154,7 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 | 平房 | 瓦片拉伸、屋面笔触变形 | alpha 恢复破损透空；FLUX 双参考只重绘屋面（排除双烟囱），瓦片/笔触恢复 | 已处理（`r39_house_roof_v2_D_s390301`） |
 | 高脚屋 | 甲板拼贴感、支撑结构退化 | alpha 恢复；甲板 v7 檐板拆分（视觉无净收益）；FLUX 甲板材质（板缝+绳结保留） | 已改善（甲板厚度仍偏厚，限制） |
 | 石头房 | 屋顶变形、烟囱矩形接缝 | 清残差 + 烟囱改全轮廓梯形平面（v4）+ FLUX 屋面材质（v4 基准） | 已处理（`r39_stone_roof_v4_D_s390301`） |
-| 塔楼 | 城垛立体感不足、石材模糊 | FLUX 双参考重绘石墙（窗位/窗形保留，窗框细节略有增强）；近侧垛口平面实验未采纳 | **部分解决**：石材已处理（`r39_tower_stone_D_s390301`）；垛口仍是平面投影（见 §11） |
+| 塔楼 | 城垛立体感不足、石材模糊 | 先修复基线（塔楼恢复完整 794px 高，不再被裁 72px）；FLUX 以石墙+檐口掩码重绘（阳台/屋面/窗位保留，窗框细节略增强） | **部分解决**：石材与檐口材质已处理（`r39_tower_stone_high2_D_s390301`）；垛口仍是平面投影（见 §11） |
 | 路边摊 | 底部裁切生硬、门前地面缺失 | alpha 恢复；道具底面仍按足迹裁平 | 未解决（几何：需道具落地平面/门前铺装） |
 | 小店 | 开放空间黑色区域 | 根因=填洞；R39 黑块 0，开放货台透出背景 | 已修复 |
 | 鱼店 | 雨棚纹理变形、鱼箱/柜台细节退化 | alpha 恢复；FLUX 重绘雨棚/柜台/鱼箱（条纹与荷叶边保留，局部布局有轻微重排） | 已改善（设计有轻微重排，需美术确认） |
@@ -174,7 +175,8 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 
 ### 6.3 塔楼石材（D1）与近侧垛口实验
 
-- 石材：FLUX 双参考（掩码为左右墙平面）把灰绿模糊的墙面恢复为清晰的石灰岩块与苔藓缝；窗位、窗形、阳台、基座拱门保留，窗框细节略有增强。采用种子 390301。
+- 基线修复（审计发现）：R39Out 原先把 `tower_repaired.png` 与按新 plan 生成的 matte 配对，裁掉了塔楼顶部 72px。改为纸色抠图（no matte），恢复与 R38 pilot 逐像素一致的完整塔楼（bbox h794，visible maxdiff 0）。
+- 石材：FLUX 双参考，掩码从左右墙平面向上扩展到檐口（`stone_high2`，再挖掉阳台与右侧石托），把灰绿模糊的墙面/檐口恢复为清晰的石灰岩块与苔藓缝；屋面瓦、阳台木栏、窗位保留，窗框细节略有增强。采用种子 390301。
 - 近侧垛口：`near_left_parapet`/`near_right_parapet` 平面实验有立体感，但与甲板之间出现 10px 级缝隙，未并入正式候选（`Tools/r39_plan_tower_parapet.py`、`tower_v4_grass.png`）。
 
 ## 7. 全部 14 栋验收
@@ -222,13 +224,13 @@ R38 稿在新增黑块项下：小店 FAIL（7,664）、瞭望塔 FAIL（38,424�
 - Unity：Editor 已连接（`SampleScene`）。本轮完成 R39Final 临时安装 + 建筑陈列导出（`ArtSource/R39Review/ingame/lineup_r39final.png`，游戏以候选素材渲染 18 个建筑项）。
 - **游戏内 PlayMode 验证（R39Final 安装态）**：
   - 存档隔离：进入 Play 时会话已自动落在 `SaveIsolation/session_*` 临时目录；另把真实 `savegame.json` 移到备份目录，验证后原样归还（md5 `2de8db01…` 与备份一致）。全程未写入真实存档。
-  - 白天（最终稿）：`ArtSource/R39Review/ingame/final_dense_day.png`（1920×1080，57 栋 dense 镇，第 4 日，近景 2×）。平房（D 屋面）、高脚屋（D 甲板）、石头房（v4 屋面）、合院、大豪斯、中店、农田全部按候选素材渲染；接地阴影、遮挡、尺度、道路对齐正常；无黑块。
+  - 白天（最终稿）：`ArtSource/R39Review/ingame/final_dense_day.png`（1920×1080，57 栋 dense 镇，第 4 日，近景）。塔楼为完整版（屋面/檐口/木阳台），平房（D 屋面）、高脚屋（D 甲板）、石头房（v4 屋面）、合院、大豪斯、中店、农田全部按候选素材渲染；接地阴影、遮挡、尺度、道路对齐正常；无黑块。
   - 夜间（最终稿）：`final_dense_night.png`（同机位，`DayLighting.ProgressOverride=0.99`）：草地转冷、喷泉发光、窗光落在新画窗户上、气泡在屋顶上方、树/建筑遮挡正确。
   - 初始岛：`r39_ingame_day.png`（两栋新平房 + 喷泉，接地与阴影正常）。
   - 安装态另导出建筑陈列：`_simshots/lineup/round31_lineup.png`（R39Final 的 14 栋 + 道具）。
 - 还原：候选素材 → 正式素材逐字节一致（14/14），Tower meta 与备份一致（md5 `815a23b7…`），AssetDatabase 已刷新。
 - **测试**：EditMode 套件 29 通过 / 0 失败（`ArtSource/R39Research/testkit-editmode.txt`）；PlayMode 套件 92 通过 / 0 失败（274.7 s，`ArtSource/R39Research/testkit-last-run.txt`）。SaveIsolation 共 6 项（EditMode 4 + PlayMode 2）。测试后真实存档 md5 仍为 `2de8db01…`。
-- **独立 Windows 候选构建**：`Builds/Windows_R39/第十一日.exe`（666,624 B），构建体积 309 MB（目录 311 MB），全量 62 s + 增量 11.46 s，Succeeded；构建时安装 R39Final，构建后已恢复正式素材（packed assets 记录 `Library/BuildTool-assets.txt`）。SHA256 见 Drive `round39/build/build.md`。未启动 exe 做冒烟（会写真实存档）。
+- **独立 Windows 候选构建**：`Builds/Windows_R39/第十一日.exe`（666,624 B），构建体积 309 MB（目录 311 MB），最终素材重建 61 s（11:09），Succeeded；构建时安装 R39Final，构建后已恢复正式素材（packed assets 记录 `Library/BuildTool-assets.txt`）。SHA256 见 Drive `round39/build/build.md`。未启动 exe 做冒烟（会写真实存档）。
 - **未完成**：第十日战斗截图、完整悬停/建造/拆除交互回归。建筑陈列 `ingame/lineup_r39final.png` 已按最终 R39Final 重新导出。
 
 ## 10. 可复现资产

@@ -15,11 +15,12 @@ import vertex_assembler as VA  # noqa: E402
 
 OUT = os.path.join(ROOT, "ArtSource", "R39Masks")
 
-EXCLUDE = {"Resident_01_final": ["chimney_l", "chimney_r"]}
+EXCLUDE = {"Resident_01_final": ["chimney_l", "chimney_r"],
+           "Resident_03_final": ["chimney_small", "chimney_big"]}
 JOBS = {
     "Resident_01_final": ("r01_plan_v2.json", "matte/r01.png", ["roof_pale", "roof_blue", "roof_back_l", "roof_back_r"], "roof"),
-    "Resident_04_final": ("tower_plan.json", "matte/r04_stone_house.png", ["left_wall", "right_wall"], "stone"),
     "Shop_4": ("r04_plan_v3.json", "matte/r04_fish.png", ["awning_top", "valance_l", "valance_r", "counter_top", "counter_board_fl", "counter_board_fr"], "stall"),
+    "Resident_03_final": ("r03_plan.json", "r03_v4.png", ["roof_main"], "roofv4"),
 }
 
 

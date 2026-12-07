@@ -21,8 +21,8 @@ OUT = os.path.join(ROOT, "ArtSource", "R39Out")
 JOBS = {
     "Resident_01_final": ("r01_v3_soft.png", "r01"),
     "Resident_02_final": ("r02_v10.png", None),
-    "Resident_03_final": ("r03_assembled_filled.png", None),
-    "Resident_04_final": ("tower_repaired.png", "r04_stone_house"),
+    "Resident_03_final": ("../R39Planes/r03_v4.png", None),  # 由 r39_plan_stone_chimney.py 生成
+    "Resident_04_final": ("tower_repaired.png", None),  # 纸色抠图：与旧塔楼像素同帧
     "Resident_05_final": ("r05_v2_assembled.png", None),
     "Resident_07_final": ("r06_v2_assembled.png", None),
     "Shop_1": ("rshop1_assembled.png", None),
@@ -37,19 +37,28 @@ JOBS = {
 
 MATTE_JOBS = {
     "r01": ("Assets/Sprites/Resident_01_final.png", "ArtSource/R38Plane/r01_plan_v2.json"),
-    "r04_stone_house": ("Assets/Sprites/Resident_04_final.png", "ArtSource/R38Plane/tower_plan.json"),
+
 }
 
 
 def ensure_mattes():
+    import hashlib
     os.makedirs(MATTE, exist_ok=True)
     for key, (sprite, plan) in MATTE_JOBS.items():
         out = os.path.join(MATTE, key + ".png")
-        if not os.path.exists(out):
+        tag = hashlib.md5(open(os.path.join(ROOT, sprite), "rb").read() +
+                          open(os.path.join(ROOT, plan), "rb").read()).hexdigest()
+        tag_path = out + ".sha"
+        if not os.path.exists(out) or not os.path.exists(tag_path) or open(tag_path).read().strip() != tag:
             r39_matte.build(sprite, plan, out)
+            open(tag_path, "w").write(tag)
     fish = os.path.join(MATTE, "r04_fish.png")
     if not os.path.exists(fish):
         Image.open(os.path.join(PLANE, "r04_v3.png")).convert("RGBA").crop((2, 0, 698, 640)).save(fish)
+    stone = os.path.join(ROOT, "ArtSource", "R39Planes", "r03_v4.png")
+    if not os.path.exists(stone):
+        import subprocess
+        subprocess.check_call([sys.executable, os.path.join(ROOT, "Tools", "r39_plan_stone_chimney.py")])
 
 
 def main():

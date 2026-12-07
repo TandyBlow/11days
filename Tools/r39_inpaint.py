@@ -18,6 +18,7 @@ import uuid
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMFY = "http://127.0.0.1:8188"
@@ -202,23 +203,37 @@ def run(name, mask_name, variant, seed, prompt=POS, neg=NEG, params=None, tag=No
     dt = time.time() - t0
     out = Image.open(dst).convert("RGB")
     if out.size != base.size:
-        out = out.resize(base.size, Image.BICUBIC)
-    rgba = out.convert("RGBA")
-    rgba.putalpha(alpha)
-    rgba.save(dst)
-    # out-of-mask change check
-    m = np.array(Image.open(mask_path).convert("L")) > 0
-    from scipy import ndimage
-    m = ndimage.binary_dilation(m, iterations=max(4, p["blend"] + p["expand"] + 8))
+        raise SystemExit("stitched size %s != base %s (%s)" % (out.size, base.size, p["tag"]))
+    mask_img = Image.open(mask_path).convert("L")
+    if mask_img.size != base.size:
+        raise SystemExit("mask size %s != base %s (%s)" % (mask_img.size, base.size, p["tag"]))
+    if variant == "whole":
+        rgba = out.convert("RGBA")
+        rgba.putalpha(alpha)
+    else:
+        from PIL import ImageFilter
+        from scipy import ndimage
+        fm = mask_img.filter(ImageFilter.GaussianBlur(max(2, p["blend"])))
+        rgb = base.convert("RGB").copy()
+        rgb.paste(out, (0, 0), fm)
+        rgba = rgb.convert("RGBA")
+        rgba.putalpha(alpha)
+        rgba = bleed_rgb(rgba)
+    # out-of-mask change check（保存前）
+    from scipy import ndimage as _nd
+    m = np.array(mask_img) > 0
+    m = _nd.binary_dilation(m, iterations=max(4, p["blend"] + p["expand"] + 8))
     a = np.array(base)
     b = np.array(rgba)
-    keep = (a[:, :, 3] == 255) & (~m)
-    chg = np.abs(a[:, :, :3].astype(int) - b[:, :, :3].astype(int))[keep]
+    keep = (a[:, :, 3] == 255) & (~m) if variant != "whole" else (a[:, :, 3] == 255)
+    diff = np.abs(a[:, :, :3].astype(int) - b[:, :, :3].astype(int)).max(axis=2)
+    chg = diff[keep]
     log = {"tag": p["tag"], "name": name, "mask": mask_name, "variant": variant, "seed": seed,
            "params": p, "seconds": round(dt, 1), "size": base.size,
-           "out_of_mask_mean": float(chg.mean()) if chg.size else 0.0,
+           "out_of_mask_mean": round(float(chg.mean()), 4) if chg.size else 0.0,
            "out_of_mask_max": int(chg.max()) if chg.size else 0,
            "out_of_mask_changed_px": int((chg > 0).sum()) if chg.size else 0}
+    rgba.save(dst)
     with open(os.path.join(OUT, "runs.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(log, ensure_ascii=False) + "\n")
     print(json.dumps(log, ensure_ascii=False))

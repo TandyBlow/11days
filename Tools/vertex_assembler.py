@@ -86,6 +86,16 @@ def main():
     res_src0 = ref_src[0] * s
     res_pos = (int(round(res_dst0[0] - res_src0[0])), int(round(res_dst0[1] - res_src0[1])))
     if plan.get("residual_top"):
+        if plan.get("clear_under_planes", True):
+            # 延迟残差也要在平面覆盖区清空，否则会从平面透空孔透出
+            cm = Image.new("L", res_img.size, 0)
+            cd = ImageDraw.Draw(cm)
+            for pl in plan["planes"]:
+                cd.polygon([(to_canvas(pts[n])[0] - res_pos[0], to_canvas(pts[n])[1] - res_pos[1])
+                            for n in pl["vertex_names"]], fill=255)
+            ra = np.array(res_img)
+            ra[:, :, 3][np.array(cm) > 0] = 0
+            res_img = Image.fromarray(ra, "RGBA")
         deferred_res = (res_img, res_pos)
     else:
         canvas.alpha_composite(res_img, res_pos)

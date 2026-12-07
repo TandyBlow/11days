@@ -15,6 +15,7 @@ from PIL import Image, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "Tools"))
 import r39_inpaint as R  # noqa: E402
+import integrate_r38_redraw as I_integrate  # noqa: E402
 
 OUT = os.path.join(ROOT, "ArtSource", "R39Inpaint")
 BASE_WF = os.path.join(ROOT, "ArtSource", "R38Blender", "flux2_multiref_api.json")
@@ -26,7 +27,11 @@ def run(name, mask_name, seed, prompt, context=1.7, mp=0.35, feather=6, tag=None
     alpha = base.getchannel("A")
     flat = Image.new("RGB", base.size, R.PAPER)
     flat.paste(base.convert("RGB"), (0, 0), alpha)
-    mask = np.array(Image.open(os.path.join(ROOT, "ArtSource", "R39Masks", "%s__%s.png" % (name, mask_name))).convert("L"))
+    mask_path = os.path.join(ROOT, "ArtSource", "R39Masks", "%s__%s.png" % (name, mask_name))
+    mask_img = Image.open(mask_path).convert("L")
+    if mask_img.size != base.size:
+        raise SystemExit("mask %s is %s, base is %s; regenerate the mask" % (mask_path, mask_img.size, base.size))
+    mask = np.array(mask_img)
     ys, xs = np.nonzero(mask > 0)
     x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -74,13 +79,24 @@ def run(name, mask_name, seed, prompt, context=1.7, mp=0.35, feather=6, tag=None
     dt = time.time() - t0
     gen = Image.open(dst).convert("RGB").resize(crop.size, Image.LANCZOS)
     m = Image.fromarray(mask).filter(ImageFilter.GaussianBlur(feather))
-    out_flat = flat.copy()
-    out_flat.paste(gen, (x0, y0), m.crop((x0, y0, x1, y1)))
-    rgba = out_flat.convert("RGBA")
-    rgba.putalpha(alpha)
+    # 只改原图直通 alpha 的 RGB，alpha 与掩码外颜色保持原样
+    out_rgb = base.convert("RGB").copy()
+    out_rgb.paste(gen, (x0, y0), m.crop((x0, y0, x1, y1)))
+    rgba = out_rgb.convert("RGBA")
+    rgba.putalpha(base.getchannel("A"))
+    rgba = I_integrate.bleed_rgb(rgba)
     rgba.save(dst)
+    # 掩码外（含羽化带）逐像素核对
+    a = np.array(base); b = np.array(rgba)
+    keep = (a[:, :, 3] == 255)
+    mm = np.array(m) > 0
+    keep &= ~mm
+    diff = np.abs(a[:, :, :3].astype(int) - b[:, :, :3].astype(int)).max(axis=2)
+    chg = diff[keep]
     log = {"tag": tag, "name": name, "mask": mask_name, "variant": "D", "seed": seed,
-           "prompt": prompt, "seconds": round(dt, 1), "crop": [x0, y0, x1, y1], "feather": feather, "mp": mp}
+           "prompt": prompt, "seconds": round(dt, 1), "crop": [x0, y0, x1, y1], "feather": feather, "mp": mp,
+           "outside_changed_px": int((chg > 0).sum()) if chg.size else 0,
+           "outside_max": int(chg.max()) if chg.size else 0}
     with open(os.path.join(OUT, "runs.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(log, ensure_ascii=False) + "\n")
     print(json.dumps(log, ensure_ascii=False))

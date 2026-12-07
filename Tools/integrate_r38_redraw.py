@@ -190,11 +190,15 @@ def integrate(name: str, gen_path: str, target_scale: float | None = None, matte
     plan_mode = target_scale is not None
     if plan_mode:
         # 世界单位拼合稿：几何已正确，不缩放、不加剪影约束
-        if np.array(src_rgba.getchannel("A")).min() < 250:
-            alpha = alpha_from_source(src_rgba)
-        elif matte_path:
+        src_alpha = np.array(src_rgba.getchannel("A"))
+        if matte_path:
             alpha = matte_alpha(matte_path, src_rgba.size)
+        elif src_alpha.min() < 250 and (src_alpha == 0).mean() > 0.05:
+            alpha = alpha_from_source(src_rgba)
         else:
+            alpha = foreground_alpha(src)
+        # 防误选：整幅近似矩形的不透明背景不是有效切图
+        if alpha.size and (alpha > 128).mean() > 0.985:
             alpha = foreground_alpha(src)
     else:
         sil_struct = os.path.join(ROOT, "ArtSource", "R38Struct", name + "_sil.png")

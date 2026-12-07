@@ -6,6 +6,9 @@ import json
 import os
 import shutil
 
+import numpy as np
+from PIL import Image
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.path.join(ROOT, "ArtSource", "R39Out")
 INP = os.path.join(ROOT, "ArtSource", "R39Inpaint")
@@ -16,7 +19,7 @@ ADOPT = {
     "Resident_02_final": "r39_hut_deck_D_s390201.png",
     "Resident_03_final": "r39_stone_roof_v4_D_s390301.png",
     "Shop_4": "r39_fish_stall_D_s390301.png",
-    "Resident_04_final": "r39_tower_stone_D_s390301.png",
+    "Resident_04_final": "r39_tower_stone_high2_D_s390301.png",
 }
 
 
@@ -28,8 +31,16 @@ def main():
             continue
         stem = f[:-4]
         src = os.path.join(BASE, f)
-        if stem in ADOPT and os.path.exists(os.path.join(INP, ADOPT[stem])):
+        if stem in ADOPT:
             src = os.path.join(INP, ADOPT[stem])
+            if not os.path.exists(src):
+                raise SystemExit("missing adopted file: " + src)
+            a = Image.open(src).convert("RGBA")
+            b = Image.open(os.path.join(BASE, f)).convert("RGBA")
+            if a.size != b.size:
+                raise SystemExit("adopted size %s != baseline %s for %s" % (a.size, b.size, stem))
+            if not np.array_equal(np.array(a.getchannel("A")), np.array(b.getchannel("A"))):
+                raise SystemExit("adopted alpha != baseline alpha for " + stem)
             manifest[stem] = {"file": ADOPT[stem], "source": "R39Inpaint"}
         else:
             manifest[stem] = {"file": f, "source": "R39Out"}
