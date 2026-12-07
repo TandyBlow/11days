@@ -9,6 +9,9 @@
 - 生产工作流：几何修复（平面 + alpha/matte）→ 局部材质（FLUX.2 双参考，紧掩码）→ 固定验收。
 - 最终候选：`ArtSource/R39Final/`（R39Out + 4 栋 FLUX 材质：平房屋面、高脚屋甲板、石头房屋面、鱼店雨棚/柜台）。
 - 14/14 通过固定验收（新增不透明黑块项、农田 flat 规则、无向轴角）；负例 7/7。
+- 游戏内：R39Final 安装态 dense 镇白天/夜间 1920×1080（`ArtSource/R39Review/ingame/`），真实存档隔离并原样归还；正式素材逐字节恢复。
+- 测试：EditMode 29/0、PlayMode 92/0（`Library/TestKit-last-run.txt`）。
+- 构建：`Builds/Windows_R39/第十一日.exe`，309 MB，Succeeded（构建时安装 R39Final，构建后恢复）。
 
 ## 未决
 

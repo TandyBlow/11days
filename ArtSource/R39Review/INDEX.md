@@ -45,4 +45,4 @@
 
 ## 7. 未决
 
-- 塔楼垛口/石材、路边摊底部、PPU 重算、PlayMode/构建 — 见 `docs/ROUND39-REPORT.md` 第 11 节。
+- 塔楼垛口/石材、路边摊底部、PPU 重算、第十日战斗/交互回归 — 见 `docs/ROUND39-REPORT.md` 第 11 节。
