@@ -69,6 +69,14 @@ def matte_alpha(matte_path: str, size: tuple[int, int]) -> np.ndarray:
     return alpha_from_source(m)
 
 
+def unpremultiply(rgba: Image.Image) -> Image.Image:
+    """拼合稿的半透明像素是预乘的；还原直通 RGB，保住发光/软边亮度。"""
+    a = np.array(rgba).astype(np.float32)
+    al = a[:, :, 3:4] / 255.0
+    rgb = np.where(al > 0, np.clip(a[:, :, :3] / np.maximum(al, 1.0 / 255.0), 0, 255), 0)
+    return Image.fromarray(np.dstack([rgb, a[:, :, 3:4]]).astype(np.uint8), "RGBA")
+
+
 def bleed_rgb(rgba: Image.Image, radius: int = 24) -> Image.Image:
     """把不透明像素的颜色向外扩散一圈，防止过滤/缩小拉出黑边。"""
     arr = np.array(rgba)
@@ -195,6 +203,8 @@ def integrate(name: str, gen_path: str, target_scale: float | None = None, matte
             alpha = matte_alpha(matte_path, src_rgba.size)
         elif src_alpha.min() < 250 and (src_alpha == 0).mean() > 0.05:
             alpha = alpha_from_source(src_rgba)
+            src_rgba = unpremultiply(src_rgba)
+            src = src_rgba.convert("RGB")
         else:
             alpha = foreground_alpha(src)
         # 防误选：整幅近似矩形的不透明背景不是有效切图

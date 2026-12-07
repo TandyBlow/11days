@@ -43,6 +43,14 @@
 - `R39Research/matrix.json`、`stability.json`、`out_of_mask.json`、`alpha_fix.md`
 - `R39Inpaint/runs.jsonl` — 每次运行的参数/耗时/掩码外变化
 
-## 7. 未决
+## 7. R40 评审收尾（`r40/`）
+
+- `../R39Research/R40-CLOSURE.md` — 评审意见的逐项处理（屋顶透明、路边摊落地、瞭望塔光效、PPU、构建运行、稳定夜间）
+- `r40/Resident_01_final_filled_grass.png`、`r40/Resident_03_final_filled_grass.png` — 屋顶透空填充后
+- `r40/shop1_v2_grass.png` — 路边摊石铺散水与道具落地
+- `r40/tower_top_orig.png`、`r40/tower_top_newbase.png` — 瞭望塔光效恢复
+- `r40/build_r39_shot.png` — 候选构建运行截图（隔离存档，1920×1080）
+
+## 8. 未决
 
 - 塔楼垛口立体感（石材/檐口已处理）、路边摊底部、PPU 重算、第十日战斗/交互回归 — 见 `docs/ROUND39-REPORT.md` 第 11 节。

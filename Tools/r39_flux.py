@@ -21,9 +21,9 @@ OUT = os.path.join(ROOT, "ArtSource", "R39Inpaint")
 BASE_WF = os.path.join(ROOT, "ArtSource", "R38Blender", "flux2_multiref_api.json")
 
 
-def run(name, mask_name, seed, prompt, context=1.7, mp=0.35, feather=6, tag=None):
+def run(name, mask_name, seed, prompt, context=1.7, mp=0.35, feather=6, tag=None, base_dir=None):
     tag = tag or ("r39_%s_%s_D_s%d" % (name, mask_name, seed))
-    base = Image.open(os.path.join(ROOT, "ArtSource", "R39Out", name + ".png")).convert("RGBA")
+    base = Image.open(os.path.join(ROOT, base_dir or os.path.join("ArtSource", "R39Out"), name + ".png")).convert("RGBA")
     alpha = base.getchannel("A")
     flat = Image.new("RGB", base.size, R.PAPER)
     flat.paste(base.convert("RGB"), (0, 0), alpha)

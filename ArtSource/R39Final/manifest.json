@@ -4,7 +4,7 @@
   "source": "R39Out"
  },
  "Resident_01_final": {
-  "file": "r39_house_roof_v2_D_s390301.png",
+  "file": "r39_house_holes_D_s390301.png",
   "source": "R39Inpaint"
  },
  "Resident_02_final": {
@@ -12,7 +12,7 @@
   "source": "R39Inpaint"
  },
  "Resident_03_final": {
-  "file": "r39_stone_roof_v4_D_s390301.png",
+  "file": "r39_stone_holes2_D_s390301.png",
   "source": "R39Inpaint"
  },
  "Resident_04_final": {

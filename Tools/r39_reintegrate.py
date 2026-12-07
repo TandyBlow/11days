@@ -25,7 +25,7 @@ JOBS = {
     "Resident_04_final": ("tower_repaired.png", None),  # 纸色抠图：与旧塔楼像素同帧
     "Resident_05_final": ("r05_v2_assembled.png", None),
     "Resident_07_final": ("r06_v2_assembled.png", None),
-    "Shop_1": ("rshop1_assembled.png", None),
+    "Shop_1": ("../R39Planes/rshop1_v2.png", None),  # 由 r40_plan_stall_ground.py 生成
     "Shop_2": ("rshop2_assembled.png", None),
     "Shop_3": ("rshop3_assembled.png", None),
     "Shop_4": ("r04_v3_repaired.png", "r04_fish"),
@@ -59,6 +59,10 @@ def ensure_mattes():
     if not os.path.exists(stone):
         import subprocess
         subprocess.check_call([sys.executable, os.path.join(ROOT, "Tools", "r39_plan_stone_chimney.py")])
+    stall = os.path.join(ROOT, "ArtSource", "R39Planes", "rshop1_v2.png")
+    if not os.path.exists(stall):
+        import subprocess
+        subprocess.check_call([sys.executable, os.path.join(ROOT, "Tools", "r40_plan_stall_ground.py")])
 
 
 def main():

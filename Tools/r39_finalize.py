@@ -14,10 +14,11 @@ BASE = os.path.join(ROOT, "ArtSource", "R39Out")
 INP = os.path.join(ROOT, "ArtSource", "R39Inpaint")
 OUT = os.path.join(ROOT, "ArtSource", "R39Final")
 
+ALPHA_FILL = {"Resident_01_final", "Resident_03_final"}  # 按美术评审填充封闭透空
 ADOPT = {
-    "Resident_01_final": "r39_house_roof_v2_D_s390301.png",
+    "Resident_01_final": "r39_house_holes_D_s390301.png",
     "Resident_02_final": "r39_hut_deck_D_s390201.png",
-    "Resident_03_final": "r39_stone_roof_v4_D_s390301.png",
+    "Resident_03_final": "r39_stone_holes2_D_s390301.png",
     "Shop_4": "r39_fish_stall_D_s390301.png",
     "Resident_04_final": "r39_tower_stone_high2_D_s390301.png",
 }
@@ -39,7 +40,7 @@ def main():
             b = Image.open(os.path.join(BASE, f)).convert("RGBA")
             if a.size != b.size:
                 raise SystemExit("adopted size %s != baseline %s for %s" % (a.size, b.size, stem))
-            if not np.array_equal(np.array(a.getchannel("A")), np.array(b.getchannel("A"))):
+            if stem not in ALPHA_FILL and not np.array_equal(np.array(a.getchannel("A")), np.array(b.getchannel("A"))):
                 raise SystemExit("adopted alpha != baseline alpha for " + stem)
             manifest[stem] = {"file": ADOPT[stem], "source": "R39Inpaint"}
         else:
