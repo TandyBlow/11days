@@ -1,0 +1,176 @@
+[
+ {
+  "tag": "r39_hut_deck_B_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.58
+ },
+ {
+  "tag": "r39_hut_deck_B_d25_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 6.59
+ },
+ {
+  "tag": "r39_hut_deck_B_d55_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 17.19
+ },
+ {
+  "tag": "r39_hut_deck_A_s390201",
+  "outside_changed_px": 223681,
+  "outside_max": 233,
+  "inside_mean": 22.26
+ },
+ {
+  "tag": "r39_hut_deck_C_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.74
+ },
+ {
+  "tag": "r39_stone_roof_A_s390201",
+  "outside_changed_px": 112583,
+  "outside_max": 203,
+  "inside_mean": 17.72
+ },
+ {
+  "tag": "r39_stone_roof_C_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.2
+ },
+ {
+  "tag": "r39_hut_deck_A_s390201",
+  "outside_changed_px": 223681,
+  "outside_max": 233,
+  "inside_mean": 22.26
+ },
+ {
+  "tag": "r39_hut_deck_A_s390202",
+  "outside_changed_px": 223682,
+  "outside_max": 225,
+  "inside_mean": 22.61
+ },
+ {
+  "tag": "r39_hut_deck_A_s390203",
+  "outside_changed_px": 223678,
+  "outside_max": 220,
+  "inside_mean": 19.06
+ },
+ {
+  "tag": "r39_hut_deck_B_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.58
+ },
+ {
+  "tag": "r39_hut_deck_D_s390201",
+  "outside_changed_px": 111,
+  "outside_max": 1,
+  "inside_mean": 24.9
+ },
+ {
+  "tag": "r39_hut_deck_B_s390202",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.74
+ },
+ {
+  "tag": "r39_stone_roof_D_s390201",
+  "outside_changed_px": 72,
+  "outside_max": 2,
+  "inside_mean": 24.53
+ },
+ {
+  "tag": "r39_hut_deck_B_s390203",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.29
+ },
+ {
+  "tag": "r39_hut_deck_D_s390202",
+  "outside_changed_px": 266,
+  "outside_max": 2,
+  "inside_mean": 22.35
+ },
+ {
+  "tag": "r39_hut_deck_C_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.74
+ },
+ {
+  "tag": "r39_stone_roof_D_s390202",
+  "outside_changed_px": 71,
+  "outside_max": 2,
+  "inside_mean": 26.29
+ },
+ {
+  "tag": "r39_hut_deck_C_s390202",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 13.07
+ },
+ {
+  "tag": "r39_hut_deck_D_s390203",
+  "outside_changed_px": 244,
+  "outside_max": 2,
+  "inside_mean": 51.79
+ },
+ {
+  "tag": "r39_hut_deck_C_s390203",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.29
+ },
+ {
+  "tag": "r39_stone_roof_D_s390203",
+  "outside_changed_px": 53,
+  "outside_max": 1,
+  "inside_mean": 23.65
+ },
+ {
+  "tag": "r39_stone_roof_A_s390201",
+  "outside_changed_px": 112583,
+  "outside_max": 203,
+  "inside_mean": 17.72
+ },
+ {
+  "tag": "r39_stone_roof_A_s390202",
+  "outside_changed_px": 112585,
+  "outside_max": 190,
+  "inside_mean": 16.11
+ },
+ {
+  "tag": "r39_stone_roof_A_s390203",
+  "outside_changed_px": 112585,
+  "outside_max": 206,
+  "inside_mean": 16.96
+ },
+ {
+  "tag": "r39_stone_roof_B_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 12.07
+ },
+ {
+  "tag": "r39_house_roof_D_s390301",
+  "outside_changed_px": 168,
+  "outside_max": 2,
+  "inside_mean": 47.13
+ },
+ {
+  "tag": "r39_stone_roof_B_s390202",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 11.59
+ },
+ {
+  "tag": "r39_stone_chimney_Bimp_d65_s390201",
+  "outside_changed_px": 0,
+  "outside_max": 0,
+  "inside_mean": 11.37
+ }
+]
