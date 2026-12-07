@@ -4,10 +4,10 @@
 
 ## 0. 结论摘要
 
-1. **R38 候选稿的两个"黑色区域"不是美术问题，是整合器缺陷**：`integrate_r38_redraw.foreground_alpha()` 把输入当 RGB 重新抠图并 `binary_fill_holes()`，把所有封闭透空填成不透明黑块（瞭望塔 38,424 px、小店 7,664 px），同时抹掉了 14 栋原画里所有"看穿"设计（破损瓦、垛口缝、开放货台）。已修复并全量重整合，黑块归零，透空恢复；新增验收项 `dark_opaque_px` 防回归。
+1. **R38 候选稿的两个"黑色区域"不是美术问题，是整合器缺陷**：`integrate_r38_redraw.foreground_alpha()` 把输入当 RGB 重新抠图并 `binary_fill_holes()`，把所有封闭透空填成不透明黑块（瞭望塔 38,424 px、小店 7,664 px），同时抹掉了 14 栋原画里所有"看穿"设计（破损瓦、垛口缝、开放货台）。已修复并全量重整合，**填洞造成的连续黑面**归零、设计透空恢复；新增验收项 `dark_opaque_px` 防回归。拼合阶段的二次透空丢失仍在（见 §11）。
 2. **第二个系统性缺陷**：平面下方的残差层会从平面自身的透空孔里透出来（平移错位），造成屋顶"变形"和拼贴感。已改为"画平面之前先清空该平面多边形内的残差"。
 3. **局部 AI 工作流的真实能力边界**（经 40+ 次实测）：
-   - SDXL / Cheyenne 局部裁切（Inpaint CropAndStitch + VAEEncode + SetLatentNoiseMask）在 denoise 0.45 下会抹掉细节（高脚屋立柱绳结），0.25 保细节但几乎不改；掩码外像素**逐字节不变**（mask+16px 外 0 像素变化）。
+   - SDXL / Cheyenne 局部裁切（Inpaint CropAndStitch + VAEEncode + SetLatentNoiseMask）在 denoise 0.45 下会抹掉细节（高脚屋立柱绳结），0.25 保细节但几乎不改；掩码外像素在 mask+16px 外**逐字节不变**（0 px 变化）。
    - SDXL Inpainting + InpaintModelConditioning（0.65/0.85）能重建结构，但会**发明新形状**（石头房烟囱被改成另一座），不能用于"保原设计"的修复。
    - FLUX.2 Klein 4B 双参考局部编辑（工作流 C/D）在**材质**上明显最好：平房屋面瓦片、石头房石板、高脚屋甲板板缝、塔楼石墙都恢复到接近原画的笔触；但同一掩码内的窗、门也可能被增强/重画（塔楼窗框细节随种子变化），必须逐栋目检并选种子。
 4. **几何修复仍然必要**：石头房屋顶/烟囱只能靠平面覆盖修复（补全烟囱梯形平面 + 清残差），AI 修不了厚度与接缝。高脚屋甲板的"厚横梁"是平面源四边形含檐板、残差平移叠加造成，拆檐板平面（v7）视觉无净收益，保留为已知限制。
@@ -50,7 +50,7 @@ fg = ndimage.binary_fill_holes(fg)          # 所有封闭透空被填
 |---|---|---|---|---|---|
 | 平房 | 13,041 | 0 | 0 | 15,723 | 0 |
 | 高脚屋 | 3,321 | 0 | 5 | 967 | 0 |
-| 石头房 | 17,773 | 0 | 5 | 30,509 | 0 |
+| 石头房 | 17,773 | 0 | 5 | 31,268（v4 交付稿） | 0 |
 | 塔楼 | 2,422 | 0 | 0 | 2,120 | 0 |
 | 合院 | 665 | 0 | 4 | 134 | 0 |
 | 大豪斯 | 7,018 | 0 | 1,449 | 9,022 | 0 |
@@ -83,7 +83,7 @@ fg = ndimage.binary_fill_holes(fg)          # 所有封闭透空被填
 | SetLatentNoiseMask | 核心节点，用于 SDXL Base 的掩码内重采样；掩码外 latent 保持 | Comfy 内置 |
 | InpaintModelConditioning | 核心节点，配合 `sd_xl_inpainting_0.1` 使用；可 denoise<1；实测会重画结构 | https://github.com/Comfy-Org/workflow_templates/blob/main/site/knowledge/nodes/custom/InpaintModelConditioning.md |
 | ImageCompositeMasked / GrowMask / FeatherMask | 核心节点齐全；本实现用 CropAndStitch 的 blend 代替手工 Grow/Feather | Comfy 内置 |
-| FLUX.2 Klein 4B | 本机已跑通；7.75GB transformer + 8.04GB encoder + 0.34GB VAE（D:/ai-models/flux2klein）；Apache-2.0；0.35MP / 4 步约 30–130s；材质质量最高，但编辑强度会改设计 | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B |
+| FLUX.2 Klein 4B | 本机已跑通；7.75GB transformer + 8.04GB encoder + 0.34GB VAE（D:/ai-models/flux2klein）；Apache-2.0；0.35MP / 4 步约 30–145s（矩阵内；模型切换/排队时观测到最高 326s）；材质质量最高，但编辑强度会改设计 | https://huggingface.co/black-forest-labs/FLUX.2-klein-4B |
 | Scenario 草图→资产 | 仅作方法论参考（sketch→CN 80 → img2img 65）；无模型/许可/分辨率细节，不可复现 | https://help.scenario.com/articles/4330764997-turning-sketches-into-cohesive-isometric-assets |
 
 ## 4. Round 39 工作流
@@ -110,7 +110,7 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
           → VAEDecode → InpaintStitchImproved → SaveImage
 ```
 
-参数起点：Cheyenne / SDXL Base；denoise 0.25/0.40/0.55；CFG 6；28 步；Union ControlNet lineart 0.55；IP-Adapter Plus 0.55；局部 1024²；mask expand 8 / blend 8 / context 1.7。
+参数起点：Cheyenne / SDXL Base；denoise 0.25/0.45/0.55；CFG 6；28 步；Union ControlNet lineart 0.55；IP-Adapter Plus 0.55；局部 1024²；mask expand 8 / blend 8 / context 1.7。
 
 ### 4.3 结构补绘（InpaintModelConditioning）
 
@@ -126,13 +126,13 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 - B：同模型/参数，局部裁切
 - C：B + 正确目标平面结构线稿（`Tools/r39_struct.py`，按 plan 几何绘制甲板/瓦垄，不从变形候选提取）
 - D：FLUX.2 双参考局部编辑 + 掩码合成
-- 种子：390201/390202/390203；两栋共 24 张全部完成（另加 denoise/Cheyenne/inpaint/生产用 17 次运行，`runs.jsonl` 共 41 条）。
+- 种子：390201/390202/390203；两栋共 24 张唯一组合全部完成（`runs.jsonl` 共 42 条：24 主实验 + 5 次同 tag 重跑 + 13 次 denoise/Cheyenne/inpaint/生产运行；`R39Workflows` 37 个唯一 JSON）。
 
 | 指标（均值） | A 整图 | B 局部 | C 局部+结构 | D FLUX |
 |---|---|---|---|---|
 | 掩码外变化（mask+16px，alpha=255） | 112,583–223,682 px | **0 px** | **0 px** | 53–266 px，max Δ2 |
-| 掩码内平均变化 | 16.1–22.6 | 11.6–13.1 | 12.2–13.1 | 22.4–51.8 |
-| 单张耗时（无模型切换） | 72–101 s | 69–131 s | 96–131 s | 30–112 s |
+| 掩码内平均变化 | 16.1–22.6 | 11.6–12.7（0.45）；含 d25/d55 为 6.6–17.2 | 12.2–13.1 | 22.4–51.8 |
+| 单张耗时（24 张主实验） | 72–101 s | 83–320 s | 96–247 s | 30–145 s |
 | 种子稳定性（种子间 mean abs） | 6.7 / 13.9 | 0.8 / 4.1 | 0.8 | 2.9 / 6.4 |
 | 几何验收 | 全部 PASS（验收不反映 AI 变形） | PASS | PASS | PASS |
 
@@ -153,7 +153,7 @@ LoadImage → InpaintCropImproved → VAEEncode → SetLatentNoiseMask → KSamp
 | 平房 | 瓦片拉伸、屋面笔触变形 | alpha 恢复破损透空；FLUX 双参考只重绘屋面（排除双烟囱），瓦片/笔触恢复 | 已处理（`r39_house_roof_v2_D_s390301`） |
 | 高脚屋 | 甲板拼贴感、支撑结构退化 | alpha 恢复；甲板 v7 檐板拆分（视觉无净收益）；FLUX 甲板材质（板缝+绳结保留） | 已改善（甲板厚度仍偏厚，限制） |
 | 石头房 | 屋顶变形、烟囱矩形接缝 | 清残差 + 烟囱改全轮廓梯形平面（v4）+ FLUX 屋面材质（v4 基准） | 已处理（`r39_stone_roof_v4_D_s390301`） |
-| 塔楼 | 城垛立体感不足、石材模糊 | FLUX 双参考重绘石墙（窗位/窗形保留，窗框细节略有增强）；近侧垛口平面实验未采纳 | 已处理（`r39_tower_stone_D_s390301`；窗框细节需美术确认） |
+| 塔楼 | 城垛立体感不足、石材模糊 | FLUX 双参考重绘石墙（窗位/窗形保留，窗框细节略有增强）；近侧垛口平面实验未采纳 | **部分解决**：石材已处理（`r39_tower_stone_D_s390301`）；垛口仍是平面投影（见 §11） |
 | 路边摊 | 底部裁切生硬、门前地面缺失 | alpha 恢复；道具底面仍按足迹裁平 | 未解决（几何：需道具落地平面/门前铺装） |
 | 小店 | 开放空间黑色区域 | 根因=填洞；R39 黑块 0，开放货台透出背景 | 已修复 |
 | 鱼店 | 雨棚纹理变形、鱼箱/柜台细节退化 | alpha 恢复；FLUX 重绘雨棚/柜台/鱼箱（条纹与荷叶边保留，局部布局有轻微重排） | 已改善（设计有轻微重排，需美术确认） |
@@ -198,7 +198,7 @@ Shop_2              PASS          Shop_3             PASS
 Shop_4              PASS          Shop_5             PASS
 Shop_6              PASS          Tower              PASS
 
-（Shop_4 dark=692、Resident_02 dark=149、Tower dark=264 均为水彩深墨线/木缝，非填洞黑块；
+（Shop_4 dark=692、Resident_04 dark=462、Tower dark=264、Resident_02 dark=149、Shop_5 dark=104、Resident_03 dark=2 均为水彩深墨线/木缝，非填洞黑块；
   R38 小店 7,664 / 瞭望塔 38,424 是连续黑面，已被同一阈值判 FAIL。）
 ```
 
@@ -208,10 +208,10 @@ R38 稿在新增黑块项下：小店 FAIL（7,664）、瞭望塔 FAIL（38,424�
 
 ## 8. 透明通道与接地
 
-- 三背景（黑/白/草地）复合：`ArtSource/R39Diag/*_grass.png`；瞭望塔、小店、鱼店、塔楼拱洞均透出背景。
+- 三背景（黑/白/草地）复合样本：`ArtSource/R39Review/alpha/{shop2,tower,shop4,tower2}_grass.png` 与 `ArtSource/R39Diag/*_grass.png`；瞭望塔、小店、鱼店、塔楼拱洞均透出背景。
 - Unity TextureImporter：14 张均 `alphaIsTransparency: 1`、`spritePivot (0.5,0)`、PPU 86.49–100；Tower 原 meta pivot y=0.018，安装时需改为 0（`Tools/r39_install_temp.py` 已处理并复原）。
 - GroundShadow：`BuildingInstance.Initialize` 按 `BuildingData.width/height` 放置（不按贴图宽度），本轮未改；候选稿的接地点由整合器"最低内容点置底边中点"保证。
-- **PPU/世界尺度遗留**：14 张候选的可见底座 516–574px（目标 566），而 meta PPU 未按新画内容重算；安装后各栋相对旧画的世界尺寸会有 0.9–1.15× 偏差（R38 实机已观察到"新建筑略大"）。正确做法是安装时按 `PPU_new = PPU_old × 566 / 原画底座实测宽` 逐栋重算，本轮未执行（属签核后的安装步骤）。
+- **PPU/世界尺度遗留**：13 张可测候选的可见底座 563–578px（目标 566；高脚屋 unverified），meta PPU 未按新画内容重算；安装后各栋相对旧画的世界尺寸会有 0.9–1.15× 偏差（R38 实机已观察到"新建筑略大"）。正确做法是安装时按 `PPU_new = PPU_old × 566 / 原画底座实测宽` 逐栋重算，本轮未执行（属签核后的安装步骤）。
 - 半透明边缘：整合器改 `paste` 后不再预乘；透明区 RGB 由最近不透明像素扩散 24px，避免过滤黑边。
 
 ## 9. 工程回归
@@ -227,9 +227,9 @@ R38 稿在新增黑块项下：小店 FAIL（7,664）、瞭望塔 FAIL（38,424�
   - 初始岛：`r39_ingame_day.png`（两栋新平房 + 喷泉，接地与阴影正常）。
   - 安装态另导出建筑陈列：`_simshots/lineup/round31_lineup.png`（R39Final 的 14 栋 + 道具）。
 - 还原：候选素材 → 正式素材逐字节一致（14/14），Tower meta 与备份一致（md5 `815a23b7…`），AssetDatabase 已刷新。
-- **测试**：EditMode 套件 29 通过 / 0 失败；PlayMode 套件 92 通过 / 0 失败（273 s），含 SaveIsolation 4 项（`Library/TestKit-last-run.txt`，Drive `round39/data/`）。测试后真实存档 md5 仍为 `2de8db01…`。
-- **独立 Windows 候选构建**：`Builds/Windows_R39/第十一日.exe`，309 MB，构建 62 s，Succeeded；构建时安装 R39Final，构建后已恢复正式素材（packed assets 记录 `Library/BuildTool-assets.txt`）。SHA256 见 Drive `round39/build/build.md`。未启动 exe 做冒烟（会写真实存档）。
-- **未完成**：第十日战斗截图、完整悬停/建造/拆除交互回归。
+- **测试**：EditMode 套件 29 通过 / 0 失败（`ArtSource/R39Research/testkit-editmode.txt`）；PlayMode 套件 92 通过 / 0 失败（274.7 s，`ArtSource/R39Research/testkit-last-run.txt`）。SaveIsolation 共 6 项（EditMode 4 + PlayMode 2）。测试后真实存档 md5 仍为 `2de8db01…`。
+- **独立 Windows 候选构建**：`Builds/Windows_R39/第十一日.exe`（666,624 B），构建体积 309 MB（目录 311 MB），全量 62 s + 增量 11.46 s，Succeeded；构建时安装 R39Final，构建后已恢复正式素材（packed assets 记录 `Library/BuildTool-assets.txt`）。SHA256 见 Drive `round39/build/build.md`。未启动 exe 做冒烟（会写真实存档）。
+- **未完成**：第十日战斗截图、完整悬停/建造/拆除交互回归。建筑陈列 `ingame/lineup_r39final.png` 已按最终 R39Final 重新导出。
 
 ## 10. 可复现资产
 
@@ -254,7 +254,7 @@ R38 稿在新增黑块项下：小店 FAIL（7,664）、瞭望塔 FAIL（38,424�
 
 ## 11. 未解决问题与限制
 
-1. **路边摊底部（唯一未解决的评审缺陷）**：原画 base 有一圈灰色石铺散水/台阶，果摊与木箱有落地底座；R39 的 plan 把道具作为墙/屋顶平面的共面延伸，散水缺失、道具底面被墙底线裁平；同时屋顶占建筑高度约 55%（原画约 40%），墙面被压缩。修复路径：新增 `apron` 地面平面（z=0，采样原画石铺）+ 果摊/木箱独立落地平面 + 调整 wall/roof 世界高度。对照 `ArtSource/R39Diag/shop1_orig_r39.png`。
+1. **路边摊底部（几何类评审缺陷中唯一未解决的）**：原画 base 有一圈灰色石铺散水/台阶，果摊与木箱有落地底座；R39 的 plan 把道具作为墙/屋顶平面的共面延伸，散水缺失、道具底面被墙底线裁平；同时屋顶占建筑高度约 55%（原画约 40%），墙面被压缩。修复路径：新增 `apron` 地面平面（z=0，采样原画石铺）+ 果摊/木箱独立落地平面 + 调整 wall/roof 世界高度。对照 `ArtSource/R39Diag/shop1_orig_r39.png`。
 2. **高脚屋甲板厚度**：源四边形含檐板、残差叠加导致前沿厚约 1.3×；v7 拆分无净收益。可选方案：FLUX 生成"甲板材质片"后按平面重映射（不改变轮廓），本轮未完成。
 3. **塔楼垛口立体感**：石材已由 FLUX 改善，城垛轮廓更清晰，但近侧垛口仍是平面投影（无真正厚度）；v4 垛口平面实验有缝，需要补甲板下缘或调整 z 后再试。
 4. **鱼店**：FLUX 候选需人工确认雨棚条纹与鱼箱是否保留设计；若重画，按第 3 条处理。
@@ -262,6 +262,7 @@ R38 稿在新增黑块项下：小店 FAIL（7,664）、瞭望塔 FAIL（38,424�
 6. **游戏内回归的剩余项**：第十日战斗截图、悬停/建造预览/拆除交互未逐项截图（本轮完成 dense 镇白天/夜间、接地/遮挡/窗光/气泡、EditMode 29/0、PlayMode 92/0、候选构建）。这些交互在 R38 已验证过一次，R39 的改动只涉及贴图，风险低但未重测。
 7. **鱼店 D 稿有轻微设计重排**（罩棚条纹数量/荷叶边层次、柜台鱼箱布局），需美术确认是否接受。
 8. **石头房 v4 左坡**（破损/积雪区）仍由残差平移提供，未纳入 roof_main 平面；与 R38 同等，未进一步恶化。
+9. **拼合阶段二次透空丢失**：`alpha_fix.md` 已记录 R02/R05/Shop_1/Shop_6 的 R39 透空仍低于原画（R02 967 vs 3,321；R05 134 vs 665；Shop_1 0 vs 1,094；Shop_6 1,406 vs 4,189），原因是平面源四边形覆盖/残差排除在拼合阶段已把部分透空填死，与整合阶段无关；需要逐平面修正源区域或补透空掩码。
 
 ## 12. 评审材料索引
 
