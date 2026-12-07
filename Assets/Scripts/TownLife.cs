@@ -78,37 +78,6 @@ public class TownLife : MonoBehaviour
             if (b.IsUnderConstruction || b.GetComponent<ChimneySmoke>() != null) continue;
             b.gameObject.AddComponent<ChimneySmoke>();
         }
-        foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
-        {
-            BuildingData data = b.GetBuildingData();
-            if (data == null || data.buildingType != BuildingType.Commercial) continue;
-            if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
-            AddWindowGlow(b, new Color(1f, 0.80f, 0.45f, 0.28f),
-                new Vector3(0f, 0.24f, 0f), new Vector3(0.62f, 0.36f, 1f));
-        }
-        // 住宅窗光弱一档；亮度由 DayLighting 按时段统一调
-        foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
-        {
-            BuildingData data = b.GetBuildingData();
-            if (data == null || data.buildingType != BuildingType.Residential) continue;
-            if (b.IsUnderConstruction || b.transform.Find("WindowGlow") != null) continue;
-            AddWindowGlow(b, new Color(1f, 0.84f, 0.52f, 0.20f),
-                new Vector3(0f, 0.30f, 0f), new Vector3(0.56f, 0.34f, 1f));
-        }
-    }
-
-    private static void AddWindowGlow(BuildingInstance b, Color color, Vector3 localPos, Vector3 localScale)
-    {
-        var go = new GameObject("WindowGlow");
-        go.transform.SetParent(b.transform, false);
-        go.transform.localPosition = localPos;
-        go.transform.localScale = localScale;
-        var sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = MenuSpriteFactory.CreateSoftDot(32);
-        sr.color = color;
-        var bsr = b.GetComponent<SpriteRenderer>();
-        sr.sortingLayerID = bsr != null ? bsr.sortingLayerID : SortingLayer.NameToID("Building");
-        sr.sortingOrder = bsr != null ? bsr.sortingOrder + 1 : 32000;
-        go.AddComponent<WindowGlow>();
+        // 窗光由 R41WindowLights 按锚点绘制；旧的统一柔光点会落在屋顶上，已移除
     }
 }
