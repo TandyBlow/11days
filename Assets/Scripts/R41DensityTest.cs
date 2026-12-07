@@ -1,0 +1,105 @@
+// R41: dense-town performance harness. Enable with -r41density <n> or _simshots/r41_density.txt.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+public class R41DensityTest : MonoBehaviour
+{
+    private static readonly string[] AssetNames = { "Resident_01", "Resident_02", "Commercial_04", "Decoration_04" };
+    private int count;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "SampleScene") return;
+        int n = 0;
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+            if (args[i] == "-r41density" && int.TryParse(args[i + 1], out int v)) n = v;
+        if (n <= 0 && File.Exists("_simshots/r41_density.txt"))
+            int.TryParse(File.ReadAllText("_simshots/r41_density.txt").Trim(), out n);
+        if (n <= 0) return;
+        var go = new GameObject("[R41DensityTest]");
+        DontDestroyOnLoad(go);
+        go.AddComponent<R41DensityTest>().count = n;
+    }
+
+    private IEnumerator Start()
+    {
+        while (BuildManager.Instance == null || BuildManager.Instance.GetGrid() == null) yield return null;
+        yield return new WaitForSeconds(1.5f);
+
+        foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
+        {
+            if (b == null) continue;
+            BuildingData d = b.GetBuildingData();
+            if (d != null && d.buildingType == BuildingType.Road) continue;
+            b.gameObject.SetActive(false);
+        }
+        R41GroundContact.Invalidate();
+        yield return new WaitForSeconds(1.2f);
+
+        var bm = BuildManager.Instance;
+        var parent = bm.buildingParent;
+        int cols = Mathf.CeilToInt(Mathf.Sqrt(count));
+        float sx = 1.10f;
+        float sy = 0.62f;
+        var roots = new List<Transform>();
+        Vector3 origin = new Vector3(2.9f, 0.6f, 0f);
+        for (int i = 0; i < count; i++)
+        {
+            int col = i % cols;
+            int row = i / cols;
+            float x = origin.x + (col - (cols - 1) * 0.5f) * sx + (row % 2 == 0 ? 0f : sx * 0.5f);
+            float y = origin.y + (row - (Mathf.CeilToInt(count / (float)cols) - 1) * 0.5f) * sy;
+            BuildingData data = bm.FindBuildingData(AssetNames[i % AssetNames.Length]);
+            if (data == null) continue;
+            var go = Instantiate(data.prefab, new Vector3(x, y, 0f), Quaternion.identity, parent);
+            var bi = go.GetComponent<BuildingInstance>();
+            if (bi != null) bi.Initialize(data);
+            roots.Add(go.transform);
+        }
+        R41GroundContact.Invalidate();
+        yield return new WaitForSeconds(3.0f);
+
+        var bounds = new Bounds(roots[0].position, Vector3.zero);
+        foreach (Transform t in roots)
+            foreach (Renderer r in t.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+        Camera cam = Camera.main;
+        float aspect = Mathf.Max(0.1f, cam.aspect);
+        float size = Mathf.Max(bounds.extents.y + 0.5f, (bounds.extents.x + 0.5f) / aspect);
+        cam.orthographicSize = size;
+        cam.transform.position = new Vector3(bounds.center.x, bounds.center.y, -10f);
+        UIManager.Instance?.HideInGameUI();
+        yield return new WaitForSeconds(1.5f);
+
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = -1;
+        var samples = new List<float>();
+        for (int i = 0; i < 320; i++)
+        {
+            yield return null;
+            if (i > 40) samples.Add(Time.unscaledDeltaTime * 1000f);
+        }
+        samples.Sort();
+        float avg = 0f;
+        foreach (float s in samples) avg += s;
+        avg /= Mathf.Max(1, samples.Count);
+        float p95 = samples[Mathf.Clamp((int)(samples.Count * 0.95f), 0, samples.Count - 1)];
+        float p99 = samples[Mathf.Clamp((int)(samples.Count * 0.99f), 0, samples.Count - 1)];
+
+        long gfx = Profiler.GetTotalAllocatedMemoryLong();
+        long total = Profiler.GetTotalAllocatedMemoryLong();
+        long mono = Profiler.GetMonoUsedSizeLong();
+        int drawCalls = -1, batches = -1, tris = -1, verts = -1;
+        string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576}";
+        Debug.Log("[R41Density] " + line);
+        Directory.CreateDirectory("_simshots/r41");
+        File.WriteAllText($"_simshots/r41/perf_{count}.txt", line);
+        ScreenCapture.CaptureScreenshot($"_simshots/r41/perf_{count}.png");
+        yield return new WaitForSeconds(1f);
+    }
+}

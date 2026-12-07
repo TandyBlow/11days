@@ -1,0 +1,1 @@
+n=57 avg=10.09 p95=13.63 p99=20.81 min=7.86 max=45.01 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=419 totalMB=419 monoMB=680

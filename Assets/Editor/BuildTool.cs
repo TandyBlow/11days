@@ -25,6 +25,8 @@ public static class BuildTool
 
     public static void ScheduleBuildR39() => Schedule(BuildWindowsR39);
 
+    public static void ScheduleBuildR41() => Schedule(BuildWindowsR41);
+
     private static void Schedule(System.Action build)
     {
         pendingBuild = build;
@@ -58,6 +60,9 @@ public static class BuildTool
 
     // Round 39 验收构建：候选素材安装后的独立目录，不覆盖历史构建
     public static void BuildWindowsR39() => BuildWindowsTo("Builds/Windows_R39");
+
+    // Round 41 候选构建：四栋 3D 视觉 + 地面/光照/接地
+    public static void BuildWindowsR41() => BuildWindowsTo("Builds/Windows_R41");
 
     private static void BuildWindowsTo(string outputDir)
     {

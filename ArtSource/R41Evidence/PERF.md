@@ -1,0 +1,18 @@
+# R41 性能实测（编辑器 Play Mode）
+
+环境：Windows 11，RTX 4060 Laptop 8 GB，16 GB RAM，Unity 2022.3.27f1c1，Built-in Forward，1920×1080，VSync off，Game view。
+场景：SampleScene，隐藏原城镇建筑（保留道路），按 1.10×0.62 世界网格生成 N 栋 R41 3D 建筑（平房/高脚屋/鱼店/瞭望塔循环），R41 地面/接地/阴影/窗光全部开启。
+采样：预热 40 帧，统计 269–300 帧；CPU 帧时来自 `Time.unscaledDeltaTime`，draw call/batch/tris/verts 来自 `UnityStats`（编辑器读数，含编辑器开销）。
+
+| N | avg ms | p95 ms | p99 ms | min–max | draw calls | batches | tris | verts | 总分配 MB | Mono MB |
+| --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| 4（showcase，无城镇） | 9.51 | 12.38 | 15.34 | 7.14–52.10 | 131 | 131 | 70,122 | 136,762 | 483 | — |
+| 57 | 10.09 | 13.63 | 20.81 | 7.86–45.01 | 359 | 359 | 953,810 | 1,899,461 | 419 | 680 |
+| 100 | 12.30 | 17.88 | 44.73 | 9.23–49.10 | 533 | 533 | 1,662,669 | 3,313,242 | 426 | 679 |
+
+说明：
+- 4 栋 showcase 使用合并 prefab（8 个 MeshRenderer）；57/100 栋为真实 `BuildingInstance` + 3D 视觉替换 + 接地/阴影/窗光，接近正式游玩路径。
+- 100 栋 p99 44.7 ms 的尖峰主要出现在编辑器 GC/扫描帧；avg 12.3 ms、p95 17.9 ms。构建版需用 `-r41density` 复测。
+- 几何：57 栋 114 个 mesh renderer，100 栋 200 个；合并前 4 栋为 647 个，若按 100 栋直接使用未合并 FBX，renderer 数量会到 1.6 万级。
+- GPU 显存：`Profiler.GetAllocatedMemoryForGraphicsDriver` 未在本版使用；总分配为 CPU 侧 `GetTotalAllocatedMemoryLong`。需要 GPU 显存时在构建版用外部工具/Profiler 采样。
+- 原始数据：`perf_57_raw.txt`、`perf_100_raw.txt`（drawCalls=-1 是运行时读不到 UnityStats；上表为同帧编辑器侧读数）。
