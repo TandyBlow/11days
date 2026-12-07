@@ -74,15 +74,15 @@ def build(variant: int) -> Image.Image:
 
 def main() -> None:
     os.makedirs(BACKUP, exist_ok=True)
-    for i in range(4):
+    for i in range(6):
         p = os.path.join(DIR, f"scatter_tuft_{i}.png")
         b = os.path.join(BACKUP, f"scatter_tuft_{i}.png")
         if os.path.exists(p) and not os.path.exists(b):
             shutil.copy2(p, b)
         build(i).save(p)
         print("redrew", os.path.basename(p))
-    sheet = Image.new("RGB", (4 * 80 + 20, 100), (120, 160, 96))
-    for i in range(4):
+    sheet = Image.new("RGB", (6 * 80 + 20, 100), (120, 160, 96))
+    for i in range(6):
         im = Image.open(os.path.join(DIR, f"scatter_tuft_{i}.png"))
         sheet.paste(im, (10 + i * 80, 16), im)
     sheet.resize((720, 200), Image.LANCZOS).save(os.path.join(ROOT, "ArtSource", "R41Ground", "tufts_r41_preview.png"))

@@ -32,7 +32,7 @@ public class R41GroundContact : MonoBehaviour
         pathStone = LoadSprite("path_stone");
         pebbles = new Sprite[6];
         for (int i = 0; i < pebbles.Length; i++) pebbles[i] = LoadSprite("scatter_pebble_" + i);
-        tufts = new Sprite[4];
+        tufts = new Sprite[6];
         for (int i = 0; i < tufts.Length; i++) tufts[i] = LoadSprite("scatter_tuft_" + i);
         flowers = new Sprite[3];
         for (int i = 0; i < flowers.Length; i++) flowers[i] = LoadSprite("flower_" + i);
