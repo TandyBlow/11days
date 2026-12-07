@@ -46,6 +46,7 @@ public class BuildingBurnFlicker : MonoBehaviour
     private float[] flameBaseAlpha;
     private float[] flameBaseScale;
     private float glowScale = 1f;
+    private static Sprite flameSprite;
     private float smokeTimer;
     private float damageLevel;
 
@@ -87,6 +88,7 @@ public class BuildingBurnFlicker : MonoBehaviour
             if (glow != null) glow.enabled = true;
             return;
         }
+        if (flameSprite == null) flameSprite = Resources.Load<Sprite>("Town/flame");
         float ps = Mathf.Max(0.001f, transform.lossyScale.x);
         Bounds fx = targetRenderer.bounds;
         var marker = GetComponent<R41ThreeDVisual>();
@@ -169,7 +171,6 @@ public class BuildingBurnFlicker : MonoBehaviour
 
         // 三簇火舌：暖色小软点叠在屋顶/墙面，替代纯泛红
         Vector3 size = fx.size;
-        Vector3 baseWorld = fx.center - transform.position;
         flames = new SpriteRenderer[3];
         flameBaseAlpha = new float[3];
         flameBaseScale = new float[3];
@@ -178,7 +179,7 @@ public class BuildingBurnFlicker : MonoBehaviour
             var f = new GameObject("Flame" + i);
             f.transform.SetParent(transform, false);
             var fsr = f.AddComponent<SpriteRenderer>();
-            fsr.sprite = glow.sprite;
+            fsr.sprite = flameSprite != null ? flameSprite : glow.sprite;
             fsr.color = i == 0 ? new Color(1f, 0.45f, 0.12f, 0.9f)
                 : i == 1 ? new Color(1f, 0.72f, 0.22f, 0.8f)
                 : new Color(1f, 0.28f, 0.06f, 0.7f);
@@ -186,8 +187,9 @@ public class BuildingBurnFlicker : MonoBehaviour
             fsr.sortingLayerID = targetRenderer.sortingLayerID;
             fsr.sortingOrder = 28010 + i;
             float wx = (i - 1) * size.x * 0.24f + Random.Range(-0.04f, 0.04f);
-            float wy = size.y * 0.52f + i * size.y * 0.12f;
-            f.transform.localPosition = new Vector3((baseWorld.x + wx) / ps, (baseWorld.y + wy) / ps, 0f);
+            float wy = fx.center.y + size.y * 0.30f + i * size.y * 0.08f;
+            // world placement: the parent-scale division double-counted the centre offset
+            f.transform.position = new Vector3(fx.center.x + wx, wy, 0.02f);
             float ws = Random.Range(0.60f, 0.85f) * size.x;
             f.transform.localScale = new Vector3(ws / ps, ws / ps, 1f);
             flameBaseAlpha[i] = fsr.color.a;
