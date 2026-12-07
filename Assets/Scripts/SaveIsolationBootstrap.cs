@@ -13,7 +13,8 @@ public static class SaveIsolationBootstrap
     {
         string[] args = Environment.GetCommandLineArgs();
         bool testMode = Application.isEditor || Application.isBatchMode ||
-                        Has(args, "-autoplay") || Has(args, "-shot") || Has(args, "-savedir");
+                        Has(args, "-autoplay") || Has(args, "-shot") || Has(args, "-savedir") ||
+                        Has(args, "-r41density") || Has(args, "-r40showcase");
         if (!testMode) return;
 
         SaveManager.RequireIsolation();
