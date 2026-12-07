@@ -259,13 +259,14 @@ public class GameplayTests
         // 实测约 158 游戏秒；按游戏时间等待，避免编辑器掉帧/失焦拉长墙钟
         float gameBudget = 240f;
         float realCap = 180f;
+        float wallStart = Time.realtimeSinceStartup;
         float realWatch = 0f;
         float gameWatch = 0f;
         int startFrame = Time.frameCount;
-        while (gameBudget > 0f && realCap > 0f)
+        // wall-clock cap: unscaledDeltaTime can stay 0 when the editor is paused/unfocused
+        while (gameBudget > 0f && Time.realtimeSinceStartup - wallStart < realCap)
         {
             gameBudget -= Time.deltaTime;
-            realCap -= Time.unscaledDeltaTime;
             realWatch += Time.unscaledDeltaTime;
             gameWatch += Time.deltaTime;
             endingRoot = GameObject.Find("EndingRoot");

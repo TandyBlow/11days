@@ -91,11 +91,22 @@ public class R41DensityTest : MonoBehaviour
         float p95 = samples[Mathf.Clamp((int)(samples.Count * 0.95f), 0, samples.Count - 1)];
         float p99 = samples[Mathf.Clamp((int)(samples.Count * 0.99f), 0, samples.Count - 1)];
 
+        FrameTimingManager.CaptureFrameTimings();
+        var timings = new FrameTiming[1];
+        uint got = FrameTimingManager.GetLatestTimings(1, timings);
+        double gpuMs = got > 0 ? timings[0].gpuFrameTime : 0.0;
+        double cpuMain = got > 0 ? timings[0].cpuMainThreadFrameTime : 0.0;
+        double cpuRender = got > 0 ? timings[0].cpuRenderThreadFrameTime : 0.0;
+        long vram = 0;
+        var vramMethod = typeof(Profiler).GetMethod("GetAllocatedMemoryForGraphicsDriver",
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+        if (vramMethod != null) vram = (long)vramMethod.Invoke(null, null);
+
         long gfx = Profiler.GetTotalAllocatedMemoryLong();
         long total = Profiler.GetTotalAllocatedMemoryLong();
         long mono = Profiler.GetMonoUsedSizeLong();
         int drawCalls = -1, batches = -1, tris = -1, verts = -1;
-        string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576}";
+        string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} gpuMs={gpuMs:F2} cpuMainMs={cpuMain:F2} cpuRenderMs={cpuRender:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} vramMB={vram / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576} frameTimings={got}";
         Debug.Log("[R41Density] " + line);
         Directory.CreateDirectory("_simshots/r41");
         File.WriteAllText($"_simshots/r41/perf_{count}.txt", line);

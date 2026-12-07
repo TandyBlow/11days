@@ -14,8 +14,8 @@ Shader "R41/IslandGroundV2"
         _MeadowStrength ("Meadow Strength", Range(0,1)) = 1.0
         _SandStrength ("Sand Strength", Range(0,1)) = 0.85
         _RockStrength ("Rock Strength", Range(0,1)) = 0.95
-        _MeadowScale1 ("Meadow Scale 1", Float) = 0.37
-        _MeadowScale2 ("Meadow Scale 2", Float) = 0.62
+        _MeadowScale1 ("Meadow Scale 1", Float) = 0.60
+        _MeadowScale2 ("Meadow Scale 2", Float) = 0.37
         _SandScale ("Sand Scale", Float) = 0.55
         _RockScale ("Rock Scale", Float) = 0.28
         _RockScale2 ("Rock Scale 2", Float) = 0.47
@@ -129,7 +129,7 @@ Shader "R41/IslandGroundV2"
             {
                 fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                float3 add = c.rgb * _LightColor0.rgb * (atten * 1.1) * c.a;
+                float3 add = c.rgb * _LightColor0.rgb * (atten * 0.4) * c.a;
                 return fixed4(add, 1);
             }
             ENDCG

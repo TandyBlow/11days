@@ -71,7 +71,7 @@ public class R41WindowLights : MonoBehaviour
             float pulse = 0.78f + 0.22f * Mathf.Sin(t * 1.9f + e.phase);
             float a = e.alpha * night * pulse;
             SetAlpha(e.pool, a);
-            SetAlpha(e.wall, a * 0.95f);
+            SetAlpha(e.wall, a * 0.22f);
         }
     }
 

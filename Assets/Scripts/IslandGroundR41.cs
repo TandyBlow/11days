@@ -44,8 +44,8 @@ public class IslandGroundR41 : MonoBehaviour
         if (sr == null) yield break;
 
         Shader shader = Resources.Load<Shader>("Shaders/IslandGroundV2");
-        Texture2D meadow = Resources.Load<Texture2D>("R41Ground/meadow_primary");
-        Texture2D meadow2 = Resources.Load<Texture2D>("R41Ground/grass_fine");
+        Texture2D meadow = Resources.Load<Texture2D>("R41Ground/grass_fine");
+        Texture2D meadow2 = Resources.Load<Texture2D>("R41Ground/meadow_primary");
         Texture2D sand = Resources.Load<Texture2D>("R41Ground/sand_primary");
         Texture2D rock = Resources.Load<Texture2D>("R41Ground/rock_primary_v3");
         Texture2D mask = Resources.Load<Texture2D>("R41Ground/island_regions_v8");
@@ -63,8 +63,8 @@ public class IslandGroundR41 : MonoBehaviour
         mat.SetTexture("_RegionMask", mask);
         mat.SetTexture("_LowFreqTex", low);
         mat.SetFloat("_MeadowStrength", Strength);
-        mat.SetFloat("_MeadowScale1", 0.37f);
-        mat.SetFloat("_MeadowScale2", 0.62f);
+        mat.SetFloat("_MeadowScale1", 0.60f);
+        mat.SetFloat("_MeadowScale2", 0.37f);
         mat.SetFloat("_SandStrength", 0.85f);
         mat.SetFloat("_RockStrength", 0.95f);
         sr.sharedMaterial = mat;

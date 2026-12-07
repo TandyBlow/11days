@@ -41,6 +41,8 @@ public class BuildingBurnFlicker : MonoBehaviour
     private float groundBaseScale;
     private static Material additiveGlow;
     private SpriteRenderer[] flames;
+    private MeshRenderer[] paint3D;
+    private MaterialPropertyBlock paintBlock;
     private float[] flameBaseAlpha;
     private float[] flameBaseScale;
     private float glowScale = 1f;
@@ -61,6 +63,7 @@ public class BuildingBurnFlicker : MonoBehaviour
         else
         {
             RestoreColor();
+            ClearThreeDTint();
             if (glow != null) glow.enabled = false;
             if (groundPool != null) groundPool.enabled = false;
             if (fireWash != null) fireWash.enabled = false;
@@ -100,6 +103,14 @@ public class BuildingBurnFlicker : MonoBehaviour
                     if (has) bb.Encapsulate(r.bounds); else { bb = r.bounds; has = true; }
                 }
                 if (has) fx = bb;
+                var plist = new System.Collections.Generic.List<MeshRenderer>();
+                foreach (MeshRenderer mr in vis.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (mr.sharedMaterial != null && mr.sharedMaterial.shader != null &&
+                        mr.sharedMaterial.shader.name == "R41/NprBuilding") plist.Add(mr);
+                }
+                paint3D = plist.ToArray();
+                paintBlock = new MaterialPropertyBlock();
             }
         }
         Vector3 center = fx.center - transform.position;
@@ -171,12 +182,13 @@ public class BuildingBurnFlicker : MonoBehaviour
             fsr.color = i == 0 ? new Color(1f, 0.45f, 0.12f, 0.9f)
                 : i == 1 ? new Color(1f, 0.72f, 0.22f, 0.8f)
                 : new Color(1f, 0.28f, 0.06f, 0.7f);
+            if (additiveGlow != null) fsr.sharedMaterial = additiveGlow;
             fsr.sortingLayerID = targetRenderer.sortingLayerID;
-            fsr.sortingOrder = targetRenderer.sortingOrder + 3;
+            fsr.sortingOrder = 28010 + i;
             float wx = (i - 1) * size.x * 0.24f + Random.Range(-0.04f, 0.04f);
             float wy = size.y * 0.52f + i * size.y * 0.12f;
             f.transform.localPosition = new Vector3((baseWorld.x + wx) / ps, (baseWorld.y + wy) / ps, 0f);
-            float ws = Random.Range(0.30f, 0.44f) * size.x;
+            float ws = Random.Range(0.60f, 0.85f) * size.x;
             f.transform.localScale = new Vector3(ws / ps, ws / ps, 1f);
             flameBaseAlpha[i] = fsr.color.a;
             flameBaseScale[i] = ws / ps;
@@ -196,9 +208,23 @@ public class BuildingBurnFlicker : MonoBehaviour
         rollTimer = Random.Range(0f, Mathf.Max(0.01f, rollInterval));
     }
 
+    private void ClearThreeDTint()
+    {
+        if (paint3D == null) return;
+        if (paintBlock == null) paintBlock = new MaterialPropertyBlock();
+        for (int i = 0; i < paint3D.Length; i++)
+        {
+            if (paint3D[i] == null) continue;
+            paint3D[i].GetPropertyBlock(paintBlock);
+            paintBlock.SetColor("_Color", Color.white);
+            paint3D[i].SetPropertyBlock(paintBlock);
+        }
+    }
+
     private void OnDisable()
     {
         RestoreColor();
+        ClearThreeDTint();
         if (groundPool != null) groundPool.enabled = false;
         if (fireWash != null) fireWash.enabled = false;
     }
@@ -225,6 +251,19 @@ public class BuildingBurnFlicker : MonoBehaviour
             Color damaged = new Color(baseColor.r * (1f - 0.28f * damageLevel),
                 baseColor.g * (1f - 0.28f * damageLevel), baseColor.b * (1f - 0.30f * damageLevel), baseColor.a);
             targetRenderer.color = Color.Lerp(damaged, burnTint, Mathf.Lerp(minBlend, maxBlend, wave));
+            if (persistentBurn && paint3D != null)
+            {
+                float tw = Mathf.Lerp(0.35f, 0.70f, wave) * (1f + damageLevel * 0.4f);
+                Color warm = Color.Lerp(Color.white, new Color(1.25f, 0.62f, 0.35f), tw);
+                if (paintBlock == null) paintBlock = new MaterialPropertyBlock();
+                for (int pi = 0; pi < paint3D.Length; pi++)
+                {
+                    if (paint3D[pi] == null) continue;
+                    paint3D[pi].GetPropertyBlock(paintBlock);
+                    paintBlock.SetColor("_Color", warm);
+                    paint3D[pi].SetPropertyBlock(paintBlock);
+                }
+            }
 
             if (persistentBurn && glow != null)
             {
@@ -244,7 +283,7 @@ public class BuildingBurnFlicker : MonoBehaviour
                         flame.enabled = true;
                         float fw = 0.5f + 0.5f * Mathf.Sin(Time.time * (6f + i * 1.7f) + i);
                         Color fc = flame.color;
-                        fc.a = flameBaseAlpha[i] * (0.55f + 0.45f * fw);
+                        fc.a = flameBaseAlpha[i] * (0.75f + 0.25f * fw);
                         flame.color = fc;
                         float fs = flameBaseScale[i] * (0.85f + 0.30f * fw);
                         flame.transform.localScale = new Vector3(fs, fs, 1f);
@@ -272,8 +311,8 @@ public class BuildingBurnFlicker : MonoBehaviour
                 smokeTimer -= Time.deltaTime;
                 if (smokeTimer <= 0f)
                 {
-                    smokeTimer = Random.Range(1.8f, 3.2f);
-                    FeedbackFx.Dust(transform.position + Vector3.up * 0.45f, 0.35f);
+                    smokeTimer = Random.Range(5.0f, 8.0f);
+                    FeedbackFx.Dust(transform.position + Vector3.up * 0.45f, 0.14f, targetRenderer.sortingOrder + 5);
                 }
             }
 

@@ -71,7 +71,7 @@ Shader "R41/LitSprite"
             {
                 fixed4 c = tex2D(_MainTex, i.uv) * i.color * _Color;
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-                return fixed4(c.rgb * _LightColor0.rgb * (atten * 1.25), 1);
+                return fixed4(c.rgb * _LightColor0.rgb * (atten * 0.6), 1);
             }
             ENDCG
         }

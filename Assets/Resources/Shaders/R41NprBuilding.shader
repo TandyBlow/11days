@@ -129,7 +129,7 @@ Shader "R41/NprBuilding"
                 float ndl = smoothstep(0.05, 0.85, saturate(dot(n, L)));
                 UNITY_LIGHT_ATTENUATION(atten, i, i.world);
                 fixed4 c = tex2D(_MainTex, i.uv);
-                float3 add = c.rgb * _LightColor0.rgb * (ndl * atten * 1.5);
+                float3 add = c.rgb * _LightColor0.rgb * (ndl * atten * 0.5);
                 return fixed4(add, 1);
             }
             ENDCG

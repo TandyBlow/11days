@@ -64,13 +64,13 @@ public static class FeedbackFx
     }
 
     /// <summary>建筑倒塌的尘土：慢、软、向上散。</summary>
-    public static void Dust(Vector3 worldPosition, float scale = 1f)
+    public static void Dust(Vector3 worldPosition, float scale = 1f, int sortingOrder = 29005)
     {
         if (dotSprite == null) dotSprite = MenuSpriteFactory.CreateSoftDot(32);
         var go = new GameObject("[Dust]");
         go.transform.position = worldPosition;
         var runner = go.AddComponent<DustRunner>();
-        runner.Init(dotSprite, scale);
+        runner.Init(dotSprite, scale, sortingOrder);
     }
 
     /// <summary>倒塌碎块：小、快、受重力。</summary>
@@ -348,7 +348,7 @@ public static class FeedbackFx
 
         private readonly List<D> parts = new List<D>();
 
-        public void Init(Sprite sprite, float scale)
+        public void Init(Sprite sprite, float scale, int sortingOrder = 29005)
         {
             for (int i = 0; i < 12; i++)
             {
@@ -359,7 +359,7 @@ public static class FeedbackFx
                 sr.sprite = sprite;
                 sr.color = new Color(0.62f, 0.56f, 0.46f, Random.Range(0.28f, 0.5f));
                 sr.sortingLayerID = SortingLayer.NameToID("Building");
-                sr.sortingOrder = 29005;
+                sr.sortingOrder = sortingOrder;
                 float angle = Random.Range(0f, Mathf.PI * 2f);
                 parts.Add(new D
                 {
@@ -412,7 +412,7 @@ public static class FeedbackFx
 
         private readonly List<B> parts = new List<B>();
 
-        public void Init(Sprite sprite, float scale)
+        public void Init(Sprite sprite, float scale, int sortingOrder = 29005)
         {
             Color[] colors =
             {
