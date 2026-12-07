@@ -78,9 +78,14 @@ Shader "R41/IslandGroundV2"
                 float luma = dot(low, float3(0.299, 0.587, 0.114));
                 float3 tint = clamp(low / max(luma + 0.08, 0.001) * 0.55 + 0.60, 0.65, 1.25);
 
-                float4 m1 = tex2D(_MeadowTex, Rotate(i.world, 0.22) * _MeadowScale1);
-                float4 m2 = tex2D(_MeadowTex2, Rotate(i.world, -0.51) * _MeadowScale2);
-                float3 meadow = (m1.rgb * 0.68 + m2.rgb * 0.32) * tint;
+                // warp the sampling grid with the island's low-frequency colour so the
+                // meadow tiles stop repeating as visible bands
+                float2 warp = (low.rg - 0.5) * 0.9;
+                float2 wpos = i.world + warp;
+                float4 m1 = tex2D(_MeadowTex, Rotate(wpos, 0.22) * _MeadowScale1);
+                float4 m2 = tex2D(_MeadowTex2, Rotate(wpos, -0.51) * _MeadowScale2);
+                float4 m3 = tex2D(_MeadowTex, Rotate(wpos, 1.37) * _MeadowScale1 * 0.73);
+                float3 meadow = (m1.rgb * 0.52 + m2.rgb * 0.26 + m3.rgb * 0.22) * tint;
 
                 float3 sand = tex2D(_SandTex, Rotate(i.world, 0.11) * _SandScale).rgb * lerp(float3(1,1,1), tint, 0.6);
                 float3 r1 = tex2D(_RockTex, Rotate(i.world, -0.18) * _RockScale).rgb;
