@@ -28,13 +28,21 @@
 - `alpha/src03_holes.png` — 石头房原画破损瓦透空（红）
 - `alpha/shop2_grass.png`、`alpha/tower_grass.png` — R39 同区域透出草地
 
-## 5. 可复现
+## 5. 游戏内与构建（`ingame/`、`../round39/build/`）
+
+- `ingame/r39_ingame_dense_day2.png` — R39Final 安装态，dense 镇第 3 日白天，1920×1080
+- `ingame/r39_ingame_dense_night2.png` — 同机位夜间（dayProgress 0.99），窗光/气泡/遮挡
+- `ingame/r39_ingame_day.png` — 初始岛，两栋新平房接地与阴影
+- `ingame/lineup_r39final.png` — 安装态建筑陈列导出
+- 构建：`Builds/Windows_R39/第十一日.exe`（309 MB，Succeeded），元数据见 Drive `round39/build/build.md`
+
+## 6. 可复现
 
 - `workflows/*.json` — 可导入 ComfyUI 的 API 工作流（A/B/C/D + SDXL Inpainting + Cheyenne）；LoadImage 使用 `r39_base/mask/line/ref/struct.png` 占位名
 - `R39Final/manifest.json` — 14 栋最终稿来源
 - `R39Research/matrix.json`、`stability.json`、`out_of_mask.json`、`alpha_fix.md`
 - `R39Inpaint/runs.jsonl` — 每次运行的参数/耗时/掩码外变化
 
-## 6. 未决
+## 7. 未决
 
 - 塔楼垛口/石材、路边摊底部、PPU 重算、PlayMode/构建 — 见 `docs/ROUND39-REPORT.md` 第 11 节。
