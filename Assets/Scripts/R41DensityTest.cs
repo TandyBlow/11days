@@ -14,7 +14,14 @@ public class R41DensityTest : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) => { if (scene.name == "SampleScene") StartIfRequested(); };
+        StartIfRequested();
+    }
+
+    private static void StartIfRequested()
+    {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "SampleScene") return;
+        if (UnityEngine.Object.FindObjectOfType<R41DensityTest>() != null) return;
         int n = 0;
         string[] args = Environment.GetCommandLineArgs();
         for (int i = 0; i < args.Length - 1; i++)
@@ -22,6 +29,7 @@ public class R41DensityTest : MonoBehaviour
         if (n <= 0 && File.Exists("_simshots/r41_density.txt"))
             int.TryParse(File.ReadAllText("_simshots/r41_density.txt").Trim(), out n);
         if (n <= 0) return;
+        Debug.Log("[R41Density] start n=" + n + " args=" + args.Length);
         var go = new GameObject("[R41DensityTest]");
         DontDestroyOnLoad(go);
         go.AddComponent<R41DensityTest>().count = n;
@@ -31,6 +39,7 @@ public class R41DensityTest : MonoBehaviour
     {
         while (BuildManager.Instance == null || BuildManager.Instance.GetGrid() == null) yield return null;
         yield return new WaitForSeconds(1.5f);
+        Debug.Log("[R41Density] running n=" + count);
 
         foreach (BuildingInstance b in FindObjectsOfType<BuildingInstance>())
         {
