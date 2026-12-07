@@ -4,7 +4,7 @@
 
 ## 用户提供的 GPT 实验包（2026-12-07 09:06–09:23）
 
-来源：`D:\others	days_art_pilot.zip`、`D:\others	days_watercolor_C7-C10.zip`；仓库/Drive 里此前没有这两包，已复制到 `ArtSource/R40Blender/gpt_source/`。
+来源：`D:\others\11days_art_pilot.zip`、`D:\others\11days_watercolor_C7-C10.zip`；仓库/Drive 里此前没有这两包，已复制到 `ArtSource/R40Blender/gpt_source/`。
 
 - **Art pilot**（Blender 4.3，1200×1200，43° 正交）：`build.py` 用真实几何（4.2×4.0 世界、双层、独立瓦片、烟囱、窗框/百叶、石砌散水）建了模型；`texture.py` 用 AI 生成的四象限材质图集按材质投影 + 暖/冷三点光，`C_texture_day/night` 证明几何/相机不变；`export.py` 输出窗玻璃遮罩、烟囱/旗杆/地面锚点（`anchors.json`）。A_full 是整图 AI paintover，B_* 是局部 AI 编辑（无硬遮罩）。
 - **C7–C10 水彩 NPR**：C7 世界空间晕染 + 屏幕空间纸纹/枯笔；C8 3px 湿画扩散 + 预乘 alpha 归一；C9 7px 邻域梯度形成颜料沉积边；C10 更强的方向笔触（陶瓦过橙）。C9 是当前最佳基线；六张输出 alpha 与 C6 完全一致（`verification.txt`），RGB-MAE 不是美术评分。引用 Montesdeoca et al. 2016（简化近似）。
