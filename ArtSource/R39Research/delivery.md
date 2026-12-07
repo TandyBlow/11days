@@ -7,7 +7,7 @@
 - R38 的"黑色区域"是整合器 `binary_fill_holes` 填洞缺陷（瞭望塔 38,424 px、小店 7,664 px 不透明黑），已修复；14 栋全量重整合到 `ArtSource/R39Out/`，透空恢复。
 - 第二个系统性缺陷（残差从平面透空孔透出）已修复：`vertex_assembler.py` 画平面前清空平面多边形内残差。
 - 生产工作流：几何修复（平面 + alpha/matte）→ 局部材质（FLUX.2 双参考，紧掩码）→ 固定验收。
-- 最终候选：`ArtSource/R39Final/`（R39Out + 4 栋 FLUX 材质：平房屋面、高脚屋甲板、石头房屋面、鱼店雨棚/柜台）。
+- 最终候选：`ArtSource/R39Final/`（R39Out + 5 栋 FLUX 材质：平房屋面、高脚屋甲板、石头房屋面、塔楼石墙、鱼店雨棚/柜台）。
 - 14/14 通过固定验收（新增不透明黑块项、农田 flat 规则、无向轴角）；负例 7/7。
 - 游戏内：R39Final 安装态 dense 镇白天/夜间 1920×1080（`ArtSource/R39Review/ingame/`），真实存档隔离并原样归还；正式素材逐字节恢复。
 - 测试：EditMode 29/0、PlayMode 92/0（`Library/TestKit-last-run.txt`）。
