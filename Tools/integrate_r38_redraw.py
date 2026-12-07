@@ -48,6 +48,42 @@ R30 = {  # (亮度, 对比, 饱和, 纸色混合, 暖色)
 }
 
 
+def alpha_from_source(im: Image.Image, min_px: int = 16) -> np.ndarray:
+    """真实 RGBA 拼合稿的 alpha 直接可用：保留封闭透空，去掉微尘连通块。"""
+    alpha = np.array(im.getchannel("A"))
+    alpha[alpha < 8] = 0
+    lab, n = ndimage.label(alpha > 0)
+    if n > 1:
+        sizes = ndimage.sum(alpha > 0, lab, range(1, n + 1))
+        for i, sz in enumerate(sizes, 1):
+            if sz < min_px:
+                alpha[lab == i] = 0
+    return alpha
+
+
+def matte_alpha(matte_path: str, size: tuple[int, int]) -> np.ndarray:
+    """不透明修复稿用同几何的 alpha matte（原画 alpha 经同一平面拼合）。"""
+    m = Image.open(matte_path).convert("RGBA")
+    if m.size != size:
+        m = m.resize(size, Image.BILINEAR)
+    return alpha_from_source(m)
+
+
+def bleed_rgb(rgba: Image.Image, radius: int = 24) -> Image.Image:
+    """把不透明像素的颜色向外扩散一圈，防止过滤/缩小拉出黑边。"""
+    arr = np.array(rgba)
+    alpha = arr[:, :, 3]
+    trans = alpha == 0
+    if not trans.any():
+        return rgba
+    dist, idx = ndimage.distance_transform_edt(trans, return_indices=True)
+    near = trans & (dist <= radius)
+    out = arr.copy()
+    out[near] = arr[idx[0][near], idx[1][near]]
+    out[:, :, 3] = alpha
+    return Image.fromarray(out, "RGBA")
+
+
 def foreground_alpha(im: Image.Image, sil_path: str | None = None) -> np.ndarray:
     rgb = np.asarray(im.convert("RGB")).astype(np.int32)
     h, w = rgb.shape[:2]
@@ -147,13 +183,19 @@ def contact_line(rgba: Image.Image, band: int = 5, strength: float = 0.5, ink=(2
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
-def integrate(name: str, gen_path: str, target_scale: float | None = None) -> str:
+def integrate(name: str, gen_path: str, target_scale: float | None = None, matte_path: str | None = None) -> str:
     canvas_w, canvas_h = CANVAS[name]
-    src = Image.open(gen_path).convert("RGB")
+    src_rgba = Image.open(gen_path).convert("RGBA")
+    src = src_rgba.convert("RGB")
     plan_mode = target_scale is not None
     if plan_mode:
         # 世界单位拼合稿：几何已正确，不缩放、不加剪影约束
-        alpha = foreground_alpha(src)
+        if np.array(src_rgba.getchannel("A")).min() < 250:
+            alpha = alpha_from_source(src_rgba)
+        elif matte_path:
+            alpha = matte_alpha(matte_path, src_rgba.size)
+        else:
+            alpha = foreground_alpha(src)
     else:
         sil_struct = os.path.join(ROOT, "ArtSource", "R38Struct", name + "_sil.png")
         sil_grey = os.path.join(ROOT, "ArtSource", "R38Greybox", name + "_sil.png")
@@ -207,7 +249,8 @@ def integrate(name: str, gen_path: str, target_scale: float | None = None) -> st
     canvas = Image.new("RGBA", (canvas_w, canvas_h), (0, 0, 0, 0))
     px = int(round(canvas_w / 2.0 - x_bot))
     py = canvas_h - crop.height
-    canvas.alpha_composite(crop, (px, py))
+    canvas.paste(crop, (px, py))
+    canvas = bleed_rgb(canvas)
     os.makedirs(OUT, exist_ok=True)
     out_path = os.path.join(OUT, name + ".png")
     canvas.save(out_path)
