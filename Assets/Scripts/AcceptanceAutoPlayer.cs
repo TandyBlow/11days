@@ -37,6 +37,7 @@ public class AcceptanceAutoPlayer : MonoBehaviour
     private int finaleShot;
     private float endingDelay;
     private float statsDelay;
+    private float quitDelay;
     private bool endingSeen;
     private int lastTradeDay = -1;
     private float lastBuildGameTime;
@@ -202,7 +203,17 @@ public class AcceptanceAutoPlayer : MonoBehaviour
         else if (statsDelay > 0f)
         {
             statsDelay -= Time.unscaledDeltaTime;
-            if (statsDelay <= 0f) ScreenCapture.CaptureScreenshot($"_simshots/{tag}_stats.png");
+            if (statsDelay <= 0f)
+            {
+                ScreenCapture.CaptureScreenshot($"_simshots/{tag}_stats.png");
+                quitDelay = 2f;
+            }
+        }
+        else if (quitDelay > 0f)
+        {
+            // 自动试玩的取证到此结束，别把播放器留在主菜单
+            quitDelay -= Time.unscaledDeltaTime;
+            if (quitDelay <= 0f) Application.Quit();
         }
     }
 
