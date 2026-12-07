@@ -7,6 +7,7 @@
 - `ground_before_1080.png`：原岛面（R41 细节强度 0）/ 默认机位。
 - `ground_after_1080.png`：R41 地面细节层开启，同机位、同时段。
 - `town_close_1080.png`：放大后的草地/花/石铺/建筑关系。
+- `contacts_off.png` / `contacts_on.png` / `contacts_compare.png`：接地过渡关闭/开启同机位对照。
 
 ## L0 / L1 / L2
 
@@ -14,10 +15,10 @@
 - `L1_{day,sunset,night}.png`：+ 地面细节、接地过渡、剪影动态阴影、窗光/火光。
 - `L2_{day,sunset,night}.png`：+ 建筑法线/AO NPR，LightMix 0.5。
 - `L_compare_grid.png`：3×3 汇总。
-- `anim_sun.gif`：同一机位 0.20→0.90 时段，阴影方向/长度变化。
-- `anim_windows.gif`：夜间窗光呼吸/火焰闪烁。
-- `anim_fire.gif`：火灾地面光池与墙面暖光洗。
-- `anim_flag.gif`：塔楼旗帜/烟囱烟。
+- `anim_sun.gif` / `.mp4`：同一机位 0.20→0.90 时段，阴影方向/长度变化。
+- `anim_windows.gif` / `.mp4`：夜间窗光呼吸/火焰闪烁。
+- `anim_fire.gif` / `.mp4`：火灾地面光池与墙面暖光洗。
+- `anim_flag.gif` / `.mp4`：塔楼旗帜/烟囱烟。
 
 ## 建筑与集成
 
