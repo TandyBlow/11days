@@ -1,0 +1,92 @@
+{
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "r41_grass3",
+      "images": [
+        "14",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "seamless tileable watercolor painted grass texture, soft layered green pigment washes, fine directional brush strokes suggesting short grass blades, sparse tiny yellow and white flower specks, hand painted storybook game ground, watercolor paper grain, flat even overcast lighting, no shadows, no objects, entire frame filled edge to edge, subtle detail",
+      "clip": [
+        "15",
+        1
+      ]
+    }
+  },
+  "11": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "tall flowers, perspective, horizon, sky, cast shadows, tree, building, rock, path, border, frame, vignette, text, watermark, blurry, photorealistic, 3d render, cgi, large flat empty color",
+      "clip": [
+        "15",
+        1
+      ]
+    }
+  },
+  "12": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 4110012,
+      "steps": 25,
+      "cfg": 7,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1,
+      "model": [
+        "15",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "negative": [
+        "11",
+        0
+      ],
+      "latent_image": [
+        "13",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    }
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "12",
+        0
+      ],
+      "vae": [
+        "20",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    }
+  },
+  "20": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "sdxl_vae.safetensors"
+    }
+  }
+}
