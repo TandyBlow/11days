@@ -73,6 +73,21 @@ public static class R41TestRunner
         return Start(TestMode.PlayMode, group);
     }
 
+    public static string StartPlayNames(string names)
+    {
+        api = ScriptableObject.CreateInstance<TestRunnerApi>();
+        Object.DontDestroyOnLoad(api);
+        callbacks = ScriptableObject.CreateInstance<R41TestCallbacks>();
+        Object.DontDestroyOnLoad(callbacks);
+        api.RegisterCallbacks(callbacks);
+        var filter = new Filter { testMode = TestMode.PlayMode, testNames = names.Split(';') };
+        var settings = new ExecutionSettings { filters = new[] { filter } };
+        if (File.Exists("Library/R41TestResults.txt")) File.Delete("Library/R41TestResults.txt");
+        File.WriteAllText(PendingPath, "PlayMode;names;" + names);
+        R41TestCallbacks.Trace("start names " + names);
+        return api.Execute(settings);
+    }
+
     private static string Start(TestMode mode, string group)
     {
         api = ScriptableObject.CreateInstance<TestRunnerApi>();

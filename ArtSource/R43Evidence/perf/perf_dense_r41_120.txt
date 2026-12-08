@@ -1,0 +1,1 @@
+n=120 avg=21.08 p95=26.67 p99=57.88 min=8.86 max=71.56 gpuMs=7.66 cpuMainMs=2.93 cpuRenderMs=19.57 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=488 vramMB=378 texMB=201 totalMB=488 monoMB=699 screen=1920x1080 frameTimings=1

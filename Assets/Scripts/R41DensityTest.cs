@@ -12,6 +12,23 @@ public class R41DensityTest : MonoBehaviour
     private int count;
     private bool loaded;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void PrepareLoadedRun()
+    {
+        if (!File.Exists("_simshots/r41_density_load.txt")) return;
+        GameManager.ShouldLoadGame = true;
+        string real = Path.Combine(SaveManager.RealRoot, "savegame.json");
+        if (!File.Exists(real)) { Debug.LogError("[R41Density] real save missing"); return; }
+        string root = Path.GetFullPath("_simshots/r41_dense_save_run");
+        if (Directory.Exists(root)) Directory.Delete(root, true);
+        Directory.CreateDirectory(root);
+        File.Copy(real, Path.Combine(root, "savegame.json"));
+        string plus = Path.Combine(SaveManager.RealRoot, "ngplus.unlocked");
+        if (File.Exists(plus)) File.Copy(plus, Path.Combine(root, "ngplus.unlocked"));
+        SaveManager.BeginIsolation(root, true);
+        Debug.Log("[R41Density] dense save copied to isolated root " + root);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
@@ -30,7 +47,7 @@ public class R41DensityTest : MonoBehaviour
         if (n <= 0 && File.Exists("_simshots/r41_density.txt"))
             int.TryParse(File.ReadAllText("_simshots/r41_density.txt").Trim(), out n);
         if (n <= 0) return;
-        bool load = Array.IndexOf(args, "-loadsave") >= 0;
+        bool load = Array.IndexOf(args, "-loadsave") >= 0 || File.Exists("_simshots/r41_density_load.txt");
         Debug.Log("[R41Density] start n=" + n + " loaded=" + load + " args=" + args.Length);
         var go = new GameObject("[R41DensityTest]");
         DontDestroyOnLoad(go);
@@ -107,6 +124,9 @@ public class R41DensityTest : MonoBehaviour
         cam.orthographicSize = size;
         cam.transform.position = new Vector3(bounds.center.x, bounds.center.y, -10f);
         UIManager.Instance?.HideInGameUI();
+        var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+        rt.Create();
+        cam.targetTexture = rt;
         yield return new WaitForSeconds(1.5f);
 
         QualitySettings.vSyncCount = 0;
@@ -143,13 +163,20 @@ public class R41DensityTest : MonoBehaviour
         long total = Profiler.GetTotalAllocatedMemoryLong();
         long mono = Profiler.GetMonoUsedSizeLong();
         int drawCalls = -1, batches = -1, tris = -1, verts = -1;
-        string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} gpuMs={gpuMs:F2} cpuMainMs={cpuMain:F2} cpuRenderMs={cpuRender:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} vramMB={vram / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576} frameTimings={got}";
+        string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} gpuMs={gpuMs:F2} cpuMainMs={cpuMain:F2} cpuRenderMs={cpuRender:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} vramMB={vram / 1048576} texMB={Texture.currentTextureMemory / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576} screen={Screen.width}x{Screen.height} frameTimings={got}";
         Debug.Log("[R41Density] " + line);
         Directory.CreateDirectory("_simshots/r41");
         bool sprites = Array.IndexOf(Environment.GetCommandLineArgs(), "-r42sprites") >= 0;
         string tag = (loaded ? "save" : "dense") + "_" + (sprites ? "sprites" : R41Route.Enabled ? "r41" : "2d");
         File.WriteAllText($"_simshots/r41/perf_{tag}_{count}.txt", line);
-        ScreenCapture.CaptureScreenshot($"_simshots/r41/perf_{tag}_{count}.png");
+        RenderTexture.active = rt;
+        var shot = new Texture2D(1920, 1080, TextureFormat.RGBA32, false);
+        shot.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+        shot.Apply();
+        File.WriteAllBytes($"_simshots/r41/perf_{tag}_{count}.png", shot.EncodeToPNG());
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        rt.Release();
         yield return new WaitForSeconds(1f);
         Application.Quit();
     }
