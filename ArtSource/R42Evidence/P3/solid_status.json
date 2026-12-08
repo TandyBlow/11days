@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Resident_03",
+    "sprite": "Resident_03_final.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Resident_04",
+    "sprite": "Resident_04_final.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Resident_05",
+    "sprite": "Resident_05_final.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Resident_06",
+    "sprite": "Resident_07_final.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Commercial_01",
+    "sprite": "Shop_1.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Commercial_02",
+    "sprite": "Shop_2.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Commercial_03",
+    "sprite": "Shop_3.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Commercial_05",
+    "sprite": "Shop_5.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "Commercial_06",
+    "sprite": "Shop_6.png",
+    "pass": true,
+    "kind": "building",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  },
+  {
+    "name": "FarmLand_01",
+    "sprite": "Farmland_00_final.png",
+    "pass": true,
+    "kind": "ground",
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "max_h": 0.0,
+    "max_v": 0.0
+  }
+]

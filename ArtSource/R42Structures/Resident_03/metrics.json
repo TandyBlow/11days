@@ -1,40 +1,43 @@
 {
   "name": "Resident_03",
-  "plan": "ArtSource/R38Plane/r03_plan.json",
+  "plan": null,
+  "kind": "building",
+  "footprint_world": 0.8,
+  "vertical_applicable": true,
   "canvas": [
     640,
     752
   ],
   "pixels_per_unit": 500.0,
   "ground_corners": {
-    "gf": [
-      592.24,
+    "base_v0": [
+      37.16,
       609.58
     ],
-    "gl": [
-      309.39,
-      468.16
-    ],
-    "gr": [
-      309.39,
+    "base_v1": [
+      320.0,
       751.0
     ],
-    "gb": [
-      26.55,
+    "base_v2": [
+      602.84,
       609.58
+    ],
+    "base_v3": [
+      320.0,
+      468.16
     ]
   },
-  "front_corner": "gr",
+  "front_corner": "base_v1",
   "ground_anchor_px": [
-    309.39,
+    320.0,
     751.0
   ],
   "ground_center_px": [
-    309.39,
+    320.0,
     609.58
   ],
   "grid_center_px": [
-    309.39,
+    320.0,
     609.58
   ],
   "anchor_error_to_grid_center_px": 0.0,
@@ -44,8 +47,18 @@
   "horizontal_edges": [
     {
       "edge": [
-        "e0",
-        "e1"
+        "base_v0",
+        "base_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "base_v0",
+        "base_v3"
       ],
       "screen_angle": 26.565,
       "error_to_26_565": 0.0,
@@ -54,18 +67,8 @@
     },
     {
       "edge": [
-        "gf",
-        "gl"
-      ],
-      "screen_angle": 153.435,
-      "error_to_26_565": 53.13,
-      "error_to_153_435": 0.0,
-      "error": 0.0
-    },
-    {
-      "edge": [
-        "gf",
-        "gr"
+        "base_v1",
+        "base_v2"
       ],
       "screen_angle": 26.565,
       "error_to_26_565": 0.0,
@@ -74,8 +77,28 @@
     },
     {
       "edge": [
-        "r0",
-        "r1"
+        "base_v2",
+        "base_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "base_v4",
+        "base_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "base_v4",
+        "base_v7"
       ],
       "screen_angle": 26.565,
       "error_to_26_565": 0.0,
@@ -84,8 +107,18 @@
     },
     {
       "edge": [
-        "st_bl",
-        "st_br"
+        "base_v5",
+        "base_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "base_v6",
+        "base_v7"
       ],
       "screen_angle": 153.435,
       "error_to_26_565": 53.13,
@@ -94,8 +127,8 @@
     },
     {
       "edge": [
-        "st_tl",
-        "st_tr"
+        "body_v0",
+        "body_v1"
       ],
       "screen_angle": 153.435,
       "error_to_26_565": 53.13,
@@ -104,8 +137,28 @@
     },
     {
       "edge": [
-        "wf",
-        "wl"
+        "body_v0",
+        "body_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "body_v1",
+        "body_v2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "body_v2",
+        "body_v3"
       ],
       "screen_angle": 153.435,
       "error_to_26_565": 53.13,
@@ -114,8 +167,568 @@
     },
     {
       "edge": [
-        "wf",
-        "wr"
+        "body_v4",
+        "body_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "body_v4",
+        "body_v7"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "body_v5",
+        "body_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "body_v6",
+        "body_v7"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v0",
+        "chimney_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v0",
+        "chimney_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v1",
+        "chimney_v2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v2",
+        "chimney_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v4",
+        "chimney_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v4",
+        "chimney_v7"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v5",
+        "chimney_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v6",
+        "chimney_v7"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_d_v0",
+        "door_d_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_d_v2",
+        "door_d_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_f_v0",
+        "door_f_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_f_v2",
+        "door_f_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v0",
+        "eave_l_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v0",
+        "eave_l_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v1",
+        "eave_l_v2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v2",
+        "eave_l_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v4",
+        "eave_l_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v4",
+        "eave_l_v7"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v5",
+        "eave_l_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v6",
+        "eave_l_v7"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v0",
+        "eave_r_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v0",
+        "eave_r_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v1",
+        "eave_r_v2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v2",
+        "eave_r_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v4",
+        "eave_r_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v4",
+        "eave_r_v7"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v5",
+        "eave_r_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v6",
+        "eave_r_v7"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gable_window_v0",
+        "gable_window_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gable_window_v2",
+        "gable_window_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_gable_v0",
+        "roof_gable_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_gable_v1",
+        "roof_gable_v2"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_v0",
+        "roof_v1"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_v0",
+        "roof_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_v1",
+        "roof_v2"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_v2",
+        "roof_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "roof_v4",
+        "roof_v5"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v0",
+        "step_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v0",
+        "step_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v1",
+        "step_v2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v2",
+        "step_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v4",
+        "step_v5"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v4",
+        "step_v7"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v5",
+        "step_v6"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v6",
+        "step_v7"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_f_v0",
+        "win_f_f_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_f_v2",
+        "win_f_f_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_g_v0",
+        "win_f_g_v1"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_g_v2",
+        "win_f_g_v3"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_f_v0",
+        "win_r_f_v1"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_f_v2",
+        "win_r_f_v3"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_g_v0",
+        "win_r_g_v1"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_g_v2",
+        "win_r_g_v3"
       ],
       "screen_angle": 26.565,
       "error_to_26_565": 0.0,
@@ -126,56 +739,272 @@
   "vertical_edges": [
     {
       "edge": [
-        "cb0",
-        "cb3"
+        "body_v0",
+        "body_v4"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "cb1",
-        "cb2"
+        "body_v1",
+        "body_v5"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "cs0",
-        "cs3"
+        "body_v2",
+        "body_v6"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "cs1",
-        "cs2"
+        "body_v3",
+        "body_v7"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "gf",
-        "wf"
+        "chimney_v0",
+        "chimney_v4"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "gl",
-        "wl"
+        "chimney_v1",
+        "chimney_v5"
       ],
       "screen_angle": 90.0,
       "error": 0.0
     },
     {
       "edge": [
-        "gr",
-        "wr"
+        "chimney_v2",
+        "chimney_v6"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "chimney_v3",
+        "chimney_v7"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_d_v0",
+        "door_d_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_d_v1",
+        "door_d_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_f_v0",
+        "door_f_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "door_f_v1",
+        "door_f_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v0",
+        "eave_l_v4"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v1",
+        "eave_l_v5"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v2",
+        "eave_l_v6"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_l_v3",
+        "eave_l_v7"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v0",
+        "eave_r_v4"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v1",
+        "eave_r_v5"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v2",
+        "eave_r_v6"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "eave_r_v3",
+        "eave_r_v7"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gable_window_v0",
+        "gable_window_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gable_window_v1",
+        "gable_window_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v0",
+        "step_v4"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v1",
+        "step_v5"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v2",
+        "step_v6"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "step_v3",
+        "step_v7"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_f_v0",
+        "win_f_f_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_f_v1",
+        "win_f_f_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_g_v0",
+        "win_f_g_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_f_g_v1",
+        "win_f_g_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_f_v0",
+        "win_r_f_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_f_v1",
+        "win_r_f_v2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_g_v0",
+        "win_r_g_v3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "win_r_g_v1",
+        "win_r_g_v2"
       ],
       "screen_angle": 90.0,
       "error": 0.0

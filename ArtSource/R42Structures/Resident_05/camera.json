@@ -1,11 +1,14 @@
 {
   "name": "Resident_05",
-  "plan": "ArtSource/R38Plane/r05_plan_v2.json",
+  "spec": "Tools/r42_p3_specs.py",
   "canvas": [
     640,
     752
   ],
   "pixels_per_unit": 500.0,
+  "footprint_world": 0.8,
+  "kind": "building",
+  "part_count": 30,
   "camera_position": [
     2.498655,
     -2.498655,
@@ -30,219 +33,2626 @@
     1.0
   ],
   "depth_range": [
-    3.6601,
+    3.5436,
     4.8599
   ],
   "vertices": [
     {
-      "name": "gf",
+      "name": "base_v0",
       "world": [
-        0.4000000059604645,
-        0.4000000059604645,
+        -0.4,
+        -0.4,
         0.0
       ]
     },
     {
-      "name": "gl",
+      "name": "base_v1",
       "world": [
-        -0.4000000059604645,
-        0.4000000059604645,
+        0.4,
+        -0.4,
         0.0
       ]
     },
     {
-      "name": "gr",
+      "name": "base_v2",
       "world": [
-        0.4000000059604645,
-        -0.4000000059604645,
+        0.4,
+        0.4,
         0.0
       ]
     },
     {
-      "name": "gb",
+      "name": "base_v3",
       "world": [
-        -0.4000000059604645,
-        -0.4000000059604645,
+        -0.4,
+        0.4,
         0.0
       ]
     },
     {
-      "name": "ef",
+      "name": "base_v4",
       "world": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.36000001430511475
+        -0.4,
+        -0.4,
+        0.02
       ]
     },
     {
-      "name": "el",
+      "name": "base_v5",
       "world": [
-        -0.4000000059604645,
-        0.4000000059604645,
-        0.36000001430511475
+        0.4,
+        -0.4,
+        0.02
       ]
     },
     {
-      "name": "er",
+      "name": "base_v6",
       "world": [
-        0.4000000059604645,
-        -0.4000000059604645,
-        0.36000001430511475
+        0.4,
+        0.4,
+        0.02
       ]
     },
     {
-      "name": "eb",
+      "name": "base_v7",
       "world": [
-        -0.4000000059604645,
-        -0.4000000059604645,
-        0.36000001430511475
+        -0.4,
+        0.4,
+        0.02
       ]
     },
     {
-      "name": "rn",
+      "name": "ring_f_v0",
       "world": [
-        0.20000000298023224,
-        0.20000000298023224,
-        0.33000001311302185
+        -0.4,
+        0.28,
+        0.0
       ]
     },
     {
-      "name": "rl",
+      "name": "ring_f_v1",
       "world": [
-        -0.20000000298023224,
-        0.20000000298023224,
-        0.33000001311302185
+        0.4,
+        0.28,
+        0.0
       ]
     },
     {
-      "name": "rr",
+      "name": "ring_f_v2",
       "world": [
-        0.20000000298023224,
-        -0.20000000298023224,
-        0.33000001311302185
+        0.4,
+        0.4,
+        0.0
       ]
     },
     {
-      "name": "rb",
+      "name": "ring_f_v3",
       "world": [
-        -0.20000000298023224,
-        -0.20000000298023224,
-        0.33000001311302185
+        -0.4,
+        0.4,
+        0.0
       ]
     },
     {
-      "name": "fn",
+      "name": "ring_f_v4",
       "world": [
-        0.20000000298023224,
-        0.20000000298023224,
-        0.14800000190734863
+        -0.4,
+        0.28,
+        0.04
       ]
     },
     {
-      "name": "fl",
+      "name": "ring_f_v5",
       "world": [
-        -0.20000000298023224,
-        0.20000000298023224,
-        0.14800000190734863
+        0.4,
+        0.28,
+        0.04
       ]
     },
     {
-      "name": "fr",
+      "name": "ring_f_v6",
       "world": [
-        0.20000000298023224,
-        -0.20000000298023224,
-        0.14800000190734863
+        0.4,
+        0.4,
+        0.04
       ]
     },
     {
-      "name": "fb",
+      "name": "ring_f_v7",
       "world": [
-        -0.20000000298023224,
-        -0.20000000298023224,
-        0.14800000190734863
+        -0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_b_v0",
+      "world": [
+        -0.4,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_b_v1",
+      "world": [
+        0.4,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_b_v2",
+      "world": [
+        0.4,
+        -0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_b_v3",
+      "world": [
+        -0.4,
+        -0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_b_v4",
+      "world": [
+        -0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_b_v5",
+      "world": [
+        0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_b_v6",
+      "world": [
+        0.4,
+        -0.28,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_b_v7",
+      "world": [
+        -0.4,
+        -0.28,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_l_v0",
+      "world": [
+        -0.4,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_l_v1",
+      "world": [
+        -0.28,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_l_v2",
+      "world": [
+        -0.28,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_l_v3",
+      "world": [
+        -0.4,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_l_v4",
+      "world": [
+        -0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_l_v5",
+      "world": [
+        -0.28,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_l_v6",
+      "world": [
+        -0.28,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_l_v7",
+      "world": [
+        -0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_r_v0",
+      "world": [
+        0.28,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_r_v1",
+      "world": [
+        0.4,
+        -0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_r_v2",
+      "world": [
+        0.4,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_r_v3",
+      "world": [
+        0.28,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "name": "ring_r_v4",
+      "world": [
+        0.28,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_r_v5",
+      "world": [
+        0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_r_v6",
+      "world": [
+        0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "ring_r_v7",
+      "world": [
+        0.28,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "court_floor_v0",
+      "world": [
+        -0.28,
+        -0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "court_floor_v1",
+      "world": [
+        0.28,
+        -0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "court_floor_v2",
+      "world": [
+        0.28,
+        0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "court_floor_v3",
+      "world": [
+        -0.28,
+        0.28,
+        0.0
+      ]
+    },
+    {
+      "name": "court_floor_v4",
+      "world": [
+        -0.28,
+        -0.28,
+        0.018
+      ]
+    },
+    {
+      "name": "court_floor_v5",
+      "world": [
+        0.28,
+        -0.28,
+        0.018
+      ]
+    },
+    {
+      "name": "court_floor_v6",
+      "world": [
+        0.28,
+        0.28,
+        0.018
+      ]
+    },
+    {
+      "name": "court_floor_v7",
+      "world": [
+        -0.28,
+        0.28,
+        0.018
+      ]
+    },
+    {
+      "name": "pond_v0",
+      "world": [
+        -0.12,
+        -0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "pond_v1",
+      "world": [
+        0.16,
+        -0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "pond_v2",
+      "world": [
+        0.16,
+        0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "pond_v3",
+      "world": [
+        -0.12,
+        0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "pond_v4",
+      "world": [
+        -0.12,
+        -0.15,
+        0.028
+      ]
+    },
+    {
+      "name": "pond_v5",
+      "world": [
+        0.16,
+        -0.15,
+        0.028
+      ]
+    },
+    {
+      "name": "pond_v6",
+      "world": [
+        0.16,
+        0.15,
+        0.028
+      ]
+    },
+    {
+      "name": "pond_v7",
+      "world": [
+        -0.12,
+        0.15,
+        0.028
+      ]
+    },
+    {
+      "name": "wing_f_v0",
+      "world": [
+        -0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_f_v1",
+      "world": [
+        0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_f_v2",
+      "world": [
+        0.4,
+        -0.22,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_f_v3",
+      "world": [
+        -0.4,
+        -0.22,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_f_v4",
+      "world": [
+        -0.4,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_f_v5",
+      "world": [
+        0.4,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_f_v6",
+      "world": [
+        0.4,
+        -0.22,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_f_v7",
+      "world": [
+        -0.4,
+        -0.22,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_b_v0",
+      "world": [
+        -0.4,
+        0.22,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_b_v1",
+      "world": [
+        0.4,
+        0.22,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_b_v2",
+      "world": [
+        0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_b_v3",
+      "world": [
+        -0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_b_v4",
+      "world": [
+        -0.4,
+        0.22,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_b_v5",
+      "world": [
+        0.4,
+        0.22,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_b_v6",
+      "world": [
+        0.4,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_b_v7",
+      "world": [
+        -0.4,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_l_v0",
+      "world": [
+        -0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_l_v1",
+      "world": [
+        -0.22,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_l_v2",
+      "world": [
+        -0.22,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_l_v3",
+      "world": [
+        -0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_l_v4",
+      "world": [
+        -0.4,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_l_v5",
+      "world": [
+        -0.22,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_l_v6",
+      "world": [
+        -0.22,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_l_v7",
+      "world": [
+        -0.4,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_r_v0",
+      "world": [
+        0.22,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_r_v1",
+      "world": [
+        0.4,
+        -0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_r_v2",
+      "world": [
+        0.4,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_r_v3",
+      "world": [
+        0.22,
+        0.4,
+        0.04
+      ]
+    },
+    {
+      "name": "wing_r_v4",
+      "world": [
+        0.22,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_r_v5",
+      "world": [
+        0.4,
+        -0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_r_v6",
+      "world": [
+        0.4,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "wing_r_v7",
+      "world": [
+        0.22,
+        0.4,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_f_v0",
+      "world": [
+        0.46,
+        -0.155,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_f_v1",
+      "world": [
+        -0.46,
+        -0.155,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_f_v2",
+      "world": [
+        -0.46,
+        -0.465,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_f_v3",
+      "world": [
+        0.46,
+        -0.465,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_f_v4",
+      "world": [
+        0.305,
+        -0.31,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_f_v5",
+      "world": [
+        -0.305,
+        -0.31,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_b_v0",
+      "world": [
+        0.46,
+        0.465,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_b_v1",
+      "world": [
+        -0.46,
+        0.465,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_b_v2",
+      "world": [
+        -0.46,
+        0.155,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_b_v3",
+      "world": [
+        0.46,
+        0.155,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_b_v4",
+      "world": [
+        0.305,
+        0.31,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_b_v5",
+      "world": [
+        -0.305,
+        0.31,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_l_v0",
+      "world": [
+        -0.155,
+        0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_l_v1",
+      "world": [
+        -0.465,
+        0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_l_v2",
+      "world": [
+        -0.465,
+        -0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_l_v3",
+      "world": [
+        -0.155,
+        -0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_l_v4",
+      "world": [
+        -0.31,
+        0.305,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_l_v5",
+      "world": [
+        -0.31,
+        -0.305,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_r_v0",
+      "world": [
+        0.465,
+        0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_r_v1",
+      "world": [
+        0.155,
+        0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_r_v2",
+      "world": [
+        0.155,
+        -0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_r_v3",
+      "world": [
+        0.465,
+        -0.46,
+        0.44
+      ]
+    },
+    {
+      "name": "roof_r_v4",
+      "world": [
+        0.31,
+        0.305,
+        0.61
+      ]
+    },
+    {
+      "name": "roof_r_v5",
+      "world": [
+        0.31,
+        -0.305,
+        0.61
+      ]
+    },
+    {
+      "name": "door_f_f_v0",
+      "world": [
+        0.095,
+        -0.404,
+        0.03
+      ]
+    },
+    {
+      "name": "door_f_f_v1",
+      "world": [
+        0.225,
+        -0.404,
+        0.03
+      ]
+    },
+    {
+      "name": "door_f_f_v2",
+      "world": [
+        0.225,
+        -0.404,
+        0.28
+      ]
+    },
+    {
+      "name": "door_f_f_v3",
+      "world": [
+        0.095,
+        -0.404,
+        0.28
+      ]
+    },
+    {
+      "name": "door_f_d_v0",
+      "world": [
+        0.11,
+        -0.406,
+        0.04
+      ]
+    },
+    {
+      "name": "door_f_d_v1",
+      "world": [
+        0.21,
+        -0.406,
+        0.04
+      ]
+    },
+    {
+      "name": "door_f_d_v2",
+      "world": [
+        0.21,
+        -0.406,
+        0.26
+      ]
+    },
+    {
+      "name": "door_f_d_v3",
+      "world": [
+        0.11,
+        -0.406,
+        0.26
+      ]
+    },
+    {
+      "name": "win_f1_f_v0",
+      "world": [
+        -0.116,
+        -0.404,
+        0.152
+      ]
+    },
+    {
+      "name": "win_f1_f_v1",
+      "world": [
+        -0.004,
+        -0.404,
+        0.152
+      ]
+    },
+    {
+      "name": "win_f1_f_v2",
+      "world": [
+        -0.004,
+        -0.404,
+        0.294
+      ]
+    },
+    {
+      "name": "win_f1_f_v3",
+      "world": [
+        -0.116,
+        -0.404,
+        0.294
+      ]
+    },
+    {
+      "name": "win_f1_g_v0",
+      "world": [
+        -0.105,
+        -0.406,
+        0.16
+      ]
+    },
+    {
+      "name": "win_f1_g_v1",
+      "world": [
+        -0.015,
+        -0.406,
+        0.16
+      ]
+    },
+    {
+      "name": "win_f1_g_v2",
+      "world": [
+        -0.015,
+        -0.406,
+        0.28
+      ]
+    },
+    {
+      "name": "win_f1_g_v3",
+      "world": [
+        -0.105,
+        -0.406,
+        0.28
+      ]
+    },
+    {
+      "name": "win_f2_f_v0",
+      "world": [
+        0.244,
+        -0.404,
+        0.152
+      ]
+    },
+    {
+      "name": "win_f2_f_v1",
+      "world": [
+        0.356,
+        -0.404,
+        0.152
+      ]
+    },
+    {
+      "name": "win_f2_f_v2",
+      "world": [
+        0.356,
+        -0.404,
+        0.294
+      ]
+    },
+    {
+      "name": "win_f2_f_v3",
+      "world": [
+        0.244,
+        -0.404,
+        0.294
+      ]
+    },
+    {
+      "name": "win_f2_g_v0",
+      "world": [
+        0.255,
+        -0.406,
+        0.16
+      ]
+    },
+    {
+      "name": "win_f2_g_v1",
+      "world": [
+        0.345,
+        -0.406,
+        0.16
+      ]
+    },
+    {
+      "name": "win_f2_g_v2",
+      "world": [
+        0.345,
+        -0.406,
+        0.28
+      ]
+    },
+    {
+      "name": "win_f2_g_v3",
+      "world": [
+        0.255,
+        -0.406,
+        0.28
+      ]
+    },
+    {
+      "name": "door_r_f_v0",
+      "world": [
+        0.404,
+        -0.085,
+        0.03
+      ]
+    },
+    {
+      "name": "door_r_f_v1",
+      "world": [
+        0.404,
+        0.045,
+        0.03
+      ]
+    },
+    {
+      "name": "door_r_f_v2",
+      "world": [
+        0.404,
+        0.045,
+        0.28
+      ]
+    },
+    {
+      "name": "door_r_f_v3",
+      "world": [
+        0.404,
+        -0.085,
+        0.28
+      ]
+    },
+    {
+      "name": "door_r_d_v0",
+      "world": [
+        0.406,
+        -0.07,
+        0.04
+      ]
+    },
+    {
+      "name": "door_r_d_v1",
+      "world": [
+        0.406,
+        0.03,
+        0.04
+      ]
+    },
+    {
+      "name": "door_r_d_v2",
+      "world": [
+        0.406,
+        0.03,
+        0.26
+      ]
+    },
+    {
+      "name": "door_r_d_v3",
+      "world": [
+        0.406,
+        -0.07,
+        0.26
+      ]
+    },
+    {
+      "name": "win_r1_f_v0",
+      "world": [
+        0.404,
+        0.144,
+        0.152
+      ]
+    },
+    {
+      "name": "win_r1_f_v1",
+      "world": [
+        0.404,
+        0.256,
+        0.152
+      ]
+    },
+    {
+      "name": "win_r1_f_v2",
+      "world": [
+        0.404,
+        0.256,
+        0.294
+      ]
+    },
+    {
+      "name": "win_r1_f_v3",
+      "world": [
+        0.404,
+        0.144,
+        0.294
+      ]
+    },
+    {
+      "name": "win_r1_g_v0",
+      "world": [
+        0.406,
+        0.155,
+        0.16
+      ]
+    },
+    {
+      "name": "win_r1_g_v1",
+      "world": [
+        0.406,
+        0.245,
+        0.16
+      ]
+    },
+    {
+      "name": "win_r1_g_v2",
+      "world": [
+        0.406,
+        0.245,
+        0.28
+      ]
+    },
+    {
+      "name": "win_r1_g_v3",
+      "world": [
+        0.406,
+        0.155,
+        0.28
+      ]
+    },
+    {
+      "name": "win_r2_f_v0",
+      "world": [
+        0.404,
+        -0.256,
+        0.152
+      ]
+    },
+    {
+      "name": "win_r2_f_v1",
+      "world": [
+        0.404,
+        -0.144,
+        0.152
+      ]
+    },
+    {
+      "name": "win_r2_f_v2",
+      "world": [
+        0.404,
+        -0.144,
+        0.294
+      ]
+    },
+    {
+      "name": "win_r2_f_v3",
+      "world": [
+        0.404,
+        -0.256,
+        0.294
+      ]
+    },
+    {
+      "name": "win_r2_g_v0",
+      "world": [
+        0.406,
+        -0.245,
+        0.16
+      ]
+    },
+    {
+      "name": "win_r2_g_v1",
+      "world": [
+        0.406,
+        -0.155,
+        0.16
+      ]
+    },
+    {
+      "name": "win_r2_g_v2",
+      "world": [
+        0.406,
+        -0.155,
+        0.28
+      ]
+    },
+    {
+      "name": "win_r2_g_v3",
+      "world": [
+        0.406,
+        -0.245,
+        0.28
+      ]
+    },
+    {
+      "name": "court_planter_v0",
+      "world": [
+        -0.19,
+        0.05,
+        0.018
+      ]
+    },
+    {
+      "name": "court_planter_v1",
+      "world": [
+        -0.09,
+        0.05,
+        0.018
+      ]
+    },
+    {
+      "name": "court_planter_v2",
+      "world": [
+        -0.09,
+        0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "court_planter_v3",
+      "world": [
+        -0.19,
+        0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "court_planter_v4",
+      "world": [
+        -0.19,
+        0.05,
+        0.1
+      ]
+    },
+    {
+      "name": "court_planter_v5",
+      "world": [
+        -0.09,
+        0.05,
+        0.1
+      ]
+    },
+    {
+      "name": "court_planter_v6",
+      "world": [
+        -0.09,
+        0.15,
+        0.1
+      ]
+    },
+    {
+      "name": "court_planter_v7",
+      "world": [
+        -0.19,
+        0.15,
+        0.1
+      ]
+    },
+    {
+      "name": "court_pot_v0",
+      "world": [
+        0.17,
+        -0.1,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v1",
+      "world": [
+        0.155355,
+        -0.064645,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v2",
+      "world": [
+        0.12,
+        -0.05,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v3",
+      "world": [
+        0.084645,
+        -0.064645,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v4",
+      "world": [
+        0.07,
+        -0.1,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v5",
+      "world": [
+        0.084645,
+        -0.135355,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v6",
+      "world": [
+        0.12,
+        -0.15,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v7",
+      "world": [
+        0.155355,
+        -0.135355,
+        0.018
+      ]
+    },
+    {
+      "name": "court_pot_v8",
+      "world": [
+        0.17,
+        -0.1,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v9",
+      "world": [
+        0.155355,
+        -0.064645,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v10",
+      "world": [
+        0.12,
+        -0.05,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v11",
+      "world": [
+        0.084645,
+        -0.064645,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v12",
+      "world": [
+        0.07,
+        -0.1,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v13",
+      "world": [
+        0.084645,
+        -0.135355,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v14",
+      "world": [
+        0.12,
+        -0.15,
+        0.13
+      ]
+    },
+    {
+      "name": "court_pot_v15",
+      "world": [
+        0.155355,
+        -0.135355,
+        0.13
+      ]
+    },
+    {
+      "name": "court_table_v0",
+      "world": [
+        0.0,
+        0.08,
+        0.018
+      ]
+    },
+    {
+      "name": "court_table_v1",
+      "world": [
+        0.1,
+        0.08,
+        0.018
+      ]
+    },
+    {
+      "name": "court_table_v2",
+      "world": [
+        0.1,
+        0.16,
+        0.018
+      ]
+    },
+    {
+      "name": "court_table_v3",
+      "world": [
+        0.0,
+        0.16,
+        0.018
+      ]
+    },
+    {
+      "name": "court_table_v4",
+      "world": [
+        0.0,
+        0.08,
+        0.08
+      ]
+    },
+    {
+      "name": "court_table_v5",
+      "world": [
+        0.1,
+        0.08,
+        0.08
+      ]
+    },
+    {
+      "name": "court_table_v6",
+      "world": [
+        0.1,
+        0.16,
+        0.08
+      ]
+    },
+    {
+      "name": "court_table_v7",
+      "world": [
+        0.0,
+        0.16,
+        0.08
       ]
     }
   ],
   "planes": [
     {
+      "name": "base",
+      "vertex_names": [
+        "base_v0",
+        "base_v3",
+        "base_v2",
+        "base_v1"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v4",
+        "base_v5",
+        "base_v6",
+        "base_v7"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v0",
+        "base_v1",
+        "base_v5",
+        "base_v4"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v1",
+        "base_v2",
+        "base_v6",
+        "base_v5"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v2",
+        "base_v3",
+        "base_v7",
+        "base_v6"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v3",
+        "base_v0",
+        "base_v4",
+        "base_v7"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v0",
+        "ring_f_v3",
+        "ring_f_v2",
+        "ring_f_v1"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v4",
+        "ring_f_v5",
+        "ring_f_v6",
+        "ring_f_v7"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v0",
+        "ring_f_v1",
+        "ring_f_v5",
+        "ring_f_v4"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v1",
+        "ring_f_v2",
+        "ring_f_v6",
+        "ring_f_v5"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v2",
+        "ring_f_v3",
+        "ring_f_v7",
+        "ring_f_v6"
+      ]
+    },
+    {
+      "name": "ring_f",
+      "vertex_names": [
+        "ring_f_v3",
+        "ring_f_v0",
+        "ring_f_v4",
+        "ring_f_v7"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v0",
+        "ring_b_v3",
+        "ring_b_v2",
+        "ring_b_v1"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v4",
+        "ring_b_v5",
+        "ring_b_v6",
+        "ring_b_v7"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v0",
+        "ring_b_v1",
+        "ring_b_v5",
+        "ring_b_v4"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v1",
+        "ring_b_v2",
+        "ring_b_v6",
+        "ring_b_v5"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v2",
+        "ring_b_v3",
+        "ring_b_v7",
+        "ring_b_v6"
+      ]
+    },
+    {
+      "name": "ring_b",
+      "vertex_names": [
+        "ring_b_v3",
+        "ring_b_v0",
+        "ring_b_v4",
+        "ring_b_v7"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v0",
+        "ring_l_v3",
+        "ring_l_v2",
+        "ring_l_v1"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v4",
+        "ring_l_v5",
+        "ring_l_v6",
+        "ring_l_v7"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v0",
+        "ring_l_v1",
+        "ring_l_v5",
+        "ring_l_v4"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v1",
+        "ring_l_v2",
+        "ring_l_v6",
+        "ring_l_v5"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v2",
+        "ring_l_v3",
+        "ring_l_v7",
+        "ring_l_v6"
+      ]
+    },
+    {
+      "name": "ring_l",
+      "vertex_names": [
+        "ring_l_v3",
+        "ring_l_v0",
+        "ring_l_v4",
+        "ring_l_v7"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v0",
+        "ring_r_v3",
+        "ring_r_v2",
+        "ring_r_v1"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v4",
+        "ring_r_v5",
+        "ring_r_v6",
+        "ring_r_v7"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v0",
+        "ring_r_v1",
+        "ring_r_v5",
+        "ring_r_v4"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v1",
+        "ring_r_v2",
+        "ring_r_v6",
+        "ring_r_v5"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v2",
+        "ring_r_v3",
+        "ring_r_v7",
+        "ring_r_v6"
+      ]
+    },
+    {
+      "name": "ring_r",
+      "vertex_names": [
+        "ring_r_v3",
+        "ring_r_v0",
+        "ring_r_v4",
+        "ring_r_v7"
+      ]
+    },
+    {
       "name": "court_floor",
       "vertex_names": [
-        "fn",
-        "fr",
-        "fb",
-        "fl"
+        "court_floor_v0",
+        "court_floor_v3",
+        "court_floor_v2",
+        "court_floor_v1"
       ]
     },
     {
-      "name": "inner_wall_backleft",
+      "name": "court_floor",
       "vertex_names": [
-        "rl",
-        "rb",
-        "fb",
-        "fl"
+        "court_floor_v4",
+        "court_floor_v5",
+        "court_floor_v6",
+        "court_floor_v7"
       ]
     },
     {
-      "name": "inner_wall_backright",
+      "name": "court_floor",
       "vertex_names": [
-        "rb",
-        "rr",
-        "fr",
-        "fb"
+        "court_floor_v0",
+        "court_floor_v1",
+        "court_floor_v5",
+        "court_floor_v4"
       ]
     },
     {
-      "name": "near_left_roof",
+      "name": "court_floor",
       "vertex_names": [
-        "el",
-        "ef",
-        "rn",
-        "rl"
+        "court_floor_v1",
+        "court_floor_v2",
+        "court_floor_v6",
+        "court_floor_v5"
       ]
     },
     {
-      "name": "near_right_roof",
+      "name": "court_floor",
       "vertex_names": [
-        "ef",
-        "er",
-        "rr",
-        "rn"
+        "court_floor_v2",
+        "court_floor_v3",
+        "court_floor_v7",
+        "court_floor_v6"
       ]
     },
     {
-      "name": "back_left_roof",
+      "name": "court_floor",
       "vertex_names": [
-        "el",
-        "eb",
-        "rb",
-        "rl"
+        "court_floor_v3",
+        "court_floor_v0",
+        "court_floor_v4",
+        "court_floor_v7"
       ]
     },
     {
-      "name": "back_right_roof",
+      "name": "pond",
       "vertex_names": [
-        "eb",
-        "er",
-        "rr",
-        "rb"
+        "pond_v0",
+        "pond_v3",
+        "pond_v2",
+        "pond_v1"
       ]
     },
     {
-      "name": "left_wall",
+      "name": "pond",
       "vertex_names": [
-        "el",
-        "ef",
-        "gf",
-        "gl"
+        "pond_v4",
+        "pond_v5",
+        "pond_v6",
+        "pond_v7"
       ]
     },
     {
-      "name": "right_wall",
+      "name": "pond",
       "vertex_names": [
-        "ef",
-        "er",
-        "gr",
-        "gf"
+        "pond_v0",
+        "pond_v1",
+        "pond_v5",
+        "pond_v4"
+      ]
+    },
+    {
+      "name": "pond",
+      "vertex_names": [
+        "pond_v1",
+        "pond_v2",
+        "pond_v6",
+        "pond_v5"
+      ]
+    },
+    {
+      "name": "pond",
+      "vertex_names": [
+        "pond_v2",
+        "pond_v3",
+        "pond_v7",
+        "pond_v6"
+      ]
+    },
+    {
+      "name": "pond",
+      "vertex_names": [
+        "pond_v3",
+        "pond_v0",
+        "pond_v4",
+        "pond_v7"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v0",
+        "wing_f_v3",
+        "wing_f_v2",
+        "wing_f_v1"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v4",
+        "wing_f_v5",
+        "wing_f_v6",
+        "wing_f_v7"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v0",
+        "wing_f_v1",
+        "wing_f_v5",
+        "wing_f_v4"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v1",
+        "wing_f_v2",
+        "wing_f_v6",
+        "wing_f_v5"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v2",
+        "wing_f_v3",
+        "wing_f_v7",
+        "wing_f_v6"
+      ]
+    },
+    {
+      "name": "wing_f",
+      "vertex_names": [
+        "wing_f_v3",
+        "wing_f_v0",
+        "wing_f_v4",
+        "wing_f_v7"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v0",
+        "wing_b_v3",
+        "wing_b_v2",
+        "wing_b_v1"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v4",
+        "wing_b_v5",
+        "wing_b_v6",
+        "wing_b_v7"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v0",
+        "wing_b_v1",
+        "wing_b_v5",
+        "wing_b_v4"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v1",
+        "wing_b_v2",
+        "wing_b_v6",
+        "wing_b_v5"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v2",
+        "wing_b_v3",
+        "wing_b_v7",
+        "wing_b_v6"
+      ]
+    },
+    {
+      "name": "wing_b",
+      "vertex_names": [
+        "wing_b_v3",
+        "wing_b_v0",
+        "wing_b_v4",
+        "wing_b_v7"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v0",
+        "wing_l_v3",
+        "wing_l_v2",
+        "wing_l_v1"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v4",
+        "wing_l_v5",
+        "wing_l_v6",
+        "wing_l_v7"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v0",
+        "wing_l_v1",
+        "wing_l_v5",
+        "wing_l_v4"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v1",
+        "wing_l_v2",
+        "wing_l_v6",
+        "wing_l_v5"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v2",
+        "wing_l_v3",
+        "wing_l_v7",
+        "wing_l_v6"
+      ]
+    },
+    {
+      "name": "wing_l",
+      "vertex_names": [
+        "wing_l_v3",
+        "wing_l_v0",
+        "wing_l_v4",
+        "wing_l_v7"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v0",
+        "wing_r_v3",
+        "wing_r_v2",
+        "wing_r_v1"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v4",
+        "wing_r_v5",
+        "wing_r_v6",
+        "wing_r_v7"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v0",
+        "wing_r_v1",
+        "wing_r_v5",
+        "wing_r_v4"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v1",
+        "wing_r_v2",
+        "wing_r_v6",
+        "wing_r_v5"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v2",
+        "wing_r_v3",
+        "wing_r_v7",
+        "wing_r_v6"
+      ]
+    },
+    {
+      "name": "wing_r",
+      "vertex_names": [
+        "wing_r_v3",
+        "wing_r_v0",
+        "wing_r_v4",
+        "wing_r_v7"
+      ]
+    },
+    {
+      "name": "roof_f",
+      "vertex_names": [
+        "roof_f_v0",
+        "roof_f_v1",
+        "roof_f_v5",
+        "roof_f_v4"
+      ]
+    },
+    {
+      "name": "roof_f",
+      "vertex_names": [
+        "roof_f_v3",
+        "roof_f_v4",
+        "roof_f_v5",
+        "roof_f_v2"
+      ]
+    },
+    {
+      "name": "roof_f",
+      "vertex_names": [
+        "roof_f_v0",
+        "roof_f_v4",
+        "roof_f_v3"
+      ]
+    },
+    {
+      "name": "roof_f",
+      "vertex_names": [
+        "roof_f_v2",
+        "roof_f_v5",
+        "roof_f_v1"
+      ]
+    },
+    {
+      "name": "roof_f",
+      "vertex_names": [
+        "roof_f_v0",
+        "roof_f_v3",
+        "roof_f_v2",
+        "roof_f_v1"
+      ]
+    },
+    {
+      "name": "roof_b",
+      "vertex_names": [
+        "roof_b_v0",
+        "roof_b_v1",
+        "roof_b_v5",
+        "roof_b_v4"
+      ]
+    },
+    {
+      "name": "roof_b",
+      "vertex_names": [
+        "roof_b_v3",
+        "roof_b_v4",
+        "roof_b_v5",
+        "roof_b_v2"
+      ]
+    },
+    {
+      "name": "roof_b",
+      "vertex_names": [
+        "roof_b_v0",
+        "roof_b_v4",
+        "roof_b_v3"
+      ]
+    },
+    {
+      "name": "roof_b",
+      "vertex_names": [
+        "roof_b_v2",
+        "roof_b_v5",
+        "roof_b_v1"
+      ]
+    },
+    {
+      "name": "roof_b",
+      "vertex_names": [
+        "roof_b_v0",
+        "roof_b_v3",
+        "roof_b_v2",
+        "roof_b_v1"
+      ]
+    },
+    {
+      "name": "roof_l",
+      "vertex_names": [
+        "roof_l_v0",
+        "roof_l_v1",
+        "roof_l_v5",
+        "roof_l_v4"
+      ]
+    },
+    {
+      "name": "roof_l",
+      "vertex_names": [
+        "roof_l_v3",
+        "roof_l_v4",
+        "roof_l_v5",
+        "roof_l_v2"
+      ]
+    },
+    {
+      "name": "roof_l",
+      "vertex_names": [
+        "roof_l_v0",
+        "roof_l_v4",
+        "roof_l_v3"
+      ]
+    },
+    {
+      "name": "roof_l",
+      "vertex_names": [
+        "roof_l_v2",
+        "roof_l_v5",
+        "roof_l_v1"
+      ]
+    },
+    {
+      "name": "roof_l",
+      "vertex_names": [
+        "roof_l_v0",
+        "roof_l_v3",
+        "roof_l_v2",
+        "roof_l_v1"
+      ]
+    },
+    {
+      "name": "roof_r",
+      "vertex_names": [
+        "roof_r_v0",
+        "roof_r_v1",
+        "roof_r_v5",
+        "roof_r_v4"
+      ]
+    },
+    {
+      "name": "roof_r",
+      "vertex_names": [
+        "roof_r_v3",
+        "roof_r_v4",
+        "roof_r_v5",
+        "roof_r_v2"
+      ]
+    },
+    {
+      "name": "roof_r",
+      "vertex_names": [
+        "roof_r_v0",
+        "roof_r_v4",
+        "roof_r_v3"
+      ]
+    },
+    {
+      "name": "roof_r",
+      "vertex_names": [
+        "roof_r_v2",
+        "roof_r_v5",
+        "roof_r_v1"
+      ]
+    },
+    {
+      "name": "roof_r",
+      "vertex_names": [
+        "roof_r_v0",
+        "roof_r_v3",
+        "roof_r_v2",
+        "roof_r_v1"
+      ]
+    },
+    {
+      "name": "door_f_f",
+      "vertex_names": [
+        "door_f_f_v0",
+        "door_f_f_v1",
+        "door_f_f_v2",
+        "door_f_f_v3"
+      ]
+    },
+    {
+      "name": "door_f_d",
+      "vertex_names": [
+        "door_f_d_v0",
+        "door_f_d_v1",
+        "door_f_d_v2",
+        "door_f_d_v3"
+      ]
+    },
+    {
+      "name": "win_f1_f",
+      "vertex_names": [
+        "win_f1_f_v0",
+        "win_f1_f_v1",
+        "win_f1_f_v2",
+        "win_f1_f_v3"
+      ]
+    },
+    {
+      "name": "win_f1_g",
+      "vertex_names": [
+        "win_f1_g_v0",
+        "win_f1_g_v1",
+        "win_f1_g_v2",
+        "win_f1_g_v3"
+      ]
+    },
+    {
+      "name": "win_f2_f",
+      "vertex_names": [
+        "win_f2_f_v0",
+        "win_f2_f_v1",
+        "win_f2_f_v2",
+        "win_f2_f_v3"
+      ]
+    },
+    {
+      "name": "win_f2_g",
+      "vertex_names": [
+        "win_f2_g_v0",
+        "win_f2_g_v1",
+        "win_f2_g_v2",
+        "win_f2_g_v3"
+      ]
+    },
+    {
+      "name": "door_r_f",
+      "vertex_names": [
+        "door_r_f_v0",
+        "door_r_f_v1",
+        "door_r_f_v2",
+        "door_r_f_v3"
+      ]
+    },
+    {
+      "name": "door_r_d",
+      "vertex_names": [
+        "door_r_d_v0",
+        "door_r_d_v1",
+        "door_r_d_v2",
+        "door_r_d_v3"
+      ]
+    },
+    {
+      "name": "win_r1_f",
+      "vertex_names": [
+        "win_r1_f_v0",
+        "win_r1_f_v1",
+        "win_r1_f_v2",
+        "win_r1_f_v3"
+      ]
+    },
+    {
+      "name": "win_r1_g",
+      "vertex_names": [
+        "win_r1_g_v0",
+        "win_r1_g_v1",
+        "win_r1_g_v2",
+        "win_r1_g_v3"
+      ]
+    },
+    {
+      "name": "win_r2_f",
+      "vertex_names": [
+        "win_r2_f_v0",
+        "win_r2_f_v1",
+        "win_r2_f_v2",
+        "win_r2_f_v3"
+      ]
+    },
+    {
+      "name": "win_r2_g",
+      "vertex_names": [
+        "win_r2_g_v0",
+        "win_r2_g_v1",
+        "win_r2_g_v2",
+        "win_r2_g_v3"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v0",
+        "court_planter_v3",
+        "court_planter_v2",
+        "court_planter_v1"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v4",
+        "court_planter_v5",
+        "court_planter_v6",
+        "court_planter_v7"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v0",
+        "court_planter_v1",
+        "court_planter_v5",
+        "court_planter_v4"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v1",
+        "court_planter_v2",
+        "court_planter_v6",
+        "court_planter_v5"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v2",
+        "court_planter_v3",
+        "court_planter_v7",
+        "court_planter_v6"
+      ]
+    },
+    {
+      "name": "court_planter",
+      "vertex_names": [
+        "court_planter_v3",
+        "court_planter_v0",
+        "court_planter_v4",
+        "court_planter_v7"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v0",
+        "court_pot_v1",
+        "court_pot_v9",
+        "court_pot_v8"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v1",
+        "court_pot_v2",
+        "court_pot_v10",
+        "court_pot_v9"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v2",
+        "court_pot_v3",
+        "court_pot_v11",
+        "court_pot_v10"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v3",
+        "court_pot_v4",
+        "court_pot_v12",
+        "court_pot_v11"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v4",
+        "court_pot_v5",
+        "court_pot_v13",
+        "court_pot_v12"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v5",
+        "court_pot_v6",
+        "court_pot_v14",
+        "court_pot_v13"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v6",
+        "court_pot_v7",
+        "court_pot_v15",
+        "court_pot_v14"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v7",
+        "court_pot_v0",
+        "court_pot_v8",
+        "court_pot_v15"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v7",
+        "court_pot_v6",
+        "court_pot_v5",
+        "court_pot_v4",
+        "court_pot_v3",
+        "court_pot_v2",
+        "court_pot_v1",
+        "court_pot_v0"
+      ]
+    },
+    {
+      "name": "court_pot",
+      "vertex_names": [
+        "court_pot_v8",
+        "court_pot_v9",
+        "court_pot_v10",
+        "court_pot_v11",
+        "court_pot_v12",
+        "court_pot_v13",
+        "court_pot_v14",
+        "court_pot_v15"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v0",
+        "court_table_v3",
+        "court_table_v2",
+        "court_table_v1"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v4",
+        "court_table_v5",
+        "court_table_v6",
+        "court_table_v7"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v0",
+        "court_table_v1",
+        "court_table_v5",
+        "court_table_v4"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v1",
+        "court_table_v2",
+        "court_table_v6",
+        "court_table_v5"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v2",
+        "court_table_v3",
+        "court_table_v7",
+        "court_table_v6"
+      ]
+    },
+    {
+      "name": "court_table",
+      "vertex_names": [
+        "court_table_v3",
+        "court_table_v0",
+        "court_table_v4",
+        "court_table_v7"
       ]
     }
   ]

@@ -1,0 +1,1723 @@
+{
+  "name": "Decoration_02",
+  "spec": "Tools/r42_p3_specs.py",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "footprint_world": 1.6,
+  "kind": "prop",
+  "part_count": 6,
+  "camera_position": [
+    2.598655,
+    -2.598655,
+    2.334621
+  ],
+  "camera_matrix_world": [
+    0.70710677,
+    -0.35355338,
+    0.61237246,
+    2.59865522,
+    0.70710677,
+    0.35355335,
+    -0.61237246,
+    -2.59865522,
+    0.0,
+    0.86602545,
+    0.49999997,
+    2.33462095,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "depth_range": [
+    3.3302,
+    5.3498
+  ],
+  "vertices": [
+    {
+      "name": "plinth_v0",
+      "world": [
+        -0.8,
+        -0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v1",
+      "world": [
+        0.8,
+        -0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v2",
+      "world": [
+        0.8,
+        0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v3",
+      "world": [
+        -0.8,
+        0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v4",
+      "world": [
+        -0.8,
+        -0.8,
+        0.04
+      ]
+    },
+    {
+      "name": "plinth_v5",
+      "world": [
+        0.8,
+        -0.8,
+        0.04
+      ]
+    },
+    {
+      "name": "plinth_v6",
+      "world": [
+        0.8,
+        0.8,
+        0.04
+      ]
+    },
+    {
+      "name": "plinth_v7",
+      "world": [
+        -0.8,
+        0.8,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v0",
+      "world": [
+        0.55,
+        0.0,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v1",
+      "world": [
+        0.476314,
+        0.275,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v2",
+      "world": [
+        0.275,
+        0.476314,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v3",
+      "world": [
+        0.0,
+        0.55,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v4",
+      "world": [
+        -0.275,
+        0.476314,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v5",
+      "world": [
+        -0.476314,
+        0.275,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v6",
+      "world": [
+        -0.55,
+        0.0,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v7",
+      "world": [
+        -0.476314,
+        -0.275,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v8",
+      "world": [
+        -0.275,
+        -0.476314,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v9",
+      "world": [
+        -0.0,
+        -0.55,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v10",
+      "world": [
+        0.275,
+        -0.476314,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v11",
+      "world": [
+        0.476314,
+        -0.275,
+        0.04
+      ]
+    },
+    {
+      "name": "basin_v12",
+      "world": [
+        0.55,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v13",
+      "world": [
+        0.476314,
+        0.275,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v14",
+      "world": [
+        0.275,
+        0.476314,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v15",
+      "world": [
+        0.0,
+        0.55,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v16",
+      "world": [
+        -0.275,
+        0.476314,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v17",
+      "world": [
+        -0.476314,
+        0.275,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v18",
+      "world": [
+        -0.55,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v19",
+      "world": [
+        -0.476314,
+        -0.275,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v20",
+      "world": [
+        -0.275,
+        -0.476314,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v21",
+      "world": [
+        -0.0,
+        -0.55,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v22",
+      "world": [
+        0.275,
+        -0.476314,
+        0.2
+      ]
+    },
+    {
+      "name": "basin_v23",
+      "world": [
+        0.476314,
+        -0.275,
+        0.2
+      ]
+    },
+    {
+      "name": "water_v0",
+      "world": [
+        0.48,
+        0.0,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v1",
+      "world": [
+        0.415692,
+        0.24,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v2",
+      "world": [
+        0.24,
+        0.415692,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v3",
+      "world": [
+        0.0,
+        0.48,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v4",
+      "world": [
+        -0.24,
+        0.415692,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v5",
+      "world": [
+        -0.415692,
+        0.24,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v6",
+      "world": [
+        -0.48,
+        0.0,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v7",
+      "world": [
+        -0.415692,
+        -0.24,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v8",
+      "world": [
+        -0.24,
+        -0.415692,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v9",
+      "world": [
+        -0.0,
+        -0.48,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v10",
+      "world": [
+        0.24,
+        -0.415692,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v11",
+      "world": [
+        0.415692,
+        -0.24,
+        0.18
+      ]
+    },
+    {
+      "name": "water_v12",
+      "world": [
+        0.48,
+        0.0,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v13",
+      "world": [
+        0.415692,
+        0.24,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v14",
+      "world": [
+        0.24,
+        0.415692,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v15",
+      "world": [
+        0.0,
+        0.48,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v16",
+      "world": [
+        -0.24,
+        0.415692,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v17",
+      "world": [
+        -0.415692,
+        0.24,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v18",
+      "world": [
+        -0.48,
+        0.0,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v19",
+      "world": [
+        -0.415692,
+        -0.24,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v20",
+      "world": [
+        -0.24,
+        -0.415692,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v21",
+      "world": [
+        -0.0,
+        -0.48,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v22",
+      "world": [
+        0.24,
+        -0.415692,
+        0.19
+      ]
+    },
+    {
+      "name": "water_v23",
+      "world": [
+        0.415692,
+        -0.24,
+        0.19
+      ]
+    },
+    {
+      "name": "column_v0",
+      "world": [
+        0.1,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v1",
+      "world": [
+        0.070711,
+        0.070711,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v2",
+      "world": [
+        0.0,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v3",
+      "world": [
+        -0.070711,
+        0.070711,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v4",
+      "world": [
+        -0.1,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v5",
+      "world": [
+        -0.070711,
+        -0.070711,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v6",
+      "world": [
+        -0.0,
+        -0.1,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v7",
+      "world": [
+        0.070711,
+        -0.070711,
+        0.2
+      ]
+    },
+    {
+      "name": "column_v8",
+      "world": [
+        0.1,
+        0.0,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v9",
+      "world": [
+        0.070711,
+        0.070711,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v10",
+      "world": [
+        0.0,
+        0.1,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v11",
+      "world": [
+        -0.070711,
+        0.070711,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v12",
+      "world": [
+        -0.1,
+        0.0,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v13",
+      "world": [
+        -0.070711,
+        -0.070711,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v14",
+      "world": [
+        -0.0,
+        -0.1,
+        0.55
+      ]
+    },
+    {
+      "name": "column_v15",
+      "world": [
+        0.070711,
+        -0.070711,
+        0.55
+      ]
+    },
+    {
+      "name": "top_v0",
+      "world": [
+        0.28,
+        0.0,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v1",
+      "world": [
+        0.242487,
+        0.14,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v2",
+      "world": [
+        0.14,
+        0.242487,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v3",
+      "world": [
+        0.0,
+        0.28,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v4",
+      "world": [
+        -0.14,
+        0.242487,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v5",
+      "world": [
+        -0.242487,
+        0.14,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v6",
+      "world": [
+        -0.28,
+        0.0,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v7",
+      "world": [
+        -0.242487,
+        -0.14,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v8",
+      "world": [
+        -0.14,
+        -0.242487,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v9",
+      "world": [
+        -0.0,
+        -0.28,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v10",
+      "world": [
+        0.14,
+        -0.242487,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v11",
+      "world": [
+        0.242487,
+        -0.14,
+        0.52
+      ]
+    },
+    {
+      "name": "top_v12",
+      "world": [
+        0.28,
+        0.0,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v13",
+      "world": [
+        0.242487,
+        0.14,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v14",
+      "world": [
+        0.14,
+        0.242487,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v15",
+      "world": [
+        0.0,
+        0.28,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v16",
+      "world": [
+        -0.14,
+        0.242487,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v17",
+      "world": [
+        -0.242487,
+        0.14,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v18",
+      "world": [
+        -0.28,
+        0.0,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v19",
+      "world": [
+        -0.242487,
+        -0.14,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v20",
+      "world": [
+        -0.14,
+        -0.242487,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v21",
+      "world": [
+        -0.0,
+        -0.28,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v22",
+      "world": [
+        0.14,
+        -0.242487,
+        0.58
+      ]
+    },
+    {
+      "name": "top_v23",
+      "world": [
+        0.242487,
+        -0.14,
+        0.58
+      ]
+    },
+    {
+      "name": "topwater_v0",
+      "world": [
+        0.23,
+        0.0,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v1",
+      "world": [
+        0.199186,
+        0.115,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v2",
+      "world": [
+        0.115,
+        0.199186,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v3",
+      "world": [
+        0.0,
+        0.23,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v4",
+      "world": [
+        -0.115,
+        0.199186,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v5",
+      "world": [
+        -0.199186,
+        0.115,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v6",
+      "world": [
+        -0.23,
+        0.0,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v7",
+      "world": [
+        -0.199186,
+        -0.115,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v8",
+      "world": [
+        -0.115,
+        -0.199186,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v9",
+      "world": [
+        -0.0,
+        -0.23,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v10",
+      "world": [
+        0.115,
+        -0.199186,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v11",
+      "world": [
+        0.199186,
+        -0.115,
+        0.56
+      ]
+    },
+    {
+      "name": "topwater_v12",
+      "world": [
+        0.23,
+        0.0,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v13",
+      "world": [
+        0.199186,
+        0.115,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v14",
+      "world": [
+        0.115,
+        0.199186,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v15",
+      "world": [
+        0.0,
+        0.23,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v16",
+      "world": [
+        -0.115,
+        0.199186,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v17",
+      "world": [
+        -0.199186,
+        0.115,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v18",
+      "world": [
+        -0.23,
+        0.0,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v19",
+      "world": [
+        -0.199186,
+        -0.115,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v20",
+      "world": [
+        -0.115,
+        -0.199186,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v21",
+      "world": [
+        -0.0,
+        -0.23,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v22",
+      "world": [
+        0.115,
+        -0.199186,
+        0.57
+      ]
+    },
+    {
+      "name": "topwater_v23",
+      "world": [
+        0.199186,
+        -0.115,
+        0.57
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v0",
+        "plinth_v3",
+        "plinth_v2",
+        "plinth_v1"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v4",
+        "plinth_v5",
+        "plinth_v6",
+        "plinth_v7"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v0",
+        "plinth_v1",
+        "plinth_v5",
+        "plinth_v4"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v1",
+        "plinth_v2",
+        "plinth_v6",
+        "plinth_v5"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v2",
+        "plinth_v3",
+        "plinth_v7",
+        "plinth_v6"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v3",
+        "plinth_v0",
+        "plinth_v4",
+        "plinth_v7"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v0",
+        "basin_v1",
+        "basin_v13",
+        "basin_v12"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v1",
+        "basin_v2",
+        "basin_v14",
+        "basin_v13"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v2",
+        "basin_v3",
+        "basin_v15",
+        "basin_v14"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v3",
+        "basin_v4",
+        "basin_v16",
+        "basin_v15"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v4",
+        "basin_v5",
+        "basin_v17",
+        "basin_v16"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v5",
+        "basin_v6",
+        "basin_v18",
+        "basin_v17"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v6",
+        "basin_v7",
+        "basin_v19",
+        "basin_v18"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v7",
+        "basin_v8",
+        "basin_v20",
+        "basin_v19"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v8",
+        "basin_v9",
+        "basin_v21",
+        "basin_v20"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v9",
+        "basin_v10",
+        "basin_v22",
+        "basin_v21"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v10",
+        "basin_v11",
+        "basin_v23",
+        "basin_v22"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v11",
+        "basin_v0",
+        "basin_v12",
+        "basin_v23"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v11",
+        "basin_v10",
+        "basin_v9",
+        "basin_v8",
+        "basin_v7",
+        "basin_v6",
+        "basin_v5",
+        "basin_v4",
+        "basin_v3",
+        "basin_v2",
+        "basin_v1",
+        "basin_v0"
+      ]
+    },
+    {
+      "name": "basin",
+      "vertex_names": [
+        "basin_v12",
+        "basin_v13",
+        "basin_v14",
+        "basin_v15",
+        "basin_v16",
+        "basin_v17",
+        "basin_v18",
+        "basin_v19",
+        "basin_v20",
+        "basin_v21",
+        "basin_v22",
+        "basin_v23"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v0",
+        "water_v1",
+        "water_v13",
+        "water_v12"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v1",
+        "water_v2",
+        "water_v14",
+        "water_v13"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v2",
+        "water_v3",
+        "water_v15",
+        "water_v14"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v3",
+        "water_v4",
+        "water_v16",
+        "water_v15"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v4",
+        "water_v5",
+        "water_v17",
+        "water_v16"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v5",
+        "water_v6",
+        "water_v18",
+        "water_v17"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v6",
+        "water_v7",
+        "water_v19",
+        "water_v18"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v7",
+        "water_v8",
+        "water_v20",
+        "water_v19"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v8",
+        "water_v9",
+        "water_v21",
+        "water_v20"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v9",
+        "water_v10",
+        "water_v22",
+        "water_v21"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v10",
+        "water_v11",
+        "water_v23",
+        "water_v22"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v11",
+        "water_v0",
+        "water_v12",
+        "water_v23"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v11",
+        "water_v10",
+        "water_v9",
+        "water_v8",
+        "water_v7",
+        "water_v6",
+        "water_v5",
+        "water_v4",
+        "water_v3",
+        "water_v2",
+        "water_v1",
+        "water_v0"
+      ]
+    },
+    {
+      "name": "water",
+      "vertex_names": [
+        "water_v12",
+        "water_v13",
+        "water_v14",
+        "water_v15",
+        "water_v16",
+        "water_v17",
+        "water_v18",
+        "water_v19",
+        "water_v20",
+        "water_v21",
+        "water_v22",
+        "water_v23"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v0",
+        "column_v1",
+        "column_v9",
+        "column_v8"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v1",
+        "column_v2",
+        "column_v10",
+        "column_v9"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v2",
+        "column_v3",
+        "column_v11",
+        "column_v10"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v3",
+        "column_v4",
+        "column_v12",
+        "column_v11"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v4",
+        "column_v5",
+        "column_v13",
+        "column_v12"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v5",
+        "column_v6",
+        "column_v14",
+        "column_v13"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v6",
+        "column_v7",
+        "column_v15",
+        "column_v14"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v7",
+        "column_v0",
+        "column_v8",
+        "column_v15"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v7",
+        "column_v6",
+        "column_v5",
+        "column_v4",
+        "column_v3",
+        "column_v2",
+        "column_v1",
+        "column_v0"
+      ]
+    },
+    {
+      "name": "column",
+      "vertex_names": [
+        "column_v8",
+        "column_v9",
+        "column_v10",
+        "column_v11",
+        "column_v12",
+        "column_v13",
+        "column_v14",
+        "column_v15"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v0",
+        "top_v1",
+        "top_v13",
+        "top_v12"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v1",
+        "top_v2",
+        "top_v14",
+        "top_v13"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v2",
+        "top_v3",
+        "top_v15",
+        "top_v14"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v3",
+        "top_v4",
+        "top_v16",
+        "top_v15"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v4",
+        "top_v5",
+        "top_v17",
+        "top_v16"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v5",
+        "top_v6",
+        "top_v18",
+        "top_v17"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v6",
+        "top_v7",
+        "top_v19",
+        "top_v18"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v7",
+        "top_v8",
+        "top_v20",
+        "top_v19"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v8",
+        "top_v9",
+        "top_v21",
+        "top_v20"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v9",
+        "top_v10",
+        "top_v22",
+        "top_v21"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v10",
+        "top_v11",
+        "top_v23",
+        "top_v22"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v11",
+        "top_v0",
+        "top_v12",
+        "top_v23"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v11",
+        "top_v10",
+        "top_v9",
+        "top_v8",
+        "top_v7",
+        "top_v6",
+        "top_v5",
+        "top_v4",
+        "top_v3",
+        "top_v2",
+        "top_v1",
+        "top_v0"
+      ]
+    },
+    {
+      "name": "top",
+      "vertex_names": [
+        "top_v12",
+        "top_v13",
+        "top_v14",
+        "top_v15",
+        "top_v16",
+        "top_v17",
+        "top_v18",
+        "top_v19",
+        "top_v20",
+        "top_v21",
+        "top_v22",
+        "top_v23"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v0",
+        "topwater_v1",
+        "topwater_v13",
+        "topwater_v12"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v1",
+        "topwater_v2",
+        "topwater_v14",
+        "topwater_v13"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v2",
+        "topwater_v3",
+        "topwater_v15",
+        "topwater_v14"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v3",
+        "topwater_v4",
+        "topwater_v16",
+        "topwater_v15"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v4",
+        "topwater_v5",
+        "topwater_v17",
+        "topwater_v16"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v5",
+        "topwater_v6",
+        "topwater_v18",
+        "topwater_v17"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v6",
+        "topwater_v7",
+        "topwater_v19",
+        "topwater_v18"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v7",
+        "topwater_v8",
+        "topwater_v20",
+        "topwater_v19"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v8",
+        "topwater_v9",
+        "topwater_v21",
+        "topwater_v20"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v9",
+        "topwater_v10",
+        "topwater_v22",
+        "topwater_v21"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v10",
+        "topwater_v11",
+        "topwater_v23",
+        "topwater_v22"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v11",
+        "topwater_v0",
+        "topwater_v12",
+        "topwater_v23"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v11",
+        "topwater_v10",
+        "topwater_v9",
+        "topwater_v8",
+        "topwater_v7",
+        "topwater_v6",
+        "topwater_v5",
+        "topwater_v4",
+        "topwater_v3",
+        "topwater_v2",
+        "topwater_v1",
+        "topwater_v0"
+      ]
+    },
+    {
+      "name": "topwater",
+      "vertex_names": [
+        "topwater_v12",
+        "topwater_v13",
+        "topwater_v14",
+        "topwater_v15",
+        "topwater_v16",
+        "topwater_v17",
+        "topwater_v18",
+        "topwater_v19",
+        "topwater_v20",
+        "topwater_v21",
+        "topwater_v22",
+        "topwater_v23"
+      ]
+    }
+  ]
+}

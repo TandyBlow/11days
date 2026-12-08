@@ -1,25 +1,28 @@
 {
   "name": "Resident_03",
-  "plan": "ArtSource/R38Plane/r03_plan.json",
+  "spec": "Tools/r42_p3_specs.py",
   "canvas": [
     640,
     752
   ],
   "pixels_per_unit": 500.0,
+  "footprint_world": 0.8,
+  "kind": "building",
+  "part_count": 15,
   "camera_position": [
-    2.513655,
-    -2.483655,
+    2.498655,
+    -2.498655,
     2.57957
   ],
   "camera_matrix_world": [
     0.70710677,
     -0.35355338,
     0.61237246,
-    2.51365519,
+    2.49865508,
     0.70710677,
     0.35355335,
     -0.61237246,
-    -2.48365498,
+    -2.49865508,
     0.0,
     0.86602545,
     0.49999997,
@@ -30,264 +33,1144 @@
     1.0
   ],
   "depth_range": [
-    3.4067,
+    3.623,
     4.8599
   ],
   "vertices": [
     {
-      "name": "gf",
+      "name": "base_v0",
       "world": [
-        0.4000000059604645,
-        0.4000000059604645,
+        -0.4,
+        -0.4,
         0.0
       ]
     },
     {
-      "name": "gl",
+      "name": "base_v1",
       "world": [
-        -0.4000000059604645,
-        0.4000000059604645,
+        0.4,
+        -0.4,
         0.0
       ]
     },
     {
-      "name": "gr",
+      "name": "base_v2",
       "world": [
-        0.4000000059604645,
-        -0.4000000059604645,
+        0.4,
+        0.4,
         0.0
       ]
     },
     {
-      "name": "gb",
+      "name": "base_v3",
       "world": [
-        -0.4000000059604645,
-        -0.4000000059604645,
+        -0.4,
+        0.4,
         0.0
       ]
     },
     {
-      "name": "wl",
+      "name": "base_v4",
       "world": [
-        -0.4000000059604645,
-        0.4000000059604645,
-        0.6000000238418579
+        -0.4,
+        -0.4,
+        0.02
       ]
     },
     {
-      "name": "wf",
+      "name": "base_v5",
       "world": [
-        0.4000000059604645,
-        0.4000000059604645,
-        0.6000000238418579
+        0.4,
+        -0.4,
+        0.02
       ]
     },
     {
-      "name": "wr",
+      "name": "base_v6",
       "world": [
-        0.4000000059604645,
-        -0.4000000059604645,
-        0.6000000238418579
+        0.4,
+        0.4,
+        0.02
       ]
     },
     {
-      "name": "gp",
+      "name": "base_v7",
+      "world": [
+        -0.4,
+        0.4,
+        0.02
+      ]
+    },
+    {
+      "name": "body_v0",
+      "world": [
+        -0.31,
+        -0.29,
+        0.02
+      ]
+    },
+    {
+      "name": "body_v1",
+      "world": [
+        0.31,
+        -0.29,
+        0.02
+      ]
+    },
+    {
+      "name": "body_v2",
+      "world": [
+        0.31,
+        0.29,
+        0.02
+      ]
+    },
+    {
+      "name": "body_v3",
+      "world": [
+        -0.31,
+        0.29,
+        0.02
+      ]
+    },
+    {
+      "name": "body_v4",
+      "world": [
+        -0.31,
+        -0.29,
+        0.52
+      ]
+    },
+    {
+      "name": "body_v5",
+      "world": [
+        0.31,
+        -0.29,
+        0.52
+      ]
+    },
+    {
+      "name": "body_v6",
+      "world": [
+        0.31,
+        0.29,
+        0.52
+      ]
+    },
+    {
+      "name": "body_v7",
+      "world": [
+        -0.31,
+        0.29,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_v0",
+      "world": [
+        0.375,
+        0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_v1",
+      "world": [
+        0.375,
+        -0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_v2",
+      "world": [
+        -0.375,
+        -0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_v3",
+      "world": [
+        -0.375,
+        0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_v4",
       "world": [
         0.0,
-        0.4000000059604645,
-        1.3200000524520874
+        0.355,
+        0.82
       ]
     },
     {
-      "name": "r0",
+      "name": "roof_v5",
       "world": [
         0.0,
-        0.4300000071525574,
-        1.3200000524520874
+        -0.355,
+        0.82
       ]
     },
     {
-      "name": "r1",
+      "name": "roof_gable_v0",
+      "world": [
+        0.375,
+        0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_gable_v1",
+      "world": [
+        0.375,
+        -0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_gable_v2",
+      "world": [
+        -0.375,
+        -0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_gable_v3",
+      "world": [
+        -0.375,
+        0.355,
+        0.52
+      ]
+    },
+    {
+      "name": "roof_gable_v4",
       "world": [
         0.0,
-        -0.4300000071525574,
-        1.3200000524520874
+        0.355,
+        0.82
       ]
     },
     {
-      "name": "e0",
+      "name": "roof_gable_v5",
       "world": [
-        0.4300000071525574,
-        0.4300000071525574,
-        0.6200000047683716
+        0.0,
+        -0.355,
+        0.82
       ]
     },
     {
-      "name": "e1",
+      "name": "chimney_v0",
       "world": [
-        0.4300000071525574,
-        -0.4300000071525574,
-        0.6200000047683716
+        -0.175,
+        0.015,
+        0.58
       ]
     },
     {
-      "name": "st_tl",
+      "name": "chimney_v1",
       "world": [
-        -0.25999999046325684,
-        0.4000000059604645,
-        0.10000000149011612
+        -0.085,
+        0.015,
+        0.58
       ]
     },
     {
-      "name": "st_tr",
+      "name": "chimney_v2",
       "world": [
-        0.019999999552965164,
-        0.4000000059604645,
-        0.10000000149011612
+        -0.085,
+        0.105,
+        0.58
       ]
     },
     {
-      "name": "st_br",
+      "name": "chimney_v3",
       "world": [
-        -0.019999999552965164,
-        0.4699999988079071,
+        -0.175,
+        0.105,
+        0.58
+      ]
+    },
+    {
+      "name": "chimney_v4",
+      "world": [
+        -0.175,
+        0.015,
+        0.82
+      ]
+    },
+    {
+      "name": "chimney_v5",
+      "world": [
+        -0.085,
+        0.015,
+        0.82
+      ]
+    },
+    {
+      "name": "chimney_v6",
+      "world": [
+        -0.085,
+        0.105,
+        0.82
+      ]
+    },
+    {
+      "name": "chimney_v7",
+      "world": [
+        -0.175,
+        0.105,
+        0.82
+      ]
+    },
+    {
+      "name": "door_f_v0",
+      "world": [
+        -0.125,
+        -0.294,
+        0.03
+      ]
+    },
+    {
+      "name": "door_f_v1",
+      "world": [
+        0.025,
+        -0.294,
+        0.03
+      ]
+    },
+    {
+      "name": "door_f_v2",
+      "world": [
+        0.025,
+        -0.294,
+        0.3
+      ]
+    },
+    {
+      "name": "door_f_v3",
+      "world": [
+        -0.125,
+        -0.294,
+        0.3
+      ]
+    },
+    {
+      "name": "door_d_v0",
+      "world": [
+        -0.11,
+        -0.296,
+        0.04
+      ]
+    },
+    {
+      "name": "door_d_v1",
+      "world": [
+        0.01,
+        -0.296,
+        0.04
+      ]
+    },
+    {
+      "name": "door_d_v2",
+      "world": [
+        0.01,
+        -0.296,
+        0.28
+      ]
+    },
+    {
+      "name": "door_d_v3",
+      "world": [
+        -0.11,
+        -0.296,
+        0.28
+      ]
+    },
+    {
+      "name": "step_v0",
+      "world": [
+        -0.13,
+        -0.37,
         0.0
       ]
     },
     {
-      "name": "st_bl",
+      "name": "step_v1",
       "world": [
-        -0.30000001192092896,
-        0.4699999988079071,
+        0.03,
+        -0.37,
         0.0
       ]
     },
     {
-      "name": "cs0",
+      "name": "step_v2",
       "world": [
-        -0.09700000286102295,
-        0.3869999945163727,
-        1.159999966621399
+        0.03,
+        -0.29,
+        0.0
       ]
     },
     {
-      "name": "cs1",
+      "name": "step_v3",
       "world": [
-        -0.003000000026077032,
-        0.2930000126361847,
-        1.159999966621399
+        -0.13,
+        -0.29,
+        0.0
       ]
     },
     {
-      "name": "cs2",
+      "name": "step_v4",
       "world": [
-        -0.003000000026077032,
-        0.2930000126361847,
-        1.4199999570846558
+        -0.13,
+        -0.37,
+        0.04
       ]
     },
     {
-      "name": "cs3",
+      "name": "step_v5",
       "world": [
-        -0.09700000286102295,
-        0.3869999945163727,
-        1.4199999570846558
+        0.03,
+        -0.37,
+        0.04
       ]
     },
     {
-      "name": "cb0",
+      "name": "step_v6",
       "world": [
-        -0.057999998331069946,
-        0.20800000429153442,
-        1.2599999904632568
+        0.03,
+        -0.29,
+        0.04
       ]
     },
     {
-      "name": "cb1",
+      "name": "step_v7",
       "world": [
-        0.057999998331069946,
-        0.09200000017881393,
-        1.2599999904632568
+        -0.13,
+        -0.29,
+        0.04
       ]
     },
     {
-      "name": "cb2",
+      "name": "win_f_f_v0",
       "world": [
-        0.057999998331069946,
-        0.09200000017881393,
-        1.5800000429153442
+        0.109,
+        -0.294,
+        0.252
       ]
     },
     {
-      "name": "cb3",
+      "name": "win_f_f_v1",
       "world": [
-        -0.057999998331069946,
-        0.20800000429153442,
-        1.5800000429153442
+        0.231,
+        -0.294,
+        0.252
+      ]
+    },
+    {
+      "name": "win_f_f_v2",
+      "world": [
+        0.231,
+        -0.294,
+        0.374
+      ]
+    },
+    {
+      "name": "win_f_f_v3",
+      "world": [
+        0.109,
+        -0.294,
+        0.374
+      ]
+    },
+    {
+      "name": "win_f_g_v0",
+      "world": [
+        0.12,
+        -0.296,
+        0.26
+      ]
+    },
+    {
+      "name": "win_f_g_v1",
+      "world": [
+        0.22,
+        -0.296,
+        0.26
+      ]
+    },
+    {
+      "name": "win_f_g_v2",
+      "world": [
+        0.22,
+        -0.296,
+        0.36
+      ]
+    },
+    {
+      "name": "win_f_g_v3",
+      "world": [
+        0.12,
+        -0.296,
+        0.36
+      ]
+    },
+    {
+      "name": "win_r_f_v0",
+      "world": [
+        0.314,
+        -0.041,
+        0.252
+      ]
+    },
+    {
+      "name": "win_r_f_v1",
+      "world": [
+        0.314,
+        0.081,
+        0.252
+      ]
+    },
+    {
+      "name": "win_r_f_v2",
+      "world": [
+        0.314,
+        0.081,
+        0.374
+      ]
+    },
+    {
+      "name": "win_r_f_v3",
+      "world": [
+        0.314,
+        -0.041,
+        0.374
+      ]
+    },
+    {
+      "name": "win_r_g_v0",
+      "world": [
+        0.316,
+        -0.03,
+        0.26
+      ]
+    },
+    {
+      "name": "win_r_g_v1",
+      "world": [
+        0.316,
+        0.07,
+        0.26
+      ]
+    },
+    {
+      "name": "win_r_g_v2",
+      "world": [
+        0.316,
+        0.07,
+        0.36
+      ]
+    },
+    {
+      "name": "win_r_g_v3",
+      "world": [
+        0.316,
+        -0.03,
+        0.36
+      ]
+    },
+    {
+      "name": "gable_window_v0",
+      "world": [
+        -0.03,
+        -0.296,
+        0.58
+      ]
+    },
+    {
+      "name": "gable_window_v1",
+      "world": [
+        0.03,
+        -0.296,
+        0.58
+      ]
+    },
+    {
+      "name": "gable_window_v2",
+      "world": [
+        0.03,
+        -0.296,
+        0.64
+      ]
+    },
+    {
+      "name": "gable_window_v3",
+      "world": [
+        -0.03,
+        -0.296,
+        0.64
+      ]
+    },
+    {
+      "name": "eave_l_v0",
+      "world": [
+        -0.38,
+        -0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_l_v1",
+      "world": [
+        -0.34,
+        -0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_l_v2",
+      "world": [
+        -0.34,
+        0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_l_v3",
+      "world": [
+        -0.38,
+        0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_l_v4",
+      "world": [
+        -0.38,
+        -0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_l_v5",
+      "world": [
+        -0.34,
+        -0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_l_v6",
+      "world": [
+        -0.34,
+        0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_l_v7",
+      "world": [
+        -0.38,
+        0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_r_v0",
+      "world": [
+        0.34,
+        -0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_r_v1",
+      "world": [
+        0.38,
+        -0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_r_v2",
+      "world": [
+        0.38,
+        0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_r_v3",
+      "world": [
+        0.34,
+        0.35,
+        0.48
+      ]
+    },
+    {
+      "name": "eave_r_v4",
+      "world": [
+        0.34,
+        -0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_r_v5",
+      "world": [
+        0.38,
+        -0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_r_v6",
+      "world": [
+        0.38,
+        0.35,
+        0.52
+      ]
+    },
+    {
+      "name": "eave_r_v7",
+      "world": [
+        0.34,
+        0.35,
+        0.52
       ]
     }
   ],
   "planes": [
     {
-      "name": "left_wall",
+      "name": "base",
       "vertex_names": [
-        "wl",
-        "wf",
-        "gf",
-        "gl"
+        "base_v0",
+        "base_v3",
+        "base_v2",
+        "base_v1"
       ]
     },
     {
-      "name": "left_gable",
+      "name": "base",
       "vertex_names": [
-        "wl",
-        "wf",
-        "gp"
+        "base_v4",
+        "base_v5",
+        "base_v6",
+        "base_v7"
       ]
     },
     {
-      "name": "right_wall",
+      "name": "base",
       "vertex_names": [
-        "wf",
-        "wr",
-        "gr",
-        "gf"
+        "base_v0",
+        "base_v1",
+        "base_v5",
+        "base_v4"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v1",
+        "base_v2",
+        "base_v6",
+        "base_v5"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v2",
+        "base_v3",
+        "base_v7",
+        "base_v6"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v3",
+        "base_v0",
+        "base_v4",
+        "base_v7"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v0",
+        "body_v3",
+        "body_v2",
+        "body_v1"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v4",
+        "body_v5",
+        "body_v6",
+        "body_v7"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v0",
+        "body_v1",
+        "body_v5",
+        "body_v4"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v1",
+        "body_v2",
+        "body_v6",
+        "body_v5"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v2",
+        "body_v3",
+        "body_v7",
+        "body_v6"
+      ]
+    },
+    {
+      "name": "body",
+      "vertex_names": [
+        "body_v3",
+        "body_v0",
+        "body_v4",
+        "body_v7"
+      ]
+    },
+    {
+      "name": "roof",
+      "vertex_names": [
+        "roof_v0",
+        "roof_v4",
+        "roof_v5",
+        "roof_v1"
+      ]
+    },
+    {
+      "name": "roof",
+      "vertex_names": [
+        "roof_v2",
+        "roof_v5",
+        "roof_v4",
+        "roof_v3"
+      ]
+    },
+    {
+      "name": "roof",
+      "vertex_names": [
+        "roof_v0",
+        "roof_v1",
+        "roof_v2",
+        "roof_v3"
+      ]
+    },
+    {
+      "name": "roof_gable",
+      "vertex_names": [
+        "roof_gable_v0",
+        "roof_gable_v3",
+        "roof_gable_v4"
+      ]
+    },
+    {
+      "name": "roof_gable",
+      "vertex_names": [
+        "roof_gable_v2",
+        "roof_gable_v1",
+        "roof_gable_v5"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v0",
+        "chimney_v3",
+        "chimney_v2",
+        "chimney_v1"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v4",
+        "chimney_v5",
+        "chimney_v6",
+        "chimney_v7"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v0",
+        "chimney_v1",
+        "chimney_v5",
+        "chimney_v4"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v1",
+        "chimney_v2",
+        "chimney_v6",
+        "chimney_v5"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v2",
+        "chimney_v3",
+        "chimney_v7",
+        "chimney_v6"
+      ]
+    },
+    {
+      "name": "chimney",
+      "vertex_names": [
+        "chimney_v3",
+        "chimney_v0",
+        "chimney_v4",
+        "chimney_v7"
+      ]
+    },
+    {
+      "name": "door_f",
+      "vertex_names": [
+        "door_f_v0",
+        "door_f_v1",
+        "door_f_v2",
+        "door_f_v3"
+      ]
+    },
+    {
+      "name": "door_d",
+      "vertex_names": [
+        "door_d_v0",
+        "door_d_v1",
+        "door_d_v2",
+        "door_d_v3"
       ]
     },
     {
       "name": "step",
       "vertex_names": [
-        "st_tl",
-        "st_tr",
-        "st_br",
-        "st_bl"
+        "step_v0",
+        "step_v3",
+        "step_v2",
+        "step_v1"
       ]
     },
     {
-      "name": "roof_main",
+      "name": "step",
       "vertex_names": [
-        "r0",
-        "r1",
-        "e1",
-        "e0"
+        "step_v4",
+        "step_v5",
+        "step_v6",
+        "step_v7"
       ]
     },
     {
-      "name": "chimney_small",
+      "name": "step",
       "vertex_names": [
-        "cs0",
-        "cs1",
-        "cs2",
-        "cs3"
+        "step_v0",
+        "step_v1",
+        "step_v5",
+        "step_v4"
       ]
     },
     {
-      "name": "chimney_big",
+      "name": "step",
       "vertex_names": [
-        "cb0",
-        "cb1",
-        "cb2",
-        "cb3"
+        "step_v1",
+        "step_v2",
+        "step_v6",
+        "step_v5"
+      ]
+    },
+    {
+      "name": "step",
+      "vertex_names": [
+        "step_v2",
+        "step_v3",
+        "step_v7",
+        "step_v6"
+      ]
+    },
+    {
+      "name": "step",
+      "vertex_names": [
+        "step_v3",
+        "step_v0",
+        "step_v4",
+        "step_v7"
+      ]
+    },
+    {
+      "name": "win_f_f",
+      "vertex_names": [
+        "win_f_f_v0",
+        "win_f_f_v1",
+        "win_f_f_v2",
+        "win_f_f_v3"
+      ]
+    },
+    {
+      "name": "win_f_g",
+      "vertex_names": [
+        "win_f_g_v0",
+        "win_f_g_v1",
+        "win_f_g_v2",
+        "win_f_g_v3"
+      ]
+    },
+    {
+      "name": "win_r_f",
+      "vertex_names": [
+        "win_r_f_v0",
+        "win_r_f_v1",
+        "win_r_f_v2",
+        "win_r_f_v3"
+      ]
+    },
+    {
+      "name": "win_r_g",
+      "vertex_names": [
+        "win_r_g_v0",
+        "win_r_g_v1",
+        "win_r_g_v2",
+        "win_r_g_v3"
+      ]
+    },
+    {
+      "name": "gable_window",
+      "vertex_names": [
+        "gable_window_v0",
+        "gable_window_v1",
+        "gable_window_v2",
+        "gable_window_v3"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v0",
+        "eave_l_v3",
+        "eave_l_v2",
+        "eave_l_v1"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v4",
+        "eave_l_v5",
+        "eave_l_v6",
+        "eave_l_v7"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v0",
+        "eave_l_v1",
+        "eave_l_v5",
+        "eave_l_v4"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v1",
+        "eave_l_v2",
+        "eave_l_v6",
+        "eave_l_v5"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v2",
+        "eave_l_v3",
+        "eave_l_v7",
+        "eave_l_v6"
+      ]
+    },
+    {
+      "name": "eave_l",
+      "vertex_names": [
+        "eave_l_v3",
+        "eave_l_v0",
+        "eave_l_v4",
+        "eave_l_v7"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v0",
+        "eave_r_v3",
+        "eave_r_v2",
+        "eave_r_v1"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v4",
+        "eave_r_v5",
+        "eave_r_v6",
+        "eave_r_v7"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v0",
+        "eave_r_v1",
+        "eave_r_v5",
+        "eave_r_v4"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v1",
+        "eave_r_v2",
+        "eave_r_v6",
+        "eave_r_v5"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v2",
+        "eave_r_v3",
+        "eave_r_v7",
+        "eave_r_v6"
+      ]
+    },
+    {
+      "name": "eave_r",
+      "vertex_names": [
+        "eave_r_v3",
+        "eave_r_v0",
+        "eave_r_v4",
+        "eave_r_v7"
       ]
     }
   ]

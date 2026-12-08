@@ -1,0 +1,957 @@
+{
+  "name": "Decoration_01",
+  "spec": "Tools/r42_p3_specs.py",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "footprint_world": 0.4,
+  "kind": "prop",
+  "part_count": 5,
+  "camera_position": [
+    2.448655,
+    -2.448655,
+    2.702044
+  ],
+  "camera_matrix_world": [
+    0.70710677,
+    -0.35355338,
+    0.61237246,
+    2.44865513,
+    0.70710677,
+    0.35355335,
+    -0.61237246,
+    -2.44865513,
+    0.0,
+    0.86602545,
+    0.49999997,
+    2.70204425,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "depth_range": [
+    3.9435,
+    4.6149
+  ],
+  "vertices": [
+    {
+      "name": "bed_v0",
+      "world": [
+        -0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "bed_v1",
+      "world": [
+        0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "bed_v2",
+      "world": [
+        0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "bed_v3",
+      "world": [
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "bed_v4",
+      "world": [
+        -0.2,
+        -0.2,
+        0.02
+      ]
+    },
+    {
+      "name": "bed_v5",
+      "world": [
+        0.2,
+        -0.2,
+        0.02
+      ]
+    },
+    {
+      "name": "bed_v6",
+      "world": [
+        0.2,
+        0.2,
+        0.02
+      ]
+    },
+    {
+      "name": "bed_v7",
+      "world": [
+        -0.2,
+        0.2,
+        0.02
+      ]
+    },
+    {
+      "name": "trunk_v0",
+      "world": [
+        -0.025,
+        -0.025,
+        0.02
+      ]
+    },
+    {
+      "name": "trunk_v1",
+      "world": [
+        0.025,
+        -0.025,
+        0.02
+      ]
+    },
+    {
+      "name": "trunk_v2",
+      "world": [
+        0.025,
+        0.025,
+        0.02
+      ]
+    },
+    {
+      "name": "trunk_v3",
+      "world": [
+        -0.025,
+        0.025,
+        0.02
+      ]
+    },
+    {
+      "name": "trunk_v4",
+      "world": [
+        -0.025,
+        -0.025,
+        0.28
+      ]
+    },
+    {
+      "name": "trunk_v5",
+      "world": [
+        0.025,
+        -0.025,
+        0.28
+      ]
+    },
+    {
+      "name": "trunk_v6",
+      "world": [
+        0.025,
+        0.025,
+        0.28
+      ]
+    },
+    {
+      "name": "trunk_v7",
+      "world": [
+        -0.025,
+        0.025,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf1_v0",
+      "world": [
+        0.16,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v1",
+      "world": [
+        0.113137,
+        0.113137,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v2",
+      "world": [
+        0.0,
+        0.16,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v3",
+      "world": [
+        -0.113137,
+        0.113137,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v4",
+      "world": [
+        -0.16,
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v5",
+      "world": [
+        -0.113137,
+        -0.113137,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v6",
+      "world": [
+        -0.0,
+        -0.16,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v7",
+      "world": [
+        0.113137,
+        -0.113137,
+        0.2
+      ]
+    },
+    {
+      "name": "leaf1_v8",
+      "world": [
+        0.16,
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v9",
+      "world": [
+        0.113137,
+        0.113137,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v10",
+      "world": [
+        0.0,
+        0.16,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v11",
+      "world": [
+        -0.113137,
+        0.113137,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v12",
+      "world": [
+        -0.16,
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v13",
+      "world": [
+        -0.113137,
+        -0.113137,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v14",
+      "world": [
+        -0.0,
+        -0.16,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf1_v15",
+      "world": [
+        0.113137,
+        -0.113137,
+        0.4
+      ]
+    },
+    {
+      "name": "leaf2_v0",
+      "world": [
+        0.06,
+        0.04,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v1",
+      "world": [
+        0.024853,
+        0.124853,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v2",
+      "world": [
+        -0.06,
+        0.16,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v3",
+      "world": [
+        -0.144853,
+        0.124853,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v4",
+      "world": [
+        -0.18,
+        0.04,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v5",
+      "world": [
+        -0.144853,
+        -0.044853,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v6",
+      "world": [
+        -0.06,
+        -0.08,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v7",
+      "world": [
+        0.024853,
+        -0.044853,
+        0.3
+      ]
+    },
+    {
+      "name": "leaf2_v8",
+      "world": [
+        0.06,
+        0.04,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v9",
+      "world": [
+        0.024853,
+        0.124853,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v10",
+      "world": [
+        -0.06,
+        0.16,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v11",
+      "world": [
+        -0.144853,
+        0.124853,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v12",
+      "world": [
+        -0.18,
+        0.04,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v13",
+      "world": [
+        -0.144853,
+        -0.044853,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v14",
+      "world": [
+        -0.06,
+        -0.08,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf2_v15",
+      "world": [
+        0.024853,
+        -0.044853,
+        0.48
+      ]
+    },
+    {
+      "name": "leaf3_v0",
+      "world": [
+        0.18,
+        -0.03,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v1",
+      "world": [
+        0.147782,
+        0.047782,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v2",
+      "world": [
+        0.07,
+        0.08,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v3",
+      "world": [
+        -0.007782,
+        0.047782,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v4",
+      "world": [
+        -0.04,
+        -0.03,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v5",
+      "world": [
+        -0.007782,
+        -0.107782,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v6",
+      "world": [
+        0.07,
+        -0.14,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v7",
+      "world": [
+        0.147782,
+        -0.107782,
+        0.28
+      ]
+    },
+    {
+      "name": "leaf3_v8",
+      "world": [
+        0.18,
+        -0.03,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v9",
+      "world": [
+        0.147782,
+        0.047782,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v10",
+      "world": [
+        0.07,
+        0.08,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v11",
+      "world": [
+        -0.007782,
+        0.047782,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v12",
+      "world": [
+        -0.04,
+        -0.03,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v13",
+      "world": [
+        -0.007782,
+        -0.107782,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v14",
+      "world": [
+        0.07,
+        -0.14,
+        0.46
+      ]
+    },
+    {
+      "name": "leaf3_v15",
+      "world": [
+        0.147782,
+        -0.107782,
+        0.46
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v0",
+        "bed_v3",
+        "bed_v2",
+        "bed_v1"
+      ]
+    },
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v4",
+        "bed_v5",
+        "bed_v6",
+        "bed_v7"
+      ]
+    },
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v0",
+        "bed_v1",
+        "bed_v5",
+        "bed_v4"
+      ]
+    },
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v1",
+        "bed_v2",
+        "bed_v6",
+        "bed_v5"
+      ]
+    },
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v2",
+        "bed_v3",
+        "bed_v7",
+        "bed_v6"
+      ]
+    },
+    {
+      "name": "bed",
+      "vertex_names": [
+        "bed_v3",
+        "bed_v0",
+        "bed_v4",
+        "bed_v7"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v0",
+        "trunk_v3",
+        "trunk_v2",
+        "trunk_v1"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v4",
+        "trunk_v5",
+        "trunk_v6",
+        "trunk_v7"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v0",
+        "trunk_v1",
+        "trunk_v5",
+        "trunk_v4"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v1",
+        "trunk_v2",
+        "trunk_v6",
+        "trunk_v5"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v2",
+        "trunk_v3",
+        "trunk_v7",
+        "trunk_v6"
+      ]
+    },
+    {
+      "name": "trunk",
+      "vertex_names": [
+        "trunk_v3",
+        "trunk_v0",
+        "trunk_v4",
+        "trunk_v7"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v0",
+        "leaf1_v1",
+        "leaf1_v9",
+        "leaf1_v8"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v1",
+        "leaf1_v2",
+        "leaf1_v10",
+        "leaf1_v9"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v2",
+        "leaf1_v3",
+        "leaf1_v11",
+        "leaf1_v10"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v3",
+        "leaf1_v4",
+        "leaf1_v12",
+        "leaf1_v11"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v4",
+        "leaf1_v5",
+        "leaf1_v13",
+        "leaf1_v12"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v5",
+        "leaf1_v6",
+        "leaf1_v14",
+        "leaf1_v13"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v6",
+        "leaf1_v7",
+        "leaf1_v15",
+        "leaf1_v14"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v7",
+        "leaf1_v0",
+        "leaf1_v8",
+        "leaf1_v15"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v7",
+        "leaf1_v6",
+        "leaf1_v5",
+        "leaf1_v4",
+        "leaf1_v3",
+        "leaf1_v2",
+        "leaf1_v1",
+        "leaf1_v0"
+      ]
+    },
+    {
+      "name": "leaf1",
+      "vertex_names": [
+        "leaf1_v8",
+        "leaf1_v9",
+        "leaf1_v10",
+        "leaf1_v11",
+        "leaf1_v12",
+        "leaf1_v13",
+        "leaf1_v14",
+        "leaf1_v15"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v0",
+        "leaf2_v1",
+        "leaf2_v9",
+        "leaf2_v8"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v1",
+        "leaf2_v2",
+        "leaf2_v10",
+        "leaf2_v9"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v2",
+        "leaf2_v3",
+        "leaf2_v11",
+        "leaf2_v10"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v3",
+        "leaf2_v4",
+        "leaf2_v12",
+        "leaf2_v11"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v4",
+        "leaf2_v5",
+        "leaf2_v13",
+        "leaf2_v12"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v5",
+        "leaf2_v6",
+        "leaf2_v14",
+        "leaf2_v13"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v6",
+        "leaf2_v7",
+        "leaf2_v15",
+        "leaf2_v14"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v7",
+        "leaf2_v0",
+        "leaf2_v8",
+        "leaf2_v15"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v7",
+        "leaf2_v6",
+        "leaf2_v5",
+        "leaf2_v4",
+        "leaf2_v3",
+        "leaf2_v2",
+        "leaf2_v1",
+        "leaf2_v0"
+      ]
+    },
+    {
+      "name": "leaf2",
+      "vertex_names": [
+        "leaf2_v8",
+        "leaf2_v9",
+        "leaf2_v10",
+        "leaf2_v11",
+        "leaf2_v12",
+        "leaf2_v13",
+        "leaf2_v14",
+        "leaf2_v15"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v0",
+        "leaf3_v1",
+        "leaf3_v9",
+        "leaf3_v8"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v1",
+        "leaf3_v2",
+        "leaf3_v10",
+        "leaf3_v9"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v2",
+        "leaf3_v3",
+        "leaf3_v11",
+        "leaf3_v10"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v3",
+        "leaf3_v4",
+        "leaf3_v12",
+        "leaf3_v11"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v4",
+        "leaf3_v5",
+        "leaf3_v13",
+        "leaf3_v12"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v5",
+        "leaf3_v6",
+        "leaf3_v14",
+        "leaf3_v13"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v6",
+        "leaf3_v7",
+        "leaf3_v15",
+        "leaf3_v14"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v7",
+        "leaf3_v0",
+        "leaf3_v8",
+        "leaf3_v15"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v7",
+        "leaf3_v6",
+        "leaf3_v5",
+        "leaf3_v4",
+        "leaf3_v3",
+        "leaf3_v2",
+        "leaf3_v1",
+        "leaf3_v0"
+      ]
+    },
+    {
+      "name": "leaf3",
+      "vertex_names": [
+        "leaf3_v8",
+        "leaf3_v9",
+        "leaf3_v10",
+        "leaf3_v11",
+        "leaf3_v12",
+        "leaf3_v13",
+        "leaf3_v14",
+        "leaf3_v15"
+      ]
+    }
+  ]
+}

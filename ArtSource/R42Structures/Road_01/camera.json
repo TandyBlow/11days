@@ -1,0 +1,987 @@
+{
+  "name": "Road_01",
+  "spec": "Tools/r42_p3_specs.py",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "footprint_world": 0.4,
+  "kind": "ground",
+  "part_count": 8,
+  "camera_position": [
+    2.448655,
+    -2.448655,
+    2.702044
+  ],
+  "camera_matrix_world": [
+    0.70710677,
+    -0.35355338,
+    0.61237246,
+    2.44865513,
+    0.70710677,
+    0.35355335,
+    -0.61237246,
+    -2.44865513,
+    0.0,
+    0.86602545,
+    0.49999997,
+    2.70204425,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "depth_range": [
+    4.0676,
+    4.6149
+  ],
+  "vertices": [
+    {
+      "name": "road_v0",
+      "world": [
+        -0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "road_v1",
+      "world": [
+        0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "road_v2",
+      "world": [
+        0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "road_v3",
+      "world": [
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "road_v4",
+      "world": [
+        -0.2,
+        -0.2,
+        0.01
+      ]
+    },
+    {
+      "name": "road_v5",
+      "world": [
+        0.2,
+        -0.2,
+        0.01
+      ]
+    },
+    {
+      "name": "road_v6",
+      "world": [
+        0.2,
+        0.2,
+        0.01
+      ]
+    },
+    {
+      "name": "road_v7",
+      "world": [
+        -0.2,
+        0.2,
+        0.01
+      ]
+    },
+    {
+      "name": "curb_f_v0",
+      "world": [
+        -0.2,
+        0.18,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_f_v1",
+      "world": [
+        0.2,
+        0.18,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_f_v2",
+      "world": [
+        0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_f_v3",
+      "world": [
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_f_v4",
+      "world": [
+        -0.2,
+        0.18,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_f_v5",
+      "world": [
+        0.2,
+        0.18,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_f_v6",
+      "world": [
+        0.2,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_f_v7",
+      "world": [
+        -0.2,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_b_v0",
+      "world": [
+        -0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_b_v1",
+      "world": [
+        0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_b_v2",
+      "world": [
+        0.2,
+        -0.18,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_b_v3",
+      "world": [
+        -0.2,
+        -0.18,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_b_v4",
+      "world": [
+        -0.2,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_b_v5",
+      "world": [
+        0.2,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_b_v6",
+      "world": [
+        0.2,
+        -0.18,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_b_v7",
+      "world": [
+        -0.2,
+        -0.18,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_l_v0",
+      "world": [
+        -0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_l_v1",
+      "world": [
+        -0.18,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_l_v2",
+      "world": [
+        -0.18,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_l_v3",
+      "world": [
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_l_v4",
+      "world": [
+        -0.2,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_l_v5",
+      "world": [
+        -0.18,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_l_v6",
+      "world": [
+        -0.18,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_l_v7",
+      "world": [
+        -0.2,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_r_v0",
+      "world": [
+        0.18,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_r_v1",
+      "world": [
+        0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_r_v2",
+      "world": [
+        0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_r_v3",
+      "world": [
+        0.18,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "name": "curb_r_v4",
+      "world": [
+        0.18,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_r_v5",
+      "world": [
+        0.2,
+        -0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_r_v6",
+      "world": [
+        0.2,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "curb_r_v7",
+      "world": [
+        0.18,
+        0.2,
+        0.035
+      ]
+    },
+    {
+      "name": "stone0_v0",
+      "world": [
+        -0.13,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone0_v1",
+      "world": [
+        -0.07,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone0_v2",
+      "world": [
+        -0.07,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone0_v3",
+      "world": [
+        -0.13,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone0_v4",
+      "world": [
+        -0.13,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone0_v5",
+      "world": [
+        -0.07,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone0_v6",
+      "world": [
+        -0.07,
+        0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone0_v7",
+      "world": [
+        -0.13,
+        0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone1_v0",
+      "world": [
+        -0.03,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone1_v1",
+      "world": [
+        0.03,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone1_v2",
+      "world": [
+        0.03,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone1_v3",
+      "world": [
+        -0.03,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone1_v4",
+      "world": [
+        -0.03,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone1_v5",
+      "world": [
+        0.03,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone1_v6",
+      "world": [
+        0.03,
+        0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone1_v7",
+      "world": [
+        -0.03,
+        0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone2_v0",
+      "world": [
+        0.07,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone2_v1",
+      "world": [
+        0.13,
+        -0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone2_v2",
+      "world": [
+        0.13,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone2_v3",
+      "world": [
+        0.07,
+        0.06,
+        0.01
+      ]
+    },
+    {
+      "name": "stone2_v4",
+      "world": [
+        0.07,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone2_v5",
+      "world": [
+        0.13,
+        -0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone2_v6",
+      "world": [
+        0.13,
+        0.06,
+        0.02
+      ]
+    },
+    {
+      "name": "stone2_v7",
+      "world": [
+        0.07,
+        0.06,
+        0.02
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v0",
+        "road_v3",
+        "road_v2",
+        "road_v1"
+      ]
+    },
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v4",
+        "road_v5",
+        "road_v6",
+        "road_v7"
+      ]
+    },
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v0",
+        "road_v1",
+        "road_v5",
+        "road_v4"
+      ]
+    },
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v1",
+        "road_v2",
+        "road_v6",
+        "road_v5"
+      ]
+    },
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v2",
+        "road_v3",
+        "road_v7",
+        "road_v6"
+      ]
+    },
+    {
+      "name": "road",
+      "vertex_names": [
+        "road_v3",
+        "road_v0",
+        "road_v4",
+        "road_v7"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v0",
+        "curb_f_v3",
+        "curb_f_v2",
+        "curb_f_v1"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v4",
+        "curb_f_v5",
+        "curb_f_v6",
+        "curb_f_v7"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v0",
+        "curb_f_v1",
+        "curb_f_v5",
+        "curb_f_v4"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v1",
+        "curb_f_v2",
+        "curb_f_v6",
+        "curb_f_v5"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v2",
+        "curb_f_v3",
+        "curb_f_v7",
+        "curb_f_v6"
+      ]
+    },
+    {
+      "name": "curb_f",
+      "vertex_names": [
+        "curb_f_v3",
+        "curb_f_v0",
+        "curb_f_v4",
+        "curb_f_v7"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v0",
+        "curb_b_v3",
+        "curb_b_v2",
+        "curb_b_v1"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v4",
+        "curb_b_v5",
+        "curb_b_v6",
+        "curb_b_v7"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v0",
+        "curb_b_v1",
+        "curb_b_v5",
+        "curb_b_v4"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v1",
+        "curb_b_v2",
+        "curb_b_v6",
+        "curb_b_v5"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v2",
+        "curb_b_v3",
+        "curb_b_v7",
+        "curb_b_v6"
+      ]
+    },
+    {
+      "name": "curb_b",
+      "vertex_names": [
+        "curb_b_v3",
+        "curb_b_v0",
+        "curb_b_v4",
+        "curb_b_v7"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v0",
+        "curb_l_v3",
+        "curb_l_v2",
+        "curb_l_v1"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v4",
+        "curb_l_v5",
+        "curb_l_v6",
+        "curb_l_v7"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v0",
+        "curb_l_v1",
+        "curb_l_v5",
+        "curb_l_v4"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v1",
+        "curb_l_v2",
+        "curb_l_v6",
+        "curb_l_v5"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v2",
+        "curb_l_v3",
+        "curb_l_v7",
+        "curb_l_v6"
+      ]
+    },
+    {
+      "name": "curb_l",
+      "vertex_names": [
+        "curb_l_v3",
+        "curb_l_v0",
+        "curb_l_v4",
+        "curb_l_v7"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v0",
+        "curb_r_v3",
+        "curb_r_v2",
+        "curb_r_v1"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v4",
+        "curb_r_v5",
+        "curb_r_v6",
+        "curb_r_v7"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v0",
+        "curb_r_v1",
+        "curb_r_v5",
+        "curb_r_v4"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v1",
+        "curb_r_v2",
+        "curb_r_v6",
+        "curb_r_v5"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v2",
+        "curb_r_v3",
+        "curb_r_v7",
+        "curb_r_v6"
+      ]
+    },
+    {
+      "name": "curb_r",
+      "vertex_names": [
+        "curb_r_v3",
+        "curb_r_v0",
+        "curb_r_v4",
+        "curb_r_v7"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v0",
+        "stone0_v3",
+        "stone0_v2",
+        "stone0_v1"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v4",
+        "stone0_v5",
+        "stone0_v6",
+        "stone0_v7"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v0",
+        "stone0_v1",
+        "stone0_v5",
+        "stone0_v4"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v1",
+        "stone0_v2",
+        "stone0_v6",
+        "stone0_v5"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v2",
+        "stone0_v3",
+        "stone0_v7",
+        "stone0_v6"
+      ]
+    },
+    {
+      "name": "stone0",
+      "vertex_names": [
+        "stone0_v3",
+        "stone0_v0",
+        "stone0_v4",
+        "stone0_v7"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v0",
+        "stone1_v3",
+        "stone1_v2",
+        "stone1_v1"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v4",
+        "stone1_v5",
+        "stone1_v6",
+        "stone1_v7"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v0",
+        "stone1_v1",
+        "stone1_v5",
+        "stone1_v4"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v1",
+        "stone1_v2",
+        "stone1_v6",
+        "stone1_v5"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v2",
+        "stone1_v3",
+        "stone1_v7",
+        "stone1_v6"
+      ]
+    },
+    {
+      "name": "stone1",
+      "vertex_names": [
+        "stone1_v3",
+        "stone1_v0",
+        "stone1_v4",
+        "stone1_v7"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v0",
+        "stone2_v3",
+        "stone2_v2",
+        "stone2_v1"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v4",
+        "stone2_v5",
+        "stone2_v6",
+        "stone2_v7"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v0",
+        "stone2_v1",
+        "stone2_v5",
+        "stone2_v4"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v1",
+        "stone2_v2",
+        "stone2_v6",
+        "stone2_v5"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v2",
+        "stone2_v3",
+        "stone2_v7",
+        "stone2_v6"
+      ]
+    },
+    {
+      "name": "stone2",
+      "vertex_names": [
+        "stone2_v3",
+        "stone2_v0",
+        "stone2_v4",
+        "stone2_v7"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1537 @@
+{
+  "name": "Decoration_03",
+  "spec": "Tools/r42_p3_specs.py",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "footprint_world": 1.6,
+  "kind": "prop",
+  "part_count": 9,
+  "camera_position": [
+    2.598655,
+    -2.598655,
+    2.334621
+  ],
+  "camera_matrix_world": [
+    0.70710677,
+    -0.35355338,
+    0.61237246,
+    2.59865522,
+    0.70710677,
+    0.35355335,
+    -0.61237246,
+    -2.59865522,
+    0.0,
+    0.86602545,
+    0.49999997,
+    2.33462095,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "depth_range": [
+    3.2686,
+    5.3498
+  ],
+  "vertices": [
+    {
+      "name": "plinth_v0",
+      "world": [
+        -0.8,
+        -0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v1",
+      "world": [
+        0.8,
+        -0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v2",
+      "world": [
+        0.8,
+        0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v3",
+      "world": [
+        -0.8,
+        0.8,
+        0.0
+      ]
+    },
+    {
+      "name": "plinth_v4",
+      "world": [
+        -0.8,
+        -0.8,
+        0.05
+      ]
+    },
+    {
+      "name": "plinth_v5",
+      "world": [
+        0.8,
+        -0.8,
+        0.05
+      ]
+    },
+    {
+      "name": "plinth_v6",
+      "world": [
+        0.8,
+        0.8,
+        0.05
+      ]
+    },
+    {
+      "name": "plinth_v7",
+      "world": [
+        -0.8,
+        0.8,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v0",
+      "world": [
+        0.55,
+        0.0,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v1",
+      "world": [
+        0.388909,
+        0.388909,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v2",
+      "world": [
+        0.0,
+        0.55,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v3",
+      "world": [
+        -0.388909,
+        0.388909,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v4",
+      "world": [
+        -0.55,
+        0.0,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v5",
+      "world": [
+        -0.388909,
+        -0.388909,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v6",
+      "world": [
+        -0.0,
+        -0.55,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v7",
+      "world": [
+        0.388909,
+        -0.388909,
+        0.05
+      ]
+    },
+    {
+      "name": "base_v8",
+      "world": [
+        0.55,
+        0.0,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v9",
+      "world": [
+        0.388909,
+        0.388909,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v10",
+      "world": [
+        0.0,
+        0.55,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v11",
+      "world": [
+        -0.388909,
+        0.388909,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v12",
+      "world": [
+        -0.55,
+        0.0,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v13",
+      "world": [
+        -0.388909,
+        -0.388909,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v14",
+      "world": [
+        -0.0,
+        -0.55,
+        0.16
+      ]
+    },
+    {
+      "name": "base_v15",
+      "world": [
+        0.388909,
+        -0.388909,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v0",
+      "world": [
+        0.3,
+        0.0,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v1",
+      "world": [
+        0.212132,
+        0.212132,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v2",
+      "world": [
+        0.0,
+        0.3,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v3",
+      "world": [
+        -0.212132,
+        0.212132,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v4",
+      "world": [
+        -0.3,
+        0.0,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v5",
+      "world": [
+        -0.212132,
+        -0.212132,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v6",
+      "world": [
+        -0.0,
+        -0.3,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v7",
+      "world": [
+        0.212132,
+        -0.212132,
+        0.16
+      ]
+    },
+    {
+      "name": "crystal_v8",
+      "world": [
+        0.3,
+        0.0,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v9",
+      "world": [
+        0.212132,
+        0.212132,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v10",
+      "world": [
+        0.0,
+        0.3,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v11",
+      "world": [
+        -0.212132,
+        0.212132,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v12",
+      "world": [
+        -0.3,
+        0.0,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v13",
+      "world": [
+        -0.212132,
+        -0.212132,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v14",
+      "world": [
+        -0.0,
+        -0.3,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal_v15",
+      "world": [
+        0.212132,
+        -0.212132,
+        0.95
+      ]
+    },
+    {
+      "name": "crystal2_v0",
+      "world": [
+        0.18,
+        0.0,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v1",
+      "world": [
+        0.127279,
+        0.127279,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v2",
+      "world": [
+        0.0,
+        0.18,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v3",
+      "world": [
+        -0.127279,
+        0.127279,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v4",
+      "world": [
+        -0.18,
+        0.0,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v5",
+      "world": [
+        -0.127279,
+        -0.127279,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v6",
+      "world": [
+        -0.0,
+        -0.18,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v7",
+      "world": [
+        0.127279,
+        -0.127279,
+        0.55
+      ]
+    },
+    {
+      "name": "crystal2_v8",
+      "world": [
+        0.18,
+        0.0,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v9",
+      "world": [
+        0.127279,
+        0.127279,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v10",
+      "world": [
+        0.0,
+        0.18,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v11",
+      "world": [
+        -0.127279,
+        0.127279,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v12",
+      "world": [
+        -0.18,
+        0.0,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v13",
+      "world": [
+        -0.127279,
+        -0.127279,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v14",
+      "world": [
+        -0.0,
+        -0.18,
+        1.15
+      ]
+    },
+    {
+      "name": "crystal2_v15",
+      "world": [
+        0.127279,
+        -0.127279,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v0",
+      "world": [
+        0.08,
+        0.0,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v1",
+      "world": [
+        0.056569,
+        0.056569,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v2",
+      "world": [
+        0.0,
+        0.08,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v3",
+      "world": [
+        -0.056569,
+        0.056569,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v4",
+      "world": [
+        -0.08,
+        0.0,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v5",
+      "world": [
+        -0.056569,
+        -0.056569,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v6",
+      "world": [
+        -0.0,
+        -0.08,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v7",
+      "world": [
+        0.056569,
+        -0.056569,
+        1.15
+      ]
+    },
+    {
+      "name": "tip_v8",
+      "world": [
+        0.08,
+        0.0,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v9",
+      "world": [
+        0.056569,
+        0.056569,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v10",
+      "world": [
+        0.0,
+        0.08,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v11",
+      "world": [
+        -0.056569,
+        0.056569,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v12",
+      "world": [
+        -0.08,
+        0.0,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v13",
+      "world": [
+        -0.056569,
+        -0.056569,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v14",
+      "world": [
+        -0.0,
+        -0.08,
+        1.3
+      ]
+    },
+    {
+      "name": "tip_v15",
+      "world": [
+        0.056569,
+        -0.056569,
+        1.3
+      ]
+    },
+    {
+      "name": "column0_v0",
+      "world": [
+        -0.54,
+        -0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column0_v1",
+      "world": [
+        -0.46,
+        -0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column0_v2",
+      "world": [
+        -0.46,
+        -0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column0_v3",
+      "world": [
+        -0.54,
+        -0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column0_v4",
+      "world": [
+        -0.54,
+        -0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column0_v5",
+      "world": [
+        -0.46,
+        -0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column0_v6",
+      "world": [
+        -0.46,
+        -0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column0_v7",
+      "world": [
+        -0.54,
+        -0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column1_v0",
+      "world": [
+        0.46,
+        -0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column1_v1",
+      "world": [
+        0.54,
+        -0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column1_v2",
+      "world": [
+        0.54,
+        -0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column1_v3",
+      "world": [
+        0.46,
+        -0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column1_v4",
+      "world": [
+        0.46,
+        -0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column1_v5",
+      "world": [
+        0.54,
+        -0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column1_v6",
+      "world": [
+        0.54,
+        -0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column1_v7",
+      "world": [
+        0.46,
+        -0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column2_v0",
+      "world": [
+        -0.54,
+        0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column2_v1",
+      "world": [
+        -0.46,
+        0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column2_v2",
+      "world": [
+        -0.46,
+        0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column2_v3",
+      "world": [
+        -0.54,
+        0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column2_v4",
+      "world": [
+        -0.54,
+        0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column2_v5",
+      "world": [
+        -0.46,
+        0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column2_v6",
+      "world": [
+        -0.46,
+        0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column2_v7",
+      "world": [
+        -0.54,
+        0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column3_v0",
+      "world": [
+        0.46,
+        0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column3_v1",
+      "world": [
+        0.54,
+        0.46,
+        0.05
+      ]
+    },
+    {
+      "name": "column3_v2",
+      "world": [
+        0.54,
+        0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column3_v3",
+      "world": [
+        0.46,
+        0.54,
+        0.05
+      ]
+    },
+    {
+      "name": "column3_v4",
+      "world": [
+        0.46,
+        0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column3_v5",
+      "world": [
+        0.54,
+        0.46,
+        0.8
+      ]
+    },
+    {
+      "name": "column3_v6",
+      "world": [
+        0.54,
+        0.54,
+        0.8
+      ]
+    },
+    {
+      "name": "column3_v7",
+      "world": [
+        0.46,
+        0.54,
+        0.8
+      ]
+    }
+  ],
+  "planes": [
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v0",
+        "plinth_v3",
+        "plinth_v2",
+        "plinth_v1"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v4",
+        "plinth_v5",
+        "plinth_v6",
+        "plinth_v7"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v0",
+        "plinth_v1",
+        "plinth_v5",
+        "plinth_v4"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v1",
+        "plinth_v2",
+        "plinth_v6",
+        "plinth_v5"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v2",
+        "plinth_v3",
+        "plinth_v7",
+        "plinth_v6"
+      ]
+    },
+    {
+      "name": "plinth",
+      "vertex_names": [
+        "plinth_v3",
+        "plinth_v0",
+        "plinth_v4",
+        "plinth_v7"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v0",
+        "base_v1",
+        "base_v9",
+        "base_v8"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v1",
+        "base_v2",
+        "base_v10",
+        "base_v9"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v2",
+        "base_v3",
+        "base_v11",
+        "base_v10"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v3",
+        "base_v4",
+        "base_v12",
+        "base_v11"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v4",
+        "base_v5",
+        "base_v13",
+        "base_v12"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v5",
+        "base_v6",
+        "base_v14",
+        "base_v13"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v6",
+        "base_v7",
+        "base_v15",
+        "base_v14"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v7",
+        "base_v0",
+        "base_v8",
+        "base_v15"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v7",
+        "base_v6",
+        "base_v5",
+        "base_v4",
+        "base_v3",
+        "base_v2",
+        "base_v1",
+        "base_v0"
+      ]
+    },
+    {
+      "name": "base",
+      "vertex_names": [
+        "base_v8",
+        "base_v9",
+        "base_v10",
+        "base_v11",
+        "base_v12",
+        "base_v13",
+        "base_v14",
+        "base_v15"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v0",
+        "crystal_v1",
+        "crystal_v9",
+        "crystal_v8"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v1",
+        "crystal_v2",
+        "crystal_v10",
+        "crystal_v9"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v2",
+        "crystal_v3",
+        "crystal_v11",
+        "crystal_v10"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v3",
+        "crystal_v4",
+        "crystal_v12",
+        "crystal_v11"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v4",
+        "crystal_v5",
+        "crystal_v13",
+        "crystal_v12"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v5",
+        "crystal_v6",
+        "crystal_v14",
+        "crystal_v13"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v6",
+        "crystal_v7",
+        "crystal_v15",
+        "crystal_v14"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v7",
+        "crystal_v0",
+        "crystal_v8",
+        "crystal_v15"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v7",
+        "crystal_v6",
+        "crystal_v5",
+        "crystal_v4",
+        "crystal_v3",
+        "crystal_v2",
+        "crystal_v1",
+        "crystal_v0"
+      ]
+    },
+    {
+      "name": "crystal",
+      "vertex_names": [
+        "crystal_v8",
+        "crystal_v9",
+        "crystal_v10",
+        "crystal_v11",
+        "crystal_v12",
+        "crystal_v13",
+        "crystal_v14",
+        "crystal_v15"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v0",
+        "crystal2_v1",
+        "crystal2_v9",
+        "crystal2_v8"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v1",
+        "crystal2_v2",
+        "crystal2_v10",
+        "crystal2_v9"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v2",
+        "crystal2_v3",
+        "crystal2_v11",
+        "crystal2_v10"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v3",
+        "crystal2_v4",
+        "crystal2_v12",
+        "crystal2_v11"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v4",
+        "crystal2_v5",
+        "crystal2_v13",
+        "crystal2_v12"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v5",
+        "crystal2_v6",
+        "crystal2_v14",
+        "crystal2_v13"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v6",
+        "crystal2_v7",
+        "crystal2_v15",
+        "crystal2_v14"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v7",
+        "crystal2_v0",
+        "crystal2_v8",
+        "crystal2_v15"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v7",
+        "crystal2_v6",
+        "crystal2_v5",
+        "crystal2_v4",
+        "crystal2_v3",
+        "crystal2_v2",
+        "crystal2_v1",
+        "crystal2_v0"
+      ]
+    },
+    {
+      "name": "crystal2",
+      "vertex_names": [
+        "crystal2_v8",
+        "crystal2_v9",
+        "crystal2_v10",
+        "crystal2_v11",
+        "crystal2_v12",
+        "crystal2_v13",
+        "crystal2_v14",
+        "crystal2_v15"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v0",
+        "tip_v1",
+        "tip_v9",
+        "tip_v8"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v1",
+        "tip_v2",
+        "tip_v10",
+        "tip_v9"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v2",
+        "tip_v3",
+        "tip_v11",
+        "tip_v10"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v3",
+        "tip_v4",
+        "tip_v12",
+        "tip_v11"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v4",
+        "tip_v5",
+        "tip_v13",
+        "tip_v12"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v5",
+        "tip_v6",
+        "tip_v14",
+        "tip_v13"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v6",
+        "tip_v7",
+        "tip_v15",
+        "tip_v14"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v7",
+        "tip_v0",
+        "tip_v8",
+        "tip_v15"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v7",
+        "tip_v6",
+        "tip_v5",
+        "tip_v4",
+        "tip_v3",
+        "tip_v2",
+        "tip_v1",
+        "tip_v0"
+      ]
+    },
+    {
+      "name": "tip",
+      "vertex_names": [
+        "tip_v8",
+        "tip_v9",
+        "tip_v10",
+        "tip_v11",
+        "tip_v12",
+        "tip_v13",
+        "tip_v14",
+        "tip_v15"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v0",
+        "column0_v3",
+        "column0_v2",
+        "column0_v1"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v4",
+        "column0_v5",
+        "column0_v6",
+        "column0_v7"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v0",
+        "column0_v1",
+        "column0_v5",
+        "column0_v4"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v1",
+        "column0_v2",
+        "column0_v6",
+        "column0_v5"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v2",
+        "column0_v3",
+        "column0_v7",
+        "column0_v6"
+      ]
+    },
+    {
+      "name": "column0",
+      "vertex_names": [
+        "column0_v3",
+        "column0_v0",
+        "column0_v4",
+        "column0_v7"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v0",
+        "column1_v3",
+        "column1_v2",
+        "column1_v1"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v4",
+        "column1_v5",
+        "column1_v6",
+        "column1_v7"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v0",
+        "column1_v1",
+        "column1_v5",
+        "column1_v4"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v1",
+        "column1_v2",
+        "column1_v6",
+        "column1_v5"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v2",
+        "column1_v3",
+        "column1_v7",
+        "column1_v6"
+      ]
+    },
+    {
+      "name": "column1",
+      "vertex_names": [
+        "column1_v3",
+        "column1_v0",
+        "column1_v4",
+        "column1_v7"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v0",
+        "column2_v3",
+        "column2_v2",
+        "column2_v1"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v4",
+        "column2_v5",
+        "column2_v6",
+        "column2_v7"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v0",
+        "column2_v1",
+        "column2_v5",
+        "column2_v4"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v1",
+        "column2_v2",
+        "column2_v6",
+        "column2_v5"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v2",
+        "column2_v3",
+        "column2_v7",
+        "column2_v6"
+      ]
+    },
+    {
+      "name": "column2",
+      "vertex_names": [
+        "column2_v3",
+        "column2_v0",
+        "column2_v4",
+        "column2_v7"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v0",
+        "column3_v3",
+        "column3_v2",
+        "column3_v1"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v4",
+        "column3_v5",
+        "column3_v6",
+        "column3_v7"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v0",
+        "column3_v1",
+        "column3_v5",
+        "column3_v4"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v1",
+        "column3_v2",
+        "column3_v6",
+        "column3_v5"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v2",
+        "column3_v3",
+        "column3_v7",
+        "column3_v6"
+      ]
+    },
+    {
+      "name": "column3",
+      "vertex_names": [
+        "column3_v3",
+        "column3_v0",
+        "column3_v4",
+        "column3_v7"
+      ]
+    }
+  ]
+}

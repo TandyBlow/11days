@@ -10,9 +10,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-W, H, PPU = 640, 752, 500.0
+W, H = 640, 752
 REF = (26.565, 153.435)
-FOOT = 0.8 * (2 ** 0.5) * 500.0
 
 
 def angle(dx, dy):
@@ -30,6 +29,10 @@ def main():
     meta = json.load(open(os.path.join(d, "camera.json"), encoding="utf-8"))
     M = np.array(meta["camera_matrix_world"], dtype=float).reshape(4, 4)
     inv = np.linalg.inv(M)
+    PPU = float(meta.get("pixels_per_unit", 500.0))
+    foot = float(meta.get("footprint_world", 0.8))
+    kind = meta.get("kind", "building")
+    FOOT = foot * (2 ** 0.5) * PPU
     verts = {v["name"]: np.array(v["world"], dtype=float) for v in meta["vertices"]}
 
     def project(p):
@@ -38,7 +41,8 @@ def main():
 
     xy = {k: project(v) for k, v in verts.items()}
     ground = [k for k, v in verts.items()
-              if abs(v[2]) < 1e-4 and abs(abs(v[0]) - 0.4) < 1e-3 and abs(abs(v[1]) - 0.4) < 1e-3]
+              if abs(v[2]) < 1e-4 and abs(abs(v[0]) - foot / 2) < 1e-3
+              and abs(abs(v[1]) - foot / 2) < 1e-3]
     if len(ground) < 4:
         ground = [k for k, v in verts.items() if abs(v[2]) < 1e-4]
     gx = [xy[k][0] for k in ground]
@@ -82,7 +86,8 @@ def main():
     max_v = max((e["error"] for e in vert), default=0.0)
     width_err = abs(width - FOOT) / FOOT * 100.0
     anchor_err = math.hypot(ground_center[0] - grid_center[0], ground_center[1] - grid_center[1])
-    ok = (len(horiz) > 0 and len(vert) > 0 and max_h <= 2.0 and max_v <= 1.0
+    ok = (len(horiz) > 0 and (kind == "ground" or len(vert) > 0)
+          and max_h <= 2.0 and max_v <= 1.0
           and width_err <= 2.0 and anchor_err <= 2.0)
 
     # line art for ControlNet: black edges on white
@@ -116,6 +121,8 @@ def main():
 
     res = {
         "name": meta.get("name"), "plan": meta.get("plan"),
+        "kind": kind, "footprint_world": foot,
+        "vertical_applicable": kind != "ground",
         "canvas": [W, H], "pixels_per_unit": PPU,
         "ground_corners": {k: [round(xy[k][0], 2), round(xy[k][1], 2)] for k in ground},
         "front_corner": front,
