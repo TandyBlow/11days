@@ -66,7 +66,7 @@ C1 与 C3 的 alpha IoU = 1.0（四栋），色彩 MAE 54–73；说明两条路
 
 说明：P99 的 20–54 ms 是少量顿帧（GC/加载），不是持续掉帧；精灵路线 P95 均在 16.67 ms 内。3D 路线在 120 栋时 CPU render 线程 19.6 ms，已超过 60FPS 预算。测量为编辑器 Play Mode，玩家构建通常更快（R42 构建版 57 栋 avg 1.21 ms），因此上述数字是保守上界。
 
-构建版 `Builds/Windows_R43` 可用 `-r43c1` / `-r43c3` 预览候选；`-batchmode -r41density 120` 的构建版读数为 avg 0.32 ms，但 `gpuMs=0`、`Screen=1422×693`、截图为空白，判定为无窗口/无真实呈现，不作为 1080p 证据（`perf/perf_build_batchmode_c1_120.txt` 仅留档）。60FPS 结论基于编辑器 1080p RT 的 avg/P95。
+构建版 `Builds/Windows_R43` 可用 `-r43c1` / `-r43c3` 预览候选；`-batchmode -r41density 120` 的构建版读数为 avg 0.32 ms，但 `gpuMs=0`、`Screen=1422×693`、截图为空白，判定为无窗口/无真实呈现，不作为 1080p 证据（`perf/perf_build_batchmode_c1_120.txt` 仅留档）。60FPS 结论基于编辑器 1080p RT 的 avg/P95。运行时替换已在编辑器 Play Mode 验证：四栋根 SpriteRenderer 的纹理分别为 `c1_bungalow` / `c1_hut` / `c1_shop` / `c1_tower`。
 
 ## 功能回归
 
