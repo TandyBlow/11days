@@ -1,0 +1,17 @@
+{
+  "output_mode": "RGB",
+  "output_size": [
+    640,
+    752
+  ],
+  "corner_background_rgb": [
+    47,
+    27,
+    16
+  ],
+  "foreground_pixels": 213669,
+  "block_alpha_pixels": 209623,
+  "foreground_vs_block_iou": 0.9811,
+  "verdict": "rejected",
+  "reason": "silhouette follows the plan (IoU 0.981) but the result is a flat two-tone paper cutout: no C9 watercolor texture, no doors/windows/roof tiles, opaque brown background; the plan itself lacks those details"
+}

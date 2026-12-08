@@ -1,0 +1,60 @@
+{
+  "name": "Commercial_05",
+  "plan": "ArtSource/R38Plane/rshop5_plan.json",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_corners": {
+    "ground_front": [
+      594.97,
+      614.02
+    ],
+    "sr_out": [
+      321.0,
+      751.0
+    ],
+    "sr_in": [
+      233.37,
+      742.68
+    ],
+    "sf_in": [
+      537.29,
+      605.7
+    ]
+  },
+  "front_corner": "sr_out",
+  "ground_anchor_px": [
+    321.0,
+    751.0
+  ],
+  "ground_center_px": [
+    421.66,
+    678.35
+  ],
+  "grid_center_px": [
+    312.12,
+    614.02
+  ],
+  "anchor_error_to_grid_center_px": 127.028,
+  "footprint_width_px": 361.59,
+  "footprint_width_ref_px": 565.69,
+  "footprint_width_error_pct": 36.079,
+  "horizontal_edges": [
+    {
+      "edge": [
+        "ground_front",
+        "sr_out"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    }
+  ],
+  "vertical_edges": [],
+  "max_horizontal_error_deg": 0.0,
+  "max_vertical_error_deg": 0.0,
+  "pass": false
+}

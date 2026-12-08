@@ -1,0 +1,339 @@
+{
+  "name": "Resident_04",
+  "plan": "ArtSource/R38Plane/r04_plan_v3.json",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_corners": {
+    "ground_front": [
+      602.84,
+      609.58
+    ],
+    "g_r": [
+      320.0,
+      751.0
+    ],
+    "g_b": [
+      37.16,
+      609.58
+    ],
+    "g_l": [
+      320.0,
+      468.16
+    ]
+  },
+  "front_corner": "g_r",
+  "ground_anchor_px": [
+    320.0,
+    751.0
+  ],
+  "ground_center_px": [
+    320.0,
+    609.58
+  ],
+  "grid_center_px": [
+    320.0,
+    609.58
+  ],
+  "anchor_error_to_grid_center_px": 0.0,
+  "footprint_width_px": 565.69,
+  "footprint_width_ref_px": 565.69,
+  "footprint_width_error_pct": 0.0,
+  "horizontal_edges": [
+    {
+      "edge": [
+        "a_f",
+        "pf_t"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_l",
+        "pl_t"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_r",
+        "pr_t"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_b",
+        "d_l"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_b",
+        "d_r"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_f",
+        "d_l"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_f",
+        "d_r"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_f2",
+        "d_l2"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_f2",
+        "d_r2"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "g_l",
+        "pl_b"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "g_r",
+        "pr_b"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "ground_front",
+        "pf_b"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pf_b",
+        "pf_bx"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pf_t",
+        "pf_tx"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "sh_bl",
+        "sh_br"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "sh_tl",
+        "sh_tr"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    }
+  ],
+  "vertical_edges": [
+    {
+      "edge": [
+        "a_e",
+        "a_e2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_f",
+        "ground_front"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_l",
+        "a_l2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_l",
+        "g_l"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_m",
+        "a_m2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_r",
+        "a_r2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "a_r",
+        "g_r"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_f",
+        "d_f2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_l",
+        "d_l2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "d_r",
+        "d_r2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pf_b",
+        "pf_t"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pf_bx",
+        "pf_tx"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pl_b",
+        "pl_t"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "pr_b",
+        "pr_t"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "sh_bl",
+        "sh_tl"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "sh_br",
+        "sh_tr"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    }
+  ],
+  "max_horizontal_error_deg": 0.0,
+  "max_vertical_error_deg": 0.0,
+  "pass": true
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Commercial_02",
+  "plan": "ArtSource/R38Plane/rshop2_plan.json",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_corners": {
+    "ground_front": [
+      593.54,
+      609.56
+    ],
+    "gl": [
+      323.35,
+      468.11
+    ],
+    "gr": [
+      302.57,
+      751.0
+    ],
+    "gfl_if": [
+      489.62,
+      615.33
+    ],
+    "gfl_il": [
+      291.02,
+      475.62
+    ],
+    "gfr_ir": [
+      267.93,
+      726.75
+    ],
+    "gfr_if": [
+      485.0,
+      619.95
+    ]
+  },
+  "front_corner": "gr",
+  "ground_anchor_px": [
+    302.57,
+    751.0
+  ],
+  "ground_center_px": [
+    393.29,
+    609.47
+  ],
+  "grid_center_px": [
+    312.96,
+    609.56
+  ],
+  "anchor_error_to_grid_center_px": 80.331,
+  "footprint_width_px": 325.61,
+  "footprint_width_ref_px": 565.69,
+  "footprint_width_error_pct": 42.439,
+  "horizontal_edges": [],
+  "vertical_edges": [],
+  "max_horizontal_error_deg": 0.0,
+  "max_vertical_error_deg": 0.0,
+  "pass": false
+}

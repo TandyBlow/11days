@@ -1,0 +1,187 @@
+{
+  "name": "Resident_03",
+  "plan": "ArtSource/R38Plane/r03_plan.json",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_corners": {
+    "gf": [
+      592.24,
+      609.58
+    ],
+    "gl": [
+      309.39,
+      468.16
+    ],
+    "gr": [
+      309.39,
+      751.0
+    ],
+    "gb": [
+      26.55,
+      609.58
+    ]
+  },
+  "front_corner": "gr",
+  "ground_anchor_px": [
+    309.39,
+    751.0
+  ],
+  "ground_center_px": [
+    309.39,
+    609.58
+  ],
+  "grid_center_px": [
+    309.39,
+    609.58
+  ],
+  "anchor_error_to_grid_center_px": 0.0,
+  "footprint_width_px": 565.69,
+  "footprint_width_ref_px": 565.69,
+  "footprint_width_error_pct": 0.0,
+  "horizontal_edges": [
+    {
+      "edge": [
+        "e0",
+        "e1"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gf",
+        "gl"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gf",
+        "gr"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "r0",
+        "r1"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "st_bl",
+        "st_br"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "st_tl",
+        "st_tr"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "wf",
+        "wl"
+      ],
+      "screen_angle": 153.435,
+      "error_to_26_565": 53.13,
+      "error_to_153_435": 0.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "wf",
+        "wr"
+      ],
+      "screen_angle": 26.565,
+      "error_to_26_565": 0.0,
+      "error_to_153_435": 53.13,
+      "error": 0.0
+    }
+  ],
+  "vertical_edges": [
+    {
+      "edge": [
+        "cb0",
+        "cb3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "cb1",
+        "cb2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "cs0",
+        "cs3"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "cs1",
+        "cs2"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gf",
+        "wf"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gl",
+        "wl"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    },
+    {
+      "edge": [
+        "gr",
+        "wr"
+      ],
+      "screen_angle": 90.0,
+      "error": 0.0
+    }
+  ],
+  "max_horizontal_error_deg": 0.0,
+  "max_vertical_error_deg": 0.0,
+  "pass": true
+}

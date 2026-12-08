@@ -1,0 +1,356 @@
+{
+  "database": [
+    "FarmLand_01",
+    "Resident_01",
+    "Road_01",
+    "Resident_02",
+    "Resident_03",
+    "Resident_04",
+    "Resident_05",
+    "Resident_06",
+    "Commercial_01",
+    "Commercial_02",
+    "Commercial_03",
+    "Commercial_04",
+    "Commercial_05",
+    "Commercial_06",
+    "Decoration_02",
+    "Decoration_01",
+    "Decoration_03",
+    "Decoration_04"
+  ],
+  "data": {
+    "Commercial_01": {
+      "name": "路边摊",
+      "asset": "Assets/Data/Commercial_01.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_1.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_1.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_02": {
+      "name": "小店",
+      "asset": "Assets/Data/Commercial_02.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_2.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_2.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_03": {
+      "name": "中店",
+      "asset": "Assets/Data/Commercial_03.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_3.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_3.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_04": {
+      "name": "鱼店",
+      "asset": "Assets/Data/Commercial_04.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_4.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_4.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_05": {
+      "name": "陶罐店",
+      "asset": "Assets/Data/Commercial_05.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_5.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_5.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_06": {
+      "name": "大店",
+      "asset": "Assets/Data/Commercial_06.asset",
+      "prefab": "Assets/Prefabs/Buildings/Shop_6.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 1,
+      "sprites": [
+        "Assets/Sprites/Shop_6.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Commercial_07": {
+      "name": "Commercial_07",
+      "asset": "Assets/Data/Commercial_07.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Commercial_08": {
+      "name": "Commercial_08",
+      "asset": "Assets/Data/Commercial_08.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Commercial_09": {
+      "name": "Commercial_09",
+      "asset": "Assets/Data/Commercial_09.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Commercial_10": {
+      "name": "Commercial_10",
+      "asset": "Assets/Data/Commercial_10.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 2,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Decoration_01": {
+      "name": "树",
+      "asset": "Assets/Data/Decoration_01.asset",
+      "prefab": "Assets/Prefabs/Buildings/Decoration_01.prefab",
+      "width": 2,
+      "height": 2,
+      "type": 3,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Decoration_01.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Decoration_02": {
+      "name": "喷泉",
+      "asset": "Assets/Data/Decoration_02.asset",
+      "prefab": "Assets/Prefabs/Buildings/Decoration_02.prefab",
+      "width": 8,
+      "height": 8,
+      "type": 3,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Decoration_02.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Decoration_03": {
+      "name": "海洋之心",
+      "asset": "Assets/Data/Decoration_03.asset",
+      "prefab": "Assets/Prefabs/Buildings/Decoration_03.prefab",
+      "width": 8,
+      "height": 8,
+      "type": 3,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Decoration_03.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Decoration_04": {
+      "name": "瞭望塔",
+      "asset": "Assets/Data/Decoration_04.asset",
+      "prefab": "Assets/Prefabs/Buildings/Decoration_04.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 3,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Tower.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "FarmLand_01": {
+      "name": "农田",
+      "asset": "Assets/Data/FarmLand_01.asset",
+      "prefab": "Assets/Prefabs/Buildings/Farmland_00_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 1,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Farmland_00_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "House_Data": {
+      "name": "House",
+      "asset": "Assets/Data/House_Data.asset",
+      "prefab": "Assets/Prefabs/house_sample_1.prefab",
+      "width": 2,
+      "height": 2,
+      "type": 0,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/house_sample_1.png"
+      ]
+    },
+    "Resident_01": {
+      "name": "平房",
+      "asset": "Assets/Data/Resident_01.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_01_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_01_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_02": {
+      "name": "高脚屋",
+      "asset": "Assets/Data/Resident_02.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_02_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_02_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_03": {
+      "name": "石头房",
+      "asset": "Assets/Data/Resident_03.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_03_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_03_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_04": {
+      "name": "塔楼",
+      "asset": "Assets/Data/Resident_04.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_04_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_04_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_05": {
+      "name": "合院",
+      "asset": "Assets/Data/Resident_05.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_05_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_05_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_06": {
+      "name": "大豪斯",
+      "asset": "Assets/Data/Resident_06.asset",
+      "prefab": "Assets/Prefabs/Buildings/Resident_07_final.prefab",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 2,
+      "sprites": [
+        "Assets/Sprites/Resident_07_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    },
+    "Resident_07": {
+      "name": "Resident_07",
+      "asset": "Assets/Data/Resident_07.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Resident_08": {
+      "name": "Resident_08",
+      "asset": "Assets/Data/Resident_08.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Resident_09": {
+      "name": "Resident_09",
+      "asset": "Assets/Data/Resident_09.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Resident_10": {
+      "name": "Resident_10",
+      "asset": "Assets/Data/Resident_10.asset",
+      "prefab": "",
+      "width": 4,
+      "height": 4,
+      "type": 0,
+      "anchors": 0,
+      "sprites": []
+    },
+    "Road_01": {
+      "name": "路",
+      "asset": "Assets/Data/Road_01.asset",
+      "prefab": "Assets/Prefabs/Buildings/Road_01_final.prefab",
+      "width": 2,
+      "height": 2,
+      "type": 4,
+      "anchors": 0,
+      "sprites": [
+        "Assets/Sprites/Road_01_final.png",
+        "Assets/Sprites/bubble.png"
+      ]
+    }
+  },
+  "modeled": [
+    "Commercial_04",
+    "Decoration_04",
+    "Resident_01",
+    "Resident_02"
+  ]
+}

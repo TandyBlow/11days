@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Resident_03",
+    "sprite": "Resident_03_final.png",
+    "pass": true,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 7
+  },
+  {
+    "name": "Resident_04",
+    "sprite": "Resident_04_final.png",
+    "pass": true,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 12
+  },
+  {
+    "name": "Resident_05",
+    "sprite": "Resident_05_final.png",
+    "pass": true,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 9
+  },
+  {
+    "name": "Resident_06",
+    "sprite": "Resident_07_final.png",
+    "pass": false,
+    "base_px": 282.84,
+    "base_err_pct": 50.0,
+    "center_err_px": 135.851,
+    "planes": 5
+  },
+  {
+    "name": "Commercial_01",
+    "sprite": "Shop_1.png",
+    "pass": true,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 9
+  },
+  {
+    "name": "Commercial_02",
+    "sprite": "Shop_2.png",
+    "pass": false,
+    "base_px": 325.61,
+    "base_err_pct": 42.439,
+    "center_err_px": 80.331,
+    "planes": 7
+  },
+  {
+    "name": "Commercial_03",
+    "sprite": "Shop_3.png",
+    "pass": false,
+    "base_px": 1113.92,
+    "base_err_pct": 96.915,
+    "center_err_px": 306.611,
+    "planes": 3
+  },
+  {
+    "name": "Commercial_05",
+    "sprite": "Shop_5.png",
+    "pass": false,
+    "base_px": 361.59,
+    "base_err_pct": 36.079,
+    "center_err_px": 127.028,
+    "planes": 2
+  },
+  {
+    "name": "Commercial_06",
+    "sprite": "Shop_6.png",
+    "pass": true,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 9
+  },
+  {
+    "name": "FarmLand_01",
+    "sprite": "Farmland_00_final.png",
+    "pass": false,
+    "base_px": 565.69,
+    "base_err_pct": 0.0,
+    "center_err_px": 0.0,
+    "planes": 1
+  }
+]
