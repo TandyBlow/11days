@@ -1,0 +1,1517 @@
+Mono path[0] = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/Managed'
+Mono config path = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/MonoBleedingEdge/etc'
+[Physics::Module] Initialized MultithreadedJobDispatcher with 19 workers.
+Initialize engine version: 2022.3.27f1c1 (bafe4098c52b)
+[Subsystems] Discovering subsystems at path D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/UnitySubsystems
+Forcing GfxDevice: Null
+GfxDevice: creating device client; threaded=0; jobified=0
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.103 seconds
+- Finished resetting the current domain, in  0.001 seconds
+ERROR: Shader Sprites/Default shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+Microsoft Media Foundation video decoding to texture disabled: graphics device is Null, only Direct3D 11 and Direct3D 12 (only on desktop) are supported for hardware-accelerated video decoding.
+ERROR: Shader Sprites/Mask shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+UnloadTime: 0.578100 ms
+[BuildAutoPlay] 存档隔离：D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+ERROR: Shader UI/Default shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+ERROR: Shader TextMeshPro/Mobile/Distance Field shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'TextMeshPro/Distance Field' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+ERROR: Shader TextMeshPro/Distance Field shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'TextMeshPro/Distance Field' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 3.600400 ms
+ERROR: Shader UI/DayGradeMultiply shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+ERROR: Shader TextMeshPro/Sprite shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+[AutoPlayer] 存档隔离：D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+[AutoPlayer] start strategy=defense mode=normal seed=0 path=D:\others\TapTapGameJam\11days_2\Acceptance_20261202\logs\strategy_defense_build_s0.csv
+[BuildAutoPlay] strategy=defense run=_build
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 17307.
+Total: 2.232400 ms (FindLiveObjects: 0.618100 ms CreateObjectMapping: 0.064100 ms MarkObjects: 1.517700 ms  DeleteObjects: 0.032200 ms)
+
+游戏存档已加载。
+已从存档加载 16 个已解锁建筑，重建 0 个真建筑。
+中店 未连接道路，功能已禁用。
+中店 进入状态: goodsRequired
+WARNING: Shader Unsupported: 'Day1/CelSprite' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+ERROR: Shader Day1/CelSprite shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'Day1/CelSprite' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+中店 进入状态: goodsRequired
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: goodsRequired
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+ERROR: Shader Hidden/Day1/ColorGrade shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+鱼店 已连接到道路，激活功能。
+鱼店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+正在为所有已加载的建筑更新道路连接...
+中店 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+小店 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 2
+鱼店 进入状态: waiting
+小店 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+陶罐店 未连接道路，功能已禁用。
+陶罐店 进入状态: goodsRequired
+陶罐店 已连接到道路，激活功能。
+陶罐店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 5
+大店 未连接道路，功能已禁用。
+大店 进入状态: goodsRequired
+大店 已连接到道路，激活功能。
+大店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 4
+WARNING: Shader Unsupported: 'Round22/Ocean' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+ERROR: Shader Round22/Ocean shader is not supported on this GPU (none of subshaders/fallbacks are suitable)
+WARNING: Shader Unsupported: 'Round22/Ocean' - All subshaders removed
+WARNING: Shader Did you use #pragma only_renderers and omit this platform?
+WARNING: Shader If subshaders removal was intentional, you may have forgotten turning Fallback off?
+小店 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 1
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 已连接到道路，激活功能。
+石头房 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 5
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+塔楼 未连接道路，功能已禁用。
+塔楼 进入状态: waiting
+塔楼 已连接到道路，激活功能。
+塔楼 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 3
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 进入状态: waiting
+小店 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 19
+小店 卖出了一件商品, 剩余 19
+合院 未连接道路，功能已禁用。
+合院 进入状态: waiting
+合院 已连接到道路，激活功能。
+合院 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 18
+小店 卖出了一件商品, 剩余 18
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 17
+小店 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 16
+大豪斯 未连接道路，功能已禁用。
+大豪斯 进入状态: waiting
+大豪斯 已连接到道路，激活功能。
+大豪斯 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 15
+路边摊 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 15
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 14
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 14
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+石头房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 已连接到道路，激活功能。
+高脚屋 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 13
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 13
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 12
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 12
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 11
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 11
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 已连接到道路，激活功能。
+石头房 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 10
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 10
+小店 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 8
+塔楼 未连接道路，功能已禁用。
+塔楼 进入状态: waiting
+塔楼 已连接到道路，激活功能。
+塔楼 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 6
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 7
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 进入状态: waiting
+小店 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+小店 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 5
+合院 未连接道路，功能已禁用。
+合院 进入状态: waiting
+合院 已连接到道路，激活功能。
+合院 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 19
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 19
+大豪斯 未连接道路，功能已禁用。
+大豪斯 进入状态: waiting
+大豪斯 已连接到道路，激活功能。
+大豪斯 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+大豪斯 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 18
+小店 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 18
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 2
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 已连接到道路，激活功能。
+石头房 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 3
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 4
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+塔楼 未连接道路，功能已禁用。
+塔楼 进入状态: waiting
+塔楼 已连接到道路，激活功能。
+塔楼 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 2
+大豪斯 进入状态: waiting
+合院 未连接道路，功能已禁用。
+合院 进入状态: waiting
+合院 已连接到道路，激活功能。
+合院 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 15
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 6
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 进入状态: waiting
+小店 进入状态: waiting
+小店 进入状态: waiting
+路边摊 进入状态: waiting
+小店 卖出了一件商品, 剩余 15
+小店 卖出了一件商品, 剩余 19
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 19
+大豪斯 未连接道路，功能已禁用。
+大豪斯 进入状态: waiting
+大豪斯 已连接到道路，激活功能。
+大豪斯 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 14
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 14
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 18
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 19
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 5
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 已连接到道路，激活功能。
+高脚屋 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+平房 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 1
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+小店 卖出了一件商品, 剩余 18
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+小店 卖出了一件商品, 剩余 13
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+石头房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+大豪斯 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 17
+小店 卖出了一件商品, 剩余 15
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 13
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 已连接到道路，激活功能。
+石头房 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 12
+小店 卖出了一件商品, 剩余 15
+小店 卖出了一件商品, 剩余 14
+小店 卖出了一件商品, 剩余 18
+小店 卖出了一件商品, 剩余 11
+小店 卖出了一件商品, 剩余 14
+小店 卖出了一件商品, 剩余 13
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 13
+小店 卖出了一件商品, 剩余 10
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+塔楼 未连接道路，功能已禁用。
+塔楼 进入状态: waiting
+塔楼 已连接到道路，激活功能。
+塔楼 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 12
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 12
+小店 卖出了一件商品, 剩余 11
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 3
+大豪斯 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 10
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 11
+大豪斯 进入状态: waiting
+合院 未连接道路，功能已禁用。
+合院 进入状态: waiting
+合院 已连接到道路，激活功能。
+合院 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 10
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 9
+大豪斯 进入状态: rewardsRequired
+大豪斯 未连接道路，功能已禁用。
+大豪斯 进入状态: waiting
+大豪斯 已连接到道路，激活功能。
+大豪斯 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 8
+小店 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 9
+小店 卖出了一件商品, 剩余 12
+小店 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 7
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 已连接到道路，激活功能。
+高脚屋 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 3
+大豪斯 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 8
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 已连接到道路，激活功能。
+石头房 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 3
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 2
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+高脚屋 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+石头房 进入状态: rewardsRequired
+路边摊 卖出了一件商品, 剩余 1
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 3
+大豪斯 进入状态: waiting
+塔楼 未连接道路，功能已禁用。
+塔楼 进入状态: waiting
+塔楼 已连接到道路，激活功能。
+塔楼 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 11
+路边摊 卖出了一件商品, 剩余 7
+小店 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 8
+大豪斯 进入状态: rewardsRequired
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 6
+合院 未连接道路，功能已禁用。
+合院 进入状态: waiting
+合院 已连接到道路，激活功能。
+合院 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 16
+小店 卖出了一件商品, 剩余 3
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+农田 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 1
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 9
+大豪斯 进入状态: rewardsRequired
+小店 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 9
+大豪斯 未连接道路，功能已禁用。
+大豪斯 进入状态: waiting
+大豪斯 已连接到道路，激活功能。
+大豪斯 进入状态: waiting
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 7
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+小店 卖出了一件商品, 剩余 19
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+小店 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 8
+平房 进入状态: waiting
+高脚屋 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+石头房 进入状态: waiting
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 2
+平房 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 4
+小店 卖出了一件商品, 剩余 18
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 8
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 17
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 6
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 已连接到道路，激活功能。
+小店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 16
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 6
+小店 卖出了一件商品, 剩余 15
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 6
+大豪斯 进入状态: rewardsRequired
+大豪斯 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 14
+小店 卖出了一件商品, 剩余 0
+小店 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 6
+中店 未连接道路，功能已禁用。
+中店 进入状态: goodsRequired
+中店 已连接到道路，激活功能。
+中店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+路边摊 卖出了一件商品, 剩余 3
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 4
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 15
+路边摊 卖出了一件商品, 剩余 3
+大豪斯 进入状态: rewardsRequired
+路边摊 卖出了一件商品, 剩余 1
+小店 卖出了一件商品, 剩余 13
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 2
+大豪斯 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 卖出了一件商品, 剩余 3
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+鱼店 已连接到道路，激活功能。
+鱼店 进入状态: goodsRequired
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\save132\savegame.json
+小店 卖出了一件商品, 剩余 12
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+小店 卖出了一件商品, 剩余 10
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 5
+FinaleManager.StartFinale() 被调用。
+--- 第十日审判开始 ---
+<color=orange>最终战动态难度计算: 场上建筑数量 46。怪物最终血量: 145 (基础30 + 加成115), 怪物最终伤害: 12.9 (基础6 + 加成6.9)</color>
+找到 132 个已放置的建筑对象进行最终战初始化。
+初始化完成，可攻击的建筑/塔总数: 46
+总人口: 780, 生成怪物数量: 100
+结局：坏结局
+Completion flag set. Next 'New Game' will be NG+.
+[AutoPlayer] ENDING 坏结局 strategy=defense mode=normal seed=0

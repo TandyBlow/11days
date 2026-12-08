@@ -1,0 +1,359 @@
+Mono path[0] = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/Managed'
+Mono config path = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/MonoBleedingEdge/etc'
+[Physics::Module] Initialized MultithreadedJobDispatcher with 19 workers.
+Initialize engine version: 2022.3.27f1c1 (bafe4098c52b)
+[Subsystems] Discovering subsystems at path D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.15.9174
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.099 seconds
+- Finished resetting the current domain, in  0.001 seconds
+UnloadTime: 0.491000 ms
+[BuildAutoPlay] 存档隔离：D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\perf57\savegame.json
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 3.303100 ms
+[R41Density] start n=57 args=14
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 17302.
+Total: 2.983500 ms (FindLiveObjects: 0.832800 ms CreateObjectMapping: 0.096300 ms MarkObjects: 1.936000 ms  DeleteObjects: 0.118000 ms)
+
+所有建筑解锁状态已重置。
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+成功从 LayoutData 'InitialLayout' 获取到 48 个建筑数据并开始加载。
+<color=cyan>建筑已解锁: FarmLand_01</color>
+<color=cyan>建筑已解锁: Resident_01</color>
+<color=cyan>建筑已解锁: Road_01</color>
+<color=cyan>建筑已解锁: Resident_02</color>
+<color=cyan>建筑已解锁: Commercial_01</color>
+<color=cyan>建筑已解锁: Commercial_02</color>
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 进入状态: rewardsRequired
+平房 进入状态: rewardsRequired
+[R41Density] running n=57
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+鱼店 未连接道路，功能已禁用。
+鱼店 进入状态: goodsRequired
+瞭望塔 已连接到道路，激活功能。
+瞭望塔 进入状态: plantsRequired
+瞭望塔 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+[R41Density] n=57 avg=1.40 p95=2.73 p99=3.38 min=0.43 max=3.83 gpuMs=0.00 cpuMainMs=1.83 cpuRenderMs=0.00 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=93 vramMB=0 totalMB=93 monoMB=5 frameTimings=1
+Failed to store screen shot (D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/_simshots/r41/perf_57.png)

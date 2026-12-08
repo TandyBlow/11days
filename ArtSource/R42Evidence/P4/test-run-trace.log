@@ -1,0 +1,170 @@
+01:09:09.615 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+01:09:11.839 domain reload, pending=True
+01:09:13.842 run started
+01:09:34.835 run finished
+01:10:10.595 start PlayMode 
+01:10:12.611 domain reload, pending=True
+01:10:14.452 run started
+01:14:51.274 run finished
+01:15:30.007 domain reload, pending=False
+01:21:30.610 domain reload, pending=False
+01:25:46.567 domain reload, pending=False
+01:26:39.150 domain reload, pending=False
+01:31:52.256 domain reload, pending=False
+01:35:57.986 domain reload, pending=False
+01:36:06.920 domain reload, pending=False
+01:36:38.477 domain reload, pending=False
+01:46:19.621 domain reload, pending=False
+01:48:08.555 domain reload, pending=False
+01:48:28.314 domain reload, pending=False
+01:49:29.397 domain reload, pending=False
+01:52:07.143 domain reload, pending=False
+01:55:26.086 domain reload, pending=False
+02:01:13.779 domain reload, pending=False
+02:05:02.341 domain reload, pending=False
+02:11:30.979 domain reload, pending=False
+02:11:47.075 domain reload, pending=False
+02:12:20.424 start EditMode 
+02:12:20.880 run started
+02:12:22.651 run finished
+02:13:11.246 domain reload, pending=False
+02:51:36.788 domain reload, pending=False
+02:52:49.166 domain reload, pending=False
+02:55:20.185 domain reload, pending=False
+03:04:13.976 domain reload, pending=False
+03:06:59.052 start EditMode 
+03:06:59.514 run started
+03:07:02.112 run finished
+03:07:57.619 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+03:08:00.823 domain reload, pending=True
+03:08:03.125 run started
+03:08:24.552 run finished
+03:10:49.704 domain reload, pending=False
+03:31:52.264 domain reload, pending=False
+03:32:02.793 domain reload, pending=False
+03:43:11.245 domain reload, pending=False
+03:49:02.111 domain reload, pending=False
+03:51:13.012 domain reload, pending=False
+03:51:52.947 domain reload, pending=False
+04:01:53.983 domain reload, pending=False
+04:02:00.650 domain reload, pending=False
+04:08:01.358 domain reload, pending=False
+04:08:11.163 domain reload, pending=False
+04:08:24.815 domain reload, pending=False
+04:09:16.753 domain reload, pending=False
+04:10:39.385 domain reload, pending=False
+04:12:40.810 domain reload, pending=False
+04:13:13.385 domain reload, pending=False
+04:15:59.600 start EditMode 
+04:16:00.103 run started
+04:16:02.582 run finished
+04:16:43.436 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+04:16:46.368 domain reload, pending=True
+04:16:48.554 run started
+04:17:09.444 run finished
+04:18:24.725 start PlayMode 
+04:18:27.252 domain reload, pending=True
+04:18:29.538 run started
+04:23:01.636 run finished
+04:25:57.464 domain reload, pending=False
+04:29:59.349 domain reload, pending=False
+04:30:48.036 domain reload, pending=False
+04:34:20.638 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+04:34:23.587 domain reload, pending=True
+04:34:25.787 run started
+04:34:46.706 run finished
+04:35:49.678 domain reload, pending=False
+04:36:28.232 domain reload, pending=False
+04:38:02.429 domain reload, pending=False
+04:49:42.468 domain reload, pending=False
+04:53:12.428 domain reload, pending=False
+04:53:43.380 domain reload, pending=False
+05:14:44.847 domain reload, pending=False
+05:21:04.786 domain reload, pending=False
+05:25:21.185 domain reload, pending=False
+05:30:48.887 domain reload, pending=False
+05:31:15.932 domain reload, pending=False
+05:33:11.372 domain reload, pending=False
+05:34:59.176 start EditMode 
+05:34:59.660 run started
+05:35:02.440 run finished
+05:35:38.333 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+05:35:41.203 domain reload, pending=True
+05:35:43.581 run started
+05:36:04.722 run finished
+05:38:23.542 start PlayMode 
+05:38:26.322 domain reload, pending=True
+05:38:28.766 run started
+05:43:02.596 run finished
+05:45:44.412 domain reload, pending=False
+05:53:37.799 domain reload, pending=False
+05:54:41.313 domain reload, pending=False
+10:46:54.873 domain reload, pending=False
+10:48:08.063 domain reload, pending=False
+10:56:28.636 domain reload, pending=False
+10:56:49.818 domain reload, pending=False
+11:00:11.572 domain reload, pending=False
+11:00:22.673 domain reload, pending=False
+11:02:39.601 domain reload, pending=False
+11:03:00.138 domain reload, pending=False
+11:04:39.584 start EditMode 
+11:04:40.015 run started
+11:04:43.014 run finished
+11:05:18.163 domain reload, pending=False
+11:05:26.885 start EditMode 
+11:05:27.289 run started
+11:05:29.193 run finished
+11:05:46.355 domain reload, pending=False
+11:05:55.648 start EditMode 
+11:05:56.108 run started
+11:05:58.472 run finished
+11:06:20.022 start EditMode 
+11:06:20.373 run started
+11:06:20.373 run started
+11:06:21.811 run finished
+11:06:21.811 run finished
+11:06:56.737 domain reload, pending=False
+11:07:05.309 start EditMode 
+11:07:05.786 run started
+11:07:07.742 run finished
+11:09:41.001 domain reload, pending=False
+11:14:53.318 domain reload, pending=False
+11:15:02.588 domain reload, pending=False
+11:18:15.686 start EditMode 
+11:18:16.086 run started
+11:18:18.719 run finished
+11:18:27.232 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+11:18:29.488 domain reload, pending=True
+11:18:31.586 run started
+11:18:52.637 run finished
+11:19:26.769 start PlayMode 
+11:19:28.669 domain reload, pending=True
+11:19:30.626 run started
+11:20:13.432 domain reload, pending=True
+11:24:26.378 start PlayMode 
+11:24:28.441 domain reload, pending=True
+11:24:30.344 run started
+11:28:17.651 start PlayMode EconomyTests;FinaleTests;TownLifeTests;KiraTests;EndingTourTests;UiFixTests
+11:28:19.722 domain reload, pending=True
+11:28:21.621 run started
+11:40:35.703 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+11:40:39.848 domain reload, pending=True
+11:40:41.795 run started
+11:41:02.670 run finished
+11:52:16.833 domain reload, pending=False
+11:56:00.385 domain reload, pending=False
+12:50:30.535 domain reload, pending=False
+12:53:06.262 domain reload, pending=False
+13:17:35.075 domain reload, pending=False
+14:09:40.583 start PlayMode LightingTests;GroundLayerTests;SaveIsolationPlayTests
+14:09:54.909 domain reload, pending=True
+14:09:58.787 run started
+14:10:21.221 run finished
+14:10:42.012 start EditMode 
+14:10:42.629 run started
+14:10:42.629 run started
+14:10:45.940 run finished
+14:10:45.959 run finished
+14:19:28.808 start PlayMode EconomyTests;TownLifeTests;KiraTests;UiFixTests
+14:19:39.755 domain reload, pending=True
+14:19:42.535 run started
