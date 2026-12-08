@@ -1,0 +1,334 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sd_xl_base_1.0.safetensors"
+  },
+  "_meta": {
+   "title": "Load SDXL checkpoint"
+  }
+ },
+ "2": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "text": "loose hand-painted watercolor over the given structure, visible brush strokes, wet pigment blooms, uneven washes, paper grain, weathered wooden planks, teal-green straw thatch roof, dark wooden stilts and ladder, soft paper grain, muted earthy palette, plain warm cream background"
+  },
+  "_meta": {
+   "title": "Text prompt"
+  }
+ },
+ "3": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "text": "photo, 3d render, glossy, text, watermark, people, glossy 3d render, plastic, text, watermark, people, extra windows, extra doors, changed architecture, new roof, smooth gradient, flat shading, vector illustration, pastel 3d, airbrushed, glossy highlight, glass reflection, specular"
+  },
+  "_meta": {
+   "title": "Text prompt"
+  }
+ },
+ "4": {
+  "class_type": "ControlNetLoader",
+  "inputs": {
+   "control_net_name": "controlnet-union-sdxl-1.0.safetensors"
+  },
+  "_meta": {
+   "title": "Load Union ControlNet"
+  }
+ },
+ "18": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "4",
+    0
+   ],
+   "type": "depth"
+  },
+  "_meta": {
+   "title": "Set ControlNet type"
+  }
+ },
+ "18b": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "4",
+    0
+   ],
+   "type": "segment"
+  },
+  "_meta": {
+   "title": "Set ControlNet type"
+  }
+ },
+ "19": {
+  "class_type": "SetUnionControlNetType",
+  "inputs": {
+   "control_net": [
+    "4",
+    0
+   ],
+   "type": "canny/lineart/anime_lineart/mlsd"
+  },
+  "_meta": {
+   "title": "Set ControlNet type"
+  }
+ },
+ "5": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "hut_depth.png"
+  },
+  "_meta": {
+   "title": "Load input image"
+  }
+ },
+ "17": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "hut_sil.png"
+  },
+  "_meta": {
+   "title": "Load input image"
+  }
+ },
+ "22": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "hut_line.png"
+  },
+  "_meta": {
+   "title": "Load input image"
+  }
+ },
+ "20": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "hut_block.png"
+  },
+  "_meta": {
+   "title": "Load input image"
+  }
+ },
+ "6": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "2",
+    0
+   ],
+   "negative": [
+    "3",
+    0
+   ],
+   "control_net": [
+    "18",
+    0
+   ],
+   "image": [
+    "5",
+    0
+   ],
+   "strength": 0.85,
+   "start_percent": 0.0,
+   "end_percent": 1.0
+  },
+  "_meta": {
+   "title": "Apply ControlNet"
+  }
+ },
+ "6b": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "6",
+    0
+   ],
+   "negative": [
+    "6",
+    1
+   ],
+   "control_net": [
+    "18b",
+    0
+   ],
+   "image": [
+    "17",
+    0
+   ],
+   "strength": 0.35,
+   "start_percent": 0.0,
+   "end_percent": 1.0
+  },
+  "_meta": {
+   "title": "Apply ControlNet"
+  }
+ },
+ "6c": {
+  "class_type": "ControlNetApplyAdvanced",
+  "inputs": {
+   "positive": [
+    "6b",
+    0
+   ],
+   "negative": [
+    "6b",
+    1
+   ],
+   "control_net": [
+    "19",
+    0
+   ],
+   "image": [
+    "22",
+    0
+   ],
+   "strength": 0.75,
+   "start_percent": 0.0,
+   "end_percent": 0.9
+  },
+  "_meta": {
+   "title": "Apply ControlNet"
+  }
+ },
+ "7": {
+  "class_type": "IPAdapterModelLoader",
+  "inputs": {
+   "ipadapter_file": "ip-adapter-plus_sdxl_vit-h.safetensors"
+  },
+  "_meta": {
+   "title": "Load IP-Adapter"
+  }
+ },
+ "8": {
+  "class_type": "CLIPVisionLoader",
+  "inputs": {
+   "clip_name": "CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors"
+  },
+  "_meta": {
+   "title": "Load CLIP Vision"
+  }
+ },
+ "9": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "island_ref.png"
+  },
+  "_meta": {
+   "title": "Load input image"
+  }
+ },
+ "10": {
+  "class_type": "IPAdapterAdvanced",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "ipadapter": [
+    "7",
+    0
+   ],
+   "image": [
+    "9",
+    0
+   ],
+   "clip_vision": [
+    "8",
+    0
+   ],
+   "weight": 0.4,
+   "weight_type": "ease in-out",
+   "combine_embeds": "concat",
+   "start_at": 0.0,
+   "end_at": 0.85,
+   "embeds_scaling": "K+V"
+  },
+  "_meta": {
+   "title": "Apply IP-Adapter"
+  }
+ },
+ "21": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "20",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Encode to latent"
+  }
+ },
+ "12": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "10",
+    0
+   ],
+   "seed": 430316,
+   "steps": 30,
+   "cfg": 6.5,
+   "sampler_name": "euler_ancestral",
+   "scheduler": "karras",
+   "positive": [
+    "6c",
+    0
+   ],
+   "negative": [
+    "6c",
+    1
+   ],
+   "latent_image": [
+    "21",
+    0
+   ],
+   "denoise": 0.75
+  },
+  "_meta": {
+   "title": "Sample"
+  }
+ },
+ "13": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "12",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Decode to image"
+  }
+ },
+ "14": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "13",
+    0
+   ],
+   "filename_prefix": "r43c3_hut"
+  },
+  "_meta": {
+   "title": "Save image"
+  }
+ }
+}

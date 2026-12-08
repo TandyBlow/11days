@@ -96,6 +96,55 @@ public static class R43IslandShots
         return $"{name} {tex.width}x{tex.height} fmt={tex.format} mips={tex.mipmapCount} filter={tex.filterMode} ppu={ppu:F3}";
     }
 
+    private static readonly System.Collections.Generic.List<Sprite> swapSprites = new System.Collections.Generic.List<Sprite>();
+
+    public static string SetBuildingSprites(string prefix)
+    {
+        var map = new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "平房", "bungalow" }, { "高脚屋", "hut" }, { "鱼店", "shop" }, { "瞭望塔", "tower" }
+        };
+        int swapped = 0;
+        foreach (var bi in Object.FindObjectsOfType<BuildingInstance>())
+        {
+            var data = bi.GetBuildingData();
+            if (data == null || !map.TryGetValue(data.buildingName, out var key)) continue;
+            var tex = Resources.Load<Texture2D>("R43P3/" + prefix + "_" + key);
+            if (tex == null) continue;
+            var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.0025f),
+                100f, 0, SpriteMeshType.FullRect);
+            swapSprites.Add(sp);
+            SpriteRenderer target = null;
+            float best = 0f;
+            foreach (var sr in bi.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                if (sr.sprite == null) continue;
+                float area = sr.sprite.rect.width * sr.sprite.rect.height
+                             * sr.transform.lossyScale.x * sr.transform.lossyScale.y;
+                if (area > best) { best = area; target = sr; }
+            }
+            if (target != null) { target.sprite = sp; swapped++; }
+        }
+        return $"swap {prefix} buildings={swapped}";
+    }
+
+    public static string DisableThreeDVisuals()
+    {
+        var driver = Object.FindObjectOfType<R41BuildingVisuals>();
+        if (driver != null) driver.gameObject.SetActive(false);
+        int detached = 0;
+        foreach (var v in Object.FindObjectsOfType<R41ThreeDVisual>())
+        {
+            Transform child = v.transform.Find("R40_" + v.typeName);
+            if (child != null) { Object.Destroy(child.gameObject); detached++; }
+            if (v.sprite != null) v.sprite.enabled = true;
+            foreach (Transform c in v.transform)
+                if (c.name == "GroundPatch" || c.name == "EntranceApron" || c.name == "GroundShadow" || c.name == "ContactShadow")
+                    c.gameObject.SetActive(true);
+        }
+        return $"detached 3D visuals={detached}";
+    }
+
     public static string Capture(string name)
     {
         Directory.CreateDirectory(OutDir);

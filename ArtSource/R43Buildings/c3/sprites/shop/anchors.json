@@ -1,0 +1,56 @@
+{
+  "name": "shop",
+  "source_blend": "ArtSource/R43Buildings/c3/proj/shop_projected.blend",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_side_source": 4.15,
+  "scale_to_0_8": 0.19277108433734938,
+  "camera": {
+    "rot_x_deg": 60,
+    "rot_z_deg": 45,
+    "ortho_scale": 1.504,
+    "position": [
+      2.455105,
+      -2.455105,
+      2.536246
+    ]
+  },
+  "ground_anchor_px": [
+    320.0,
+    747.64
+  ],
+  "pivot_unity": [
+    0.5,
+    0.005801
+  ],
+  "footprint_width_px": 565.69,
+  "model_bbox_px_color": [
+    29,
+    199,
+    589,
+    750
+  ],
+  "model_bbox_px_normal": [
+    29,
+    199,
+    589,
+    750
+  ],
+  "depth_range": [
+    3.5433,
+    4.7623
+  ],
+  "window_anchors": [],
+  "animation_anchors": [],
+  "passes": [
+    "color.png",
+    "normal.png",
+    "depth.png",
+    "ao.png",
+    "glass.png",
+    "shadow_raw.png"
+  ]
+}

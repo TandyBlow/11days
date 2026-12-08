@@ -14,9 +14,10 @@ BUNGALOW = ROOT / "Assets" / "Resources" / "R40Npr" / "bungalow_paint.png"
 
 SAMPLES = [
     ("grass", ISLAND, (1000, 1000, 300)),
-    ("rock / cliff", ISLAND, (760, 400, 260)),
-    ("sand / beach", ISLAND, (400, 1500, 260)),
+    ("rock / cliff", ISLAND, (1650, 560, 240)),
+    ("sand / beach", ISLAND, (620, 1420, 120)),
     ("roof / shingle", HUT, (700, 260, 220)),
+    ("roof / tile", BUNGALOW, (700, 400, 180)),
     ("wood / plank", HUT, (380, 560, 160)),
     ("stone / wall", TOWER, (430, 760, 160)),
 ]

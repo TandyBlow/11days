@@ -20,8 +20,8 @@ import numpy as np
 from mathutils import Vector
 
 ROOT = "D:/others/TapTapGameJam/11days_2"
-SRC = os.path.join(ROOT, "ArtSource", "R40Blender", "projected")
-OUT = os.path.join(ROOT, "ArtSource", "R42Sprites")
+SRC = os.environ.get("R42_SRC") or os.path.join(ROOT, "ArtSource", "R40Blender", "projected")
+OUT = os.environ.get("R42_OUT") or os.path.join(ROOT, "ArtSource", "R42Sprites")
 W, H, PPU = 640, 752, 500.0
 SIDE = {"bungalow": 4.05, "hut": 4.25, "shop": 4.15, "tower": 3.9}
 SCALE = {k: 0.8 / v for k, v in SIDE.items()}

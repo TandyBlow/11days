@@ -1,0 +1,150 @@
+{
+ "bungalow": {
+  "current": {
+   "size": [
+    512,
+    628
+   ],
+   "lap_var": 596.7,
+   "grad_mean": 18.4,
+   "sat_mean": 0.46,
+   "coverage": 0.6902
+  },
+  "c1": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 602.4,
+   "grad_mean": 22.64,
+   "sat_mean": 0.329,
+   "coverage": 0.392
+  },
+  "c3": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 475.5,
+   "grad_mean": 6.57,
+   "sat_mean": 0.305,
+   "coverage": 0.392
+  },
+  "c1_vs_c3": {
+   "mae": 53.95,
+   "p95": 136.0,
+   "alpha_iou": 1.0
+  }
+ },
+ "hut": {
+  "current": {
+   "size": [
+    512,
+    671
+   ],
+   "lap_var": 917.7,
+   "grad_mean": 19.04,
+   "sat_mean": 0.377,
+   "coverage": 0.5515
+  },
+  "c1": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 602.9,
+   "grad_mean": 21.82,
+   "sat_mean": 0.331,
+   "coverage": 0.3847
+  },
+  "c3": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 699.2,
+   "grad_mean": 9.28,
+   "sat_mean": 0.278,
+   "coverage": 0.3847
+  },
+  "c1_vs_c3": {
+   "mae": 58.03,
+   "p95": 146.0,
+   "alpha_iou": 1.0
+  }
+ },
+ "shop": {
+  "current": {
+   "size": [
+    512,
+    489
+   ],
+   "lap_var": 650.7,
+   "grad_mean": 16.87,
+   "sat_mean": 0.371,
+   "coverage": 0.6384
+  },
+  "c1": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 791.8,
+   "grad_mean": 21.49,
+   "sat_mean": 0.341,
+   "coverage": 0.3892
+  },
+  "c3": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 467.7,
+   "grad_mean": 7.69,
+   "sat_mean": 0.25,
+   "coverage": 0.3892
+  },
+  "c1_vs_c3": {
+   "mae": 56.23,
+   "p95": 144.0,
+   "alpha_iou": 1.0
+  }
+ },
+ "tower": {
+  "current": {
+   "size": [
+    566,
+    660
+   ],
+   "lap_var": 2535.7,
+   "grad_mean": 33.63,
+   "sat_mean": 0.455,
+   "coverage": 0.3065
+  },
+  "c1": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 592.5,
+   "grad_mean": 19.84,
+   "sat_mean": 0.25,
+   "coverage": 0.5342
+  },
+  "c3": {
+   "size": [
+    640,
+    752
+   ],
+   "lap_var": 489.5,
+   "grad_mean": 7.28,
+   "sat_mean": 0.19,
+   "coverage": 0.5342
+  },
+  "c1_vs_c3": {
+   "mae": 73.48,
+   "p95": 164.0,
+   "alpha_iou": 1.0
+  }
+ }
+}

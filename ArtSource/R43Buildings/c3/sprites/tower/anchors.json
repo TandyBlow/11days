@@ -1,0 +1,78 @@
+{
+  "name": "tower",
+  "source_blend": "ArtSource/R43Buildings/c3/proj/tower_projected.blend",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_side_source": 3.9,
+  "scale_to_0_8": 0.20512820512820515,
+  "camera": {
+    "rot_x_deg": 60,
+    "rot_z_deg": 45,
+    "ortho_scale": 1.504,
+    "position": [
+      2.452149,
+      -2.452149,
+      2.543487
+    ]
+  },
+  "ground_anchor_px": [
+    320.0,
+    751.82
+  ],
+  "pivot_unity": [
+    0.5,
+    0.000242
+  ],
+  "footprint_width_px": 565.69,
+  "model_bbox_px_color": [
+    22,
+    2,
+    617,
+    750
+  ],
+  "model_bbox_px_normal": [
+    22,
+    2,
+    617,
+    750
+  ],
+  "depth_range": [
+    3.4066,
+    4.7928
+  ],
+  "window_anchors": [
+    {
+      "name": "glass",
+      "x": 146.67,
+      "y": 327.35
+    },
+    {
+      "name": "glass.001",
+      "x": 255.45,
+      "y": 381.74
+    },
+    {
+      "name": "glass.002",
+      "x": 438.94,
+      "y": 354.54
+    }
+  ],
+  "animation_anchors": [
+    {
+      "name": "Anchor_Flag",
+      "x": 361.34,
+      "y": 47.58
+    }
+  ],
+  "passes": [
+    "color.png",
+    "normal.png",
+    "depth.png",
+    "ao.png",
+    "glass.png",
+    "shadow_raw.png"
+  ]
+}

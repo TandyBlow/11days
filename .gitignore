@@ -129,3 +129,9 @@ Assets/Resources/IslandHd/island_A2_lanczos_8192.*
 Assets/Resources/IslandHd/island_A3_anime6b_*
 Assets/Resources/IslandHd/island_A4_*
 ArtSource/R43Island/*.blend1
+
+# R43 P3 building experiments: derived blends and upscales are reproducible
+ArtSource/R43Buildings/**/*.blend
+ArtSource/R43Buildings/**/*.blend1
+ArtSource/R43Buildings/c3/*_paint_1200.png
+ArtSource/R43Buildings/c3/proj/*_night.png
