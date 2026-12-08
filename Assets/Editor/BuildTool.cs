@@ -29,6 +29,8 @@ public static class BuildTool
 
     public static void ScheduleBuildR42() => Schedule(BuildWindowsR42);
 
+    public static void ScheduleBuildR43() => Schedule(BuildWindowsR43);
+
     private static void Schedule(System.Action build)
     {
         pendingBuild = build;
@@ -68,6 +70,9 @@ public static class BuildTool
 
     // Round 42 交付构建：原画 2D + 原岛面 + 柔化烘焙阴影
     public static void BuildWindowsR42() => BuildWindowsTo("Builds/Windows_R42");
+
+    // Round 43 候选构建：-r43c1 / -r43c3 预览四栋水彩候选，默认资产不变
+    public static void BuildWindowsR43() => BuildWindowsTo("Builds/Windows_R43");
 
     private static void BuildWindowsTo(string outputDir)
     {

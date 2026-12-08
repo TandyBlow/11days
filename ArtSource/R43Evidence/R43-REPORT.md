@@ -66,6 +66,8 @@ C1 与 C3 的 alpha IoU = 1.0（四栋），色彩 MAE 54–73；说明两条路
 
 说明：P99 的 20–54 ms 是少量顿帧（GC/加载），不是持续掉帧；精灵路线 P95 均在 16.67 ms 内。3D 路线在 120 栋时 CPU render 线程 19.6 ms，已超过 60FPS 预算。测量为编辑器 Play Mode，玩家构建通常更快（R42 构建版 57 栋 avg 1.21 ms），因此上述数字是保守上界。
 
+构建版 `Builds/Windows_R43` 可用 `-r43c1` / `-r43c3` 预览候选；`-batchmode -r41density 120` 的构建版读数为 avg 0.32 ms，但 `gpuMs=0`、`Screen=1422×693`、截图为空白，判定为无窗口/无真实呈现，不作为 1080p 证据（`perf/perf_build_batchmode_c1_120.txt` 仅留档）。60FPS 结论基于编辑器 1080p RT 的 avg/P95。
+
 ## 功能回归
 
 - `R41TestRunner.StartPlayNames` 选定 26 个用例：Gameplay 10（开局/换日/施工/作物/租金/道路/存档/商业/农田）、TownLife 1、GroundLayer 4（门前土台/拆除重建）、Lighting 9（窗光/方向/色罩/夜蓝/悬停淡出）、SaveIsolation 2。结果 **26 / 26 通过**（`perf/tests_26.txt`）。
@@ -96,6 +98,10 @@ R42_SRC=ArtSource/R43Buildings/c3/proj R42_OUT=ArtSource/R43Buildings/c3/sprites
 # 1080p 性能（编辑器；density 文件为数量，load 文件触发真实存档副本）
 echo 120 > _simshots/r41_density.txt
 # Play Mode -> _simshots/r41/perf_dense_<tag>_<n>.txt
+
+# 构建版候选预览（默认资产不变）
+BuildTool.BuildWindowsR43()          # -> Builds/Windows_R43
+Builds/Windows_R43/第十一日.exe -r43c1
 ```
 
 ## 已知问题 / 下一步
