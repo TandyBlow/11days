@@ -29,4 +29,4 @@ MonoBehaviour:
   doesNotBecomeTower: 0
   towerRole: 0
   windowAnchors:
-  - {x: 0.42, y: 0.32}
+  - {x: 0.22, y: 0.36}
