@@ -146,7 +146,8 @@ public class R41DensityTest : MonoBehaviour
         string line = $"n={count} avg={avg:F2} p95={p95:F2} p99={p99:F2} min={samples[0]:F2} max={samples[samples.Count - 1]:F2} gpuMs={gpuMs:F2} cpuMainMs={cpuMain:F2} cpuRenderMs={cpuRender:F2} drawCalls={drawCalls} batches={batches} tris={tris} verts={verts} gfxMB={gfx / 1048576} vramMB={vram / 1048576} totalMB={total / 1048576} monoMB={mono / 1048576} frameTimings={got}";
         Debug.Log("[R41Density] " + line);
         Directory.CreateDirectory("_simshots/r41");
-        string tag = (loaded ? "save" : "dense") + "_" + (R41Route.Enabled ? "r41" : "2d");
+        bool sprites = Array.IndexOf(Environment.GetCommandLineArgs(), "-r42sprites") >= 0;
+        string tag = (loaded ? "save" : "dense") + "_" + (sprites ? "sprites" : R41Route.Enabled ? "r41" : "2d");
         File.WriteAllText($"_simshots/r41/perf_{tag}_{count}.txt", line);
         ScreenCapture.CaptureScreenshot($"_simshots/r41/perf_{tag}_{count}.png");
         yield return new WaitForSeconds(1f);

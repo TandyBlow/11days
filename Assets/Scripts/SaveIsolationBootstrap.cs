@@ -33,6 +33,7 @@ public static class SaveIsolationBootstrap
             Has(args, "-loadsave") || Has(args, "-shotmenu") || Has(args, "-buildmenu")) return true;
         foreach (string arg in args)
             if (arg.StartsWith("-r41", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r42", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r40", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }

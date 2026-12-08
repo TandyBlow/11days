@@ -1,1 +1,1 @@
-n=57 avg=1.72 p95=3.01 p99=4.04 min=0.35 max=4.37 gpuMs=0.00 cpuMainMs=0.65 cpuRenderMs=0.00 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=93 vramMB=0 totalMB=93 monoMB=5 frameTimings=1
+n=57 avg=1.27 p95=2.25 p99=2.73 min=0.30 max=3.80 gpuMs=0.00 cpuMainMs=0.80 cpuRenderMs=0.00 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=93 vramMB=0 totalMB=93 monoMB=5 frameTimings=1

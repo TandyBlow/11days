@@ -1,0 +1,2 @@
+passed=355 failed=1 skipped=0
+Zenject.Tests.TestSceneContextEvents.TestScene :: Zenject.ZenjectException : Assert hit! Cannot load scene 'TestSceneContextEvents' for test 'TestSceneContextEvents'.  The scenes used by SceneTestFixture derived classes must be added to the build settings for the test to work

@@ -4,24 +4,39 @@ Date: 2026-12-08. Branch `experiment/r42-art-recovery`.
 
 ## Scope and limitation
 
-The official default is the hand-painted 2D route. P1 (URP 14 lighting) and P2 (offline sprites)
-live in the independent `_simshots/p1_urp14` project; P3 produces structure renders, not an
-integrated art pass. Neither P2 nor P3 is integrated, so the **new-asset route** has no same-save
-comparison yet.
+The official default is the hand-painted 2D route. The P2/P3 new-asset route is now integrated
+behind the gated `-r42sprites` candidate route: 15 building types (four P2 offline sprites, ten
+P3 structures including FarmLand_01, and the P3 tree), imported at 100 PPU with their anchors.
+The road, fountain and heart remain 2D (road autotiling, 8x8 landmark canvas). The R41
+presentation route is kept as a secondary integrated candidate. **No official rendering was
+replaced**; both candidates are opt-in.
 
-To still execute the required same-save comparison, the integrated R41 presentation route
-(`-r41presentation`: four 3D buildings + R41 ground/lighting, 2D remainder) is measured against
-the 2D route on the same dense saves. That is the only full-game candidate rendering scheme in
-this build. No official rendering was replaced.
+The P1 URP lighting scene and the P2 normal/depth/AO/glass passes remain in their independent/
+offline form (see P2 evidence below). The main-game sprite route uses the color sprites because
+the built-in pipeline has no Sprite-Lit/Secondary Textures path.
+
+## P2 offline passes and comparison
+
+- Per building: `ArtSource/R42Sprites/<bungalow|hut|shop|tower>/` contains `color.png`,
+  `normal.png`, `depth.png`, `ao.png`, `glass.png`, `shadow.png`, `shadow_raw.png`,
+  `silhouette.png`, `anchors.json`. The P2 README lists the same passes.
+- Sprite version vs R41 real-time 3D at the same camera: `ArtSource/R42Evidence/P2-sprites/unity/`
+  has `p2_25/70/95.png`, `c_25/70/95.png`, `compare_25/70/95.png` and `compare_means.json`.
+  The P2 README reports the mean-RGB comparison; this is the required side-by-side, not a
+  performance comparison.
+- The main-game candidate uses `color.png` only; the normal/depth/AO/glass passes are the URP/
+  offline outputs and are not consumed by the built-in sprite route.
 
 ## Build
 
-- `Builds/Windows_R42/第十一日.exe`: final same-save-perf build Succeeded at 14:41:49,
-  408 MB, 00:00:45.8 (`build-report.txt`). It adds only the gated `-loadsave` perf branch to
-  `R41DensityTest`; normal play is unchanged.
+- `Builds/Windows_R42/第十一日.exe`: final sprite-route build Succeeded at 19:26:52,
+  **436 MB**, 00:00:20.8. It adds the 15 P2/P3 sprite assets and the gated `-r42sprites`
+  component; normal play still defaults to the 2D route.
+- The 14:41:49 build (408 MB, 00:00:45.8) added the gated `-loadsave` perf branch to
+  `R41DensityTest`; the R41 same-save table was measured on it.
 - The 14:06 build (00:02:06.4) has the same gameplay/art and was used for the 447/15/55/16 test
   runs and the ending/autoplay runs; `Game.dll`/`resources.assets` were refreshed then, so the
-  P0 restored island/roads are in both builds.
+  P0 restored island/roads are in all three builds.
 - The launcher exe itself kept its 11:31 timestamp (incremental copy); the refreshed data files
   are the build content.
 
@@ -38,10 +53,12 @@ this build. No official rendering was replaced.
 | PlayMode `EndingTourTests` alone | **4 / 4** (14:36:16) | `playmode_endingtour_4.txt` |
 | PlayMode `FinaleTests` alone (incl. high-population/finale paths) | **16 / 16** (14:39:35) | `playmode_finale_16.txt` |
 | PlayMode: Economy/TownLife/Kira/UiFix together | started 14:19:42, no `run finished`; stopped | `test-run-trace.log` |
-| PlayMode full (earlier attempt) | Finale suite hang, known issue | `test-run-trace.log` |
+| PlayMode full (19:28–19:35) | **355 / 356**; the one failure is the known Zenject `TestSceneContextEvents` fixture missing its scene (non-game) | `playmode_full_355of356.txt` |
 
-The partial PlayMode suite is the known Finale/high-population hang; no failure was produced,
-so it is recorded as not completed rather than passed.
+The full PlayMode suite completes with 355 passes; the single failure is the Zenject plugin
+fixture with a missing test scene (documented in the R42 test report, not a game case). No game
+test failed. The combined Economy/TownLife/Kira/UiFix group still hangs when launched as one
+group; each suite passes alone.
 
 ## Dense saves
 
@@ -53,6 +70,10 @@ All runs use `-savedir`; the real save SHA is unchanged.
 | `_simshots/r36_dense/save` (SHA `3a8a05b9…`) | 57 buildings / 280 pop, day 1 | **bad ending**; final save day 9, 64 buildings, 280 pop; `ngplus.unlocked` set | `bad57.log` |
 | `_simshots/r42/autoplay_run/savegame.json` (pre-P0 good town) | day 9, 72 buildings, 110 pop | **good ending**; finale 73 buildings, 24 attackable, 120 pop, 100 monsters; `ngplus.unlocked` set | `good.log` |
 | `_simshots/r32_debug/save`, day set to 8 (NG+) | 49 buildings, 10 pop, `Resident_03_True` | **true ending** with `-buildmode heart`; the game deletes the save after the ending | `true.log` |
+| same 132 save + `-r42sprites` | P2/P3 sprite candidate | **bad ending**; `[R42Sprites]` swap logs | `bad132_sprites.log` |
+| same 57 save + `-r42sprites` | P2/P3 sprite candidate | **bad ending** | `bad57_sprites.log` |
+| same good town + `-r42sprites` | P2/P3 sprite candidate | **good ending** | `good_sprites.log` |
+| same NG+ true input + `-r42sprites` | P2/P3 sprite candidate | **true ending** | `true_sprites.log` |
 | new game, 30x defense, GPU batchmode | — | bad ending | `bad_newgame_gpu.log` |
 | new game, 30x defense, pre-P0 R42 build | — | good ending (historical reference) | `good_r42prep0.log` |
 
@@ -68,24 +89,40 @@ result was written.
 
 ## Performance, 1920x1080, same machine
 
-### Same-save original vs integrated candidate
+### Same-save original vs P2/P3 sprite candidate (`-r42sprites`)
 
-The candidate is the integrated R41 presentation route (`-r41presentation`: four 3D buildings +
-R41 ground/lighting, 2D remainder). Both routes load the **same save copy**, fit the **same
-camera** to the building transforms, warm up, then sample 320 frames with VSync off and no frame
-cap. `FrameTimingManager` returned no GPU timing (`frameTimings=1`), so these are frame times and
-CPU main-thread times.
+The candidate is the gated P2/P3 sprite route: 15 building types (four P2, ten P3, the tree),
+color sprites at 100 PPU with their anchors. Both routes load the **same save copy**, fit the
+**same camera** to the building transforms, warm up, then sample 320 frames with VSync off and no
+frame cap. `FrameTimingManager` returned no GPU timing (`frameTimings=1`).
+
+| Save | 2D avg / p95 / p99 | P2/P3 sprite candidate avg / p95 / p99 | gfx |
+| -- | -- | -- | -- |
+| 57 buildings / 280 pop | **1.27 / 2.25 / 2.73 ms** | **1.50 / 2.46 / 3.50 ms** | 93 / 93 MB |
+| 132 buildings / 215 pop | **1.35 / 2.59 / 3.98 ms** | **2.34 / 5.78 / 9.61 ms** | 112 / 112 MB |
+
+Evidence: `perf_save_2d_57.txt`, `perf_save_sprites_57.txt`, `perf_save_2d_132.txt`,
+`perf_save_sprites_132.txt`; raw logs `perf_2d_57b.log`, `perf_sprites_57b.log`,
+`perf_2d_132b.log`, `perf_sprites_132b.log`. The sprite candidate is 1.2x the 2D cost at 57 and
+1.7x at 132; its worst p99 is **9.61 ms**, max 13.10 ms, both below the **16.67 ms** 60 FPS
+budget. **The actual P2/P3 candidate passes the performance condition.** The decision remains
+**no default swap**: the candidate is opt-in (`-r42sprites`) and its art is awaiting
+user/external review; normal play stays on the hand-painted 2D route.
+
+### Same-save original vs R41 route (secondary)
+
+The R41 presentation route (`-r41presentation`: four 3D buildings + R41 ground/lighting, 2D
+remainder) is the pre-existing integrated candidate. It was measured on the 14:41 build with the
+same camera/sample method:
 
 | Save | 2D avg / p95 / p99 | R41 candidate avg / p95 / p99 | gfx |
 | -- | -- | -- | -- |
-| 57 buildings / 280 pop | **1.72 / 3.01 / 4.04 ms** | **2.01 / 3.11 / 4.34 ms** | 93 / 100 MB |
-| 132 buildings / 215 pop | **1.43 / 2.70 / 3.83 ms** | **2.67 / 4.19 / 5.63 ms** | 112 / 120 MB |
+| 57 buildings / 280 pop | 1.72 / 3.01 / 4.04 ms | 2.01 / 3.11 / 4.34 ms | 93 / 100 MB |
+| 132 buildings / 215 pop | 1.43 / 2.70 / 3.83 ms | 2.67 / 4.19 / 5.63 ms | 112 / 120 MB |
 
-Evidence: `perf_save_2d_57.txt`, `perf_save_r41_57.txt`, `perf_save_2d_132.txt`,
-`perf_save_r41_132.txt`; raw logs `perf_2d_57.log` etc. The candidate is 1.2x the 2D cost at 57
-and 1.9x at 132, but both are far inside the **16.67 ms** 60 FPS budget. The performance condition
-does not block the candidate. The decision is still **no swap**: the P2/P3 new-asset route is not
-integrated and is awaiting art review; the R41 route remains opt-in by flag.
+Evidence: `perf_save_r41_57.txt`, `perf_save_r41_132.txt`; the 2D comparison files from that build
+are in the earlier commit. It also passes 60 FPS; it is secondary because the P2/P3 sprites are
+the new assets under review.
 
 ### Synthetic density harness
 
@@ -158,9 +195,11 @@ Builds\Windows_R42\第十一日.exe -batchmode -r41density 57 -loadsave -r41pres
 
 ## Review / next
 
-- The three endings and NG+ work on the current build; the two dense towns lose under the
-  defense autoplay.
-- The integrated R41 presentation candidate is measured on the same dense saves and is well
-  inside 60 FPS. Performance is not the blocker. The P2/P3 new-asset route is not integrated;
-  its same-save comparison needs the art review and integration, and no official swap was made.
-- P1/P2 art and the P3 structure renders are for user/external review. No art pass is claimed.
+- The P2/P3 sprite candidate is integrated behind `-r42sprites`; the dense/three-endings/NG+
+  runs pass with it (132/57 bad, good, true logs), and the same-save frame comparison passes
+  the 60 FPS budget. The full PlayMode suite is **355/356**; the one failure is the known Zenject
+  plugin fixture with a missing test scene (non-game).
+- The default remains the hand-painted 2D route. The P2/P3 candidate is opt-in and its art is
+  awaiting user/external review; **no official swap** was made. The R41 route is secondary.
+- The P1 URP lighting and the P2 normal/depth/AO/glass passes remain offline; the main-game
+  candidate uses the color sprites. No art pass is claimed.
