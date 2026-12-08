@@ -1,0 +1,176 @@
+// R43 E3: URP 14 2D renderer, B1 island + building sprites with Sprite-Lit-Default.
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+public class E3Capture : MonoBehaviour
+{
+    private static string outDir;
+    private Camera cam;
+    private Light2D global;
+    private Light2D sun;
+    private Material litMat;
+    private readonly Vector2 town = new Vector2(2.92f, 0.69f);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        int i = Array.IndexOf(args, "-e3out");
+        if (i < 0 || i + 1 >= args.Length) return;
+        outDir = args[i + 1];
+        var go = new GameObject("[E3Capture]");
+        DontDestroyOnLoad(go);
+        go.AddComponent<E3Capture>();
+    }
+
+    private IEnumerator Start()
+    {
+        Directory.CreateDirectory(outDir);
+        Debug.Log("[E3] out=" + outDir);
+        StartCoroutine(Watchdog());
+        CreateLights();
+        CreateCamera();
+        yield return null;
+        yield return null;
+        BuildScene();
+        yield return null;
+        try { SetupLights(); } catch (Exception e) { Debug.LogError("[E3] lights failed " + e); }
+        yield return null;
+        foreach (float t in new[] { 0.25f, 0.70f, 0.95f })
+        {
+            SetDay(t);
+            yield return new WaitForSeconds(0.8f);
+            string path = Path.Combine(outDir, "E3_urp_" + Mathf.RoundToInt(t * 100f) + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            yield return new WaitForSeconds(0.8f);
+            Debug.Log("[E3] shot " + path);
+        }
+        yield return new WaitForSeconds(0.5f);
+        Application.Quit(0);
+    }
+
+    private IEnumerator Watchdog()
+    {
+        yield return new WaitForSeconds(30f);
+        Debug.LogError("[E3] watchdog quit");
+        Application.Quit(3);
+    }
+
+    private void CreateCamera()
+    {
+        var camGo = new GameObject("E3Camera");
+        camGo.tag = "MainCamera";
+        cam = camGo.AddComponent<Camera>();
+        cam.orthographic = true;
+        cam.orthographicSize = 7.5f;
+        cam.transform.position = new Vector3(town.x, town.y, -10f);
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.55f, 0.75f, 0.82f);
+        camGo.AddComponent<UniversalAdditionalCameraData>();
+    }
+
+    private void BuildScene()
+    {
+        litMat = Resources.Load<Material>("P1/P1Lit");
+        if (litMat == null) litMat = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default"));
+
+        var islandTex = Resources.Load<Texture2D>("P1/Art/R43/island_b1_color");
+        var normalTex = Resources.Load<Texture2D>("P1/Art/R43/island_b1_normal");
+        if (islandTex != null)
+        {
+            var sp = Sprite.Create(islandTex, new Rect(0, 0, islandTex.width, islandTex.height),
+                new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            var go = new GameObject("E3Island");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp;
+            sr.sharedMaterial = litMat;
+            go.transform.position = new Vector3(town.x, town.y, 0f);
+        }
+        var islandMat = new Material(litMat) { name = "E3IslandLit" };
+        if (normalTex != null) islandMat.SetTexture("_NormalMap", normalTex);
+        var islandSr = GameObject.Find("E3Island").GetComponent<SpriteRenderer>();
+        islandSr.sharedMaterial = islandMat;
+
+        AddBuilding("Resident_01_final", -1.3f, 0.9f, 2.2f);
+        AddBuilding("Resident_02_final", 1.1f, 0.9f, 2.2f);
+        AddBuilding("Decoration_02", 0f, -0.4f, 2.6f);
+    }
+
+    private void AddBuilding(string texName, float dx, float dy, float worldWidth)
+    {
+        var tex = Resources.Load<Texture2D>("P1/Art/" + texName);
+        if (tex == null) return;
+        float ppu = tex.width / worldWidth;
+        var sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), ppu, 0, SpriteMeshType.FullRect);
+        var go = new GameObject("E3_" + texName);
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sp;
+        sr.sharedMaterial = litMat;
+        go.transform.position = new Vector3(town.x + dx, town.y + dy, -0.1f);
+    }
+
+    private void CreateLights()
+    {
+        var g = new GameObject("E3Global");
+        global = g.AddComponent<Light2D>();
+        g.transform.position = new Vector3(town.x, town.y, -4f);
+        var s = new GameObject("E3Sun");
+        sun = s.AddComponent<Light2D>();
+        sun.transform.position = new Vector3(town.x - 2.5f, town.y + 4f, -2f);
+    }
+
+    private void SetupLights()
+    {
+        // player builds do not fill m_ApplyToSortingLayers in Awake; without it lights render nothing
+        InitSortingLayers(global);
+        InitSortingLayers(sun);
+        try { global.lightType = Light2D.LightType.Global; } catch (Exception e) { Debug.LogError("[E3] global " + e.Message); }
+        try { sun.lightType = Light2D.LightType.Point; } catch (Exception e) { Debug.LogError("[E3] sun " + e.Message); }
+        global.pointLightInnerRadius = 40f;
+        global.pointLightOuterRadius = 80f;
+        sun.pointLightInnerRadius = 1.5f;
+        sun.pointLightOuterRadius = 14f;
+        sun.shadowsEnabled = true;
+    }
+
+    private static void InitSortingLayers(Light2D light)
+    {
+        var field = typeof(Light2D).GetField("m_ApplyToSortingLayers",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        if (field == null) return;
+        var ids = new int[SortingLayer.layers.Length];
+        for (int i = 0; i < ids.Length; i++) ids[i] = SortingLayer.layers[i].id;
+        field.SetValue(light, ids);
+    }
+
+    private void SetDay(float t)
+    {
+        if (t < 0.5f)
+        {
+            global.color = Color.white;
+            global.intensity = 0.72f;
+            sun.color = new Color(1f, 0.93f, 0.80f);
+            sun.intensity = 0.5f;
+            cam.backgroundColor = new Color(0.55f, 0.75f, 0.82f);
+        }
+        else if (t < 0.85f)
+        {
+            global.color = new Color(1f, 0.88f, 0.78f);
+            global.intensity = 0.55f;
+            sun.color = new Color(1f, 0.62f, 0.36f);
+            sun.intensity = 0.55f;
+            cam.backgroundColor = new Color(0.42f, 0.36f, 0.42f);
+        }
+        else
+        {
+            global.color = new Color(0.55f, 0.66f, 0.95f);
+            global.intensity = 0.26f;
+            sun.color = new Color(1f, 0.72f, 0.45f);
+            sun.intensity = 0.22f;
+            cam.backgroundColor = new Color(0.05f, 0.07f, 0.14f);
+        }
+    }
+}
