@@ -23,7 +23,12 @@ the existing test runner and the built-in autoplay tool.
 | -- | -- | -- |
 | EditMode full | **447 / 447** (14:23:10) | `editmode_447.txt` |
 | PlayMode filtered: Lighting/GroundLayer/SaveIsolation | **15 / 15** (14:24:09) | `playmode_filtered_15.txt` |
-| PlayMode: Economy/TownLife/Kira/UiFix | started 14:19:42, no `run finished`; stopped | `test-run-trace.log` |
+| PlayMode `UiFixTests` alone | **5 / 5** (14:32:23) | `playmode_uifix_5.txt` |
+| PlayMode `EconomyTests` alone | **18 / 18** (14:34:01) | `playmode_economy_18.txt` |
+| PlayMode `TownLifeTests` alone | **1 / 1** (14:34:45) | `playmode_townlife_1.txt` |
+| PlayMode `KiraTests` alone | **12 / 12** (14:35:46) | `playmode_kira_12.txt` |
+| PlayMode `EndingTourTests` alone | **4 / 4** (14:36:16) | `playmode_endingtour_4.txt` |
+| PlayMode: Economy/TownLife/Kira/UiFix together | started 14:19:42, no `run finished`; stopped | `test-run-trace.log` |
 | PlayMode full (earlier attempt) | Finale suite hang, known issue | `test-run-trace.log` |
 
 The partial PlayMode suite is the known Finale/high-population hang; no failure was produced,
@@ -76,7 +81,10 @@ integrated, and integration is gated by the art review. **No rendering swap was 
   P0 (asset-only island/roads plus the day tint). Evidence remains in `_simshots/r41/`
   (`R41_p1e_hover_on/off.png`, `build_shop.png`, `demolish_shop.png`, `upgrade_hut.png`,
   `load_hut_bungalow.png`).
-- The partial PlayMode suite that would cover more of these hung; no new pass is claimed.
+- The individual PlayMode suites pass: UiFix **5/5**, Economy **18/18**, TownLife **1/1**,
+  Kira **12/12**, EndingTour **4/4** (55/55 together with the filtered 15). The combined
+  Economy/TownLife/Kira/UiFix run hung but each suite passes alone; Finale/HighPopulation was
+  not run (known hang). The autoplay covers the final battles and endings.
 
 ## Save isolation
 
