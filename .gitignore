@@ -120,3 +120,12 @@ ArtSource/Props/gen_r19/
 
 # Round 39 local inpaint staging (reproducible from runs.jsonl)
 ArtSource/R39Inpaint/_stage_*/
+
+# R43 岛屿高清化：中间产物与大体积实验变体（本地 + Drive，仅提交 A2/A3 两个候选）
+ArtSource/IslandHd/
+Assets/Resources/IslandHd/island_A1_*
+Assets/Resources/IslandHd/island_A2_lanczos_2x_bc7.*
+Assets/Resources/IslandHd/island_A2_lanczos_8192.*
+Assets/Resources/IslandHd/island_A3_anime6b_*
+Assets/Resources/IslandHd/island_A4_*
+ArtSource/R43Island/*.blend1
