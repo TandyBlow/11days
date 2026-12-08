@@ -1,0 +1,42 @@
+{
+  "images": [
+    "r34_day_025.png",
+    "restored_day_025.png"
+  ],
+  "size": [
+    1920,
+    1080
+  ],
+  "island_mask_pixels": 509779,
+  "diff_mean_inside_island": 1.9203792231535626,
+  "diff_p95_inside_island": 7.0,
+  "diff_p99_inside_island": 13.0,
+  "diff_max_inside_island": 165,
+  "changed_pixels_gt8": 14200,
+  "changed_pixels_gt16": 3477,
+  "changed_pixels_gt32": 2096,
+  "changed_bbox_xyxy": [
+    523,
+    159,
+    1456,
+    808
+  ],
+  "projected_r37_roi_xyxy": [
+    553,
+    349,
+    786,
+    677
+  ],
+  "changed_inside_roi_gt8": 5760,
+  "changed_outside_roi_gt8": 8440,
+  "changed_outside_roi_gt32": 2,
+  "changed_outside_roi_plus_100_gt32": 1,
+  "outside_roi_plus_100_gt32_pixels": [
+    [
+      1126,
+      591,
+      39
+    ]
+  ],
+  "ocean_diff_mean_outside_island": 10.321746542603021
+}

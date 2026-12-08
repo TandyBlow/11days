@@ -1,0 +1,7 @@
+screen=1920x1080 aspect=1.777778
+saveFile=<isolated temp path> isolated=True
+island=island_hand mat=Sprites-Default
+pos=(2.92, 0.69, 0.00) ppu=100 pivot=(1369.00, 1185.00) bounds=Center: (2.92, 0.69, 0.00), Extents: (13.69, 11.85, 0.10)
+buildingsBefore=48 actorsHidden=1
+dayProgress=0.25 override=0.25 timeScale=0 time=3.990943
+camera=(2.92, 0.69, -10.00) orthoSize=12.5

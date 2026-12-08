@@ -1,0 +1,65 @@
+{
+  "r34_commit": "f98ac32",
+  "r37_commit": "1025bfc",
+  "scene_sprite_guid": "bc02cc7d74eac8a442d10a1e68604002",
+  "scene_sprite_asset": "Assets/Resources/IslandR21/island_hand.png",
+  "island_draw_1_referenced_by_scene": false,
+  "island_final_final_in_assets": false,
+  "r41_road_commit_reverted": "285edf7",
+  "r41_presentation_flag_present": false,
+  "size": [
+    2738,
+    2370
+  ],
+  "sha256_r34": "479dafa59c5ed506f4924e5ed5173830c1e2318819cb443abe5dc017038837f5",
+  "sha256_head": "528b16f9c7b5dbdb334c80ef5c58020bbd7d717e5f93dd3f72b45d35fa964767",
+  "alpha_equal": true,
+  "changed_pixels": 34899,
+  "changed_bbox_xyxy": [
+    464,
+    744,
+    966,
+    1462
+  ],
+  "r37_roi_xywh": [
+    427,
+    744,
+    540,
+    760
+  ],
+  "changed_outside_roi": 0,
+  "changed_inside_roi": 34899,
+  "max_channel_delta": 101,
+  "scene_identical_to_r34": true,
+  "grid_scripts_identical_to_r34": true,
+  "unused_sprites_identical": {
+    "Assets/Sprites/island_draw_1.png": true,
+    "Assets/Sprites/island_sample_3.png": true
+  },
+  "roads_identical": {
+    "Assets/Resources/Ground/Road/road_00.png": true,
+    "Assets/Resources/Ground/Road/road_01.png": true,
+    "Assets/Resources/Ground/Road/road_02.png": true,
+    "Assets/Resources/Ground/Road/road_03.png": true,
+    "Assets/Resources/Ground/Road/road_04.png": true,
+    "Assets/Resources/Ground/Road/road_05.png": true,
+    "Assets/Resources/Ground/Road/road_06.png": true,
+    "Assets/Resources/Ground/Road/road_07.png": true,
+    "Assets/Resources/Ground/Road/road_08.png": true,
+    "Assets/Resources/Ground/Road/road_09.png": true,
+    "Assets/Resources/Ground/Road/road_10.png": true,
+    "Assets/Resources/Ground/Road/road_11.png": true,
+    "Assets/Resources/Ground/Road/road_12.png": true,
+    "Assets/Resources/Ground/Road/road_13.png": true,
+    "Assets/Resources/Ground/Road/road_14.png": true,
+    "Assets/Resources/Ground/Road/road_15.png": true
+  },
+  "island_final_final_in_r34_assets": false,
+  "island_final_final_backups": [
+    "ArtSource/Backup/island_final_final.original.png",
+    "ArtSource/Backup/island_final_final.pre_ground_detail.png",
+    "ArtSource/Backup/iso45_ground/island_final_final.png"
+  ],
+  "island_hand_generator": "Tools/gen_island_r21.py -> Tools/process_island_r21.py",
+  "daylighting_island_tint_is_r34": true
+}
