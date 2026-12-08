@@ -13,6 +13,7 @@ public class IslandGroundR41 : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (!R41Route.Enabled) return;
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name == "SampleScene") new GameObject("[IslandGroundR41]").AddComponent<IslandGroundR41>();

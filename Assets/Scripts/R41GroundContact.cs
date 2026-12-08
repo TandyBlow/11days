@@ -41,6 +41,7 @@ public class R41GroundContact : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (!R41Route.Enabled) return;
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name == "SampleScene") new GameObject("[R41GroundContact]").AddComponent<R41GroundContact>();

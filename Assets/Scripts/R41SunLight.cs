@@ -9,6 +9,7 @@ public class R41SunLight : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (!R41Route.Enabled) return;
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name == "SampleScene") new GameObject("[R41SunLight]").AddComponent<R41SunLight>();

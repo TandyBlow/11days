@@ -13,6 +13,7 @@ Shader "Day1/CelSprite"
         _Bands ("Light Bands", Range(1,5)) = 3
         _ToneMix ("Tone Mix", Range(0,1)) = 0.45
         _LightDir ("Light Direction", Vector) = (-0.55,0.75,0,0)
+        _BakedShadowAlpha ("Baked Shadow Alpha", Range(0,1)) = 0.6
     }
 
     SubShader
@@ -64,6 +65,7 @@ Shader "Day1/CelSprite"
             float _Bands;
             float _ToneMix;
             float4 _LightDir;
+            float _BakedShadowAlpha;
             // 全局时段光（DayLighting 写入；未启用时保持材质原参数）
             float4 _DayLightTint;
             float4 _DayLightDir;
@@ -101,6 +103,9 @@ Shader "Day1/CelSprite"
                 float edge = step(0.9, c.a) * (1.0 - step(0.12, minA));
 
                 float lum = dot(c.rgb, float3(0.299, 0.587, 0.114));
+                // soften baked ground shadows: dark translucent pixels only
+                float shadowMask = (1.0 - step(0.92, c.a)) * step(0.02, c.a) * (1.0 - smoothstep(0.30, 0.55, lum));
+                c.a *= lerp(1.0, _BakedShadowAlpha, shadowMask);
                 float band = floor(saturate(lum) * _Bands) / max(1.0, _Bands - 1.0);
                 float3 grade = lerp(_ShadowTint.rgb, _HighlightTint.rgb, saturate(band));
                 c.rgb = lerp(c.rgb, c.rgb * grade, _ToneMix);

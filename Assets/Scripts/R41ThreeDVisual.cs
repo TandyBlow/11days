@@ -61,6 +61,7 @@ public class R41BuildingVisuals : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (!R41Route.Enabled) return;
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name == "SampleScene") new GameObject("[R41BuildingVisuals]").AddComponent<R41BuildingVisuals>();
