@@ -157,6 +157,37 @@ public static class R43IslandShots
         return path;
     }
 
+    private static readonly Dictionary<SpriteRenderer, Material> celRestore = new Dictionary<SpriteRenderer, Material>();
+    private static Material defaultSpriteMat;
+
+    public static string SetFx(bool cel, bool grade)
+    {
+        var gradeComp = Camera.main.GetComponent<Day1ColorGrade>();
+        if (gradeComp != null) gradeComp.enabled = grade;
+        var celMat = Day1CelSprite.Material;
+        if (!cel && celMat != null)
+        {
+            if (defaultSpriteMat == null)
+            {
+                var tmp = new GameObject("R43Tmp");
+                defaultSpriteMat = tmp.AddComponent<SpriteRenderer>().sharedMaterial;
+                Object.Destroy(tmp);
+            }
+            foreach (var sr in Object.FindObjectsOfType<SpriteRenderer>())
+                if (sr.sharedMaterial == celMat && !celRestore.ContainsKey(sr))
+                {
+                    celRestore[sr] = sr.sharedMaterial;
+                    sr.sharedMaterial = defaultSpriteMat;
+                }
+        }
+        else if (cel)
+        {
+            foreach (var kv in celRestore) if (kv.Key != null) kv.Key.sharedMaterial = kv.Value;
+            celRestore.Clear();
+        }
+        return $"fx cel={cel} grade={grade} switched={celRestore.Count}";
+    }
+
     public static string Configure(string name, bool mips, int filter, bool bc7)
     {
         string path = "Assets/Resources/IslandHd/" + name + ".png";

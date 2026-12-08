@@ -95,6 +95,67 @@ def roi_sheet(roi: str):
     print("roi", roi, canvas.size)
 
 
+def e1():
+    tags = [("E1_close_cel_on_grade_on", "cel on / grade on"),
+            ("E1_close_cel_off_grade_on", "cel off / grade on"),
+            ("E1_close_cel_on_grade_off", "cel on / grade off"),
+            ("E1_close_cel_off_grade_off", "cel off / grade off")]
+    cell = (960, 540)
+    canvas = Image.new("RGB", (cell[0] * 2, (cell[1] + 18) * 2), (22, 22, 24))
+    d = ImageDraw.Draw(canvas)
+    for i, (name, label) in enumerate(tags):
+        img = Image.open(SHOTS / f"{name}.png")
+        x, y = (i % 2) * cell[0], (i // 2) * (cell[1] + 18)
+        canvas.paste(img.resize(cell, Image.LANCZOS), (x, y + 18))
+        d.text((x + 4, y + 2), label, fill=(255, 90, 90))
+    OUT.mkdir(parents=True, exist_ok=True)
+    canvas.save(OUT / "e1_fx_sheet.png")
+    night = Image.new("RGB", (cell[0] * 2, cell[1] + 18), (22, 22, 24))
+    d = ImageDraw.Draw(night)
+    for i, (name, label) in enumerate([("E1_night_grade_on", "night grade on"),
+                                       ("E1_night_grade_off", "night grade off")]):
+        img = Image.open(SHOTS / f"{name}.png")
+        night.paste(img.resize(cell, Image.LANCZOS), (i * cell[0], 18))
+        d.text((i * cell[0] + 4, 2), label, fill=(255, 90, 90))
+    night.save(OUT / "e1_night_sheet.png")
+    metrics = {}
+    for a, b in [("E1_close_cel_on_grade_on", "E1_close_cel_off_grade_on"),
+                 ("E1_close_cel_on_grade_on", "E1_close_cel_on_grade_off")]:
+        ia = np.asarray(Image.open(SHOTS / f"{a}.png"), dtype=np.float32)
+        ib = np.asarray(Image.open(SHOTS / f"{b}.png"), dtype=np.float32)
+        diff = np.abs(ia - ib)
+        metrics[f"{a} vs {b}"] = {"mae": float(diff.mean()), "p95": float(np.percentile(diff, 95)),
+                                  "max": float(diff.max())}
+    (OUT / "e1_metrics.json").write_text(json.dumps(metrics, indent=1), encoding="utf-8")
+    print(json.dumps(metrics, indent=1))
+
+
+def e2():
+    cell = (960, 540)
+    rows = [("A3_x4plus_island_day", "sprite route / A3 island"),
+            ("E2_final_island_day", "3D route / B2 + Standard"),
+            ("E2_final_build_day", "3D route / buildings + presets")]
+    canvas = Image.new("RGB", (cell[0] * 2, (cell[1] + 18) * 2), (22, 22, 24))
+    d = ImageDraw.Draw(canvas)
+    for i, (name, label) in enumerate(rows):
+        img = Image.open(SHOTS / f"{name}.png")
+        x, y = (i % 2) * cell[0], (i // 2) * (cell[1] + 18)
+        canvas.paste(img.resize(cell, Image.LANCZOS), (x, y + 18))
+        d.text((x + 4, y + 2), label, fill=(255, 90, 90))
+    OUT.mkdir(parents=True, exist_ok=True)
+    canvas.save(OUT / "e2_route_sheet.png")
+    times = [("E2_final_island_day", "B2 day"), ("E2_final_island_dusk", "B2 dusk"),
+             ("E2_final_island_night", "B2 night")]
+    night = Image.new("RGB", (cell[0] * 3, cell[1] + 18), (22, 22, 24))
+    d = ImageDraw.Draw(night)
+    for i, (name, label) in enumerate(times):
+        img = Image.open(SHOTS / f"{name}.png")
+        night.paste(img.resize(cell, Image.LANCZOS), (i * cell[0], 18))
+        d.text((i * cell[0] + 4, 2), label, fill=(255, 90, 90))
+    night.save(OUT / "e2_time_sheet.png")
+    print("e2 sheets ok")
+
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "all"
@@ -105,3 +166,7 @@ if __name__ == "__main__":
         sheet(["island"], ["day"], "compare_island_day.png")
         for r in ROIS:
             roi_sheet(r)
+    if cmd in ("all", "e1"):
+        e1()
+    if cmd in ("all", "e2"):
+        e2()

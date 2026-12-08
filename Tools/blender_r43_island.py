@@ -7,9 +7,10 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = "D:/others/TapTapGameJam/11days_2"
 IMG = ROOT + "/Assets/Resources/IslandR21/island_hand.png"
@@ -19,6 +20,7 @@ PLATEAU = 1.0
 BEACH_H = 0.22
 ORTHO = 31.0
 CAM_ROT = (math.radians(60), 0.0, math.radians(45))
+UNITY_SCALE = 27.38 / ORTHO
 
 
 def out_dir():
@@ -71,7 +73,34 @@ def smoothstep(x):
     return x * x * (3 - 2 * x)
 
 
+def fill_holes(mask):
+    """Fill enclosed holes (not connected to the border) of a boolean mask."""
+    from collections import deque
+    h, w = mask.shape
+    reach = np.zeros_like(mask, bool)
+    dq = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if not mask[y, x] and not reach[y, x]:
+                reach[y, x] = True
+                dq.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if not mask[y, x] and not reach[y, x]:
+                reach[y, x] = True
+                dq.append((y, x))
+    while dq:
+        y, x = dq.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and not mask[ny, nx] and not reach[ny, nx]:
+                reach[ny, nx] = True
+                dq.append((ny, nx))
+    return mask | (~mask & ~reach)
+
+
 def heights(land, grass, sand, rock):
+    grass = fill_holes(grass)
     d_land = distance(land)
     d_grass = distance(grass)
     total = np.maximum(d_land + d_grass, 1e-3)
@@ -81,6 +110,8 @@ def heights(land, grass, sand, rock):
     h[sand] = BEACH_H * smoothstep(t[sand])
     h[rock] = PLATEAU * smoothstep(t[rock])
     h[~land] = -0.25
+    # keep the plateau genuinely flat: mask noise must not dent the meadow
+    h[land & (d_land > 6) & ~sand] = PLATEAU
     return h
 
 
@@ -94,6 +125,10 @@ def cam_rays():
 
 
 def build(out):
+    for name in ("Cube", "Light", "Camera"):
+        o = bpy.data.objects.get(name)
+        if o is not None:
+            bpy.data.objects.remove(o, do_unlink=True)
     land, grass, sand, rock, (h, w), rgb = load_masks()
     hmap = heights(land, grass, sand, rock)
     right, up, fwd = cam_rays()
@@ -124,11 +159,11 @@ def build(out):
             ids = [index.get((gx, gy)), index.get((gx + 1, gy)), index.get((gx + 1, gy + 1)), index.get((gx, gy + 1))]
             if any(i is None for i in ids):
                 continue
-            faces.append(ids)
             corners = [(gx, gy), (gx + 1, gy), (gx + 1, gy + 1), (gx, gy + 1)]
             if any(not land[cy, cx] for cx, cy in corners):
-                continue
-            elif grass[gy, gx] or grass[gy, gx + 1] or grass[gy + 1, gx + 1] or grass[gy + 1, gx]:
+                continue  # keep the mesh inside the painted silhouette
+            faces.append(ids)
+            if grass[gy, gx] or grass[gy, gx + 1] or grass[gy + 1, gx + 1] or grass[gy + 1, gx]:
                 face_mats.append(0)
             elif sand[gy, gx] or sand[gy + 1, gx + 1] or sand[gy, gx + 1] or sand[gy + 1, gx]:
                 face_mats.append(2)
@@ -300,7 +335,8 @@ def passes(out, src="island_brush.blend"):
     s = bpy.context.scene
     s.render.resolution_x = W
     s.render.resolution_y = H
-    keep = [o for o in s.objects if o.type in ("MESH", "CURVES") and not o.name.startswith("BSBST")]
+    keep = [o for o in s.objects if o.type in ("MESH", "CURVES") and
+            (o.name == "Island" or "Brushstroke" in o.name) and not o.name.startswith("BSBST")]
     for o in keep:
         o.hide_render = False
     for o in s.objects:
@@ -373,6 +409,53 @@ def passes(out, src="island_brush.blend"):
     print("PASSES", d, "depth_range", round(near, 2), round(far, 2))
 
 
+def export(out):
+    """Bake the R40 iso camera into vertices and export a Unity-ready FBX."""
+    bpy.ops.wm.open_mainfile(filepath=out + "/island_geo.blend")
+    island = bpy.data.objects["Island"]
+    rb = Vector((0.70710678, 0.70710678, 0.0))
+    ub = Vector((-0.35355339, 0.35355339, 0.86602540))
+    fb = Vector((-0.61237244, 0.61237244, -0.5))
+    m = Matrix(((rb.x, rb.y, rb.z), (ub.x, ub.y, ub.z), (fb.x, fb.y, fb.z))) * UNITY_SCALE
+    mesh = island.data
+    for v in mesh.vertices:
+        x, y, z = m @ v.co
+        # FBX axis conversion + Unity import net flip X; cancel it so local = screen space
+        v.co = (-x, y, z)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    for o in bpy.context.scene.objects:
+        o.select_set(o == island)
+    bpy.context.view_layer.objects.active = island
+    d = out + "/b2"
+    os.makedirs(d, exist_ok=True)
+    fbx = d + "/island_b2.fbx"
+    bpy.ops.export_scene.fbx(
+        filepath=fbx, use_selection=True, object_types={"MESH"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+        axis_forward="-Z", axis_up="Y", path_mode="COPY", embed_textures=False,
+    )
+    xs = [v.co.x for v in mesh.vertices]
+    ys = [v.co.y for v in mesh.vertices]
+    zs = [v.co.z for v in mesh.vertices]
+    meta = {
+        "unity_bbox_min": [round(min(xs), 4), round(min(ys), 4), round(min(zs), 4)],
+        "unity_bbox_max": [round(max(xs), 4), round(max(ys), 4), round(max(zs), 4)],
+        "unity_w": round(max(xs) - min(xs), 4),
+        "unity_h": round(max(ys) - min(ys), 4),
+        "scale": round(UNITY_SCALE, 6),
+        "camera": "baked RotX60/RotZ45, ortho 31 -> 27.38",
+    }
+    with open(d + "/meta.json", "w", encoding="utf-8") as f:
+        import json
+        json.dump(meta, f, indent=1)
+    print("EXPORT", fbx, meta)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out = args[1] if len(args) > 1 else ROOT + "/ArtSource/R43Island"
@@ -383,6 +466,8 @@ def main():
         passes(out)
     elif stage == "passes_clean":
         passes(out, "island_geo.blend")
+    elif stage == "export":
+        export(out)
     else:
         build(out)
 
