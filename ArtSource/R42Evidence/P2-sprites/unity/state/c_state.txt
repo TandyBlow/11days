@@ -1,0 +1,4 @@
+r41=True screen=1920x1080 camera=(2.92, 0.69, -10.00) ortho=3.2
+islandMat=IslandGroundV2 (Runtime)
+threeD=4 groundR41=True
+save=<isolated temp path> isolated=True

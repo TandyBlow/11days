@@ -1,0 +1,273 @@
+{
+  "bungalow": {
+    "canvas": [
+      640,
+      752
+    ],
+    "footprint_width_px": 565.69,
+    "visible_bbox_color": [
+      10,
+      265,
+      624,
+      750
+    ],
+    "visible_bbox_normal": [
+      10,
+      265,
+      624,
+      750
+    ],
+    "visible_bbox_ao": [
+      10,
+      265,
+      624,
+      750
+    ],
+    "alpha_bbox_match_color_normal": true,
+    "ground_anchor_px": [
+      320.0,
+      750.1
+    ],
+    "pivot_unity": [
+      0.5,
+      0.002525
+    ],
+    "window_anchors": [
+      {
+        "name": "glass",
+        "x": 255.75,
+        "y": 597.0
+      },
+      {
+        "name": "glass.001",
+        "x": 410.09,
+        "y": 584.08
+      },
+      {
+        "name": "glass.002",
+        "x": 493.9,
+        "y": 542.18
+      }
+    ],
+    "data_window_anchors_px": [
+      [
+        211.2,
+        556.48
+      ],
+      [
+        409.6,
+        556.48
+      ]
+    ],
+    "animation_anchors": [
+      {
+        "name": "Anchor_Smoke",
+        "x": 445.71,
+        "y": 293.99
+      }
+    ],
+    "depth_range": [
+      3.5601,
+      4.8117
+    ],
+    "shadow_alpha_px": 69624,
+    "top_margin_px": 265,
+    "side_margins_px": [
+      10,
+      15
+    ]
+  },
+  "hut": {
+    "canvas": [
+      640,
+      752
+    ],
+    "footprint_width_px": 565.69,
+    "visible_bbox_color": [
+      38,
+      200,
+      601,
+      750
+    ],
+    "visible_bbox_normal": [
+      38,
+      200,
+      601,
+      750
+    ],
+    "visible_bbox_ao": [
+      38,
+      200,
+      601,
+      750
+    ],
+    "alpha_bbox_match_color_normal": true,
+    "ground_anchor_px": [
+      320.0,
+      748.17
+    ],
+    "pivot_unity": [
+      0.5,
+      0.005096
+    ],
+    "window_anchors": [
+      {
+        "name": "glass",
+        "x": 185.9,
+        "y": 428.59
+      },
+      {
+        "name": "glass.001",
+        "x": 433.14,
+        "y": 476.01
+      },
+      {
+        "name": "glass.002",
+        "x": 506.34,
+        "y": 439.41
+      }
+    ],
+    "data_window_anchors_px": [
+      [
+        243.2,
+        466.24
+      ],
+      [
+        467.2,
+        488.8
+      ]
+    ],
+    "animation_anchors": [],
+    "depth_range": [
+      3.6157,
+      4.7207
+    ],
+    "shadow_alpha_px": 64329,
+    "top_margin_px": 200,
+    "side_margins_px": [
+      38,
+      38
+    ]
+  },
+  "shop": {
+    "canvas": [
+      640,
+      752
+    ],
+    "footprint_width_px": 565.69,
+    "visible_bbox_color": [
+      29,
+      199,
+      589,
+      750
+    ],
+    "visible_bbox_normal": [
+      29,
+      199,
+      589,
+      750
+    ],
+    "visible_bbox_ao": [
+      29,
+      199,
+      589,
+      750
+    ],
+    "alpha_bbox_match_color_normal": true,
+    "ground_anchor_px": [
+      320.0,
+      747.64
+    ],
+    "pivot_unity": [
+      0.5,
+      0.005801
+    ],
+    "window_anchors": [],
+    "data_window_anchors_px": [
+      [
+        320.0,
+        503.84
+      ]
+    ],
+    "animation_anchors": [],
+    "depth_range": [
+      3.5433,
+      4.7623
+    ],
+    "shadow_alpha_px": 58536,
+    "top_margin_px": 199,
+    "side_margins_px": [
+      29,
+      50
+    ]
+  },
+  "tower": {
+    "canvas": [
+      640,
+      752
+    ],
+    "footprint_width_px": 565.69,
+    "visible_bbox_color": [
+      22,
+      2,
+      617,
+      750
+    ],
+    "visible_bbox_normal": [
+      22,
+      2,
+      617,
+      750
+    ],
+    "visible_bbox_ao": [
+      22,
+      2,
+      617,
+      750
+    ],
+    "alpha_bbox_match_color_normal": true,
+    "ground_anchor_px": [
+      320.0,
+      751.82
+    ],
+    "pivot_unity": [
+      0.5,
+      0.000242
+    ],
+    "window_anchors": [
+      {
+        "name": "glass",
+        "x": 146.67,
+        "y": 327.35
+      },
+      {
+        "name": "glass.001",
+        "x": 255.45,
+        "y": 381.74
+      },
+      {
+        "name": "glass.002",
+        "x": 438.94,
+        "y": 354.54
+      }
+    ],
+    "data_window_anchors_px": [],
+    "animation_anchors": [
+      {
+        "name": "Anchor_Flag",
+        "x": 361.34,
+        "y": 47.58
+      }
+    ],
+    "depth_range": [
+      3.4066,
+      4.7928
+    ],
+    "shadow_alpha_px": 69414,
+    "top_margin_px": 2,
+    "side_margins_px": [
+      22,
+      22
+    ]
+  }
+}

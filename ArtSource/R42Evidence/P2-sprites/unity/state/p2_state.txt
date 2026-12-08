@@ -1,0 +1,4 @@
+screen=1920x1080 camera=(2.92, 0.69, -10.00) ortho=3.2
+pipeline=P1URP
+lit=Universal Render Pipeline/2D/Sprite-Lit-Default unlit=Universal Render Pipeline/2D/Sprite-Unlit-Default
+litSprites=22 lights=12 windowLights=10 shadows=5

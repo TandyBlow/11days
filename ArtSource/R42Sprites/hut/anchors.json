@@ -1,0 +1,82 @@
+{
+  "name": "hut",
+  "source_blend": "ArtSource/R40Blender/projected/hut_projected.blend",
+  "canvas": [
+    640,
+    752
+  ],
+  "pixels_per_unit": 500.0,
+  "ground_side_source": 4.25,
+  "scale_to_0_8": 0.18823529411764706,
+  "camera": {
+    "rot_x_deg": 60,
+    "rot_z_deg": 45,
+    "ortho_scale": 1.504,
+    "position": [
+      2.45473,
+      -2.45473,
+      2.537164
+    ]
+  },
+  "ground_anchor_px": [
+    320.0,
+    748.17
+  ],
+  "pivot_unity": [
+    0.5,
+    0.005096
+  ],
+  "footprint_width_px": 565.69,
+  "model_bbox_px_color": [
+    38,
+    200,
+    601,
+    750
+  ],
+  "model_bbox_px_normal": [
+    38,
+    200,
+    601,
+    750
+  ],
+  "depth_range": [
+    3.6157,
+    4.7207
+  ],
+  "window_anchors": [
+    {
+      "name": "glass",
+      "x": 185.9,
+      "y": 428.59
+    },
+    {
+      "name": "glass.001",
+      "x": 433.14,
+      "y": 476.01
+    },
+    {
+      "name": "glass.002",
+      "x": 506.34,
+      "y": 439.41
+    }
+  ],
+  "animation_anchors": [],
+  "passes": [
+    "color.png",
+    "normal.png",
+    "depth.png",
+    "ao.png",
+    "glass.png",
+    "shadow_raw.png"
+  ],
+  "data_window_anchors_px": [
+    [
+      243.2,
+      466.24
+    ],
+    [
+      467.2,
+      488.8
+    ]
+  ]
+}
