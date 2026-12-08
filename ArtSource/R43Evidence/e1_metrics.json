@@ -1,0 +1,12 @@
+{
+ "E1_close_cel_on_grade_on vs E1_close_cel_off_grade_on": {
+  "mae": 0.4781913161277771,
+  "p95": 1.0,
+  "max": 179.0
+ },
+ "E1_close_cel_on_grade_on vs E1_close_cel_on_grade_off": {
+  "mae": 5.20872688293457,
+  "p95": 15.0,
+  "max": 31.0
+ }
+}
