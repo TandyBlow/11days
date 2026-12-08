@@ -1,0 +1,889 @@
+Mono path[0] = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/Managed'
+Mono config path = 'D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/MonoBleedingEdge/etc'
+[Physics::Module] Initialized MultithreadedJobDispatcher with 19 workers.
+Initialize engine version: 2022.3.27f1c1 (bafe4098c52b)
+[Subsystems] Discovering subsystems at path D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=0; jobified=0
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.15.9174
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.126 seconds
+- Finished resetting the current domain, in  0.001 seconds
+UnloadTime: 0.538700 ms
+[BuildAutoPlay] 存档隔离：D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\perf_r41_132\savegame.json
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 3.197200 ms
+[R41Density] start n=132 loaded=True args=16
+Unloading 6 unused Assets to reduce memory usage. Loaded Objects now: 17329.
+Total: 2.194700 ms (FindLiveObjects: 0.695200 ms CreateObjectMapping: 0.081300 ms MarkObjects: 1.364600 ms  DeleteObjects: 0.053300 ms)
+
+游戏存档已加载。
+已从存档加载 16 个已解锁建筑，重建 0 个真建筑。
+中店 未连接道路，功能已禁用。
+中店 进入状态: goodsRequired
+中店 进入状态: goodsRequired
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: goodsRequired
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+树 已连接到道路，激活功能。
+树 进入状态: plantsRequired
+树 进入状态: waiting
+树 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+高脚屋 未连接道路，功能已禁用。
+高脚屋 进入状态: waiting
+高脚屋 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+石头房 未连接道路，功能已禁用。
+石头房 进入状态: waiting
+石头房 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+喷泉 已连接到道路，激活功能。
+喷泉 进入状态: plantsRequired
+喷泉 进入状态: waiting
+喷泉 进入状态: waiting
+<color=green>喷泉实例已在加载时成功重新链接！</color>
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+农田 已连接到道路，激活功能。
+农田 进入状态: plantsRequired
+农田 进入状态: plantsRequired
+农田 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路 已连接到道路，激活功能。
+路 进入状态: plantsRequired
+路 进入状态: waiting
+路 进入状态: waiting
+路边摊 未连接道路，功能已禁用。
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+平房 未连接道路，功能已禁用。
+平房 进入状态: waiting
+平房 进入状态: waiting
+小店 未连接道路，功能已禁用。
+小店 进入状态: goodsRequired
+小店 进入状态: waiting
+相机平移范围已按岛屿边界适配：(-2.96, -4.98) ~ (9.01, 4.78)
+正在为所有已加载的建筑更新道路连接...
+中店 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+高脚屋 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+石头房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+路边摊 已连接到道路，激活功能。
+平房 已连接到道路，激活功能。
+小店 已连接到道路，激活功能。
+中店 进入状态: waiting
+路边摊 进入状态: waiting
+[R41Density] running n=132
+[R41Density] loaded n=132 route=r41
+小店 卖出了一件商品, 剩余 9
+路边摊 卖出了一件商品, 剩余 5
+小店 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 7
+路边摊 卖出了一件商品, 剩余 1
+路边摊 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 2
+小店 卖出了一件商品, 剩余 8
+[R41Density] n=132 avg=2.67 p95=4.19 p99=5.63 min=0.70 max=5.89 gpuMs=0.00 cpuMainMs=2.36 cpuRenderMs=0.00 drawCalls=-1 batches=-1 tris=-1 verts=-1 gfxMB=120 vramMB=0 totalMB=120 monoMB=6 frameTimings=1
+Failed to store screen shot (D:/others/TapTapGameJam/11days_2/Builds/Windows_R42/第十一日_Data/_simshots/r41/perf_save_r41_132.png)
+路边摊 卖出了一件商品, 剩余 5
+路边摊 卖出了一件商品, 剩余 2
+路边摊 卖出了一件商品, 剩余 6
+路边摊 卖出了一件商品, 剩余 0
+路边摊 进入状态: goodsRequired
+路边摊 进入状态: waiting
+路边摊 卖出了一件商品, 剩余 9
+游戏已保存至: D:\others\TapTapGameJam\11days_2\_simshots\r42_p4\perf_r41_132\savegame.json
+Memory Statistics:
+[ALLOC_TEMP_TLS] TLS Allocator
+  StackAllocators : 
+    [ALLOC_TEMP_MAIN]
+      Peak usage frame count: [2.0 KB-4.0 KB]: 1070 frames, [4.0 KB-8.0 KB]: 2858 frames, [8.0 KB-16.0 KB]: 3 frames, [16.0 KB-32.0 KB]: 48 frames, [64.0 KB-128.0 KB]: 1 frames, [128.0 KB-256.0 KB]: 438 frames, [2.0 MB-4.0 MB]: 1 frames
+      Initial Block Size 4.0 MB
+      Current Block Size 4.0 MB
+      Peak Allocated Bytes 2.0 MB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 18]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 13.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.PreloadManager]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 176.2 KB
+      Overflow Count 8
+    [ALLOC_TEMP_Background Job.Worker 8]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 10]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 16]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 6]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 4]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.1 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 17]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 112 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 14]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 160 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 3]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 12]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 27.4 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 1]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_AssetGarbageCollectorHelper] x 19
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 138 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 5]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 13]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 11]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 2]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 3]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 183 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 0]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 11]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 4]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 1.9 KB
+      Overflow Count 0
+    [ALLOC_TEMP_BatchDeleteObjects]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 9]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 0]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 6]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 14]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 5]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 13]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.1 KB
+      Overflow Count 0
+    [ALLOC_TEMP_EnlightenWorker] x 10
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 15]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 2]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 183 B
+      Overflow Count 0
+    [ALLOC_TEMP_Background Job.Worker 7]
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 54 B
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 9]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.1 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 8]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 7]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.5 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 1]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 25.7 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 10]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_CloudJob.Worker 0] x 2
+      Initial Block Size 32.0 KB
+      Current Block Size 32.0 KB
+      Peak Allocated Bytes 2.2 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 15]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.0 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Job.Worker 12]
+      Initial Block Size 256.0 KB
+      Current Block Size 256.0 KB
+      Peak Allocated Bytes 17.6 KB
+      Overflow Count 0
+    [ALLOC_TEMP_Loading.AsyncRead]
+      Initial Block Size 64.0 KB
+      Current Block Size 64.0 KB
+      Peak Allocated Bytes 287 B
+      Overflow Count 0
+[ALLOC_DEFAULT] Dual Thread Allocator
+  Peak main deferred allocation count 11261
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 3.8 MB
+    [ALLOC_DEFAULT_MAIN]
+      Peak usage frame count: [64.0 MB-128.0 MB]: 4419 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 4
+      Peak Allocated memory 93.1 MB
+      Peak Large allocation bytes 35.1 MB
+    [ALLOC_DEFAULT_THREAD]
+      Peak usage frame count: [16.0 MB-32.0 MB]: 4419 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 28.2 MB
+      Peak Large allocation bytes 16.0 MB
+[ALLOC_TEMP_JOB_1_FRAME]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_2_FRAMES]
+  Initial Block Size 2.0 MB
+  Used Block Count 0
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_4_FRAMES (JobTemp)]
+  Initial Block Size 2.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_TEMP_JOB_ASYNC (Background)]
+  Initial Block Size 1.0 MB
+  Used Block Count 1
+  Overflow Count (too large) 0
+  Overflow Count (full) 0
+[ALLOC_GFX] Dual Thread Allocator
+  Peak main deferred allocation count 0
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 3.8 MB
+    [ALLOC_GFX_MAIN]
+      Peak usage frame count: [4.0 MB-8.0 MB]: 4419 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 5.9 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_GFX_THREAD]
+      Peak usage frame count: [64.0 KB-128.0 KB]: 4419 frames
+      Requested Block Size 16.0 MB
+      Peak Block count 1
+      Peak Allocated memory 78.4 KB
+      Peak Large allocation bytes 0 B
+[ALLOC_CACHEOBJECTS] Dual Thread Allocator
+  Peak main deferred allocation count 26
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 3.8 MB
+    [ALLOC_CACHEOBJECTS_MAIN]
+      Peak usage frame count: [2.0 MB-4.0 MB]: 4419 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 1
+      Peak Allocated memory 3.7 MB
+      Peak Large allocation bytes 0 B
+    [ALLOC_CACHEOBJECTS_THREAD]
+      Peak usage frame count: [256.0 KB-0.5 MB]: 4418 frames, [0.5 MB-1.0 MB]: 1 frames
+      Requested Block Size 4.0 MB
+      Peak Block count 1
+      Peak Allocated memory 0.7 MB
+      Peak Large allocation bytes 0 B
+[ALLOC_TYPETREE] Dual Thread Allocator
+  Peak main deferred allocation count 0
+    [ALLOC_BUCKET]
+      Large Block size 4.0 MB
+      Used Block count 1
+      Peak Allocated bytes 3.8 MB
+    [ALLOC_TYPETREE_MAIN]
+      Peak usage frame count: [8.0 KB-16.0 KB]: 4419 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 11.0 KB
+      Peak Large allocation bytes 0 B
+    [ALLOC_TYPETREE_THREAD]
+      Peak usage frame count: [8.0 KB-16.0 KB]: 4419 frames
+      Requested Block Size 2.0 MB
+      Peak Block count 1
+      Peak Allocated memory 9.4 KB
+      Peak Large allocation bytes 0 B

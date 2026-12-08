@@ -4,18 +4,26 @@ Date: 2026-12-08. Branch `experiment/r42-art-recovery`.
 
 ## Scope and limitation
 
-The official build still uses the hand-painted 2D route. P1 (URP 14 lighting) and P2 (offline
-sprites) live in the independent `_simshots/p1_urp14` project; P3 produces structure renders, not
-an integrated art pass. No official rendering was replaced, so a same-save original-vs-candidate
-frame comparison is **not available**. This stage verifies the shipped R42 route after P0 with
-the existing test runner and the built-in autoplay tool.
+The official default is the hand-painted 2D route. P1 (URP 14 lighting) and P2 (offline sprites)
+live in the independent `_simshots/p1_urp14` project; P3 produces structure renders, not an
+integrated art pass. Neither P2 nor P3 is integrated, so the **new-asset route** has no same-save
+comparison yet.
+
+To still execute the required same-save comparison, the integrated R41 presentation route
+(`-r41presentation`: four 3D buildings + R41 ground/lighting, 2D remainder) is measured against
+the 2D route on the same dense saves. That is the only full-game candidate rendering scheme in
+this build. No official rendering was replaced.
 
 ## Build
 
-- `Builds/Windows_R42/第十一日.exe`: Succeeded, 408 MB, 00:02:06.4 (`build-report.txt`).
-- `Game.dll`, `resources.assets`, `globalgamemanagers` refreshed at 14:06:19, so the P0 restored
-  island/roads are in the build. The launcher exe itself kept its 11:31 timestamp (incremental
-  copy); the data files above are the build content.
+- `Builds/Windows_R42/第十一日.exe`: final same-save-perf build Succeeded at 14:41:49,
+  408 MB, 00:00:45.8 (`build-report.txt`). It adds only the gated `-loadsave` perf branch to
+  `R41DensityTest`; normal play is unchanged.
+- The 14:06 build (00:02:06.4) has the same gameplay/art and was used for the 447/15/55/16 test
+  runs and the ending/autoplay runs; `Game.dll`/`resources.assets` were refreshed then, so the
+  P0 restored island/roads are in both builds.
+- The launcher exe itself kept its 11:31 timestamp (incremental copy); the refreshed data files
+  are the build content.
 
 ## Test suites
 
@@ -28,6 +36,7 @@ the existing test runner and the built-in autoplay tool.
 | PlayMode `TownLifeTests` alone | **1 / 1** (14:34:45) | `playmode_townlife_1.txt` |
 | PlayMode `KiraTests` alone | **12 / 12** (14:35:46) | `playmode_kira_12.txt` |
 | PlayMode `EndingTourTests` alone | **4 / 4** (14:36:16) | `playmode_endingtour_4.txt` |
+| PlayMode `FinaleTests` alone (incl. high-population/finale paths) | **16 / 16** (14:39:35) | `playmode_finale_16.txt` |
 | PlayMode: Economy/TownLife/Kira/UiFix together | started 14:19:42, no `run finished`; stopped | `test-run-trace.log` |
 | PlayMode full (earlier attempt) | Finale suite hang, known issue | `test-run-trace.log` |
 
@@ -59,6 +68,27 @@ result was written.
 
 ## Performance, 1920x1080, same machine
 
+### Same-save original vs integrated candidate
+
+The candidate is the integrated R41 presentation route (`-r41presentation`: four 3D buildings +
+R41 ground/lighting, 2D remainder). Both routes load the **same save copy**, fit the **same
+camera** to the building transforms, warm up, then sample 320 frames with VSync off and no frame
+cap. `FrameTimingManager` returned no GPU timing (`frameTimings=1`), so these are frame times and
+CPU main-thread times.
+
+| Save | 2D avg / p95 / p99 | R41 candidate avg / p95 / p99 | gfx |
+| -- | -- | -- | -- |
+| 57 buildings / 280 pop | **1.72 / 3.01 / 4.04 ms** | **2.01 / 3.11 / 4.34 ms** | 93 / 100 MB |
+| 132 buildings / 215 pop | **1.43 / 2.70 / 3.83 ms** | **2.67 / 4.19 / 5.63 ms** | 112 / 120 MB |
+
+Evidence: `perf_save_2d_57.txt`, `perf_save_r41_57.txt`, `perf_save_2d_132.txt`,
+`perf_save_r41_132.txt`; raw logs `perf_2d_57.log` etc. The candidate is 1.2x the 2D cost at 57
+and 1.9x at 132, but both are far inside the **16.67 ms** 60 FPS budget. The performance condition
+does not block the candidate. The decision is still **no swap**: the P2/P3 new-asset route is not
+integrated and is awaiting art review; the R41 route remains opt-in by flag.
+
+### Synthetic density harness
+
 The `-r41density N` harness spawns N buildings in the shipped 2D route and reports
 `FrameTimingManager` frame times. `frameTimings=1` means GPU timing was unavailable; the CPU main
 thread still measured.
@@ -69,10 +99,9 @@ thread still measured.
 | 132 (current P0 build) | **1.28 ms** | **2.23** | **2.80** | 95 MB | `perf132.log` |
 | 57 (R42 pre-P0 build) | 1.21 ms | 2.20 | 2.93 | 93 MB | `perf57_r42prep0.txt` |
 
-The 60 FPS frame budget is 16.67 ms; all shipped-route samples are far below it. The current
+The 60 FPS frame budget is 16.67 ms; all synthetic samples are far below it. The current
 57-building result is 0.19 ms slower than the pre-P0 R42 sample; both are measurement-level
-differences on this harness. The P1/P2 candidate cannot be compared on the same save until it is
-integrated, and integration is gated by the art review. **No rendering swap was made.**
+differences on this harness.
 
 ## Interactions
 
@@ -81,10 +110,11 @@ integrated, and integration is gated by the art review. **No rendering swap was 
   P0 (asset-only island/roads plus the day tint). Evidence remains in `_simshots/r41/`
   (`R41_p1e_hover_on/off.png`, `build_shop.png`, `demolish_shop.png`, `upgrade_hut.png`,
   `load_hut_bungalow.png`).
-- The individual PlayMode suites pass: UiFix **5/5**, Economy **18/18**, TownLife **1/1**,
-  Kira **12/12**, EndingTour **4/4** (55/55 together with the filtered 15). The combined
-  Economy/TownLife/Kira/UiFix run hung but each suite passes alone; Finale/HighPopulation was
-  not run (known hang). The autoplay covers the final battles and endings.
+- The individual PlayMode suites pass: filtered **15/15**, UiFix **5/5**, Economy **18/18**,
+  TownLife **1/1**, Kira **12/12**, EndingTour **4/4**, FinaleTests **16/16** (including the
+  high-population/finale paths): **71/71** cases run. The combined
+  Economy/TownLife/Kira/UiFix run hung, so the full 73-case suite is not claimed; each suite
+  passes alone. The autoplay covers the three endings and NG+.
 
 ## Save isolation
 
@@ -110,6 +140,15 @@ Builds\Windows_R42\第十一日.exe -batchmode -r41density 57 -savedir _simshots
 Builds\Windows_R42\第十一日.exe -batchmode -r41density 132 -savedir _simshots\r42_p4\perf132 `
   -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 -logFile _simshots\r42_p4\perf132.log
 
+# same-save original vs integrated R41 candidate (copy the save into each -savedir first)
+Builds\Windows_R42\第十一日.exe -batchmode -r41density 57 -loadsave `
+  -savedir _simshots\r42_p4\perf_2d_57 -screen-width 1920 -screen-height 1080 `
+  -screen-fullscreen 0 -logFile _simshots\r42_p4\perf_2d_57.log
+Builds\Windows_R42\第十一日.exe -batchmode -r41density 57 -loadsave -r41presentation `
+  -savedir _simshots\r42_p4\perf_r41_57 -screen-width 1920 -screen-height 1080 `
+  -screen-fullscreen 0 -logFile _simshots\r42_p4\perf_r41_57.log
+# repeat with -r41density 132 and perf_2d_132 / perf_r41_132
+
 # endings (copy the input save into the isolated dir first)
 第十一日.exe -batchmode -nographics -loadsave -savedir <iso> -autoplay -autostrategy defense `
   -timescale 30 -logFile <log>                       # dense / good
@@ -121,6 +160,7 @@ Builds\Windows_R42\第十一日.exe -batchmode -r41density 132 -savedir _simshot
 
 - The three endings and NG+ work on the current build; the two dense towns lose under the
   defense autoplay.
-- The new rendering route is not integrated and has no same-save frame comparison; the official
-  2D route stays. P1/P2 art and the P3 structure renders are for user/external review.
-- No art pass is claimed.
+- The integrated R41 presentation candidate is measured on the same dense saves and is well
+  inside 60 FPS. Performance is not the blocker. The P2/P3 new-asset route is not integrated;
+  its same-save comparison needs the art review and integration, and no official swap was made.
+- P1/P2 art and the P3 structure renders are for user/external review. No art pass is claimed.
