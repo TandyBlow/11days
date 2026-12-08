@@ -79,13 +79,20 @@ follow their plan's silhouette but the plan does not depict the building in the 
 are exactly the "old or wrong asset passed off as new" case the brief forbids. Resident_05 is the
 only other plausible volume, and it still lacks door/window/floor geometry.
 
-## AI candidate for Resident_03
+## AI candidates for Resident_03
 
-`ai_r03/c0e8f19c_000.png` (seed 420301, 30 steps, depth 0.85 + silhouette 0.35 + lineart 0.75,
-IPAdapter 0.4, `struct.json`) follows the plan silhouette at IoU **0.981**, but the result is a
-flat two-tone paper cutout: no stone/wood/tile texture, no doors or windows, opaque brown
-background. `ai_r03/verdict.json` records the rejection; `ai_r03/compare.png` is original |
-block | AI. It is not stretched and not used as an asset.
+Two candidates, both rejected, both recorded with their workflow, raw PNG, verdict and
+original | block | AI comparison:
+
+| Candidate | Settings | Result |
+| -- | -- | -- |
+| `ai_r03/c0e8f19c_000.png` | img2img from the block, denoise 0.75, depth 0.85 + silhouette 0.35 + lineart 0.75, IPAdapter 0.4 (`struct.json`) | follows the plan at IoU **0.981**, but reads as a flat two-tone paper cutout: no stone/wood/tile texture, no doors or windows, opaque brown background |
+| `ai_r03/empty/2323bab2_000.png` | empty latent, denoise 1.0, depth 0.85 + silhouette 0.70 + lineart 0.75, IPAdapter 0.4 (the documented R38 trial-4 configuration) | a flat blue graphic painted over the plan; no door, window, stone or tile detail; opaque cream background |
+
+Both attempts show the same limit: the input is a **zero-thickness plane assembly**, so the
+model paints the planes instead of reconstructing a building. The second run is not a parameter
+tune for a better picture; it checks the documented adopted R38 configuration after the img2img
+failure. Neither output is stretched, and neither is used as an asset.
 
 ## Resident_03 pilot
 
@@ -104,9 +111,9 @@ authored from the original sprites before any texture work:
    type, door/window positions, use and main colour.
 2. Re-run `Tools/blender_r42_p3_struct.py` + `Tools/r42_p3_metrics.py` on each new plan.
 3. Texture only after the structure passes; use `ArtSource/R38Workflows/struct.json`
-   (depth+segment+lineart + IPAdapter) with the original sprite as reference. The r03 attempt
-   shows the workflow follows a good silhouette but cannot invent missing detail; reject drift
-   instead of stretching.
+   (depth+segment+lineart + IPAdapter) with the original sprite as reference. The two r03
+   attempts show both img2img and empty-latent modes paint a flat plane assembly instead of a
+   building; reject drift instead of stretching.
 4. Produce the unified 14-building lineup from the new assets.
 
 No P3 render is integrated into the game.

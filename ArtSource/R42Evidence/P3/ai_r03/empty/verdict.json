@@ -1,0 +1,17 @@
+{
+  "output_mode": "RGB",
+  "output_size": [
+    640,
+    752
+  ],
+  "corner_background_rgb": [
+    228,
+    204,
+    160
+  ],
+  "foreground_pixels": 319343,
+  "block_alpha_pixels": 209623,
+  "foreground_vs_block_iou": 0.5436,
+  "verdict": "rejected",
+  "reason": "empty latent with depth 0.85 / silhouette 0.7 / lineart 0.75 paints the plan as a flat blue graphic; no door, window, stone or tile detail; opaque cream background; mask IoU 0.544 is unreliable because the cream background matches the interior"
+}
