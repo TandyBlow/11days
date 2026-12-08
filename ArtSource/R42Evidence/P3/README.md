@@ -30,7 +30,9 @@ The other 14 entries:
 | `Decoration_02` | 喷泉 | 8x8 | Decoration | landmark |
 | `Decoration_03` | 海洋之心 | 8x8 | Decoration | NG+ landmark |
 
-Full machine-readable inventory: `inventory.json` (database order, prefab/sprite paths, anchors).
+Full machine-readable inventory: `inventory.json` (database order, prefab/sprite paths,
+anchors). `Commercial_07..10`, `House_Data` and `Resident_07..10` exist as data assets but have no
+prefab and no sprite, so they are not part of the 18-entry database.
 
 ## R38 plans audit
 
@@ -74,6 +76,10 @@ the numbers. `ArtSource/R42Structures/<name>/` holds `block.png`, `sil.png`, `de
 | Commercial_06 | rshop6_v3 | 9 | 565.69 | 0.00% | 0.00 | pass | **wrong**: three-storey house, not the pottery stall |
 | FarmLand_01 | farm | 1 | 565.69 | 0.00% | 0.00 | fail | horizontal field only; no vertical edges |
 
+The plan-to-building mapping is assumed from the R38 filename order (r03→Resident_03,
+r04→Resident_04, …); there is no explicit manifest. The mismatches below are visible in
+`structure_sheet.png` regardless of the mapping.
+
 The four numeric passes are not four usable assets. Resident_04, Commercial_01 and Commercial_06
 follow their plan's silhouette but the plan does not depict the building in the database; they
 are exactly the "old or wrong asset passed off as new" case the brief forbids. Resident_05 is the
@@ -100,6 +106,18 @@ failure. Neither output is stretched, and neither is used as an asset.
 (limit 2°); 7 vertical edges, max error **0.00°** (limit 1°); base width **565.69 px**, error
 **0.00%** (limit 2%); footprint center to grid center **0.00 px** (limit 2 px). The numeric
 framework works; the plan it measured is incomplete.
+
+## Reproduce
+
+```bat
+blender.exe -b --python Tools\blender_r42_p3_struct.py -- ^
+  ArtSource\R38Plane\r03_plan.json Resident_03 ArtSource\R42Structures\Resident_03
+D:\software\Anaconda\python.exe Tools\r42_p3_metrics.py ArtSource\R42Structures\Resident_03
+D:\software\Anaconda\python.exe Tools\r42_p3_sheet.py
+```
+
+The AI job needs the four structure images and `Resident_03_final.png` uploaded to ComfyUI under
+the names in `ai_r03/empty/workflow.json`; the workflow is validated and free.
 
 ## Blocker / next
 
