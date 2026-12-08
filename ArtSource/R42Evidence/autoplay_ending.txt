@@ -1,0 +1,4 @@
+R42 build autoplay (30x defense)
+结局：好结局
+[AutoPlayer] ENDING 好结局 strategy=defense mode=normal seed=0
+exceptions=0
