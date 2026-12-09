@@ -1,0 +1,74 @@
+{
+  "coast_land": {
+    "pixels": 501976,
+    "pct": 31.91
+  },
+  "beach": {
+    "pixels": 35146,
+    "pct": 2.23
+  },
+  "cliff_left": {
+    "pixels": 26305,
+    "pct": 1.67
+  },
+  "cliff_back": {
+    "pixels": 103504,
+    "pct": 6.58
+  },
+  "cliff_top_right": {
+    "pixels": 11963,
+    "pct": 0.76
+  },
+  "rock_right_coast": {
+    "pixels": 3546,
+    "pct": 0.23
+  },
+  "rock_front_a": {
+    "pixels": 2066,
+    "pct": 0.13
+  },
+  "rock_front_b": {
+    "pixels": 2181,
+    "pct": 0.14
+  },
+  "rock_offshore": {
+    "pixels": 11533,
+    "pct": 0.73
+  },
+  "veg_left_upper": {
+    "pixels": 11953,
+    "pct": 0.76
+  },
+  "veg_left_lower": {
+    "pixels": 8586,
+    "pct": 0.55
+  },
+  "veg_back_top": {
+    "pixels": 30776,
+    "pct": 1.96
+  },
+  "veg_top_right": {
+    "pixels": 7606,
+    "pct": 0.48
+  },
+  "flat_main": {
+    "pixels": 124046,
+    "pct": 7.89
+  },
+  "flat_front": {
+    "pixels": 17751,
+    "pct": 1.13
+  },
+  "slope_left": {
+    "pixels": 15271,
+    "pct": 0.97
+  },
+  "slope_back": {
+    "pixels": 22391,
+    "pct": 1.42
+  },
+  "slope_right": {
+    "pixels": 6611,
+    "pct": 0.42
+  }
+}
