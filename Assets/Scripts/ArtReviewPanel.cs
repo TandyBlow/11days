@@ -3,6 +3,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
@@ -158,7 +159,8 @@ public class ArtReviewPanel : MonoBehaviour
             reviewProgress = CurrentProgress();
             timeInitialized = true;
         }
-        if (timeSlider != null) timeSlider.SetValueWithoutNotify(reviewProgress);
+        // 用 .value 让滑块自带百分比标签同步，SetValueWithoutNotify 会留下旧数字
+        if (timeSlider != null) timeSlider.value = reviewProgress;
         RefreshUi();
         Debug.Log("<color=yellow>[ArtReviewPanel] F10 打开评审面板</color>");
     }
@@ -247,6 +249,73 @@ public class ArtReviewPanel : MonoBehaviour
             if (desired != null && sr.sprite != desired) sr.sprite = desired;
         }
         variantsDirty = false;
+    }
+
+    // 新开局只有平房（InitialLayout 两栋 Resident_01），其余三栋补放到空地供即时评审
+    private void SpawnMissingBuildings()
+    {
+        var bm = BuildManager.Instance;
+        var grid = bm != null ? bm.GetGrid() : null;
+        if (bm == null || grid == null || bm.buildingDatabase == null)
+        {
+            Debug.LogWarning("[ArtReviewPanel] BuildManager 未就绪，无法放置评审建筑");
+            return;
+        }
+        int spawned = 0;
+        for (int k = 0; k < Keys.Length; k++)
+        {
+            string display = ChineseNames[k];
+            if (FindInstance(display) != null) continue;
+            BuildingData data = bm.buildingDatabase.allBuildings
+                .FirstOrDefault(b => b != null && b.buildingName == display);
+            if (data == null || data.prefab == null || !TryFindFreeArea(grid, data.width, data.height, out int x, out int y))
+            {
+                Debug.LogWarning("[ArtReviewPanel] 无法放置评审建筑：" + display);
+                continue;
+            }
+            GameObject go = Instantiate(data.prefab, grid.GetWorldPosition(x, y), Quaternion.identity, bm.buildingParent);
+            var bi = go.GetComponent<BuildingInstance>();
+            if (bi == null) { Destroy(go); continue; }
+            bi.Initialize(data);
+            bi.ApplyConstructionStage(-1);
+            grid.PlaceObjectOnArea(x, y, data.width, data.height, new PlacedObject(data, x, y, bi));
+            bi.UpdateRoadConnectionStatus();
+            spawned++;
+        }
+        variantsDirty = true;
+        ApplyBuildingVariants();
+        Debug.Log($"[ArtReviewPanel] 放置评审建筑 {spawned} 栋");
+    }
+
+    private static BuildingInstance FindInstance(string displayName)
+    {
+        foreach (var bi in FindObjectsOfType<BuildingInstance>())
+        {
+            BuildingData data = bi.GetBuildingData();
+            if (data != null && data.buildingName == displayName) return bi;
+        }
+        return null;
+    }
+
+    private static bool TryFindFreeArea(GridSystem grid, int w, int h, out int x, out int y)
+    {
+        // 先找挨着路的空地，建筑才能亮灯营业；没有就退回任意空地
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (y = 0; y <= grid.height - h; y++)
+            {
+                for (x = 0; x <= grid.width - w; x++)
+                {
+                    if (!grid.CanBuildArea(x, y, w, h)) continue;
+                    if (pass == 0 && !grid.GetNeighborsOfArea(x, y, w, h)
+                            .Any(p => p.GetBuildingData() != null &&
+                                      p.GetBuildingData().buildingType == BuildingType.Road)) continue;
+                    return true;
+                }
+            }
+        }
+        x = y = 0;
+        return false;
     }
 
     private static SpriteRenderer MainRenderer(GameObject go)
@@ -478,7 +547,7 @@ public class ArtReviewPanel : MonoBehaviour
     {
         timeFrozen = frozen;
         if (frozen) reviewProgress = CurrentProgress();
-        if (timeSlider != null) timeSlider.SetValueWithoutNotify(reviewProgress);
+        if (timeSlider != null) timeSlider.value = reviewProgress;
         RefreshUi();
     }
 
@@ -623,6 +692,9 @@ public class ArtReviewPanel : MonoBehaviour
             }
             y -= 48f;
         }
+        UiKit.CreateButton(content, "放置缺失的评审建筑", new Vector2(280f, 44f), new Vector2(0f, y),
+            SpawnMissingBuildings, 22f);
+        y -= 60f;
 
         Section(content, ref y, "昼夜");
         timeSlider = UiKit.CreateSlider(content, "一天进度", reviewProgress, new Vector2(0f, y - 18f), OnTimeSlider, 460f);
