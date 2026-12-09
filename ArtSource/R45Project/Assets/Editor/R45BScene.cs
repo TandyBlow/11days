@@ -851,10 +851,10 @@ public static class R45BScene
             waterY = WaterY,
             seabedY = SeabedY,
             cameraEuler = "30,45,0",
-            orthoFull = 4.6f,
-            orthoClose = 2.0f,
+            orthoFull = 6.2f,
+            orthoClose = 2.1f,
             sunDay = "48,22,0.8", sunDusk = "14,-62,0.7", sunNight = "40,25,0.25",
-            note = "B local plateau: radial heightfield, grass/rock/sand submeshes, island ring water, 0.2 building scale, 1.3-1.6 tree scale.",
+            note = "B local plateau: radial heightfield, grass/rock/sand submeshes, island ring water, building heights 0.70-1.10, trees 1.30-1.60.",
         };
         File.WriteAllText(Path.Combine(ctx.outDir, "params.json"), JsonUtility.ToJson(p, true));
     }
