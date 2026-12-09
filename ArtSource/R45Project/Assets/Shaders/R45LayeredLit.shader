@@ -36,10 +36,11 @@ Shader "R45/LayeredLit"
         _NormalStrength ("Normal Strength", Range(0,2)) = 1
         _BlendMode ("Normal Blend (0 whiteout,1 RNM)", Float) = 0
         _AmbientBoost ("Ambient Boost", Range(0,2)) = 0.35
+        _UseVertexMask ("Use Vertex Masks (UV2 edge/cavity, UV3 ao)", Float) = 0
+        _AmbientColor ("Ambient Color", Color) = (0.45,0.47,0.52,1)
 
         [Header(Debug)]
-        [Enum(Final,0,Base,1,EdgeWeight,2,MossWeight,3,EdgeMask,4,Cavity,5,AO,6,Noise,7,Normal,8)]
-        _DebugView ("Debug View", Float) = 0
+        _DebugView ("Debug View (0 final, 1 base, 2 edge, 3 moss, 4 edge mask, 5 cavity, 6 ao, 7 noise, 8 normal)", Float) = 0
     }
 
     SubShader
@@ -82,8 +83,12 @@ Shader "R45/LayeredLit"
                 float _NormalStrength;
                 float _BlendMode;
                 float _AmbientBoost;
+                float _UseVertexMask;
+                float4 _AmbientColor;
                 float _DebugView;
             CBUFFER_END
+
+            float _R45DebugView; // global capture switch, set with Shader.SetGlobalFloat
 
             TEXTURE2D(_BaseMap);    SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BaseNormal); SAMPLER(sampler_BaseNormal);
@@ -102,6 +107,9 @@ Shader "R45/LayeredLit"
                 float3 normalOS : NORMAL;
                 float4 tangentOS : TANGENT;
                 float2 uv : TEXCOORD0;
+                float2 uv2 : TEXCOORD1;
+                float2 uv3 : TEXCOORD2;
+                float4 color : COLOR;
             };
 
             struct Varyings
@@ -113,6 +121,9 @@ Shader "R45/LayeredLit"
                 float4 tangentWS : TEXCOORD3;
                 float4 shadowCoord : TEXCOORD4;
                 float fogFactor : TEXCOORD5;
+                float4 vcol : TEXCOORD6;
+                float2 vmask : TEXCOORD7;
+                float2 vao : TEXCOORD8;
             };
 
             Varyings vert (Attributes v)
@@ -127,6 +138,9 @@ Shader "R45/LayeredLit"
                 o.shadowCoord = GetShadowCoord(p);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
                 o.uv = v.uv;
+                o.vcol = v.color;
+                o.vmask = v.uv2;
+                o.vao = v.uv3;
                 return o;
             }
 
@@ -160,6 +174,12 @@ Shader "R45/LayeredLit"
                 float edgeMask = SAMPLE_TEXTURE2D(_EdgeMask, sampler_EdgeMask, i.uv).r;
                 float cavity = SAMPLE_TEXTURE2D(_CavityMask, sampler_CavityMask, i.uv).r;
                 float ao = SAMPLE_TEXTURE2D(_AOMap, sampler_AOMap, i.uv).r;
+                if (_UseVertexMask > 0.5)
+                {
+                    edgeMask = i.vmask.x;
+                    cavity = i.vmask.y;
+                    ao = i.vao.x;
+                }
 
                 // Triplanar noise: world-space breakup, not a layer projection.
                 float3 w = pow(abs(normalize(i.normalWS)), 4.0);
@@ -180,28 +200,35 @@ Shader "R45/LayeredLit"
                 half3 tb = SampleTangentNormal(_BaseNormal, sampler_BaseNormal, baseUV);
                 half3 te = SampleTangentNormal(_EdgeNormal, sampler_EdgeNormal, edgeUV);
                 half3 tm = SampleTangentNormal(_MossNormal, sampler_MossNormal, mossUV);
-                half3 tn = _BlendMode > 0.5 ? BlendRNM(tb, te) : BlendWhiteout(tb, te);
-                tn = _BlendMode > 0.5 ? BlendRNM(tn, tm) : BlendWhiteout(tn, tm);
+                half3 eb = _BlendMode > 0.5 ? BlendRNM(tb, te) : BlendWhiteout(tb, te);
+                half3 tn = normalize(lerp(tb, eb, edge));
+                half3 mb = _BlendMode > 0.5 ? BlendRNM(tn, tm) : BlendWhiteout(tn, tm);
+                tn = normalize(lerp(tn, mb, moss));
 
                 float3 bitangent = cross(i.normalWS, i.tangentWS.xyz) * i.tangentWS.w;
                 half3 normalWS = TransformTangentToWorld(tn, half3x3(i.tangentWS.xyz, bitangent, i.normalWS));
 
-                if (_DebugView > 0.5)
+                if (_R45DebugView > 0.5)
                 {
-                    if (_DebugView < 1.5) return half4(baseCol, 1);
-                    if (_DebugView < 2.5) return half4(edge.xxx, 1);
-                    if (_DebugView < 3.5) return half4(moss.xxx, 1);
-                    if (_DebugView < 4.5) return half4(edgeMask.xxx, 1);
-                    if (_DebugView < 5.5) return half4(cavity.xxx, 1);
-                    if (_DebugView < 6.5) return half4(ao.xxx, 1);
-                    if (_DebugView < 7.5) return half4(noise.xxx, 1);
+                    if (_R45DebugView < 1.5) return half4(baseCol, 1);
+                    if (_R45DebugView < 2.5) return half4(edge.xxx, 1);
+                    if (_R45DebugView < 3.5) return half4(moss.xxx, 1);
+                    if (_R45DebugView < 4.5) return half4(edgeMask.xxx, 1);
+                    if (_R45DebugView < 5.5) return half4(cavity.xxx, 1);
+                    if (_R45DebugView < 6.5) return half4(ao.xxx, 1);
+                    if (_R45DebugView < 7.5) return half4(noise.xxx, 1);
+                    if (_R45DebugView < 8.5) return half4(normalWS * 0.5 + 0.5, 1);
+                    if (_R45DebugView < 9.5) return half4(edgeMask, cavity, ao, 1);
+                    if (_R45DebugView < 10.5) return half4(i.vcol.rgb, 1);
+                    if (_R45DebugView < 11.5) return half4(dir.xxx, 1);
                     return half4(normalWS * 0.5 + 0.5, 1);
                 }
 
                 Light mainLight = GetMainLight(i.shadowCoord);
                 half ndl = saturate(dot(normalWS, mainLight.direction));
-                half3 ambient = SampleSH(normalWS) * _AmbientBoost;
-                half3 lit = albedo * (ambient + mainLight.color * ndl * mainLight.shadowAttenuation);
+                half3 ambient = _AmbientColor.rgb * _AmbientBoost + SampleSH(normalWS) * 0.15;
+                half atten = max(mainLight.shadowAttenuation, 0.35);
+                half3 lit = albedo * (ambient + mainLight.color * ndl * atten);
                 lit = MixFog(lit, i.fogFactor);
                 return half4(lit, 1);
             }

@@ -1,0 +1,6 @@
+{
+    "curvatureScale": 20.0,
+    "maskThreshold": 0.019999999552965165,
+    "maskContrast": 2.5,
+    "note": "A0a v2: masks in UV2 (edge,cavity) and UV3 (ao), 2-hop 0.6 diffusion, dihedral hard edges; layer stack and dir debug 11; ambient via _AmbientColor."
+}
