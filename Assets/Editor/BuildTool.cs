@@ -31,6 +31,8 @@ public static class BuildTool
 
     public static void ScheduleBuildR43() => Schedule(BuildWindowsR43);
 
+    public static void ScheduleBuildArtReview() => Schedule(BuildWindowsArtReview);
+
     private static void Schedule(System.Action build)
     {
         pendingBuild = build;
@@ -74,7 +76,17 @@ public static class BuildTool
     // Round 43 候选构建：-r43c1 / -r43c3 预览四栋水彩候选，默认资产不变
     public static void BuildWindowsR43() => BuildWindowsTo("Builds/Windows_R43");
 
-    private static void BuildWindowsTo(string outputDir)
+    // Round 44 美术评审：Development 构建才编译 F10 面板，场景额外带建筑陈列
+    [MenuItem("游戏工具 (Game Tools)/构建美术评审 Windows 版")]
+    public static void BuildWindowsArtReview() => BuildWindowsTo("Builds/Windows_ArtReview", true, true);
+
+    // 发行校验：非 Development 构建应不含评审面板，用来核对类型确实被裁掉
+    [MenuItem("游戏工具 (Game Tools)/构建发行校验版（不含评审面板）")]
+    public static void BuildWindowsReleaseCheck() => BuildWindowsTo("Builds/Windows_R44_ReleaseCheck", false, false);
+
+    public static void ScheduleBuildReleaseCheck() => Schedule(BuildWindowsReleaseCheck);
+
+    private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         var scenes = new System.Collections.Generic.List<string>();
@@ -87,6 +99,9 @@ public static class BuildTool
             Debug.LogError("[Build] Build Settings 里没有启用的场景");
             return;
         }
+        if (includeGallery && File.Exists(ArtReviewSetup.GalleryScenePath) &&
+            !scenes.Contains(ArtReviewSetup.GalleryScenePath))
+            scenes.Add(ArtReviewSetup.GalleryScenePath);
 
         Directory.CreateDirectory(outputDir);
         var options = new BuildPlayerOptions
@@ -94,7 +109,7 @@ public static class BuildTool
             scenes = scenes.ToArray(),
             locationPathName = Path.Combine(outputDir, ExeName),
             target = BuildTarget.StandaloneWindows64,
-            options = BuildOptions.None,
+            options = development ? BuildOptions.Development : BuildOptions.None,
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);
@@ -105,6 +120,11 @@ public static class BuildTool
         if (summary.result != BuildResult.Succeeded)
         {
             Debug.LogError("[Build] 构建失败：" + summary.result);
+        }
+        if (includeGallery && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动美术评审.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -r44review\r\n");
         }
         WritePackedAssets(report);
     }

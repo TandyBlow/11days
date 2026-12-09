@@ -4,8 +4,8 @@
 using UnityEngine;
 
 /// <summary>
-/// 按 F9 跳过当前这一天，按 F10 直接跳到最终战。
-/// 一局正常要 45 分钟，没有这两个键，任何一条“第 7 天的表现是否正确”都要等半小时才能验证。
+/// 按 F9 跳过当前这一天，按 F8 直接跳到最终战；F10 由 ArtReviewPanel 打开美术评审。
+/// 一局正常要 45 分钟，没有这些键，任何一条“第 7 天的表现是否正确”都要等半小时才能验证。
 /// </summary>
 public class DeveloperTools : MonoBehaviour
 {
@@ -44,11 +44,11 @@ public class DeveloperTools : MonoBehaviour
             Debug.Log("<color=yellow>[DeveloperTools] F9：跳过当前天</color>");
         }
 
-        // F10：直接跳到第 9 天并结束它，用来看最终战与结局
-        if (Input.GetKeyDown(KeyCode.F10))
+        // F8：直接跳到第 9 天并结束它，用来看最终战与结局（F10 已改作美术评审）
+        if (Input.GetKeyDown(KeyCode.F8))
         {
             gameManager.JumpToFinale();
-            Debug.Log("<color=yellow>[DeveloperTools] F10：直接进入最终战</color>");
+            Debug.Log("<color=yellow>[DeveloperTools] F8：直接进入最终战</color>");
         }
     }
 }

@@ -135,3 +135,6 @@ ArtSource/R43Buildings/**/*.blend
 ArtSource/R43Buildings/**/*.blend1
 ArtSource/R43Buildings/c3/*_paint_1200.png
 ArtSource/R43Buildings/c3/proj/*_night.png
+
+# R44 美术评审本地目录（图片/索引，只同步云盘）
+ArtReview_R44/

@@ -34,7 +34,8 @@ public static class SaveIsolationBootstrap
         foreach (string arg in args)
             if (arg.StartsWith("-r41", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r42", StringComparison.OrdinalIgnoreCase) ||
-                arg.StartsWith("-r40", StringComparison.OrdinalIgnoreCase)) return true;
+                arg.StartsWith("-r40", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r44", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
 
