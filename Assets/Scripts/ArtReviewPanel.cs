@@ -473,6 +473,17 @@ public class ArtReviewPanel : MonoBehaviour
 
     // ---------------------------------------------------------------- 恢复默认
 
+    /// <summary>评审构建里直接进建筑陈列；Editor 未把陈列加入 Build Settings 时走菜单。</summary>
+    public void OpenGalleryScene()
+    {
+        if (Application.CanStreamedLevelBeLoaded("ArtReviewGallery"))
+        {
+            SceneManager.LoadScene("ArtReviewGallery");
+            return;
+        }
+        Debug.Log("<color=yellow>[ArtReviewPanel] Editor：请用 游戏工具/美术评审/打开建筑陈列场景</color>");
+    }
+
     public void RestoreDefaults()
     {
         SetIsland(IslandVariant.Original);
@@ -519,6 +530,7 @@ public class ArtReviewPanel : MonoBehaviour
             new Vector2(320f, 48f), UiKit.Ink, TextAlignmentOptions.Left);
         UiKit.CreateText(panel, "Hint", "F10 关闭 · 只改当前画面，不写存档", 20f, new Vector2(-70f, 408f),
             new Vector2(420f, 30f), new Color(0.38f, 0.32f, 0.26f, 0.8f), TextAlignmentOptions.Left);
+        UiKit.CreateButton(panel, "建筑陈列", new Vector2(104f, 40f), new Vector2(86f, 440f), OpenGalleryScene, 19f);
         UiKit.CreateButton(panel, "关闭", new Vector2(92f, 44f), new Vector2(236f, 440f), () => SetOpen(false), 22f);
 
         RectTransform scrollRt = UiKit.CreateRect("Scroll", panel);
