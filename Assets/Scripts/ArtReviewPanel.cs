@@ -65,6 +65,7 @@ public class ArtReviewPanel : MonoBehaviour
     private readonly List<Option> options = new List<Option>();
     private float nextScan;
     private float nextUiRefresh;
+    private bool variantsDirty;
 
     private class Option
     {
@@ -115,7 +116,8 @@ public class ArtReviewPanel : MonoBehaviour
         if (Time.unscaledTime >= nextScan)
         {
             nextScan = Time.unscaledTime + 0.5f;
-            ApplyBuildingVariants();
+            // 全原版时不再每帧回写，避免干扰升级/测试对同一批 SpriteRenderer 的换图
+            if (variantsDirty || HasCandidates()) ApplyBuildingVariants();
             if (!celOn) EnforceCelOff();
             if (!gradeOn) EnforceGradeOff();
             if (residentsHidden) EnforceResidentsHidden();
@@ -208,6 +210,7 @@ public class ArtReviewPanel : MonoBehaviour
     public void SetAllBuildings(BuildingVariant variant)
     {
         foreach (string key in Keys) buildings[key] = variant;
+        variantsDirty = true;
         ApplyBuildingVariants();
         RefreshUi();
     }
@@ -216,8 +219,15 @@ public class ArtReviewPanel : MonoBehaviour
     {
         if (!buildings.ContainsKey(key)) return;
         buildings[key] = variant;
+        variantsDirty = true;
         ApplyBuildingVariants();
         RefreshUi();
+    }
+
+    private bool HasCandidates()
+    {
+        foreach (string key in Keys) if (buildings[key] != BuildingVariant.Original) return true;
+        return false;
     }
 
     private void ApplyBuildingVariants()
@@ -236,6 +246,7 @@ public class ArtReviewPanel : MonoBehaviour
                 : CandidateSprite(key, variant);
             if (desired != null && sr.sprite != desired) sr.sprite = desired;
         }
+        variantsDirty = false;
     }
 
     private static SpriteRenderer MainRenderer(GameObject go)
