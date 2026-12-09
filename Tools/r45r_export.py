@@ -54,6 +54,23 @@ def smooth_open(pts, k=2):
     return np.stack([x, y], 1)
 
 
+def resample_open(pts, step=2.0):
+    d = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+    total = d[-1]
+    if total < step * 3:
+        return pts
+    s = np.r_[np.arange(0.0, total, step), total]
+    x = np.interp(s, d, pts[:, 0])
+    y = np.interp(s, d, pts[:, 1])
+    return np.stack([x, y], 1)
+
+
+def smooth_line(pts):
+    r = resample_open(median_smooth(pts, 3), 2.0)
+    r = smooth_open(r, 3)
+    return cv2.approxPolyDP(r.astype(np.float32).reshape(-1, 1, 2), 0.4, False).reshape(-1, 2)
+
+
 ROCK_EDGE = np.array([
     [682, 967], [686, 972], [690, 978], [694, 984], [698, 989],
     [702, 992], [706, 991], [710, 987], [716, 982], [722, 976],
@@ -76,7 +93,7 @@ def assemble():
     if np.linalg.norm(wl[0] - A) > np.linalg.norm(wl[-1] - A):
         wl = wl[::-1]
     ic = nearest_index(wl, ROCK_EDGE[0])
-    wl_beach = median_smooth(wl[:ic + 1], 3)
+    wl_beach = smooth_line(wl[:ic + 1])
 
     arcs20 = json.load(open(os.path.join(V2, "beach_arcs.json"), encoding="utf-8"))
     gl = np.asarray(arcs20["grass_line"], np.float64)
@@ -84,7 +101,7 @@ def assemble():
     if np.linalg.norm(gl[0] - A20) > np.linalg.norm(gl[-1] - A20):
         gl = gl[::-1]
     ig = nearest_index(gl, ROCK_FACE[-1])
-    gl_beach = median_smooth(gl[:ig + 1], 3)
+    gl_beach = smooth_line(gl[:ig + 1])
 
     ia = nearest_index(isl, A)
     id_ = nearest_index(isl, ROCK_EDGE[-1])
@@ -134,6 +151,7 @@ def assemble():
             "Island line follows the rock's visible silhouette; the terrain waterline behind it is occluded.",
             "Beach waterline includes the wet-sand strip; the fuzzy base at the rock is +-5 px.",
             "Right-coast foam band excluded; line runs on the land side of the foam.",
+            "Island outline is the visible silhouette including cliff and vegetation height; it is not a top-down terrain boundary. R1 must separate visible outline, true waterline, rock geometry and vegetation silhouette.",
         ],
     }
     save_json("regions_v2.json", regions)
