@@ -48,6 +48,7 @@ def main():
         "projection": "orthographic（假定；栅栏横杆、房屋竖边保持平行，未见明显透视收敛）",
         "nominal": {"azimuth_deg": round(A, 2), "elevation_deg": round(E, 2),
                     "vertical_screen_factor": round(math.cos(math.radians(E)), 4),
+                    "ground_depth_screen_factor": round(math.sin(math.radians(E)), 4),
                     "px_per_unit_at_z0": 100.0,
                     "ground_axis_slopes": {"screen_axis_a": round(f1, 3), "screen_axis_b": round(-f2, 3)}},
         "primary_feature": "麦田围栏两条底边（4x 局部图逐柱读取）",
@@ -62,10 +63,15 @@ def main():
         "game_reference": {
             "source": "Assets/Scenes/SampleScene.unity（相机组件与 Transform 解析）",
             "cameras": game,
+            "runtime_check": {
+                "camera_controller": "Assets/Scripts/CameraController.cs：仅平移与缩放（orthographicSize），无旋转；场景相机 identity 朝向、正交 size 5",
+                "content_transform": "BuildManager.InitializeGrid 注释与 GridSystem 源码：网格平面为局部 XY，内容变换 = 45° Z 旋转 + Y·0.5 压缩，形成 2:1 等距",
+            },
             "effective": {
-                "note": "正交相机 identity 朝向（看 +Z），等距观感由内容父级 45° 旋转 + Y 0.5 压缩实现；等效地面轴斜率 0.5/0.5 → 等效方位 45°、等效仰角 30°，竖向屏幕因子 0.5",
+                "note": "2:1 地面对应的等效正交相机：仰角 30°；世界高度投影系数 cos30=0.866，地面纵深投影系数 sin30=0.5。R1 曾把内容 Y·0.5 压缩误当世界高度投影系数（评审指正），H2 已撤销",
                 "equivalent_azimuth_deg": 45.0, "equivalent_elevation_deg": 30.0,
-                "vertical_screen_factor": 0.5,
+                "vertical_screen_factor": 0.866,
+                "ground_depth_screen_factor": 0.5,
             },
         },
     }

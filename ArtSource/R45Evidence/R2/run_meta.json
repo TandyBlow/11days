@@ -1,0 +1,58 @@
+{
+ "model": "Ruicheng/moge-2-vitl-normal",
+ "resolution_level": 9,
+ "use_fp16": true,
+ "fov_x_deg": 33.605525970458984,
+ "edge_rtol": 0.04,
+ "stride_preview": 3,
+ "stride_mesh": 2,
+ "image": {
+  "path": "ArtSource/R45R/00_source/concept.png",
+  "w": 1348,
+  "h": 1167,
+  "sha256": "ddb930b4b14c9573818e8baae92d2769dbf15cfdfb076597d035a9ee7a730b7e"
+ },
+ "point_count_full": 1454095,
+ "point_count_preview": 161649,
+ "mesh_vertices": 360489,
+ "mesh_faces": 713364,
+ "torch": "2.14.1+cu130",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "elapsed_s": 17.7,
+ "files": {
+  "depth.npy": {
+   "bytes": 6292592
+  },
+  "points.npz": {
+   "bytes": 6480048
+  },
+  "normal.npy": {
+   "bytes": 18877520
+  },
+  "mask.npy": {
+   "bytes": 1573244
+  },
+  "mask.png": {
+   "bytes": 9760
+  },
+  "depth_vis.png": {
+   "bytes": 152187
+  },
+  "normal_vis.png": {
+   "bytes": 1281519
+  },
+  "fov.json": {
+   "bytes": 273
+  },
+  "pointcloud.ply": {
+   "bytes": 39260800
+  },
+  "pointcloud_preview.ply": {
+   "bytes": 4364757
+  },
+  "mesh_stride2.ply": {
+   "bytes": 14681306
+  }
+ },
+ "coords": "PLY: OpenGL convention x right, y up, z backward (raw arrays: camera x right, y down, z forward)"
+}

@@ -1,0 +1,7 @@
+moge/pointcloud.ply
+moge/mesh_stride2.ply
+moge/points.npz
+moge/depth.npy
+moge/normal.npy
+moge/mask.npy
+moge/run.log
