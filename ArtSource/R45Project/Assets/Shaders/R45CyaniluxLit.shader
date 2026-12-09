@@ -5,7 +5,10 @@ Shader "R45/CyaniluxLit"
 {
     Properties
     {
+        _BaseMap ("Base Map", 2D) = "white" {}
         _BaseColor ("Base Color", Color) = (0.62,0.58,0.52,1)
+        _Cutoff ("Alpha Cutoff", Range(0,1)) = 0.5
+        [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha Clip", Float) = 0
         _RimColor ("Rim Color", Color) = (0.90,0.80,0.60,1)
         _RimPower ("Rim Power", Range(0.5,8)) = 3
         _BandLow ("Band Low", Range(0,1)) = 0.25
@@ -35,7 +38,10 @@ Shader "R45/CyaniluxLit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
                 float4 _BaseColor;
+                float _Cutoff;
+                float _AlphaClip;
                 float4 _RimColor;
                 float _RimPower;
                 float _BandLow;
@@ -45,12 +51,14 @@ Shader "R45/CyaniluxLit"
                 float _DebugView;
             CBUFFER_END
 
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             float _R45DebugView; // global capture switch
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
             };
 
             struct Varyings
@@ -60,6 +68,7 @@ Shader "R45/CyaniluxLit"
                 float3 normalWS : TEXCOORD1;
                 float4 shadowCoord : TEXCOORD2;
                 float fogFactor : TEXCOORD3;
+                float2 uv : TEXCOORD4;
             };
 
             Varyings vert (Attributes v)
@@ -71,11 +80,14 @@ Shader "R45/CyaniluxLit"
                 o.normalWS = GetVertexNormalInputs(v.normalOS).normalWS;
                 o.shadowCoord = GetShadowCoord(p);
                 o.fogFactor = ComputeFogFactor(p.positionCS.z);
+                o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 return o;
             }
 
             half4 frag (Varyings i) : SV_Target
             {
+                half4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                if (_AlphaClip > 0.5) clip(tex.a - _Cutoff);
                 half3 n = normalize(i.normalWS);
                 Light mainLight = GetMainLight(i.shadowCoord);
                 half ndl = dot(n, mainLight.direction);
@@ -87,7 +99,7 @@ Shader "R45/CyaniluxLit"
 
                 half3 viewWS = normalize(_WorldSpaceCameraPos - i.positionWS);
                 half rim = pow(1.0 - saturate(dot(n, viewWS)), _RimPower) * band;
-                half3 lit = _BaseColor.rgb * (ambient + direct) + _RimColor.rgb * rim * 0.35;
+                half3 lit = tex.rgb * _BaseColor.rgb * (ambient + direct) + _RimColor.rgb * rim * 0.35;
                 lit = MixFog(lit, i.fogFactor);
 
                 if (_R45DebugView > 0.5)

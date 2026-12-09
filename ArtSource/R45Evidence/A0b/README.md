@@ -37,3 +37,6 @@
 - `a0b_lit_bungalow_dbg0.png` / `a0b_custom_bungalow_dbg0.png`
 - `a0b_custom_bungalow_dbg1..4.png`：band / shadow / ambient / ndl。
 - 复现：`Unity.exe -batchmode -projectPath <repo>/_simshots/r45_urp3d -executeMethod R45A0bCapture.Run -logFile <log> -quit`，输出目录写死为 `ArtSource/R45Evidence/A0b`。
+
+## 后续变更
+- R45-B 在 `R45CyaniluxLit.shader` 上增加 `_BaseMap`、`_Cutoff`、`_AlphaClip`，用于建筑/植被贴图；默认白贴图且 `_AlphaClip=0` 时，A0b 的纯色结果不变。
