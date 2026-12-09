@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $proj = Join-Path $root "_simshots\r45_urp3d"
 $mirror = Join-Path $root "ArtSource\R45Project"
-$dirs = @("Editor", "Shaders", "Scripts", "Scenes", "Materials")
+$dirs = @("Editor", "Shaders", "Scripts", "Scenes", "Materials", "Settings", "Resources")
 
 function Copy-Tree([string]$src, [string]$dst) {
     New-Item -ItemType Directory -Force -Path $dst | Out-Null

@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3506033878743957440
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e37f862b5bf642479f60ef31eb1a324, type: 3}
+  m_Name: KuwaharaEffectPPComponent
+  m_EditorClassIdentifier: 
+  active: 1
+  Enabled:
+    m_OverrideState: 1
+    m_Value: 1
+  EffectType:
+    m_OverrideState: 1
+    m_Value: 0
+  Passes:
+    m_OverrideState: 1
+    m_Value: 1
+  NoiseFrequency:
+    m_OverrideState: 1
+    m_Value: 10
+  KernelSize:
+    m_OverrideState: 1
+    m_Value: 5
+  AnimateKernelSize:
+    m_OverrideState: 1
+    m_Value: 0
+  MinKernelSize:
+    m_OverrideState: 1
+    m_Value: 3
+  SizeAnimationSpeed:
+    m_OverrideState: 1
+    m_Value: 1
+  AnimateKernelOrigin:
+    m_OverrideState: 1
+    m_Value: 0
+  Sharpness:
+    m_OverrideState: 1
+    m_Value: 8
+  Hardness:
+    m_OverrideState: 1
+    m_Value: 8
+  ZeroCrossing:
+    m_OverrideState: 1
+    m_Value: 0.58
+  UseZeta:
+    m_OverrideState: 1
+    m_Value: 0
+  Zeta:
+    m_OverrideState: 1
+    m_Value: 1
+  Alpha:
+    m_OverrideState: 1
+    m_Value: 1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7fd9488000d3734a9e00ee676215985, type: 3}
+  m_Name: A2Kuwahara
+  m_EditorClassIdentifier: 
+  components:
+  - {fileID: -3506033878743957440}
