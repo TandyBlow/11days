@@ -382,7 +382,7 @@ html = """<!doctype html>
 
 <section>
   <h2>07 外部技术复现</h2>
-  <p class="lede">A0a 分层材质、A0b 自定义光照、A2 Kuwahara、A3 水面、A5 树木的原始渲染拼图与 README。A1 是插件/开源调查，A4 是 MNPR 源码研究，这两项没有渲染输出。</p>
+  <p class="lede">A0a 分层材质、A0b 自定义光照、A2 Kuwahara、A3 水面、A5 树木的原始渲染拼图与 README。A1 是插件/开源调查，A4 是 MNPR 源码研究，这两项没有渲染输出。A0a 拼图里的“白边 / RNM”两格是法线调试视图（debug 8），不是最终颜色；分层效果看前三格和整岛。</p>
   %(fig_ext)s
 </section>
 
@@ -425,7 +425,7 @@ fig_ext = fig("07_外部技术复现/A0a_分层材质/A0a_分层材质_拼图.pn
           fig("07_外部技术复现/A5_树木/A5_树木_拼图.png", "A5 · Quaternius 树")
 fig_apply = fig("08_A0a应用到B/对照_分层材质_全景与局部.png", "A0a 分层材质在 B 地形上")
 
-repl = {"%(commit)s": COMMIT, "%(fig_concept)s": fig_concept, "%(fig_light)s": fig_light,
+repl = {"%(commit)s": COMMIT, "@@COMMIT@@": COMMIT, "%(fig_concept)s": fig_concept, "%(fig_light)s": fig_light,
         "%(fig_surf)s": fig_surf, "%(fig_norm)s": fig_norm, "%(fig_beach)s": fig_beach,
         "%(fig_ext)s": fig_ext, "%(fig_apply)s": fig_apply}
 for k, v in repl.items():
