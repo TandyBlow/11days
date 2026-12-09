@@ -47,6 +47,22 @@ def main():
     def poly(pts):
         return np.asarray(pts, np.int32).reshape(-1, 1, 2)
 
+    def dashed(img, pts, color):
+        pts = np.asarray(pts, np.float64)
+        for i in range(len(pts) - 1):
+            p0, p1 = pts[i], pts[i + 1]
+            seg = p1 - p0
+            ln = np.linalg.norm(seg)
+            if ln < 1e-6:
+                continue
+            u = seg / ln
+            s = 0.0
+            while s < ln:
+                e = min(s + 5.0, ln)
+                cv2.line(img, tuple((p0 + u * s).astype(int)), tuple((p0 + u * e).astype(int)),
+                         color, 1, cv2.LINE_AA)
+                s = e + 3.0
+
     for r in data["rock_faces"]:
         p = poly(r["points"])
         cv2.fillPoly(layer, [p], (150, 200, 235))
@@ -64,8 +80,11 @@ def main():
         color = {"rock_top": TOP_LINE, "rock_bottom": BOTTOM_LINE,
                  "seam": SEAM_LINE, "bedding": BED_LINE,
                  "slope_edge": SLOPE_LINE}[ln["kind"]]
-        p = np.asarray(ln["points"], np.int32).reshape(-1, 1, 2)
-        cv2.polylines(thin, [p], False, color, 1, cv2.LINE_AA)
+        if ln.get("confidence", "observed") == "observed":
+            p = np.asarray(ln["points"], np.int32).reshape(-1, 1, 2)
+            cv2.polylines(thin, [p], False, color, 1, cv2.LINE_AA)
+        else:
+            dashed(thin, ln["points"], color)
 
     cv2.polylines(thin, [isl.astype(np.int32)], False, (0, 0, 0), 1, cv2.LINE_AA)
     cv2.polylines(thin, [wl.astype(np.int32)], False, (255, 128, 0), 1, cv2.LINE_AA)
@@ -83,8 +102,11 @@ def main():
         color = {"rock_top": TOP_LINE, "rock_bottom": BOTTOM_LINE,
                  "seam": SEAM_LINE, "bedding": BED_LINE,
                  "slope_edge": SLOPE_LINE}[ln["kind"]]
-        p = np.asarray(ln["points"], np.int32).reshape(-1, 1, 2)
-        cv2.polylines(fill, [p], False, color, 1, cv2.LINE_AA)
+        if ln.get("confidence", "observed") == "observed":
+            p = np.asarray(ln["points"], np.int32).reshape(-1, 1, 2)
+            cv2.polylines(fill, [p], False, color, 1, cv2.LINE_AA)
+        else:
+            dashed(fill, ln["points"], color)
     cv2.polylines(fill, [isl.astype(np.int32)], False, (0, 0, 0), 1, cv2.LINE_AA)
     cv2.polylines(fill, [wl.astype(np.int32)], False, (255, 128, 0), 1, cv2.LINE_AA)
     cv2.polylines(fill, [gl.astype(np.int32)], False, (0, 160, 0), 1, cv2.LINE_AA)
@@ -120,7 +142,8 @@ def main():
         color = {"rock_top": "#ff00ff", "rock_bottom": "#ffa500",
                  "seam": "#a52a2a", "bedding": "#00ffff",
                  "slope_edge": "#006496"}[ln["kind"]]
-        parts.append(f'<path d="{svg_path(ln["points"], False)}" fill="none" stroke="{color}" stroke-width="1"/>')
+        dash = '' if ln.get("confidence", "observed") == "observed" else ' stroke-dasharray="6 4"'
+        parts.append(f'<path d="{svg_path(ln["points"], False)}" fill="none" stroke="{color}" stroke-width="1"{dash}/>')
     parts.append("</svg>")
     with open(os.path.join(V3, "r0_v3.svg"), "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
@@ -128,16 +151,16 @@ def main():
     out = {
         "image": "00_source/concept.png",
         "meta": data["meta"],
-        "rock_faces": [{"id": r["id"], "closed": True,
+        "rock_faces": [{"id": r["id"], "closed": True, "confidence": r.get("confidence"),
                         "points": [[round(x, 1), round(y, 1)] for x, y in r["points"]],
                         "certainty": r["certainty"]} for r in data["rock_faces"]],
-        "lines": [{"id": l["id"], "kind": l["kind"],
+        "lines": [{"id": l["id"], "kind": l["kind"], "confidence": l.get("confidence"),
                    "points": [[round(x, 1), round(y, 1)] for x, y in l["points"]],
                    "certainty": l["certainty"]} for l in data["lines"]],
-        "vegetation": [{"id": r["id"], "closed": True,
+        "vegetation": [{"id": r["id"], "closed": True, "confidence": r.get("confidence"),
                         "points": [[round(x, 1), round(y, 1)] for x, y in r["points"]],
                         "certainty": r["certainty"]} for r in data["vegetation"]],
-        "buildable": [{"id": r["id"], "closed": True,
+        "buildable": [{"id": r["id"], "closed": True, "confidence": r.get("confidence"),
                        "points": [[round(x, 1), round(y, 1)] for x, y in r["points"]],
                        "certainty": r["certainty"]} for r in data["buildable"]],
     }
