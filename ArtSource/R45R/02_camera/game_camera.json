@@ -1,0 +1,44 @@
+[
+ {
+  "gameObject": "Main Camera",
+  "tag": "",
+  "orthographic": true,
+  "ortho_size": 5.0,
+  "fov": 60.0,
+  "local_position": [
+   0.0,
+   0.0,
+   -10.0
+  ],
+  "local_rotation_quat": [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ],
+  "local_scale": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "world_right": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "world_up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "world_forward": [
+   0.0,
+   0.0,
+   1.0
+  ],
+  "elevation_deg": -0.0,
+  "yaw_deg": 0.0,
+  "world_x_screen_slope": -0.0,
+  "world_z_screen_slope": null
+ }
+]
