@@ -138,3 +138,8 @@ ArtSource/R43Buildings/c3/proj/*_night.png
 
 # R44 美术评审本地目录（图片/索引，只同步云盘）
 ArtReview_R44/
+
+# R45-R：研究记录进 git，环境/第三方代码/权重缓存忽略
+ArtSource/R45R/env/
+ArtSource/R45R/vendor/
+ArtSource/R45R/hf_cache/
