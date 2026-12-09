@@ -22,6 +22,9 @@
 - 问题：测试场景的水面/岛体相交处出现一条横向深色带，水面下的岛体仍然清晰可见；这是水面 Plane 与垂直岛体浮雕相交、且 alpha=0.9 导致的测试场景伪影，不是 shader 目标效果。主视图构图也因此不适合直接作为美术验收图。
 - 深度纹理路径已尝试但放弃：`SampleSceneDepth` + `LinearEyeDepth` 在该 batch 相机/RT 组合下得到的深度与水面自身深度几乎相同（dbg 原始深度 0.82–0.95，水深≈0），无法用于浅水判断。原因未定（屏幕 UV、正交相机深度或深度纹理拷贝时机）；A3 改用解析浅滩深度，结果可控。
 
+## 作者完整工程
+工作流已下载 Alexander Ameye 的 `stylized-water.unitypackage`（420 KB，Shader Graph + 6 个子图 + Gerstner/光照 HLSL，URP-HighFidelity 配置，无 demo 场景）。它是 Shader Graph 资产，跨 URP 版本导入未验证；本轮 A3 用手写 shader 重建，没有导入该包。包留在本地 `_simshots/r45_mnpr/ameye_water/`，未进 git。
+
 ## 限制
 - 解析水深只适用于本测试场景的圆形浅滩；没有读取真实海床/深度纹理。
 - 没有反射/折射/焦散；没有 Gerstner 波，只有正弦位移。
