@@ -33,6 +33,13 @@
   - 均值差：existing↔local 119.08，existing↔layered 143.0，local↔layered 43.9。
 - `params.json`：地形、相机、光照参数。
 
+## 评审补充（R45 review）
+- 地表三方案全景：`b_surf_existing_full.png`、`b_surf_local_full.png`、`b_surf_layered_full.png`。
+- 岩壁法线三方案：`b_norm_rock_mesh.png`、`b_norm_rock_baked.png`、`b_norm_rock_detail.png`。
+- 沙滩宽度对照：`b_beach_wide_full.png`（BeachMaxW 3.8）、`b_beach_narrow_full.png`（2.2）。
+- 视频：`zoom.mp4`（60 帧）、`daycycle.mp4`（72 帧），1280×720 / 24 fps；帧序列在 `_simshots/r45_urp3d/ReviewFrames/`，不进 git。
+- 复现：`-executeMethod R45BScene.Review`（额外输出上述图与帧）。
+
 ## 关键发现
 - B2 岛是 2.5D 浮雕，不能直接当真实地形；本轮用程序化高度场替代，四栋建筑与树都落在真实 3D 地面上。
 - 建筑绘制贴图按 R40 相机投影烘焙；当前相机 Euler(30,45) 下四栋都能读出原画的门窗/屋顶/条纹棚，说明视角匹配。贴图仍然是视角相关的。

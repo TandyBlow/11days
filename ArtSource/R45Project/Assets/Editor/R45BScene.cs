@@ -17,6 +17,7 @@ public static class R45BScene
     const float RBase = 7.2f;
     const float Extent = 36f;
     const int GridN = 220;
+    static float BeachMaxW = 3.8f;
 
     [MenuItem("R45/B Diag")]
     public static void Diag()
@@ -179,7 +180,7 @@ public static class R45BScene
         float a = Mathf.Atan2(z, x);
         float R = CoastR(a);
         float bw = BeachWeight(a);
-        float Rp = R - Mathf.Lerp(1.5f, 3.8f, bw);
+        float Rp = R - Mathf.Lerp(1.5f, BeachMaxW, bw);
         float n1 = Mathf.PerlinNoise(x * 0.35f + 13.1f, z * 0.35f + 7.7f) - 0.5f;
         float n2 = Mathf.PerlinNoise(x * 1.3f + 3.3f, z * 1.3f + 9.2f) - 0.5f;
         float top = PlateauH + n1 * 0.5f + n2 * 0.18f;
@@ -458,6 +459,129 @@ public static class R45BScene
 
         RestoreCam(ctx);
         Debug.Log("[R45B] variants done");
+    }
+
+    [MenuItem("R45/B Review")]
+    public static void Review()
+    {
+        var ctx = Build();
+        ApplyTime(ctx, "day");
+        var g = ctx.root.transform.Find("Ground");
+        if (g == null) { Debug.LogError("[R45B] no ground"); return; }
+        var mr = g.GetComponent<Renderer>();
+        var mats = mr.sharedMaterials;
+        var full = new Vector3(0f, 2.0f, 0.5f);
+
+        SetVariantCam(ctx, full, 6.2f);
+        var islandTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Content + "/Island/island_color.png");
+        SetBase(mats, islandTex, Vector4.one);
+        Shoot(ctx, "b_surf_existing_full");
+        SetBase(mats, MakeLocalGround(), Vector4.one);
+        Shoot(ctx, "b_surf_local_full");
+        var layered = AssetDatabase.LoadAssetAtPath<Material>("Assets/R45/Materials/A0a.mat");
+        if (layered != null)
+        {
+            BakeGroundMasks(g.GetComponent<MeshFilter>().sharedMesh);
+            var arr = new Material[mats.Length];
+            for (int i = 0; i < arr.Length; i++) arr[i] = layered;
+            mr.sharedMaterials = arr;
+            Shoot(ctx, "b_surf_layered_full");
+        }
+        Cleanup(ctx);
+
+        ctx = Build();
+        ApplyTime(ctx, "day");
+        g = ctx.root.transform.Find("Ground");
+        mr = g.GetComponent<Renderer>();
+        mats = mr.sharedMaterials;
+        SetVariantCam(ctx, new Vector3(-6.4f, 1.1f, -1.6f), 2.0f);
+        Shoot(ctx, "b_norm_rock_mesh");
+        SetBump(mats, MakeTerrainNormal(), 1f);
+        Shoot(ctx, "b_norm_rock_baked");
+        SetBump(mats, MakeDetailNormal(), 1.2f);
+        Shoot(ctx, "b_norm_rock_detail");
+        Cleanup(ctx);
+
+        BeachMaxW = 3.8f;
+        ctx = Build(); ApplyTime(ctx, "day");
+        Shoot(ctx, "b_beach_wide_full");
+        Cleanup(ctx);
+        BeachMaxW = 2.2f;
+        ctx = Build(); ApplyTime(ctx, "day");
+        Shoot(ctx, "b_beach_narrow_full");
+        Cleanup(ctx);
+        BeachMaxW = 3.8f;
+
+        ctx = Build();
+        ApplyTime(ctx, "day");
+        string zoomDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../ReviewFrames/zoom"));
+        Directory.CreateDirectory(zoomDir);
+        var zoomTarget = new Vector3(0.7f, PlateauH + 0.4f, 1.4f);
+        for (int i = 0; i < 60; i++)
+        {
+            float t = Mathf.SmoothStep(0f, 1f, i / 59f);
+            SetVariantCam(ctx, zoomTarget, Mathf.Lerp(8.0f, 2.0f, t));
+            SaveFrame(ctx, zoomDir, i);
+        }
+        Cleanup(ctx);
+
+        ctx = Build();
+        string cycDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../ReviewFrames/daycycle"));
+        Directory.CreateDirectory(cycDir);
+        SetVariantCam(ctx, new Vector3(0f, 2.0f, 0.5f), 6.2f);
+        var day = new LightKey(new Vector3(48f, 22f, 0f), new Color(1f, 0.96f, 0.88f), 0.8f, new Color(0.38f, 0.42f, 0.48f));
+        var dusk = new LightKey(new Vector3(14f, -62f, 0f), new Color(1f, 0.58f, 0.38f), 0.7f, new Color(0.28f, 0.24f, 0.28f));
+        var night = new LightKey(new Vector3(40f, 25f, 0f), new Color(0.42f, 0.52f, 0.85f), 0.25f, new Color(0.10f, 0.12f, 0.17f));
+        for (int i = 0; i < 72; i++)
+        {
+            float t = i / 71f;
+            var k = t < 0.5f ? LightKey.Lerp(day, dusk, t * 2f) : LightKey.Lerp(dusk, night, (t - 0.5f) * 2f);
+            ApplyLight(ctx, k);
+            SaveFrame(ctx, cycDir, i);
+        }
+        Cleanup(ctx);
+        Debug.Log("[R45B] review done");
+    }
+
+    static void SaveFrame(Ctx ctx, string dir, int i)
+    {
+        Shader.SetGlobalFloat("_R45DebugView", 0);
+        ctx.cam.ResetProjectionMatrix();
+        ctx.cam.Render();
+        ctx.cam.Render();
+        GL.Flush();
+        Save(ctx.rt, Path.Combine(dir, "f_" + i.ToString("000") + ".png"));
+    }
+
+    static void ApplyLight(Ctx ctx, LightKey k)
+    {
+        ctx.sun.transform.rotation = Quaternion.Euler(k.euler);
+        ctx.sun.color = k.color;
+        ctx.sun.intensity = k.intensity;
+        RenderSettings.ambientMode = AmbientMode.Flat;
+        RenderSettings.ambientLight = k.ambient;
+        var probe = new SphericalHarmonicsL2();
+        probe.AddAmbientLight(k.ambient);
+        RenderSettings.ambientProbe = probe;
+    }
+
+    static void Cleanup(Ctx ctx)
+    {
+        if (ctx == null) return;
+        if (ctx.cam != null) ctx.cam.targetTexture = null;
+        if (ctx.rt != null) { ctx.rt.Release(); Object.DestroyImmediate(ctx.rt); }
+        if (ctx.root != null) Object.DestroyImmediate(ctx.root);
+    }
+
+    class LightKey
+    {
+        public Vector3 euler; public Color color; public float intensity; public Color ambient;
+        public LightKey(Vector3 e, Color c, float i, Color a) { euler = e; color = c; intensity = i; ambient = a; }
+        public static LightKey Lerp(LightKey a, LightKey b, float t)
+        {
+            return new LightKey(Vector3.Lerp(a.euler, b.euler, t), Color.Lerp(a.color, b.color, t),
+                Mathf.Lerp(a.intensity, b.intensity, t), Color.Lerp(a.ambient, b.ambient, t));
+        }
     }
 
     static void SetVariantCam(Ctx ctx, Vector3 target, float size)
