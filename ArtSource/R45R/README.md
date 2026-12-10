@@ -49,4 +49,5 @@ R0 地貌解析 → R1 相机与空间 → R2 深度对照 → R4 白模 → R5 
 - R4.1 第一轮完成并提交评审：`ArtSource/R45Evidence/R4.1/`。中央可建设地面凸起清理（排除植被/建筑/树木/农田、25×25 中值残差迭代、分量整块替换、崖区保护）；岩石样本 A（倾斜顶面+断裂面）与 B（层理岩体）程序化网格灰模，三视图+8 向旋转+原画局部对照。研究备忘录与下载申请见 `ArtSource/R45R/R41_research.md`（未下载任何文件）。
 - R4.1 第一轮岩石样本未通过美术验收（2026-12-10），保留为研究对照；程序化参数不再调整。批准下载 TripoSR / Poly Haven / Kenney；Rock Generator、SAM 3D Objects 暂缓。
 - R4.1 第二轮完成并提交评审：`ArtSource/R45Evidence/R4.1/r2_README.md`。TripoSR 本机跑通（8GB，2.32GB 峰值，7–10s/件）；8 组输入（抠图/白底补全/整图重绘/真实照片 × A/B）12 视角对照。结论：概念图崖面输入只能得到浮雕片，照片输入才有体积；Poly Haven rock_07 比例调整可用、rock_face_02 为扫描壳体仅作层理参考；Kenney 低模对照。中央地面冻结未改。按指令第二轮后停止，不进入 R5。
+- R4.1 第三轮完成并提交评审：`ArtSource/R45Evidence/R4.1/r3_README.md`。按评审结束 TripoSR/Kenney/程序化路线并保留对照；rock_07 顶点修改 v2（厚度 ×1.55、高度 ×1.22、斜顶、p95 平面凸点修剪、无随机噪声）；西壁（west_upper）与北壁（north_wall）岩壁组合小样各 10 块（up/mid/lo 三层 + boulder_01 补体量），沿脊线射线接地摆放；概念同机位裁切 + 每壁 3 角度 + 概念图并排；完整旋转序列在本地 `docs/r3_orbit/`（不进 git）。B 类资产商业调研已随附（6 候选，预览 only，未购买）；免费部分调研中。中央地面保持冻结。
 - v1 全图目测版保留在 `ArtSource/R45Evidence/R0/` 作对照。
