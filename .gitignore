@@ -141,5 +141,9 @@ ArtReview_R44/
 
 # R45-R：研究记录进 git，环境/第三方代码/权重缓存忽略
 ArtSource/R45R/env/
+ArtSource/R45R/env_triposr/
 ArtSource/R45R/vendor/
 ArtSource/R45R/hf_cache/
+
+# R45-R R4.1：TripoSR 原始网格为中间产物，只提交渲染与输入图
+ArtSource/R45Evidence/R4.1/r2_triposr/*.obj

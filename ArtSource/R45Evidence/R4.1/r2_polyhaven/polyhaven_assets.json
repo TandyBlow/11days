@@ -1,0 +1,81 @@
+{
+  "source": "Poly Haven",
+  "license": "CC0 1.0 Universal",
+  "license_confirmation": "https://polyhaven.com/license returned HTTP 200 and mentions CC0 / public domain on 2026-12-10",
+  "selection": {
+    "method": "Downloaded 480px thumbnails for 28 rock assets from https://cdn.polyhaven.com/asset_img/thumbs/<id>.png?width=480 and inspected them in a labeled contact sheet before choosing.",
+    "contact_sheet": "ArtSource/R45Evidence/R4.1/r2_polyhaven/contact_sheet.png"
+  },
+  "assets": [
+    {
+      "id": "rock_07",
+      "name": "Rock 07",
+      "role": "sample A (boulder-like)",
+      "reason": "One broad tilted top plane, sharp planar fracture flanks and an asymmetric, directional silhouette; no rounded dome and no regular facet tessellation.",
+      "authors": ["Jenelle van Heerden"],
+      "published_unix": 1707177600,
+      "source_page": "https://polyhaven.com/a/rock_07",
+      "downloads": {
+        "gltf": {
+          "path": "ArtSource/R45R/vendor/polyhaven/rock_07/rock_07_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_07/rock_07_1k.gltf",
+          "bytes": 2979,
+          "md5": "2bdb563c126a9d284e60e94951759e2f"
+        },
+        "bin": {
+          "path": "ArtSource/R45R/vendor/polyhaven/rock_07/rock_07.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_07/rock_07.bin",
+          "bytes": 468936,
+          "md5": "817b2cfd1626cb06f18a825f87f58ec3"
+        }
+      },
+      "textures_downloaded": false,
+      "import_tris": 14844,
+      "metadata_polycount": 27830,
+      "asset_has_lods": true,
+      "native_dims_xyz": [0.169, 0.320, 0.144],
+      "normalized_max_dim": 6.0,
+      "renders": "ArtSource/R45Evidence/R4.1/r2_polyhaven/rock_07_{front,side,top}.png (640px), rock_07_turn{0,1,2,3}.png (512px, 22deg)"
+    },
+    {
+      "id": "rock_face_02",
+      "name": "Rock Face 02",
+      "role": "sample B (face/bedding-like)",
+      "reason": "Irregular tilted bedding with stepped fracture faces, overhangs and local protrusions; the layers are offset and discontinuous rather than uniformly stacked.",
+      "authors": ["Dario Barresi", "Rico Cilliers"],
+      "published_unix": 1707177600,
+      "source_page": "https://polyhaven.com/a/rock_face_02",
+      "downloads": {
+        "gltf": {
+          "path": "ArtSource/R45R/vendor/polyhaven/rock_face_02/rock_face_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_face_02/rock_face_02_1k.gltf",
+          "bytes": 2794,
+          "md5": "f4c7eefa474143b14312409cad4fb4b8"
+        },
+        "bin": {
+          "path": "ArtSource/R45R/vendor/polyhaven/rock_face_02/rock_face_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_face_02/rock_face_02.bin",
+          "bytes": 702068,
+          "md5": "add01c9b573fdddd688acb6378c78c3b"
+        }
+      },
+      "textures_downloaded": false,
+      "import_tris": 29566,
+      "metadata_polycount": 29566,
+      "asset_has_lods": false,
+      "native_dims_xyz": [2.711, 2.127, 2.472],
+      "normalized_max_dim": 6.0,
+      "renders": "ArtSource/R45Evidence/R4.1/r2_polyhaven/rock_face_02_{front,side,top}.png (640px), rock_face_02_turn{0,1,2,3}.png (512px, 22deg)",
+      "caveat": "Scan shell: side view shows near-zero thickness. Valid as bedding/surface reference, not a closed volumetric rock."
+    }
+  ],
+  "render_rig": {
+    "engine": "BLENDER_EEVEE (Blender 5.3.0)",
+    "clay_color": [0.62, 0.61, 0.59],
+    "roughness": 0.95,
+    "background": [0.9, 0.91, 0.93],
+    "key_sun": 2.6,
+    "fill_sun": 0.9,
+    "script": "Tools/r45r_r2_polyhaven_render.py"
+  }
+}

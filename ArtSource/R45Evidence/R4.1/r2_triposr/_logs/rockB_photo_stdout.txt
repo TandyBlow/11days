@@ -1,0 +1,4 @@
+out=D:\others\TapTapGameJam\11days_2\ArtSource\R45Evidence\R4.1\r2_triposr\rockB_photo.obj
+faces=223746 verts=112217
+model_s=4.49 mc_s=2.88 total_s=7.37
+torch_peak_vram_gb=2.32

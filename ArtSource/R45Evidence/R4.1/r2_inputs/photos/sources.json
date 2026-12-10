@@ -1,0 +1,30 @@
+{
+ "rockA": {
+  "file": "photos/rockA_ref_45406670.jpg",
+  "title": "File:Indian petroglyphs on Navajo Sandstone talus block (Kane Springs Canyon, eastern Utah, USA) (22196113134).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Indian_petroglyphs_on_Navajo_Sandstone_talus_block_(Kane_Springs_Canyon,_eastern_Utah,_USA)_(22196113134).jpg",
+  "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Indian_petroglyphs_on_Navajo_Sandstone_talus_block_%28Kane_Springs_Canyon%2C_eastern_Utah%2C_USA%29_%2822196113134%29.jpg/1920px-Indian_petroglyphs_on_Navajo_Sandstone_talus_block_%28Kane_Springs_Canyon%2C_eastern_Utah%2C_USA%29_%2822196113134%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "artist": "James St. John",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "dimensions": [
+   1920,
+   1260
+  ],
+  "why": "Massive sandstone block with a broad slanted top face and a wide vertical fracture face; matches the A criteria (massive block, slanted top, broad fracture face)."
+ },
+ "rockB": {
+  "file": "photos/rockB_ref_60349554.jpg",
+  "title": "File:Cross-bedded quartzose sandstone (Dundee Sandstone, Middle Pennsylvanian; cliffs along Walnut Creek Bottom Road, west of Dundee, Ohio, USA) 4 (23751150442).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cross-bedded_quartzose_sandstone_(Dundee_Sandstone,_Middle_Pennsylvanian;_cliffs_along_Walnut_Creek_Bottom_Road,_west_of_Dundee,_Ohio,_USA)_4_(23751150442).jpg",
+  "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Cross-bedded_quartzose_sandstone_%28Dundee_Sandstone%2C_Middle_Pennsylvanian%3B_cliffs_along_Walnut_Creek_Bottom_Road%2C_west_of_Dundee%2C_Ohio%2C_USA%29_4_%2823751150442%29.jpg/1920px-Cross-bedded_quartzose_sandstone_%28Dundee_Sandstone%2C_Middle_Pennsylvanian%3B_cliffs_along_Walnut_Creek_Bottom_Road%2C_west_of_Dundee%2C_Ohio%2C_USA%29_4_%2823751150442%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "artist": "James St. John",
+  "license": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "dimensions": [
+   1920,
+   1440
+  ],
+  "why": "Bedded rock wall with horizontal strata, erosion grooves and small ledges; matches the B criteria (bedded cliff face with horizontal bedding)."
+ }
+}

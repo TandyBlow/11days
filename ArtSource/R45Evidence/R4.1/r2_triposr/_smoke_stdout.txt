@@ -1,0 +1,4 @@
+out=D:\others\TapTapGameJam\11days_2\ArtSource\R45Evidence\R4.1\r2_triposr\_smoke_rockA.obj
+faces=158438 verts=79317
+model_s=12.64 mc_s=2.43 total_s=15.07
+torch_peak_vram_gb=2.32

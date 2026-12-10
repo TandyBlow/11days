@@ -1,5 +1,9 @@
 # R4.1 研究备忘录与下载申请（2026-12-10）
 
+状态：2026-12-10 已批准并执行——TripoSR、Poly Haven（rock_07、rock_face_02）、Kenney Nature Kit
+已下载并实验；Rock Generator、SAM 3D Objects 暂缓未下载。执行结果见
+`ArtSource/R45Evidence/R4.1/r2_README.md`。
+
 按 R4 评审意见做调研；**本文件仅为申请，未下载任何模型或代码**。
 
 ## 一、成熟岩石资产（CC0，优先）
