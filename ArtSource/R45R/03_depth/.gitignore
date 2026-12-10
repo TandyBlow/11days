@@ -5,3 +5,10 @@ moge/depth.npy
 moge/normal.npy
 moge/mask.npy
 moge/run.log
+r21/*.ply
+r21/*.npy
+r21/repaint_base.png
+r21/repaint_mask.png
+moge_repaint/*.npy
+moge_repaint/*.npz
+da2/*.npy

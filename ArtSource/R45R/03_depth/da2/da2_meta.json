@@ -1,0 +1,10 @@
+{
+ "model": "depth-anything/Depth-Anything-V2-Small-hf",
+ "license": "Apache-2.0 (Depth Anything V2 Small; Large is CC-BY-NC-4.0 and not used)",
+ "transformers": "5.27.0",
+ "torch": "2.14.1+cu130",
+ "seconds": 30.6,
+ "input": "ArtSource/R45R/00_source/concept.png",
+ "output_semantics": "relative inverse depth (larger = closer); no metric scale",
+ "note": "对照用：结构一致性参考，不参与几何拟合。"
+}

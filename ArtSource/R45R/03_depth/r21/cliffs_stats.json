@@ -1,0 +1,178 @@
+{
+ "west_upper": {
+  "kind": "cliff",
+  "pixels": 5906,
+  "plan_bbox": [
+   5.979,
+   21.515
+  ],
+  "plan_hull_area": 55.708,
+  "z_above_water": [
+   2.354,
+   6.309,
+   8.976
+  ],
+  "normal_e1_e2_up": [
+   -0.291,
+   -0.689,
+   0.663
+  ],
+  "angle_from_vertical_deg": 48.5,
+  "camera_facing_median": 0.727,
+  "bbox_volume_proxy": 368.907
+ },
+ "west_lower": {
+  "kind": "cliff",
+  "pixels": 11220,
+  "plan_bbox": [
+   6.966,
+   7.594
+  ],
+  "plan_hull_area": 26.561,
+  "z_above_water": [
+   -0.124,
+   1.401,
+   4.828
+  ],
+  "normal_e1_e2_up": [
+   -0.084,
+   -0.852,
+   0.516
+  ],
+  "angle_from_vertical_deg": 58.9,
+  "camera_facing_median": 0.888,
+  "bbox_volume_proxy": 131.524
+ },
+ "nw_band": {
+  "kind": "cliff",
+  "pixels": 14079,
+  "plan_bbox": [
+   12.47,
+   15.387
+  ],
+  "plan_hull_area": 58.114,
+  "z_above_water": [
+   4.081,
+   6.692,
+   8.198
+  ],
+  "normal_e1_e2_up": [
+   0.427,
+   -0.669,
+   0.609
+  ],
+  "angle_from_vertical_deg": 52.5,
+  "camera_facing_median": 0.772,
+  "bbox_volume_proxy": 239.27
+ },
+ "north_wall": {
+  "kind": "cliff",
+  "pixels": 47369,
+  "plan_bbox": [
+   15.334,
+   12.548
+  ],
+  "plan_hull_area": 142.281,
+  "z_above_water": [
+   5.842,
+   9.576,
+   13.527
+  ],
+  "normal_e1_e2_up": [
+   -0.184,
+   -0.838,
+   0.514
+  ],
+  "angle_from_vertical_deg": 59.0,
+  "camera_facing_median": 0.913,
+  "bbox_volume_proxy": 1093.427
+ },
+ "east_tower": {
+  "kind": "cliff",
+  "pixels": 33137,
+  "plan_bbox": [
+   11.273,
+   31.059
+  ],
+  "plan_hull_area": 197.017,
+  "z_above_water": [
+   2.765,
+   7.041,
+   10.498
+  ],
+  "normal_e1_e2_up": [
+   -0.235,
+   -0.792,
+   0.563
+  ],
+  "angle_from_vertical_deg": 55.7,
+  "camera_facing_median": 0.832,
+  "bbox_volume_proxy": 1523.549
+ },
+ "east_boulders": {
+  "kind": "cliff",
+  "pixels": 15026,
+  "plan_bbox": [
+   8.169,
+   16.204
+  ],
+  "plan_hull_area": 81.999,
+  "z_above_water": [
+   1.725,
+   4.191,
+   6.471
+  ],
+  "normal_e1_e2_up": [
+   -0.119,
+   -0.782,
+   0.612
+  ],
+  "angle_from_vertical_deg": 52.3,
+  "camera_facing_median": 0.907,
+  "bbox_volume_proxy": 389.236
+ },
+ "shore_rock_a": {
+  "kind": "shore_rock",
+  "pixels": 2383,
+  "plan_bbox": [
+   2.397,
+   3.364
+  ],
+  "plan_hull_area": 5.929,
+  "z_above_water": [
+   0.069,
+   0.853,
+   1.293
+  ],
+  "normal_e1_e2_up": [
+   0.129,
+   -0.433,
+   0.892
+  ],
+  "angle_from_vertical_deg": 26.9,
+  "camera_facing_median": 0.792,
+  "bbox_volume_proxy": 7.258
+ },
+ "shore_rock_b": {
+  "kind": "shore_rock",
+  "pixels": 4892,
+  "plan_bbox": [
+   3.474,
+   4.177
+  ],
+  "plan_hull_area": 11.549,
+  "z_above_water": [
+   0.462,
+   1.422,
+   2.31
+  ],
+  "normal_e1_e2_up": [
+   0.016,
+   -0.702,
+   0.712
+  ],
+  "angle_from_vertical_deg": 44.6,
+  "camera_facing_median": 0.865,
+  "bbox_volume_proxy": 21.347
+ }
+}
