@@ -1,0 +1,80 @@
+[
+  {
+    "name": "Modular Stratified Cliffs (Layered Sandstone Cliffs, Nanite)",
+    "source": "Fab",
+    "url": "https://www.fab.com/listings/d2838479-ad38-4d1f-a669-ea469c6875c2",
+    "price": "USD 37.99",
+    "license": "Fab Standard License",
+    "license_notes": "Commercial game use and modification allowed; no standalone resale or redistribution. Personal and Professional tiers grant identical rights; revenue threshold not shown in the fetched EULA.",
+    "volume": "unknown",
+    "bedding": "yes",
+    "fracture": "yes",
+    "why": "11 modular layered sandstone cliff meshes, 70k-120k tris each, Nanite with auto collision, world-space triplanar material. Promo shows a thick continuous stratified wall with broad blocky joints, but no back or underside view, so closed volume is unverified. Strata are regular horizontal bands, not irregular. UE-only format.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/6173_stratified_cliffs_1.jpg"
+  },
+  {
+    "name": "Vampawn Cliff Pack - High-Quality PBR Cliff Collection (VM Cliff Pack Vol 01)",
+    "source": "Fab",
+    "url": "https://www.fab.com/listings/14d6444d-c964-4002-a270-37c64a21d2f0",
+    "price": "USD 39.99",
+    "license": "Fab Standard License",
+    "license_notes": "Commercial game use and modification allowed; no standalone resale or redistribution. Personal and Professional tiers grant identical rights; revenue threshold not shown in the fetched EULA.",
+    "volume": "unknown",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "20 sculpted cliff and rock pieces with 4K PBR textures; FBX plus UE, Blender and 3ds Max scenes. Hero image shows a large jagged massif with tall pinnacles and many sharp, broad fracture planes. Bedding weak; the 20 pieces are not shown individually, so closed volume and modular seams are unverified. No polycount listed.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/vampawn_cliff_pack_1.jpg"
+  },
+  {
+    "name": "Rocky Cliffs Modular Pack",
+    "source": "Fab",
+    "url": "https://www.fab.com/listings/3b9e1744-5ede-4406-b8a6-254d30fadb55",
+    "price": "USD 14.99",
+    "license": "Fab Standard License",
+    "license_notes": "Commercial game use and modification allowed; no standalone resale or redistribution. Personal and Professional tiers grant identical rights; revenue threshold not shown in the fetched EULA.",
+    "volume": "unknown",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "12 modular cliff and rock pieces for UE and Unity, with LODs and collision; Unity LOD0 about 20k verts down to about 500. Promo shows blocky fractured cliff tops with broad faces, but forms look chunky and repetitive; bedding weak. Backside and volume not shown.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/fns_rocky_cliffs_modular_1.jpg"
+  },
+  {
+    "name": "Cliff pack H bundle",
+    "source": "Fab",
+    "url": "https://www.fab.com/listings/c21de89d-c64d-4cb0-b6fc-7a8b1c4decbc",
+    "price": "USD 44.99",
+    "license": "Fab Standard License",
+    "license_notes": "Commercial game use and modification allowed; no standalone resale or redistribution. Personal and Professional tiers grant identical rights; revenue threshold not shown in the fetched EULA.",
+    "volume": "closed",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "Five photogrammetry cliff and stone meshes, 117,688 polys total (18.7k-26k each), 4K/8K textures, 3ds Max 2017 plus FBX and OBJ. Hero shows two isolated outcrops with clear mass, broad fracture faces and grassy tops; they read as closed volumetric chunks, though mesh watertightness was not inspected. Layering weak.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/rvdesign_cliff_h_1.jpg"
+  },
+  {
+    "name": "Realistic Cliffs and Rocks",
+    "source": "Unity Asset Store",
+    "url": "https://assetstore.unity.com/packages/package/251490",
+    "price": "USD 30.00",
+    "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+    "license_notes": "Commercial use embedded in a game or digital product allowed, including monetization; no standalone redistribution; Single Entity seats. Built-in, URP and HDRP compatible with Unity 2022.3.62f3.",
+    "volume": "unknown",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "Unity cliff and rock set, 362 MB. Promo shows large snow-dusted slabs with broad planar fracture faces and blocky joints; bedding weak. Only one product image rendered on the store page and description/polycount did not load, so piece count and volume are unverified.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/highpoly_forehead_realistic_cliffs_1.jpg"
+  },
+  {
+    "name": "Wall builder rocks volume one",
+    "source": "Unity Asset Store",
+    "url": "https://assetstore.unity.com/packages/package/399312",
+    "price": "USD 15.00",
+    "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+    "license_notes": "Commercial use embedded in a game allowed; no standalone redistribution; Single Entity seats. URP only; Built-in and HDRP incompatible.",
+    "volume": "closed",
+    "bedding": "no",
+    "fracture": "yes",
+    "why": "About 20 photogrammetry rock chunks shown isolated and clearly volumetric, with varied sizes suited to dry-stone wall assembly. Broad fracture faces on several chunks; no sedimentary bedding. Unity URP only; 1.4 GB. Exact piece count and polycount not listed.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/lucidstorm_wall_builder_1.jpg"
+  }
+]

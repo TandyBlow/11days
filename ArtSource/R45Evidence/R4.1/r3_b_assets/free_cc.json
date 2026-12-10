@@ -1,0 +1,67 @@
+[
+  {
+    "name": "Rock Pack Vol.1",
+    "source": "Blendswap",
+    "url": "https://blendswap.com/blend/25883",
+    "price": "Free",
+    "license": "CC0 1.0",
+    "license_notes": "Public domain; no attribution required; commercial use allowed. Six rocks in one .blend with materials. Blendswap shows Log In/Register next to Download; account requirement not tested.",
+    "volume": "closed",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "Six angular rocks baked from a roughly 20M-poly sculpt, described as full 360-degree models with no holes; broad planar faces suit fracture reads. Final polycount not listed, so decimation may be needed. No clear sedimentary bedding.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/blendswap_kless_rockpack1_1.jpg"
+  },
+  {
+    "name": "Layered Desert Rock Structure",
+    "source": "Sketchfab",
+    "url": "https://sketchfab.com/3d-models/layered-desert-rock-structure-70a64e97bf88415ab00b8a73c6573872",
+    "price": "Free",
+    "license": "CC BY 4.0",
+    "license_notes": "Author must be credited (mohamedhussien), license linked, changes indicated; commercial use allowed. Sketchfab download requires an authenticated account (API returns 401 without auth).",
+    "volume": "closed",
+    "bedding": "yes",
+    "fracture": "yes",
+    "why": "Stylized sandstone formation with layered, chiseled surfaces and broad blocky faces; reported 40k faces / 20k verts, under 200k tris. Smooth sculpt rather than a scan; fracture edges need sharpening to match the concept. Volume judged from preview, not mesh inspection.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/sketchfab_mohamedhussien_layereddesert_1.jpg"
+  },
+  {
+    "name": "Eroded Cliffside 3D Rock 2",
+    "source": "Sketchfab",
+    "url": "https://sketchfab.com/3d-models/eroded-cliffside-3d-rock-2-9a9ffc5f2470495fa49d452ba4218a6b",
+    "price": "Free",
+    "license": "CC BY 4.0",
+    "license_notes": "Author must be credited (mohamedhussien), license linked, changes indicated; commercial use allowed. Sketchfab download requires an authenticated account (API returns 401 without auth).",
+    "volume": "closed",
+    "bedding": "weak",
+    "fracture": "yes",
+    "why": "Upright blocky sandstone masses with broad flat faces, reads as a small cliff/wall sample rather than a single boulder; reported 40k faces / 20k verts. Layering only suggested; stylized smooth surfaces need vertex edits. Volume judged from preview.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/sketchfab_mohamedhussien_cliffside2_1.jpg"
+  },
+  {
+    "name": "Free_cliff_rock",
+    "source": "Sketchfab",
+    "url": "https://sketchfab.com/3d-models/free-cliff-rock-75fb6b34dc0d46259dedc8c7cd94e7b7",
+    "price": "Free",
+    "license": "CC BY 4.0",
+    "license_notes": "Author must be credited (Kwinto), license linked, changes indicated; commercial use allowed. Sketchfab download requires an authenticated account (API returns 401 without auth).",
+    "volume": "unknown",
+    "bedding": "yes",
+    "fracture": "yes",
+    "why": "Photogrammetry-style layered spire with strong horizontal strata and vertical joints; 41k faces / 20.6k verts. Base is cut flat and back faces are not verified, so closed volume is unconfirmed; use as a shape reference after mesh inspection.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/sketchfab_kwinto_cliff_1.jpg"
+  },
+  {
+    "name": "Alaskan Cliff Rock 9 Free",
+    "source": "Sketchfab",
+    "url": "https://sketchfab.com/3d-models/alaskan-cliff-rock-9-free-39e29fec9cf040dd925b804f5040ca04",
+    "price": "Free",
+    "license": "CC BY 4.0",
+    "license_notes": "Author must be credited (Titaniumwhitefx), license linked, changes indicated; commercial use allowed. Sketchfab download requires an authenticated account (API returns 401 without auth).",
+    "volume": "closed",
+    "bedding": "no",
+    "fracture": "yes",
+    "why": "Standalone angular rock with large clean fracture planes and no scan base visible; reported 1M faces / 500k verts, roughly 2M tris if quad-based, so decimation to game budget is required. Massive form with no bedding.",
+    "thumb": "ArtSource/R45Evidence/R4.1/r3_b_assets/thumbs/sketchfab_titaniumwhitefx_alaskan9_1.jpg"
+  }
+]

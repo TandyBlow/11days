@@ -69,7 +69,25 @@ Fab 4 个 + Unity Asset Store 2 个，均已查看商品页图片（未购买、
 | Wall builder rocks volume one (lucidstormcg) | $15.00 | Unity Extension Asset | 约 20 块扫描碎石，闭合体积明确 | 无 | 碎块 |
 | Rocky Cliffs Modular Pack (Friday Night Studio) | $14.99 | Fab Standard | 12 件模块化，Unity+UE | 中 | 偏碎 |
 
-没有任何候选同时清晰满足"闭合体积 + 不规则层理 + 宽阔断裂面"：B 类首选 Cliff pack H（体积+断裂面），层理需求需要二次加工或组合。免费部分（Quaternius / Poly Haven 其它 / ambientCG 等）调研中，返回后补交。
+没有任何候选同时清晰满足"闭合体积 + 不规则层理 + 宽阔断裂面"：B 类首选 Cliff pack H（体积+断裂面），层理需求需要二次加工或组合。
+
+## 5b. B 类成熟资产调研（免费部分，预览 only）
+
+数量 5 个，来源 Blendswap / Sketchfab。明细 JSON：`r3_b_assets/free_cc.json`。预览拼图：`r3_b_assets/sheet_b_free.png`。
+
+| 候选 | 来源 | 许可 | 体积 | 层理 | 断裂面 |
+|---|---|---|---|---|---|
+| Layered Desert Rock Structure | Sketchfab | CC BY 4.0 | 闭合（预览判断） | **有**，分层凿面 | 有，边需锐化 |
+| Eroded Cliffside 3D Rock 2 | Sketchfab | CC BY 4.0 | 闭合 | 弱 | 有，宽面好 |
+| Free_cliff_rock | Sketchfab | CC BY 4.0 | 未知（底切断） | **强**水平层+垂直节理 | 有 |
+| Alaskan Cliff Rock 9 Free | Sketchfab | CC BY 4.0 | 闭合 | 无 | 大而干净的断裂面，1M 面需减面 |
+| Rock Pack Vol.1 | Blendswap | CC0 1.0 | 闭合（6 块全 360°） | 弱 | 有 |
+
+其他检索结果：Fab 免费档 Megascans 崖体为 1×1–2×2m 表面扫描；Sketchfab 下载需登录（API 401）；Blendswap 下载需登录；Smithsonian/Thingiverse 403；ambientCG 无 3D 岩石；itch.io 免费页为低模。**均未下载任何网格**，体积与面数依据商品图/页面文字判断，购买或下载前需再核。
+
+综合判断：免费档中 Layered Desert Rock Structure（层理最强 + 闭合体积）最接近 B 类需求；Free_cliff_rock 层理最好但体积未验证、仅适合作形态参考。B 类最终选择建议：商业 Cliff pack H 做主岩体 + 免费 Layered Desert 补层理，或先只买 Cliff pack H。
+
+预览拼图（商业）：`r3_b_assets/sheet_b_commercial.png`；明细：`commercial.json`。价格均为页面标价，未选档、未购买。
 
 ## 6. 限制与下一步建议
 
