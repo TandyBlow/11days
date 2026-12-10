@@ -1,0 +1,153 @@
+{
+  "survey": "Commercial terrain / island / cliff asset packs for Unity 2022.3 stylized-rendering research",
+  "date": "2026-12-10",
+  "constraints": "Previews only. No purchases, no asset package downloads. Prices and licenses as shown on the listing pages at survey time.",
+  "candidates": [
+    {
+      "name": "Yanshi - Stylized Rocky Island Environment",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/271577",
+      "price": "39.00 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity (Multi Entity available)",
+      "unity": "Unity 2022.3.51f1 listed; URP compatible; Built-in and HDRP not compatible",
+      "contents": "124.9 MB package; file/mesh/prefab counts not itemized (Description and Technical details render empty in headless fetch)",
+      "quality": "Preview shows a stylized Asian island: beach and grass shelf ringed by low terraced purple-gray rock masses and boulders. Beach transition present, but cliffs read as stacked blocky ledges, not continuous cliff faces with strata; closest in spirit to the failed blocky-mass look. Vegetation and water look polished.",
+      "custom": "Meshes and prefabs editable; stylized URP shaders do the look, so restyling means shader/material swaps",
+      "notes": "Version 1.0, released 2025-01-22. Tags: open world, vegetation, asian, rocks, hills, shoreline, stylized, fantasy, forest, island, trees, grass, RPG, environment, landscape. URP-only limits use for a Built-in pipeline project.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/yanshi_key.jpg"
+    },
+    {
+      "name": "Pure Nature 2 : Islands",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/269112",
+      "price": "40.00 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity",
+      "unity": "2022.3.10: Built-in and URP compatible; 6000.0.34: URP only; HDRP not compatible",
+      "contents": "656.4 MB package (v2.2); mesh/prefab counts not itemized; stylized tropical island environment with vegetation, rocks and beach",
+      "quality": "Preview shows a lush tropical archipelago with tall gray rock towers/spires rising from vegetation, sand beaches and turquoise shallows. Rock masses are organic and irregular rather than boxy; beach and water transitions look good. Foliage is dense low-poly/stylized.",
+      "custom": "Editable prefabs; stylized shaders drive foliage/water look; restyle via shader and material edits",
+      "notes": "BK publisher; Built-in support only at the 2022.3 line, so usable in the current 2022.3 project without URP. Mesh/triangle counts unverified.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/pure_nature2_islands_key.jpg"
+    },
+    {
+      "name": "ToonScapes: Spring Isles",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/361638",
+      "price": "57.00 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity",
+      "unity": "Original Unity 6000.0.32; tested 6000.0.32 / 6000.1.0 / 6000.5.0; URP compatible; Built-in and HDRP not compatible; Unity 2022.3 not listed",
+      "contents": "1.2 GB package (v1.0.2); mesh/prefab counts not itemized; 37-slide gallery; tags include lake, vegetation, floating island, mountain, stylized, spring, flowers, japanese/asian, island, fantasy, forest, environment, landscape, RPG",
+      "quality": "Preview shows an anime/illustrated landscape with tall gray rock spires among pink blossom trees and stylized water. High art-direction quality; the rock spires are rounded and tree-covered, no exposed layered strata and no beach shot in the key image.",
+      "custom": "Toon URP shaders drive the look; restyling means shader edits; Unity 6 requirement limits near-term use",
+      "notes": "Rating shown: 16 reviews, 471 favorites. Not usable in Unity 2022.3 as listed (original and tested versions are Unity 6 only); flagged for future pipeline upgrade consideration.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/toonscapes_spring_isles_key.jpg"
+    },
+    {
+      "name": "Coast & Dunes Environment - Dynamic Nature (Beach Sea Islands Dry Desert)",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/309456",
+      "price": "60.00 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity (Multi Entity available)",
+      "unity": "Original Unity 2022.3.51; tested 2022.3.51 / 6000.0.1 / 6000.1.0 / 6000.3.11; URP and HDRP compatible; Built-in not compatible",
+      "contents": "5.7 GB package (v1.1.1, released 2026-05-18); mesh/prefab counts not itemized; photoscanned coast terrain, cliffs, beach, dunes, water and foliage",
+      "quality": "Preview shows a photorealistic continuous sea cliff with visible horizontal strata, an irregular vegetated top edge, dune grass and a wide sandy beach in the foreground. It matches all four terrain criteria (continuous face, strata, irregular top, beach transition). Listing carries an Awards 2025 'Best Artistic Content' nomination badge.",
+      "custom": "Photoscanned PBR meshes; restyle by swapping materials/shader and applying stylized post FX; meshes usable as terrain-mesh reference",
+      "notes": "NatureManufacture 'Dynamic Nature' line; 17 ratings, 649 favorites. URP/HDRP only; a Built-in-pipeline project would need shader work. Strongest realistic terrain-mesh reference in this survey.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/coast_dunes_key.jpg"
+    },
+    {
+      "name": "Dritvik - Basalt Coast",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/243368",
+      "price": "119.99 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity",
+      "unity": "2022.3.13 and 6000.0.23f1 listed; Built-in, URP and HDRP all compatible",
+      "contents": "4.0 GB package (v1.0, released 2024-10-31); photogrammetry basalt coast scene; mesh/prefab/texture counts not itemized",
+      "quality": "Preview shows photorealistic dark basalt sea cliffs with columnar vertical faces, sea stacks/arches, rocky beach and surf. Continuous cliff faces and irregular tops are present; strata read as basalt columns rather than sediment bands. Mood is Icelandic and realistic.",
+      "custom": "Photogrammetry meshes; restyle via shader and color grading; meshes editable",
+      "notes": "VIVID Arts; rating 4, 131 favorites; tags: ocean, photorealistic, iceland, AAA, cliff, seaweed, rock, boulder, water, beach, shore, sea, coast, photogrammetry. Only pack in the survey verified compatible with all three pipelines on 2022.3.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/dritvik_key.jpg"
+    },
+    {
+      "name": "Stylized Cliffs (POLYBOX)",
+      "source": "Unity Asset Store",
+      "url": "https://assetstore.unity.com/packages/package/74639",
+      "price": "109.99 USD",
+      "license": "Unity Standard Asset Store EULA; Extension Asset; Single Entity",
+      "unity": "Listed Unity 6000.3.2f1; original Unity 5.3.5; Built-in compatible; URP and HDRP not compatible",
+      "contents": "82.8 MB package (v7.0, released 2026-05-26); modular cliff meshes; counts not itemized; 165-slide gallery",
+      "quality": "Preview shows very simple flat-shaded blue-gray cliff slabs with clean silhouettes. It is intentionally minimal (mobile/VR ready): no layered strata, no fine rock detail, no beach context. Good for silhouette/blocking studies, weak for concept-art cliff fidelity.",
+      "custom": "Simple low-poly meshes and flat shading; easy to restyle or reuse as blocking volumes",
+      "notes": "Long-lived POLYBOX kit updated 2026; Built-in only on the current listing. Modern art quality is far below the concept-art target; listed mainly as a low-cost baseline.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/polybox_stylized_cliffs_key.jpg"
+    },
+    {
+      "name": "Stylized Cliff & Boulder Pack",
+      "source": "Fab (fab.com)",
+      "url": "https://www.fab.com/listings/ff52651f-86a2-413e-9ae7-ee0967dfd3de",
+      "price": "18.99 USD",
+      "license": "Not displayed on listing (license selector only); Fab license terms unknown, verify before purchase",
+      "unity": "Engine compatibility stated: Unreal Engine, Unity, Godot, Blender; no version numbers; formats are FBX and GLB only (no native Unity package)",
+      "contents": "19 unique assets; each includes a high-poly and low-poly FBX plus GLB; low-poly 1,200-16,500 tris per asset; PBR color/metallic/roughness/normal/AO maps channel-packed for Unreal and Unity; setup tutorial included",
+      "quality": "Preview sheet shows 19 hand-painted stylized pieces: sea stacks, arches, banded mesas with layered color strata, spires, boulder clusters and scree. Shapes are organic and varied; no continuous cliff wall and no terrain shell, but the banded mesas are the closest stylized strata sample in the survey.",
+      "custom": "Hand-painted textures; easy to repaint/restyle; FBX/GLB editable in Blender or DCC",
+      "notes": "WonderFuel; coastal/desert/volcanic/snowy set. Good candidate for assembling a stylized coast from modular pieces, but it is a prop kit, not a landmass. FBX imports into Unity 2022.3 without native package support.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/wonderfuel_hero.jpg"
+    },
+    {
+      "name": "Vampawn Cliff Pack - High-Quality PBR Cliff Collection",
+      "source": "Fab (fab.com)",
+      "url": "https://www.fab.com/listings/14d6444d-c964-4002-a270-37c64a21d2f0",
+      "price": "39.99 USD",
+      "license": "Not displayed on listing (license selector only); Fab license terms unknown, verify before purchase",
+      "unity": "No native Unity package; UE5 project, Blender and 3ds Max sources plus individual FBX files, so Unity import is via FBX; versions not stated",
+      "contents": "20 distinct cliff models, each also provided as a standalone FBX; 4K PBR metalness/roughness textures; high-poly baked and optimized for real-time; triangle counts not stated",
+      "quality": "Preview shows a massive continuous cliff wall with columnar vertical rock, deep cracks, ledges and an irregular serrated ridge top. No beach or coastal setting in the hero image, but the mesh quality and continuous-face topology are the best raw cliff geometry among Fab candidates.",
+      "custom": "FBX kitbashing; PBR textures replaceable; well suited to restyling",
+      "notes": "Vampawn Entertainment. Intended for mountains, coastal cliffs, canyons, quarries and open-world terrain. Photoreal/AAA style; a human artist could restyle or use as a base mesh.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/vampawn_hero.jpg"
+    },
+    {
+      "name": "8 Modular Cliff Rocks 3D Pack 250902",
+      "source": "Fab (fab.com)",
+      "url": "https://www.fab.com/listings/8952675b-4d57-4899-af8a-b83a6eb0235c",
+      "price": "29.99 USD",
+      "license": "No license name shown; page states usage permitted for games, films, VR/AR, archviz and cinematics, prohibits resale/redistribution/marketplace sharing, and no refunds after download; Fab tier unknown",
+      "unity": "No Unity or Unreal project files; formats FBX and OBJ for both versions, BLEND for high-poly; import into Unity via FBX; version not stated",
+      "contents": "8 unique modular cliff rocks, 16 total models (low and high poly); ~5,000 polys per low-poly model, ~500,000 polys per high-poly model; 4096x4096 JPG base color, DirectX normal, roughness and AO maps",
+      "quality": "Preview shows eight individual gray cliff/rock chunks lined up on black. Sculpt detail is good, but they are isolated boulders with no continuous cliff face, no strata and no beach transition; kitbashing them risks repeating the R4 boulder-accumulation look.",
+      "custom": "FBX/OBJ/BLEND editable; PBR textures replaceable",
+      "notes": "mega3d. Low/high variants make it useful as scanned-style filler rocks around a hero cliff, not as the primary terrain solution.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/mega3d_hero.jpg"
+    },
+    {
+      "name": "Big Coastal Cliff Scan",
+      "source": "Fab (fab.com)",
+      "url": "https://www.fab.com/listings/b3b9a118-339d-4648-b823-cd215c320cb8",
+      "price": "24.99 USD",
+      "license": "Not displayed on listing (license selector only); Fab license terms unknown, verify before purchase",
+      "unity": "Unity support not stated; formats glTF/GLB/USDZ plus Blender source, FBX and OBJ, importable via FBX; version not stated",
+      "contents": "One large photogrammetry coastal cliff; up to 16K PBR maps: albedo, normal, roughness, displacement, ambient occlusion and vegetation scatter mask; packed textures in Blender source; triangle count and dimensions not stated",
+      "quality": "Preview shows one large coastal cliff headland: grassy irregular top, eroded layered rock face, undercut sections and a beach/water base. Hits continuous face, strata, irregular top and beach transition in a single scanned mesh. Visible white scan-trim artifacts along open edges.",
+      "custom": "Scanned mesh; can be restyled via shader; 16K textures need downscaling for game use",
+      "notes": "PersScans; drone photogrammetry. Best single-asset coastal cliff reference for shape matching; not modular and not a full island kit. License and tri count unverified.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_terrain_com/persscans_hero.jpg"
+    }
+  ],
+  "assessment_criteria": [
+    "Continuous cliff faces",
+    "Layered strata",
+    "Irregular cliff tops",
+    "Beach / coast transitions",
+    "Unity 2022.3 compatibility and render pipeline",
+    "Restyle/extensibility"
+  ],
+  "blockers": [
+    "Unity Asset Store product pages render Description and Technical details sections empty to the headless fetcher; mesh, prefab and triangle counts for Unity packs are unknown.",
+    "Unity gallery images lazy-load; only the 420x280 key image per product was retrievable from the search results page; larger gallery images were not accessible.",
+    "web.archive.org fetches are blocked by the tool harness, so archived Unity pages could not be used as a fallback.",
+    "Fab listings show only a 'Select a license' control with blank terms; Fab license names and tiers could not be verified for any Fab candidate.",
+    "Most Fab environment packs are Unreal-only; only FBX/GLB-based packs were included as Unity-importable.",
+    "No purchases or package downloads were made; quality judgments are based on one key image per Unity candidate and hero images for Fab candidates."
+  ]
+}

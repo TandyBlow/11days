@@ -1,0 +1,159 @@
+{
+  "survey": "R6 realtime stylized rendering technology survey (Unity 2022.3, painterly/watercolor-adjacent NPR)",
+  "date": "2026-12-11",
+  "candidates": [
+    {
+      "bucket": "commercial",
+      "name": "Genshin Impact (miHoYo) - GDC 2021 talk",
+      "source": "商业游戏 / GDC 2021 Advanced Graphics Summit",
+      "url": "https://www.gdcvault.com/play/1027539/-Genshin-Impact-Crafting-an",
+      "price": "free (GDC Vault)",
+      "license": "n/a (game/talk)",
+      "unity": "Unity 商业项目；可借鉴其动漫化方向（ramp 光照、SDF 面部阴影、屏幕空间描边），但官方演讲未讲 shader 实现。",
+      "contents": "动漫风开放世界美术：风格选择理由、美术支柱、角色/场景设计与开放世界生产流程。官方页面没有渲染技术细节；社区拆解常提到 ramp LUT 光照、SDF 面部阴影和屏幕空间描边（本次未核实）。",
+      "notes": "页面确认讲者为 miHoYo CEO/制作人 Haoyu 'Hugh' Cai，2021 年 Advanced Graphics Summit。属于美术/制作向 talk，不是渲染教程；适合作为风格目标，技术细节按社区资料对待。",
+      "quality": "style reference"
+    },
+    {
+      "bucket": "commercial",
+      "name": "Guilty Gear Xrd - GDC 2015 talk",
+      "source": "商业游戏 / GDC 2015 Visual Arts",
+      "url": "https://www.gdcvault.com/play/1022031/GuiltyGearXrd-s-Art-Style-The",
+      "price": "free (GDC Vault)",
+      "license": "n/a (game/talk)",
+      "unity": "非 Unity（自有 3D 管线）；其 2D/3D 混合原则可移植到 Unity 的 UTS/MToon 类卡通着色器。",
+      "contents": "2D/3D 混合格斗游戏画面：在完整 3D 框架中重建经典 2D 动画观感，覆盖美术与技术 R&D。公开资料常引用的具体做法是手工编辑顶点法线以获得 2D 式着色、以及扁平描边（未从 Vault 页面核实）。",
+      "notes": "NPR/2D 风格生产的经典参考。Vault 页面只有高层描述，具体 shader 配方在演讲/幻灯片中；本次未取得免费幻灯片。",
+      "quality": "style reference"
+    },
+    {
+      "bucket": "commercial",
+      "name": "Illustrative Rendering in Team Fortress 2 (Valve)",
+      "source": "商业游戏 / NPAR 2007 论文",
+      "url": "https://doi.org/10.1145/1274871.1274883",
+      "price": "paper venue (ACM DL)",
+      "license": "ACM copyright (paper)",
+      "unity": "非 Unity（Source 引擎）；技术可映射到自定义 URP/HDRP 光照 shader。",
+      "contents": "已上市 FPS 的插画式渲染：美术驱动的风格化、边缘/轮廓光与简化的高光塑形，是生产环境 NPR 的经典案例。",
+      "notes": "题名、作者（Mitchell et al.）、NPAR 2007 与 DOI 已通过 Crossref 核实；全文需 ACM 订阅，未读全文，技术概括按公开摘要与演讲通识整理。",
+      "quality": "production reference"
+    },
+    {
+      "bucket": "open-source",
+      "name": "Unity Toon Shader (UTS3)",
+      "source": "开源 / Unity Technologies 官方",
+      "url": "https://github.com/Unity-Technologies/com.unity.toonshader",
+      "price": "free",
+      "license": "Unity Companion License",
+      "unity": "包清单最低 Unity 2020.3；0.9.7-preview（2024-03）是适配 2022.3 的版本线；当前 0.16.x 要求 Unity 6000.0。内置/URP/HDRP 均支持，功能有差异。",
+      "contents": "赛璐璐角色着色：Base/1st Shade/2nd Shade 三层颜色、渐变羽化、High Color、Rim Light、MatCap、Emissive，可实时调参。",
+      "notes": "Unity 官方包，1.6k stars。LICENSE.md 已核实为 Unity Companion License。偏向角色卡通渲染，不是水彩/绘画风；作为 NPR 基础能力候选。",
+      "quality": "high"
+    },
+    {
+      "bucket": "open-source",
+      "name": "lilToon",
+      "source": "开源 / lilxyzw",
+      "url": "https://github.com/lilxyzw/lilToon",
+      "price": "free",
+      "license": "MIT",
+      "unity": "package.json 最低 Unity 2022.3；changelog 含 URP 14.0.4 Forward+ 修复，URP 可用；同时面向内置管线/VRChat。",
+      "contents": "功能完整的卡通角色 shader：多层阴影色、Rim、MatCap、毛发、宝石、Tessellation、描边、假阴影等。",
+      "notes": "1.6k stars，活跃（2026-10 仍有提交）。MIT 许可证已在仓库 LICENSE 核实。社区最成熟的卡通 shader 之一；偏角色，不适合直接做环境绘画化。",
+      "quality": "high"
+    },
+    {
+      "bucket": "open-source",
+      "name": "KinoAqua (Keijiro Takahashi)",
+      "source": "开源 / URP 水彩后处理",
+      "url": "https://github.com/keijiro/KinoAqua",
+      "price": "free",
+      "license": "Unlicense",
+      "unity": "必须用 3.0.0 标签：Unity 2022.3 + URP 14.0.0。当前 master（4.0.0）要求 Unity 6.3 + URP 17.3 Render Graph，且已移除 HDRP。",
+      "contents": "URP 全屏水彩后处理（shader 改编自 flockaroo 的 Shadertoy）：水彩扩散效果、Overlay 模式、Renderer Feature 集成。",
+      "notes": "578 stars，活跃。作者注明未针对生产/移动端充分优化。是本次找到的唯一可信 Unity 水彩实现；3.0.0 才是 2022.3 可用的版本。",
+      "quality": "high"
+    },
+    {
+      "bucket": "open-source",
+      "name": "UnityURP_Kuwahara (TxN)",
+      "source": "开源 / URP RenderFeature",
+      "url": "https://github.com/TxN/UnityURP_Kuwahara",
+      "price": "free",
+      "license": "MIT",
+      "unity": "清单声明 Unity 2021.3+、URP 12.x；URP 14（2022.3）预计可运行但作者未声明（unknown）。",
+      "contents": "Kuwahara（油画/绘画化）后处理，以 URP Renderer Feature 形式接入；shader 来自 Acerola 的 MIT 仓库。",
+      "notes": "小仓库（12 stars），接入方式干净。上游 GarrettGunnell/Post-Processing（834 stars，MIT）包含 Kuwahara Filter 原实现和大量其它后处理，可作参考。",
+      "quality": "medium"
+    },
+    {
+      "bucket": "open-source",
+      "name": "Unity URP Outlines (Robinsseibold)",
+      "source": "开源 / URP Renderer Feature",
+      "url": "https://github.com/Robinseibold/Unity-URP-Outlines",
+      "price": "free",
+      "license": "MIT",
+      "unity": "URP 屏幕空间描边 Renderer Feature；仓库无 ProjectSettings，未标注 Unity 版本，2022.3/URP 14 兼容性 unknown。",
+      "contents": "基于深度 + 视空间法线的屏幕空间描边（Sobel/Roberts 类边缘检测），源自 Erik Roystan Ross 的描边 shader；可调粗细与颜色。",
+      "notes": "715 stars。已知限制：不支持位移 shader、不支持 MSAA；需开启深度纹理并把 shader 加入 Always Included Shaders。",
+      "quality": "medium"
+    },
+    {
+      "bucket": "academic",
+      "name": "Computer-Generated Watercolor (Curtis et al.)",
+      "source": "论文 / SIGGRAPH 1997",
+      "url": "https://doi.org/10.1145/258734.258896",
+      "price": "paper venue (ACM DL)",
+      "license": "ACM copyright (paper)",
+      "unity": "离线 2D 仿真，非实时；适合离线生成水彩纸纹/湿边纹理，或作为滤波近似参考，不适合直接做逐帧 Unity shader。",
+      "contents": "基于物理的 2D 水彩：浅水层流体、颜料输运与沉积、毛细流动与边缘加深；从轮廓/区域生成水彩效果。",
+      "notes": "水彩渲染奠基论文。DOI 已经 Crossref 核实（SIGGRAPH '97）。全文需订阅，未读全文；摘要按经典描述整理。",
+      "quality": "foundational"
+    },
+    {
+      "bucket": "academic",
+      "name": "Painterly Rendering with Curved Brush Strokes of Multiple Sizes (Hertzmann)",
+      "source": "论文 / SIGGRAPH 1998",
+      "url": "https://doi.org/10.1145/280814.280951",
+      "price": "paper venue (ACM DL)",
+      "license": "ACM copyright (paper)",
+      "unity": "离线 CPU 算法；移植到 Unity 实时需做屏幕空间笔触 splatting + 时序重投影，工作量不小。",
+      "contents": "多尺度曲线笔触：按参考图贪心放置 B 样条笔触，粗到细分层覆盖，颜色取自源图，形成绘画式抽象。",
+      "notes": "经典 painterly rendering 论文。DOI 已核实。本身非实时，但其笔触分层模型是很多绘画化后处理 shader 的基础。",
+      "quality": "foundational"
+    },
+    {
+      "bucket": "academic",
+      "name": "Interactive Watercolor Rendering with Temporal Coherence and Abstraction (Bousseau et al.)",
+      "source": "论文 / NPAR 2006",
+      "url": "https://doi.org/10.1145/1124728.1124751",
+      "price": "paper venue (ACM DL)",
+      "license": "ACM copyright (paper)",
+      "unity": "3D 物体水彩、当年即达到可交互帧率；是 Unity 实时水彩渲染器最接近的学术蓝图，但需要现代 GPU 重实现。",
+      "contents": "3D 场景水彩：附着在表面的屏幕空间笔触、时序一致性、抽象程度控制、颜料与边缘加深模拟。",
+      "notes": "NPAR 2006，DOI 已核实。与实时目标最直接相关；ACM DL 页面 403，未读全文。",
+      "quality": "high"
+    },
+    {
+      "bucket": "academic",
+      "name": "Anisotropic Kuwahara Filtering (Kyprianidis et al.)",
+      "source": "论文 / Computers & Graphics 2009 + GPU Pro 2010",
+      "url": "https://doi.org/10.1111/j.1467-8659.2009.01574.x",
+      "price": "paper venue (CGF/GPU Pro)",
+      "license": "Wiley / Taylor & Francis (paper)",
+      "unity": "GPU 全屏滤波，直接适配 URP/HDRP 后处理；已有多个 Unity 实现（见开源候选）。",
+      "contents": "结构张量引导的各向异性 Kuwahara 滤波：滤波核沿局部特征方向拉长，实现保边、绘画化的平整效果；GPU Pro 2010 给出 GPU 实现；多尺度版本见 NPAR 2011（DOI 10.1145/2024676.2024686）。",
+      "notes": "实时绘画化抽象最实用的核心算法。CGF 2009 DOI 与摘要已通过 Crossref 核实。原始 Kuwahara 1976 滤波是该文基础。",
+      "quality": "high"
+    }
+  ],
+  "blockers": [
+    "ACM DL 对 Bousseau 论文页返回 403；Curtis/Hertzmann/Bousseau/TF2 的摘要未在 Crossref 暴露，仅核对了题名、作者、会议、年份与 DOI，未读全文。",
+    "GDC Vault 只提供 session 描述：Guilty Gear Xrd 的幻灯片/视频、Genshin 的 shader 内部细节无法从页面提取。",
+    "未找到 Genshin Impact 的官方渲染技术演讲；只有 2021 年美术/制作向 talk。",
+    "未找到已上市水彩游戏的公开渲染技术分享：Child of Light GDC 2014 只是美术方向 talk（页面已核实），Dordogne 无技术访谈，故均未列入候选。",
+    "Robinseibold/Unity-URP-Outlines 无 ProjectSettings，Unity 版本兼容性 unknown；TxN 插件只声明 URP 12/Unity 2021.3，URP 14 未官方声明。",
+    "WebSearch 工具部分查询返回畸形回显，DuckDuckGo/Bing 被验证页拦截或结果无关；改用 GitHub API、Crossref 与直接页面抓取完成核对。"
+  ],
+  "summary": "共 12 个候选：商业 3、开源 5、论文 4。首选（Unity 2022.3 直接可用）：KinoAqua 3.0.0（Unlicense，URP 水彩后处理，master 需 Unity 6.3 故必须用 3.0.0）；lilToon（MIT，2022.3，URP/内置）；UTS 0.9.7（Unity Companion License，URP/HDRP/内置）；TxN Kuwahara（MIT，URP RenderFeature，URP 14 未官方声明）；Robinsseibold 描边（MIT，Unity 版本未知）。商业侧：Genshin GDC 2021 与 Guilty Gear Xrd GDC 2015 均为美术/风格演讲，无可验证的 shader 细节；TF2 NPAR 2007 是唯一有实际渲染技术记录的商业案例。学术侧：Curtis 1997（水彩仿真）、Hertzmann 1998（笔触）、Bousseau 2006（可交互 3D 水彩+时序一致）、Kyprianidis 2009/2010（各向异性 Kuwahara，最适合实时 Unity）。主要缺口：没有第二个达到生产质量的 Unity 实时水彩方案；已上市水彩游戏（Dordogne、Child of Light）无公开渲染技术分享。阻塞：ACM DL 403；GDC 页面只有摘要；部分仓库 Unity 版本未标注。"
+}

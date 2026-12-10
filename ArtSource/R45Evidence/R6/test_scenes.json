@@ -1,0 +1,127 @@
+{
+  "task": "Survey mature 3D test scenes for Unity 2022.3 realtime stylized-rendering research (lighting, material, shadow, color studies). Preview-only; no purchases or asset package downloads.",
+  "date": "2026-12-11",
+  "verification_note": "Prices, licenses, Unity versions, pipelines and sizes were read from the current listing pages. Unity Asset Store listing body/description text is client-rendered and came back blank to the fetcher, so pack contents were judged from each listing's key image (and publisher listing text for Fab); fields not visually confirmed are marked unknown. No asset was imported into Unity.",
+  "sources_searched": [
+    "Unity Asset Store (full scenes and nature/environment packs)",
+    "GitHub (Unity Technologies Boat Attack)",
+    "Sketchfab (downloadable full environments)",
+    "Fab / Epic marketplace (free scene packs)",
+    "Blender demo archive (download.blender.org/demo)",
+    "Unreal Marketplace / UE-only samples (blocked or UE-only)"
+  ],
+  "candidates": [
+    {
+      "name": "Boat Attack (Unity URP demo)",
+      "source": "GitHub - Unity Technologies",
+      "url": "https://github.com/Unity-Technologies/BoatAttack",
+      "price": "Free",
+      "license": "Unity Companion License (Unity-dependent projects only)",
+      "unity": "URP project; master ProjectVersion 2020.3.23f1; branches include release/6000.x; no 2022.3 branch verified; upgrade needed for Unity 2022.3",
+      "contents": "terrain (island), rocks (karst cliffs), vegetation (palms/shrubs), water (ocean), buildings (beach hut/dock); boats",
+      "quality": "High - stylized-realistic mobile URP showcase; reference render shows strong cliffs, water and composition",
+      "notes": "Verified LICENSE.md (Unity Companion License) and ProjectVersion.txt on 2026-12-11. Free and redistributable inside Unity projects under UCL. Best free scene that visibly covers all five content types, but the 2019-2020-era URP project needs an upgrade to 2022.3.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/boat_attack.jpg"
+    },
+    {
+      "name": "Book Of The Dead Environment | 3D Sample (2023)",
+      "source": "Unity Asset Store - Unity Technologies",
+      "url": "https://assetstore.unity.com/packages/package/121175",
+      "price": "Free",
+      "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+      "unity": "Unity 2022.2.9f1; HDRP only; Built-in and URP not compatible; 2.7 GB download",
+      "contents": "terrain, rocks, vegetation visible in listing key image (forest floor, roots, undergrowth); water and buildings not visible in the key image (unknown)",
+      "quality": "High - cinematic photogrammetry forest and HDRP showcase; dense, believable ground cover",
+      "notes": "Price, license, version and size verified on the listing 2026-12-11. Listing description is blank to the fetcher; ruins/buildings and water could not be confirmed. Free high-quality HDRP natural scene for lighting and material studies.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/book_of_the_dead.jpg"
+    },
+    {
+      "name": "Windvale: Stylized Meadow",
+      "source": "Unity Asset Store - Hivemind",
+      "url": "https://assetstore.unity.com/packages/package/423562",
+      "price": "USD 39.99 (excl. tax)",
+      "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+      "unity": "Unity 2022.3.62f3; URP and HDRP compatible; Built-in not compatible; 1.6 GB download",
+      "contents": "terrain, rocks, vegetation and buildings (windmills, small house) visible in key image; water not visible (listing keywords mention river, windmill, mountain, pine)",
+      "quality": "High - cohesive painterly stylized meadow/village with strong color blocking",
+      "notes": "Listing verified 2026-12-11. Minimum Unity patch 2022.3.62f3 is newer than the project's 2022.3.27; check import. River/water presence is unverified despite the 'river' keyword.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/windvale.jpg"
+    },
+    {
+      "name": "Idyllic Woodlands - Stylized Meadow & Forest Environment",
+      "source": "Unity Asset Store - Ilumisoft",
+      "url": "https://assetstore.unity.com/packages/package/260633",
+      "price": "USD 39.99 (excl. tax)",
+      "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+      "unity": "Unity 2022.3.7f1 (also 2021.3.29 and Unity 6); Built-in and URP compatible; HDRP not compatible; 260.4 MB download",
+      "contents": "terrain, water (lake), rocks, vegetation visible in key image; no buildings visible",
+      "quality": "High - painterly stylized woodland and lake; clean silhouette and color read for light/color studies",
+      "notes": "Listing verified 2026-12-11; natively supports the project's 2022.3 line. No buildings, so it needs a village/building pack for full coverage. 260 MB is the smallest paid download here.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/idyllic_woodlands.jpg"
+    },
+    {
+      "name": "Ultimate Stylized Bundle - Forest, Desert, Island & Fantasy Environments",
+      "source": "Unity Asset Store - Ilumisoft",
+      "url": "https://assetstore.unity.com/packages/package/320779",
+      "price": "USD 99.99 (excl. tax)",
+      "license": "Standard Unity Asset Store EULA (Extension Asset, Single Entity)",
+      "unity": "Unity 2022.3.58f1 (and Unity 6); URP only; Built-in and HDRP not compatible; bundle stub 48.8 KB (downloads sub-packs)",
+      "contents": "bundle of four stylized environments (forest, desert, island, fantasy); key art shows terrain, rocks, vegetation, water (island/lake) and ruins/structures; full buildings not clearly verified",
+      "quality": "Medium-high - four cohesive stylized low-poly environments; consistent art direction",
+      "notes": "Listing verified 2026-12-11. URP-only bundle; minimum patch 2022.3.58f1 is newer than 2022.3.27. Broadest content coverage per dollar if URP is acceptable.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/ultimate_stylized_bundle.jpg"
+    },
+    {
+      "name": "Sea House",
+      "source": "Sketchfab - Alyona Shek (ShekAlena)",
+      "url": "https://sketchfab.com/3d-models/none-bc4782005e9646fb9e6e18df61bfd28d",
+      "price": "Free",
+      "license": "CC Attribution (CC BY); attribution required",
+      "unity": "Sketchfab download only; no Unity package; glTF/FBX conversion required; download formats not stated",
+      "contents": "island terrain, water (sea), vegetation (palms), building (stylized house with dock and boat) visible in preview; rocks not clearly visible",
+      "quality": "High - hand-painted stylized island vignette; 319,205 triangles",
+      "notes": "License, downloadable flag and free price verified through the Sketchfab API/listing 2026-12-11. A single vignette rather than a landscape, but a strong cheap test for water, wood and pastel material studies.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/sketchfab_sea_house.jpg"
+    },
+    {
+      "name": "Medieval Farm Village",
+      "source": "Sketchfab - Ethan Graye (etherlyte)",
+      "url": "https://sketchfab.com/3d-models/none-aaa109017d76448a94d2a87a4e09e3fd",
+      "price": "Free",
+      "license": "CC Attribution (CC BY); attribution required",
+      "unity": "Sketchfab download only; no Unity package; glTF/FBX conversion required; download formats not stated",
+      "contents": "buildings (windmill, houses), terrain, vegetation (grass, flower fields), stone walls and well visible in preview; water not visible",
+      "quality": "High - hand-painted stylized medieval village; 1,346,081 triangles",
+      "notes": "License, downloadable flag and free price verified through the Sketchfab API/listing 2026-12-11. High triangle count; no water. Good building-heavy complement to a nature scene.",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/sketchfab_medieval_farm.jpg"
+    },
+    {
+      "name": "ElderBoom Hollow Massive Medieval Village Environment",
+      "source": "Fab (Epic) - karaman",
+      "url": "https://www.fab.com/listings/e12de9d5-be28-40df-a387-42ae6f84e05c",
+      "price": "Free (USD 0.00)",
+      "license": "Fab standard group - listing offers 'Personal' and 'Professional' licenses both at USD 0; exact terms and Unity-engine permission unverified",
+      "unity": "Formats listed: FBX, GLB, OBJ, Blender, 3ds Max, Cinema 4D; built for Unreal Engine 5.3+/5.6+; Unity requires FBX/GLB import; license for Unity use unverified; about 12 GB unzipped",
+      "contents": "19 houses, central church, lake with custom water shader, dense trees, flowers, bushes, tall grass, flower fields, mountainous terrain and an assembled demo level (per listing); rocks not separately listed",
+      "quality": "Medium-high - realistic UE5 medieval village; 5.0/5 from 4 reviews; preview shows detailed half-timbered street with stone walls and planting",
+      "notes": "Title, seller, price, formats and description verified on the Fab listing 2026-12-11. License fields show Personal/Professional at USD 0, but the terms page could not be read; do not adopt until Unity use is cleared. Very large (12 GB).",
+      "thumb": "D:/others/TapTapGameJam/11days_2/ArtSource/R45Evidence/R6/thumbs_scenes/fab_elderboom.jpg"
+    }
+  ],
+  "blockers": [
+    "Unity Asset Store listing body/description text is client-rendered; fetchers could read price, license, Unity version, pipeline and size only. Pack contents were assessed from listing key images and publisher text where available; unchecked details are marked unknown.",
+    "Blender: www.blender.org/download/demo-files returns 403; only the download.blender.org/demo archive was reachable. Available demos checked (Ember Forest CC-BY, forest/rocks/vegetation only; Temple CC-BY-SA) do not contain water and buildings together, so no Blender demo scene qualified.",
+    "Fab 'ElderBoom Hollow' exposes Personal/Professional licenses at USD 0 but the license terms and Unity-engine permission could not be verified; treat as license-unknown until confirmed. Download is about 12 GB.",
+    "Unreal Marketplace / Epic samples: the Electric Dreams listing returned 403 and the legacy marketplace is deprecated. Epic sample content is generally UE-only licensed, so no Unity-usable Unreal sample was verified.",
+    "Synty complete maps are cost-prohibitive: POLYGON Pirate Isles Map (USD 29.99) requires POLYGON Pirate Realm (USD 249.99) and Tropical Jungle (USD 54.99); the three-pack bundle is USD 334.97.",
+    "Sketchfab listings/API do not expose the downloadable archive formats; glTF/FBX availability and the exact Unity import path must be confirmed after download. CC BY requires author attribution.",
+    "Unity 2022.3 patch gaps: Windvale (2022.3.62f3), Ultimate Stylized Bundle (2022.3.58f1) and POLYGON packs (2022.3.56f1) target newer 2022.3 patches than the project's 2022.3.27f1; Boat Attack master targets 2020.3.23f1; Time Ghost requires 6000.0.23f1.",
+    "All quality ratings are visual assessments from listing key images or project renders; no candidate was imported and rendered inside Unity for this survey."
+  ],
+  "gaps": [
+    "No cheap Unity-native scene covers all five content types (terrain, rocks, vegetation, water, buildings) at high quality: Boat Attack is free and complete but is an older URP project; ElderBoom Hollow is free and complete but license-unknown and 12 GB.",
+    "Most stylized packs are partial: Idyllic Woodlands has terrain/water/rocks/vegetation but no buildings; Windvale and Medieval Farm Village have buildings but water is unverified or absent; the Ultimate Stylized Bundle shows island water and ruins but not a complete village.",
+    "Free Unity URP Terrain Sample (asset 213197) is a useful terrain/water/vegetation fallback, but its listing supports 2021.x and Unity 6, not 2022.3, so it was excluded from the eight; verify import before relying on it.",
+    "No verified Fab/Quixel full scene with confirmed engine-agnostic licensing was found; Fab license terms pages were unavailable to the fetcher."
+  ]
+}
