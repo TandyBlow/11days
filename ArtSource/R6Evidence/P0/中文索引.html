@@ -20,11 +20,14 @@ img{max-width:100%;display:block;margin:8px 0 24px}
 
 <p><a href="BoatAttack/compare/contact_sheet.png">全部 13 组对照总览（contact sheet）</a> ·
 <a href="BoatAttack/compare/metrics.json">MAE 指标</a> ·
-<a href="BoatAttack/compare/boat_livery.jpg">船体特写对照</a> ·
+<a href="BoatAttack/compare/boat_livery.jpg">船体特写对照（修复前）</a> ·
+<a href="BoatAttack/fix/fishermansbay_props_3way.png">赛道道具修复三面对照</a> ·
+<a href="BoatAttack/fix/root_cause.md">发黑根因说明</a> ·
 <a href="BoatAttack/run.mp4">运行视频（等距）</a> ·
 <a href="BoatAttack/run_bay.mp4">运行视频（FishermansBay）</a> ·
 <a href="BoatAttack/validate.json">完整性校验</a> ·
-<a href="BoatAttack/perf_player.json">Player 性能</a> ·
+<a href="BoatAttack/perf_player.json">Player 性能（迁移版）</a> ·
+<a href="BoatAttack/perf_player_original.json">Player 性能（原版）</a> ·
 <a href="BoatAttack/issues.md">兼容性问题</a> ·
 <a href="BoatAttack/changes.md">修改记录</a> ·
 <a href="BoatAttack/license.txt">许可证</a></p>
@@ -49,13 +52,13 @@ img{max-width:100%;display:block;margin:8px 0 24px}
 
 <h2>船体特写（Play Mode）</h2>
 <img src="BoatAttack/compare/boat_livery.jpg">
-<div class="cap">上：原版 2020.3.49 · 下：迁移版 2022.3 / URP 14。同机位、同光照；迁移版 checkpoint 门与浮标上表面明显偏黑，主相机复核一致，列为未闭合兼容性问题（详见 issues.md）。</div>
+<div class="cap">上：原版 2020.3.49 · 下：迁移版 2022.3 / URP 14（修复前）。同机位、同光照；发黑对象为 ArrowSign 与浮标，根因是 2022 灯探针插值失效，已在实验场景内改为环境探针修复；对照与说明见 fix/。</div>
 
 <h2>说明</h2>
 <ul>
 <li>游戏视角只改相机，不对场景做 Y×0.5 缩放。</li>
 <li>未用 URP Lit 替换任何复杂 Shader；水体/植被/光照保留。</li>
-<li>独立 Player 性能：1920×1080 / vsync 0，平均 4.57 ms、219 FPS（p95 6.18 ms）；Player 按原版 per-platform 默认以 High 启动，编辑器截图用 Medium；CPU/GPU 帧耗时与显存读数不可用，记为 null。</li>
+<li>独立 Player 性能（1920×1080 / vsync 0，均按原版 per-platform 默认以 High 启动）：原版 4.30 ms / 232 FPS，迁移版 4.57 ms / 219 FPS；CPU/GPU 帧耗时与显存读数不可用，记为 null。</li>
 <li>完整性校验：两次重开工程结果一致，缺脚本/材质与 Shader 错误均为 0。</li>
 </ul>
 </body>

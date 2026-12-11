@@ -1,6 +1,6 @@
 # R6 P0 — 成熟场景接入（Boat Attack）
 
-状态：待人工视觉评审。Sea House / Medieval Farm 未接入。
+状态：评审意见为有条件通过 P0，进入风格化渲染实验。Sea House / Medieval Farm 未接入。
 日期：2026-12-11
 
 ## 交付
@@ -12,6 +12,9 @@
 - `BoatAttack/run.mp4`：2:1 等距游戏视角 dolly，1280×720 @10fps。
 - `BoatAttack/run_bay.mp4`：FishermansBay authored 视角比赛实拍，1280×720 @10fps。
 - `BoatAttack/compare/boat_livery.jpg`：原版/迁移版 Play Mode 船体特写。
+- `BoatAttack/fix/root_cause.md`：赛道道具发黑根因与修复记录。
+- `BoatAttack/fix/fishermansbay_props_3way.png`：原版 / 修复前 / 修复后 局部对照。
+- `BoatAttack/fix/bay_props_3way.png`：1280×720 探针机位局部对照。
 - `BoatAttack/validate.json`：资源完整性校验结果。
 - `BoatAttack/perf_player.json`：独立 Player 性能基线。
 - `BoatAttack/issues.md`：兼容性问题与未闭合项。
@@ -38,10 +41,10 @@
 - 水体、平面反射、天空盒、云、植被、悬崖 Shader 均保留并正常渲染。
 - 差异集中在 BlimpCamera（15.3）、DroneCam（10.5）、Shot4（10.1）、Cutscene_TopDown（9.9）的曝光/色温；其余 9 个机位 ≤7.2；无风格变化。
 - 已知限制：原版使用 2020.3.49（非工程声明的 2020.3.23）；精确版本安装失败，详见 `issues.md`。
-- 资源完整性：`P0Validate` 两次重开工程结果一致（pass=true；缺脚本、缺材质、Shader 错误均为 0）。
-- 性能（独立 Player，1920×1080，vsync 0）：平均 4.57 ms / 219 FPS，p95 6.18 ms；Player 按原版 `m_PerPlatformDefaultQuality`（Standalone=2）以 High（`PipelineAsset_High`）启动，与编辑器 Medium 截图档不同。CPU/GPU 帧耗时与显存读数不可用，按 null 记录；硬件 i7-13700H / RTX 4060 Laptop 8GB / 16GB RAM。
+- 资源完整性：删除 `Library` 后干净重建，`P0BuildAddressables` 成功，`P0Validate` pass=true（缺脚本 0、null Shader 0、Shader 错误 0、Addressables 设置/catalog 正常），随后重采 13 机位成功。
+- 性能（独立 Player，1920×1080，vsync 0，均按原版 per-platform 默认以 High 启动）：原版 4.30 ms / 232 FPS（p95 5.74 ms），迁移版 4.57 ms / 219 FPS（p95 6.18 ms）。CPU/GPU 帧耗时与显存读数不可用，按 null 记录；硬件 i7-13700H / RTX 4060 Laptop 8GB / 16GB RAM。
 - 运行视频：`run.mp4` 用 11days 等距机位；该机位非 demo 原始取景，地形/水面 LOD 边缘可见，属取景问题。`run_bay.mp4` 为 demo authored 视角，用于判断原始观感。
-- 运行时赛道道具：原版/迁移版探针的机位、光照、质量一致；但迁移版 checkpoint 门与浮标在同一机位下上表面明显偏黑（原版为橙/黑条纹与红色浮标）。主相机同机位复核结果相同，排除采集相机因素；问题集中在 checkpoint 门/浮标所用 Shader，列为未闭合兼容性问题（未替换 Shader）。
+- 运行时赛道道具：发黑物体不是 checkpoint 圆环，而是 `Props_Floating/Arrows` 的 ArrowSign 与 `Buoys` 浮标，二者均使用 URP Lit + `Matr_Props`。根因是 Unity 2022 对 2020 烘焙灯探针的插值失效：两版 probe 位置与 SH 数据逐字节一致，但同一位置 `LightProbes.GetInterpolatedProbe` 在 2022 返回 0，在 2020 返回正常 SH。修复方式为实验场景内将这两类物体的 `LightProbeUsage` 设为 `Off`（使用环境探针），材质/Shader 未改；修复后颜色接近原版，详见 `BoatAttack/fix/root_cause.md`。
 
 ## 许可与署名
 

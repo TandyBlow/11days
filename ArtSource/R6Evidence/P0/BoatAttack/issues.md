@@ -39,18 +39,24 @@
    - 修正：把原版 `ProjectSettings/QualitySettings.asset` 复制进迁移工程（当前档位 Medium），`P0BoatAttackSetup` 不再覆盖各级管线。截图、视频、Player 性能按 Medium 重采。
    - 两档差异：MSAA 2x/4x、阴影距离 200/250、级联 2/4、主光阴影图 2048/4096、LUT 16/32。
 
-9. **船体“黑影”排查（未闭合，见未闭合第 4 条）**
-   - 两版 Play Mode 探针已用同机位、同光照、同质量档位逐项核对；材质参数一致，但渲染结果不同，详见未闭合第 4 条。
+9. **船体“黑影”排查（已定位，见第 10 条）**
+   - 两版 Play Mode 探针已用同机位、同光照、同质量档位逐项核对；材质参数一致，渲染结果不同源于灯探针插值失效，详见第 10 条。
+
+10. **赛道道具发黑（已定位并修复，兼容性 workaround）**
+    - 发黑对象是 `Props_Floating/Arrows` 的 ArrowSign 与 `Buoys` 浮标，不是 checkpoint 圆环；二者均为 URP Lit + `Matr_Props`，Shader/Keywords/材质/纹理/法线与原版一致。
+    - 根因：Unity 2022 对 2020 烘焙灯探针的插值失效。两版 357 个 probe 的位置与 SH 数据逐字节一致，四面体校验和一致；同一位置 `LightProbes.GetInterpolatedProbe` 在 2022 返回 0，在 2020 返回正常 SH。背光面因此失去补光而发黑。
+    - 修复：实验场景内将 Arrows/Buoys 下 134 个 Renderer 的 `LightProbeUsage` 设为 `Off`，改用环境探针；未改 Shader/材质/纹理。修复后颜色接近原版。
+    - 证据与局限：`BoatAttack/fix/root_cause.md`；`BoatAttack/fix/fishermansbay_props_3way.png`、`bay_props_3way.png`。
 
 ## 未闭合
 
-1. **原版性能**：未构建原版 Player；原版只有 2020.3.49 编辑器会话。与迁移版 Player 的差异仅作参考，不作 P5 结论。
+1. **原版性能**：已补测。原版 Player（2020.3.49）与迁移版 Player（2022.3.27）同为 1920×1080、vsync 0、High（原版 per-platform 默认档），原版 4.30 ms / 232 FPS（p95 5.74），迁移版 4.57 ms / 219 FPS（p95 6.18）。CPU/GPU 帧耗时不可用。
 2. **Editor Play Mode 性能数据不可用**：batchmode 下 Game View 不重绘、分辨率 640×480、draw calls=0，已弃用。
 3. **视觉差异**：BlimpCamera（15.3）、DroneCam（10.5）、Shot4（10.1）、Cutscene_TopDown（9.9）存在曝光与色温差异；其余机位 ≤7.2/255。未做风格化处理，差异来自 URP 版本与光照/后处理实现。留待人工视觉评审判定是否可接受。
-4. **运行时赛道道具明暗差异（重要）**：原版/迁移版 Play Mode 探针同机位、同光照（太阳 35/240/0）、同质量（Medium）。原版 checkpoint 门（橙/黑条纹）与红色浮标明亮；迁移版同一机位下门板与浮标上表面发黑（条纹变深蓝、浮标顶部黑、下缘红）。迁移版主相机在同机位复核结果相同，排除采集相机因素。船体材质诊断（`BoatAttack/RaceBoats`、`_Color1/_Color2`、贴图）逐项一致，问题集中在 checkpoint 门/浮标所用 Shader（`CheckpointShader`）。未替换 Shader、未做风格化；是否投入修正留待评审。
+4. **运行时赛道道具明暗差异**：已定位并修复，见“已处理”第 10 条；原怀疑的 `CheckpointShader` 不是原因，checkpoint 圆环两版均正常。
 5. **光照冻结无效**：demo 场景无 `DayNightController`，`FreezeDay` 为空操作；两版都使用场景序列化太阳 `(35,240,0)`。采集条件以“截图条件”一节为准。
 6. **性能探针标签**：旧 Player 构建把 `mode` 写成 `editor play mode`；探针已修复并重建 Player 重跑，最终数据以 `perf_player.json` 为准。
-7. **Library 重建**：未做干净 Library 重建（会删除 Addressables 构建缓存）；以两次重开工程 + `P0Validate` 作为完整性/可复现校验。
+7. **Library 重建**：已完成。删除 `Library` 后重新导入，Addressables 构建成功，`P0Validate` pass=true（缺脚本 0、null Shader 0、Shader 错误 0），13 机位重采成功。
 
 ## 截图条件
 

@@ -50,11 +50,13 @@
 
 - 原版工程拷贝：`_simshots/boat_attack_work`（由 `boat_attack_origin` 复制，排除 .git）。
 - 打开编辑器：Unity 2020.3.49f1c1（本机已安装；2020.3.23f1 未安装成功）。
+- 原版 Player 构建：`Assets/P0Capture/Editor/P0PerfBuild.cs`（先 BuildPlayerContent，再 BuildPlayer），产物 `Builds/P0/Original.exe`；`-p0perf` 探针 10s 预热 + 60s 采样，1920×1080 / vsync 0 / High，4.30 ms / 232 FPS（p95 5.74）。
 - 采集脚本：`Assets/P0Capture/Editor/P0OriginalCapture.cs`（不属于原版资产，仅采集用）。
 - 运行时探测：`Assets/P0Capture/Runtime/P0OriginalProbe.cs` + `Editor/P0OriginalProbeRun.cs`，`-p0origprobe` 进 Play Mode，5s 后连拍 3 帧，并写 `diag.json`（太阳、档位、船体材质/颜色/贴图）。
 - 日志显示 Play Mode 中找不到 `DayNightController`，`FreezeDay` 为空操作；采集光照即场景序列化太阳 `(35,240,0)`。
 - 两版 `diag.json` 的船体材质（`BoatAttack/RaceBoats`、`_Color1/_Color2`、AlbedoAO/Normal/MSLL）与涂装颜色逐项一致。
-- 但 checkpoint 门/浮标在迁移版中上表面发黑（原版明亮），见 `issues.md` 未闭合第 4 条。
+- 赛道道具发黑已定位为 Unity 2022 灯探针插值失效：Arrows/Buoys 的 134 个 Renderer 在实验场景内改为 `LightProbeUsage.Off`，使用环境探针；Shader/材质/纹理未改。详见 `fix/root_cause.md`。
+- 干净 Library 重建完成：删除 `Library` 后重导，Addressables 构建成功，`P0Validate` pass=true，13 机位重采成功。
 - 画面：`_simshots/boat_attack_captures/original/`；迁移版：`.../migrated/`。
 
 ## 视觉对照

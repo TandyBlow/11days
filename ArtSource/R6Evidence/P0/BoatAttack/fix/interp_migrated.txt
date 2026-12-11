@@ -1,0 +1,12 @@
+scene=Assets/P0/BoatAttack/Scenes/P0_BoatAttack.unity
+count=357
+positions=357
+tetra=1943 valid=1935 invalid=8 neg=328 hash=4178517656579279692
+probe0 pos=-0.23,5.99,-5.75 up=2/2/2 fwd=0/0/0 right=1/1/0
+probe100 pos=-85.35,1.33,40.54 up=0/0/0 fwd=0/0/0 right=0/0/0
+probe300 pos=138.48,1.33,-12.89 up=0/0/0 fwd=0/0/0 right=0/0/0
+zero pos=0.00,0.00,0.00 up=0/0/0 fwd=0/0/0 right=0/0/0
+Island Level/Environment Objects/Props_Floating/Arrows/Arrow (11)/Props_ArrowSign/Geo_Props_ArrowSign_LOD1 pos=132.71,0.72,-41.02 up=0/0/0 fwd=0/0/0 right=0/0/0
+Island Level/Environment Objects/Props_Floating/Arrows/Arrow (11)/Props_ArrowSign/Geo_Props_ArrowSign_LOD0 pos=132.71,0.72,-41.02 up=0/0/0 fwd=0/0/0 right=0/0/0
+Island Level/Environment Objects/Props_Floating/Buoys/Buoy (46)/Geo_Props_Bouy_LOD1 pos=119.70,0.23,-53.87 up=0/0/0 fwd=0/0/0 right=0/0/0
+Island Level/Environment Objects/Props_Floating/Buoys/Buoy (46)/Geo_Props_Bouy_LOD0 pos=119.70,0.16,-53.87 up=0/0/0 fwd=0/0/0 right=0/0/0

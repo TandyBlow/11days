@@ -1,0 +1,28 @@
+{
+  "mode": "standalone player",
+  "warmup_seconds": 10,
+  "sample_seconds": 60,
+  "vsync": 0,
+  "unity_version": "2020.3.49f1c1",
+  "screen": "1920x1080",
+  "quality": "High",
+  "pipeline": "PipelineAsset_High",
+  "frame_ms_avg": 4.30,
+  "frame_ms_p95": 5.74,
+  "fps_avg": 232.31,
+  "cpu_ms_avg": null,
+  "gpu_ms_avg": null,
+  "gpu_available": false,
+  "graphics_mem_mb": 0.00,
+  "draw_calls_avg": null,
+  "triangles_avg": null,
+  "hardware": {
+    "os": "Windows 11  (10.0.26200) 64bit",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "cpu_cores": 20,
+    "ram_mb": 16010,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_mb": 7956,
+    "driver": "Direct3D 11.0 [level 11.1]"
+  }
+}
