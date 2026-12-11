@@ -16,7 +16,7 @@ img{max-width:100%;display:block;margin:8px 0 24px}
 </head>
 <body>
 <h1>R6 P0 — Boat Attack 原版 / 迁移版对照</h1>
-<div class="meta">2026-12-11 · 原版 Unity 2020.3.49 + URP 10.7 · 迁移 Unity 2022.3.27 + URP 14.0.11 · 1920×1080 · 质量 Medium / PipelineAsset_Medium · 场景序列化光照（太阳 35/240/0，强度 4.0；demo 场景无 DayNightController）</div>
+<div class="meta">2026-12-11 · P0 技术验收通过（灯探针修复保留）· 原版 Unity 2020.3.49 + URP 10.7 · 迁移 Unity 2022.3.27 + URP 14.0.11 · 1920×1080 · 质量 Medium / PipelineAsset_Medium · 场景序列化光照（太阳 35/240/0，强度 4.0；demo 场景无 DayNightController）</div>
 
 <p><a href="BoatAttack/compare/contact_sheet.png">全部 13 组对照总览（contact sheet）</a> ·
 <a href="BoatAttack/compare/metrics.json">MAE 指标</a> ·
@@ -30,7 +30,9 @@ img{max-width:100%;display:block;margin:8px 0 24px}
 <a href="BoatAttack/perf_player_original.json">Player 性能（原版）</a> ·
 <a href="BoatAttack/issues.md">兼容性问题</a> ·
 <a href="BoatAttack/changes.md">修改记录</a> ·
-<a href="BoatAttack/license.txt">许可证</a></p>
+<a href="BoatAttack/license.txt">许可证</a> ·
+<a href="BoatAttack/fixed_1080/">修复后 1080p 截图（13 张）</a> ·
+<a href="../Stylize/review_page/index.html">R6 风格化初探（视觉评审页）</a></p>
 
 <h2>Main Camera</h2>
 <div class="pair">
@@ -52,7 +54,7 @@ img{max-width:100%;display:block;margin:8px 0 24px}
 
 <h2>船体特写（Play Mode）</h2>
 <img src="BoatAttack/compare/boat_livery.jpg">
-<div class="cap">上：原版 2020.3.49 · 下：迁移版 2022.3 / URP 14（修复前）。同机位、同光照；发黑对象为 ArrowSign 与浮标，根因是 2022 灯探针插值失效，已在实验场景内改为环境探针修复；对照与说明见 fix/。</div>
+<div class="cap">上：原版 2020.3.49 · 下：迁移版 2022.3 / URP 14（修复前）。同机位、同光照；发黑对象为 ArrowSign 与浮标，根因是 2022 灯探针插值失效，已在实验场景内改为环境探针修复；对照与说明见 fix/，修复后 13 机位见 fixed_1080/。</div>
 
 <h2>说明</h2>
 <ul>

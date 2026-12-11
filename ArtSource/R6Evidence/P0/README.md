@@ -1,6 +1,6 @@
 # R6 P0 — 成熟场景接入（Boat Attack）
 
-状态：评审意见为有条件通过 P0，进入风格化渲染实验。Sea House / Medieval Farm 未接入。
+状态：P0 技术验收通过（2026-12-11）；灯探针修复与证据保留；Sea House / Medieval Farm 未接入。
 日期：2026-12-11
 
 ## 交付
@@ -15,6 +15,7 @@
 - `BoatAttack/fix/root_cause.md`：赛道道具发黑根因与修复记录。
 - `BoatAttack/fix/fishermansbay_props_3way.png`：原版 / 修复前 / 修复后 局部对照。
 - `BoatAttack/fix/bay_props_3way.png`：1280×720 探针机位局部对照。
+- `BoatAttack/fixed_1080/`：修复后重采的 13 张 1920×1080 截图。
 - `BoatAttack/validate.json`：资源完整性校验结果。
 - `BoatAttack/perf_player.json`：独立 Player 性能基线。
 - `BoatAttack/issues.md`：兼容性问题与未闭合项。
