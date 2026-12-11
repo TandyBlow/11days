@@ -56,16 +56,12 @@ public class P0VideoProbe : MonoBehaviour
         var a = new Vector3(79f, 0f, 75f);
         var b = new Vector3(88f, 0f, -71f);
         float duration = 10f;
-        float acc = 0f;
         float t = 0f;
         int frame = 0;
         while (t < duration)
         {
-            t += Time.unscaledDeltaTime;
-            acc += Time.unscaledDeltaTime;
-            if (acc >= 0.1f)
+            t += 0.1f;
             {
-                acc = 0f;
                 float k = Mathf.SmoothStep(0f, 1f, t / duration);
                 if (persp)
                 {
