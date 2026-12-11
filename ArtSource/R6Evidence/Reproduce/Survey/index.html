@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R6 成熟风格化 — 候选视觉调查</title>
+<style>
+  :root {
+    --bg: #f3f0e8;
+    --surface: #fffdf7;
+    --ink: #1d1c18;
+    --muted: #6d675b;
+    --line: #d8d1c2;
+    --accent: #2e6f68;
+    --accent-soft: #dce9e4;
+    --warm: #a95f36;
+    --warn: #8a5a1f;
+    --warn-bg: #f7edda;
+    --shadow: 0 1px 2px rgba(30, 27, 20, .06), 0 12px 32px rgba(30, 27, 20, .06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111513;
+      --surface: #191e1b;
+      --ink: #ece8dd;
+      --muted: #a39d8e;
+      --line: #333a34;
+      --accent: #82c9bd;
+      --accent-soft: #1e3632;
+      --warm: #e3a174;
+      --warn: #e2b36d;
+      --warn-bg: #2b2417;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .28);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--warm); }
+  img, video { display: block; max-width: 100%; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 22px 70px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+  h1 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(2rem, 4.8vw, 3.6rem);
+    line-height: 1.15; letter-spacing: -.02em; margin: 10px 0 12px;
+    text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 72ch; margin: 0; }
+  .lede strong { color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; }
+  nav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav a:hover { color: var(--ink); border-color: var(--line); }
+  section { margin-top: 44px; }
+  h2 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem); margin: 0 0 14px; letter-spacing: -.01em;
+  }
+  h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
+  p { margin: 0 0 10px; }
+  .callout {
+    background: var(--warn-bg); border-left: 3px solid var(--warn);
+    padding: 16px 20px; margin: 0 0 22px; color: var(--ink);
+  }
+  .callout strong { color: var(--warn); }
+  .summary {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  }
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--line); padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .summary-card h3 { margin-top: 0; color: var(--accent); }
+  .summary-card p { font-size: 14px; color: var(--muted); margin: 0; }
+  .candidate {
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+    padding: 22px; margin: 22px 0;
+  }
+  .candidate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  .rank {
+    font-family: "Noto Serif SC", "Songti SC", serif; font-size: 2.2rem; line-height: 1;
+    color: var(--line); min-width: 44px;
+  }
+  .titles { flex: 1; min-width: 0; }
+  .titles h2 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
+  .byline { color: var(--muted); font-size: 13px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .badge {
+    font-size: 11px; letter-spacing: .04em; border: 1px solid var(--line);
+    padding: 3px 8px; color: var(--muted); white-space: nowrap; background: var(--bg);
+  }
+  .badge.hot { border-color: var(--warm); color: var(--warm); }
+  .badge.good { border-color: var(--accent); color: var(--accent); }
+  .media { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin: 18px 0 6px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; background: #0c0c0b; border: 1px solid var(--line); }
+  figcaption { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+  .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+  .thumbs figure img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .video { margin-top: 8px; }
+  .video video { width: 100%; border: 1px solid var(--line); background: #0c0c0b; }
+  .media-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  .analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 8px; }
+  .analysis p { font-size: 14px; }
+  .analysis .wide { grid-column: 1 / -1; }
+  .meta-line { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; margin-top: 8px; }
+  .links a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  .links a:hover { border-color: var(--accent); }
+  .matrix-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 960px; font-size: 13px; line-height: 1.6; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { background: var(--accent-soft); color: var(--ink); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .path { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
+  .path h3 { margin-top: 0; color: var(--accent); }
+  .path p { font-size: 14px; color: var(--muted); margin: 0; }
+  .path strong { color: var(--ink); }
+  .foot { border-top: 1px solid var(--line); margin-top: 46px; padding-top: 16px; font-size: 12px; color: var(--muted); }
+  .foot p { margin: 0 0 6px; max-width: 90ch; }
+  code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; }
+  @media (max-width: 900px) {
+    .summary, .next { grid-template-columns: 1fr; }
+    .media { grid-template-columns: 1fr; }
+    .analysis { grid-template-columns: 1fr; }
+    .candidate-head { flex-direction: column; gap: 8px; }
+    .badges { justify-content: flex-start; }
+    .rank { font-size: 1.7rem; }
+    .media-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 14px 50px; }
+    .candidate { padding: 16px; }
+    .thumbs { grid-template-columns: 1fr 1fr; }
+    .foot { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">R6 · Reproduction Survey · 2026-12-12</div>
+    <h1>成熟风格化渲染<br>候选视觉调查</h1>
+    <p class="lede">先看作者的<strong>实际画面</strong>，再判断技术能不能用。页面中的图/视频来自作者或发行商公开页面；本轮<strong>没有下载工程、没有安装 Unity、没有跑构建</strong>。7 个候选按“实际视觉质量 + 2:1 海岛等距适配”排序，不按学术完整度。</p>
+    <nav aria-label="页内导航">
+      <a href="#summary">先看结论</a>
+      <a href="#candidates">7 个候选</a>
+      <a href="#matrix">技术 vs 资产</a>
+      <a href="#next">下一步</a>
+    </nav>
+  </header>
+
+  <section id="summary">
+    <h2>先看结论</h2>
+    <div class="callout">
+      <strong>最重要的一句：Shader 移植不等于画风复现。</strong> Sumi-e 与 MK 的水彩/水墨观感主要来自模型、贴图、纸纹、UV、配色和构图；Dorfromantik 的画面 80%+ 来自手绘资产；Flat Kit 的 demo 也专门配了低模和平涂 albedo。真正偏“渲染器主导、换资产还能成立”的是 Sable、A Short Hike，Flat Kit 居中；SW2 只解决水面。
+    </div>
+    <div class="summary">
+      <div class="summary-card">
+        <h3>管线事实</h3>
+        <p>11days 当前是 <strong>Built-in</strong>（GraphicsSettings 的 custom render pipeline 为 0，manifest 无 URP）；Boat Attack 才是 <strong>URP 14</strong> 试验场。候选的 URP 兼容性不能直接当成 11days 可用性。</p>
+      </div>
+      <div class="summary-card">
+        <h3>视觉方向</h3>
+        <p>水彩/水墨：Sumi-e（免费 MIT、URP 14、资产极重）与 MK（$59.90、逐材质、资产极重）。渲染器主导的清晰度：Sable、A Short Hike、Flat Kit。资产上限参照：Dorfromantik。水面：SW2。</p>
+      </div>
+      <div class="summary-card">
+        <h3>付费与许可</h3>
+        <p>MK $59.90、Flat Kit $39.90、SW2 $35；Sumi-e 免费 MIT（只覆盖代码，游戏画面/资产不在 MIT）。Dorfromantik / Sable / A Short Hike 只有游戏本体，没有资产或代码授权。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="candidates">
+    <h2>7 个候选</h2>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">01</div>
+        <div class="titles">
+          <h2>Sumi-e in 3D（Forgotten Colors）</h2>
+          <div class="byline">Bennett Poh（bentoBAUX） · 开源工程 · Unity 2022.3.60f1 / URP 14.0.12 · 免费 MIT</div>
+        </div>
+        <div class="badges">
+          <span class="badge hot">资产依赖 极高</span>
+          <span class="badge">渲染器 低</span>
+          <span class="badge good">URP 14 可跑</span>
+          <span class="badge">MIT</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/01_sumi-e/01_feature.png" alt="Sumi-e in 3D 作者 Feature 图：墨色房屋与粉色枫树" loading="lazy">
+          <figcaption>作者仓库 Feature 图。画面是 Forgotten Colors 场景，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure>
+            <img src="images/01_sumi-e/02_house_1600.jpg" alt="水墨房子预览" loading="lazy">
+            <figcaption>作者开发日志：水墨房子</figcaption>
+          </figure>
+          <figure>
+            <video controls preload="metadata" src="images/01_sumi-e/03_shader_demo.mp4" poster="images/01_sumi-e/01_feature.png"></video>
+            <figcaption>作者 GIF 转 MP4（14.6 s），原 GIF 见文末链接</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>墨色渐变的房屋、大片留白、纸面颗粒，再放一棵粉色枫树做对比；明暗是两段式墨色渐变，不是描边，像手工印在纸上。题材与 11days 的海岛村庄最接近。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>Shader 只是 unlit + 坐标空间里的两段渐变 + 暗部 tint + 纸纹；没有描边、笔触、光照和阴影。观感主要来自建模、基础贴图、按情绪拆的材质变体、纸纹、配色与构图。换到 11days/Boat Attack 的资产上，只会剩平淡的两段色阶。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>可迁移：渐变、纸纹、材质变体这套方法；工程本身是 URP 14，可原样跑。需重做：资产、配色、构图；11days 是 Built-in，要先把很简单的 unlit 渐变移植到 Built-in，或先迁 URP。unlit 丢动态阴影，2:1 叠放建筑要用假 AO/接触阴影补层次。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>静态合批会让 generated 坐标按整对象计算，部分材质丢渐变，需逐子物体设 Static；仓库只有两个演示场景和少量演示资产，不含完整游戏资产；MIT 只覆盖代码，Forgotten Colors 的游戏画面与美术资产版权归团队。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://github.com/bentoBAUX/Sumi-e-in-3D">源码仓库</a>
+        <a href="https://bentobaux.github.io/posts/forgotten-colors-capturing-sumi-e-in-3d/">作者开发日志（shader 与资产拆解）</a>
+        <a href="https://bentobaux.github.io/assets/img/forgotten-colors/new%20shader/second-approach-demo.gif">作者原始 GIF</a>
+      </div>
+      <div class="meta-line">示例场景：<code>First Approach.unity</code>、<code>Second Approach.unity</code> · 成本：免费（MIT），主要成本是美术制作</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">02</div>
+        <div class="titles">
+          <h2>Dorfromantik</h2>
+          <div class="byline">Toukana Interactive · 商业游戏 · Unity · 视觉/资产基准，无源码</div>
+        </div>
+        <div class="badges">
+          <span class="badge hot">资产依赖 极高</span>
+          <span class="badge">渲染器 极低</span>
+          <span class="badge">无源码</span>
+          <span class="badge">商业游戏</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/02_dorfromantik/02_steam.jpg" alt="Dorfromantik Steam 官方截图：手绘微缩乡村" loading="lazy">
+          <figcaption>Steam 官方截图（Toukana 上传）。手绘微缩乡村，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure><img src="images/02_dorfromantik/01_steam.jpg" alt="Dorfromantik 截图 1" loading="lazy"><figcaption>Steam 截图 1</figcaption></figure>
+          <figure><img src="images/02_dorfromantik/03_steam.jpg" alt="Dorfromantik 截图 3" loading="lazy"><figcaption>Steam 截图 3</figcaption></figure>
+          <figure class="video" style="grid-column:1/-1">
+            <video controls preload="metadata" src="images/02_dorfromantik/trailer.mp4" poster="images/02_dorfromantik/02_steam.jpg"></video>
+            <figcaption>Steam 商店页内嵌视频（15.7 s），Toukana 上传</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>完整一致的手绘微缩乡村：柔和草田色块、玩具般建筑、暖光、低饱和彩色点缀，六边形地块拼起来没有接缝感。它是“建设经营 + 微缩岛屿”这个品类的画面上限参照，比任何 shader demo 都更接近成品观感。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>公开技术细节很少；Wikipedia 确认 Unity，Steam 描述为 handpainted boardgame feel，未见自定义管线或 shader 说明。可确认的是手绘贴图、模型造型、配色与地块设计主导画面，渲染是常规 Unity 光照 + 后处理。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>几乎不能直接迁移。可借鉴配色、光照、相机，以及“先定目标画面再反推资产清单”的工作流；它说明 11days 想要这种画面，重点在资产制作与摆放，不是再换一个后处理。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>无源码、无技术拆解；手绘资产成本高；直接模仿有版权风险；Steam 在中国大陆访问可能不稳定。截图/视频版权归 Toukana，不可作为发行资产。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://store.steampowered.com/app/1455840/Dorfromantik/">Steam 商店页</a>
+      </div>
+      <div class="meta-line">成本：仅游戏售价；无资产或代码授权</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">03</div>
+        <div class="titles">
+          <h2>MK Watercolor Shader — Painterly Shading</h2>
+          <div class="byline">Michael Kremmel（MK） · 商业 Unity painterly/水彩材质 shader · Unity 2021.3/2022.3 · Built-in + URP</div>
+        </div>
+        <div class="badges">
+          <span class="badge hot">资产依赖 极高</span>
+          <span class="badge">渲染器 中</span>
+          <span class="badge">$59.90</span>
+          <span class="badge good">Built-in 可用</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/03_mk_watercolor/01.jpg" alt="MK Watercolor 作者产品截图：水彩材质模型" loading="lazy">
+          <figcaption>作者产品截图 01。3D 模型呈现为手绘插画，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure><img src="images/03_mk_watercolor/02.jpg" alt="MK Watercolor 产品截图 2" loading="lazy"><figcaption>作者产品截图 2</figcaption></figure>
+          <figure><img src="images/03_mk_watercolor/03.jpg" alt="MK Watercolor 产品截图 3" loading="lazy"><figcaption>作者产品截图 3</figcaption></figure>
+          <figure style="grid-column:1/-1">
+            <a href="https://www.youtube.com/watch?v=F53Y1z059FY"><img src="images/03_mk_watercolor/youtube_thumb.jpg" alt="MK Watercolor 预览视频封面" loading="lazy"></a>
+            <figcaption>作者频道预览视频（点击封面打开 YouTube）</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>作者产品图与 WebGL demo 里，3D 模型直接读成手绘插画：柔和 painterly 明暗、可见笔刷与纸纹、深色描边、颜料化颜色变化。它是清单里最直接“把 3D 渲成水彩”的商业方案，和 11days 的水彩概念方向一致。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>逐材质 painterly shader（产品页称对 models 使用，未提全屏 pass）：柔和 shading、brush/paper 贴图、描边、颜色控制。画面来自笔刷/纸纹贴图、UV 布局和作者调过的 albedo；把 Boat Attack/11days 的 PBR 贴图直接套上去，只会把细节抹成脏块。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>Shader 可装 2022.3 的 Built-in/URP；资产管线不迁移。全场景水彩要逐资产重做 UV、paper/brush map、palette；它不是全局 pass，不能统一重绘未修改资产。11days 的 Built-in 路径可直接试，但只适合有意识地做插画风。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>逐物体而非全屏（从 models/材质措辞推断）；源码是否包含未声明；$59.90；URP 14 映射需实测；纸纹/笔刷在 2:1 下 aliasing；移动端未验证。产品图是模型展示，不是完整环境场景。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://assetstore.unity.com/packages/vfx/shaders/mk-watercolor-shader-painterly-shading-305846">Asset Store</a>
+        <a href="https://demo.michaelkremmel.de/MKWaterColorWebGL/">作者 WebGL demo</a>
+        <a href="https://www.youtube.com/watch?v=F53Y1z059FY">作者预览视频</a>
+      </div>
+      <div class="meta-line">成本：$59.90 · 示例：WebGL demo + 产品截图/视频（疑似模型展示，不是完整环境场景）</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">04</div>
+        <div class="titles">
+          <h2>Flat Kit: Toon Shading and Water</h2>
+          <div class="byline">Dustyroom · 商业卡通着色/水面整包 · Unity 2020.3+ · Built-in / URP · 水仅 URP</div>
+        </div>
+        <div class="badges">
+          <span class="badge">资产依赖 中</span>
+          <span class="badge good">渲染器 高</span>
+          <span class="badge">$39.90</span>
+          <span class="badge">13 个 demo</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/04_flatkit/01_wanderer.png" alt="Flat Kit Wanderer demo 截图" loading="lazy">
+          <figcaption>作者手册截图：Wanderer demo，硬边色阶、描边、渐变雾。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure><img src="images/04_flatkit/02_island.png" alt="Flat Kit Tree Island demo" loading="lazy"><figcaption>Tree Island demo</figcaption></figure>
+          <figure><img src="images/04_flatkit/03_ocean.png" alt="Flat Kit Ocean Water demo" loading="lazy"><figcaption>Ocean Water demo</figcaption></figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>作者手册的 Wanderer、Tree Island、Ocean Islands 是完整环境演示：硬边色阶、干净描边、渐变雾、风格化海水；配色平涂高饱和，靠明暗分层而不是贴图细节。环境类 demo 最完整、最容易直接看画面。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>逐物体 Stylized Surface uber-shader：单段/多段/曲线色阶、两层 cel、高度渐变、风格化高光/边缘光、法线贴图和 Unity 阴影开关；描边来自逐物体 pass 和/或全屏后处理；雾是后处理 + LightPlane；水是 URP-only 的深度渐变/泡沫/折射 shader。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>Shader 主导但非零资产：demo 的低模、平涂 albedo、干净法线和配色是专门配的；套到 Boat Attack/11days 的 PBR 贴图上会出现色阶断层和描边噪点。URP 14 可移植；11days 当前 Built-in 只能走 legacy 路径（Built-in 自 v2.0 起停止开发）。需本地做平涂 albedo、简化法线、描边排除 mask。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>源码是否包含未声明（商店 Technical details 为空）；Built-in 自 v2.0 停更；2:1 密集建筑描边会粘连，需按对象/距离淡出；水仅 URP；移动端未明确验证；$39.90；demo 画风不随包。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368">Asset Store</a>
+        <a href="https://flatkit.dustyroom.com/">作者手册/官网</a>
+      </div>
+      <div class="meta-line">13 个 demo：Valley、Wanderer、Tree Island、Ocean Water、Pool 等 · 成本：$39.90</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">05</div>
+        <div class="titles">
+          <h2>Sable</h2>
+          <div class="byline">Shedworks 开发 / Raw Fury 发行 · 商业游戏 · Unity · 自定义 shader 未公开</div>
+        </div>
+        <div class="badges">
+          <span class="badge good">资产依赖 低-中</span>
+          <span class="badge good">渲染器 高</span>
+          <span class="badge">shader 未公开</span>
+          <span class="badge">视觉基准</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/05_sable/01_steam.jpg" alt="Sable Steam 官方截图：莫比斯式平涂线稿沙漠" loading="lazy">
+          <figcaption>Steam 官方截图（Shedworks / Raw Fury）。无贴图低模 + 细黑描边，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure><img src="images/05_sable/02_steam.jpg" alt="Sable 截图 2" loading="lazy"><figcaption>Steam 截图 2</figcaption></figure>
+          <figure><img src="images/05_sable/03_steam.jpg" alt="Sable 截图 3" loading="lazy"><figcaption>Steam 截图 3</figcaption></figure>
+          <figure style="grid-column:1/-1">
+            <video controls preload="metadata" src="images/05_sable/trailer.mp4" poster="images/05_sable/01_steam.jpg"></video>
+            <figcaption>Steam 托管预告片（2 s 短片）</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>无贴图低模加细黑描边的莫比斯式画面：赭石、沙、铁锈与灰蓝的沙漠色，硬阳光、清晰阴影、开阔空景；造型和剪影撑起画面，几乎没有纹理细节。远处仍然成立，这一点对 2:1 等距很有参考价值。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>Unity + 自定义 shader：多为平涂/unlit 颜色加逐物体渐变、屏幕空间或反向外壳描边、强方向光、渐变雾、风格化天空；环境是手工低模。实机 shader 未公开；最接近的公开近似是 Flat Kit 与 <code>colesloow/moebius_shaders</code>（Unity 6 URP，无 LICENSE）。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>平涂/toon 颜色、屏幕空间描边、渐变雾与水可迁移；Flat Kit 支持 Unity 2020.3–6000.x、Built-in 与 URP，含 13 个 demo，可在 2022.3/URP 14 上作为近似落地。低模剪影建模与构图是原创美术；2:1 下描边宽度要按屏幕尺寸调，否则小建筑会噪。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>Sable 的 shader 与场景未公开；Flat Kit 只是近似且自带风格；描边会压平建筑内部；Flat Kit 为 Single/Multi Entity 许可，购买前确认实体范围；<code>moebius_shaders</code> 面向 Unity 6 且无许可证；无场景。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://store.steampowered.com/app/757310/Sable/">Steam 商店页</a>
+        <a href="https://github.com/colesloow/moebius_shaders">moebius_shaders（参考，无 LICENSE）</a>
+      </div>
+      <div class="meta-line">成本：仅游戏售价；近似方案 Flat Kit $39.90</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">06</div>
+        <div class="titles">
+          <h2>A Short Hike</h2>
+          <div class="byline">Adam Robinson-Yu（adamgryu） · 商业游戏 · Unity · 开发者自述美术/技术拆解</div>
+        </div>
+        <div class="badges">
+          <span class="badge">资产依赖 中</span>
+          <span class="badge good">渲染器 高</span>
+          <span class="badge">无源码</span>
+          <span class="badge good">管线改动便宜</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/06_a_short_hike/01_steam.jpg" alt="A Short Hike Steam 官方截图：低分辨率 3D 像素画海岛" loading="lazy">
+          <figcaption>Steam 官方截图（adamgryu）。低分辨率 3D 像素画，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure><img src="images/06_a_short_hike/02_steam.jpg" alt="A Short Hike 截图 2" loading="lazy"><figcaption>Steam 截图 2</figcaption></figure>
+          <figure><img src="images/06_a_short_hike/03_steam.jpg" alt="A Short Hike 截图 3" loading="lazy"><figcaption>Steam 截图 3</figcaption></figure>
+          <figure><img src="images/06_a_short_hike/04_flickr.jpg" alt="A Short Hike 开发者文章内嵌图" loading="lazy"><figcaption>PlayStation Blog 开发者文章配图</figcaption></figure>
+          <figure><img src="images/06_a_short_hike/05_gif1.gif" alt="A Short Hike 官网动图预览" loading="lazy"><figcaption>官网动图预览</figcaption></figure>
+          <figure style="grid-column:1/-1">
+            <a href="https://www.youtube.com/watch?v=xL1UEDE_Jfw"><img src="images/06_a_short_hike/youtube_thumb.jpg" alt="A Short Hike 预告视频封面" loading="lazy"></a>
+            <figcaption>公布预告（点击封面打开 YouTube）</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>低分辨率 3D 像素画：硬像素边缘、敦实剪影、平涂一致光照、柔和暗描边、秋色盘、轻雾与暖调；等距风格镜头框住海岛公园。整帧观感高度统一，是小体量海岛游戏里最被认可的画面之一。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>低内部渲染分辨率加点采样放大、关闭 AA；自定义 shader 让阴影保持平、一致；后处理加雾、边缘检测与调色；模型为简单低模/体素化；像素大小可调。开发者 PlayStation Blog 亲述 flat cohesive shading、no anti-aliasing、软描边；贴图极少，观感主要是渲染器 + 克制的低细节模型与调色板。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>渲染缩放、点过滤、平涂 toon 光照、柔和描边、雾与调色可在 URP 14 或 Built-in 实现，无需新贴图；仍需简化模型精度与调色板；UI 与文字必须原生分辨率。相机是等距风格跟随，不是严格固定相机。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>低分辨率渲染可能伤害经营游戏可读性与 UI 清晰度；风格是复古像素，不是水彩；无源码，自定义平面阴影 shader 需重写（工程量小）；相机与户外远景不同于经营 HUD。专有，无代码/资产授权。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://www.ashorthike.com/">官网</a>
+        <a href="https://blog.playstation.com/2021/08/05/crafting-a-tiny-open-world-a-look-behind-the-scenes-at-the-creation-of-a-short-hike/">开发者技术/美术拆解</a>
+        <a href="https://en.wikipedia.org/wiki/A_Short_Hike">Wikipedia 技术摘要</a>
+        <a href="https://www.youtube.com/watch?v=xL1UEDE_Jfw">公布预告</a>
+      </div>
+      <div class="meta-line">成本：仅游戏售价；无代码授权 · 无示例场景，成品游戏即参考</div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">07</div>
+        <div class="titles">
+          <h2>Stylized Water 2</h2>
+          <div class="byline">Staggart Creations · 商业风格化水面 shader · Unity 2021.3–2023.2 · 仅 URP</div>
+        </div>
+        <div class="badges">
+          <span class="badge">资产依赖 中</span>
+          <span class="badge good">渲染器 高（仅水层）</span>
+          <span class="badge">$35</span>
+          <span class="badge">URP only</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/07_stylized_water_2/01_key.jpg" alt="Stylized Water 2 发行商主图：低多边形风格化海水" loading="lazy">
+          <figcaption>发行商 Asset Store 主图。风格化低多边形水，不是 11days 复现。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure style="grid-column:1/-1">
+            <a href="https://staggart.xyz/wp-content/uploads/2020/10/sw2_materialUI.jpg"><img src="images/07_stylized_water_2/02_material.jpg" alt="Stylized Water 2 材质设置截图" loading="lazy" style="max-height:300px;object-fit:contain;object-position:top"></a>
+            <figcaption>作者文档：水面材质设置（点击看原图）</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <div>
+          <h3>为什么看它</h3>
+          <p>很干净的低多边形风格化水：深浅渐变、染色波峰、岸边泡沫、折射扭曲、太阳高光/焦散。对海岛场景来说水面占据大量画面，它的可读性和饱和色正好补上海岸构图。</p>
+        </div>
+        <div>
+          <h3>技术 vs 资产</h3>
+          <p>透明 forward URP 水 shader，Simple/Advanced：深度渐变颜色、顶点波浪位移、程序化/贴图泡沫、噪声折射、焦散/太阳反射 mask、平面反射 renderer、河流模式、浮力、透明 mask。水面网格密度决定波型质量；顶点色驱动深度/流向。</p>
+        </div>
+        <div>
+          <h3>可迁移 / 需重做</h3>
+          <p>Shader + planar reflection 可进 URP 14/2022.3；本地要做水面网格、深度/流向顶点色、海岸泡沫 mask 和反射范围。11days 当前 Built-in 不能直接用；只适合 Boat Attack URP 水面试验，或等 11days 迁 URP。它是水层，不是全场景画风。</p>
+        </div>
+        <div>
+          <h3>风险与许可</h3>
+          <p>水 only；URP-only；SW2 是 2021–2023 线（Unity 6 用 SW3）；平面反射仅平面水、VR 不适用、无流水；透明水与描边后处理可能冲突；$35；源码声明是文档间接表述。</p>
+        </div>
+      </div>
+      <div class="links">
+        <a href="https://assetstore.unity.com/packages/vfx/shaders/170386">Asset Store</a>
+        <a href="https://staggart.xyz/">作者官网/文档</a>
+      </div>
+      <div class="meta-line">成本：$35 · 示例：商店海岸/平面反射/深度泡沫演示，具体场景数未核实</div>
+    </article>
+  </section>
+
+  <section id="matrix">
+    <h2>技术 vs 资产：一张表</h2>
+    <p class="lede" style="margin-bottom:14px">这张表是本轮调查的核心。左列“渲染器驱动”越高，越可能靠管线迁移；中间“资产驱动”越高，越需要重做贴图、模型、UV、材质或配色。<strong>Shader 移植成功不代表 Boat Attack 会呈现相同画风。</strong></p>
+    <div class="matrix-wrap">
+      <table>
+        <thead>
+          <tr><th>候选</th><th>渲染器驱动</th><th>资产驱动</th><th>对 Boat Attack / 11days 的可迁移性</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sumi-e in 3D</td>
+            <td>低：unlit 两段渐变，shader 只占观感约一成</td>
+            <td>极高：模型、基础贴图、纸纹、材质变体、配色决定画面</td>
+            <td>shader 逻辑可移植（MIT、URP 14、Unity 2022.3），但换资产只剩两段色阶；11days 需 Built-in 移植或先迁 URP</td>
+          </tr>
+          <tr>
+            <td>Dorfromantik</td>
+            <td>极低：常规 Unity 光照 + 后处理，无公开自定义管线</td>
+            <td>极高：手绘贴图、模型造型、地块设计、配色</td>
+            <td>无代码或资产可移植；只借配色、光照、相机与先定画面再反推资产的工作流</td>
+          </tr>
+          <tr>
+            <td>MK Watercolor Shader</td>
+            <td>中：逐材质 painterly shader（笔刷、纸纹、描边）</td>
+            <td>极高：笔刷/纸纹贴图、UV 布局、调过的 albedo</td>
+            <td>shader 可进 URP 14 / Built-in；每个资产要重做 UV/贴图/调色，不是全局 pass，不能统一重绘未修改资产</td>
+          </tr>
+          <tr>
+            <td>Flat Kit</td>
+            <td>高：色阶、描边、渐变雾、风格化水</td>
+            <td>中：demo 的低模、平涂 albedo、干净法线、配色是专门配置</td>
+            <td>URP 路径可进 Boat Attack/URP 14；Built-in 为 v2.0 后停更的 legacy；资产需平涂化，demo 画风不迁移；水仅 URP</td>
+          </tr>
+          <tr>
+            <td>Sable</td>
+            <td>高：平涂色、屏幕空间描边、渐变雾、强方向光</td>
+            <td>中：低模剪影、构图、克制的线宽</td>
+            <td>技术可经 Flat Kit 在 URP 14 近似落地；描边宽度须按 2:1 调；低模剪影建模是原创美术</td>
+          </tr>
+          <tr>
+            <td>A Short Hike</td>
+            <td>高：低分辨率渲染、点过滤、平涂阴影、软描边、雾与调色</td>
+            <td>中低：低细节模型、调色板、相机构图</td>
+            <td>可低成本在 URP 14 或 Built-in 实现（无需新贴图）；像素化与经营 UI/水彩概念冲突，UI 须原生分辨率</td>
+          </tr>
+          <tr>
+            <td>Stylized Water 2</td>
+            <td>高，但仅限水层：深度渐变、波峰、泡沫、折射、平面反射</td>
+            <td>中：水面网格、海岸深度几何、顶点色、泡沫 mask、反射范围</td>
+            <td>URP 14 就绪，可进 Boat Attack 水面试验；只解决水，不决定陆地画风；11days Built-in 不可直接用</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="next">
+    <h2>下一步：先选方向，不先下工程</h2>
+    <div class="next">
+      <div class="path">
+        <h3>方向 A · 水彩/水墨</h3>
+        <p><strong>Sumi-e</strong> 先看：免费 MIT、URP 14 可跑、题材最贴，但资产极重，换资产只剩两段色阶。<strong>MK</strong> 是更直接的水彩材质方案，$59.90，逐材质，仍需重做 UV/贴图/调色。选这个方向等于接受“重做资产”，不是加一个后处理。</p>
+      </div>
+      <div class="path">
+        <h3>方向 B · 渲染器主导的清晰度</h3>
+        <p><strong>Sable</strong> 是视觉基准，但 shader 未公开；<strong>Flat Kit</strong> 是最接近的完整环境 demo（$39.90，URP 14 可用，Built-in legacy）；<strong>A Short Hike</strong> 的管线改动最便宜，但风格是复古像素，不是水彩。这个方向更可能靠管线迁移成立，但仍要低模/平涂资产配合。</p>
+      </div>
+      <div class="path">
+        <h3>方向 C · 资产上限 / 水面</h3>
+        <p><strong>Dorfromantik</strong> 用来定“手绘资产要做到什么程度”，不是 shader 候选；<strong>SW2</strong> 只补海岸水面（$35，URP only）。两者都不解决全场景画风，适合作为辅助参照。</p>
+      </div>
+    </div>
+    <p style="margin-top:16px">你选 1–2 个方向或候选编号后，我再按顺序做：<strong>原工程/原场景跑通 → 对照作者画面 → 迁 Unity 2022.3 / URP 14（或 Built-in）→ Boat Attack 完整区域 → 视觉评审</strong>。本轮不下载工程、不装 Unity、不跑构建；GitHub 与正式游戏工程不动。</p>
+  </section>
+
+  <div class="foot">
+    <p>作者画面来源：各候选卡片中的链接；图片/视频仅用于内部视觉评审，不再分发，版权归原作者/发行商。完整数据见 <a href="shortlist.json">shortlist.json</a> 与 <a href="workflow_result.json">workflow_result.json</a>。</p>
+    <p>核实日期：2026-12-12。作者/发行商媒体 URL 已逐个请求（HTTP 200），未逐帧核对内容；Steam 与部分 CDN 在中国大陆可能访问不稳定。</p>
+    <p>管线事实：11days 为 Unity 2022.3.27f1c1 + Built-in；Boat Attack 为 Unity 2022.3 + URP 14。候选的 URP 兼容性不等于 11days 可直接使用。</p>
+  </div>
+</div>
+</body>
+</html>

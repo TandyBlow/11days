@@ -1,0 +1,1819 @@
+﻿{
+    "discovered":  [
+                       {
+                           "name":  "Flat Kit: Toon Shading and Water",
+                           "author":  "Dustyroom",
+                           "kind":  "Commercial Unity toon/cel whole-scene shader kit",
+                           "engine":  "Unity 2020.3+ (Built-in; URP; water shader URP-only; HDRP unsupported)",
+                           "visualSummary":  "Cel/toon shading with hard stepped shadow bands, two cel layers, clean silhouette outlines, gradient fog and stylized water. Demo scenes include a tree island, ocean, valley and interiors; the palette is flat and saturated with strong light/shadow separation rather than texture detail.",
+                           "techniqueSummary":  "Per-object Stylized Surface uber-shader: single/stepped/curve tone banding, two cel layers, height gradient, stylized specular/rim, normal maps and adjustable Unity shadows. Outlines come from a per-object shader pass and/or a global screen-space post effect using depth/normal/color cues. Fog is a post effect plus a LightPlane shader; water is a URP-only depth-gradient/foam/refraction shader. Package has 11 demo scenes, 100+ models, 20+ presets and full source.",
+                           "assetDependence":  "Shader-led but not asset-free. The demo look depends on flat/simple albedo, clean UVs and low-frequency normals; Boat Attack\u0027s PBR albedo and normal maps will produce banding artifacts and busy outlines unless textures are simplified. The demo models and palette are authored to show the shader, so buying the kit does not import that art direction.",
+                           "transferable":  "Shaders, outline renderer feature and fog/water effects can port to URP 14; the water shader is already URP-only. What must be produced locally: flat-color albedo variants, simplified normal maps and outline exclusion masks for dense props. The demo scene style itself is not transferable.",
+                           "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368",
+                           "license":  "Unity Asset Store EULA; $39.90; Single Entity Extension Asset; full source code included per publisher.",
+                           "sourceAvailable":  "Yes — publisher states full source code included.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://flatkit.dustyroom.com/Screenshots/Wanderer.png",
+                                                   "caption":  "Author manual screenshot: Wanderer demo scene with outlines, gradient fog and LightPlane fog."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://flatkit.dustyroom.com/Screenshots/IslandWithTrees-Scene.png",
+                                                   "caption":  "Author manual screenshot: Tree Island demo scene, closest to an isometric island composition."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://flatkit.dustyroom.com/Screenshots/Ocean%20Islands.png",
+                                                   "caption":  "Author manual screenshot: Ocean Water demo with Flat Kit water and island silhouettes."
+                                               }
+                                           ],
+                           "exampleScene":  "Wanderer, Valley, Tree Island, Ocean Water and Pool demo scenes (11 total).",
+                           "fit11days":  "Strongest whole-scene candidate. Stepped shading and outlines can unify buildings and terrain at 2:1 isometric, but global outlines may merge dense building clusters at gameplay distance; use per-object outlines, distance fade and renderer exclusions. Mobile-compatible, URP 14 supported and full source allows tuning. Scene-wide consistency requires converting all 11days materials, not just buildings. The water shader is directly useful for the island coast.",
+                           "risks":  "Outline noise/merging at 2:1 distance; banding can hide building detail; transparent water plus outline post can interact badly; HDRP unsupported; water is URP-only. No author trailer or playable demo found (manual screenshots only). $39.90. A shader port alone will not reproduce the demo\u0027s low-poly art direction.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "Stylized Water 2",
+                           "author":  "Staggart Creations",
+                           "kind":  "Commercial stylized water shader (URP)",
+                           "engine":  "Unity 2021.3–2023.2, URP only; URP 14 / 2022.3 supported",
+                           "visualSummary":  "Stylized low-poly water with shallow-to-deep color gradients, tinted wave crests, shoreline foam, procedural wave shapes, refraction distortion, sun glints/caustics and optional planar reflections. The look is clean, saturated and readable, designed for coastal composition.",
+                           "techniqueSummary":  "Transparent forward URP water shader in Simple/Advanced modes: depth-gradient color, vertex wave displacement, procedural/texture foam, noise refraction, caustics/sun-reflection masking, planar reflection renderer, river mode, buoyancy and transparency mask. Water mesh density controls wave quality; vertex colors drive depth/flow.",
+                           "assetDependence":  "Mostly shader-driven but setup-dependent: the result relies on a tessellated water mesh, authored vertex colors, shoreline depth geometry and a reflection probe/planar setup. It cannot fix a bad coastline or add shore detail. It is a water layer, not a scene-wide art style.",
+                           "transferable":  "Shader and planar-reflection renderer port to URP 14 (2022.3 supported). Local work: build a suitable water mesh, paint depth/flow vertex colors, set up coast foam masks and reflection bounds. The demo coastline art does not transfer.",
+                           "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/170386",
+                           "license":  "Unity Asset Store EULA; $35; Single Entity Extension Asset; Staggart FAQ states its shaders include full source code (verify on the listing).",
+                           "sourceAvailable":  "Shader source included per Staggart FAQ; C# tooling ships in the package.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://assetstorev1-prd-cdn.unity3d.com/key-image/a47deaca-65d1-439f-b656-d7e846c9fd13.jpg",
+                                                   "caption":  "Publisher Asset Store key image for Stylized Water 2."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://staggart.xyz/wp-content/uploads/2020/10/sw2_materialUI.jpg",
+                                                   "caption":  "Publisher documentation screenshot: water material settings."
+                                               }
+                                           ],
+                           "exampleScene":  "Coastal demo scenes with planar reflections and depth/foam setup; 25-image store gallery.",
+                           "fit11days":  "High for an island game. Water is the largest surface; depth gradient and foam improve coast readability at 2:1, and URP 14 is the supported pipeline. Planar reflections cost; scope them per water body or disable. It does not change land/building style, so it must be paired with a land-side look.",
+                           "risks":  "Water-only; SW2 is the 2021–2023 line (Unity 6 uses SW3); planar reflections are flat-water only, no VR, no streaming water, and can be expensive; transparent water can interact badly with outline post effects. $35. No author trailer captured; evaluate from store key image and docs.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "Unity Toon Shader (UTS)",
+                           "author":  "Unity Technologies",
+                           "kind":  "Official Unity toon shader package (free, source available)",
+                           "engine":  "Unity (Built-in, URP, HDRP); 0.9.x preview is the 2021/2022-era line; master 0.16.1-preview requires Unity 6000.0",
+                           "visualSummary":  "Anime cel shading with three color layers (base, 1st shade, 2nd shade), crisp two-tone shadows, adjustable feather, specular highlights, rim light, MatCap, angel ring, emission and line outlines. Sample scenes are character-centric with flat colors and clean silhouettes.",
+                           "techniqueSummary":  "Per-material toon shader: three color maps, step/feather shading, normal maps, highlights, rim, MatCap, emission and an outline pass; material converter. Built-in/URP/HDRP; tessellation only in Built-in/HDRP. Not a post-process — every material must be converted.",
+                           "assetDependence":  "High in practice. The anime look depends on art authored for it: flat base-color maps, hand-painted shade maps, clean normals and stylized proportions. Applying UTS to Boat Attack\u0027s PBR assets yields banding, not anime; environment meshes need re-authored color/shade maps and silhouettes.",
+                           "transferable":  "Shader package, outline pass and material converter port to URP 14 via the 0.9.x line; the Unity-chan sample assets do not. Master (0.16.1-preview) requires Unity 6000.0, so pin the 2022.3-compatible version. Whole-scene anime consistency requires converting every material and authoring shade maps.",
+                           "sourceUrl":  "https://github.com/Unity-Technologies/com.unity.toonshader",
+                           "license":  "Unity Companion License for source; Unity-chan sample assets under the Unity-Chan License; free.",
+                           "sourceAvailable":  "Yes — full source on GitHub, plus URP/HDRP/Built-in sample projects.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/Unity-Technologies/com.unity.toonshader/raw/master/com.unity.toonshader/Documentation~/images/TPK_04.png",
+                                                   "caption":  "Official repo README scene image: UTS toon-rendered sample."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/Unity-Technologies/com.unity.toonshader/raw/master/com.unity.toonshader/Documentation~/images/UTS4Color2.png",
+                                                   "caption":  "Official repo README: three-color map / shading example."
+                                               }
+                                           ],
+                           "exampleScene":  "Unity-chan sample projects: Toonshader_ProjectURP, Toonshader_ProjectHDRP, Toonshader_ProjectLegacy.",
+                           "fit11days":  "Medium-low for an isometric environment. Excellent if 11days had anime characters; for buildings it can give clean two-tone roofs/walls but needs per-building shade maps and careful outline width at distance. Free, source-available and performance is fine for a modest scene. Whole-scene consistency requires converting every material and authoring shade maps.",
+                           "risks":  "Character-first design; environment shade maps must be authored; version split (0.9.x for 2021/2022 vs 0.16 for Unity 6); outlines can clutter dense isometric scenes; Unity-chan license covers samples only. No author trailer; evaluate via sample projects and README images.",
+                           "confidence":  "high on features/source; medium on exact 2022.3 package version"
+                       },
+                       {
+                           "name":  "MK Watercolor Shader — Painterly Shading",
+                           "author":  "Michael Kremmel (MK)",
+                           "kind":  "Commercial painterly/watercolor material shader",
+                           "engine":  "Unity 2021.3/2022.3 (Built-in + URP; HDRP unsupported)",
+                           "visualSummary":  "3D models rendered as painted objects: soft painterly shading, visible brush-stroke and paper grain, dark outlines and pigment-like color variation. Product shots are model-focused; the look is illustrated rather than photoreal.",
+                           "techniqueSummary":  "Per-material painterly shader (publisher describes it as a shader for 3D models): soft shading, brush/paper textures, outlines and color controls. Built-in + URP. No documented fullscreen paper overlay; whole-scene use means converting every material.",
+                           "assetDependence":  "Very high. The painted look comes from brush/paper maps, UV layout and authored textures; applying it to Boat Attack meshes without repainting albedo/UVs will smear existing detail. A whole-scene watercolor needs every material converted and art tuned to the palette, not just the shader.",
+                           "transferable":  "Shader ports to URP 14 (2022.3 listed), but the art pipeline does not: UV authoring, paper/brush maps and palette must be reproduced per asset. It is not a global render-pipeline pass, so it cannot restyle unmodified scene assets uniformly.",
+                           "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/mk-watercolor-shader-painterly-shading-305846",
+                           "license":  "Unity Asset Store EULA; $59.90; Single Entity Extension Asset; source not stated.",
+                           "sourceAvailable":  "Not stated; Asset Store extension with no public repository found.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-01.jpg",
+                                                   "caption":  "Publisher product screenshot 01: watercolor material on a 3D model."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-02.jpg",
+                                                   "caption":  "Publisher product screenshot 02."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-03.jpg",
+                                                   "caption":  "Publisher product screenshot 03."
+                                               },
+                                               {
+                                                   "kind":  "video",
+                                                   "url":  "https://www.youtube.com/watch?v=F53Y1z059FY",
+                                                   "caption":  "Author YouTube preview of MK Watercolor Shader."
+                                               },
+                                               {
+                                                   "kind":  "demo",
+                                                   "url":  "https://demo.michaelkremmel.de/MKWaterColorWebGL/",
+                                                   "caption":  "Author WebGL browser demo."
+                                               }
+                                           ],
+                           "exampleScene":  "Author WebGL demo plus nine product screenshots; likely a model showcase rather than a full environment.",
+                           "fit11days":  "Medium-low. At 2:1 gameplay distance brush/paper grain and outlines can alias and reduce readability; small buildings may turn to mush. It could support a deliberately illustrated look only if 11days re-authors textures/UVs. Per-object cost is fine, but whole-scene consistency needs every material converted.",
+                           "risks":  "Per-object, not whole-scene; source not stated; relies on art production; $59.90; URP 14 mapping should be confirmed; a full art pass is likely. No author trailer metadata captured beyond the YouTube preview.",
+                           "confidence":  "medium-high (visuals confirmed; per-object scope inferred from publisher wording)"
+                       },
+                       {
+                           "name":  "Watercolor – Art Painting Stylization Effect (Watercolor Fx)",
+                           "author":  "NullTale",
+                           "kind":  "Fullscreen watercolor post-processing effect (Asset Store + free itch build)",
+                           "engine":  "Unity URP only; Asset Store lists 2022.3.17 and 6000.0.22",
+                           "visualSummary":  "Whole-frame watercolor: paper grain, pigment bleed, brush-like edge transitions, depth-based hue shifts and animated \u0027living painting\u0027 motion. Author GIFs show a 3D scene dissolving into wash-like strokes.",
+                           "techniqueSummary":  "Fullscreen URP post-processing renderer feature: image-space edge/stroke/paper treatment with controls for edges, saturation and depth hue; animated pigment movement. No per-object material changes.",
+                           "assetDependence":  "None at the asset level — it filters whatever is rendered. That is also the limitation: it cannot create hand-painted detail and will smear noisy textures; the underlying PBR materials still read underneath. It is a frame treatment, not art direction.",
+                           "transferable":  "Entirely pipeline-level: one renderer feature on the camera, the easiest A/B on Boat Attack. Local work is tuning only; UI must render after the effect, and the look is global rather than per-biome.",
+                           "sourceUrl":  "https://assetstore.unity.com/packages/package/339380",
+                           "license":  "Unity Asset Store EULA; $14.99; Single Entity Extension Asset; author also offers a free itch.io build; source and license terms not stated.",
+                           "sourceAvailable":  "No public repository found; itch.io build is free but license terms are unclear.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU4NjAwMy5naWY=/original/19p8CF.gif",
+                                                   "caption":  "Author itch.io GIF: fullscreen watercolor treatment on a 3D scene."
+                                               },
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU4NjM1MC5naWY=/original/85f90t.gif",
+                                                   "caption":  "Author itch.io GIF: pigment/paper motion variant."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU5MDI3NC5wbmc=/original/UXO2XS.png",
+                                                   "caption":  "Author itch.io screenshot: watercolor stylization example."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU5MDI3My5wbmc=/original/gCVihx.png",
+                                                   "caption":  "Author itch.io screenshot: watercolor stylization example."
+                                               }
+                                           ],
+                           "exampleScene":  "Author GIF/screenshot scene showing a 3D environment under the fullscreen watercolor effect.",
+                           "fit11days":  "Medium. Cheap to test and visually distinct, but a global watercolor filter tends to reduce edge readability at 2:1 isometric distance and can shimmer with animation; likely too filter-like for a management game where building silhouettes must read. Useful as a diagnostic for how much of a look is post vs asset.",
+                           "risks":  "License/source unclear (free itch build, $14.99 Asset Store listing, no repo found); URP 14/2022.3 support should be verified; fullscreen cost; readability loss; not an art-direction solution.",
+                           "confidence":  "medium"
+                       },
+                       {
+                           "name":  "Fantasy Adventure Environment",
+                           "author":  "Staggart Creations",
+                           "kind":  "Commercial stylized PBR environment art pack",
+                           "engine":  "Unity 2019.3.7+ (Built-in + URP); Unity 6 support is URP-only",
+                           "visualSummary":  "Stylized fantasy forest: painterly bark and foliage, wind-swept grass and branches, pigment-mapped color variation, triplanar cliff coverage (snow/sand/grass), fog sheets, sunshafts and an 8K sky. Demo composition is a forest valley, not an island.",
+                           "techniqueSummary":  "Not a rendering pipeline but an authored environment pack: custom vegetation shaders (wind, bending, transmitted light, pigment map), cliff triplanar projection/coverage, fogsheet/sunshaft shaders, LODs/billboards and GPU instancing. Amplify-authored shaders; editing expects Amplify Shader Editor.",
+                           "assetDependence":  "Extreme. The look is the models, 2K textures, substance materials, sky panorama and hand-tuned shaders. Porting its shaders to Boat Attack without the trees/cliffs/textures gives wind animation and coverage, not the style. This is the clearest example of asset-driven quality.",
+                           "transferable":  "Only techniques transfer (wind, pigment mapping, triplanar coverage); the visual result requires importing/authored assets. It is not a scene-wide pipeline change. Three palms and some rocks could fit an island, but the forest palette will clash with 11days.",
+                           "sourceUrl":  "https://assetstore.unity.com/packages/3d/environments/fantasy/fantasy-adventure-environment-70354",
+                           "license":  "Unity Asset Store EULA; $49.50; Single Entity Extension Asset; art assets and shaders included; Amplify Shader Editor required for shader edits.",
+                           "sourceAvailable":  "Package includes models, textures, substances, shaders and a demo scene; scripts included; shader editing expects Amplify Shader Editor.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://staggart.xyz/wp-content/uploads/2017/10/fae_shader_grass.jpg",
+                                                   "caption":  "Publisher docs: FAE grass shader preview (wind, bending, transmitted light)."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://staggart.xyz/wp-content/uploads/2017/07/fae_shader_foliage.jpg",
+                                                   "caption":  "Publisher docs: FAE foliage shader preview (pigment variation, wind)."
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://staggart.xyz/wp-content/uploads/2017/08/fae_cliffappearance.jpg",
+                                                   "caption":  "Publisher docs: cliff appearance/coverage setup on authored rock meshes."
+                                               },
+                                               {
+                                                   "kind":  "demo",
+                                                   "url":  "https://staggart.xyz/fae-demo/",
+                                                   "caption":  "Author playable PC benchmark build of the FAE demo scene (154 MB)."
+                                               }
+                                           ],
+                           "exampleScene":  "Forest valley benchmark scene with wind, cliffs and fog sheets; playable 154 MB PC demo build.",
+                           "fit11days":  "Medium-low. Useful as a reference for stylized vegetation/cliff shading and wind; not a path to restyle 11days. Performance is solid on PC (93 FPS average across 850+ benchmark reports), but asset volume and art-direction mismatch are the issue.",
+                           "risks":  "Art pack, not a renderer; style mismatch with the existing island; Amplify Shader Editor dependency for shader edits; $49.50; Unity 6 support is URP-only. No direct trailer captured; evaluate via playable demo and shader previews.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "URP Toon Shader（Delt06）",
+                           "author":  "Delt06",
+                           "kind":  "开源工程（MIT，URP toon + 示例场景）",
+                           "engine":  "Unity 2021.3 LTS + URP 12.1.6 验证；Forward only；已停止维护",
+                           "visualSummary":  "赛璐璐卡通：可调色阶、阴影不透明度、反照率、边缘光/自发光、雾和额外灯光；Demo 有 Forest（森林环境）、Toony Tiny City（低模小城）、Arisa（动画角色）、warrior、fur，以及单独的赛博朋克 Demo。风格干净、偏动画，不是手绘水彩。",
+                           "techniqueSummary":  "URP 前向 toon shader（Full/Lite 两版）+ Inverted-hull 描边 Renderer Feature；ramp 阈值/平滑、shadow opacity、additional lights；附完整 demo 工程与场景。",
+                           "assetDependence":  "中高。shader 给出明暗台阶与描边，但 Demo 的观感依赖 Quaternius/Supercyan/Inguz 的低模、干净贴图和配色；换成 11days 的手绘贴图/建筑，色阶与描边需重做。",
+                           "transferable":  "MIT 可改；渲染逻辑可迁到 URP 14（需处理 API 差异）。Forest/Tiny City 与等距场景接近，适合先做建筑/道具的统一 toon 化与描边实验。",
+                           "sourceUrl":  "https://github.com/Delt06/urp-toon-shader",
+                           "license":  "MIT（仓库代码）；第三方 Demo 资产授权见各资产包，需逐一核对。",
+                           "sourceAvailable":  "GitHub 全源码；含 Forest Demo、Toony Tiny City、Arisa、warrior、fur 场景；赛博朋克 Demo 单独仓库：https://github.com/Delt06/urp-toon-shader-cyberpunk-demo",
+                           "exampleScene":  "Forest Demo；Toony Tiny City Demo；Anime Character: Arisa；warrior；fur；cyberpunk demo",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/Delt06/urp-toon-shader/raw/master/Showcase/main.jpg",
+                                                   "caption":  "Forest Demo（作者 Showcase）"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/Delt06/urp-toon-shader/raw/master/Showcase/toony_tiny_city_demo.jpg",
+                                                   "caption":  "Toony Tiny City Demo（作者 Showcase）"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/Delt06/urp-toon-shader-cyberpunk-demo/raw/master/Documentation/screenshot.jpg",
+                                                   "caption":  "Cyberpunk Demo（作者 Showcase，Quaternius 资产）"
+                                               }
+                                           ],
+                           "fit11days":  "高（环境/建筑）。Forest 与 Tiny City 的构图接近等距场景；描边对 2:1 视角的建筑可读性直接有用；角色 Demo 与 11days 关系不大。",
+                           "risks":  "以 URP 12.1.6 开发且不再维护，URP 14 需自行验证/小改；Forward only；Demo 资产版权需核对；只有作者截图，没有作者视频。",
+                           "confidence":  "高"
+                       },
+                       {
+                           "name":  "KinoAqua",
+                           "author":  "Keijiro Takahashi（Unity Technologies）",
+                           "kind":  "开源工程（Unlicense，URP 全屏水彩后处理）",
+                           "engine":  "URP；tag 3.0.0 对应 Unity 2022.3 LTS；最新 4.0.0 需 Unity 6.3 + URP 17.3（Render Graph）",
+                           "visualSummary":  "把 3D 画面压成水彩：颜色晕染、色块渗化、边缘沉积；README 的截图/GIF 是作者在 Unity 场景上的效果演示。属于全屏滤镜，不是场景资产风格。",
+                           "techniqueSummary":  "URP Renderer Feature（Aqua Effect Feature）+ Camera 上的 Aqua Effect 组件；HLSL 全屏 shader，灵感来自 Florian Berger 的 Shadertoy；支持 overlay/screen/multiply 混合。",
+                           "assetDependence":  "低到中。效果不绑定模型/贴图，任何场景都能套；但水彩是否好看取决于底层画面的明暗分层和色块，且会抹掉细节。README 未说明演示资产。",
+                           "transferable":  "可直接用于 2022.3（锁 3.0.0）。适合作为全局水彩层，但 2:1 等距场景细节多，强度过高会糊掉建筑/道路边界；需与材质级方案搭配。",
+                           "sourceUrl":  "https://github.com/keijiro/KinoAqua",
+                           "license":  "Unlicense（公有领域）",
+                           "sourceAvailable":  "GitHub 全源码；tag 3.0.0 支持 2022.3；仓库无 demo 场景，只有 README 演示图/GIF。",
+                           "exampleScene":  "无（仓库无 Assets/demo scene）",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://i.imgur.com/AqIJD8rl.jpg",
+                                                   "caption":  "README 效果截图（Keijiro 官方）"
+                                               },
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://i.imgur.com/ZiZ0Avs.gif",
+                                                   "caption":  "README 效果 GIF（Keijiro 官方）"
+                                               }
+                                           ],
+                           "fit11days":  "中。水彩方向与概念图一致，但它是后处理，不解决资产；建议与 Flat Kit/Delt06 类材质方案组合，并做强度/分辨率适配。",
+                           "risks":  "主分支要求 Unity 6.3，必须用 3.0.0 tag；无示例场景；作者注明未优化、移动端可能慢；imgur 在中国大陆可能不可达；全屏效果可能损害 UI 可读性。",
+                           "confidence":  "高（发布记录核实）"
+                       },
+                       {
+                           "name":  "Dorfromantik",
+                           "author":  "Toukana Interactive",
+                           "kind":  "成熟商业游戏（Unity，视觉基准）",
+                           "engine":  "Unity（Game Developer 采访确认）；资产用 Blender + Affinity 制作",
+                           "visualSummary":  "手绘棋盘感的微缩乡村：柔和草地/田野/森林色块、玩具般建筑、暖色光照、低饱和但彩色点缀；六边形地块拼成连续景观，整体是“理想化田园”而非写实。",
+                           "techniqueSummary":  "公开技术细节很少：团队确认用 Unity，资产用 Blender + Affinity，商店描述为 handpainted boardgame feel；未见自定义渲染管线/shader 的公开说明。可确认的是美术资产与场景布置主导画面，渲染是常规 Unity 光照+后处理。",
+                           "assetDependence":  "极高。核心是手绘贴图、模型造型、配色和地块设计；没有这些资产，任何 shader 都复现不了。",
+                           "transferable":  "几乎不能直接迁移；可借鉴配色、光照、相机和“先定目标画面再反推资产清单”的工作流。它说明 11days 想要这种画面，重点在资产制作与摆放，不是再换一个后处理。",
+                           "sourceUrl":  "https://store.steampowered.com/app/1455840/Dorfromantik/",
+                           "license":  "商业游戏，专有；截图/视频版权归 Toukana，不可作为发行资产。",
+                           "sourceAvailable":  "无源码；仅有 Steam 商店页、维基与采访（Game Developer、GOG、Eurogamer）。",
+                           "exampleScene":  "无",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_a49e5fcc5301e8a05a1da7ce233a5377cf680e98.1920x1080.jpg?t=1786951108",
+                                                   "caption":  "Steam 商店页官方截图 1（Toukana 上传）"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_5388583373f0895184a83c4db492e6f6dff5af2d.1920x1080.jpg?t=1786951108",
+                                                   "caption":  "Steam 商店页官方截图 2（Toukana 上传）"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_2232950021d44e7fab5ca387470d4dd909548080.1920x1080.jpg?t=1786951108",
+                                                   "caption":  "Steam 商店页官方截图 3（Toukana 上传）"
+                                               },
+                                               {
+                                                   "kind":  "video",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/extras/aa693a22f8ab72389f35aa335814842a.mp4?t=1786951108",
+                                                   "caption":  "Steam 商店页内嵌视频（Toukana 上传，内容未逐帧核实）"
+                                               }
+                                           ],
+                           "fit11days":  "视觉目标高相关（微缩/建设经营/斜俯视，非严格 2:1 等距），技术复用低。它最适合用来定“资产需要做到什么程度”，而不是定 shader。",
+                           "risks":  "无源码/无技术拆解；手绘资产成本高；直接模仿有版权风险；Steam 在中国大陆访问不稳定。",
+                           "confidence":  "中（引擎与美术流程有采访佐证；渲染细节未知）"
+                       },
+                       {
+                           "name":  "URP_Toon（ChiliMilk）",
+                           "author":  "ChiliMilk",
+                           "kind":  "开源工程（MIT，日式卡通着色器 + 示例）",
+                           "engine":  "Unity 2021.3.0f1c1 + URP 12.1.6（manifest 声明）；URP 14 兼容未声明",
+                           "visualSummary":  "高完成度日式赛璐璐：两层阴影、ramp 阴影、SDF 面部阴影、前发投影、镜面/边缘光/描边；README 的 UnityChan 静帧与 Genshin 风格 GIF 显示接近商业二次元渲染。",
+                           "techniqueSummary":  "URP toon shader + multi-pass 排序 RenderFeature（保持 SRP batching）；SDF face shadow、ramp map、SSAO 强度、双色 rim、描边参数。",
+                           "assetDependence":  "极高。Genshin 风格效果依赖 miHoYo 的模型与贴图（README 明示 Model and Texture from miHoYo），面部依赖 SDF 贴图；UnityChan 依赖 UCL 资产。shader 本身不能把 11days 的低模变成该画风。",
+                           "transferable":  "只可借鉴 shader 逻辑（面部阴影、描边、ramp）；角色向，与岛屿/建筑场景弱相关。若琪拉是 3D 角色，可参考其面部/描边；场景不适用。",
+                           "sourceUrl":  "https://github.com/ChiliMilk/URP_Toon",
+                           "license":  "MIT（代码）；UnityChan 资产为 Unity-Chan License；Genshin 模型/贴图为 miHoYo 版权，均不可用于发行。",
+                           "sourceAvailable":  "MIT 全源码；Assets/Scenes 下有 Test、SDF_Face、BatchTest 场景，另含 UnityChan、SDF_Face 资产目录。",
+                           "exampleScene":  "Assets/Scenes/Test.unity；SDF_Face.unity；BatchTest.unity",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://github.com/ChiliMilk/URP_Toon/raw/master/image/UnityChan.png",
+                                                   "caption":  "UnityChan 示例静帧（作者；模型为 UCL 资产）"
+                                               },
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://github.com/ChiliMilk/URP_Toon/raw/master/image/Genshin_Sample.gif",
+                                                   "caption":  "Genshin 风格示例 GIF（作者；模型/贴图 miHoYo）"
+                                               }
+                                           ],
+                           "fit11days":  "低（场景）/中（3D 角色）。作为“日式 cel 的资产依赖”案例最有价值：换模型/贴图即换画风。",
+                           "risks":  "URP 14 兼容未声明；示例资产不可复用；只解决角色，不解决岛屿/建筑/水面。",
+                           "confidence":  "中高"
+                       },
+                       {
+                           "name":  "Genshin Impact",
+                           "author":  "miHoYo / HoYoverse (Cognosphere)",
+                           "kind":  "Commercial open-world game (Unity) with public toon-shader implementations",
+                           "engine":  "Unity; miHoYo proprietary render pipeline and shaders",
+                           "visualSummary":  "High-key anime cel shading: saturated jade and teal terrain, pale painted skies, clean silhouettes, banded light and shadow with soft gradients, strong rim light and stylized specular. Character faces use SDF-style shadows and painted ramp textures; environments are hand-painted with distance haze, bloom and stylized clouds. Outlines are minimal or absent on environment; the image reads as illustration-like 3D, not comic ink.",
+                           "techniqueSummary":  "The shipped renderer is miHoYo-proprietary: ramp-based cel shading with separate lightmap, specular and AO channels; SDF face shadows; rim and stylized specular; wind grass; custom sky, cloud, fog and post-processing. The look is dominated by authored assets: hand-painted ramp/LUT textures, face normal maps, character models, environment textures and skyboxes. Public code is generic, not the game\u0027s shader: Unity Toon Shader (UTS) is an official Unity package. UTS 0.12.0-preview is the last tag with minimum Unity 2021.3; 0.13.4 and later require Unity 6000.0. kaze-mio/UnityGenshinToonShader is an MIT URP recreation focused on character shading.",
+                           "assetDependence":  "Very high (estimate 65-75% art assets, 25-35% shader and post). A shader port reproduces banding, rim light and outline, but not Genshin\u0027s painted ramps, face normals, models or environment art; without those assets it reads as generic cel shading.",
+                           "transferable":  "Pipeline-transferable: ramp/toon lighting, rim and stylized specular, outline, bloom and color grading; SDF face shadow is relevant to Kira portraits. Requires original art production: ramp textures, face normal maps, environment albedo and models. On Unity 2022.3 / URP 14, pin UTS 0.12 or use a URP-native toon shader; UTS 0.13+ is Unity 6 only.",
+                           "sourceUrl":  "https://genshin.hoyoverse.com/en/",
+                           "license":  "Game, shaders and assets: proprietary, no license. Unity Toon Shader source: Unity Companion License (not open source); Unity-chan sample assets: Unity-Chan License. kaze-mio URP shader: MIT.",
+                           "sourceAvailable":  "Unity Toon Shader: https://github.com/Unity-Technologies/com.unity.toonshader (Built-in/URP/HDRP, samples; 0.12.0-preview supports Unity 2021.3, 0.13.4+ requires Unity 6000.0). Community URP Genshin shader: https://github.com/kaze-mio/UnityGenshinToonShader (MIT, character-focused). No miHoYo shader, models or textures are public.",
+                           "exampleScene":  "The UTS repo ships Built-in/URP/HDRP sample projects; the kaze-mio repo includes a character sample. No Genshin environment scene or licensed assets.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8e/55/72/8e557205-b1b4-5862-07a8-ee6c2108d4db/EN-1.jpg/320x480bb.jpg",
+                                                   "caption":  "Official App Store listing image 1 (publisher: Cognosphere; low-res)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c9/88/b5/c988b51e-42f9-c020-4675-7abab2766aa3/2.jpg/320x480bb.jpg",
+                                                   "caption":  "Official App Store listing image 2 (publisher: Cognosphere)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c8/97/2c/c8972c73-1c2d-e4eb-8a96-eca72830b3ec/bb6c4f66-e823-44fa-a5bc-57a02a573516_EN-2.jpg/320x480bb.jpg",
+                                                   "caption":  "Official App Store listing image 3 (publisher: Cognosphere)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/1f/7a/4c1f7aa7-5209-0368-2ecb-815adba4c1dc/eeadfb7c-4aa9-4f15-8f72-bc3b57fef769_EN-2.jpg/320x480bb.jpg",
+                                                   "caption":  "Official App Store listing image 4 (publisher: Cognosphere)"
+                                               }
+                                           ],
+                           "fit11days":  "Medium. Readability: cel shading separates buildings from terrain well at gameplay distance. Performance: not a constraint on the target RTX 4060. Consistency: Genshin\u0027s anime look conflicts with the watercolor island concept and would require repainting every asset; the shader alone will not unify the scene.",
+                           "risks":  "Shader port does not reproduce the look; art cost is the real barrier. UTS 0.12 is a preview and URP 14 compatibility is unverified; 0.13+ needs Unity 6. Community Genshin shaders are character-focused and often assume extracted assets, a licensing risk. Scanned alongside BOTW/TOTK (same cel family, no public shader, larger asset base), GGXrd/Hi-Fi Rush (normal-edited character shading, not environment-transferable) and Sea of Stars (2D pixel, not 3D); none was carried as a separate candidate.",
+                           "confidence":  "medium"
+                       },
+                       {
+                           "name":  "Sable",
+                           "author":  "Shedworks (developer), Raw Fury (publisher)",
+                           "kind":  "Commercial open-world game (Unity) plus commercial URP stylization plugin",
+                           "engine":  "Unity; Shedworks custom shaders (not public)",
+                           "visualSummary":  "Moebius-style flat color and line: untextured low-poly mesas, rocks and ruins; thin dark outlines of varying weight; desert palette of ochre, sand, rust and dusty teal; hard sun and crisp shadows; wide empty vistas and minimal UI. Shape and silhouette carry the image; there is almost no texture detail.",
+                           "techniqueSummary":  "Unity with custom shaders: mostly flat or unlit color with per-object gradients, screen-space or inverted-hull outlines, strong directional light, gradient fog and a stylized sky. Environments are hand-modelled low-poly. The shipped shaders are not public; the closest public approximations are Flat Kit (commercial URP/Built-in toon, outline, water, gradient fog) and colesloow/moebius_shaders (Unity 6 URP Shader Graph outlines, hatching, color gradients).",
+                           "assetDependence":  "Low-medium (estimate 55-65% renderer and silhouette/art direction, 35-45% assets). Textures are minimal; the look depends on model shapes, camera framing and disciplined line weight, not on hand-painted maps.",
+                           "transferable":  "Pipeline-transferable: flat/toon color, screen-space outline, gradient fog and water; Flat Kit is close to a drop-in for URP 14 with demo scenes. Requires original art production: low-poly silhouette modelling and composition. At 2:1 isometric distance, outline thickness must be tuned per screen size or small buildings turn into noise.",
+                           "sourceUrl":  "https://store.steampowered.com/app/757310/Sable/",
+                           "license":  "Game and shipped shaders: proprietary. Flat Kit: $39.90, Unity Asset Store \u0027Single Entity\u0027 and \u0027Extension Asset\u0027 tiers under the Standard Unity Asset Store EULA. colesloow/moebius_shaders: no license shown (default all rights reserved; study only).",
+                           "sourceAvailable":  "Flat Kit: https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368 ; manual: https://flatkit.dustyroom.com/ ; Moebius shader study: https://github.com/colesloow/moebius_shaders (Unity 6 URP). No Sable shader or scene is public.",
+                           "exampleScene":  "Flat Kit ships 11 demo scenes, 100+ models and 20+ material presets; moebius_shaders includes a demo scene. No Sable scene.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_f7cf5d40340dfcfc534daff63be314fdbb9e6817.1920x1080.jpg?t=1792068075",
+                                                   "caption":  "Steam store screenshot 01 (Shedworks / Raw Fury)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_dbe1b07f58393b56c20e9ac031442e1e161fa989.1920x1080.jpg?t=1792068075",
+                                                   "caption":  "Steam store screenshot 02 (Shedworks / Raw Fury)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_cad83dc56ce2d4e690df7d31eac8346db25baa9d.1920x1080.jpg?t=1792068075",
+                                                   "caption":  "Steam store screenshot 03 (Shedworks / Raw Fury)"
+                                               },
+                                               {
+                                                   "kind":  "trailer",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/extras/840cdb624bd37b3f5e4e3bf69302344b.mp4?t=1792068075",
+                                                   "caption":  "Sable launch trailer (MP4 hosted by Steam)"
+                                               }
+                                           ],
+                           "fit11days":  "Medium-high. Readability: flat color plus line gives strong building silhouettes, but value separation must carry roof/wall differences without texture. Performance: cheap and URP-friendly. Consistency: palette and fog can be tuned to the watercolor concept, but outline-heavy rendering may look comic-like rather than painted.",
+                           "risks":  "No public Sable shader; Flat Kit is an approximation with its own look. Outlines can flatten building interiors and clutter a management view at iso distance. The Moebius composition relies on wide vistas and camera angles a fixed iso camera does not provide. Flat Kit is per-seat/single-entity licensed; moebius_shaders targets Unity 6 URP, so a 2022.3 port may be needed.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "Okami HD (Ōkami)",
+                           "author":  "Clover Studio / Capcom; HD remaster by Capcom and HexaDrive",
+                           "kind":  "Commercial game (sumi-e cel shading; reference only)",
+                           "engine":  "Clover in-house engine (PS2); Capcom/HexaDrive HD remaster",
+                           "visualSummary":  "Sumi-e ink on paper: bold black brush outlines with varying thickness, watercolor washes, white paper margins, parchment grain over the whole frame, high-contrast black, red and teal accents, cel-shaded forms. The world reads as a moving Japanese ink scroll; brush strokes are visible authored marks, not uniform outlines.",
+                           "techniqueSummary":  "Cel-shaded 3D with hand-painted brush-stroke textures, ink outlines and a full-screen parchment filter (confirmed by the development section on Wikipedia). The team moved from photorealistic rendering to ukiyo-e/sumi-e cel shading for performance and style. No public renderer, shader or example scene; no GDC technical breakdown found. The paper/ink filter is the only screen-space component; the brushwork is texture and model art.",
+                           "assetDependence":  "Very high (estimate 80%+ authored brush textures, models and animation; the parchment filter is a small part). A shader port cannot generate the brushstrokes.",
+                           "transferable":  "Pipeline-transferable: paper grain, ink outline and muted wash grading as a URP post-process. Requires original art production: brush-stroke textures for every building, terrain and prop. The realistic first step is a light paper/wash overlay on existing assets, not a full style conversion.",
+                           "sourceUrl":  "https://store.steampowered.com/app/587620/Okami_HD/",
+                           "license":  "Proprietary Capcom; no public shader, assets or source.",
+                           "sourceAvailable":  "None. Public development interviews (IGN, 1UP) are listed in the Wikipedia references; no renderer technical breakdown or example scene.",
+                           "exampleScene":  "None; only the shipped game.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_3da8f9bf08227a90ecf03819f391a49ba18d521a.1920x1080.jpg?t=1733787035",
+                                                   "caption":  "Steam store screenshot 01 (Capcom)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_21797469f5b8a59e5013944931b111b39af37401.1920x1080.jpg?t=1733787035",
+                                                   "caption":  "Steam store screenshot 02 (Capcom)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_71f6af1f989df2aa6bc4e07a9ae407609c264b2e.1920x1080.jpg?t=1733787035",
+                                                   "caption":  "Steam store screenshot 03 (Capcom)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_cd53a4f4e19997789b43d4ffbfae495a338da93e.1920x1080.jpg?t=1733787035",
+                                                   "caption":  "Steam store screenshot 04 (Capcom)"
+                                               },
+                                               {
+                                                   "kind":  "trailer",
+                                                   "url":  "https://video.akamai.steamstatic.com/store_trailers/587620/137520/6b99519d3692c6e2b270a23f6d19d90ca46e01b4/1750556998/hls_264_master.m3u8?t=1513107700",
+                                                   "caption":  "Okami HD launch trailer (HLS stream hosted by Steam)"
+                                               }
+                                           ],
+                           "fit11days":  "High aesthetically with the watercolor concept and island setting; low technically. Readability: heavy ink outlines may hurt small buildings at gameplay distance. Performance: the post-process is cheap; texture memory and art time are the cost. Consistency: a paper overlay can unify mixed assets, but brush textures must be authored to match.",
+                           "risks":  "The look is mostly hand-painted assets; without a dedicated brush-texture art pass the result is cel shading with a paper filter. No public implementation or source. Licensing is proprietary. Dordogne was scanned as the 3D watercolor alternative but has no public tech breakdown and is fully texture-authored, so it was omitted as redundant.",
+                           "confidence":  "medium"
+                       },
+                       {
+                           "name":  "A Short Hike",
+                           "author":  "Adam Robinson-Yu (adamgryu)",
+                           "kind":  "Commercial game (Unity) with developer-authored art/tech breakdown",
+                           "engine":  "Unity",
+                           "visualSummary":  "Low-resolution 3D pixel art: hard pixel edges with anti-aliasing off, chunky silhouettes, flat consistent shading, gentle dark outlines, an autumn palette sampled from Canadian Shield photographs, soft fog and warm color grading. A fixed isometric-ish camera frames an island park; coarse pixels make foliage and terrain read as painted masses.",
+                           "techniqueSummary":  "Unity; low internal render resolution with point upscale and AA disabled; a custom shader gives flat, consistent shadows; post-processing adds fog, edge detection and color correction; models are simple low-poly/voxel-like; pixel size is adjustable. The developer-authored PlayStation Blog confirms the few-pixels, flat-shading, no-AA, gentle-outline approach. No public shader or project source.",
+                           "assetDependence":  "Medium (estimate 55-65% pipeline, 35-45% art simplification and palette). Textures are minimal; the look is mostly renderer plus disciplined low-detail models.",
+                           "transferable":  "Pipeline-transferable: render scale, point filtering, flat toon shading, gentle outline, fog and color grading; implementable in URP 14 without new art and compatible with the existing low-poly island. Requires original art production: simplified models and a tuned palette. Native-resolution UI and text are mandatory.",
+                           "sourceUrl":  "https://www.ashorthike.com/",
+                           "license":  "Proprietary; no source code, shader or asset license.",
+                           "sourceAvailable":  "Developer-authored breakdown: https://blog.playstation.com/2021/08/05/crafting-a-tiny-open-world-a-look-behind-the-scenes-at-the-creation-of-a-short-hike/ ; technical summary: https://en.wikipedia.org/wiki/A_Short_Hike ; no repository, plugin or example scene.",
+                           "exampleScene":  "None; the shipped game is the reference.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_f2123fea859e299736a3e99d130238c784d53e75.1920x1080.jpg?t=1777758958",
+                                                   "caption":  "Steam store screenshot 01 (adamgryu)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_0e864bf975bb71f238de6861fc8fd3d6ed6e4ce8.1920x1080.jpg?t=1777758958",
+                                                   "caption":  "Steam store screenshot 02 (adamgryu)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_a22817e259c4220cad0c25db315f417b6d3641b8.1920x1080.jpg?t=1777758958",
+                                                   "caption":  "Steam store screenshot 03 (adamgryu)"
+                                               },
+                                               {
+                                                   "kind":  "trailer",
+                                                   "url":  "https://www.youtube.com/watch?v=xL1UEDE_Jfw",
+                                                   "caption":  "A Short Hike - Announcement Trailer | PS4 (PlayStation channel)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://live.staticflickr.com/65535/51356510837_5e832701e0_h.jpg",
+                                                   "caption":  "Developer-provided still from the PlayStation Blog breakdown"
+                                               },
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://www.ashorthike.com/images/gif1.gif",
+                                                   "caption":  "Official site animated preview 1"
+                                               }
+                                           ],
+                           "fit11days":  "High. Unity, isometric, island, and a cheap pipeline change with no new asset production. Readability: pixelation can blur small buildings and icons; adjustable pixel size and native-resolution UI mitigate it. Performance: very cheap. Consistency: the retro-pixel look may read as pixel art rather than the watercolor concept.",
+                           "risks":  "Low-res rendering may hurt management-game readability and UI clarity. The style is retro pixel art, not watercolor. No source; the custom flat-shadow shader must be reimplemented, which is small. Camera and outdoor vistas differ from a management HUD.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "Tiny Glade",
+                           "author":  "Pounce Light (Anastasia Opara, Tomasz Stachowiak)",
+                           "kind":  "Commercial diorama builder with custom engine; art-direction reference",
+                           "engine":  "Custom Bevy (Rust) engine, Vulkan, compute shaders",
+                           "visualSummary":  "Pastel miniature diorama: soft peach and cream stone, sage grass, rounded hand-drawn silhouettes, dense procedural detail (bricks, ivy, sheep, fireflies), warm low sun, soft ambient shading, gentle bloom and desaturated shadows. It reads as a tiny physical model with no outlines, no visible tiling textures and high cozy contrast.",
+                           "techniqueSummary":  "Custom Bevy/Rust engine on Vulkan with compute shaders; real-time GPU procedural generators for walls, windows, roofs, doors, stairs, bridges, elevation and supports; a gridless building chemistry assembles and morphs geometry. Rendering is a custom pipeline, not a Unity asset; no public source. The assets are procedural rules and generators hand-authored by the developers; lighting, palette and post are the art-direction layer.",
+                           "assetDependence":  "Engine-driven, not texture-driven (estimate 80%+ custom procedural engine and geometry rules, about 20% art direction). Traditional textures and models are minimal; the cost is engineering, not painting.",
+                           "transferable":  "Visual principles transfer: soft ambient shading, pastel palette, miniature composition, high-detail silhouettes. The generator and renderer do not; porting to URP would mean rebuilding procedural building generation and parts of a custom renderer, not importing a shader.",
+                           "sourceUrl":  "https://store.steampowered.com/app/2198150/Tiny_Glade/",
+                           "license":  "Proprietary; custom engine and generators are not released. Bevy itself is MIT/Apache, but the game\u0027s fork is not public.",
+                           "sourceAvailable":  "Technical interview: https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games ; engine summary: https://en.wikipedia.org/wiki/Tiny_Glade ; no source, plugin or example scene.",
+                           "exampleScene":  "Steam demo appid 2932580 was listed at survey time; may be delisted. No example scene.",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_1a98b0d5e8111f100b3ececda8f682333337e3cb.1920x1080.jpg?t=1794648953",
+                                                   "caption":  "Steam store screenshot 01 (Pounce Light)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_6a8c7a510715796a659bd9fd828cc02cf73e11de.1920x1080.jpg?t=1794648953",
+                                                   "caption":  "Steam store screenshot 02 (Pounce Light)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_c9086858afd32f9c2bd49c164ddc2494af1e7f31.1920x1080.jpg?t=1794648953",
+                                                   "caption":  "Steam store screenshot 03 (Pounce Light)"
+                                               },
+                                               {
+                                                   "kind":  "screenshot",
+                                                   "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_83248b45f1431127f94ab7bcfc246e5efb26848e.1920x1080.jpg?t=1794648953",
+                                                   "caption":  "Steam store screenshot 04 (Pounce Light)"
+                                               },
+                                               {
+                                                   "kind":  "trailer",
+                                                   "url":  "https://video.akamai.steamstatic.com/store_trailers/2198150/741058/2a1e922ec1b8dcd165946ccd3184f46275b5a541/1750809548/hls_264_master.m3u8?t=1723747224",
+                                                   "caption":  "Tiny Glade release date trailer (HLS stream hosted by Steam)"
+                                               }
+                                           ],
+                           "fit11days":  "High visual affinity (diorama builder, cozy island palette) but low technical fit: not Unity and no portable asset. Readability: excellent for a builder. Performance: the custom engine is efficient, but irrelevant unless rebuilt. Consistency: adopting it means a renderer and PCG project, not a pipeline migration.",
+                           "risks":  "Engine mismatch and no source; screenshots show a bespoke PCG system that shader work cannot replicate. High scope-explosion risk; treat as an art-direction target for lighting and palette only.",
+                           "confidence":  "high"
+                       },
+                       {
+                           "name":  "Sumi-e in 3D（Forgotten Colors 游戏 shader 源码）",
+                           "author":  "Bennett Poh（bentoBAUX；Forgotten Colors 的 shader 作者）",
+                           "kind":  "Unity 游戏实际 shader 源码 + URP 示例场景（水墨）",
+                           "engine":  "Unity 2022.3.60f1 / URP 14.0.12",
+                           "visualSummary":  "水墨绘本感：墨色渐变的房子、大量留白、纸面颗粒、低饱和庭院；粉色枫树是唯一强色，形成“墨色 + 一点彩色”的对比。没有描边线稿，明暗是明显的两段式硬边渐变，像手工印在纸上的画。仓库 Feature 图和开发日志显示的是 Forgotten Colors 的游戏场景。",
+                           "techniqueSummary":  "作者开发日志：最终方案 unlit，基于所选纹理空间（texture space）Y 坐标的两段式渐变（可调分界位置/厚度/线性或缓动），底色贴图调制暗部色调，再叠纸纹；没有描边 pass、没有笔触渲染、不用光照/阴影。第一版用 3D Voronoi 噪声扰动 Blinn-Phong 再色阶化，被弃用。静态合批合并父层级会导致纹理空间坐标错乱，作者自己踩过。",
+                           "assetDependence":  "极高，正是用户担心的类型。观感来自建模（房子/枫树）、基础贴图、多个材质变体、纸纹图片、构图和配色；shader 本身极简。把 shader 搬到 Boat Attack 不会出现粉色枫树和纸感，只会得到平淡的两段色阶。",
+                           "transferable":  "shader 为 MIT 且是 Unity 2022.3/URP 14，可直接移植到 11days；但要复现画面需重做美术：建筑/植被贴图、纸纹、材质变体、配色；unlit 还会丢动态阴影，2:1 等距下建筑前后遮挡需假 AO/接触阴影补。属于“保留原有美术制作方式”的研究对象，不是全局管线替换。",
+                           "sourceUrl":  "https://github.com/bentoBAUX/Sumi-e-in-3D",
+                           "license":  "MIT（仓库代码）；游戏画面/美术资产版权归作者，不在 MIT 范围。",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://raw.githubusercontent.com/bentoBAUX/Sumi-e-in-3D/master/Assets/Images/Feature.png",
+                                                   "caption":  "作者仓库 Feature 图：Forgotten Colors 庭院场景"
+                                               },
+                                               {
+                                                   "kind":  "gif",
+                                                   "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/new%20shader/second-approach-demo.gif",
+                                                   "caption":  "作者开发日志动图：第二版 shader 演示"
+                                               },
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/previews/house.png",
+                                                   "caption":  "作者开发日志预览图：房子"
+                                               },
+                                               {
+                                                   "kind":  "devlog",
+                                                   "url":  "https://bentobaux.github.io/posts/forgotten-colors-capturing-sumi-e-in-3d/",
+                                                   "caption":  "作者开发日志：shader 方案与美术资产拆解（关键证据）"
+                                               },
+                                               {
+                                                   "kind":  "page",
+                                                   "url":  "https://felipe-lucas.itch.io/forgotten-colors",
+                                                   "caption":  "Forgotten Colors 游戏页（作者游戏，shader 作者为 Bennett Poh）"
+                                               }
+                                           ],
+                           "fit11days":  "视觉契合度最高：房子+庭院+枫树几乎就是 11days 的海岛村庄题材，纸感水墨能和现有水彩概念图接上。但它不是“装个 shader”，而是“按这个美术方向重做资产”；适合作为需要美术投入的方向候选，先看用户是否认可画风。",
+                           "risks":  "① unlit 无光照/阴影，等距叠放建筑的层次会变弱；② 纹理空间 Y 渐变依赖网格/UV，静态合批会坏（作者已验证）；③ 好看主要靠资产，换场景不复现；④ 仓库只有 shader+两个演示场景，不含游戏完整资产；⑤ 两段色阶在 2:1 小尺寸下可能显得平。",
+                           "sourceAvailable":  "是。完整 Unity 2022.3 URP 14.0.12 工程（shader、两个演示场景、URP 设置）。",
+                           "exampleScene":  "Assets/Scenes/First Approach.unity、Second Approach.unity",
+                           "confidence":  "高（仓库、Unity/URP 版本、License、作者开发日志、画面均核实；未运行）"
+                       },
+                       {
+                           "name":  "MNPR（Maya Non-Photorealistic Rendering）",
+                           "author":  "Santiago E. Montesdeoca（NTU Singapore / Artineering）",
+                           "kind":  "学术研究框架（开源原型，Maya 插件；实时水彩/油画/炭笔）",
+                           "engine":  "Autodesk Maya 2016.5+（Viewport 2.0；C++ 插件 + Python UI + HLSL/GLSL）",
+                           "visualSummary":  "同一低多边形场景可切换水彩/油画/炭笔：水彩版有纸纹、颜料沉积、干笔、边缘加深，色调柔和偏灰；油画版是厚涂/刮痕；炭笔版黑白。角色静物演示是 wireframe→底色→轻水彩→重水彩四段对比，纸面和干笔明显。画面接近手绘插画，且是 3D 场景实时出图。",
+                           "techniqueSummary":  "对象空间 shader 把四类风格参数写进 MRT stylization map（R/G/B 对应 pigment/substrate/edge/abstraction 语义），再由图像空间 filter 链做水彩：颜料湍流、颜色渗化、梯度边缘加深、纸张变形与颗粒、deferred substrate lighting；支持 object-space 的 dry-brush、gaps \u0026 overlaps、dilution。核心是把“颜料/纸张/边缘/抽象”拆成语义通道，使同一套控制映射到不同画风。论文获 Expressive 2018 Best Paper。",
+                           "assetDependence":  "中等。效果是渲染驱动的（纸纹/渗化/干笔由算法生成），但演示用低多边形模型+较平底色，构图与模型为第三方（Baba Yaga 模型 by Inuciian；静物 © Oculus Story Studio）。换写实资产效果仍会作用，但观感取决于输入明度/法线/深度和纸纹参数。",
+                           "transferable":  "不能直接进 Unity：框架是 Maya 插件（2016.5+，stable release for Maya 2017/2018），需 Maya SDK + CMake。可迁移的是思路与 HLSL：对象空间 stylization map 做成 URP 额外 pass/MRT，filter 链写成 Renderer Feature；这是数周级重写，不是下载即用。",
+                           "sourceUrl":  "https://github.com/semontesdeoca/MNPR",
+                           "license":  "MIT（LICENSE 明确；GitHub 显示 Other 是因为 LICENSE 打包了第三方 MIT 声明）。生产版 MNPRX 为商业产品，另有授权。",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://cdn.prod.website-files.com/62601097610537943c391d85/629f936f8165b2fbc888aa8a_expressive2018.jpg",
+                                                   "caption":  "作者研究页图：同一场景的水彩/油画/炭笔对比（模型 by Inuciian）"
+                                               },
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://cdn.prod.website-files.com/62601097610537943c391d85/626db7b2e402f5eca30a1160_watercolor.jpg",
+                                                   "caption":  "作者研究页图：静物水彩四段演示（© Oculus Story Studio）"
+                                               },
+                                               {
+                                                   "kind":  "video-channel",
+                                                   "url":  "https://www.youtube.com/@artineering",
+                                                   "caption":  "作者演示频道（MNPR 视频所在；研究页未直链单条视频）"
+                                               },
+                                               {
+                                                   "kind":  "research-page",
+                                                   "url":  "https://artineering.io/publications/mnpr",
+                                                   "caption":  "Expressive 2018 论文页面（含实现与用户研究说明）"
+                                               }
+                                           ],
+                           "fit11days":  "方向参考价值高、直接落地价值低：它证明“低多边形 3D + 纸纹水彩”可以实时出接近手绘的画面，正是 11days 想要的路线；但 Maya 插件不能进 Unity，想用得按它的语义自己写 URP 版本，工作量以周计。",
+                           "risks":  "① Maya 2016.5+/2017/2018 原型，构建需 Maya SDK+CMake，旧工具链；② 不能进 Unity；③ 生产版 MNPRX 收费；④ 演示资产为第三方，不能直接商用；⑤ 重写为 URP 需对象空间 MRT + 全屏 filter，工程量大；⑥ 旧仓库维护有限。",
+                           "sourceAvailable":  "是（原型）。GitHub semontesdeoca/MNPR；生产版 MNPRX 非开源。",
+                           "exampleScene":  "无 Unity 示例；Maya 插件仓库含 install.mel、presets、textures、shaders",
+                           "confidence":  "中高（License、页面、画面、文档核实；Maya 原型未运行）"
+                       },
+                       {
+                           "name":  "Painterly Rendering with Curved Brush Strokes of Multiple Sizes（SIGGRAPH 1998）",
+                           "author":  "Aaron Hertzmann",
+                           "kind":  "学术论文参考实现（图像空间油画笔触）",
+                           "engine":  "Java 桌面参考实现（painterJava）；另有 2004 OpenGL GPU 课程实现（msmolens/painterly-rendering）",
+                           "visualSummary":  "把照片重绘成油画：明显弯曲笔刷、由粗到细多层叠加、色块概括、细节被笔触吞掉。作者项目页的番茄图：手和番茄是大块暖色笔触、背景冷色笔触，远看是画、近看是刷痕。是油画笔触，不是水彩晕染。",
+                           "techniqueSummary":  "核心：多层不同尺寸的弯曲 B 样条笔刷，从粗层到细层重绘参考图；每笔颜色取参考图模糊后的局部色，笔刷沿等照度/梯度方向弯曲，画到与参考图差异小于阈值即停；边缘用 Sobel 等引导。官方 Java 实现（MIT）可直接跑图片；2004 课程实现把模糊/边缘/差分/平均搬到 GPU。",
+                           "assetDependence":  "零资产依赖（纯算法重绘现有图像），但也不理解 3D：没有深度/法线/光照信息，无法保证笔触贴在物体表面。画面质量取决于输入图的构图与色彩；不会产生新造型或手绘贴图。",
+                           "transferable":  "算法可移植，但 Unity 落地要从零写笔刷渲染器（Compute/Geometry/CommandBuffer），并解决镜头运动时的笔触稳定性（每帧重画会“沸腾”）。Hertzmann 后来的 NPAR 2000 视频做过 3D 版本，但作者说代码未整理。短期不适合作为 11days 的第一步。",
+                           "sourceUrl":  "https://github.com/hertzmann/painterJava",
+                           "license":  "MIT（painterJava）；论文与图片版权归作者/ACM，研究引用。GPU 版 msmolens/painterly-rendering 亦 MIT。",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://mrl.cs.nyu.edu/publications/painterly98/cap19.jpg",
+                                                   "caption":  "作者项目页演示图：番茄（painterly 输出）"
+                                               },
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://raw.githubusercontent.com/hertzmann/painterJava/main/images/tomatolayers.jpg",
+                                                   "caption":  "作者参考实现输出：三层笔刷叠加（粗→细）"
+                                               },
+                                               {
+                                                   "kind":  "pdf",
+                                                   "url":  "https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf",
+                                                   "caption":  "SIGGRAPH 1998 论文"
+                                               }
+                                           ],
+                           "fit11days":  "低-中。油画笔触与“水彩海岛”方向不一致；离线算法、无时序，直接搬进实时等距游戏风险大。它的价值是作为“纯渲染、零资产”的对照样本，帮助判断用户到底要“笔触”还是“水彩纸感”。",
+                           "risks":  "① 1998 静态图像算法，无 3D 深度/法线引导；② 运动镜头下笔触会闪烁/沸腾；③ 风格是油画不是水彩；④ Unity 需从零实现 GPU 笔刷系统；⑤ 2:1 等距小尺度下笔触尺寸难调，容易糊细节。",
+                           "sourceAvailable":  "是。官方 Java 参考实现（MIT）+ GPU 课程实现（MIT）。",
+                           "exampleScene":  "无 Unity 示例；Java 程序直接跑 images/tomato83.jpg",
+                           "confidence":  "中高（作者仓库、论文页、License、演示图核实；未运行）"
+                       },
+                       {
+                           "name":  "Digital Inktober 2020 / spite sketches（交叉排线、铜版画、涂鸦排线）",
+                           "author":  "Jaume Sanchez（spite）",
+                           "kind":  "个人 WebGL shader 实验集（可在线运行，MIT）",
+                           "engine":  "WebGL2 / three.js（GLSL）",
+                           "visualSummary":  "35 个可切换的排线/版画实验：交叉排线、patch/scribble 排线、彩色纸底、后期排线、halftone、卡通；同一组 3D 形体（扭曲结、球、Suzanne、Lee Perry 头）在不同排线密度、纸色、颜色分离下呈现铜版画/丝网印/旧教科书插图味。图形感强、对比高、颜色受控；不是水彩，也不是柔和笔触。",
+                           "techniqueSummary":  "GLSL 在 three.js 里做对象空间/屏幕空间 hatching：按光照/深度/法线生成不同方向的排线纹理，叠纸纹与色调；post 系列是屏幕空间后期（cross-hatch、scribble、halftone、blueprint 等）。作者注明部分 demo 未考虑性能，移动端可能慢；WebGL2 GLSL，Safari 需 Technology Preview。",
+                           "assetDependence":  "低-中。效果是程序化排线，纸纹来自 maxpacks 的纸张包（第三方，不在 MIT 范围），模型为第三方（Lee Perry 头 by I-R、Suzanne by Blender Foundation）。这套风格不靠手绘贴图，但需要调排线尺度/纸色/色调映射来适配场景。",
+                           "transferable":  "GLSL 逻辑可翻译成 HLSL/URP 后处理或表面 shader；但 three.js 专用实现不能直接搬进 Unity；纸纹需自备/购买授权。排线属于“版画/插画”路线，与当前水彩概念图差异大，且 2:1 小尺度下高频排线容易闪烁。",
+                           "sourceUrl":  "https://github.com/spite/sketch",
+                           "license":  "MIT（代码）；纸张纹理来自 maxpacks（第三方，需单独授权），模型为第三方。",
+                           "authorMedia":  [
+                                               {
+                                                   "kind":  "image",
+                                                   "url":  "https://raw.githubusercontent.com/spite/sketch/master/snapshots/gallery.jpg",
+                                                   "caption":  "作者 gallery 缩略图：35 个可运行实验"
+                                               },
+                                               {
+                                                   "kind":  "live-demo",
+                                                   "url":  "https://spite.github.io/sketch/post-cross-hatch-i/",
+                                                   "caption":  "可运行 demo：后期交叉排线"
+                                               },
+                                               {
+                                                   "kind":  "live-demo",
+                                                   "url":  "https://spite.github.io/sketch/",
+                                                   "caption":  "总入口：35 个 WebGL 实验"
+                                               }
+                                           ],
+                           "fit11days":  "低-中。它是“版画/排线”这一支，不是水彩；可做旧书插图/铜版画风格的海岛，但和现有概念图的水彩气质冲突。若用户想做“故事书版画”方向，它是现成的可运行参考；否则优先级低。",
+                           "risks":  "① 仅 WebGL2/three.js，非 Unity；② 作者明说不考虑性能，部分 demo 移动端太慢；③ 纸张纹理与模型为第三方，不在 MIT 范围；④ 高频排线在 2:1 等距小物体上会闪烁/摩尔纹；⑤ 风格与当前水彩方向差异大。",
+                           "sourceAvailable":  "是。GitHub spite/sketch（MIT）；35 个 demo 在线可运行。",
+                           "exampleScene":  "无 Unity 示例；35 个 WebGL 页面可直接打开",
+                           "confidence":  "中高（README、在线 demo、仓库、License 核实；未逐页运行全部 demo）"
+                       }
+                   ],
+    "verified":  [
+                     {
+                         "name":  "Flat Kit: Toon Shading and Water",
+                         "author":  "Dustyroom",
+                         "kind":  "商业 Unity 卡通着色/水面整包 shader kit",
+                         "engine":  "Unity 2020.3–6000.x；Built-in/URP；水 shader 仅 URP；HDRP 不支持",
+                         "visualSummary":  "硬边色阶卡通渲染：两级 cel 阴影、干净轮廓描边、渐变雾和风格化水面。Demo 覆盖树岛、海洋、山谷、室内等 13 个场景；配色平涂高饱和，靠明暗分层而不是贴图细节。",
+                         "techniqueSummary":  "逐物体 Stylized Surface uber-shader：单段/多段/曲线色阶、两层 cel、高度渐变、风格化高光/边缘光、法线贴图和 Unity 阴影开关；描边来自逐物体 pass 和/或全屏后处理；雾是后处理 + LightPlane；水是 URP-only 的深度渐变/泡沫/折射 shader。含 13 个 demo、示例模型/材质和共享 presets（数量未核实）。",
+                         "assetDependence":  "Shader 主导但非零资产。Demo 的低模、平涂 albedo、干净法线和配色是专门配的；把 shader 套到 Boat Attack/11days 的 PBR 贴图上，会出现色阶断层和描边噪点。买 kit 不等于买 demo 的低模画风。",
+                         "transferable":  "URP 14 可移植；11days 当前 Built-in 只能走 legacy 路径。本地要做平涂 albedo、简化法线、描边排除 mask；demo 场景风格不迁移。水 shader 仅 URP，海岸要等迁 URP 或另找水面方案。",
+                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368",
+                         "license":  "Unity Asset Store EULA；$39.90；源码许可未声明",
+                         "sourceAvailable":  "未声明。商店页 Technical details 为空；手册、FAQ、release notes 均未说明是否含完整源码。不能把“含源码”当作已核实事实。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/Wanderer.png",
+                                                 "caption":  "作者手册截图：Wanderer demo，描边/渐变雾/LightPlane"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/IslandWithTrees-Scene.png",
+                                                 "caption":  "作者手册截图：Tree Island demo"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/Ocean%20Islands.png",
+                                                 "caption":  "作者手册截图：Ocean Water demo"
+                                             }
+                                         ],
+                         "exampleScene":  "13 个 demo 场景：Valley、Wanderer、Blueprint Grid (Mugs)、Fruit Vase、Tree Island、Room、Retro Cars、Racing Car、Desert、Normal Map Tree、Ocean Water、Pool、Water Vessels。",
+                         "fit11days":  "11days 当前是 Unity 2022.3.27f1c1 + Built-in（GraphicsSettings 的 m_CustomRenderPipeline 为 0），Flat Kit 的 Built-in 路径自 v2.0 起停止开发，实际是 legacy；URP 路径才是主力。因此它更适合 Boat Attack URP 试验，直接进 11days 要接受维护性打折。2:1 等距下描边需按对象/距离淡出，避免密集建筑粘连；水 shader 仅 URP，海岸不能直接用。",
+                         "risks":  "源码是否包含未声明；Built-in 自 v2.0 停更；描边在 2:1 密集建筑会粘连；水仅 URP；移动端未明确验证（11days Android/iPhone 默认 Low/Medium 档）；$39.90；demo 画风不随包。",
+                         "confidence":  "高（价格/兼容/13 个场景已核实；源码、100+ 模型、20+ presets 未核实）"
+                     },
+                     {
+                         "name":  "Unity Toon Shader (UTS)",
+                         "author":  "Unity Technologies",
+                         "kind":  "Unity 官方卡通 shader 包（免费、源码可用）",
+                         "engine":  "Unity 2020.3–2022.3（0.12.0-preview 最低 2021.3）；0.13.0 起最低 6000.0；Built-in/URP/HDRP",
+                         "visualSummary":  "日式 cel：三层颜色（base/1st shade/2nd shade）、清晰双色阴影、可调 feather、高光、rim、MatCap、angel ring、自发光、描边；示例偏角色，平涂干净。",
+                         "techniqueSummary":  "逐材质 toon shader：三张 color map、step/feather、法线、高光、rim、MatCap、自发光、描边 pass、材质转换器；Built-in/URP/HDRP；tessellation 仅 Built-in/HDRP；不是后处理，必须逐材质转换。",
+                         "assetDependence":  "高。动漫观感依赖为它绘制的平涂 base map、手绘 shade map、干净法线和造型比例；把 UTS 套到 PBR 资产上只会得到硬色阶，不会变成动画。环境建筑要重画 color/shade map 和轮廓。",
+                         "transferable":  "0.12.0-preview 可装 2022.3；Built-in 路径最稳；URP 14 未官方声明，需实测。shader 包、描边 pass、材质转换器可移植；Unity-chan 示例资产不迁移。全场景一致 = 逐材质转换 + shade map 制作。",
+                         "sourceUrl":  "https://github.com/Unity-Technologies/com.unity.toonshader",
+                         "license":  "Unity Companion License（源码）；Unity-Chan License（示例资产）；免费",
+                         "sourceAvailable":  "是。GitHub 全源码，含 Built-in/URP/HDRP 示例工程；2022.3 应锁 0.12.0-preview。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://github.com/Unity-Technologies/com.unity.toonshader/raw/master/com.unity.toonshader/Documentation~/images/TPK_04.png",
+                                                 "caption":  "官方仓库 README 场景图（UTS 示例）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://github.com/Unity-Technologies/com.unity.toonshader/raw/master/com.unity.toonshader/Documentation~/images/UTS4Color2.png",
+                                                 "caption":  "官方仓库 README：三色贴图/阴影示例"
+                                             }
+                                         ],
+                         "exampleScene":  "Toonshader_ProjectLegacy、Toonshader_ProjectURP、Toonshader_ProjectHDRP、Toonshader_ProjectURP_ECS、ToonShader_ProjectForwardPlus 等示例工程。",
+                         "fit11days":  "11days 当前 Built-in，可直接走 Built-in 路径；免费、源码可控，性能对中小场景够用。但它是角色优先，建筑需要逐栋 shade map；2:1 远景描边宽度要单独调。若只在 Boat Attack URP 试验，0.12.0-preview 的 URP 14 兼容需实测。",
+                         "risks":  "版本线容易搞错：0.9.x/0.10.x 是 Unity 2020.3，0.11/0.12 是 2021.3，0.13+ 是 Unity 6；2022.3 应锁 0.12.0-preview，不是 0.9.x。URP 14 未官方声明；角色向；环境 shade map 工作量大；描边会脏；Unity-chan 许可只覆盖示例。",
+                         "confidence":  "高（版本线/许可/示例工程已核实；URP 14 未实测）"
+                     },
+                     {
+                         "name":  "MK Watercolor Shader — Painterly Shading",
+                         "author":  "Michael Kremmel (MK)",
+                         "kind":  "商业 painterly/水彩材质 shader",
+                         "engine":  "Unity 2021.3/2022.3；Built-in + URP；HDRP 不支持",
+                         "visualSummary":  "3D 模型呈现为手绘物体：柔和 painterly 明暗、可见笔刷和纸纹、深色描边、颜料化颜色变化；产品图以模型为主，像插画而非写实。",
+                         "techniqueSummary":  "逐材质 painterly shader（产品页称对 models 使用，未提全屏 pass）：柔和 shading、brush/paper 贴图、描边、颜色控制；Built-in + URP。未记录全屏纸纹 overlay；全场景使用 = 逐材质转换。",
+                         "assetDependence":  "极高。画面来自笔刷/纸纹贴图、UV 布局和作者调过的 albedo；直接把 Boat Attack/11days 的 PBR 贴图套上去，只会把原有细节抹成脏块。全场景水彩要重画每个资产的 UV/贴图/配色，不是加一个 shader。",
+                         "transferable":  "shader 可装 2022.3 Built-in/URP；资产管线不迁移。UV 重做、paper/brush map、palette 逐资产制作；不是全局 render pipeline pass，不能统一重绘未修改的场景资产。",
+                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/mk-watercolor-shader-painterly-shading-305846",
+                         "license":  "Unity Asset Store EULA；$59.90；源码许可未声明",
+                         "sourceAvailable":  "未声明。商店页和作者产品页均未提源码；无公开仓库。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-01.jpg",
+                                                 "caption":  "作者产品截图 01：水彩材质模型"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-02.jpg",
+                                                 "caption":  "作者产品截图 02"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-03.jpg",
+                                                 "caption":  "作者产品截图 03"
+                                             },
+                                             {
+                                                 "kind":  "video",
+                                                 "url":  "https://www.youtube.com/watch?v=F53Y1z059FY",
+                                                 "caption":  "作者频道 Michael Kremmel 的预览视频（oEmbed 已确认标题/频道）"
+                                             },
+                                             {
+                                                 "kind":  "demo",
+                                                 "url":  "https://demo.michaelkremmel.de/MKWaterColorWebGL/",
+                                                 "caption":  "作者 WebGL 浏览器 demo"
+                                             }
+                                         ],
+                         "exampleScene":  "作者 WebGL demo + 产品截图/视频；疑似模型展示，不是完整环境场景。",
+                         "fit11days":  "11days Built-in 可直接试，但只适合有意识地做插画风；2:1 距离下笔刷/纸纹和描边会 aliasing，小建筑容易糊。逐物体成本可接受，全场景一致需要重制所有材质。",
+                         "risks":  "逐物体而非全屏；源码是否包含未声明；$59.90；URP 14 映射需实测；全场景 = 大美术工作量；产品页未明确 per-material，per-material 是从“models/材质”措辞推断。",
+                         "confidence":  "中高（视觉/价格/管线已核实；per-material 与源码未明示）"
+                     },
+                     {
+                         "name":  "Fantasy Adventure Environment",
+                         "author":  "Staggart Creations",
+                         "kind":  "商业风格化 PBR 环境资产包",
+                         "engine":  "Unity 2019.3.7+；Built-in + URP；Unity 6 仅 URP；HDRP 不支持",
+                         "visualSummary":  "风格化奇幻森林：手绘树皮/树叶、风吹草和枝条、颜料化颜色变化、三平面悬崖覆盖（雪/沙/草）、雾片、体积光、8K 天空；Demo 是森林山谷，不是海岛。",
+                         "techniqueSummary":  "不是渲染管线，而是成品环境包：自定义植被 shader（风、弯曲、透射光、pigment map）、悬崖三平面投影/覆盖、fogsheet/sunshaft shader、LOD/billboard、GPU instancing；shader 由 Amplify Shader Editor 编写。",
+                         "assetDependence":  "极高，最典型的资产驱动案例。画面 = 模型 + 2K 贴图 + Substance 材质 + 8K 天空 + 手工调 shader；只把 shader 移植到 Boat Attack，得到的是风动画和三平面覆盖，不是森林风格。",
+                         "transferable":  "只有技术（wind、pigment map、triplanar coverage、fogsheet）可借鉴；视觉结果必须导入/重制资产。不是场景级管线替换。三棵棕榈和少量岩石也许能用于海岛，但森林调性会和 11days 冲突。",
+                         "sourceUrl":  "https://assetstore.unity.com/packages/3d/environments/fantasy/fantasy-adventure-environment-70354",
+                         "license":  "Unity Asset Store EULA；$45（不是 $49.50）；资产/Shader 随包；Amplify Shader Editor 用于编辑",
+                         "sourceAvailable":  "包含模型、2K 贴图、Substance 材质、Shader、演示场景和脚本；shader 由 Amplify Shader Editor 编写，改 shader 需 ASE（商店页列为 ASE shaders，未明示硬依赖）。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://staggart.xyz/wp-content/uploads/2017/10/fae_shader_grass.jpg",
+                                                 "caption":  "作者文档：草 shader 预览（风、弯曲、透射光）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://staggart.xyz/wp-content/uploads/2017/07/fae_shader_foliage.jpg",
+                                                 "caption":  "作者文档：树叶 shader 预览（pigment 变化、风）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://staggart.xyz/wp-content/uploads/2017/08/fae_cliffappearance.jpg",
+                                                 "caption":  "作者文档：悬崖覆盖设置"
+                                             },
+                                             {
+                                                 "kind":  "demo",
+                                                 "url":  "https://staggart.xyz/fae-demo/",
+                                                 "caption":  "作者 PC benchmark demo（FAE_Benchmark.rar，154 MB）"
+                                             }
+                                         ],
+                         "exampleScene":  "Forest valley 示例场景 + 154 MB PC benchmark（FAE_Benchmark.rar）。",
+                         "fit11days":  "Built-in + URP 资产包，可导入 11days 做植被/悬崖参考；但官方明示只面向中高端 PC/主机，Mobile/Web 不支持；11days 的 Android/iPhone 默认 Low/Medium 档，资产量和性能都不合适。只借鉴 wind/pigment/triplanar 技术，不要整包导入。",
+                         "risks":  "是美术包不是 renderer；实际 $45；Mobile/Web 不支持；改 shader 需 Amplify Shader Editor；森林风格与海岛不符；93 FPS/+850 benchmark 是 PC 数据，不代表移动端。",
+                         "confidence":  "高（价格/资产/性能已核实；ASE 硬依赖未明示）"
+                     },
+                     {
+                         "name":  "Dorfromantik",
+                         "author":  "Toukana Interactive",
+                         "kind":  "成熟商业游戏（Unity，视觉基准）",
+                         "engine":  "Unity（Wikipedia 确认）；无公开技术栈细节",
+                         "visualSummary":  "手绘棋盘感微缩乡村：柔和草地/田野/森林色块、玩具般建筑、暖光、低饱和但彩色点缀；六边形地块拼成连续景观，理想化田园，不是写实。",
+                         "techniqueSummary":  "公开技术细节很少。Wikipedia 确认 Unity；Steam 描述为 handpainted boardgame feel；未见到自定义渲染管线/shader 的公开说明。可确认的是美术资产与场景布置主导画面，渲染是常规 Unity 光照 + 后处理。",
+                         "assetDependence":  "极高。核心是手绘贴图、模型造型、配色和地块设计；没有这些资产，任何 shader 都复现不了。",
+                         "transferable":  "几乎不能直接迁移；可借鉴配色、光照、相机和“先定目标画面再反推资产清单”的工作流。它说明 11days 想要这种画面，重点在资产制作与摆放，不是再换一个后处理。",
+                         "sourceUrl":  "https://store.steampowered.com/app/1455840/Dorfromantik/",
+                         "license":  "商业游戏，专有；截图/视频版权归 Toukana，不可作为发行资产",
+                         "sourceAvailable":  "无源码；仅有 Steam 商店页、Wikipedia 和采访。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_a49e5fcc5301e8a05a1da7ce233a5377cf680e98.1920x1080.jpg?t=1786951108",
+                                                 "caption":  "Steam 商店页官方截图 1（Toukana 上传）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_5388583373f0895184a83c4db492e6f6dff5af2d.1920x1080.jpg?t=1786951108",
+                                                 "caption":  "Steam 商店页官方截图 2（Toukana 上传）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_2232950021d44e7fab5ca387470d4dd909548080.1920x1080.jpg?t=1786951108",
+                                                 "caption":  "Steam 商店页官方截图 3（Toukana 上传）"
+                                             },
+                                             {
+                                                 "kind":  "video",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/extras/aa693a22f8ab72389f35aa335814842a.mp4?t=1786951108",
+                                                 "caption":  "Steam 商店页内嵌视频（Toukana 上传，内容未逐帧核实）"
+                                             }
+                                         ],
+                         "exampleScene":  "无（商业游戏，无公开示例工程）。",
+                         "fit11days":  "视觉目标最接近（微缩建设经营、斜俯视，非严格 2:1）；技术复用低。最适合用来定“资产需要做到什么程度”，不是定 shader。它证明画面主要来自手绘资产与摆放，不是后处理。",
+                         "risks":  "无源码/无技术拆解；Blender/Affinity 与“Game Developer 采访”本轮未核实（Wikipedia 只确认 Unity）；手绘资产成本高；直接模仿有版权风险；Steam 在中国大陆访问不稳定。",
+                         "confidence":  "中（Unity 已核实；美术工具链未核实；无源码）"
+                     },
+                     {
+                         "name":  "Stylized Water 2",
+                         "author":  "Staggart Creations",
+                         "kind":  "商业风格化水面 shader（URP）",
+                         "engine":  "Unity 2021.3–2023.2；仅 URP；2022.3.62/URP 14 支持",
+                         "visualSummary":  "风格化低多边形水：深浅渐变、染色波峰、岸边泡沫、程序化波型、折射扭曲、太阳高光/焦散、可选平面反射；干净、饱和、可读，适合海岸构图。",
+                         "techniqueSummary":  "透明 forward URP 水 shader，Simple/Advanced：深度渐变颜色、顶点波浪位移、程序化/贴图泡沫、噪声折射、焦散/太阳反射 mask、平面反射 renderer、河流模式、浮力、透明 mask。水面网格密度决定波型质量；顶点色驱动深度/流向。",
+                         "assetDependence":  "中。水 shader 是主体，但需要合适的水面网格、顶点色、海岸深度几何和反射探针/平面反射；它不能修海岸线，也不能给陆地定风格。它是水层，不是全场景画风。",
+                         "transferable":  "shader + planar reflection 可进 URP 14/2022.3；本地要做水面网格、画深度/流向顶点色、设海岸泡沫 mask 和反射范围。demo 海岸资产不迁移。",
+                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/170386",
+                         "license":  "Unity Asset Store EULA；$35；文档允许自由修改源码；商店页未列源码许可",
+                         "sourceAvailable":  "文档写 Source code may be altered freely to suit your needs，可视为含可改源码；但不是 full source included 的正式声明。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://assetstorev1-prd-cdn.unity3d.com/key-image/a47deaca-65d1-439f-b656-d7e846c9fd13.jpg",
+                                                 "caption":  "发行商 Asset Store 主图（Unity CDN）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://staggart.xyz/wp-content/uploads/2020/10/sw2_materialUI.jpg",
+                                                 "caption":  "作者文档截图：水面材质设置"
+                                             }
+                                         ],
+                         "exampleScene":  "商店演示场景（海岸、平面反射、深度泡沫）；具体场景数未在页面核实。",
+                         "fit11days":  "URP-only；11days 当前 Built-in 不能直接用。只适合 Boat Attack URP 水面试验；若 11days 迁 URP，海岸泡沫/深度渐变直接有用。平面反射有成本，按水体范围开或关。",
+                         "risks":  "水 only；URP-only；SW2 是 2021–2023 线（Unity 6 用 SW3）；平面反射仅平面水、VR 不适用、无流水；透明水与描边后处理可能冲突；$35；源码声明是文档间接表述。",
+                         "confidence":  "高（价格/兼容/源码可改性已核实）"
+                     },
+                     {
+                         "name":  "URP Toon Shader（Delt06）",
+                         "author":  "Delt06",
+                         "kind":  "开源工程（MIT，URP toon + 示例场景）",
+                         "engine":  "Unity 2021.3 + URP 12.1.6；Forward only；已停止维护",
+                         "visualSummary":  "赛璐璐卡通：可调色阶、阴影不透明度、albedo、rim/自发光、雾和额外灯光；Demo 有 Forest、Toony Tiny City、Arisa、warrior、fur 和单独 cyberpunk；干净、偏动画，不是手绘水彩。",
+                         "techniqueSummary":  "URP 前向 toon shader（Full/Lite）+ Inverted-hull 描边 Renderer Feature；ramp 阈值/平滑、shadow opacity、additional lights；含完整 demo 工程和场景。",
+                         "assetDependence":  "中高。shader 给出明暗台阶和描边，但 Demo 观感依赖 Quaternius/Supercyan/Inguz 的低模、干净贴图和配色；换成 11days 的手绘贴图/建筑，色阶和描边需重做。",
+                         "transferable":  "MIT 可改；渲染逻辑可迁到 URP 14（需处理 API 差异）。Forest/Tiny City 与等距场景接近，适合先做建筑/道具的统一 toon 化和描边实验。",
+                         "sourceUrl":  "https://github.com/Delt06/urp-toon-shader",
+                         "license":  "MIT（代码）；Demo 第三方资产需逐个核对",
+                         "sourceAvailable":  "是。GitHub 全源码，含 Forest/Tiny City/Arisa/warrior/fur 示例；cyberpunk demo 单独仓库。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://github.com/Delt06/urp-toon-shader/raw/master/Showcase/main.jpg",
+                                                 "caption":  "作者 Showcase：Forest Demo"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://github.com/Delt06/urp-toon-shader/raw/master/Showcase/toony_tiny_city_demo.jpg",
+                                                 "caption":  "作者 Showcase：Toony Tiny City Demo"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://github.com/Delt06/urp-toon-shader-cyberpunk-demo/raw/master/Documentation/screenshot.jpg",
+                                                 "caption":  "作者 Showcase：Cyberpunk Demo（Quaternius 资产）"
+                                             }
+                                         ],
+                         "exampleScene":  "Forest Demo、Toony Tiny City、Arisa、warrior、fur；cyberpunk 单独仓库。",
+                         "fit11days":  "URP-only；11days 当前 Built-in 不能直接用。只适合 Boat Attack URP 试验；Forest/Tiny City 构图接近等距，可作 toon/描边基线；URP 12→14 需改。",
+                         "risks":  "以 URP 12.1.6 开发且不再维护，URP 14 需自行验证/小改；Forward only；Demo 资产版权需逐个核对；只有作者截图，没有作者视频。",
+                         "confidence":  "高（版本/许可/场景已核实）"
+                     },
+                     {
+                         "name":  "KinoAqua",
+                         "author":  "Keijiro Takahashi（Unity Technologies）",
+                         "kind":  "开源工程（Unlicense，URP 全屏水彩后处理）",
+                         "engine":  "URP；tag 3.0.0 = Unity 2022.3；master 4.0 = Unity 6.3 + URP RenderGraph",
+                         "visualSummary":  "把 3D 画面压成水彩：颜色晕染、色块渗化、边缘沉积；README 的截图/GIF 是作者在 Unity 场景上的效果演示。属于全屏滤镜，不是场景资产风格。",
+                         "techniqueSummary":  "URP Renderer Feature（Aqua Effect Feature）+ Camera 上的 Aqua Effect 组件；HLSL 全屏 shader，灵感来自 Florian Berger 的 Shadertoy；支持 overlay/screen/multiply 混合。",
+                         "assetDependence":  "低到中。效果不绑定模型/贴图，任何场景都能套；但水彩是否好看取决于底层画面的明暗分层和色块，且会抹掉细节。README 未说明演示资产。",
+                         "transferable":  "tag 3.0.0 直接用于 2022.3 URP；一个 renderer feature + camera 组件。调参即可 A/B；UI 要在效果之后渲染；效果全局，不能按 biome 分区。",
+                         "sourceUrl":  "https://github.com/keijiro/KinoAqua",
+                         "license":  "Unlicense（公有领域）",
+                         "sourceAvailable":  "是。GitHub 全源码；tag 3.0.0 对 Unity 2022.3；无 demo 场景。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://i.imgur.com/AqIJD8rl.jpg",
+                                                 "caption":  "作者 README 效果截图（imgur）"
+                                             },
+                                             {
+                                                 "kind":  "gif",
+                                                 "url":  "https://i.imgur.com/ZiZ0Avs.gif",
+                                                 "caption":  "作者 README 效果 GIF（imgur）"
+                                             }
+                                         ],
+                         "exampleScene":  "无（仓库无 demo scene，仅 README imgur 图/GIF）。",
+                         "fit11days":  "URP-only；11days 当前 Built-in 不能直接用。只适合 Boat Attack URP 全屏水彩 A/B；2:1 等距细节多，强度过高会糊掉建筑/道路边界，需低强度或局部 mask。",
+                         "risks":  "master 4.0 要 Unity 6.3/URP RenderGraph，必须用 3.0.0 tag；无示例场景；作者注明未优化、移动端可能慢；imgur 在中国大陆可能不可达；全屏效果可能损害 UI 可读性。",
+                         "confidence":  "高（tag/许可/无场景已核实）"
+                     },
+                     {
+                         "name":  "Watercolor – Art Painting Stylization Effect (Watercolor Fx)",
+                         "author":  "NullTale",
+                         "kind":  "全屏水彩后处理（Asset Store + itch）",
+                         "engine":  "仅 URP；Asset Store 列 2022.3.17 / 6000.0.22；itch 称支持 RenderGraph/Unity 6",
+                         "visualSummary":  "整帧水彩：纸纹、颜料渗化、笔刷状边缘过渡、基于深度的色相偏移和动态“活画”运动；作者 GIF 显示 3D 场景化成水彩笔触。",
+                         "techniqueSummary":  "URP 全屏后处理 renderer feature：图像空间边缘/笔触/纸纹处理，边缘、饱和度、深度色相控制，动画颜料流动；不改逐物体材质。",
+                         "assetDependence":  "资产层面为零——它过滤已渲染画面。这也是局限：不能创造手绘细节，会抹掉噪声贴图；底层 PBR 材质仍然透出来。它是帧处理，不是美术方向。",
+                         "transferable":  "纯管线级：相机上一个 renderer feature，Boat Attack 最便宜的 A/B。本地只调参；UI 必须在效果之后渲染；效果是全局的，不能按 biome 分区。",
+                         "sourceUrl":  "https://assetstore.unity.com/packages/package/339380",
+                         "license":  "Unity Asset Store EULA；$14.99；itch 标 Free 但无许可说明；源码未声明",
+                         "sourceAvailable":  "无公开仓库；Asset Store 页未提源码；itch 页标 Free，但本轮未看到下载按钮或许可说明，不能确认有可下载的 free build。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "gif",
+                                                 "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU4NjAwMy5naWY=/original/19p8CF.gif",
+                                                 "caption":  "作者 itch 页面 GIF：3D 场景全屏水彩"
+                                             },
+                                             {
+                                                 "kind":  "gif",
+                                                 "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU4NjM1MC5naWY=/original/85f90t.gif",
+                                                 "caption":  "作者 itch 页面 GIF：颜料/纸纹运动变体"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU5MDI3NC5wbmc=/original/UXO2XS.png",
+                                                 "caption":  "作者 itch 页面截图 1"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://img.itch.zone/aW1hZ2UvMzk1NTMxOS8yMzU5MDI3My5wbmc=/original/gCVihx.png",
+                                                 "caption":  "作者 itch 页面截图 2"
+                                             }
+                                         ],
+                         "exampleScene":  "作者 itch 页 6 张媒体展示 3D 场景套全屏水彩；无示例工程。",
+                         "fit11days":  "URP-only；11days 当前 Built-in 不能直接用。只适合 Boat Attack URP 快速看水彩方向；2:1 等距会降低建筑边缘可读性，动画还可能闪烁；许可/源码不清，不能作为发行依赖。",
+                         "risks":  "许可/源码不清；itch 标 Free 但无下载按钮/许可说明；Asset Store $14.99；URP 14/2022.3 支持来自商店页；全屏开销；可读性损失；不是美术方向解决方案。",
+                         "confidence":  "中（价格/管线已核实；许可/源码/free build 未核实）"
+                     },
+                     {
+                         "name":  "Genshin Impact",
+                         "author":  "miHoYo / HoYoverse（Cognosphere Pte. Ltd.）",
+                         "kind":  "商业开放世界游戏（Unity）+ 公开卡通渲染实现参考",
+                         "engine":  "Unity；miHoYo 自研渲染管线（shader 未公开）",
+                         "visualSummary":  "高调动漫赛璐璐：饱和的青玉与蓝绿地表、浅色手绘天空、干净剪影、分级明暗加柔和渐变、强边缘光与风格化高光。角色脸部用 SDF 阴影与手绘 ramp 贴图；环境为手绘贴图加距离雾、泛光与风格化云。环境基本无描边，整体像插画化 3D，不是漫画墨线。",
+                         "techniqueSummary":  "实机渲染器为 miHoYo 私有：ramp 卡通光照，lightmap/specular/AO 分通道；SDF 面部阴影；rim 与风格化高光；风场草；自定义天空、云、雾与后处理。观感主要由资产决定：手绘 ramp/LUT、面部法线、角色模型、环境贴图与天空盒。公开代码不是游戏 shader：Unity Toon Shader（UTS）是 Unity 官方包，0.12.0-preview 的 package.json 最低 Unity 2021.3；0.13.0-preview 起（含 0.13.4）最低 Unity 6000.0。kaze-mio/UnityGenshinToonShader 是 MIT 的 URP 角色向复刻。",
+                         "assetDependence":  "很高（估计 65-75% 美术资产，25-35% shader 与后处理）。shader 移植只能得到分级明暗、边缘光与描边；得不到 Genshin 的手绘 ramp、面部法线、模型与环境资产；缺资产时只是通用卡通渲染。",
+                         "transferable":  "管线可迁移：ramp/toon 光照、rim 与风格化高光、描边、bloom 与调色；SDF 面部阴影可用于琪拉立绘。需原创美术：ramp 贴图、面部法线、环境 albedo 与模型。Unity 2022.3/URP 14 上应锁 UTS 0.12（最低 2021.3）或用 URP 原生 toon shader；UTS 0.13.0 起仅支持 Unity 6000.0。",
+                         "sourceUrl":  "https://genshin.hoyoverse.com/en/",
+                         "license":  "游戏、shader 与资产：专有，无授权。Unity Toon Shader 源码：Unity Companion License（非开源）。Unity-chan 示例资产：Unity-Chan License。kaze-mio URP shader：MIT。",
+                         "sourceAvailable":  "Unity Toon Shader：https://github.com/Unity-Technologies/com.unity.toonshader（Built-in/URP/HDRP 示例工程；0.12.0-preview 最低 Unity 2021.3，0.13.0+ 最低 6000.0；LICENSE.md 为 Unity Companion License）。社区 URP 原神 shader：https://github.com/kaze-mio/UnityGenshinToonShader（MIT，角色向；仓库仅 9 个文件与 2 张图，无场景；角色示例在单独仓库 NahidaRenderProject）。miHoYo 的 shader、模型、贴图均未公开。",
+                         "exampleScene":  "UTS 仓库含 Built-in/URP/HDRP 多个示例工程（Toonshader_ProjectLegacy/URP/HDRP 等）；kaze-mio 仓库本身无场景，角色示例见 NahidaRenderProject。无 Genshin 环境场景或授权资产。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/8e/55/72/8e557205-b1b4-5862-07a8-ee6c2108d4db/EN-1.jpg/1290x2796bb.jpg",
+                                                 "caption":  "官方 App Store 商店图 1（发行商 Cognosphere，1290×2796 原图）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/c9/88/b5/c988b51e-42f9-c020-4675-7abab2766aa3/2.jpg/1290x2796bb.jpg",
+                                                 "caption":  "官方 App Store 商店图 2（发行商 Cognosphere）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/c8/97/2c/c8972c73-1c2d-e4eb-8a96-eca72830b3ec/bb6c4f66-e823-44fa-a5bc-57a02a573516_EN-2.jpg/1290x2796bb.jpg",
+                                                 "caption":  "官方 App Store 商店图 3（发行商 Cognosphere）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4c/1f/7a/4c1f7aa7-5209-0368-2ecb-815adba4c1dc/eeadfb7c-4aa9-4f15-8f72-bc3b57fef769_EN-2.jpg/1290x2796bb.jpg",
+                                                 "caption":  "官方 App Store 商店图 4（发行商 Cognosphere）"
+                                             }
+                                         ],
+                         "fit11days":  "中。可读性：卡通分级能把建筑与地形分开。性能：RTX 4060 不构成约束。一致性：原神动漫风与海岛水彩概念冲突，需要重绘全部资产；只换 shader 不会统一画面。",
+                         "risks":  "shader 移植不等于画风复现，真实门槛是美术成本。UTS 0.12 是 preview，URP 14 兼容性未验证；0.13+ 需 Unity 6。社区原神 shader 偏角色且常假设提取资产，有授权风险。同扫描的 BOTW/TOTK（同卡通家族，无公开 shader，资产量更大）、GGXrd/Hi-Fi Rush（法线编辑角色阴影，不可迁移到环境）、Sea of Stars（2D 像素）未单列候选。",
+                         "confidence":  "中"
+                     },
+                     {
+                         "name":  "Sable",
+                         "author":  "Shedworks（开发），Raw Fury（发行）",
+                         "kind":  "商业开放世界游戏（Unity）+ 商业 URP 风格化插件参考",
+                         "engine":  "Unity；Shedworks 自定义 shader（未公开）",
+                         "visualSummary":  "莫比斯式平涂加线：无贴图低模台地、岩石与遗迹；细黑描边、粗细变化；赭石、沙、铁锈与灰蓝的沙漠色；硬阳光与清晰阴影；开阔空景与极简 UI。造型与剪影撑画面，几乎没有纹理细节。",
+                         "techniqueSummary":  "Unity 加自定义 shader：多为平涂/unlit 颜色加逐物体渐变、屏幕空间或反向外壳描边、强方向光、渐变雾、风格化天空；环境为手工低模。实机 shader 未公开；最接近的公开近似是 Flat Kit（商业 URP/Built-in toon、描边、水、渐变雾）与 colesloow/moebius_shaders（Unity 6 URP Shader Graph 描边、排线、色阶）。",
+                         "assetDependence":  "低-中（估计 55-65% 渲染器与剪影/美术方向，35-45% 资产）。贴图极少；观感依赖模型形状、镜头构图与克制的线宽，而非手绘贴图。",
+                         "transferable":  "管线可迁移：平涂/toon 颜色、屏幕空间描边、渐变雾与水；Flat Kit 支持 Unity 2020.3–6000.6、Built-in 与 URP，含 URP 指南与 13 个演示场景，可在 2022.3/URP 14 上作为近似落地。需原创美术：低模剪影建模与构图。2:1 等距距离下描边宽度需按屏幕尺寸调，否则小建筑会噪。",
+                         "sourceUrl":  "https://store.steampowered.com/app/757310/Sable/",
+                         "license":  "游戏与实机 shader：专有。Flat Kit：$39.90（Asset Store 页面标价），购买许可为 Single Entity / Multi Entity，资产许可类型标注为 Extension Asset，适用 Standard Unity Asset Store EULA。colesloow/moebius_shaders：未提供 LICENSE（默认保留所有权利，仅可研究）。",
+                         "sourceAvailable":  "Flat Kit：https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368 ；手册：https://flatkit.dustyroom.com/ ；Moebius shader 研究：https://github.com/colesloow/moebius_shaders（Unity 6 URP）。Sable 的 shader 与场景未公开（未发现）。",
+                         "exampleScene":  "Flat Kit 描述称含 13 个演示场景、100+ 模型（含纹理与预设；页面未给预设数量），手册列出的场景为 Valley、Wanderer、Blueprint Grid、Fruit Vase、Tree Island、Room、Retro Cars、Racing Car、Desert、Normal Map Tree、Ocean Water、Pool、Water Vessels；moebius_shaders 含 MoebiusScene.unity 与 SampleScene。无 Sable 场景。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_f7cf5d40340dfcfc534daff63be314fdbb9e6817.1920x1080.jpg?t=1792068075",
+                                                 "caption":  "Steam 商店截图 01（Shedworks / Raw Fury）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_dbe1b07f58393b56c20e9ac031442e1e161fa989.1920x1080.jpg?t=1792068075",
+                                                 "caption":  "Steam 商店截图 02（Shedworks / Raw Fury）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_cad83dc56ce2d4e690df7d31eac8346db25baa9d.1920x1080.jpg?t=1792068075",
+                                                 "caption":  "Steam 商店截图 03（Shedworks / Raw Fury）"
+                                             },
+                                             {
+                                                 "kind":  "trailer",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/extras/840cdb624bd37b3f5e4e3bf69302344b.mp4?t=1792068075",
+                                                 "caption":  "Sable 发售预告片（Steam 托管 MP4，app 757310）"
+                                             }
+                                         ],
+                         "fit11days":  "中-高。可读性：平涂加线给建筑强剪影，但屋顶与墙体差异需靠明度而非贴图。性能：便宜，URP 友好。一致性：色调与雾可调到水彩概念，但重描边可能偏漫画而非手绘。",
+                         "risks":  "Sable shader 未公开；Flat Kit 只是近似且自带风格。描边会压平建筑内部，在等距管理视角下变乱。莫比斯构图依赖宽阔远景与镜头角度，固定等距相机没有。Flat Kit 为 Single/Multi Entity 许可（不是按座位），购买前确认实体范围；moebius_shaders 面向 Unity 6 URP，2022.3 需移植，且无许可证不能直接商用。",
+                         "confidence":  "高"
+                     },
+                     {
+                         "name":  "Okami HD（Ōkami）",
+                         "author":  "Clover Studio / Capcom；2012 PS3 HD 重制由 Capcom 与 HexaDrive 合作；2017 PC/PS4/XB1 版由 Capcom 发行，Wikipedia 记为 Buzz Co. 与 Vingt et un Systems 参与开发",
+                         "kind":  "商业游戏（水墨赛璐璐；仅视觉参考）",
+                         "engine":  "Clover 自研引擎（PS2）；2012/2017 HD 重制",
+                         "visualSummary":  "和纸上的水墨：粗细变化的黑笔触描边、水彩晕染、留白纸边、全屏羊皮纸颗粒、高对比的黑/红/青绿点缀、赛璐璐形体。世界像会动的日本绘卷；笔触是作者画出的痕迹，不是均匀描边。",
+                         "techniqueSummary":  "3D 赛璐璐加手绘毛笔笔触贴图、墨线描边与全屏羊皮纸滤镜（Wikipedia 开发段确认）。团队从写实渲染转向浮世绘/水墨赛璐璐，部分出于 PS2 性能与风格。无公开渲染器、shader 或示例场景；未检索到 GDC 技术拆解。纸/墨滤镜是唯一屏幕空间组件；笔触来自贴图与模型美术。",
+                         "assetDependence":  "极高（估计 80%+ 为手绘笔触贴图、模型与动画；羊皮纸滤镜只占小部分）。shader 移植无法生成笔触。",
+                         "transferable":  "管线可迁移：纸纹、墨线描边、低饱和水洗调色，可做成 URP 后处理。需原创美术：每栋建筑、地形与道具的毛笔笔触贴图。现实的第一步是在现有资产上叠纸纹与水洗滤镜，而不是整体换风格。",
+                         "sourceUrl":  "https://store.steampowered.com/app/587620/Okami_HD/",
+                         "license":  "Capcom 专有；无公开 shader、资产或源码。",
+                         "sourceAvailable":  "无。Wikipedia 开发段引用 IGN、1UP 等访谈；无渲染器技术拆解或示例场景。",
+                         "exampleScene":  "无；只有成品游戏。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_3da8f9bf08227a90ecf03819f391a49ba18d521a.1920x1080.jpg?t=1733787035",
+                                                 "caption":  "Steam 商店截图 01（Capcom）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_21797469f5b8a59e5013944931b111b39af37401.1920x1080.jpg?t=1733787035",
+                                                 "caption":  "Steam 商店截图 02（Capcom）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_71f6af1f989df2aa6bc4e07a9ae407609c264b2e.1920x1080.jpg?t=1733787035",
+                                                 "caption":  "Steam 商店截图 03（Capcom）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/587620/ss_cd53a4f4e19997789b43d4ffbfae495a338da93e.1920x1080.jpg?t=1733787035",
+                                                 "caption":  "Steam 商店截图 04（Capcom）"
+                                             },
+                                             {
+                                                 "kind":  "trailer",
+                                                 "url":  "https://video.akamai.steamstatic.com/store_trailers/587620/137520/6b99519d3692c6e2b270a23f6d19d90ca46e01b4/1750556998/hls_264_master.m3u8?t=1513107700",
+                                                 "caption":  "Okami HD 发售预告（Steam HLS 流，app 587620）"
+                                             }
+                                         ],
+                         "fit11days":  "审美与海岛水彩概念契合度高，技术契合度低。可读性：重墨线在玩法距离下可能伤害小建筑。性能：后处理便宜；成本在贴图内存与美术工时。一致性：纸纹叠层能统一混合资产，但笔触贴图必须专门制作。",
+                         "risks":  "画面主要靠手绘资产；没有专门笔触美术，结果只是卡通渲染加纸滤镜。无公开实现或源码。许可为专有。Dordogne 作为 3D 水彩替代被扫描，但无公开技术拆解且完全靠贴图，故作为冗余省略。",
+                         "confidence":  "中"
+                     },
+                     {
+                         "name":  "A Short Hike",
+                         "author":  "Adam Robinson-Yu（adamgryu）",
+                         "kind":  "商业游戏（Unity）+ 开发者自述美术/技术拆解",
+                         "engine":  "Unity",
+                         "visualSummary":  "低分辨率 3D 像素画：硬像素边缘、关闭抗锯齿、敦实剪影、平涂一致光照、柔和暗描边、秋色盘（取自加拿大盾地照片）、轻雾与暖调色。等距风格镜头框住海岛公园；粗像素让植被与地形读成绘画块面。",
+                         "techniqueSummary":  "Unity；低内部渲染分辨率加点采样放大、关闭 AA；自定义 shader 让阴影保持平、一致；后处理加雾、边缘检测与调色；模型为简单低模/体素化；像素大小可调。开发者 PlayStation Blog 亲述 flat cohesive shading and no anti-aliasing、软描边、像素可调；Wikipedia 补充自定义阴影 shader 与后处理。无公开 shader 或工程源码。",
+                         "assetDependence":  "中（估计 55-65% 管线，35-45% 美术简化与调色）。贴图极少；观感主要是渲染器加克制的低细节模型。",
+                         "transferable":  "管线可迁移：渲染缩放、点过滤、平涂 toon 光照、柔和描边、雾与调色；可在 URP 14 实现，无需新贴图，兼容现有低模海岛。仍需原创美术调整：简化模型精度与调色板；UI 与文字必须原生分辨率。相机为等距风格跟随（Cinemachine 动态相机），评论者反馈不可旋转，不是严格固定相机。",
+                         "sourceUrl":  "https://www.ashorthike.com/",
+                         "license":  "专有；无源码、shader 或资产授权。",
+                         "sourceAvailable":  "开发者自述：https://blog.playstation.com/2021/08/05/crafting-a-tiny-open-world-a-look-behind-the-scenes-at-the-creation-of-a-short-hike/ ；技术摘要：https://en.wikipedia.org/wiki/A_Short_Hike ；无仓库、插件或示例场景。",
+                         "exampleScene":  "无；成品游戏即参考。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_f2123fea859e299736a3e99d130238c784d53e75.1920x1080.jpg?t=1777758958",
+                                                 "caption":  "Steam 商店截图 01（adamgryu）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_0e864bf975bb71f238de6861fc8fd3d6ed6e4ce8.1920x1080.jpg?t=1777758958",
+                                                 "caption":  "Steam 商店截图 02（adamgryu）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_a22817e259c4220cad0c25db315f417b6d3641b8.1920x1080.jpg?t=1777758958",
+                                                 "caption":  "Steam 商店截图 03（adamgryu）"
+                                             },
+                                             {
+                                                 "kind":  "trailer",
+                                                 "url":  "https://www.youtube.com/watch?v=xL1UEDE_Jfw",
+                                                 "caption":  "A Short Hike 公布预告 PS4（PlayStation 官方频道，oEmbed 核实）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://live.staticflickr.com/65535/51356510837_5e832701e0_h.jpg",
+                                                 "caption":  "PlayStation Blog 开发者文章内嵌图（Flickr 托管，已核实嵌于原文）"
+                                             },
+                                             {
+                                                 "kind":  "gif",
+                                                 "url":  "https://www.ashorthike.com/images/gif1.gif",
+                                                 "caption":  "官网动图预览 1"
+                                             }
+                                         ],
+                         "fit11days":  "高。Unity、等距、海岛，且是便宜的管线改动；但“无需新美术”过于乐观：无需重贴图，仍需统一低模精度与调色板，并保证 UI 原生分辨率。可读性：像素化会糊小建筑与图标；可调像素大小与原生 UI 缓解。性能：很便宜。一致性：复古像素可能读成像素画而非水彩概念。",
+                         "risks":  "低分辨率渲染可能伤害经营游戏可读性与 UI 清晰度。风格是复古像素，不是水彩。无源码；自定义平面阴影 shader 需重写，工程量小。相机与户外远景不同于经营 HUD。",
+                         "confidence":  "高"
+                     },
+                     {
+                         "name":  "Tiny Glade",
+                         "author":  "Pounce Light（Anastasia Opara、Tomasz Stachowiak）",
+                         "kind":  "商业立体模型建造器（自研引擎）；美术方向参考",
+                         "engine":  "自研 Bevy（Rust）分支；Vulkan；compute shaders",
+                         "visualSummary":  "粉彩微缩模型：柔桃色与奶油色石材、鼠尾草绿草地、圆润手绘剪影、密集程序化细节（砖、藤蔓、羊、萤火虫）、暖低阳、柔和环境光遮蔽、轻 bloom、去饱和阴影。像小实体模型：无描边、无可见平铺纹理、高舒适对比。",
+                         "techniqueSummary":  "自研 Bevy/Rust 分支（ECS 为基础），渲染从 OpenGL 迁到 Vulkan；大量 compute shader；自定义 Vulkan 管线覆盖资产与贴图创作到全部渲染 pass，CPU/GPU 实时生成墙体、窗、屋顶、门、楼梯、桥、抬高与支撑。建造由多条手工编写的生成规则/生成器组成，实时组装与形变几何。无公开源码；资产即程序化规则，由开发者手工编写。",
+                         "assetDependence":  "引擎驱动，非贴图驱动（估计 80%+ 为自研程序化引擎与几何规则，约 20% 美术方向）。传统贴图与模型极少；成本在工程，不在绘画。",
+                         "transferable":  "视觉原则可迁移：柔和环境光遮蔽、粉彩盘、微缩构图、高细节剪影。生成器与渲染器不可迁移；移植到 URP 意味着重建程序化建筑生成与部分自定义渲染器，不是导入 shader。",
+                         "sourceUrl":  "https://store.steampowered.com/app/2198150/Tiny_Glade/",
+                         "license":  "专有；自研引擎与生成器未发布。Bevy 本身 MIT/Apache，但游戏分支未公开。",
+                         "sourceAvailable":  "技术访谈：https://80.lv/articles/exclusive-tiny-glade-developers-discuss-bevy-proceduralism-publishers-cozy-games ；引擎摘要：https://en.wikipedia.org/wiki/Tiny_Glade ；无源码、插件或示例场景。",
+                         "exampleScene":  "Steam 演示 appid 2932580 仍在架（2026-12-12 核实；页面名 Tiny Glade Demo，发布 2024-05-30）。无示例场景。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_1a98b0d5e8111f100b3ececda8f682333337e3cb.1920x1080.jpg?t=1794648953",
+                                                 "caption":  "Steam 商店截图 01（Pounce Light）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_6a8c7a510715796a659bd9fd828cc02cf73e11de.1920x1080.jpg?t=1794648953",
+                                                 "caption":  "Steam 商店截图 02（Pounce Light）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_c9086858afd32f9c2bd49c164ddc2494af1e7f31.1920x1080.jpg?t=1794648953",
+                                                 "caption":  "Steam 商店截图 03（Pounce Light）"
+                                             },
+                                             {
+                                                 "kind":  "screenshot",
+                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2198150/ss_83248b45f1431127f94ab7bcfc246e5efb26848e.1920x1080.jpg?t=1794648953",
+                                                 "caption":  "Steam 商店截图 04（Pounce Light）"
+                                             },
+                                             {
+                                                 "kind":  "trailer",
+                                                 "url":  "https://video.akamai.steamstatic.com/store_trailers/2198150/741058/2a1e922ec1b8dcd165946ccd3184f46275b5a541/1750809548/hls_264_master.m3u8?t=1723747224",
+                                                 "caption":  "Tiny Glade 发售日预告（Steam HLS 流，app 2198150）"
+                                             }
+                                         ],
+                         "fit11days":  "视觉亲和度高（微缩建造器、舒适海岛色盘），技术契合度低：不是 Unity，且无可移植资产。可读性：对建造游戏极好。性能：自研引擎高效，但除非重建否则无关。一致性：采用它等于做渲染器加 PCG 项目，不是管线迁移。",
+                         "risks":  "引擎不匹配且无源码；截图显示的是 shader 无法复刻的自研 PCG 系统。范围爆炸风险高；只作为光照与色盘的美术方向目标。",
+                         "confidence":  "高"
+                     },
+                     {
+                         "name":  "Sumi-e in 3D（Forgotten Colors 游戏 shader 源码）",
+                         "author":  "Bennett Poh（bentoBAUX；Forgotten Colors 团队的美术/技术美术与 shader 作者；游戏为团队项目，Felipe Lucas 任团队负责人）",
+                         "kind":  "Unity 游戏实际 shader 源码 + URP 示例场景（水墨；游戏 Forgotten Colors 开发中）",
+                         "engine":  "Unity 2022.3.60f1 / URP 14.0.12（ProjectVersion.txt 与 manifest.json 核实）",
+                         "visualSummary":  "水墨绘本感：墨色渐变的房子、大量留白、纸面颗粒、低饱和庭院；Feature 图中粉色枫树形成“墨色加一点彩色”的对比。没有描边线稿，明暗是两段式渐变（可调分界、厚度、线性或缓动），像手工印在纸上。",
+                         "techniqueSummary":  "作者开发日志：最终方案 unlit，基于所选坐标空间（texCoord.y，可切 generated/object/UV/world）的两段式渐变（分界位置、厚度、线性或缓动），暗部 tint 乘基础贴图，再叠纸纹；没有描边 pass、没有笔触渲染、不用光照与阴影。第一版用 Voronoi 噪声替换法线扰动 Blinn-Phong 再色阶化，被弃用。静态合批合并父层级会让 generated 坐标按整对象计算，导致部分材质丢失渐变；作者建议逐子物体设 Static，但当时赶 Gamescom 未做。",
+                         "assetDependence":  "极高，正是用户担心的类型。观感来自建模（房子、枫树）、基础贴图、按情绪做的多套材质变体、纸纹、构图与配色；shader 本身极简。把 shader 搬到 Boat Attack 不会出现粉色枫树和纸感，只会得到平淡的两段色阶。",
+                         "transferable":  "shader 为 MIT，且是 Unity 2022.3/URP 14，可直接移植到 11days；但要复现画面需重做美术：建筑与植被贴图、纸纹、材质变体、配色；unlit 会丢动态阴影，2:1 等距下建筑前后遮挡需假 AO 或接触阴影补。属于“保留原有美术制作方式”的研究对象，不是全局管线替换。",
+                         "sourceUrl":  "https://github.com/bentoBAUX/Sumi-e-in-3D",
+                         "license":  "MIT（仓库代码，© 2025 Bennett Poh）；Forgotten Colors 游戏画面与美术资产版权归团队，不在 MIT 范围。",
+                         "sourceAvailable":  "是。完整 Unity 2022.3.60f1 / URP 14.0.12 工程（shader、First Approach 与 Second Approach 两个演示场景、URP 设置、纸纹等）；含少量演示资产（3 个 fbx、4 个材质、4 张 png），不含 Forgotten Colors 完整游戏资产。",
+                         "exampleScene":  "Assets/Scenes/First Approach.unity、Second Approach.unity（GitHub 树核实）；shader 源码在 Assets/Shaders/Sumi-e/First Approach.shader 与 Second Approach.shader。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://raw.githubusercontent.com/bentoBAUX/Sumi-e-in-3D/master/Assets/Images/Feature.png",
+                                                 "caption":  "作者仓库 Feature 图（Forgotten Colors 场景）"
+                                             },
+                                             {
+                                                 "kind":  "gif",
+                                                 "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/new%20shader/second-approach-demo.gif",
+                                                 "caption":  "作者开发日志动图：第二版 shader 演示"
+                                             },
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/previews/house.png",
+                                                 "caption":  "作者开发日志预览图：房子"
+                                             },
+                                             {
+                                                 "kind":  "devlog",
+                                                 "url":  "https://bentobaux.github.io/posts/forgotten-colors-capturing-sumi-e-in-3d/",
+                                                 "caption":  "作者开发日志：shader 方案与美术资产拆解（关键证据）"
+                                             },
+                                             {
+                                                 "kind":  "page",
+                                                 "url":  "https://felipe-lucas.itch.io/forgotten-colors",
+                                                 "caption":  "Forgotten Colors 游戏页（团队项目，作者列表含 bentoBAUX；状态 In development）"
+                                             }
+                                         ],
+                         "fit11days":  "视觉契合度最高：房子、庭院、枫树几乎就是 11days 的海岛村庄题材，纸感水墨能与现有水彩概念图接上。但它不是装个 shader，而是按这个美术方向重做资产；适合作为需要美术投入的方向候选，先看用户是否认可画风。",
+                         "risks":  "① unlit 无光照与阴影，等距叠放建筑层次会弱；② generated/纹理空间 Y 渐变依赖网格与 UV，静态合批会坏（作者已验证，逐子物体 Static 可缓解）；③ 好看主要靠资产，换场景不复现；④ 仓库只有 shader 与两个演示场景加少量演示资产，不含游戏完整资产；⑤ 两段色阶在 2:1 小尺寸下可能显平。游戏尚在开发中，非已发行成品。",
+                         "confidence":  "高（仓库、Unity/URP 版本、License、作者开发日志、画面均核实；未运行）"
+                     },
+                     {
+                         "name":  "MNPR（Maya Non-Photorealistic Rendering）",
+                         "author":  "Santiago E. Montesdeoca（NTU Singapore / Artineering）",
+                         "kind":  "学术研究框架（开源原型，Maya 插件；实时水彩、油画、炭笔）",
+                         "engine":  "Autodesk Maya 2016.5+（Viewport 2.0；C++ 插件 + Python UI + HLSL/GLSL）",
+                         "visualSummary":  "同一低多边形场景可切换水彩、油画、炭笔：水彩版有纸纹、颜料沉积、干笔、边缘加深，色调柔和偏灰；油画版是厚涂与刮痕；炭笔版黑白。演示对比明显，画面接近手绘插画，且是 3D 场景实时出图。",
+                         "techniqueSummary":  "对象空间 shader 把四类风格参数写进 stylization map（每通道语义：pigment/substrate/edge/abstraction，R/G/B 分工），再由图像空间 filter 链做水彩：颜料湍流、颜色渗化、边缘加深、纸张变形与颗粒、substrate lighting；支持对象空间 dry-brush、gaps and overlaps、dilution。核心是把“颜料、纸张、边缘、抽象”拆成语义通道，使同一套控制映射到不同画风。论文获 Expressive 2018 Best Paper。",
+                         "assetDependence":  "中。效果是渲染驱动的（纸纹、渗化、干笔由算法生成），但演示用低多边形模型加较平底色；Baba Yaga 模型为第三方（by Inuciian）。换写实资产效果仍会作用，但观感取决于输入明度、法线、深度和纸纹参数。",
+                         "transferable":  "不能直接进 Unity：框架是 Maya 插件（2016.5+，稳定版面向 Maya 2017/2018），需 Maya SDK 与 CMake。可迁移的是思路与 HLSL：对象空间 stylization map 做成 URP 额外 pass，filter 链写成 Renderer Feature；这是数周级重写，不是下载即用。",
+                         "sourceUrl":  "https://github.com/semontesdeoca/MNPR",
+                         "license":  "MIT（LICENSE 为自定义文件头 + 两份 MIT 声明（NTU 与作者），GitHub 因此显示 Other）。生产版 MNPRX 为商业产品（README 指向的 artineering.io/projects/MNPRX 现已 404，当前是否仍在售未能核实）。",
+                         "sourceAvailable":  "是（原型）。GitHub semontesdeoca/MNPR；生产版 MNPRX 非开源且页面 404。",
+                         "exampleScene":  "无 Unity 示例；Maya 插件仓库含 install.mel、presets/styles、textures、shaders。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://cdn.prod.website-files.com/62601097610537943c391d85/629f936f8165b2fbc888aa8a_expressive2018.jpg",
+                                                 "caption":  "作者研究页图：水彩/油画/炭笔对比（Baba Yaga 模型 by Inuciian，页面标注）"
+                                             },
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://cdn.prod.website-files.com/62601097610537943c391d85/626db7b2e402f5eca30a1160_watercolor.jpg",
+                                                 "caption":  "作者站点 CDN 的静物水彩演示图（线上页面未标注具体出处）"
+                                             },
+                                             {
+                                                 "kind":  "video-channel",
+                                                 "url":  "https://www.youtube.com/@artineering",
+                                                 "caption":  "作者工作室 Artineering 的 YouTube 频道（MNPR 演示视频所在）"
+                                             },
+                                             {
+                                                 "kind":  "research-page",
+                                                 "url":  "https://artineering.io/publications/mnpr",
+                                                 "caption":  "Expressive 2018 论文页面（Best Paper，含实现与用户研究说明）"
+                                             }
+                                         ],
+                         "fit11days":  "方向参考价值高、直接落地价值低：它证明低多边形 3D 加纸纹水彩可以实时出接近手绘的画面，正是 11days 想要的路线；但 Maya 插件不能进 Unity，想用得按它的语义自己写 URP 版本，工作量以周计。",
+                         "risks":  "① Maya 2016.5+/2017/2018 原型，构建需 Maya SDK 与 CMake，旧工具链；② 不能进 Unity；③ 生产版 MNPRX 页面 404，商业授权状态未确认；④ 演示资产为第三方，不能直接商用（Baba Yaga 模型许可未注明）；⑤ 重写为 URP 需对象空间多通道与全屏 filter，工程量大；⑥ 旧仓库维护有限（最后 push 2019-07）。",
+                         "confidence":  "中高（License、页面、画面、文档核实；Maya 原型未运行）"
+                     },
+                     {
+                         "name":  "Painterly Rendering with Curved Brush Strokes of Multiple Sizes（SIGGRAPH 1998）",
+                         "author":  "Aaron Hertzmann",
+                         "kind":  "学术论文参考实现（图像空间油画笔触）",
+                         "engine":  "Java 桌面参考实现（painterJava）；另有 2004 UNC 课程 OpenGL GPU 实现（msmolens/painterly-rendering，已归档）",
+                         "visualSummary":  "把照片重绘成油画：明显弯曲笔刷、由粗到细多层叠加、色块概括、细节被笔触吞掉。作者项目页的番茄图：手和番茄是大块暖色笔触、背景冷色笔触，远看是画、近看是刷痕。是油画笔触，不是水彩晕染。",
+                         "techniqueSummary":  "核心：多层不同尺寸的弯曲 B 样条笔刷，从粗层到细层重绘参考图；每笔颜色取参考图模糊后的局部色，笔刷沿等照度/梯度方向弯曲，画到与参考图差异小于阈值即停；边缘用 Sobel 等引导。官方 Java 实现（MIT）可直接跑图片；2004 UNC COMP 238 课程实现把模糊、边缘、差分、平均搬到 GPU。作者的 NPAR 2000 论文《Painterly Rendering for Video and Interaction》是把该算法用 C++/OpenGL 重实现为视频与交互（2D 笔触加可选光流），不是 3D 版本；作者称或会公开，但代码不能开箱即用。",
+                         "assetDependence":  "零资产依赖（纯算法重绘现有图像），但也不理解 3D：没有深度、法线、光照信息，无法保证笔触贴在物体表面。画面质量取决于输入图的构图与色彩；不会产生新造型或手绘贴图。",
+                         "transferable":  "算法可移植，但 Unity 落地要从零写笔刷渲染器（Compute/Geometry/CommandBuffer），并解决镜头运动时的笔触稳定性（每帧重画会“沸腾”；NPAR 2000 用光流做视频稳定，但不是 3D 几何）。短期不适合作为 11days 的第一步。",
+                         "sourceUrl":  "https://github.com/hertzmann/painterJava",
+                         "license":  "MIT（painterJava）；论文与图片版权归作者/ACM，研究引用。GPU 版 msmolens/painterly-rendering 亦 MIT。",
+                         "sourceAvailable":  "是。官方 Java 参考实现（MIT）加 GPU 课程实现（MIT，已归档）。",
+                         "exampleScene":  "无 Unity 示例；Java 程序直接跑 images/tomato83.jpg。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://mrl.cs.nyu.edu/publications/painterly98/cap19.jpg",
+                                                 "caption":  "作者项目页演示图：番茄（painterly 输出）"
+                                             },
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://raw.githubusercontent.com/hertzmann/painterJava/main/images/tomatolayers.jpg",
+                                                 "caption":  "作者参考实现输出：三层笔刷叠加（粗到细）"
+                                             },
+                                             {
+                                                 "kind":  "pdf",
+                                                 "url":  "https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf",
+                                                 "caption":  "SIGGRAPH 1998 论文 PDF"
+                                             }
+                                         ],
+                         "fit11days":  "低-中。油画笔触与“水彩海岛”方向不一致；离线算法、无时序；它的价值是作为“纯渲染、零资产”的对照样本，帮助判断用户要“笔触”还是“水彩纸感”。",
+                         "risks":  "① 1998 静态图像算法，无 3D 深度与法线引导；② 运动镜头下笔触会闪烁或沸腾；③ 风格是油画不是水彩；④ Unity 需从零实现 GPU 笔刷系统；⑤ 2:1 等距小尺度下笔触尺寸难调，容易糊细节。",
+                         "confidence":  "中高（作者仓库、论文页、License、演示图核实；未运行）"
+                     },
+                     {
+                         "name":  "Digital Inktober 2020 / spite sketches（交叉排线、铜版画、涂鸦排线）",
+                         "author":  "Jaume Sanchez（spite）",
+                         "kind":  "个人 WebGL shader 实验集（可在线运行，MIT）",
+                         "engine":  "WebGL2 / three.js（GLSL）",
+                         "visualSummary":  "35 个可切换的排线与版画实验：交叉排线、patch 与 scribble 排线、彩色纸底、后期排线、halftone、卡通；同一组 3D 形体（扭曲结、球、Suzanne、Lee Perry 头）在不同排线密度、纸色、颜色分离下呈现铜版画、丝网印、旧教科书插图味。图形感强、对比高、颜色受控；不是水彩，也不是柔和笔触。",
+                         "techniqueSummary":  "GLSL 在 three.js 里做对象空间与屏幕空间 hatching：按光照、深度、法线生成不同方向的排线纹理，叠纸纹与色调；post 系列是屏幕空间后期（cross-hatch、scribble、halftone、blueprint 等）。作者注明未考虑性能，移动端可能慢；WebGL2 GLSL，Safari 需 Technology Preview。",
+                         "assetDependence":  "低-中。效果是程序化排线，纸纹来自 maxpacks 纸张包（第三方，不在 MIT 范围），模型为第三方（Lee Perry 头 by I-R Entertainment、Suzanne by Blender Foundation）。这套风格不靠手绘贴图，但需要调排线尺度、纸色与色调来适配场景。",
+                         "transferable":  "GLSL 逻辑可翻译成 HLSL 的 URP 后处理或表面 shader；但 three.js 专用实现不能直接搬进 Unity；纸纹需自备或购买授权。排线属于版画与插画路线，与当前水彩概念图差异大，且 2:1 小尺度下高频排线容易闪烁。",
+                         "sourceUrl":  "https://github.com/spite/sketch",
+                         "license":  "MIT（代码）；纸张纹理来自 maxpacks（第三方，需单独授权），模型为第三方。",
+                         "sourceAvailable":  "是。GitHub spite/sketch（MIT）；35 个 WebGL 页面在线可运行（顶层目录计数核实 35）。",
+                         "exampleScene":  "无 Unity 示例；35 个 WebGL 页面可直接打开。",
+                         "authorMedia":  [
+                                             {
+                                                 "kind":  "image",
+                                                 "url":  "https://raw.githubusercontent.com/spite/sketch/master/snapshots/gallery.jpg",
+                                                 "caption":  "作者 gallery 缩略图：35 个可运行实验"
+                                             },
+                                             {
+                                                 "kind":  "live-demo",
+                                                 "url":  "https://spite.github.io/sketch/post-cross-hatch-i/",
+                                                 "caption":  "可运行 demo：后期交叉排线（35 个实验之一）"
+                                             },
+                                             {
+                                                 "kind":  "live-demo",
+                                                 "url":  "https://spite.github.io/sketch/",
+                                                 "caption":  "总入口：35 个 WebGL 实验"
+                                             }
+                                         ],
+                         "fit11days":  "低-中。它是版画与排线这一支，不是水彩；可做旧书插图或铜版画风格的海岛，但与现有概念图的水彩气质冲突。若用户想做“故事书版画”方向，它是现成的可运行参考；否则优先级低。",
+                         "risks":  "① 仅 WebGL2/three.js，非 Unity；② 作者明说不考虑性能，部分 demo 移动端太慢；③ 纸张纹理与模型为第三方，不在 MIT 范围；④ 高频排线在 2:1 等距小物体上会闪烁或摩尔纹；⑤ 风格与当前水彩方向差异大。",
+                         "confidence":  "中高（README、在线 demo、仓库、License 核实；未逐页运行全部 demo）"
+                     }
+                 ],
+    "report":  {
+                   "shortlist":  [
+                                     {
+                                         "rank":  1,
+                                         "name":  "Sumi-e in 3D（Forgotten Colors 游戏 shader）",
+                                         "author":  "Bennett Poh（bentoBAUX）／Forgotten Colors 团队",
+                                         "kind":  "开源工程（MIT，Unity URP 水墨 shader + 两个演示场景）",
+                                         "engine":  "Unity 2022.3.60f1 / URP 14.0.12",
+                                         "whyVisual":  "作者仓库 Feature 图与开发日志里的实机画面已经是成品级方向：墨色渐变的房屋、大片留白、纸面颗粒、低饱和庭院，再用一棵粉色枫树做墨色加一点彩色的对比。明暗不是描边，而是两段式墨色渐变，像手工印在纸上，和 11days 现有水彩概念图最容易接上。",
+                                         "visualSummary":  "水墨绘本感：墨色渐变的房子、大量留白、纸颗粒、低饱和庭院；无描边线稿，明暗为两段式渐变（可调分界、厚度、线性或缓动），像手工印在纸上。",
+                                         "techniqueSummary":  "unlit + 所选坐标空间（texCoord.y，可切 generated/object/UV/world）的两段渐变，暗部 tint 乘基础贴图，再叠纸纹；没有描边 pass、没有笔触渲染、不用光照与阴影。第一版用 Voronoi 噪声扰动法线再色阶化，被作者弃用。作者已复现静态合批会让 generated 坐标按整对象计算、部分材质丢渐变，需逐子物体设 Static。",
+                                         "assetDependence":  "极高。观感来自建模（房子、枫树）、基础贴图、按情绪做的多套材质变体、纸纹、构图与配色；shader 本身极简。把 shader 搬到 Boat Attack/11days 的资产上只会得到平淡的两段色阶，不会出现粉色枫树和纸感。",
+                                         "transferable":  "代码 MIT、工程是 Unity 2022.3/URP 14，可在 URP 工程原样运行；11days 当前 Built-in，需要把这个很简单的 unlit 渐变 shader 移植成 Built-in，或先迁 URP。可迁移的是渐变/纸纹/材质变体这套方法；不能迁移的是它的资产、配色与构图。",
+                                         "assetBound":  "建筑与植被基础贴图、纸纹、按情绪拆分的材质变体、整体配色；unlit 丢动态阴影，2:1 等距建筑前后遮挡需用假 AO 或接触阴影补；静态合批需逐子物体设 Static。",
+                                         "sourceUrl":  "https://github.com/bentoBAUX/Sumi-e-in-3D",
+                                         "license":  "MIT（仓库代码，© 2025 Bennett Poh）；Forgotten Colors 游戏画面与美术资产版权归团队，不在 MIT 范围。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "image",
+                                                                 "url":  "https://raw.githubusercontent.com/bentoBAUX/Sumi-e-in-3D/master/Assets/Images/Feature.png",
+                                                                 "caption":  "作者仓库 Feature 图（Forgotten Colors 场景，墨色房屋 + 粉色枫树）"
+                                                             },
+                                                             {
+                                                                 "kind":  "gif",
+                                                                 "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/new%20shader/second-approach-demo.gif",
+                                                                 "caption":  "作者开发日志动图：第二版 shader 演示"
+                                                             },
+                                                             {
+                                                                 "kind":  "image",
+                                                                 "url":  "https://bentobaux.github.io/assets/img/forgotten-colors/previews/house.png",
+                                                                 "caption":  "作者开发日志预览图：水墨房子"
+                                                             },
+                                                             {
+                                                                 "kind":  "devlog",
+                                                                 "url":  "https://bentobaux.github.io/posts/forgotten-colors-capturing-sumi-e-in-3d/",
+                                                                 "caption":  "作者开发日志：shader 方案与美术资产拆解（关键证据）"
+                                                             }
+                                                         ],
+                                         "fit11days":  "主题最贴合：房屋、庭院、枫树几乎就是 11days 的海岛村庄题材，纸感水墨能与水彩概念图衔接；无描边两段渐变在 2:1 下比浓描边更容易读；性能便宜。但它不是装个 shader，而是按这个方向重做资产；2:1 小尺寸下两段色阶会显平，unlit 也会弱化建筑层次。",
+                                         "risks":  "unlit 无光照与阴影，等距叠放建筑层次弱；generated/UV 坐标渐变依赖网格与 UV，静态合批会坏（作者已验证，逐子物体 Static 缓解）；好看主要靠资产，换场景不复现；仓库只有两个演示场景加少量演示资产，不含游戏完整资产；游戏尚在开发中。",
+                                         "cost":  "免费（MIT）；主要成本是美术制作",
+                                         "exampleScene":  "Assets/Scenes/First Approach.unity、Second Approach.unity",
+                                         "sourceAvailable":  "是。完整 Unity 2022.3.60f1 / URP 14.0.12 工程，含两个演示场景、URP 设置、纸纹等与少量演示资产（3 个 fbx、4 个材质、4 张 png）；不含 Forgotten Colors 完整游戏资产。"
+                                     },
+                                     {
+                                         "rank":  2,
+                                         "name":  "Dorfromantik",
+                                         "author":  "Toukana Interactive",
+                                         "kind":  "商业游戏（视觉/资产基准，无源码）",
+                                         "engine":  "Unity（Wikipedia 确认）；无公开技术栈细节",
+                                         "whyVisual":  "Steam 官方截图里是完整一致的手绘微缩乡村：柔和草田色块、玩具般建筑、暖光、低饱和但彩色点缀，六边形地块拼起来没有接缝感。它是建设经营加微缩岛屿这个品类的画面上限参照，比任何 shader demo 都更接近 11days 想要达成的成品观感。",
+                                         "visualSummary":  "手绘棋盘感微缩乡村：柔和草地/田野/森林色块、玩具般建筑、暖光、低饱和彩色点缀；六边形地块拼成连续景观，理想化田园，不是写实。",
+                                         "techniqueSummary":  "公开技术细节很少。Wikipedia 确认 Unity；Steam 描述为 handpainted boardgame feel；未见自定义渲染管线或 shader 的公开说明。可确认的是美术资产与场景布置主导画面，渲染是常规 Unity 光照加后处理。",
+                                         "assetDependence":  "极高。核心是手绘贴图、模型造型、配色与地块设计；没有这些资产，任何 shader 都复现不了这个观感。",
+                                         "transferable":  "几乎不能直接迁移；可借鉴配色、光照、相机和先定目标画面再反推资产清单的工作流。它说明 11days 想要这种画面，重点在资产制作与摆放，不是再换一个后处理。",
+                                         "assetBound":  "全部：建筑、地形地块、道具、贴图、配色。",
+                                         "sourceUrl":  "https://store.steampowered.com/app/1455840/Dorfromantik/",
+                                         "license":  "商业游戏，专有；截图/视频版权归 Toukana，不可作为发行资产。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_a49e5fcc5301e8a05a1da7ce233a5377cf680e98.1920x1080.jpg?t=1786951108",
+                                                                 "caption":  "Steam 商店官方截图 1（Toukana 上传）"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_5388583373f0895184a83c4db492e6f6dff5af2d.1920x1080.jpg?t=1786951108",
+                                                                 "caption":  "Steam 商店官方截图 2"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/ss_2232950021d44e7fab5ca387470d4dd909548080.1920x1080.jpg?t=1786951108",
+                                                                 "caption":  "Steam 商店官方截图 3"
+                                                             },
+                                                             {
+                                                                 "kind":  "video",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1455840/extras/aa693a22f8ab72389f35aa335814842a.mp4?t=1786951108",
+                                                                 "caption":  "Steam 商店页内嵌视频（Toukana 上传，未逐帧核实）"
+                                                             }
+                                                         ],
+                                         "fit11days":  "视觉目标最接近（微缩建设经营、斜俯视，非严格 2:1），技术复用最低；最适合用来定资产需要做到什么程度，不是定 shader。它证明画面主要来自手绘资产与摆放，不是后处理。",
+                                         "risks":  "无源码、无技术拆解；手绘资产成本高；直接模仿有版权风险；Steam 在中国大陆访问不稳定。",
+                                         "cost":  "仅游戏售价；无资产或代码授权",
+                                         "sourceAvailable":  "无源码；仅有 Steam 商店页、Wikipedia 和采访。"
+                                     },
+                                     {
+                                         "rank":  3,
+                                         "name":  "MK Watercolor Shader — Painterly Shading",
+                                         "author":  "Michael Kremmel (MK)",
+                                         "kind":  "商业 Unity painterly/水彩材质 shader",
+                                         "engine":  "Unity 2021.3/2022.3；Built-in + URP；HDRP 不支持",
+                                         "whyVisual":  "作者产品图与 WebGL demo 里，3D 模型直接读成手绘插画：柔和 painterly 明暗、可见笔刷与纸纹、深色描边、颜料化颜色变化。它是清单里最直接的把 3D 渲成水彩的商业方案，和 11days 的水彩概念方向一致。",
+                                         "visualSummary":  "3D 模型呈现为手绘物体：柔和 painterly 明暗、可见笔刷和纸纹、深色描边、颜料化颜色变化；产品图以模型为主，像插画而非写实。",
+                                         "techniqueSummary":  "逐材质 painterly shader（产品页称对 models 使用，未提全屏 pass）：柔和 shading、brush/paper 贴图、描边、颜色控制；Built-in + URP。未记录全屏纸纹 overlay；全场景使用等于逐材质转换。",
+                                         "assetDependence":  "极高。画面来自笔刷/纸纹贴图、UV 布局和作者调过的 albedo；直接把 Boat Attack/11days 的 PBR 贴图套上去，只会把原有细节抹成脏块。全场景水彩要重画每个资产的 UV/贴图/配色，不是加一个 shader。",
+                                         "transferable":  "shader 可装 2022.3 Built-in/URP；资产管线不迁移。UV 重做、paper/brush map、palette 逐资产制作；不是全局 render pipeline pass，不能统一重绘未修改的场景资产。",
+                                         "assetBound":  "逐资产 UV/贴图/纸纹/笔刷/调色；全场景一致等于重制所有材质。",
+                                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/mk-watercolor-shader-painterly-shading-305846",
+                                         "license":  "Unity Asset Store EULA；$59.90；源码许可未声明。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-01.jpg",
+                                                                 "caption":  "作者产品截图 01：水彩材质模型"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-02.jpg",
+                                                                 "caption":  "作者产品截图 02"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://michaelkremmel.de/media/products/mk-watercolor/screenshot-03.jpg",
+                                                                 "caption":  "作者产品截图 03"
+                                                             },
+                                                             {
+                                                                 "kind":  "video",
+                                                                 "url":  "https://www.youtube.com/watch?v=F53Y1z059FY",
+                                                                 "caption":  "作者频道 Michael Kremmel 的预览视频（oEmbed 已确认标题/频道）"
+                                                             },
+                                                             {
+                                                                 "kind":  "demo",
+                                                                 "url":  "https://demo.michaelkremmel.de/MKWaterColorWebGL/",
+                                                                 "caption":  "作者 WebGL 浏览器 demo"
+                                                             }
+                                                         ],
+                                         "fit11days":  "11days Built-in 可直接试，但只适合有意识地做插画风；2:1 距离下笔刷/纸纹和描边会 aliasing，小建筑容易糊。逐物体成本可接受，全场景一致需要重制所有材质。",
+                                         "risks":  "逐物体而非全屏（从 models/材质措辞推断）；源码是否包含未声明；$59.90；URP 14 映射需实测；纸纹/笔刷在 2:1 下 aliasing；移动端未验证。",
+                                         "cost":  "$59.90",
+                                         "exampleScene":  "作者 WebGL demo + 产品截图/视频；疑似模型展示，不是完整环境场景。",
+                                         "sourceAvailable":  "未声明。商店页和作者产品页均未提源码；无公开仓库。"
+                                     },
+                                     {
+                                         "rank":  4,
+                                         "name":  "Flat Kit: Toon Shading and Water",
+                                         "author":  "Dustyroom",
+                                         "kind":  "商业 Unity 卡通着色/水面整包 shader kit",
+                                         "engine":  "Unity 2020.3–6000.x；Built-in/URP；水 shader 仅 URP；HDRP 不支持",
+                                         "whyVisual":  "作者手册的 Wanderer、Tree Island、Ocean Islands 截图是完整环境演示：硬边色阶、干净描边、渐变雾、风格化海水，配色平涂高饱和，靠明暗分层而不是贴图细节。它是清单里环境类 demo 最完整、最容易直接看画面的商业 toon kit。",
+                                         "visualSummary":  "硬边色阶卡通渲染：两级 cel 阴影、干净轮廓描边、渐变雾和风格化水面；demo 覆盖树岛、海洋、山谷、室内等 13 个场景，配色平涂高饱和，靠明暗分层。",
+                                         "techniqueSummary":  "逐物体 Stylized Surface uber-shader：单段/多段/曲线色阶、两层 cel、高度渐变、风格化高光/边缘光、法线贴图和 Unity 阴影开关；描边来自逐物体 pass 和/或全屏后处理；雾是后处理 + LightPlane；水是 URP-only 的深度渐变/泡沫/折射 shader。含 13 个 demo、示例模型/材质和共享 presets。",
+                                         "assetDependence":  "Shader 主导但非零资产。Demo 的低模、平涂 albedo、干净法线和配色是专门配的；把 shader 套到 Boat Attack/11days 的 PBR 贴图上，会出现色阶断层和描边噪点。买 kit 不等于买 demo 的低模画风。",
+                                         "transferable":  "URP 14 可移植；11days 当前 Built-in 只能走 legacy 路径（Built-in 自 v2.0 起停止开发）。本地要做平涂 albedo、简化法线、描边排除 mask；demo 场景风格不迁移。水 shader 仅 URP，海岸要等迁 URP 或另找方案。",
+                                         "assetBound":  "平涂 albedo、简化法线、描边排除 mask、配色；海岸水体要等 URP 或另找方案。",
+                                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/flat-kit-toon-shading-and-water-143368",
+                                         "license":  "Unity Asset Store EULA；$39.90；Single/Multi Entity，Extension Asset；源码许可未声明。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/Wanderer.png",
+                                                                 "caption":  "作者手册截图：Wanderer demo，描边/渐变雾/LightPlane"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/IslandWithTrees-Scene.png",
+                                                                 "caption":  "作者手册截图：Tree Island demo"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://flatkit.dustyroom.com/Screenshots/Ocean%20Islands.png",
+                                                                 "caption":  "作者手册截图：Ocean Water demo"
+                                                             }
+                                                         ],
+                                         "fit11days":  "2:1 密集建筑描边会粘连，需按对象/距离淡出；URP 路径适合 Boat Attack；Built-in legacy 影响 11days 直接使用；水仅 URP。",
+                                         "risks":  "源码是否包含未声明；Built-in 自 v2.0 停更；描边在 2:1 密集建筑会粘连；水仅 URP；移动端未明确验证；$39.90；demo 画风不随包。",
+                                         "cost":  "$39.90",
+                                         "exampleScene":  "13 个 demo 场景：Valley、Wanderer、Blueprint Grid (Mugs)、Fruit Vase、Tree Island、Room、Retro Cars、Racing Car、Desert、Normal Map Tree、Ocean Water、Pool、Water Vessels。",
+                                         "sourceAvailable":  "未声明。商店页 Technical details 为空；手册、FAQ、release notes 均未说明是否含完整源码。不能把含源码当作已核实事实。"
+                                     },
+                                     {
+                                         "rank":  5,
+                                         "name":  "Sable",
+                                         "author":  "Shedworks（开发），Raw Fury（发行）",
+                                         "kind":  "商业游戏（Unity，视觉基准）",
+                                         "engine":  "Unity；Shedworks 自定义 shader（未公开）",
+                                         "whyVisual":  "Steam 官方截图是无贴图低模加细黑描边的莫比斯式画面：赭石、沙、铁锈与灰蓝的沙漠色，硬阳光、清晰阴影、开阔空景；造型和剪影撑起画面，几乎没有纹理细节。它的图形清晰度在远处仍然成立，这一点对 2:1 等距很有参考价值。",
+                                         "visualSummary":  "莫比斯式平涂加线：无贴图低模台地、岩石与遗迹；细黑描边、粗细变化；赭石、沙、铁锈与灰蓝的沙漠色；硬阳光与清晰阴影；开阔空景与极简 UI。",
+                                         "techniqueSummary":  "Unity 加自定义 shader：多为平涂/unlit 颜色加逐物体渐变、屏幕空间或反向外壳描边、强方向光、渐变雾、风格化天空；环境为手工低模。实机 shader 未公开；最接近的公开近似是 Flat Kit 与 colesloow/moebius_shaders（Unity 6 URP）。",
+                                         "assetDependence":  "低-中。贴图极少；观感依赖模型形状、镜头构图与克制的线宽，而不是手绘贴图。",
+                                         "transferable":  "平涂/toon 颜色、屏幕空间描边、渐变雾与水可迁移；Flat Kit 支持 Unity 2020.3–6000.6、Built-in 与 URP，含 URP 指南与 13 个演示场景，可在 2022.3/URP 14 上作为近似落地。低模剪影建模与构图是原创美术。",
+                                         "assetBound":  "低模剪影建模、配色、构图；几乎不用重绘贴图；2:1 等距下描边宽度要按屏幕尺寸调，否则小建筑会噪。",
+                                         "sourceUrl":  "https://store.steampowered.com/app/757310/Sable/",
+                                         "license":  "游戏与实机 shader：专有。Flat Kit：$39.90，Single/Multi Entity，Extension Asset，Standard Unity EULA；moebius_shaders 无 LICENSE，仅可研究。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_f7cf5d40340dfcfc534daff63be314fdbb9e6817.1920x1080.jpg?t=1792068075",
+                                                                 "caption":  "Steam 商店截图 01（Shedworks / Raw Fury）"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_dbe1b07f58393b56c20e9ac031442e1e161fa989.1920x1080.jpg?t=1792068075",
+                                                                 "caption":  "Steam 商店截图 02"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/ss_cad83dc56ce2d4e690df7d31eac8346db25baa9d.1920x1080.jpg?t=1792068075",
+                                                                 "caption":  "Steam 商店截图 03"
+                                                             },
+                                                             {
+                                                                 "kind":  "trailer",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/757310/extras/840cdb624bd37b3f5e4e3bf69302344b.mp4?t=1792068075",
+                                                                 "caption":  "Sable 发售预告片（Steam 托管 MP4）"
+                                                             }
+                                                         ],
+                                         "fit11days":  "平涂加线给建筑强剪影，有利等距识别；但描边会压平建筑内部，在管理视角下变乱；莫比斯构图依赖宽阔远景与自由镜头，固定 2:1 相机没有；性能便宜。",
+                                         "risks":  "Sable shader 未公开；Flat Kit 只是近似且自带风格；描边压平内部；Flat Kit 为 Single/Multi Entity 许可，购买前确认实体范围；moebius_shaders 面向 Unity 6 且无许可证；无场景。",
+                                         "cost":  "仅游戏售价；近似方案 Flat Kit $39.90",
+                                         "sourceAvailable":  "否（Sable 的 shader 与场景未公开）；近似实现见 Flat Kit 与 https://github.com/colesloow/moebius_shaders（Unity 6 URP，无 LICENSE）。",
+                                         "exampleScene":  "无 Sable 场景；Flat Kit 含 13 个 demo 场景；moebius_shaders 含 MoebiusScene.unity 与 SampleScene。"
+                                     },
+                                     {
+                                         "rank":  6,
+                                         "name":  "A Short Hike",
+                                         "author":  "Adam Robinson-Yu（adamgryu）",
+                                         "kind":  "商业游戏（Unity，开发者自述美术/技术拆解）",
+                                         "engine":  "Unity",
+                                         "whyVisual":  "Steam 官方截图是低分辨率 3D 像素画：硬像素边缘、敦实剪影、平涂一致光照、柔和暗描边、秋色盘、轻雾与暖调；等距风格镜头框住海岛公园。整帧观感高度统一，是小体量海岛游戏里最被认可的画面之一。",
+                                         "visualSummary":  "低分辨率 3D 像素画：硬像素边缘、关闭抗锯齿、敦实剪影、平涂一致光照、柔和暗描边、秋色盘、轻雾与暖调色；等距风格镜头框住海岛公园。",
+                                         "techniqueSummary":  "Unity；低内部渲染分辨率加点采样放大、关闭 AA；自定义 shader 让阴影保持平、一致；后处理加雾、边缘检测与调色；模型为简单低模/体素化；像素大小可调。开发者 PlayStation Blog 亲述 flat cohesive shading and no anti-aliasing、软描边、像素可调；Wikipedia 补充自定义阴影 shader 与后处理。",
+                                         "assetDependence":  "中。贴图极少；观感主要是渲染器加克制的低细节模型和调色板。",
+                                         "transferable":  "渲染缩放、点过滤、平涂 toon 光照、柔和描边、雾与调色可在 URP 14 或 Built-in 实现，无需新贴图；仍需简化模型精度与调色板；UI 与文字必须原生分辨率。相机为等距风格跟随，不是严格固定相机。",
+                                         "assetBound":  "模型精度简化、调色板、相机构图；基本不用重贴图。",
+                                         "sourceUrl":  "https://www.ashorthike.com/",
+                                         "license":  "专有；无源码、shader 或资产授权。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_f2123fea859e299736a3e99d130238c784d53e75.1920x1080.jpg?t=1777758958",
+                                                                 "caption":  "Steam 商店截图 01（adamgryu）"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_0e864bf975bb71f238de6861fc8fd3d6ed6e4ce8.1920x1080.jpg?t=1777758958",
+                                                                 "caption":  "Steam 商店截图 02"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1055540/ss_a22817e259c4220cad0c25db315f417b6d3641b8.1920x1080.jpg?t=1777758958",
+                                                                 "caption":  "Steam 商店截图 03"
+                                                             },
+                                                             {
+                                                                 "kind":  "trailer",
+                                                                 "url":  "https://www.youtube.com/watch?v=xL1UEDE_Jfw",
+                                                                 "caption":  "A Short Hike 公布预告 PS4（PlayStation 官方频道，oEmbed 核实）"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://live.staticflickr.com/65535/51356510837_5e832701e0_h.jpg",
+                                                                 "caption":  "PlayStation Blog 开发者文章内嵌图（Flickr 托管，已核实嵌于原文）"
+                                                             },
+                                                             {
+                                                                 "kind":  "gif",
+                                                                 "url":  "https://www.ashorthike.com/images/gif1.gif",
+                                                                 "caption":  "官网动图预览 1"
+                                                             }
+                                                         ],
+                                         "fit11days":  "Unity、等距、海岛，且是便宜的管线改动；但像素化会糊小建筑与图标，可调像素大小与原生 UI 缓解；复古像素可能读成像素画而非水彩。无需重贴图，但仍需统一低模精度与调色板。",
+                                         "risks":  "低分辨率渲染可能伤害经营游戏可读性与 UI 清晰度；风格是复古像素，不是水彩；无源码，自定义平面阴影 shader 需重写（工程量小）；相机与户外远景不同于经营 HUD。",
+                                         "cost":  "仅游戏售价；无代码授权",
+                                         "sourceAvailable":  "开发者自述：https://blog.playstation.com/2021/08/05/crafting-a-tiny-open-world-a-look-behind-the-scenes-at-the-creation-of-a-short-hike/ ；技术摘要：https://en.wikipedia.org/wiki/A_Short_Hike ；无仓库、插件或示例场景。",
+                                         "exampleScene":  "无；成品游戏即参考。"
+                                     },
+                                     {
+                                         "rank":  7,
+                                         "name":  "Stylized Water 2",
+                                         "author":  "Staggart Creations",
+                                         "kind":  "商业风格化水面 shader（URP）",
+                                         "engine":  "Unity 2021.3–2023.2；仅 URP；2022.3.62/URP 14 支持",
+                                         "whyVisual":  "商店主图与作者文档截图是很干净的低多边形风格化水：深浅渐变、染色波峰、岸边泡沫、折射扭曲、太阳高光/焦散；对海岛场景来说水面占据大量画面，它的可读性和饱和色正好补上海岸构图。",
+                                         "visualSummary":  "风格化低多边形水：深浅渐变、染色波峰、岸边泡沫、程序化波型、折射扭曲、太阳高光/焦散、可选平面反射；干净、饱和、可读，适合海岸构图。",
+                                         "techniqueSummary":  "透明 forward URP 水 shader，Simple/Advanced：深度渐变颜色、顶点波浪位移、程序化/贴图泡沫、噪声折射、焦散/太阳反射 mask、平面反射 renderer、河流模式、浮力、透明 mask。水面网格密度决定波型质量；顶点色驱动深度/流向。",
+                                         "assetDependence":  "中。水 shader 是主体，但需要合适的水面网格、顶点色、海岸深度几何和反射探针/平面反射；它不能修海岸线，也不能给陆地定风格。它是水层，不是全场景画风。",
+                                         "transferable":  "shader + planar reflection 可进 URP 14/2022.3；本地要做水面网格、深度/流向顶点色、海岸泡沫 mask 和反射范围。demo 海岸资产不迁移。",
+                                         "assetBound":  "水面网格、海岸地形深度、顶点色、泡沫 mask、反射范围。",
+                                         "sourceUrl":  "https://assetstore.unity.com/packages/vfx/shaders/170386",
+                                         "license":  "Unity Asset Store EULA；$35；文档允许自由修改源码；商店页未列源码许可。",
+                                         "authorMedia":  [
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://assetstorev1-prd-cdn.unity3d.com/key-image/a47deaca-65d1-439f-b656-d7e846c9fd13.jpg",
+                                                                 "caption":  "发行商 Asset Store 主图（Unity CDN）"
+                                                             },
+                                                             {
+                                                                 "kind":  "screenshot",
+                                                                 "url":  "https://staggart.xyz/wp-content/uploads/2020/10/sw2_materialUI.jpg",
+                                                                 "caption":  "作者文档截图：水面材质设置"
+                                                             }
+                                                         ],
+                                         "fit11days":  "URP-only，11days 当前 Built-in 不能直接用；只适合 Boat Attack URP 水面试验；若 11days 迁 URP，海岸泡沫/深度渐变直接有用。平面反射有成本，按水体范围开或关。",
+                                         "risks":  "水 only；URP-only；SW2 是 2021–2023 线（Unity 6 用 SW3）；平面反射仅平面水、VR 不适用、无流水；透明水与描边后处理可能冲突；$35；源码声明是文档间接表述。",
+                                         "cost":  "$35",
+                                         "exampleScene":  "商店演示场景（海岸、平面反射、深度泡沫）；具体场景数未在页面核实。",
+                                         "sourceAvailable":  "文档写 Source code may be altered freely to suit your needs，可视为含可改源码；但不是 full source included 的正式声明。"
+                                     }
+                                 ],
+                   "matrix":  [
+                                  {
+                                      "name":  "Sumi-e in 3D",
+                                      "rendererDriven":  "低：unlit 两段渐变，shader 只占观感约一成",
+                                      "assetDriven":  "极高：模型、基础贴图、纸纹、材质变体、配色决定画面",
+                                      "boatAttackTransfer":  "shader 逻辑可移植（MIT、URP 14、Unity 2022.3），但换资产只剩两段色阶；11days 需 Built-in 移植或先迁 URP"
+                                  },
+                                  {
+                                      "name":  "Dorfromantik",
+                                      "rendererDriven":  "极低：常规 Unity 光照 + 后处理，无公开自定义管线",
+                                      "assetDriven":  "极高：手绘贴图、模型造型、地块设计、配色",
+                                      "boatAttackTransfer":  "无代码或资产可移植；只借配色、光照、相机与先定画面再反推资产的工作流"
+                                  },
+                                  {
+                                      "name":  "MK Watercolor Shader",
+                                      "rendererDriven":  "中：逐材质 painterly shader（笔刷、纸纹、描边）",
+                                      "assetDriven":  "极高：笔刷/纸纹贴图、UV 布局、调过的 albedo",
+                                      "boatAttackTransfer":  "shader 可进 URP 14 / Built-in；每个资产要重做 UV/贴图/调色，不是全局 pass，不能统一重绘未修改资产"
+                                  },
+                                  {
+                                      "name":  "Flat Kit",
+                                      "rendererDriven":  "高：色阶、描边、渐变雾、风格化水",
+                                      "assetDriven":  "中：demo 的低模、平涂 albedo、干净法线、配色是专门配置",
+                                      "boatAttackTransfer":  "URP 路径可进 Boat Attack/URP 14；Built-in 为 v2.0 后停更的 legacy；资产需平涂化，demo 画风不迁移；水仅 URP"
+                                  },
+                                  {
+                                      "name":  "Sable",
+                                      "rendererDriven":  "高：平涂色、屏幕空间描边、渐变雾、强方向光",
+                                      "assetDriven":  "中：低模剪影、构图、克制的线宽",
+                                      "boatAttackTransfer":  "技术可经 Flat Kit 在 URP 14 近似落地；描边宽度须按 2:1 调；低模剪影建模是原创美术"
+                                  },
+                                  {
+                                      "name":  "A Short Hike",
+                                      "rendererDriven":  "高：低分辨率渲染、点过滤、平涂阴影、软描边、雾与调色",
+                                      "assetDriven":  "中低：低细节模型、调色板、相机构图",
+                                      "boatAttackTransfer":  "可低成本在 URP 14 或 Built-in 实现（无需新贴图）；像素化与经营 UI/水彩概念冲突，UI 须原生分辨率"
+                                  },
+                                  {
+                                      "name":  "Stylized Water 2",
+                                      "rendererDriven":  "高，但仅限水层：深度渐变、波峰、泡沫、折射、平面反射",
+                                      "assetDriven":  "中：水面网格、海岸深度几何、顶点色、泡沫 mask、反射范围",
+                                      "boatAttackTransfer":  "URP 14 就绪，可进 Boat Attack 水面试验；只解决水，不决定陆地画风；11days Built-in 不可直接用"
+                                  }
+                              ],
+                   "notes":  [
+                                 "筛选口径：只看实际画面质量与 2:1 海岛等距适配，不要求覆盖所有媒介。7 个里 Sumi-e 与 MK 是水彩/水墨的两种落地方式，Dorfromantik 是资产上限基准，Flat Kit/Sable/A Short Hike 是三种渲染器主导的清晰度方案，SW2 只补海岸水层。",
+                                 "最重要结论：shader 移植不等于画风复现。Sumi-e 即使 MIT、Unity 2022.3/URP 14 可原样跑，换到 11days 的资产上也只是两段色阶；MK 套 PBR 贴图会变脏块；Dorfromantik 与 Okami 的画面 80%+ 来自手绘资产。Sable、A Short Hike 更偏管线与造型/镜头，Flat Kit 居中，SW2 只是一层水。",
+                                 "11days 是 Unity 2022.3.27f1c1 + Built-in（GraphicsSettings 的 m_CustomRenderPipeline=0，manifest 无 URP）；Boat Attack 是 URP 14 试验场。URP-only 候选（SW2）在迁 URP 前不进 11days 实施清单；Flat Kit 的 Built-in 路径自 v2.0 停更，实际是 legacy；MK 的 Built-in 路径可用。",
+                                 "Sumi-e 是唯一与 11days 编辑器同为 2022.3 线、且含完整可运行 URP 14 工程的候选；但 11days 是 Built-in，需把其简单的 unlit 渐变 shader 移植到 Built-in，或先迁 URP。",
+                                 "付费项：MK $59.90、Flat Kit $39.90、SW2 $35；Sumi-e 免费 MIT；Dorfromantik/Sable/A Short Hike 只有游戏本体，无资产或代码授权。Flat Kit 为 Single/Multi Entity、Extension Asset 许可，购买前确认实体范围；不需要额外软件（FAE 的 Amplify Shader Editor 依赖已随 FAE 排除）。",
+                                 "媒体核验：2026-12-12 对作者/发行商媒体 URL 逐个请求均返回 200，未逐帧核对内容；imgur 与 Steam 在中国大陆可能访问不稳定。",
+                                 "本轮只做 Web 研究：未下载工程、未安装 Unity、未 clone、未改 GitHub 或正式工程。下一步先把 7 个候选的截图/视频整理成云端评审页，由你选定视觉方向后再运行工程。",
+                                 "建议视觉初筛顺序：Sumi-e → Dorfromantik → MK → Flat Kit → Sable → A Short Hike → SW2；若先锁定水彩方向，从 Sumi-e 与 MK 开始。"
+                             ],
+                   "excluded":  [
+                                    {
+                                        "name":  "Unity Toon Shader (UTS)",
+                                        "reason":  "官方、免费、源码可用，但示例与定位是日式角色 cel；环境建筑要逐栋 shade map，观感与 11days 水彩概念冲突；0.12.0-preview 对 URP 14 未官方声明；与 Flat Kit/Sable 的 toon 方向重复且缺环境 demo 画面。留作免费兜底 shader，不作视觉方向候选。"
+                                    },
+                                    {
+                                        "name":  "Fantasy Adventure Environment",
+                                        "reason":  "资产驱动森林包，官方不支持 Mobile/Web；森林调性与海岛不符，整包导入会超 11days 移动端预算。只借鉴 wind、pigment map、triplanar，不进短名单。"
+                                    },
+                                    {
+                                        "name":  "URP Toon Shader (Delt06)",
+                                        "reason":  "URP 12.1.6 且停止维护；Forest/Tiny City demo 是通用低模 toon，画面强度不及 Flat Kit，方向又与 Sable/Flat Kit 重复；URP 14 需自行改。"
+                                    },
+                                    {
+                                        "name":  "KinoAqua",
+                                        "reason":  "免费 Unlicense、2022.3 可用，但纯全屏水彩滤镜：没有资产或美术方向，全局效果会糊掉 2:1 小建筑与 UI；只适合在 Boat Attack 上做一次低成本 A/B，不作为画风候选。"
+                                    },
+                                    {
+                                        "name":  "Watercolor Fx (NullTale)",
+                                        "reason":  "同为全屏水彩后处理，但许可、源码、免费 build 均未核实，可读性问题与 KinoAqua 相同；provenance 更差，不进短名单。"
+                                    },
+                                    {
+                                        "name":  "Genshin Impact",
+                                        "reason":  "画面是动漫 cel，资产依赖估计 65-75%；要复现需重绘 ramp、面部法线、模型与环境贴图，风格与 11days 水彩概念冲突；实机 shader 未公开，UTS 为 preview。只作渲染参考。"
+                                    },
+                                    {
+                                        "name":  "Okami HD",
+                                        "reason":  "水墨审美契合度高，但 80%+ 是手绘笔触贴图、模型与动画，重墨线在 2:1 小建筑上伤可读性，且无公开实现；Sumi-e in 3D 已用可运行代码覆盖同一方向，Okami 只作视觉参考。"
+                                    },
+                                    {
+                                        "name":  "Tiny Glade",
+                                        "reason":  "自研 Bevy/Rust + 大量 compute shader + 程序化建造规则；没有任何可移植资产或 shader，移植等于重建渲染器与 PCG，范围爆炸；只作光照/色盘参考，且与 Dorfromantik 的资产基准重复。"
+                                    },
+                                    {
+                                        "name":  "MNPR",
+                                        "reason":  "Maya 插件，不能进 Unity；有价值的是对象空间 stylization map + filter 链思路，重写成 URP 要数周；只作技术参考。"
+                                    },
+                                    {
+                                        "name":  "Painterly Rendering（Hertzmann SIGGRAPH 1998）",
+                                        "reason":  "图像空间油画笔触，无深度/法线，镜头运动会沸腾；风格是油画不是水彩，Unity 需从零写笔刷系统；只作对照样本。"
+                                    },
+                                    {
+                                        "name":  "spite sketches（Digital Inktober / 排线）",
+                                        "reason":  "WebGL/three.js 排线与版画实验，不是水彩；高频排线在 2:1 小物体上闪烁或摩尔纹；纸纹与模型为第三方，MIT 不覆盖；只作版画方向参考。"
+                                    }
+                                ]
+               },
+    "verifyNotes":  [
+                        "11days 当前是 Unity 2022.3.27f1c1 + Built-in RP：ProjectSettings/GraphicsSettings.asset 的 m_CustomRenderPipeline 为 0，Packages/manifest.json 无 URP，QualitySettings 所有档位的 customRenderPipeline 也为 0；Android/iPhone 默认 Low/Medium 档，性能敏感。本清单因此分成两类：可直接进 11days 的 Built-in 候选（Flat Kit、UTS、MK、FAE）和只能进 Boat Attack URP 试验的 URP-only 候选（SW2、Delt06、KinoAqua、NullTale）。若 11days 不迁 URP，后者不应进入实施清单。",
+                        "Flat Kit 修正：手册 demo 页列 13 个场景（不是 11）；100+ 模型、20+ presets、含完整源码三项均未在商店页/手册/FAQ/release notes 找到依据，商店页 Technical details 为空。源码状态按“未声明”处理，不能作为购买依据。Built-in 路径自 v2.0 起停止开发，水 shader 明确仅 URP。",
+                        "UTS 版本线修正：0.9.x/0.10.x 最低 Unity 2020.3；0.11.0/0.12.0 最低 2021.3；0.13.0 起最低 6000.0；0.16.1-preview 要 Unity 6000.0。2022.3 应锁 0.12.0-preview（不是 0.9.x）；URP 14 未官方声明，需实测。",
+                        "FAE 修正：实际价格 $45，不是 $49.50；93 FPS/+850 benchmark 报告与 154 MB PC demo 已核实；官方明示 Mobile/Web 不支持；Amplify Shader Editor 只用于改 shader，不是运行时依赖。",
+                        "Stylized Water 2 源码修正：Staggart FAQ 404；文档写 Source code may be altered freely to suit your needs，可视为含可改源码，但不是 full source included 的正式声明。商店页只列 2021.3.16/2022.3.62 兼容，URP-only。",
+                        "NullTale 修正：itch 页标 Free，但本轮未看到下载按钮/许可说明，不能确认有可下载的 free build；Asset Store $14.99，源码未声明，无公开仓库。2022.3.17/6000.0.22 是商店页兼容版本。",
+                        "Dorfromantik 只保留为视觉/资产基准：Unity 已由 Wikipedia 确认；Blender + Affinity 与 Game Developer 采访本轮未核实；无源码，不能作为迁移候选。它的价值是证明资产制作与摆放决定画面，而不是 shader。",
+                        "ChiliMilk URP_Toon 已剔除：角色专用（SDF 面部/头发阴影），示例模型/贴图来自 miHoYo 与 Unity-chan，不可复用；对 11days 的岛屿/建筑/水面没有可迁移路径，资产依赖结论与 UTS 重复。11days 的琪拉是 2D 立绘，不是 3D 动漫角色。",
+                        "媒体核验：本清单 29 个 authorMedia URL 加已剔除的 ChiliMilk 2 个，共 31 个在 2026-12-12 全部返回 200；域名/页面归属已核对（作者站、官方 GitHub、发行商 Unity CDN、itch 作者页、Steam 官方 CDN）。内容未逐帧核对；KinoAqua 的 imgur 与 Dorfromantik 的 Steam 视频在中国大陆可能访问不稳定。",
+                        "建议视觉筛选顺序：先看 Flat Kit（URP 为主）/ Dorfromantik（资产基准）/ FAE（资产依赖案例）/ MK（逐材质水彩），再看 SW2 / Delt06 / KinoAqua / NullTale（URP 试验）。先选画面方向，再决定是否迁 URP、是否下载安装；本轮未下载工程、未安装 Unity、未改 GitHub 或正式工程。",
+                        "核查日期 2026-12-12，仅做 Web 研究：未下载工程、未装 Unity、未 clone。GitHub 用 API 与 raw 文件，Steam 用 appdetails，App Store 用 iTunes lookup；媒体 URL 逐个请求，图片、MP4、HLS 均返回 200（Asset Store 屏蔽 HEAD，GET 正常）。",
+                        "媒体来源全部落在作者或发行商域名：Genshin 为 Cognosphere 官方 App Store 图（已换 1290×2796 原图，原 320×480 缩略图不适合评审）；Sable/Okami/A Short Hike/Tiny Glade 的 Steam 截图与 Steam API 截图列表逐条匹配；A Short Hike 的 Flickr 静物图确认内嵌在 PlayStation Blog 的开发者文章；Tiny Glade 演示 appid 2932580 仍在架（2024-05-30 发布）。",
+                        "UTS 版本修正：Unity 6 门槛是 0.13.0-preview 起（0.13.0–0.13.4 的 package.json 均写 unity 6000.0），不是 0.13.4；0.12.0-preview 是最后一个最低 Unity 2021.3 的 tag。UTS 许可为 Unity Companion License（GitHub 因自定义许可显示 NOASSERTION）。",
+                        "Okami 修正：Capcom 与 HexaDrive 是 2012 PS3 HD 重制；2017 PC/PS4/XB1 版（Steam 587620）由 Capcom 发行，Wikipedia 记为 Buzz Co. 与 Vingt et un Systems 参与开发。原候选把两代重制混为一谈。",
+                        "Flat Kit 修正：Asset Store 描述为 13 个演示场景、100+ 模型（含纹理与预设，未给预设数量），不是 11 个与 20+ 预设；$39.90 核实；购买许可为 Single Entity/Multi Entity，许可类型 Extension Asset，Standard EULA；支持 Unity 2020.3–6000.6，Built-in 与 URP 兼容，HDRP 不兼容。",
+                        "Sumi-e 修正：作者 Bennett Poh（bentoBAUX）是团队美术/技术美术与 shader 作者，游戏由 Felipe Lucas 等团队制作（itch 作者列表用 bentoBAUX）；仓库为 Unity 2022.3.60f1/URP 14.0.12、MIT、两个演示场景与少量演示资产，不含完整游戏资产；README 的 capturing-the-sumi-e 链接现 404，候选的 permalink 有效。",
+                        "MNPR 修正：LICENSE 是自定义头 + 双 MIT 声明（NTU 与作者），不是打包第三方声明；静物图的 Oculus Story Studio 版权标注在作者页面无依据，已改中性；MNPRX 生产版页面 404，商业授权状态未核实。",
+                        "Hertzmann 修正：NPAR 2000 是《Painterly Rendering for Video and Interaction》，C++/OpenGL 重实现为视频与交互（2D 笔触 + 光流），不是 3D；作者称或会公开但代码不能开箱即用。kaze-mio 原神 shader 仓库本身无示例场景（9 个文件、2 张图），角色示例在单独仓库 NahidaRenderProject。",
+                        "资产与技术拆分：Genshin、Okami、Sumi-e 的好看主要靠手绘 ramp、笔触贴图、模型与配色，shader 移植不会复现；A Short Hike、Sable 更偏管线与造型/镜头；Tiny Glade 是自研引擎/PCG；MNPR 是渲染驱动但需按语义重写进 Unity。未发现“全靠 shader 复现”的过度声明；A Short Hike 的“无需新资产”已改为“无需重贴图，但仍需统一低模与调色”。",
+                        "取舍：未删除候选。9 个都有可用的作者画面与可讨论的复现路径；Hertzmann（油画）与 spite（版画排线）仅作对照样本，视觉适配低；Tiny Glade 只作光照与色盘的美术方向参考。未因缺少完整源码或作者视频淘汰任何候选，符合“源码与视频是优先条件而非淘汰条件”。建议视觉初筛顺序（仅供参考）：Sumi-e → A Short Hike → Sable/Flat Kit → Tiny Glade → Okami → Genshin；MNPR/Hertzmann/spite 作技术对照。",
+                        "未核实项：Genshin 无作者视频；MNPR 静物图具体出处；Sable 实机 shader 是否公开（未发现）；Okami 是否有 GDC 技术拆解（未检索到）；价格与版本以核查日页面为准。"
+                    ]
+}
