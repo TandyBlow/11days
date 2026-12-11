@@ -1,0 +1,49 @@
+{
+  "generated": "2026-12-11",
+  "project": "_simshots/p0_urp_scenes",
+  "branch": "experiment/r6-p0-rendering",
+  "commits": ["185aa0a", "5636a9a"],
+  "capture": {
+    "resolution": "1920x1080",
+    "colorSpace": "Linear",
+    "quality": "Medium",
+    "pipeline": "PipelineAsset_Medium",
+    "sunRotation": [35.0, 240.0, 0.0],
+    "sunIntensity": 4.0,
+    "scene": "Assets/P0/BoatAttack/Scenes/P0_BoatAttack.unity",
+    "shots": "params/shots.json (13 cameras: 10 scene/cinemachine, 2 ortho iso, main camera)",
+    "note": "Scene materials, original shaders and renderer features unchanged; stylization is a full-screen pass on capture cameras only."
+  },
+  "modes": {
+    "0": {"name": "off", "pipeline": "no blit"},
+    "1": {"name": "watercolor", "outline": 0.65, "paper": 0.15, "posterize": 8, "saturation": 1.10, "warmth": 0.25, "technique": "Kuwahara 5x5 (four 3x3 quadrants at +/-2 texels) + depth/luma Sobel + procedural fBm paper + split-tone grade"},
+    "2": {"name": "toon", "outline": 0.80, "paper": 0.04, "posterize": 5, "saturation": 1.15, "warmth": 0.1, "technique": "5-level posterize + depth/luma Sobel + split-tone grade"},
+    "3": {"name": "ink", "outline": 1.0, "paper": 0.12, "posterize": 6, "saturation": 1.05, "warmth": 0.0, "technique": "depth/luma Sobel ink blend (0.10,0.09,0.08) + 45% posterize + grade"},
+    "4": {"name": "grade", "outline": 0.25, "paper": 0.03, "posterize": 8, "saturation": 1.2, "warmth": 0.4, "technique": "warm-highlight/cool-shadow split tone + saturation; no structural change"}
+  },
+  "shaderUniforms": {
+    "_Mode": "0 off, 1 watercolor, 2 toon, 3 ink, 4 grade",
+    "_Outline": "edge darkening strength",
+    "_Paper": "procedural fBm paper amount",
+    "_Posterize": "quantization levels",
+    "_Saturation": "saturation multiplier",
+    "_Warmth": "warm/cool split-tone strength"
+  },
+  "video": {
+    "file": "run_style_toon.mp4",
+    "mode": 2,
+    "resolution": "1280x720",
+    "frames": 100,
+    "fps": 10,
+    "durationSeconds": 10,
+    "camera": "FishermansBay authored view",
+    "note": "Batchmode fixed 0.1 s per frame; later played back at 10 fps."
+  },
+  "outputs": {
+    "original_1080": "_simshots/boat_attack_captures/original (13 png, Unity 2020.3.49/URP 10)",
+    "migrated_fixed_1080": "_simshots/boat_attack_captures/fixed_capture (13 png, Unity 2022.3.27/URP 14, light-probe fix)",
+    "watercolor_1080": "_simshots/boat_attack_captures/style_watercolor",
+    "toon_1080": "_simshots/boat_attack_captures/style_toon",
+    "ink_1080": "_simshots/boat_attack_captures/style_ink"
+  }
+}

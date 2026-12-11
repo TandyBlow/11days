@@ -24,14 +24,15 @@
 
 - `fishermansbay_style_sheet.png`：原版 / 迁移版 / watercolor / toon / ink，同一 FishermansBay 机位。
 - `main_camera_style_sheet.png`：Main Camera 机位同序。
-- `iso_style_sheet.png`：2:1 等距机位同序。
+- `gameview_iso_pier_style_sheet.png`：2:1 等距机位同序。
 - 视频：`run_style_toon.mp4`（10 秒，1280×720 @10fps，FishermansBay 机位）。
+- 参考与来源：`references.md`；参数与采集条件：`style_params.json`。
 
 ## 观察
 
 - `toon` 与 `ink` 的变化最明显：水面与天空变成大色块，边缘出现深色描边；`watercolor` 更柔和，水面呈色块融合，纸纹在天空可见。
 - 深度描边依赖 `_CameraDepthTexture` 在 `endCameraRendering` 的可用性；若深度未绑定，轮廓主要来自亮度边缘，细节会少一些。
-- 这是第一轮视觉调查，用于挑选方向；尚未做参数收敛、性能测量或最终组合。
+- 这三种都是屏幕空间后处理，没有进入材质、光照、阴影或物体空间笔触。用户已明确：暂不混合 toon 与 watercolor，也不继续自行增加后处理滤镜；先做视觉评审，再选择成熟实现复现。
 
 ## 复现
 
