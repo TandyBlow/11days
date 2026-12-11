@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>R6 P0 — Boat Attack 原版/迁移版对照</title>
+<style>
+body{background:#181818;color:#eee;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:24px}
+h1{font-size:22px;margin:0 0 4px}
+.meta{color:#aaa;margin-bottom:20px}
+a{color:#7cc4ff}
+img{max-width:100%;display:block;margin:8px 0 24px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair img{margin:0}
+.cap{color:#aaa;font-size:13px;margin:2px 0 18px}
+</style>
+</head>
+<body>
+<h1>R6 P0 — Boat Attack 原版 / 迁移版对照</h1>
+<div class="meta">2026-12-11 · 原版 Unity 2020.3.49 + URP 10.7 · 迁移 Unity 2022.3.27 + URP 14.0.11 · 1920×1080 · 质量 Medium / PipelineAsset_Medium · 场景序列化光照（太阳 35/240/0，强度 4.0；demo 场景无 DayNightController）</div>
+
+<p><a href="BoatAttack/compare/contact_sheet.png">全部 13 组对照总览（contact sheet）</a> ·
+<a href="BoatAttack/compare/metrics.json">MAE 指标</a> ·
+<a href="BoatAttack/compare/boat_livery.jpg">船体特写对照</a> ·
+<a href="BoatAttack/run.mp4">运行视频（等距）</a> ·
+<a href="BoatAttack/run_bay.mp4">运行视频（FishermansBay）</a> ·
+<a href="BoatAttack/validate.json">完整性校验</a> ·
+<a href="BoatAttack/perf_player.json">Player 性能</a> ·
+<a href="BoatAttack/issues.md">兼容性问题</a> ·
+<a href="BoatAttack/changes.md">修改记录</a> ·
+<a href="BoatAttack/license.txt">许可证</a></p>
+
+<h2>Main Camera</h2>
+<div class="pair">
+  <div><img src="BoatAttack/original/Main_Camera.jpg"><div class="cap">原版</div></div>
+  <div><img src="BoatAttack/migrated/Main_Camera.jpg"><div class="cap">迁移版</div></div>
+</div>
+
+<h2>Fishermans Bay</h2>
+<div class="pair">
+  <div><img src="BoatAttack/original/FishermansBay.jpg"><div class="cap">原版</div></div>
+  <div><img src="BoatAttack/migrated/FishermansBay.jpg"><div class="cap">迁移版</div></div>
+</div>
+
+<h2>游戏视角（2:1 等距，26.565°/45°）</h2>
+<div class="pair">
+  <div><img src="BoatAttack/original/GameView_Iso_Pier.jpg"><div class="cap">原版</div></div>
+  <div><img src="BoatAttack/migrated/GameView_Iso_Pier.jpg"><div class="cap">迁移版</div></div>
+</div>
+
+<h2>船体特写（Play Mode）</h2>
+<img src="BoatAttack/compare/boat_livery.jpg">
+<div class="cap">上：原版 2020.3.49 · 下：迁移版 2022.3 / URP 14。同机位、同光照；迁移版 checkpoint 门与浮标上表面明显偏黑，主相机复核一致，列为未闭合兼容性问题（详见 issues.md）。</div>
+
+<h2>说明</h2>
+<ul>
+<li>游戏视角只改相机，不对场景做 Y×0.5 缩放。</li>
+<li>未用 URP Lit 替换任何复杂 Shader；水体/植被/光照保留。</li>
+<li>独立 Player 性能：1920×1080 / vsync 0，平均 4.57 ms、219 FPS（p95 6.18 ms）；Player 按原版 per-platform 默认以 High 启动，编辑器截图用 Medium；CPU/GPU 帧耗时与显存读数不可用，记为 null。</li>
+<li>完整性校验：两次重开工程结果一致，缺脚本/材质与 Shader 错误均为 0。</li>
+</ul>
+</body>
+</html>

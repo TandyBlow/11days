@@ -1,0 +1,26 @@
+{
+  "scene": "Assets/scenes/demo_Island.unity",
+  "lighting": "scene serialized sun (DayNightController absent)",
+  "quality": "Medium",
+  "activePipeline": "PipelineAsset_Medium",
+  "resolution": "1920x1080",
+  "colorSpace": "Linear",
+  "sun": {"pos":"(35.00, 240.00, 0.00)","intensity":"4.000"},
+  "fog": "RGBA(1.265, 1.693, 1.849, 1.000)",
+  "ambient": "RGBA(1.000, 1.000, 1.000, 1.000)",
+  "shots": [
+    {"name":"Main_Camera","type":"scene camera","file":"Main_Camera.png","pos":[79.315,3.970,75.148],"rot":[358.83,278.68,0.01],"ortho":false,"size":10.000,"fov":60.00},
+    {"name":"Shot1","type":"cinemachine Shot1","file":"Shot1.png","pos":[94.450,1.000,86.100],"rot":[346.70,242.20,0.00],"ortho":false,"size":10.000,"fov":50.00},
+    {"name":"Shot2","type":"cinemachine Shot2","file":"Shot2.png","pos":[88.300,120.000,-71.700],"rot":[90.00,270.00,0.00],"ortho":false,"size":10.000,"fov":14.00},
+    {"name":"Shot3","type":"cinemachine Shot3","file":"Shot3.png","pos":[-20.549,14.000,49.591],"rot":[25.02,200.00,0.00],"ortho":false,"size":10.000,"fov":60.00},
+    {"name":"Shot4","type":"cinemachine Shot4","file":"Shot4.png","pos":[13.000,1.400,3.500],"rot":[355.00,18.00,0.00],"ortho":false,"size":10.000,"fov":40.00},
+    {"name":"FishermansBay","type":"cinemachine FishermansBay","file":"FishermansBay.png","pos":[89.300,3.600,-66.400],"rot":[11.10,34.52,0.00],"ortho":false,"size":10.000,"fov":77.00},
+    {"name":"ShaggyCove","type":"cinemachine ShaggyCove","file":"ShaggyCove.png","pos":[-38.550,2.010,21.840],"rot":[0.00,0.00,0.00],"ortho":false,"size":10.000,"fov":40.00},
+    {"name":"BlimpCamera","type":"cinemachine BlimpCamera","file":"BlimpCamera.png","pos":[4.409,38.869,72.385],"rot":[60.50,98.24,0.35],"ortho":false,"size":10.000,"fov":40.00},
+    {"name":"Cutscene_TopDown","type":"cinemachine Cutscene_TopDown","file":"Cutscene_TopDown.png","pos":[87.100,39.500,-71.700],"rot":[90.00,275.10,0.00],"ortho":false,"size":10.000,"fov":39.40},
+    {"name":"DroneCam","type":"cinemachine DroneCam","file":"DroneCam.png","pos":[-77.407,8.296,-21.600],"rot":[357.93,324.04,0.00],"ortho":false,"size":10.000,"fov":100.00},
+    {"name":"CM_vcam1","type":"cinemachine CM vcam1","file":"CM_vcam1.png","pos":[79.315,3.970,75.148],"rot":[358.83,278.68,0.01],"ortho":false,"size":10.000,"fov":60.00},
+    {"name":"GameView_Iso","type":"orthographic iso 26.565/45","file":"GameView_Iso.png","pos":[3.105,53.666,-0.895],"rot":[26.57,45.00,0.00],"ortho":true,"size":60.000,"fov":60.00},
+    {"name":"GameView_Iso_Pier","type":"orthographic iso 26.565/45","file":"GameView_Iso_Pier.png","pos":[12.105,53.666,-146.895],"rot":[26.57,45.00,0.00],"ortho":true,"size":60.000,"fov":60.00}
+  ]
+}

@@ -1,0 +1,18 @@
+Boat Attack
+Source: https://github.com/Unity-Technologies/BoatAttack
+Pinned clone: master @ 6acf5f773a440030489cb5e2b3c009fb5fe1e8ce (shallow clone 2026-12-11)
+Original project version: 2020.3.23f1 (c5d91304a876)
+
+LICENSE.md (verbatim):
+Boat Attack copyright (c) 2018 Unity Technologies ApS
+
+Licensed under the Unity Companion License for Unity-dependent projects--see
+[Unity Companion License](http://www.unity3d.com/legal/licenses/Unity_Companion_License).
+
+Unless expressly provided otherwise, the Software under this license is made available
+strictly on an "AS IS" BASIS WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+Please review the license for details on these and other terms and conditions.
+
+Local handling: the original Unity project and imported asset bodies stay under
+_simshots/ (gitignored). Only our own capture/setup code, license text and review
+images are committed. The assets are not redistributed as a standalone package.
