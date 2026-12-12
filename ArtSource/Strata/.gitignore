@@ -1,0 +1,8 @@
+*.blend1
+solids.npz
+littoral.npy
+concept.png
+check.png
+*small.png
+test.png
+__pycache__/

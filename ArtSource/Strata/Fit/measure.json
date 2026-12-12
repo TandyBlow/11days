@@ -1,0 +1,34 @@
+{
+  "blendSHA256": "3abe0ef8ab8c11913a5d0c32dc2ff8dfe7309c92fcdee2f821f609e464e6e8d4",
+  "gridOrigin": [
+    -4.0,
+    -12.4
+  ],
+  "gridStep": 0.2,
+  "rotation": 45,
+  "scale": 0.93,
+  "shift": [
+    -4.4,
+    -4.8
+  ],
+  "gameplay": {
+    "cells": 5065,
+    "conflictCells": 0,
+    "rockCells": 0,
+    "hiddenCells": 0,
+    "minHeight": 0.7441787719726562,
+    "maxHeight": 0.7625694274902344,
+    "maxCellRelief": 0.01291656494140625,
+    "minMargin": 0.42387595772743225
+  },
+  "initial": {
+    "cells": 324,
+    "conflictCells": 0,
+    "rockCells": 0,
+    "hiddenCells": 0,
+    "minHeight": 0.7453575134277344,
+    "maxHeight": 0.753936767578125,
+    "maxCellRelief": 0.00244903564453125,
+    "minMargin": 1.9600005149841309
+  }
+}
