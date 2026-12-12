@@ -91,6 +91,9 @@
   .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
   .thumbs figure img { aspect-ratio: 16 / 9; object-fit: cover; }
   .portrait .thumbs figure img { aspect-ratio: auto; object-fit: contain; }
+  .portrait .media { grid-template-columns: 300px minmax(0, 1fr); }
+  .portrait .media > figure img { width: 300px; }
+  .portrait .thumbs { display: block; max-width: 300px; }
   .analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 8px; }
   .analysis p { font-size: 14px; }
   .analysis .wide { grid-column: 1 / -1; }
@@ -335,8 +338,8 @@
       </div>
       <div class="media">
         <figure>
-          <img src="images/12_clay/01_purveyor.gif" alt="Clay Shader 作者演示：黏土小场景">
-          <figcaption>作者 GIF：黏土定格动画质感——圆润道具、指纹凹凸、哑光高光与折痕。单个小场景，不是景观。</figcaption>
+          <img src="images/12_clay/01_wizard_still.png" alt="Clay Shader 作者动画 GIF 静帧：黏土巫师角色">
+          <figcaption>作者动画 GIF 的静帧：黏土巫师角色特写。指纹凹凸、哑光高光与折痕清楚，背景为黑场；GIF 是角色特写，不是场景或景观。</figcaption>
         </figure>
       </div>
       <div class="analysis">
@@ -347,6 +350,7 @@
       </div>
       <div class="meta-line">示例场景：Assets/Scenes/Purveyor of Stars</div>
       <div class="links">
+        <a href="images/12_clay/01_purveyor.gif">作者 GIF（动画）</a>
         <a href="https://github.com/joebinns/clay">GitHub 仓库</a>
         <a href="https://joebinns.com">作者项目页</a>
       </div>
