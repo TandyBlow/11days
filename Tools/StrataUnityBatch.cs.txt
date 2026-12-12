@@ -226,31 +226,6 @@ public class PreviewBatch
                         cel.SetColor("_ShadowTint", new Color(.86f, .93f, .88f, 1f));
                         v.Town(); Shot("stage_village_grass");
                     }
-                    c.orthographic = true;
-                    c.orthographicSize = 1.1f;
-                    c.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
-                    c.transform.position = new Vector3(.9f, .75f, -1f) - c.transform.forward * 44f;
-                    Shot("stage_close");
-                    foreach (var sr in Object.FindObjectsOfType<SpriteRenderer>())
-                    {
-                        if (!sr.sprite || !sr.sprite.name.EndsWith("_lab")) continue;
-                        Debug.Log($"VAR {sr.transform.parent.name} {sr.sprite.name} order={sr.sortingOrder} b={sr.bounds.center}");
-                    }
-                    foreach (var sr in Object.FindObjectsOfType<SpriteRenderer>())
-                    {
-                        if (!sr.sprite || !sr.sprite.name.EndsWith("_lab")) continue;
-                        var k = sr.sprite.name.Substring(0, sr.sprite.name.Length - 4);
-                        var o = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/" + k + "_final.png");
-                        if (!o) o = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/" + k + ".png");
-                        if (o) sr.sprite = o;
-                        Debug.Log($"ORIG {sr.transform.parent.name} {sr.sprite.name} order={sr.sortingOrder} b={sr.bounds.center}");
-                    }
-                    c.orthographic = true;
-                    c.orthographicSize = 1.1f;
-                    c.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
-                    c.transform.position = new Vector3(.9f, .75f, -1f) - c.transform.forward * 44f;
-                    Shot("stage_close_origs");
-                    v.Town(); Shot("stage_village_origs");
                 }
                 c.targetTexture = null;
                 RenderTexture.active = null;

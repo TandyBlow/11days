@@ -28,8 +28,9 @@
 
 ## 村庄整合场景（IslandStageR48）
 
-- 商店全部套 `Day1CelSprite`（与正式游戏一致）；民居/装饰原本已套。
-- 精灵变体（对照用）+ cel 阴影染草（实验）。
+- 商店全部套 `Day1CelSprite`（与正式游戏一致）；民居/装饰原本已套。场景内精灵始终是原版。
+- 精灵变体只用于 `IslandLab` 与变体村庄测试截图（`variant_village`、`variant_close`），不进入 R48 场景。
+- cel 阴影染草作为实验参数截图。
 - 结论：cel 统一商店有效，描边/明暗分段与民居一致；草绿阴影略暖，差异小；变体不采用。
 
 ## 水下基座（GouacheArt `_Seabed`）

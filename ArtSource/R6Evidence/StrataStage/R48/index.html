@@ -73,10 +73,10 @@ ul{margin:8px 0;padding-left:22px}
 <div class="note"><b>流程问题（已修）：</b>独立变体 PNG 默认按中心轴、PPU 100 导入，直接换进场景会让建筑沉到地面以下一半；实验脚本必须复制原图的 pivot/PPU/网格类型。第一次 R48 截图就是这个状态，修正后才用于评审。</div>
 
 <h2>4. 村庄整合场景（IslandStageR48）</h2>
-<p>在 R47 美术场景（<code>IslandStageArt</code>）基础上做三件事：给所有商店套用正式游戏的 <code>Day1CelSprite</code>；换上第 3 节的四类变体；把 cel 的阴影色从冷蓝改成草绿做一版对照。同机位三组：</p>
-<figure><img src="media/compare/cel_village.png" alt="村庄三组对照"><figcaption>左：R47 基准（商店无 cel）；中：cel 统一 + 变体；右：影子染草（实验）。</figcaption></figure>
-<p>结论：<b>cel 统一商店是有效改动</b>——商店的描边、明暗分段与民居/树一致，村庄不再出现“商店像贴图、民居像手绘”的分裂。草绿阴影让屋顶和木材略暖，可作为正式材质的候选参数，但差异很小，本轮不定稿。变体精灵整体不采用。</p>
-<figure><img src="media/compare/sprite_close.png" alt="近景原版与变体"><figcaption>同一近景机位：变体（左）与原始精灵（右）。变体版民居边缘更硬、树底缺影。</figcaption></figure>
+<p>在 R47 美术场景（<code>IslandStageArt</code>）基础上做两件事：给所有商店套用正式游戏的 <code>Day1CelSprite</code>；加第 5 节的水下基座材质。另外把 cel 的阴影色从冷蓝改成草绿做一版对照。精灵变体只留在第 3 节的局部实验，不进入本场景。同机位三组：</p>
+<figure><img src="media/compare/cel_village.png" alt="村庄三组对照"><figcaption>左：R47 基准（商店无 cel）；中：R48（cel 统一商店 + 水下基座）；右：R48 + 影子染草。</figcaption></figure>
+<p>结论：<b>cel 统一商店是有效改动</b>——商店的描边、明暗分段与民居/树一致，村庄不再出现“商店像贴图、民居像手绘”的分裂。草绿阴影让屋顶和木材略暖，可作为正式材质的候选参数，但差异很小，本轮不定稿。变体精灵不进入本场景（见第 3 节）。</p>
+<figure><img src="media/compare/sprite_close.png" alt="近景原版与变体"><figcaption>变体村庄测试中的同一近景机位：变体（左）与原始精灵（右）。变体版民居边缘更硬、树底缺影。</figcaption></figure>
 
 <h2>5. 水下基座：材质改善</h2>
 <p><code>GouacheArt</code> 增加 <code>_Seabed</code> 分支：世界高度低于海平面（由 <code>Tide</code> 包围盒读取，实际 0）的三角形改用按深度分段的沙洲色（湿沙 → 灰绿 → 深板岩），并用自发光压低法线明暗差，让低面数基座不再呈现大三角色块。浅水不透明度未动。</p>
@@ -95,10 +95,10 @@ ul{margin:8px 0;padding-left:22px}
 <h2>7. 文件清单</h2>
 <table>
 <tr><th>路径</th><th>内容</th></tr>
-<tr><td><code>images/r48_village.png</code></td><td>村庄 · cel 统一 + 变体（1920×1080）</td></tr>
+<tr><td><code>images/r48_village.png</code></td><td>村庄 · cel 统一商店 + 水下基座（1920×1080）</td></tr>
 <tr><td><code>images/r48_village_grass.png</code></td><td>村庄 · 影子染草</td></tr>
-<tr><td><code>images/r48_village_origs.png</code></td><td>村庄 · 原始精灵对照</td></tr>
-<tr><td><code>images/r48_close.png</code> / <code>r48_close_origs.png</code></td><td>近景 · 变体 / 原版</td></tr>
+<tr><td><code>images/variant_village.png</code> / <code>variant_close.png</code></td><td>变体村庄测试（对照用，已弃用）</td></tr>
+<tr><td><code>images/variant_original_close.png</code></td><td>变体测试同机位 · 原始精灵</td></tr>
 <tr><td><code>images/r48_orbit.png</code> / <code>r48dry_orbit.png</code></td><td>环视 · Tide 开 / 关</td></tr>
 <tr><td><code>images/r48_concept.png</code> 等</td><td>全岛、地形机位</td></tr>
 <tr><td><code>images/art_*.png</code>、<code>wcdry_orbit.png</code></td><td>R47 基准（复用）</td></tr>
