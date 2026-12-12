@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R6 Sumi-e 复现实验</title>
+<style>
+  :root {
+    --bg: #f3f0e8;
+    --surface: #fffdf7;
+    --ink: #1d1c18;
+    --muted: #6d675b;
+    --line: #d8d1c2;
+    --accent: #2e6f68;
+    --accent-soft: #dce9e4;
+    --warm: #a95f36;
+    --warn: #8a5a1f;
+    --warn-bg: #f7edda;
+    --shadow: 0 1px 2px rgba(30, 27, 20, .06), 0 12px 32px rgba(30, 27, 20, .06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111513;
+      --surface: #191e1b;
+      --ink: #ece8dd;
+      --muted: #a39d8e;
+      --line: #333a34;
+      --accent: #82c9bd;
+      --accent-soft: #1e3632;
+      --warm: #e3a174;
+      --warn: #e2b36d;
+      --warn-bg: #2b2417;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .28);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.75;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--warm); }
+  img, video { display: block; max-width: 100%; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 22px 70px; }
+  .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+  h1 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(2rem, 4.8vw, 3.4rem); line-height: 1.15; letter-spacing: -.02em;
+    margin: 10px 0 12px; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 72ch; margin: 0; }
+  .lede strong { color: var(--ink); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; }
+  nav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav a:hover { color: var(--ink); border-color: var(--line); }
+  section { margin-top: 44px; }
+  h2 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem); margin: 0 0 14px; letter-spacing: -.01em;
+  }
+  h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
+  p { margin: 0 0 10px; }
+  .callout { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 16px 20px; margin: 0 0 22px; }
+  .callout strong { color: var(--warn); }
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; box-shadow: var(--shadow); }
+  .summary-card h3 { margin-top: 0; color: var(--accent); }
+  .summary-card p { font-size: 14px; color: var(--muted); margin: 0; }
+  figure { margin: 18px 0 6px; }
+  figure img { width: 100%; height: auto; background: #0c0c0b; border: 1px solid var(--line); }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .video video { width: 100%; border: 1px solid var(--line); background: #0c0c0b; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; line-height: 1.6; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { background: var(--accent-soft); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  pre {
+    background: var(--surface); border: 1px solid var(--line); padding: 14px 16px;
+    overflow-x: auto; font-family: "IBM Plex Mono", Consolas, monospace; font-size: 13px; line-height: 1.6;
+    box-shadow: var(--shadow);
+  }
+  code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; }
+  .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; }
+  .cols2 p { font-size: 14px; }
+  .foot { border-top: 1px solid var(--line); margin-top: 46px; padding-top: 16px; font-size: 12px; color: var(--muted); }
+  .foot p { margin: 0 0 6px; max-width: 90ch; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-top: 6px; }
+  .files a { text-decoration: none; border-bottom: 1px solid var(--line); }
+  @media (max-width: 900px) {
+    .summary { grid-template-columns: 1fr; }
+    .cols2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">R6 · Sumi-e Reproduction · 2026-12-12</div>
+    <h1>Sumi-e in 3D<br>复现与控制变量实验</h1>
+    <p class="lede">在作者原工程里运行两个 demo 场景，保留原始模型、材质、光照与后处理，再分别做<strong>普通材质替换</strong>与<strong>原 shader 跨资产应用</strong>，观察水墨观感由 shader 本身还是由美术资产承担。</p>
+    <nav>
+      <a href="#env">环境</a>
+      <a href="#author">作者工程实际内容</a>
+      <a href="#run">原场景运行</a>
+      <a href="#diff">实现差异</a>
+      <a href="#cross">跨资产实验</a>
+      <a href="#pipeline">正式工程管线</a>
+      <a href="#next">结论</a>
+    </nav>
+  </header>
+
+  <section id="summary">
+    <div class="summary">
+      <div class="summary-card">
+        <h3>运行确认</h3>
+        <p>两个 demo 在 2022.3.27f1c1 下正常渲染；随工程发布的 Second Approach 材质带一条红色调试中线，作者展示图中没有这条线。</p>
+      </div>
+      <div class="summary-card">
+        <h3>控制变量</h3>
+        <p>同场景替换 URP Lit 后水墨观感完全消失；原 shader 套到 Boat Attack 全场景后变成大面积黑白剪影，原参数只在 demo 尺度成立。</p>
+      </div>
+      <div class="summary-card">
+        <h3>管线结论</h3>
+        <p>11days 正式工程为 Built-in（GraphicsSettings / QualitySettings 的 custom pipeline 为空，manifest 无 URP 包）；URP 14 shader 不能直接使用。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="env">
+    <h2>复现环境</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>项目</th><th>值</th></tr>
+        <tr><td>上游</td><td><a href="https://github.com/bentoBAUX/Sumi-e-in-3D">bentoBAUX/Sumi-e-in-3D</a>，MIT License，作者 Bennett Poh，关联游戏 Forgotten Colors</td></tr>
+        <tr><td>原工程</td><td>Unity 2022.3.60f1，URP 14.0.12；完整 clone 保存在 <code>_simshots/sumi_e_3d/original</code>，未改动</td></tr>
+        <tr><td>隔离副本</td><td><code>_simshots/sumi_e_3d/work</code>：仅把 <code>ProjectVersion.txt</code> 改为本机 2022.3.27f1c1；manifest / lock 未改</td></tr>
+        <tr><td>采集</td><td>URP 相机 + RenderTexture 1920×1080；Play Mode 视频 1280×720、100 帧、10 fps、ffmpeg 编码</td></tr>
+        <tr><td>画质</td><td>High Fidelity / URP-HighFidelity / Linear；相机 (0, 0, 4.55)、FOV 60</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="author">
+    <h2>作者工程的实际内容</h2>
+    <div class="callout">
+      <strong>仓库里只有 shader demo。</strong>两个场景中的模型是 Suzanne、Sphere、Cube、Plane 等基础几何体；README 顶部的 Feature 图、房子预览和 GIF 来自作者的游戏 Forgotten Colors，仓库不包含该游戏的模型、贴图与场景。demo 证明 shader 可运行，不能代表游戏成品画风。
+    </div>
+    <p>因此本轮把“原工程实际效果”和“作者展示图”分开记录：前者是本页所有截图与视频，后者只作为观感参考，不用来判断复现是否成功。</p>
+  </section>
+
+  <section id="run">
+    <h2>原场景运行</h2>
+    <figure>
+      <img src="media/sheet_second_approach.png" alt="Second Approach 原材质、关闭调试线、URP Lit 三联对照">
+      <figcaption>Second Approach：左为随工程发布的原材质，画面中间是 shader 内置的红色调试中线；中为关闭 <code>SHOWCENTRELINE</code> 后的目标观感；右为同场景同机位替换 URP Lit。渐变与物体、灯光无关，只由所选坐标空间的 y 决定。</figcaption>
+    </figure>
+    <figure>
+      <img src="media/sheet_first_approach.png" alt="First Approach 原材质与 URP Lit 对照">
+      <figcaption>First Approach：左为原材质（Blinn-Phong 受光 + Voronoi 噪声 + 色阶），右为 URP Lit。这个是受光 shader，光源旋转时高光与明暗会移动。</figcaption>
+    </figure>
+    <figure class="video">
+      <video controls muted loop playsinline preload="metadata" poster="media/frame_0000.png">
+        <source src="media/run_first_approach.mp4" type="video/mp4">
+      </video>
+      <figcaption>First Approach 运行 10 秒：方向光以 10°/s 旋转。第 0 / 50 帧对照见下。</figcaption>
+    </figure>
+    <figure>
+      <img src="media/sheet_light_rotation.png" alt="运行视频第 0 帧与第 50 帧">
+      <figcaption>视频第 0 帧与第 50 帧：受光表面的高光位置随光源旋转。Second Approach 不受光，运行视频中的画面不随灯光变化。</figcaption>
+    </figure>
+    <div class="files">
+      <a href="media/second_approach_original.png">原材质全分辨率</a>
+      <a href="media/second_approach_noline.png">关闭调试线全分辨率</a>
+      <a href="media/second_approach_lit.png">URP Lit 全分辨率</a>
+      <a href="media/first_approach_original.png">First Approach 全分辨率</a>
+      <a href="media/first_approach_lit.png">First Approach Lit 全分辨率</a>
+      <a href="media/run_first_approach.mp4">运行视频 MP4</a>
+    </div>
+  </section>
+
+  <section id="diff">
+    <h2>实现差异记录</h2>
+    <p><code>Second Approach.shader</code> 的 fragment 全部有效逻辑如下（省略 vertex 与坐标选择函数）：</p>
+<pre>float t = texCoord.y;
+float fac = ramp_ease(t, _BandCentre, _BandThickness / 2);
+float3 base = tex2D(_BaseTexture, input.uv).rgb;
+half3 finalColour = lerp(_LightTint.rgb, _DarkTint.rgb * base, fac);
+return half4(finalColour, _Alpha);</pre>
+    <div class="cols2">
+      <p><strong>有：</strong>UV / Object / World 三种坐标空间；线性或缓动两段渐变；明暗 tint；baseTex 只乘在暗部；可选 emissive；透明 alpha。</p>
+      <p><strong>没有：</strong>光照、阴影、描边、纸纹采样、笔触、屏幕空间处理。声明了 <code>multi_compile_fog</code> 但 fragment 未使用。</p>
+      <p><strong>调试线：</strong>材质 <code>_ShowCentreLine = 1</code>，shader 在 <code>|t - _BandCentre| &lt; 0.002</code> 处直接返回红色。这是作者调试用的，不属于目标画风。</p>
+      <p><strong>资产依赖：</strong>作者游戏画面里的笔触、纸纹与描边在仓库中没有对应代码；无法从仓库确认它们由贴图资产还是额外 pass 产生。</p>
+    </div>
+    <p>材质参数：<code>_TextureSpace 3</code>（Object）、<code>_BandCentre -0.09</code>、<code>_BandThickness 0.708</code>、<code>_InterpolationType 2</code>（Ease）、<code>_LightTint</code> 白、<code>_DarkTint</code> 黑、<code>_Alpha 1</code>。</p>
+  </section>
+
+  <section id="cross">
+    <h2>控制变量：原 shader 应用于 Boat Attack</h2>
+    <figure>
+      <img src="media/sheet_cross_boat_attack.png" alt="Boat Attack 原始、近距替换、全场景对象空间、全场景世界空间四联对照">
+      <figcaption>FishermansBay 机位，同一场景、灯光、后处理与分辨率。左上原始 URP Lit；右上仅替换相机附近的不透明网格；左下替换全部不透明网格（对象空间）；右下同上（世界空间）。水面、天空与半透明材质保持原样。</figcaption>
+    </figure>
+    <div class="cols2">
+      <p><strong>看到的现象：</strong>全场景替换后，岩石、码头、植被都变成大面积纯黑或纯白块，失去原有明暗与细节；对象空间与世界空间结果不同，因为渐变按不同坐标系切割。</p>
+      <p><strong>原因：</strong>两段渐变以每个物体的局部 y 为准，band 参数按 demo 的约 2 单位几何体设定。Boat Attack 的模型尺度、pivot 与 UV 各不相同，同一个 <code>_BandCentre</code> 落不到“物体中部”，于是整块落在 ramp 两端。</p>
+      <p><strong>含义：</strong>这个 shader 不是可直接套用的全局后处理。要迁移到别的资产，必须逐资产调 band 或重做 UV/材质，并补充贴图承担笔触与纸纹。</p>
+      <p><strong>限制：</strong>水面是动画材质，四张截图之间有轻微时间差；水面本身未被替换。本实验未加作者 demo 的 Volume 后处理方案，因为那只是 URP Tonemapping + Bloom + Vignette，不承担水墨观感。</p>
+    </div>
+    <div class="files">
+      <a href="media/boat_attack_baseline.png">原始全分辨率</a>
+      <a href="media/sumi_selected_object.png">近距替换全分辨率</a>
+      <a href="media/sumi_all_object.png">全场景对象空间全分辨率</a>
+      <a href="media/sumi_all_world.png">全场景世界空间全分辨率</a>
+      <a href="media/cross_meta.json">采集 JSON</a>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <h2>正式工程管线核对</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>文件</th><th>字段与值</th></tr>
+        <tr><td>ProjectSettings/GraphicsSettings.asset</td><td><code>m_CustomRenderPipeline: {fileID: 0}</code></td></tr>
+        <tr><td>ProjectSettings/QualitySettings.asset</td><td><code>m_CurrentQuality: 5</code>；各级 <code>customRenderPipeline: {fileID: 0}</code></td></tr>
+        <tr><td>Packages/manifest.json</td><td>无 <code>com.unity.render-pipelines.*</code> 依赖</td></tr>
+      </table>
+    </div>
+    <p style="margin-top:12px">结论：11days 正式游戏是 Built-in，不是 URP。本轮与 Boat Attack 的 URP 实验都在隔离副本中进行，正式工程未迁移、未改动。</p>
+  </section>
+
+  <section id="next">
+    <h2>结论与下一步</h2>
+    <p>Sumi-e 的观感由“极简两段渐变 shader + 专门的模型/贴图/材质参数”共同成立，单独移植 shader 只能得到色块分层。这与候选调查的定性判断一致，本轮给出了可复现的实验画面。</p>
+    <p>待办：Flat Kit 保留为后续候选，暂不购买；第二轮成熟作品调查（SIGGRAPH、Unity 技术美术社区、GitHub、独立开发者）仍在进行，结果会补充到候选评审页。GitHub 不推送，正式工程不改。</p>
+  </section>
+
+  <div class="foot">
+    <p>来源：<a href="https://github.com/bentoBAUX/Sumi-e-in-3D">bentoBAUX/Sumi-e-in-3D</a>，MIT License，© 2025 Bennett Poh。作者展示图版权归原作者；本页截图与视频为本地复现结果，仅内部评审使用，不再分发。</p>
+    <p>本页不使用百分比描述 shader 与资产的贡献；所有结论均以本轮截图与视频为据。</p>
+  </div>
+</div>
+</body>
+</html>
