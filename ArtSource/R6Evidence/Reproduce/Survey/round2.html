@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R6 第二轮候选调查</title>
+<style>
+  :root {
+    --bg: #f3f0e8;
+    --surface: #fffdf7;
+    --ink: #1d1c18;
+    --muted: #6d675b;
+    --line: #d8d1c2;
+    --accent: #2e6f68;
+    --accent-soft: #dce9e4;
+    --warm: #a95f36;
+    --warn: #8a5a1f;
+    --warn-bg: #f7edda;
+    --shadow: 0 1px 2px rgba(30, 27, 20, .06), 0 12px 32px rgba(30, 27, 20, .06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111513;
+      --surface: #191e1b;
+      --ink: #ece8dd;
+      --muted: #a39d8e;
+      --line: #333a34;
+      --accent: #82c9bd;
+      --accent-soft: #1e3632;
+      --warm: #e3a174;
+      --warn: #e2b36d;
+      --warn-bg: #2b2417;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .28);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.75;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--warm); }
+  img, video { display: block; max-width: 100%; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 30px 22px 70px; }
+  .eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 26px; }
+  h1 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(2rem, 4.8vw, 3.6rem); line-height: 1.15; letter-spacing: -.02em;
+    margin: 10px 0 12px; text-wrap: balance;
+  }
+  .lede { color: var(--muted); max-width: 72ch; margin: 0; }
+  .lede strong { color: var(--ink); }
+  .caveat { font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; margin: 14px 0 0; max-width: 92ch; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; }
+  nav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav a:hover { color: var(--ink); border-color: var(--line); }
+  section { margin-top: 44px; }
+  h2 {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem); margin: 0 0 14px; letter-spacing: -.01em;
+  }
+  h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 4px; }
+  p { margin: 0 0 10px; }
+  .callout { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 16px 20px; margin: 0 0 22px; }
+  .callout strong { color: var(--warn); }
+  .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--line); padding: 16px 18px; box-shadow: var(--shadow); }
+  .summary-card h3 { margin-top: 0; color: var(--accent); }
+  .summary-card p { font-size: 14px; color: var(--muted); margin: 0; }
+  .candidate { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 22px; margin: 22px 0; }
+  .candidate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  .rank { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 2.2rem; line-height: 1; color: var(--line); min-width: 44px; }
+  .titles { flex: 1; min-width: 0; }
+  .titles h2 { margin: 0 0 4px; font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
+  .byline { color: var(--muted); font-size: 13px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .badge { font-size: 11px; letter-spacing: .04em; border: 1px solid var(--line); padding: 3px 8px; color: var(--muted); white-space: nowrap; background: var(--bg); }
+  .badge.hot { border-color: var(--warm); color: var(--warm); }
+  .badge.good { border-color: var(--accent); color: var(--accent); }
+  .media { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin: 18px 0 6px; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; background: #0c0c0b; border: 1px solid var(--line); }
+  figcaption { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+  .thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; }
+  .thumbs figure img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .portrait .thumbs figure img { aspect-ratio: auto; object-fit: contain; }
+  .analysis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 8px; }
+  .analysis p { font-size: 14px; }
+  .analysis .wide { grid-column: 1 / -1; }
+  .meta-line { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; margin-top: 8px; }
+  .links a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 1px; }
+  .links a:hover { border-color: var(--accent); }
+  .matrix-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; min-width: 960px; font-size: 13px; line-height: 1.6; }
+  th, td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { background: var(--accent-soft); color: var(--ink); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .foot { border-top: 1px solid var(--line); margin-top: 46px; padding-top: 16px; font-size: 12px; color: var(--muted); }
+  .foot p { margin: 0 0 6px; max-width: 90ch; }
+  code { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88em; background: var(--bg); border: 1px solid var(--line); padding: 1px 5px; }
+  @media (max-width: 900px) {
+    .summary { grid-template-columns: 1fr; }
+    .media { grid-template-columns: 1fr; }
+    .analysis { grid-template-columns: 1fr; }
+    .candidate-head { flex-direction: column; gap: 8px; }
+    .badges { justify-content: flex-start; }
+    .rank { font-size: 1.7rem; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 20px 14px 50px; }
+    .candidate { padding: 16px; }
+    .thumbs { grid-template-columns: 1fr 1fr; }
+    .foot { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">R6 · Reproduction Survey · Round 2 · 2026-12-12</div>
+    <h1>成熟风格化渲染<br>第二轮候选</h1>
+    <p class="lede">扩大搜索到 SIGGRAPH 相关实现、Unity 技术美术社区、GitHub 独立项目与非 Unity 专业项目。本轮选出 <strong>5 个全部带公开源码、可实际运行</strong>的候选；第一轮 7 个保持原样，<a href="index.html">返回第一轮候选页</a>。</p>
+    <nav aria-label="页内导航">
+      <a href="#summary">先看结论</a>
+      <a href="#candidates">5 个候选</a>
+      <a href="#matrix">管线适配</a>
+      <a href="#excluded">排除项</a>
+      <a href="#method">方法与口径</a>
+    </nav>
+  </header>
+
+  <section id="summary">
+    <h2>先看结论</h2>
+    <div class="callout">
+      <strong>这一轮补上了“能跑”的缺口。</strong> 第一轮 7 个里只有 Sumi-e 是完整可运行工程；本轮 5 个全部有源码与示例场景。其中 WaterColorFilter 与 11days 同为 Unity 2022.3 / Built-in，是当前最接近正式工程的一步；CIPR 与 Kamakura 是 Built-in 的水墨/NPR 对照；Summer Cycle 是画面上限参照；Clay 是单材质方案。
+    </div>
+    <div class="summary">
+      <div class="summary-card">
+        <h3>立即能跑</h3>
+        <p>WaterColorFilter（2022.3.37f1，Built-in，需 Post Processing Stack v2）与 CIPR（2019.1，Built-in）都能直接在原工程运行；本轮未下载工程、未跑构建，运行结论待下一步验证。</p>
+      </div>
+      <div class="summary-card">
+        <h3>技术 vs 资产</h3>
+        <p>WaterColorFilter 是场景无关的屏幕效果，资产依赖最低；CIPR、Kamakura、Clay 都需要按资产重做材质/贴图/UV；Summer Cycle 的世界本身是程序生成的，移植等于重建。</p>
+      </div>
+      <div class="summary-card">
+        <h3>许可</h3>
+        <p>5 个全部 MIT 代码（Kamakura 的示例角色为 CC-BY-SA 4.0；WaterColorFilter 内含的 Unity 走廊资产可能另属 Unity Companion License；Clay 的指纹贴图来自 cgbookcase，条款单列）。</p>
+      </div>
+    </div>
+    <p class="caveat">媒体来源：作者公开页面；本轮只下载作者图片/GIF 做本地评审，<strong>没有 clone 工程、没有安装 Unity、没有运行构建</strong>。作者画面未逐帧核对，观感判断为定性；不使用百分比描述 shader 与资产的贡献。</p>
+  </section>
+
+  <section id="candidates">
+    <h2>5 个候选</h2>
+
+    <article class="candidate portrait">
+      <div class="candidate-head">
+        <div class="rank">01</div>
+        <div class="titles">
+          <h2>WaterColorFilter</h2>
+          <div class="byline">nobnak（Nakata Nobuyuki） · 开源工程 · Unity 2022.3.37f1 / Built-in / PPv2 3.4.0 · MIT</div>
+        </div>
+        <div class="badges">
+          <span class="badge good">最接近 11days</span>
+          <span class="badge">屏幕空间水彩</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/08_watercolorfilter/01_thumb01.png" alt="WaterColorFilter 作者演示：走廊场景水彩化">
+          <figcaption>作者演示 1：Unity 走廊场景叠加水彩效果。演示内容是科幻走廊，不是海岛。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure>
+            <img src="images/08_watercolorfilter/02_thumb02.png" alt="WaterColorFilter 作者演示第二张">
+            <figcaption>作者演示 2：色调分层、颜料边缘加深、纸纹。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <p><strong>技术：</strong>在正常着色的 3D 画面上做屏幕空间水彩：色调分层、UV 抖动、边缘加深、纸张纹理。README 引用 Bousseau &amp; Kaplan 2006、Gooch et al. 1998、Luft &amp; Deussen 2006。</p>
+        <p><strong>资产：</strong>低—中依赖。效果本身场景无关，纸纹是效果自带；但原画面光照与几何仍透出来，属于“加一层处理”，不是替换美术方向。</p>
+        <p><strong>与 11days：</strong>同一 Unity 2022.3 线、同一 Built-in 管线，是 5 个里唯一不用换管线也不用换引擎的。正式工程缺 PPv2 包，需要在分支加包或把效果改到相机回调。</p>
+        <p><strong>风险：</strong>全分辨率后处理会软化细几何；纸纹平铺在相机平移时可能“游动”；示例场景小，玩法距离下的可读性未验证；走廊资产可能另有条款。</p>
+      </div>
+      <div class="meta-line">示例场景：Assets/Examples/CorridorDemo.unity、ModelTest.unity、ToneTest.unity · 也有 OpenUPM 包（jp.nobnak）</div>
+      <div class="links">
+        <a href="https://github.com/nobnak/WaterColorFilter">GitHub 仓库</a>
+        <a href="https://youtube.com/shorts/7eo3udsdT9s">作者短视频 1</a>
+        <a href="https://youtube.com/shorts/Fmr0TWbR7l4">作者短视频 2</a>
+      </div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">02</div>
+        <div class="titles">
+          <h2>3D Chinese Ink Painting Style Shader（CIPR）</h2>
+          <div class="byline">sacshadow · 开源工程 · Unity 2019.1.14f1 / Built-in / PPv2 2.1.7 · MIT</div>
+        </div>
+        <div class="badges">
+          <span class="badge good">Built-in 水墨对照</span>
+          <span class="badge">4 个示例场景</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/09_cipr/03_village_topdown.png" alt="CIPR 作者预览：俯视院落村落，黑白水墨">
+          <figcaption>作者预览：俯视院落村落。白墙、瓦顶、墨色树木，构图与 2:1 等距海岛最接近。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure>
+            <img src="images/09_cipr/02_village_mountain.png" alt="CIPR 作者预览：村落与山景">
+            <figcaption>村落 + 山景：墨色层次与纸底。</figcaption>
+          </figure>
+          <figure>
+            <img src="images/09_cipr/01_landscape.png" alt="CIPR 作者预览：水墨山水">
+            <figcaption>纯山水：墨色浓淡与留白。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <p><strong>技术：</strong>专用水墨 shader 系列，按文件名可确认三段：<code>CIPR_0_Gou</code>（勾线）、<code>CIPR_1_CunCa</code>（皴擦笔触表面）、<code>CIPR_2_Ran</code>（渲染/墨色 diffuse、MatCap、Rim）。示例场景逐步演示各阶段。</p>
+        <p><strong>资产：</strong>中—高依赖。工程自带 FBX、prefab、材质与贴图；预览的墨色观感由 shader + 模型 + 材质 + 灯光共同组成。单独移植 shader 能否复现 demo 未验证。</p>
+        <p><strong>与 11days：</strong>Built-in，无需换管线；但工程是 2019.1 + PPv2 2.1.7，需要升级编辑器与后处理。黑白水墨与当前海岛配色差异大，更适合作为 Sumi-e 之后的第二个水墨对照，而不是直接美术方向。</p>
+        <p><strong>风险：</strong>README 只有一行；只有 3 张预览、无视频；2019 版 shader 在 2022.3 可能需修；ProjectAssets 无资产来源说明；小建筑与 UI 的可读性未验证。</p>
+      </div>
+      <div class="meta-line">示例场景：Assets/CIPR Example Scenes/Level_Example.unity、Shader_Example.unity、CIPR Step by Step.unity、Explanation.unity</div>
+      <div class="links">
+        <a href="https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader">GitHub 仓库</a>
+      </div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">03</div>
+        <div class="titles">
+          <h2>Summer Cycle</h2>
+          <div class="byline">StarKnightt（Prasenjit） · 完整 WebGL 游戏源码 · Three.js 0.186 · MIT</div>
+        </div>
+        <div class="badges">
+          <span class="badge hot">画面上限参照</span>
+          <span class="badge">浏览器可玩</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/10_summer_cycle/01_opening.jpg" alt="Summer Cycle 开场：骑车穿过夏日乡间小路">
+          <figcaption>开场：平涂色阶、暖侧轮廓光、冷色墨线，植被被 Kuwahara 压平。游戏距离下仍然清楚。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure>
+            <img src="images/10_summer_cycle/02_sunset_paddies.jpg" alt="Summer Cycle 日落稻田">
+            <figcaption>日落稻田：四种时段中的一种。</figcaption>
+          </figure>
+          <figure>
+            <img src="images/10_summer_cycle/03_reel.webp" alt="Summer Cycle 动态预览">
+            <figcaption>作者动态预览（WebP）。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <p><strong>技术：</strong>一套 cel shader 按几何派生材质位掩码分 31 个变体；smoothstep 色阶 + rim；屏幕空间墨线（HDR 颜色、视空间法线、轮廓组 ID、逐表面权重）；小半径 Kuwahara；Bloom、调色、暗角、颗粒、锐化；镜面稻田反射与自适应 MSAA/SMAA。</p>
+        <p><strong>资产：</strong>仓库不发行任何运行时美术文件——模型、贴图、招牌、云、音频都在加载时程序生成。但观感仍由程序化场景数据共同决定（表面掩码、线宽、配色、灯光），不是“纯 shader”。</p>
+        <p><strong>与 11days：</strong>画面质量高、时间/天气完整，是很好的目标参照；但它是 Three.js，搬到 Unity 等于重建整个着色/描边/滤镜栈，属多日工程。正式工程 Built-in，只能在实验分支做。</p>
+        <p><strong>风险：</strong>仅桌面 Chromium；AI 辅助开发；动画化 toon 而非水彩；Kuwahara 与墨线可能闪烁；没有移动端或降质模式。</p>
+      </div>
+      <div class="meta-line">运行方式：浏览器直接打开作者 demo；仓库含源码、构建脚本与动态预览</div>
+      <div class="links">
+        <a href="https://starknightt.github.io/summer-cycle/">在线 demo</a>
+        <a href="https://github.com/StarKnightt/summer-cycle">GitHub 仓库</a>
+      </div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">04</div>
+        <div class="titles">
+          <h2>Kamakura Shaders</h2>
+          <div class="byline">Kayac · 开源 NPR shader 套件 · Unity 5.6+ / Built-in · MIT（示例角色 CC-BY-SA 4.0）</div>
+        </div>
+        <div class="badges">
+          <span class="badge good">同一模型多风格对照</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/11_kamakura/01_feature.png" alt="Kamakura Shaders 示例角色 Dreamy 的多种风格">
+          <figcaption>同一示例角色 Dreamy 的多种材质风格：Anime、Hatch、Paint、WaterColor。适合作受控材质对照，不是海岛场景。</figcaption>
+        </figure>
+        <div class="thumbs">
+          <figure>
+            <img src="images/11_kamakura/02_shader.png" alt="Kamakura Shaders 功能示例">
+            <figcaption>功能示例：ramp、描边、hatch 等开关。</figcaption>
+          </figure>
+          <figure>
+            <img src="images/11_kamakura/03_system.gif" alt="Kamakura Shaders 系统演示 GIF">
+            <figcaption>作者 README 内嵌 GIF（由 GitHub 用户 hitorijanai 上传）。</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="analysis">
+        <p><strong>技术：</strong>滤镜、specular、light ramp、阴影、环境、描边、hatch（弱/中/强分离通道）、rim、自发光、CubeColor、stencil；本地灯光系统、可编辑 ramp 贴图、2D SDF 描边。</p>
+        <p><strong>资产：</strong>中—高。示例角色、贴图与灯光是演示的一部分；同一模型换风格便于比较“材质风格”，但不能证明换到海岛资产还能成立。</p>
+        <p><strong>与 11days：</strong>Built-in，材质级 shader 可直接给建筑/道具；但工程是 Unity 5.6 时代，2022.3 打开可能需要修 shader。与 Flat Kit/UTS 同属 toon/hatch 区间，适合免费对照，不是新方向。</p>
+        <p><strong>风险：</strong>版本老；示例角色 CC-BY-SA 有署名与相同方式共享要求；角色向，不是环境向；没有 Sumie 场景（只有 Sumie 材质）。</p>
+      </div>
+      <div class="meta-line">示例场景：DreamyHatchScene、DreamyWaterColorScene、DreamyPaintScene、DreamyAnimeScene、CubeColor/GI、2D OutlineExampleScene</div>
+      <div class="links">
+        <a href="https://github.com/kayac/kamakura-shaders">GitHub 仓库</a>
+      </div>
+    </article>
+
+    <article class="candidate">
+      <div class="candidate-head">
+        <div class="rank">05</div>
+        <div class="titles">
+          <h2>Clay Shader — Purveyor of Stars</h2>
+          <div class="byline">Joe Binns · 开源材质工程 · Unity 2021.3.9f1 / URP 12.1.7 · MIT（指纹贴图条款单列）</div>
+        </div>
+        <div class="badges">
+          <span class="badge">单材质方案</span>
+          <span class="badge">需烘焙</span>
+        </div>
+      </div>
+      <div class="media">
+        <figure>
+          <img src="images/12_clay/01_purveyor.gif" alt="Clay Shader 作者演示：黏土小场景">
+          <figcaption>作者 GIF：黏土定格动画质感——圆润道具、指纹凹凸、哑光高光与折痕。单个小场景，不是景观。</figcaption>
+        </figure>
+      </div>
+      <div class="analysis">
+        <p><strong>技术：</strong>ShaderGraph 黏土材质：指纹贴图扰动法线与光泽；Voronoi 噪声压平法线；修改的 Perlin 做谷/折痕与法线偏移；可平铺 Perlin 做顶点位移；散布七边形杂质。未烘焙，噪声每帧生成后丢弃。</p>
+        <p><strong>资产：</strong>低—中。大部分程序化 + 一张指纹贴图；demo 的魅力还来自作者摆的道具形状与构图。低模海岛资产可能需要细分与 UV 检查，指纹/位移对网格的要求没有文档。</p>
+        <p><strong>与 11days：</strong>URP 12，正式工程 Built-in 不能直接用；只能进 Boat Attack URP 14 试验。作者自己说未烘焙、很慢、不建议直接商用——MIT 许可允许复用，但运行成本需要烘焙解决。</p>
+        <p><strong>风险：</strong>黏土质感可能偏玩具而非绘画；顶点位移要核对 11days 父级 Y=0.5 压缩；指纹贴图条款单列；单场景无视频。</p>
+      </div>
+      <div class="meta-line">示例场景：Assets/Scenes/Purveyor of Stars</div>
+      <div class="links">
+        <a href="https://github.com/joebinns/clay">GitHub 仓库</a>
+        <a href="https://joebinns.com">作者项目页</a>
+      </div>
+    </article>
+  </section>
+
+  <section id="matrix">
+    <h2>管线适配</h2>
+    <div class="matrix-wrap">
+      <table>
+        <tr><th>候选</th><th>引擎 / 管线</th><th>能否直接跑</th><th>到 11days 的距离</th><th>资产依赖</th></tr>
+        <tr><td>WaterColorFilter</td><td>Unity 2022.3 / Built-in</td><td>能，需 PPv2（或相机回调）</td><td>最近：同版本线、同管线</td><td>低—中，场景无关屏幕效果</td></tr>
+        <tr><td>CIPR</td><td>Unity 2019.1 / Built-in</td><td>能，需升级编辑器与 PPv2</td><td>中：改 Built-in 水墨材质</td><td>中—高，需按资产重做墨材质</td></tr>
+        <tr><td>Kamakura</td><td>Unity 5.6 时代 / Built-in</td><td>能，老旧 shader 可能需修</td><td>中：材质级，可给建筑/道具</td><td>中—高，角色贴图与灯光</td></tr>
+        <tr><td>Clay</td><td>Unity 2021.3 / URP 12.1.7</td><td>能，需 URP 分支</td><td>远：URP-only，且要烘焙</td><td>低—中，单材质 + 指纹贴图</td></tr>
+        <tr><td>Summer Cycle</td><td>Three.js / WebGL</td><td>浏览器直接玩</td><td>很远：跨引擎重建</td><td>程序化世界，观感由场景数据共同决定</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="excluded">
+    <h2>排除项</h2>
+    <div class="matrix-wrap">
+      <table>
+        <tr><th>候选</th><th>排除原因</th></tr>
+        <tr><td>Madumpa URP Stylized Lit</td><td>无 LICENSE 文件，README 只写“免费使用、商用请邮件”，默认版权，研究用途需先澄清；示例是角色材质对照，不是环境。</td></tr>
+        <tr><td>JTRP（HDRP Toon）</td><td>HDRP + Unity 2021，角色向动漫室内；UTS2 派生部分为 Unity-Chan License 2.0，MIT 不能重新授权。</td></tr>
+        <tr><td>Acerola Unity Post-Processing</td><td>MIT 但无 demo 场景、无 manifest；作者自称模块化实验，不是生产级；Kuwahara/描边/漫画滤镜与已停止的自研屏幕滤镜方向重叠。</td></tr>
+        <tr><td>StyleBlit</td><td>两个仓库都无许可证，默认版权；图像空间范例迁移，不是材质/渲染管线；Unity 插件为 2019.2.6f1，无 3D 示例场景。</td></tr>
+        <tr><td>UE5 Stylized Post Process</td><td>仅 Unreal Engine 5；Lumen、SSAO、距离场阴影是 demo 观感的一部分，不能移植到 Unity。</td></tr>
+        <tr><td>Unity Isometric Pixel-Art Pipeline</td><td>Unity 6 / URP 17 Render Graph；demo 用占位美术，不能作为视觉质量基准；WebGL demo 还省略了描边与折痕。</td></tr>
+      </table>
+    </div>
+    <p class="caveat">另有 2 个重复条目（nobnak 与 Madumpa 各被两个检索路收录），已合并，不计入排除。</p>
+  </section>
+
+  <section id="method">
+    <h2>方法与口径</h2>
+    <p>第二轮：14 个发现 → 去重 14 → 校验 13 → 选出 5 个，6 个唯一候选 + 2 个重复条目在排除项。检索覆盖学术实现、Unity 技术美术社区、GitHub 独立项目、非 Unity 专业项目；不局限 Asset Store。</p>
+    <p>选择口径：先看作者实际画面，再看是否有完整源码/示例场景/可运行路径；完整源码是优先条件，不是统一淘汰条件；商业游戏只作视觉参照，本轮没有新增商业游戏。</p>
+    <p>本轮没有 clone、下载工程或运行构建；作者图片/GIF 已下载到本地评审目录，链接逐个可访问，但未逐帧核对。贡献判断为定性，不使用百分比。Flat Kit 仍是后续候选，未购买。</p>
+    <p>下一步建议：先跑 WaterColorFilter 原工程（与 11days 同为 Built-in / 2022.3），确认作者观感；再决定是否进 Boat Attack 或 11days 分支。CIPR 作为第二个水墨对照，Summer Cycle 作为画面上限参照。</p>
+  </section>
+
+  <div class="foot">
+    <p>作者媒体版权归各作者；本页图片与 GIF 仅内部评审使用，不再分发。许可：WaterColorFilter、CIPR、Summer Cycle、Clay 为 MIT；Kamakura 软件 MIT，示例角色 CC-BY-SA 4.0（Matsumura Masahiro）；各仓库内第三方资产按原条款。</p>
+    <p><a href="index.html">← 返回第一轮候选页</a></p>
+  </div>
+</div>
+</body>
+</html>
