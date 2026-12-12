@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>R46–R48 跨版本视觉对照与目标差距</title>
+<style>
+:root{--bg:#171512;--fg:#efe9dd;--dim:#a89f8f;--line:#3a352c;--accent:#d8b46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+header{padding:56px 6vw 28px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}
+header p{margin:0;color:var(--dim)}
+main{padding:0 6vw 80px}
+h2{margin:56px 0 14px;font-size:21px;border-left:3px solid var(--accent);padding-left:10px}
+h3{margin:30px 0 8px;font-size:17px;color:#e7d9bd}
+p{margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stat{border:1px solid var(--line);padding:10px 14px;border-radius:4px;min-width:150px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{color:var(--dim);font-size:13px}
+figure{margin:18px 0}
+figure img{width:100%;max-width:1800px;display:block;border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+code{background:#24201a;padding:1px 5px;border-radius:3px;font-size:13px}
+.note{border:1px solid var(--line);background:#1e1b16;padding:14px 16px;margin:16px 0}
+.note b{color:var(--accent)}
+ul{margin:8px 0;padding-left:22px}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>R46–R48 跨版本视觉对照与目标差距</h1>
+<p>同一游戏机位、1920×1080、同一 98 项布局 · R49 暂缓 · 2026-12-12</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><b>3</b><span>轮次（R46 / R47 / R48）</span></div>
+<div class="stat"><b>6</b><span>同机位版本（未处理 / 水彩 ×2 / 墨线 / 美术改善 / R48）</span></div>
+<div class="stat"><b>0</b><span>本轮新增局部实验</span></div>
+<div class="stat"><b>0</b><span>正式资产替换</span></div>
+</div>
+
+<h2>1. 本页目的</h2>
+<p>按要求暂缓 R49 与所有局部材质、精灵参数、植被调整。本页只做三件事：把 R46–R48 的代表画面按同一游戏机位、同一分辨率、同一场景布局整理成跨版本对照；回顾实时风格化研究的原始目标；把目前的改善按来源拆开，指出与目标的差距。所有结论等待人工评审后再决定下一轮方向。</p>
+
+<h2>2. 版本时间线</h2>
+<table>
+<tr><th>轮次</th><th>做了什么</th><th>当时结论</th></tr>
+<tr><td>R46</td><td>Strata 地貌 + 正式游戏资产 98 项搭成实验场景；未处理 / WaterColorFilter 作者默认 / CIPR 墨线三组同机位</td><td>未处理保留为基准；另两组不通过；CIPR 暂停</td></tr>
+<tr><td>R47</td><td>WaterColorFilter 只改参数与处理范围（全场景 / 地形海水 / 建筑纸纹）；浅海色块诊断；未处理美术改善（GouacheArt、ShallowsArt、接触阴影、太阳/环境光）</td><td>两条实验线分开保留；建议下一轮研究精灵与地貌统一</td></tr>
+<tr><td>R48</td><td>资产审计（光照/投影/色彩/精度/透视）；IslandLab 四类资产实验；cel 统一商店；水下基座 <code>_Seabed</code> 深度渐变</td><td>变体不采用；cel 商店与水下基座待人工看像素；植被与基座几何未做</td></tr>
+</table>
+
+<h2>3. 村庄游戏机位 · 六版对照</h2>
+<p>同一相机（正交 3.4，目标 (0.60, 0.75, −0.85)）、同一布局、1920×1080：</p>
+<figure><img src="media/compare/cross_village.png" alt="村庄跨版本六联"><figcaption>上排 R46：未处理 / WaterColorFilter 作者默认 / CIPR；下排 R47：WaterColorFilter 弱化 / 未处理美术改善；R48：cel 统一商店 + 水下基座。</figcaption></figure>
+
+<h2>4. 全岛概念机位 · 六版对照与概念图</h2>
+<figure><img src="media/compare/cross_concept.png" alt="全岛跨版本六联"><figcaption>同机位六版。地貌自 R45 的 Strata 资产进入后未再重建。</figcaption></figure>
+<figure><img src="media/compare/concept_target.png" alt="概念图与 R48 对照"><figcaption>左：概念图（原画目标，成熟村庄状态）；右：R48 全岛（初始布局，村庄会随玩家发展变密）。</figcaption></figure>
+
+<h2>5. 环视机位 · 六版对照（辅助）</h2>
+<figure><img src="media/compare/cross_orbit.png" alt="环视跨版本六联"><figcaption>透视环视，用于观察地表/水面在斜视角下的差异；浅海色块在 R48 消失。</figcaption></figure>
+
+<h2>6. 画面统计</h2>
+<p>在同一张村庄帧上取平均亮度 L、平均饱和度、暗部（L&lt;60）占比，只用于说明量级：</p>
+<table>
+<tr><th>版本</th><th>平均 L</th><th>平均饱和 %</th><th>暗部占比 %</th></tr>
+<tr><td>R46 未处理</td><td>145.3</td><td>48.5</td><td>0.8</td></tr>
+<tr><td>R46 WaterColorFilter（作者默认）</td><td>85.3</td><td>62.7</td><td>16.5</td></tr>
+<tr><td>R46 CIPR</td><td>152.5</td><td>47.1</td><td>0.8</td></tr>
+<tr><td>R47 WaterColorFilter 弱化</td><td>132.1</td><td>52.4</td><td>2.2</td></tr>
+<tr><td>R47 未处理美术改善</td><td>157.7</td><td>49.7</td><td>0.8</td></tr>
+<tr><td>R48</td><td>157.5</td><td>49.9</td><td>0.9</td></tr>
+</table>
+<p>R46 默认参数把平均亮度压掉 60 级、暗部从 0.8% 拉到 16.5%，与“暗部过黑、细节丢失”的评审一致；R47 弱化后差距缩到 −13 级，仍是覆盖全画面的处理。美术改善是 +12 级、饱和 +1.2；R48 的 cel 商店与水下基座对整帧统计几乎为零（0.2 级），因为它们本来就不是风格级变化。</p>
+
+<h2>7. 与原始目标的差距</h2>
+<div class="note"><b>原始目标：</b>通过实时风格化渲染，让游戏拥有成熟、有辨识度、统一的画风。技术候选是 WaterColorFilter 与 CIPR，资产侧以 Strata 地貌替换旧地形。</div>
+<p><b>现状：</b>最接近目标的是 R47 美术改善之后的“干净等距插画 + 手绘地貌”。WaterColorFilter 与 CIPR 都没有通过，两条技术线目前对最终画面没有贡献；R48 的 cel 与水下基座是让现有画面更自洽的常规修复，不是风格化。这个差距不是“再调几组参数”能补上的，原因有四层：</p>
+<ul>
+<li><b>构图与密度。</b>概念图的村庄占岛屿大部分，海岸、岩石、植被层层叠压；当前村庄机位里草地约八成画面，村庄是一小块。需要说明：当前场景是初始布局，村庄会随经营长起来，概念图是成熟状态——这部分差距应等“同等发展阶段”再比较。但草地与裸岩的比例、地表纹理的单调是资产本身的问题，与发展阶段无关。</li>
+<li><b>资产分布。</b>审计显示草地 93% 是同一个分量、灌木均匀铺满，概念图约 37% 绿色、43% 裸露岩石。这是资产与分布层面的问题，不属于渲染技术。</li>
+<li><b>材质语言。</b>建筑是 452 texels/unit 的烘焙手绘精灵，地貌是实时 3D。光照方向已经对齐（差 5.8°），但“描边卡通”与“水彩地貌”仍是两种语言；R48 的 cel 统一只是让商店不突兀。海水与岩壁同样如此：概念图的海面是带笔触和白沫的手绘水彩、岩壁是暖色岩体带植物裂隙；当前分别是平滑蓝色水面和浅粉色的低面数石壁。这些是资产/材质问题，不是后期滤镜能补的。</li>
+<li><b>评估方式。</b>R46–R48 每轮以局部项数量推进，没有为整幅画面的画风设验收标准——这正是方向漂移的来源，也是本轮要求暂停的原因。</li>
+</ul>
+<p><b>技术结论：</b>全屏后处理在当前资产结构下代价高、收益低。WaterColorFilter 的默认参数不可用（已量化），弱化后可用性上升但仍和烘焙光对抗；CIPR 的无光照方案压平体积。若未来重启风格化，应先确定目标画风与整帧验收标准，再只考虑与烘焙精灵兼容的范围化方案（分层、材质级），不做全局滤镜。</p>
+
+<h2>8. 改善来源拆分</h2>
+<table>
+<tr><th>类别</th><th>内容</th><th>证据</th><th>去留</th></tr>
+<tr><td>渲染技术</td><td>WaterColorFilter（R46 默认 / R47 弱化）、CIPR、分层合成</td><td>R46 默认 −60 L、暗部 16.5%；CIPR 光影压平；R47 弱化仍为全屏覆盖</td><td>未采纳，代码与场景保留为研究资产</td></tr>
+<tr><td>资产制作</td><td>Strata 地貌、概念图、98 项布局、手绘精灵</td><td>R45→R46 的画面上限来自新地貌与新构图，而不是后期</td><td>保留；岛屿不再重建</td></tr>
+<tr><td>常规修复</td><td>接触阴影、太阳/环境光、cel 商店、水下基座、截图管线</td><td>整帧统计变化 ≤ 0.2（R48），但局部一致性/可读性提升</td><td>保留于实验场景，不当作成果数量</td></tr>
+</table>
+
+<h2>9. 等待评审</h2>
+<ul>
+<li>R48 的 cel 商店与浅海修复尚未经人工看像素，本页不代替验收。</li>
+<li>R49 暂缓；不再新增局部材质、精灵参数、植被实验。</li>
+<li>下一步的第一件事应是确定目标画风与整帧验收清单（构图密度、植被/裸岩比例、色调、建筑与地貌的材质关系），用游戏机位整帧判断，而不是继续逐项修补。</li>
+<li>Strata 地貌保留，不再研究岛屿重建。</li>
+</ul>
+
+<h2>10. 文件清单</h2>
+<table>
+<tr><th>路径</th><th>内容</th></tr>
+<tr><td><code>compare/cross_village.png</code></td><td>村庄六版同机位</td></tr>
+<tr><td><code>compare/cross_concept.png</code></td><td>全岛六版同机位</td></tr>
+<tr><td><code>compare/cross_orbit.png</code></td><td>环视六版同机位</td></tr>
+<tr><td><code>compare/concept_target.png</code></td><td>概念图 vs R48 全岛</td></tr>
+<tr><td><code>images/*</code></td><td>六版原始帧（1920×1080）与概念图</td></tr>
+</table>
+
+</main>
+</body>
+</html>
