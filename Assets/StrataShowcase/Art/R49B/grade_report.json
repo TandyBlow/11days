@@ -1,0 +1,26 @@
+{
+  "tower": {
+    "src": "ArtSource/R49BTypes/tower/ai/tower_ai_490302.png",
+    "out": "D:/others/TapTapGameJam/11days_2\\Assets/StrataShowcase/Art/R49B\\Tower_2D.png",
+    "gain": [
+      0.92,
+      0.767,
+      0.75
+    ],
+    "raw_mean": [
+      156.4,
+      140.6,
+      111.4
+    ],
+    "ref_mean": [
+      144.0,
+      107.8,
+      79.0
+    ],
+    "graded_mean": [
+      156.0,
+      110.5,
+      79.4
+    ]
+  }
+}

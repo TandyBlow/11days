@@ -1,0 +1,14 @@
+{
+  "resident02": {
+    "src": "ArtSource/R49BTypes/resident02/ai/resident02_ai_490242.png",
+    "ref": "Assets/Sprites/Resident_02_final.png"
+  },
+  "shop1": {
+    "src": "ArtSource/R49BTypes/shop1/ai/shop1_ai_490252.png",
+    "ref": "Assets/Sprites/Shop_1.png"
+  },
+  "tower": {
+    "src": "ArtSource/R49BTypes/tower/ai/tower_ai_490282.png",
+    "ref": "Assets/Sprites/Tower.png"
+  }
+}
