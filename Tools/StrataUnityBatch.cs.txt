@@ -41,6 +41,22 @@ public class PreviewBatch
         EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStageWatercolor.unity");
         EditorApplication.isPlaying = true;
     }
+    public static void RunArt() { WcRun("art", "Assets/StrataShowcase/IslandStageArt.unity", false); }
+    public static void RunWcSoft() { WcRun("wcs", "Assets/StrataShowcase/IslandStageWcSoft.unity", false); }
+    public static void RunWcTerrain() { WcRun("wct", "Assets/StrataShowcase/IslandStageWcTerrain.unity", false); }
+    public static void RunWcBuildings() { WcRun("wcb", "Assets/StrataShowcase/IslandStageWcBuildings.unity", false); }
+    public static void RunWcDry() { WcRun("wcdry", "Assets/StrataShowcase/IslandStageWcSoft.unity", true); }
+    static void WcRun(string prefix, string path, bool dry)
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", true);
+        SessionState.SetBool("PB.ink", false);
+        SessionState.SetBool("PB.dry", dry);
+        SessionState.SetString("PB.prefix", prefix);
+        EditorSceneManager.OpenScene(path);
+        EditorApplication.isPlaying = true;
+    }
     public static void RunInk()
     {
         if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
@@ -99,6 +115,11 @@ public class PreviewBatch
             }
             Debug.Log($"GRID {cells} cells {errors} bad samples range {lo} to {hi}");
             if(cells!=5065 || errors!=0) throw new System.Exception("Buildable collider test failed");
+            if (SessionState.GetBool("PB.dry", false))
+            {
+                var tide = GameObject.Find("Tide");
+                if (tide) tide.SetActive(false);
+            }
             if (Movie)
             {
                 var layout0 = GameObject.Find("Initial layout (game assets)");
@@ -134,8 +155,10 @@ public class PreviewBatch
                 var stex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
                 void Shot(string key)
                 {
-                    if (Wc) key = key.Replace("stage_", "wc_");
-                    if (Ink) key = key.Replace("stage_", "ink_");
+                    var pre = SessionState.GetString("PB.prefix", "");
+                    if (pre != "") key = key.Replace("stage_", pre + "_");
+                    else if (Wc) key = key.Replace("stage_", "wc_");
+                    else if (Ink) key = key.Replace("stage_", "ink_");
                     Debug.Log($"SNAP {key} layout={(layout != null && layout.activeSelf ? 1 : 0)} ortho={c.orthographic} size={c.orthographicSize} pos={c.transform.position}");
                     c.Render();
                     RenderTexture.active = srt;

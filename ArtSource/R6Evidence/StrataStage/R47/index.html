@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>R47 · 水彩第二轮与未处理美术改善</title>
+<style>
+:root{--bg:#171512;--fg:#efe9dd;--dim:#a89f8f;--line:#3a352c;--accent:#d8b46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+header{padding:56px 6vw 28px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}
+header p{margin:0;color:var(--dim)}
+main{padding:0 6vw 80px}
+h2{margin:56px 0 14px;font-size:21px;border-left:3px solid var(--accent);padding-left:10px}
+h3{margin:30px 0 8px;font-size:17px;color:#e7d9bd}
+p{margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stat{border:1px solid var(--line);padding:10px 14px;border-radius:4px;min-width:150px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{color:var(--dim);font-size:13px}
+figure{margin:18px 0}
+figure img{width:100%;max-width:1600px;display:block;border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:13px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid img{width:100%;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+code{background:#24201a;padding:1px 5px;border-radius:3px;font-size:13px}
+.note{border:1px solid var(--line);background:#1e1b16;padding:14px 16px;margin:16px 0}
+.note b{color:var(--accent)}
+ul{margin:8px 0;padding-left:22px}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>R47 · 水彩第二轮与未处理美术改善</h1>
+<p>村庄游戏机位为主，全岛与环视为辅 · 两类实验分开保存 · 2026-12-12</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><b>3</b><span>水彩处理范围（全场景 / 地形海水 / 建筑弱纸纹）</span></div>
+<div class="stat"><b>5</b><span>美术改善项（岩壁/草地/接触阴影/海水/光照）</span></div>
+<div class="stat"><b>7</b><span>主工程场景（全部引用可解析）</span></div>
+<div class="stat"><b>0</b><span>缺失 GUID</span></div>
+</div>
+
+<h2>1. 本轮范围</h2>
+<p>R46 评审结论：未处理版本保留为基准，WaterColorFilter 与 CIPR 当前效果不通过；CIPR 暂停深入研究并保留成果。本轮做两件事，场景分开、互不混合：</p>
+<ul>
+<li>WaterColorFilter 第二轮：只调作者提供的参数与处理范围，不改原算法；减弱暗部压黑、边缘沉积、纸纹与颜色扩散，保留建筑细节与原有光影。</li>
+<li>未处理版本美术改善：岩壁材质、草地纹理、建筑接触阴影、海水配色、整体光照。植被分布需要重新导出 Blender 资产，本轮未做。</li>
+</ul>
+
+<h2>2. 水彩参数（R46 默认 → R47）</h2>
+<table>
+<tr><th>参数</th><th>R46（作者 ModelTest 默认）</th><th>R47 弱化</th></tr>
+<tr><td>toon warm / cool</td><td>(0.653,0.607,0.471) / (0,0.306,0.682)</td><td>(1.00,0.97,0.92) / (0.86,0.88,0.92)</td></tr>
+<tr><td>toon power</td><td>1.5</td><td>1.0（不再整体压暗）</td></tr>
+<tr><td>edge size / power</td><td>3 / 5</td><td>1 / 1.6</td></tr>
+<tr><td>wobb power</td><td>5</td><td>2（÷ 1080 后约 0.0019）</td></tr>
+<tr><td>纸纹 1（Turbulence）</td><td>scale 0.5 / power 1</td><td>scale 0.5 / power 0.30</td></tr>
+<tr><td>纸纹 2（Shiroishi）</td><td>scale 1.5 / power 2</td><td>scale 1.5 / power 0.40</td></tr>
+</table>
+<p class="small">第一版弱化值把 toon power 降到 0.45，画面整体变暗（该 pass 是乘法色调），已改为暖/冷色都接近 1 的配色，仅保留很轻的冷暖倾向。</p>
+
+<h2>3. 三种处理范围</h2>
+<p>分层实现：地形与浅海在 8 层，由带水彩效果的前景相机渲染；建筑保持在原层，由第二个相机渲染。地形与海水模式直接叠加原始精灵；建筑弱纸纹模式把精灵层渲染到透明缓冲，仅走纸纹 pass（power 0.3）后按预乘 alpha 合成。原 WaterColorFilter 代码未改。</p>
+<figure><img src="media/images/wcs_village.png" alt="全场景弱化"><figcaption>全场景弱化（wcs）：村庄机位。建筑细节与光影保留，地面为轻水彩。</figcaption></figure>
+<figure><img src="media/images/wct_village.png" alt="地形海水"><figcaption>仅地形与海水（wct）：精灵保持原始清晰度。</figcaption></figure>
+<figure><img src="media/images/wcb_village.png" alt="建筑弱纸纹"><figcaption>建筑弱纸纹（wcb）：在 wct 基础上给精灵加 0.3 纸纹。</figcaption></figure>
+
+<h2>4. 同机位对照</h2>
+<figure><img src="media/compare/wc2_village.png" alt="村庄四联"><figcaption>村庄（主评审视角）：未处理 / 全场景弱化 / 地形海水 / 建筑弱纸纹。</figcaption></figure>
+<figure><img src="media/compare/wc2_concept.png" alt="全岛四联"><figcaption>全岛 · 概念机位。</figcaption></figure>
+<figure><img src="media/compare/wc2_orbit.png" alt="环视四联"><figcaption>环视 · 透视机位。</figcaption></figure>
+
+<h2>5. 浅海多边形色块排查</h2>
+<p>对比同一环视机位、同一参数、仅隐藏 <code>Tide</code> 前后的画面：</p>
+<figure><img src="media/compare/water_diagnosis.png" alt="浅海排查"><figcaption>上：弱化水彩含浅海；下：隐藏 Tide。</figcaption></figure>
+<p><b>原因：</b>岛屿的水下基座是一块低面数、大三角形的实体，WaterColorFilter 的色调/纸纹 pass 让每个大三角呈现不同明度；<code>Tide</code> 的浅水透明度（0.72–1.0）把这些面片透出来，于是看起来像海水里的多边形色块。Tide 自身的深度算法没有产生这些边界。</p>
+<p><b>可选方向（本轮未改）：</b>把水下基座拆出效果层或单独压暗；提高浅水最低不透明度；或对基座网格细分/平滑。美术改善场景里的 <code>ShallowsArt</code> 已把最低不透明度提到 0.80，可作为对照。</p>
+
+<h2>6. 未处理美术改善</h2>
+<p>独立场景 <code>IslandStageArt.unity</code>，不叠加任何水彩效果：</p>
+<ul>
+<li><b>岩壁 / 草地材质</b>：<code>GouacheArt</code> 在顶点色基础上加低频草地斑块与岩层明暗对比（`_Broad` / `_Rock`），不改正式 Gouache 资产。</li>
+<li><b>海水配色</b>：<code>ShallowsArt</code> 把浅水调向灰绿、深水压暗、泡沫降白，最低不透明度 0.72→0.80。</li>
+<li><b>接触阴影</b>：37 块非道路条目下加软阴影贴片（Radial gradient，排序在精灵之前），让建筑与地面接触。</li>
+<li><b>光照</b>：太阳 0.77→0.88、色调更暖；环境天空/地面色微调。</li>
+<li><b>植被分布</b>：未做，需要 Blender 侧重新导出灌木网格，留作下一轮。</li>
+</ul>
+<figure><img src="media/images/art_village.png" alt="美术改善村庄"><figcaption>美术改善 · 村庄机位。</figcaption></figure>
+<figure><img src="media/images/art_concept.png" alt="美术改善全岛"><figcaption>美术改善 · 全岛概念机位。</figcaption></figure>
+<figure><img src="media/compare/art_village.png" alt="村庄对照"><figcaption>村庄：未处理 / 美术改善。</figcaption></figure>
+<figure><img src="media/compare/art_concept.png" alt="全岛对照"><figcaption>全岛：未处理 / 美术改善。</figcaption></figure>
+
+<h2>7. 主工程验证</h2>
+<p>七个场景已拷回主工程：<code>IslandStage</code>、<code>IslandStageWatercolor</code>（R46 默认）、<code>IslandStageInk</code>、<code>IslandStageWcSoft</code>、<code>IslandStageWcTerrain</code>、<code>IslandStageWcBuildings</code>、<code>IslandStageArt</code>。对每个场景的全部 GUID 引用做了主工程清单比对：32–38 个引用，缺失 0。运行层面在隔离工程（同一份资源 GUID）里逐个完成构建与截图；未触碰你打开的编辑器会话。</p>
+
+<h2>8. 边界</h2>
+<ul>
+<li>正式游戏资产未替换；未做移动端优化；未推公开仓库。</li>
+<li>两类实验分开：水彩变体不含美术改善材质；美术改善场景不含水彩后期。</li>
+<li>WaterColorFilter 的代码与贴图许可、CIPR 移植记录保持在 <code>ArtSource/R6Evidence/StrataStage/</code>。</li>
+</ul>
+
+<h2>9. 文件清单</h2>
+<table>
+<tr><th>路径</th><th>内容</th></tr>
+<tr><td><code>images/wcs_*.png</code></td><td>全场景弱化 5 张</td></tr>
+<tr><td><code>images/wct_*.png</code></td><td>地形+海水 5 张</td></tr>
+<tr><td><code>images/wcb_*.png</code></td><td>建筑弱纸纹 5 张</td></tr>
+<tr><td><code>images/wcdry_*.png</code></td><td>隐藏 Tide 的排查组 5 张</td></tr>
+<tr><td><code>images/art_*.png</code></td><td>美术改善 5 张</td></tr>
+<tr><td><code>compare/*.png</code></td><td>四联对照 3 张、美术对照 2 张、浅海排查 1 张</td></tr>
+</table>
+
+</main>
+</body>
+</html>
