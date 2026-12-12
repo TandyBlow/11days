@@ -26,9 +26,11 @@
 - 视觉评审页：`index.html`（7 个候选，作者画面 + 视频 + 技术/资产拆分）。
 - 完整数据：`shortlist.json`、`workflow_result.json`。
 - 关键结论：Shader 移植不等于画风复现。Sumi-e / MK / Dorfromantik 高度依赖资产；Sable / A Short Hike / Flat Kit 更偏渲染器主导；SW2 只解决水面。
-- 管线：11days 当前 Built-in；Boat Attack 是 URP 14 试验场。Sumi-e 是 URP 14 工程；MK 有 Built-in；Flat Kit Built-in 为 legacy；SW2 仅 URP。
+- 口径：本报告不使用百分比。“主要/更偏/很轻”都是定性判断，尚未做对照实验；`shortlist.json` 与 `workflow_result.json` 中的数字是调查阶段 agent 的估计，不是实验数据。
+- 管线：已核对正式工程 `ProjectSettings/GraphicsSettings.asset`（`m_CustomRenderPipeline: {fileID: 0}`）、`QualitySettings.asset`（`customRenderPipeline: 0`）与 `Packages/manifest.json`（无 URP 包）：11days 当前 Built-in；Boat Attack 是 URP 14 试验场。未迁移正式工程。
+- 可复现性：7 个里，Sumi-e 是唯一含完整 URP 14 工程、可立即跑通的候选；其余是视觉基准、单层水面或商业插件。第二轮调查已启动，扩大 SIGGRAPH、Unity 技术美术社区、GitHub、独立开发者和专业图形学项目搜索。
 - 付费：MK $59.90、Flat Kit $39.90、SW2 $35；Sumi-e 免费 MIT。
-- 下一步：用户视觉筛选 1–2 个方向；之后才在原工程运行、迁移、应用。
+- 下一步：用户视觉筛选 1–2 个方向；之后才在原工程运行、迁移、应用。Sumi-e 已获选开始复现。
 
 作者图片/视频来自各候选链接；仅内部评审，不再分发，版权归原作者/发行商。
 

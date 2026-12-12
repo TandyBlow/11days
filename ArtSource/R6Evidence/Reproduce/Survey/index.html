@@ -62,6 +62,7 @@
   }
   .lede { color: var(--muted); max-width: 72ch; margin: 0; }
   .lede strong { color: var(--ink); }
+  .caveat { font-size: 12px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; margin: 14px 0 0; max-width: 92ch; }
   nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; }
   nav a { color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; }
   nav a:hover { color: var(--ink); border-color: var(--line); }
@@ -169,8 +170,9 @@
   <section id="summary">
     <h2>先看结论</h2>
     <div class="callout">
-      <strong>最重要的一句：Shader 移植不等于画风复现。</strong> Sumi-e 与 MK 的水彩/水墨观感主要来自模型、贴图、纸纹、UV、配色和构图；Dorfromantik 的画面 80%+ 来自手绘资产；Flat Kit 的 demo 也专门配了低模和平涂 albedo。真正偏“渲染器主导、换资产还能成立”的是 Sable、A Short Hike，Flat Kit 居中；SW2 只解决水面。
+      <strong>最重要的一句：Shader 移植不等于画风复现。</strong> Sumi-e 与 MK 的水彩/水墨观感主要来自模型、贴图、纸纹、UV、配色和构图；Dorfromantik 的画面主要来自手绘资产；Flat Kit 的 demo 也专门配了低模和平涂 albedo。真正偏“渲染器主导、换资产还能成立”的是 Sable、A Short Hike，Flat Kit 居中；SW2 只解决水面。
     </div>
+    <p class="caveat">口径：本页不使用百分比；“主要 / 更偏 / 很轻”都是定性判断，尚未做对照实验，不能当作 Shader 与资产的定量贡献。<code>shortlist.json</code> 与 <code>workflow_result.json</code> 中的数字是调查阶段 agent 的估计，不是实验数据。</p>
     <div class="summary">
       <div class="summary-card">
         <h3>管线事实</h3>
@@ -185,6 +187,7 @@
         <p>MK $59.90、Flat Kit $39.90、SW2 $35；Sumi-e 免费 MIT（只覆盖代码，游戏画面/资产不在 MIT）。Dorfromantik / Sable / A Short Hike 只有游戏本体，没有资产或代码授权。</p>
       </div>
     </div>
+    <p class="caveat">7 个里，Sumi-e 是唯一含完整 URP 14 工程、可立即跑通的候选；其余是视觉基准、单层水面或商业插件。第二轮调查正在扩大搜索，优先补足可运行工程。</p>
   </section>
 
   <section id="candidates">
@@ -574,7 +577,7 @@
         <tbody>
           <tr>
             <td>Sumi-e in 3D</td>
-            <td>低：unlit 两段渐变，shader 只占观感约一成</td>
+            <td>低：unlit 两段渐变，shader 只负责渐变本身</td>
             <td>极高：模型、基础贴图、纸纹、材质变体、配色决定画面</td>
             <td>shader 逻辑可移植（MIT、URP 14、Unity 2022.3），但换资产只剩两段色阶；11days 需 Built-in 移植或先迁 URP</td>
           </tr>
@@ -641,7 +644,7 @@
   <div class="foot">
     <p>作者画面来源：各候选卡片中的链接；图片/视频仅用于内部视觉评审，不再分发，版权归原作者/发行商。完整数据见 <a href="shortlist.json">shortlist.json</a> 与 <a href="workflow_result.json">workflow_result.json</a>。</p>
     <p>核实日期：2026-12-12。作者/发行商媒体 URL 已逐个请求（HTTP 200），未逐帧核对内容；Steam 与部分 CDN 在中国大陆可能访问不稳定。</p>
-    <p>管线事实：11days 为 Unity 2022.3.27f1c1 + Built-in；Boat Attack 为 Unity 2022.3 + URP 14。候选的 URP 兼容性不等于 11days 可直接使用。</p>
+    <p>管线事实：已核对正式工程 <code>ProjectSettings/GraphicsSettings.asset</code>（<code>m_CustomRenderPipeline: {fileID: 0}</code>）、<code>QualitySettings.asset</code>（<code>customRenderPipeline: 0</code>）与 <code>Packages/manifest.json</code>（无 URP 包）：11days 为 Unity 2022.3.27f1c1 + Built-in；Boat Attack 为 Unity 2022.3 + URP 14。未迁移正式工程。</p>
   </div>
 </div>
 </body>
