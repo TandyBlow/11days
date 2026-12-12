@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>美术问题审查：R46–R48 当前画面</title>
+<style>
+:root{--bg:#171512;--fg:#efe9dd;--dim:#a89f8f;--line:#3a352c;--accent:#d8b46a;--bad:#e06a5a;--warn:#d9a441}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+header{padding:52px 6vw 26px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}
+header p{margin:0;color:var(--dim)}
+main{padding:0 6vw 80px}
+h2{margin:52px 0 12px;font-size:21px;border-left:3px solid var(--accent);padding-left:10px}
+h3{margin:28px 0 8px;font-size:17px;color:#e7d9bd}
+p{margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stat{border:1px solid var(--line);padding:10px 14px;border-radius:4px;min-width:150px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{color:var(--dim);font-size:13px}
+figure{margin:18px 0}
+figure img{width:100%;max-width:1800px;display:block;border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:13px;margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+code{background:#24201a;padding:1px 5px;border-radius:3px;font-size:12.5px}
+.note{border:1px solid var(--line);background:#1e1b16;padding:14px 16px;margin:16px 0}
+.note.bad{border-color:#5a2e26;background:#241a17}
+.note b{color:var(--accent)}
+ul{margin:8px 0;padding-left:22px}
+.small{font-size:13px;color:var(--dim)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:3px;border:1px solid var(--line);color:var(--dim);margin-right:6px}
+.p0{color:#ff8a78;border-color:#5a2e26}
+.p1{color:#e8c06a;border-color:#5a4a26}
+.p2{color:#a8b8c8;border-color:#33414d}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.grid2 img{width:100%;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<h1>美术问题审查：R46–R48 当前画面</h1>
+<p>只列问题，不改资产 · 原始截图 + 局部放大 + 标线 · 2026-12-12</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><b>20</b><span>问题条目（P0 4 / P1 11 / P2 5）</span></div>
+<div class="stat"><b>3</b><span>已实测的投影角度（民居、道路、喷泉）</span></div>
+<div class="stat"><b>0</b><span>本轮资产改动</span></div>
+<div class="stat"><b>1</b><span>此前错误结论需撤回（“2:1 透视一致”）</span></div>
+</div>
+
+<div class="note bad"><b>先撤回一个错误结论：</b>R48 报告写的“精灵 2:1 透视一致”，依据是 452 texels/unit、网格 2:1 和摆放角度一致——这只验证了“摆放”，没有验证“画面”。实际测量：左下角民居的墙底边是 ±35–37°，道路与地块是 ±26.6°。用户的观察成立，之前的验收方式有漏洞。</div>
+
+<h2>1. 方法与依据</h2>
+<ul>
+<li>本轮没有运行任何新的美术实验，只使用 R48 场景的实际截图：游戏机位（1920×1080）+ 六个局部机位（左下民居、广场、商店、农田、东路、岸线）。原始帧在 <code>raw/</code>，标注放大图在 <code>crops/</code>。</li>
+<li>投影类结论均用像素测量或资产原图拟合，不以“看起来差不多”为准；构图、色彩、比例类结论以标注图为准，并在表中标注置信度。</li>
+<li>游戏相机：<code>SampleScene</code> 的 Main Camera 为正交、size 5、旋转恒等；按项目约定，2:1 由世界父级的 45° 旋转 + Y 0.5 压缩产生（<code>BuildManager</code> 注释）；舞台用 30° 相机复现同一屏幕轴。相机不是问题来源。</li>
+</ul>
+
+<h2>2. 原始截图</h2>
+<figure><img src="media/raw/audit_audit_ll.png" alt="左下民居"><figcaption>左下民居与道路（audit_ll）。两栋均为 Resident_01。</figcaption></figure>
+<div class="grid2">
+<img src="media/raw/audit_audit_plaza.png" alt="广场">
+<img src="media/raw/audit_audit_shops.png" alt="商店">
+<img src="media/raw/audit_audit_farm.png" alt="农田">
+<img src="media/raw/audit_audit_road_e.png" alt="东路">
+</div>
+<figure><img src="media/raw/audit_audit_coast.png" alt="岸线"><figcaption>岸线：水彩地形、低面数 3D 岩石、2D 花丛并存。</figcaption></figure>
+
+<h2>3. P0 投影与朝向（优先调查项）</h2>
+
+<h3>3.1 网格 / 道路 / 相机：确认是 2:1</h3>
+<ul>
+<li>道路瓦片原图 <code>Assets/Resources/Ground/Road/road_00.png</code> 的菱形边：+0.494 / −0.491（26.3° / 26.2°）。</li>
+<li>渲染中的道路边缘实测 −0.498（26.5°）。</li>
+<li>农田原图 <code>Farmland_00_final.png</code> 地块边：+0.482 / −0.488。</li>
+<li>相机：正交，无旋转；舞台 <code>Euler(30)</code> 复现 2:1；网格 cell 0.2、45°、父级 Y 0.5。</li>
+</ul>
+<p>结论：<b>网格、相机、道路与农田的几何都是 2:1</b>，问题不在摆放系统。</p>
+
+<h3>3.2 P0-1 左下角民居：底边 ±35–37°，与道路不平行</h3>
+<figure><img src="media/crops/A1_ll_guides.png" alt="民居与道路"><figcaption>A1 红：沿墙底实测的 ±36° 线；青/洋红：2:1 方向。民居底边明显更陡，道路沿 2:1 走。</figcaption></figure>
+<figure><img src="media/crops/A2_sprite_fit.png" alt="原始精灵拟合"><figcaption>A2 原始精灵（Resident_01）同角度拟合：左墙底 +0.697（35.0°），右墙底 −0.748（36.8°）；2:1 参考为 ±26.6°。</figcaption></figure>
+<figure><img src="media/crops/A3_openings.png" alt="门窗方向"><figcaption>A3 同一张精灵：墙底 36°，但门、窗、木板全部横平竖直（0°），墙里墙外的方向不一致。</figcaption></figure>
+<p><b>事实：</b>左下角两栋是同一个资源 <code>Resident_01_final.png</code>，彼此平行；但它们相对道路偏 8–10°。所谓“相邻住宅不平行”，在同类资源之间不成立，在<b>不同资源相邻</b>时成立（见 3.3）。</p>
+<p><b>错误来源：</b>精灵原画的绘制角度，不是相机、网格或摆放旋转。舞台对所有建筑统一 <code>Euler(30)</code>、统一 <code>0.2×0.93</code> 缩放，不能修正原画内部的角度。</p>
+<p class="small">影响范围：所有 Resident_01 实例（左下两栋、村内其他位置）。修复方向见第 8 节。</p>
+
+<h3>3.3 P0-2 同一村庄混用了多套投影</h3>
+<figure><img src="media/crops/sprite_guides_8.png" alt="八张精灵与2:1参考"><figcaption>八张建筑精灵叠加 2:1 参考（青/洋红）。底边角度各不相同，部分内部线条与底边矛盾。</figcaption></figure>
+<table>
+<tr><th>资源</th><th>左底边</th><th>右底边</th><th>与 2:1（26.6°）</th><th>备注</th></tr>
+<tr><td>Resident_01（左下两栋）</td><td>+0.697（35.0°）</td><td>−0.748（36.8°）</td><td>偏陡 8–10°</td><td>已用渲染图复核</td></tr>
+<tr><td>Resident_02（吊脚楼）</td><td>+0.613（31.5°）</td><td>−0.544（28.5°）</td><td>略陡</td><td>拟合，待复核</td></tr>
+<tr><td>Resident_05（庭院屋）</td><td>+0.635（32.4°）</td><td>−0.587（30.4°）</td><td>略陡</td><td>拟合，待复核</td></tr>
+<tr><td>Shop_4</td><td>+0.567（29.6°）</td><td>−0.583（30.2°）</td><td>略陡</td><td>拟合，待复核</td></tr>
+<tr><td>Shop_6</td><td>+0.436（23.5°）</td><td>−0.493（26.3°）</td><td>偏平</td><td>拟合，待复核</td></tr>
+<tr><td>Shop_1</td><td>+0.480（25.6°）</td><td>−0.503（26.7°）</td><td>基本正确</td><td>已用原图放大复核</td></tr>
+<tr><td>Resident_04（石塔/废墟）</td><td colspan="2">近正立面：檐口、石块横平，侧面很窄</td><td>不是 2:1</td><td>视觉判定；拟合受檐口干扰</td></tr>
+<tr><td>农田 / 道路</td><td>±0.48 / ±0.49</td><td>±0.49</td><td>正确</td><td>实测</td></tr>
+</table>
+<figure><img src="media/crops/B2_flat_facades.png" alt="正立面与屏幕空间平面"><figcaption>B2 石塔（Resident_04）正立面 + 庭院屋（开放屋顶、屏幕矩形水池）+ 摊位地砖（横平竖直网格）。同一个村庄里三种绘制方式。</figcaption></figure>
+<p><b>结论：</b>“2:1 等距”只对部分资产成立。资产包内部至少混用了：① 2:1（Shop_1、道路、农田）；② 30–37° 的陡等距（Resident_01/02/05、Shop_4）；③ 近正立面 + 顶视（Resident_04、庭院屋、摊位地砖、瞭望塔台面）；④ 屏幕空间的圆（喷泉）。这是“相邻建筑不平行”的真正来源。</p>
+
+<h3>3.4 P0-3 道路与农田的纹理方向与地块轴不一致</h3>
+<figure><img src="media/crops/projection_texture_sheet.png" alt="道路/农田/喷泉纹理"><figcaption>A4 道路菱形边 ±26.6°，砖缝却是水平（红）；A5 农田地块 ±26.6°，垄沟水平；A6 喷泉盆沿近圆形，青线为 2:1 参考。</figcaption></figure>
+<p>道路的<b>几何</b>是 2:1，砖缝却按屏幕水平方向排；农田的<b>几何</b>是 2:1，垄沟也水平。结果：地块轮廓与道路方向对，但表面纹理给人“歪”的感觉。摊位下的石板地更是横平竖直的方格（B2 左上），不是等距网格。</p>
+
+<h3>3.5 P0-4 圆形物体：喷泉盆沿不是 2:1 椭圆</h3>
+<figure><img src="media/crops/scale_sheet.png" alt="两座喷泉"><figcaption>E1 水晶喷泉（Decoration_03）：盆沿近圆（实测宽高比约 1.10，2:1 应为 2.0）；E2 小喷泉（Decoration_02）：盆沿也偏圆，石作细节与两座喷泉的设计语言互不相同。</figcaption></figure>
+<p>两座喷泉都不是 2:1 地面圆，且都不是“等距村庄”的语言：水晶喷泉是发光玻璃/晶体，小喷泉是写实石雕。加上体量差（盆径约 3–4 栋房宽、水柱约 3 层楼），它们是画面里最突兀的两件物体。</p>
+
+<h2>4. P1 接地、阴影与光影一致性</h2>
+<figure><img src="media/crops/grounding_sheet.png" alt="阴影对照"><figcaption>B1 陶罐自带右下小投影；B2 树与建筑地面无投影；B3 瞭望塔底部是一整块半透明深色四边形（像玻璃地板），不是影子。</figcaption></figure>
+<ul>
+<li><b>P1-1 无投射阴影：</b>建筑、树、喷泉、岩石都没有落地投影；陶罐有；废墟（Resident_04）有一块近黑的硬影；塔有半透明面板。接触阴影贴片（37 块）在画面里基本不可见。</li>
+<li><b>P1-2 影子语言不统一：</b>软棕（陶罐）、近黑硬边（废墟）、半透明蓝灰（塔）、被画布截断（树）。太阳在左上，方向大体一致，但没有一套统一的影子做法。</li>
+<li><b>结果：</b>物体像贴在草地上；地形有实时明暗，精灵没有任何投影，光影体系不成立。</li>
+</ul>
+
+<h2>5. P1 色彩与明暗</h2>
+<figure><img src="media/crops/palette_sheet.png" alt="当前取色"><figcaption>当前画面取色：暖木 #b87744、黄绿草地 #9ba94b、树冠 #999e4a；冷色高饱和的青蓝水晶 #6ca3e4、绿顶 #558f67；浅米石塔 #c8ba90 是最大的亮块。</figcaption></figure>
+<ul>
+<li><b>P1-3 冷暖/饱和冲突：</b>水晶、青绿屋顶、蓝水与暖木、黄绿草地并置，没有中间色过渡；农田近黑（#4f3e2c）且带黑边；窗户发光不分昼夜。</li>
+<li><b>P1-4 明度分配：</b>草地整体最亮（高亮黄绿），建筑中调被吞，阴影缺席，画面没有清晰的黑白灰层次；概念图的低饱和暖水彩与当前相差很远。</li>
+</ul>
+
+<h2>6. P1 材质、锐度与纹理尺度</h2>
+<figure><img src="media/crops/texture_sheet.png" alt="纹理尺度"><figcaption>D1 草地笔触约 2–3 栋房宽；D2 同屏的道路砖与墙面木板密度差数倍；D3 岸线岩石为低面数 3D、粉灰塑料感。</figcaption></figure>
+<figure><img src="media/crops/D2_scale.png" alt="道路与墙面同框"><figcaption>D2 同框：道路砖约 30 px/块，墙面木板约 10 px/条；门框横平竖直，墙底却倾斜；台阶按屏幕方向画。树根无影、草地拉丝。</figcaption></figure>
+<ul>
+<li><b>P1-5 草地笔触过大：</b><code>GouacheArt</code> 的低频斑块与斜向拉丝在村庄机位下约 2–3 栋房宽，像模糊水彩；建筑是细线描边，两者不在同一张画上。</li>
+<li><b>P1-6 纹理密度混乱：</b>道路砖 &gt; 石塔石块 &gt; 屋顶木瓦 &gt; 墙面木板；摊位地砖（约 23×12 px）与街面石板（约 70–90×35–45 px）在同一画面差 3–4 倍；同一张屋顶上还会混用清晰石板瓦与模糊卵石噪声两种精度。</li>
+<li><b>P1-7 3D 岩石：</b>低面数、粉灰、硬边，与水彩岸线、2D 花丛并置时最突兀。</li>
+<li><b>P1-8 精灵锐度/描边：</b>村庄机位下 512 px 原画只占约 167 px（0.33×），边缘发软；描边在石塔/白墙上缺失、在木屋上偏重；轮廓按类别不统一（树/喷泉/店招有深轮廓，岩石/草地/雏菊没有）；部分精灵带浅色 halo。</li>
+<li><b>P1-10 开口与墙面不匹配：</b>门窗、木板、台阶、雨棚条纹、庭院水池都按屏幕方向绘制，即使底边正确的资产也缺少体积。</li>
+</ul>
+
+<h2>7. P1 比例、空间与 P2 构图</h2>
+<figure><img src="media/crops/F1_empty_grass.png" alt="村庄构图"><figcaption>F1 村庄偏居画面一角，其余是空草地；道路与建筑群在左下，水晶喷泉在最右上。</figcaption></figure>
+<ul>
+<li><b>P1-9 比例断层：</b>水晶喷泉 vs 小喷泉 vs 民居；陶罐高度约到摊门 80%；塔台面与塔腿比例、庭院水池尺寸都缺少统一基准。</li>
+<li><b>P1-11 接地与过渡：</b>道路、农田、喷泉直接压在草地上，没有土边、草丛或接触暗部；多栋建筑各自站在带 2–3 px 黑边的独立石台上，与道路不相连；道路端头无收束。</li>
+<li><b>P2-1 构图：</b>村庄只占一角，大片空草地；独立复核估计村庄宽度约为岛屿的 4–5%，概念图主屋约占 14%、村庄+田地约占六成。注意概念图是成熟村落，当前是初始布局，密度差距要按同等发展阶段比较。</li>
+<li><b>P2-2 风格语言：</b>描边精灵 + 水彩地形 + 3D 岩石 + 发光水晶，四种语言；概念图是统一的水彩绘本语言。</li>
+<li><b>P2-3 植被/裸岩分布：</b>93% 单一草地分量、灌木均匀；概念图约 37% 绿色、43% 裸岩（审计数据，资产层面）。</li>
+<li><b>P2-4 地标：</b>水晶喷泉位置与体量抢走视线，与村庄没有过渡；东侧村庄边缘是硬切，没有道路离村。</li>
+<li><b>P2-5 聚落要素缺失：</b>概念图有栅栏、路灯、通到每扇门的小径、成块的耕地与风车；当前村子只有建筑和路，草地没有被使用。</li>
+</ul>
+
+<h2>8. 问题清单（按优先级，等待人工确认）</h2>
+<table>
+<tr><th>ID</th><th>问题</th><th>证据</th><th>资产 / 代码</th><th>建议方向（未执行）</th><th>置信度</th></tr>
+<tr><td><span class="tag p0">P0-1</span></td><td>左下民居底边 ±35–37° vs 网格/道路 ±26.6°，与道路不平行；两栋同资源彼此平行</td><td>A1 A2 A3</td><td><code>Assets/Sprites/Resident_01_final.png</code>；<code>StageLayout.cs</code> 摆放</td><td>按 2:1 重画墙底；或整体重投影该资源</td><td>已复核</td></tr>
+<tr><td><span class="tag p0">P0-2</span></td><td>村内多套投影：Resident_02/05、Shop_4/6 底边 24–32°；Resident_04 近正立面；庭院屋/摊位地砖/塔台面用屏幕正方形</td><td>表 3.3、B2、B1、B3、sprite_guides_8</td><td><code>Assets/Sprites/Resident_0*.png</code>、<code>Shop_*.png</code></td><td>先定统一的 2:1 资产规范，再逐资产重投影</td><td>拟合 + 目视，部分待复核</td></tr>
+<tr><td><span class="tag p0">P0-3</span></td><td>道路砖缝、农田垄沟、摊位地砖与地块 2:1 轴不一致（水平/方格）</td><td>A4 A5 B1 B2 D2</td><td><code>Assets/Resources/Ground/Road/road_*.png</code>、<code>Farmland_*.png</code></td><td>纹理方向沿地块轴重排（成本低）</td><td>已复核</td></tr>
+<tr><td><span class="tag p0">P0-4</span></td><td>喷泉盆沿近圆（约 1.10 vs 2.0）；两座喷泉透视/风格/体量互相冲突</td><td>A6 E1 E2</td><td><code>Decoration_03.png</code>（海洋之心）、<code>Decoration_02.png</code>、prefab <code>Assets/Prefabs/Buildings/Decoration_0[23].prefab</code></td><td>改成 2:1 椭圆盆；决定地标资产的取舍与体量</td><td>已实测</td></tr>
+<tr><td><span class="tag p1">P1-1</span></td><td>建筑/树/喷泉/岩石无投射阴影；接触阴影不可见</td><td>B1 B2 B3</td><td><code>ArtStage.cs</code> 接触阴影、<code>Art/shadow_soft.png</code>、各精灵</td><td>统一软投影贴片 + 接触暗部（方向按太阳）</td><td>已复核</td></tr>
+<tr><td><span class="tag p1">P1-2</span></td><td>影子语言不统一：陶罐软棕、废墟硬黑、塔半透明蓝灰、树影截断</td><td>B1 B2 B3</td><td>同上 + <code>Day1CelSprite.shader</code> 的 baked shadow 处理</td><td>选一套影子规则，禁止混用</td><td>已复核</td></tr>
+<tr><td><span class="tag p1">P1-3</span></td><td>冷暖/饱和冲突（水晶、青绿屋顶、蓝水 vs 暖木、黄绿草）；农田近黑；窗户发光不分昼夜</td><td>C、E1、B2</td><td>各精灵、<code>Day1CelSprite.mat</code>、<code>GouacheArt.shader</code></td><td>定调色板；限制发光只用于夜间</td><td>目视，待确认</td></tr>
+<tr><td><span class="tag p1">P1-4</span></td><td>草地最亮、建筑中调被吞、无暗部层次</td><td>F1、D1</td><td><code>GouacheArt.shader</code>、场景光照</td><td>建立明度层级（草地/建筑/阴影）</td><td>目视，待确认</td></tr>
+<tr><td><span class="tag p1">P1-5</span></td><td>草地笔触尺度过大、斜向拉丝</td><td>D1 D2</td><td><code>GouacheArt.shader</code>（低频噪声/笔触）</td><td>把噪声尺度压到草丛级，或改为多尺度</td><td>已复核</td></tr>
+<tr><td><span class="tag p1">P1-6</span></td><td>纹理密度混乱（道路砖/石块/木瓦/木板；摊位地砖 vs 街面石板 3–4×；同屋顶混用两种精度）</td><td>D2 B1 B2</td><td>各资产原画</td><td>定 texel/格 的密度标准，逐资产调整</td><td>已复核</td></tr>
+<tr><td><span class="tag p1">P1-7</span></td><td>3D 岩石低面数、粉灰塑料感</td><td>D3、concept 对照</td><td>Strata 地形网格/材质、<code>GouacheArt</code></td><td>岩石改用与地表一致的明暗/笔触，或降高度</td><td>目视</td></tr>
+<tr><td><span class="tag p1">P1-8</span></td><td>精灵在村庄机位仅 0.33×，边缘发软；描边缺失/过重不一；轮廓按类别不统一；浅色 halo</td><td>B2、D2、E1</td><td>精灵导入（PPU 90.46、pivot bottom）、<code>Day1CelSprite.shader</code> 的 6 texel 描边</td><td>定屏幕空间的描边宽度；检查 alpha 软边与 filter</td><td>测量 + 目视</td></tr>
+<tr><td><span class="tag p1">P1-9</span></td><td>喷泉体量 3–4 房宽/3 层楼；陶罐、塔台面、庭院水池比例缺基准</td><td>E1 E2 B1 B3 B2</td><td>同一组 prefab/精灵</td><td>以人物/民居为尺度表统一体量</td><td>目视</td></tr>
+<tr><td><span class="tag p1">P1-10</span></td><td>门窗、木板、台阶、雨棚、水池按屏幕方向画，与墙面角度矛盾</td><td>A3 B1 B2 D2</td><td>各建筑精灵</td><td>重画开口/纹理方向，跟随墙面轴</td><td>已复核</td></tr>
+<tr><td><span class="tag p1">P1-11</span></td><td>道路/农田/喷泉直接压草地，无土边/草丛/接触暗部；建筑各自站在带黑边的独立石台上；道路端头无收束</td><td>A1 B1 E2</td><td>道路/农田/装饰 prefab、接触阴影</td><td>加土边/草丛过渡与端头处理</td><td>目视</td></tr>
+<tr><td><span class="tag p2">P2-1</span></td><td>村庄偏居一角、大片空草地（与初始布局/成熟度部分相关）</td><td>F1、concept_target（R48Review）</td><td>布局数据、资产分布</td><td>在同发展阶段比较；定构图目标</td><td>目视，含阶段因素</td></tr>
+<tr><td><span class="tag p2">P2-2</span></td><td>四种风格语言并存（描边精灵/水彩地形/3D 岩石/发光水晶）</td><td>概念图对照、E1、D3</td><td>全场景</td><td>先定目标画风，再决定各语言的取舍</td><td>目视</td></tr>
+<tr><td><span class="tag p2">P2-3</span></td><td>植被/裸岩分布与概念图差距（93% 单一草地分量、灌木均匀）</td><td>概念图对照、审计数据</td><td>Strata 地形/植被</td><td>Blender 重分布（上一轮未做）</td><td>审计数据 + 目视</td></tr>
+<tr><td><span class="tag p2">P2-4</span></td><td>水晶喷泉抢视线、东侧村庄边缘硬切且无道路离村</td><td>F1、E1</td><td>布局、喷泉 prefab</td><td>调整地标位置/体量，补过渡</td><td>目视</td></tr>
+<tr><td><span class="tag p2">P2-5</span></td><td>聚落要素缺失：栅栏、路灯、门口小径、成块耕地等概念图元素没有</td><td>概念图对照、F1</td><td>布局数据、资产库</td><td>补聚落配景，与植被分布一起做</td><td>目视</td></tr>
+</table>
+
+<h2>9. 代码 / 资产位置</h2>
+<table>
+<tr><th>位置</th><th>作用</th></tr>
+<tr><td><code>Assets/Sprites/Resident_01_final.png</code> 等</td><td>建筑精灵原画；导入 PPU 约 90.46、pivot 底部；内部底边角度即 3.3 表</td></tr>
+<tr><td><code>Assets/StrataShowcase/Editor/StageLayout.cs</code></td><td>舞台摆放：<code>Euler(30)</code>、<code>scale×0.93</code>、sortingOrder；不改原画角度</td></tr>
+<tr><td><code>Assets/StrataShowcase/IslandView.cs</code></td><td>Town / Lab / Concept / Orbit 机位</td></tr>
+<tr><td><code>Assets/Scripts/CameraController.cs</code>、<code>SampleScene</code> Main Camera</td><td>游戏相机：正交 size 5、无旋转；2:1 由世界父级 45°/Y0.5 产生</td></tr>
+<tr><td><code>Assets/Scripts/BuildManager.cs</code></td><td>网格与 <code>gridVisualParent</code> 的 Y=0.5 压缩注释、<code>gridRotation</code></td></tr>
+<tr><td><code>Assets/Resources/Ground/Road/road_*.png</code></td><td>道路瓦片：几何 ±0.49，砖缝水平</td></tr>
+<tr><td><code>Assets/Sprites/Farmland_00_final.png</code></td><td>农田：几何 ±0.48，垄沟水平、黑边</td></tr>
+<tr><td><code>Assets/Sprites/Decoration_03.png</code> / prefab <code>Decoration_03.prefab</code></td><td>水晶喷泉（海洋之心，VillageSet 60,54）</td></tr>
+<tr><td><code>Assets/Sprites/Decoration_02.png</code> / prefab</td><td>小喷泉（初始布局 27,52；舞台缩放 0.08）</td></tr>
+<tr><td><code>Assets/Sprites/Tower.png</code> / <code>Decoration_04.prefab</code></td><td>瞭望塔：底部半透明面板</td></tr>
+<tr><td><code>Assets/Shaders/Day1CelSprite.shader</code></td><td>描边 6 texel、<code>_ToneMix .36</code>、baked shadow alpha 0.6</td></tr>
+<tr><td><code>Assets/StrataShowcase/Art/GouacheArt.shader</code></td><td>草地低频斑块/笔触、岩层对比</td></tr>
+<tr><td><code>Assets/StrataShowcase/Editor/ArtStage.cs</code>、<code>Art/shadow_soft.png</code></td><td>接触阴影贴片（画面中基本不可见）</td></tr>
+</table>
+
+<h2>10. 边界与下一步</h2>
+<ul>
+<li>本轮只交付问题清单与证据，没有修改任何资产、场景或参数；R48 成果保留，R49 继续暂停。</li>
+<li>投影类问题（P0-1～P0-4）是系统性的，建议先由你确认问题与优先级，再决定重画/重投影的范围；不要用调色或滤镜掩盖。</li>
+<li>阴影（P1-1/P1-2）与开口方向（P1-10）会影响全部资产，建议与投影问题一起定规范；纹理方向（P0-3）成本最低，可先做。</li>
+<li>P1/P2 中标注“目视/待确认”的条目，需要你独立看原始帧；本页不替代人工验收。</li>
+</ul>
+
+</main>
+</body>
+</html>
