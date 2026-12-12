@@ -147,3 +147,5 @@ ArtSource/R45R/hf_cache/
 
 # R45-R R4.1：TripoSR 原始网格为中间产物，只提交渲染与输入图
 ArtSource/R45Evidence/R4.1/r2_triposr/*.obj
+ArtReview_R45/
+ArtReview_R46/

@@ -8,6 +8,11 @@ using System.Linq;
 [InitializeOnLoad]
 public class PreviewBatch
 {
+    static bool Stage => SessionState.GetBool("PB.stage", false);
+    static bool Wc => SessionState.GetBool("PB.wc", false);
+    static bool Ink => SessionState.GetBool("PB.ink", false);
+    static string MovieGroup => SessionState.GetString("PB.movie", "");
+    static bool Movie => MovieGroup != "";
     static PreviewBatch()
     {
         EditorApplication.playModeStateChanged += Ready;
@@ -16,6 +21,48 @@ public class PreviewBatch
     {
         if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
         EditorSceneManager.OpenScene(Showcase.ScenePath);
+        EditorApplication.isPlaying = true;
+    }
+    public static void RunStage()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", false);
+        SessionState.SetBool("PB.ink", false);
+        EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStage.unity");
+        EditorApplication.isPlaying = true;
+    }
+    public static void RunWatercolor()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", true);
+        SessionState.SetBool("PB.ink", false);
+        EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStageWatercolor.unity");
+        EditorApplication.isPlaying = true;
+    }
+    public static void RunInk()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", false);
+        SessionState.SetBool("PB.ink", true);
+        EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStageInk.unity");
+        EditorApplication.isPlaying = true;
+    }
+    public static void RunMovie()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        var args = System.Environment.GetCommandLineArgs();
+        string g = "stage";
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-strataMovie") g = args[i + 1];
+        SessionState.SetString("PB.movie", g);
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", g == "wc");
+        SessionState.SetBool("PB.ink", g == "ink");
+        EditorSceneManager.OpenScene(g == "wc" ? "Assets/StrataShowcase/IslandStageWatercolor.unity"
+            : g == "ink" ? "Assets/StrataShowcase/IslandStageInk.unity"
+            : "Assets/StrataShowcase/IslandStage.unity");
         EditorApplication.isPlaying = true;
     }
     static void Ready(PlayModeStateChange state)
@@ -52,6 +99,66 @@ public class PreviewBatch
             }
             Debug.Log($"GRID {cells} cells {errors} bad samples range {lo} to {hi}");
             if(cells!=5065 || errors!=0) throw new System.Exception("Buildable collider test failed");
+            if (Movie)
+            {
+                var layout0 = GameObject.Find("Initial layout (game assets)");
+                if (layout0) layout0.SetActive(true);
+                const int W = 1280, H = 720, Frames = 96;
+                var mrt = RenderTexture.GetTemporary(W, H, 24);
+                c.targetTexture = mrt;
+                c.orthographic = false;
+                c.fieldOfView = 44;
+                var mtex = new Texture2D(W, H, TextureFormat.RGB24, false);
+                for (int f = 0; f < Frames; f++)
+                {
+                    float t = f / (Frames - 1f);
+                    c.transform.rotation = Quaternion.Euler(27f, Mathf.Lerp(-55f, -15f, t), 0f);
+                    c.transform.position = new Vector3(0, 1, 0) - c.transform.forward * 34f;
+                    c.Render();
+                    RenderTexture.active = mrt;
+                    mtex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+                    mtex.Apply();
+                    File.WriteAllBytes("movie_" + MovieGroup + "_" + f.ToString("000") + ".jpg", mtex.EncodeToJPG(90));
+                }
+                c.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(mrt);
+                EditorApplication.Exit(0);
+                return;
+            }
+            if (Stage)
+            {
+                var layout = GameObject.Find("Initial layout (game assets)");
+                var srt = RenderTexture.GetTemporary(1920, 1080, 24);
+                c.targetTexture = srt;
+                var stex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                void Shot(string key)
+                {
+                    if (Wc) key = key.Replace("stage_", "wc_");
+                    if (Ink) key = key.Replace("stage_", "ink_");
+                    Debug.Log($"SNAP {key} layout={(layout != null && layout.activeSelf ? 1 : 0)} ortho={c.orthographic} size={c.orthographicSize} pos={c.transform.position}");
+                    c.Render();
+                    RenderTexture.active = srt;
+                    stex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                    stex.Apply();
+                    File.WriteAllBytes(key + ".png", stex.EncodeToPNG());
+                }
+                if (layout != null) layout.SetActive(true);
+                v.Concept(); Shot("stage_concept");
+                if (layout != null) layout.SetActive(false);
+                Shot("stage_concept_terrain");
+                if (layout != null) layout.SetActive(true);
+                v.Town(); Shot("stage_village");
+                if (layout != null) layout.SetActive(false);
+                Shot("stage_village_terrain");
+                if (layout != null) layout.SetActive(true);
+                v.Orbit(); Shot("stage_orbit");
+                c.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(srt);
+                EditorApplication.Exit(0);
+                return;
+            }
             var tr=RenderTexture.GetTemporary(1348,1167,24);
             c.targetTexture=tr;
             var tex=new Texture2D(tr.width,tr.height,TextureFormat.RGB24,false);

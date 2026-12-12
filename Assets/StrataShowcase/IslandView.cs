@@ -85,6 +85,15 @@ namespace ElevenDays.Strata
             transform.position = new Vector3(-2.5679f,.75f,-4.056f) - transform.forward * 44;
         }
 
+        public void Town()
+        {
+            mode = 1;
+            lens.orthographic = true;
+            lens.orthographicSize = 3.4f;
+            transform.rotation = Quaternion.Euler(30, 0, 0);
+            transform.position = new Vector3(.6f,.75f,-.85f) - transform.forward * 44;
+        }
+
         public void Orbit()
         {
             mode = 2;

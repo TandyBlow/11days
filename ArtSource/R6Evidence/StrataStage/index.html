@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>R46 · Strata 实验场景三组对照</title>
+<style>
+:root{--bg:#171512;--fg:#efe9dd;--dim:#a89f8f;--line:#3a352c;--accent:#d8b46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+header{padding:56px 6vw 28px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}
+header p{margin:0;color:var(--dim)}
+main{padding:0 6vw 80px}
+h2{margin:56px 0 14px;font-size:21px;border-left:3px solid var(--accent);padding-left:10px}
+h3{margin:30px 0 8px;font-size:17px;color:#e7d9bd}
+p{margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stat{border:1px solid var(--line);padding:10px 14px;border-radius:4px;min-width:150px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{color:var(--dim);font-size:13px}
+figure{margin:18px 0}
+figure img,figure video{width:100%;max-width:1600px;display:block;border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:13px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid img{width:100%;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+code{background:#24201a;padding:1px 5px;border-radius:3px;font-size:13px}
+.note{border:1px solid var(--line);background:#1e1b16;padding:14px 16px;margin:16px 0}
+.note b{color:var(--accent)}
+ul{margin:8px 0;padding-left:22px}
+a{color:var(--accent)}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>R46 · Strata 实验场景三组渲染对照</h1>
+<p>正式游戏资产 × Strata 地形 · 未处理 / WaterColorFilter / CIPR · 同一机位 · 2026-12-12</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><b>98</b><span>场景条目（初始布局 48 + 扩建 50）</span></div>
+<div class="stat"><b>5065 / 0</b><span>可建设格 / 坏采样</span></div>
+<div class="stat"><b>216,159</b><span>岛屿三角面</span></div>
+<div class="stat"><b>3 × 5</b><span>三组 × 五机位静帧</span></div>
+<div class="stat"><b>3 + 1</b><span>三段机位视频 + 三联对比</span></div>
+</div>
+
+<h2>1. 本轮做了什么</h2>
+<ul>
+<li>独立实验场景 <code>IslandStage.unity</code>：Strata 地形 + 正式游戏现有的商店、民居、农田、树木、道路、喷泉、海洋之心、瞭望塔，共 98 项；初始布局 48 项原样保留，扩建 50 项为场景布景，不改地形、不固化概念图布局。</li>
+<li>同一场景派生 <code>IslandStageWatercolor.unity</code>（相机挂 WaterColorFilter 后期）与 <code>IslandStageInk.unity</code>（岛屿网格换成 CIPR 墨线材质）。</li>
+<li>三组使用完全相同的机位、光照、精灵资产；未处理组作为对照。</li>
+<li>视频为同一段 4 秒环视运镜（96 帧，24fps，1280×720），三组各一段，另附三联并排。</li>
+</ul>
+
+<h2>2. 机位与验证</h2>
+<table>
+<tr><th>机位</th><th>参数</th><th>用途</th></tr>
+<tr><td>Concept</td><td>正交，size 18.234，位置 (0, 34.72, −51.37)</td><td>全岛总览，对照概念图与 Blender 渲染</td></tr>
+<tr><td>Town（新增）</td><td>正交，size 3.4，Euler(30,0,0)，目标 (0.60, 0.75, −0.85)</td><td>游戏视角下的完整村庄</td></tr>
+<tr><td>Orbit</td><td>透视，FOV 44，半径 34，yaw −55→−15</td><td>立体感与视频运镜</td></tr>
+</table>
+<p class="small">运行校验：31 个 MeshCollider，216,159 tris，5065 个可建设格全部命中 Terrace，高度范围 0.743589–0.7618559，0 个坏采样。场景内所有精灵均按正式游戏的世界锚点、Euler(30,0,0)、0.93 缩放与排序公式摆放。</p>
+
+<h2>3. 未处理组（对照）</h2>
+<figure><img src="media/stage_village.png" alt="未处理村庄"><figcaption>村庄 · 游戏机位。Gouache 顶点色地形着色器 + Tide 浅水；精灵使用 Day1CelSprite。</figcaption></figure>
+<figure><img src="media/stage_concept.png" alt="未处理全岛"><figcaption>全岛 · 概念机位。</figcaption></figure>
+
+<h2>4. WaterColorFilter 组（作者默认参数）</h2>
+<p>来源：<code>jp.nobnak.water_color_filter</code> 1.0.0（MIT），仅将 Unity.Mathematics 类型替换为 Vector3/Vector4；参数取仓库 ModelTest 场景原值（toon warm/cool、power 1.5、edge 3/5、wobble、两层纸纹）。按本轮要求保留默认参数，未针对建筑模糊调参。</p>
+<figure><img src="media/wc_village.png" alt="水彩村庄"><figcaption>村庄 · 游戏机位。纸纹与颜料扩散覆盖全画面，精灵细节明显下降。</figcaption></figure>
+<figure><img src="media/wc_orbit.png" alt="水彩环视"><figcaption>环视 · 透视机位。海水与崖壁的纸纹效果最明显。</figcaption></figure>
+
+<h2>5. CIPR 组（逐材质墨线）</h2>
+<p>来源：<code>3D_ChineseInkPaintingStyleRendering</code>（MIT，sacshadow）。CIPR 不是后期：它按材质接管颜色、轮廓与笔触，因此本轮只作用于岛屿网格（46 个渲染器、4 个材质）；海水、天空与精灵保持未处理。</p>
+<figure><img src="media/ink_village.png" alt="墨线村庄"><figcaption>村庄 · 游戏机位。地形转为平涂 + 轮廓线，精灵保持原样。</figcaption></figure>
+<figure><img src="media/ink_orbit.png" alt="墨线环视"><figcaption>环视 · 透视机位。崖壁轮廓线可读，草甸在大面积上趋于平涂。</figcaption></figure>
+<div class="note"><b>与作者工程的差异（已记录）：</b>
+<ul>
+<li>颜色通道：颜色取样为 Gouache 的 <code>_Pigment × 顶点色</code>，并补上 <code>LinearToGammaSpace</code>（原工程材质颜色为手工 sRGB）。</li>
+<li>混合因子加 <code>saturate</code>：原 shader 的 <code>lerp</code> 在远距/平视时因子为负会外插，导致过曝；钳到 [0,1] 后恢复为正常墨色。</li>
+<li>轮廓宽度降为 0.45 / 0.25；颜色映射、笔触、纸纹贴图由 PSD 转 PNG 后显式绑定（Unity PSDImporter 把 PSD 导成 Sprite，材质里取不到 Texture2D）。</li>
+<li>颜色通道加 <code>Cull Off</code> 以适配植被双面卡片。</li>
+</ul></div>
+
+<h2>6. 同机位三联对照</h2>
+<figure><img src="media/compare_concept.png" alt="全岛三联"><figcaption>全岛 · 概念机位：未处理 / WaterColorFilter / CIPR。</figcaption></figure>
+<figure><img src="media/compare_village.png" alt="村庄三联"><figcaption>村庄 · 游戏机位。</figcaption></figure>
+<figure><img src="media/compare_orbit.png" alt="环视三联"><figcaption>环视 · 透视机位。</figcaption></figure>
+<figure><img src="media/compare_concept_terrain.png" alt="全岛地形三联"><figcaption>地形无建筑对照（全岛）：隔离精灵，观察地形本身的处理。</figcaption></figure>
+
+<h2>7. Blender 参照</h2>
+<div class="grid">
+<figure><img src="media/concept.png" alt="概念图"><figcaption>原始概念图。</figcaption></figure>
+<figure><img src="media/colour.png" alt="Blender 彩色渲染"><figcaption>Strata Blender Cycles 彩色渲染（视觉参照）。</figcaption></figure>
+</div>
+
+<h2>8. 运行视频</h2>
+<p class="small">同一运镜：pivot (0,1,0)，pitch 27°，半径 34，yaw −55°→−15°，96 帧 @24fps，1280×720。场景内含全部 98 项游戏内容。</p>
+<div class="grid">
+<figure><video src="media/stage.mp4" controls muted loop></video><figcaption>未处理</figcaption></figure>
+<figure><video src="media/wc.mp4" controls muted loop></video><figcaption>WaterColorFilter 默认参数</figcaption></figure>
+<figure><video src="media/ink.mp4" controls muted loop></video><figcaption>CIPR 材质</figcaption></figure>
+</div>
+<figure><video src="media/compare_3up.mp4" controls muted loop></video><figcaption>三联并排（3840×720）。</figcaption></figure>
+
+<h2>9. 观察（仅记录，不作取舍）</h2>
+<ul>
+<li><b>未处理</b>：精灵最清晰，村庄可读性最好；地形仍是游戏化的平涂渐变，与 Blender 参照的绘画质感差距主要在材质笔触、植被密度和光影层次。</li>
+<li><b>WaterColorFilter</b>：全画面纸纹与颜料扩散成立，海面与崖壁最像水彩；代价是精灵建筑细节糊化、总览时村庄变成暗块。默认参数下的这一结果保留原样，未做修复。</li>
+<li><b>CIPR</b>：崖壁与岩体的轮廓线、墨色分块可读，风格方向明确；因为是无光照材质，阳光下的大面积草甸失去明暗与笔触，游戏机位下偏平。海水、天空、精灵不在其风格内。</li>
+<li>两者的作用范围不同：WaterColorFilter 是相机后期，天然覆盖精灵与海水；CIPR 是逐材质，需要为每个表面单独配色与笔触。</li>
+</ul>
+
+<h2>10. 复现来源与边界</h2>
+<ul>
+<li>WaterColorFilter：仓库快照 <code>_simshots/watercolorfilter</code>（commit 6a8d498），Unity 2022.3.27f1c1，Built-in。MIT 代码；示例贴图仅本地实验用，不再分发。</li>
+<li>CIPR：仓库快照 <code>_simshots/cipr</code>（commit 2d83191），同版本 Unity；仅取 <code>CIPR_01_Building</code> 派生岛屿材质。MIT。</li>
+<li>正式游戏资产未替换；移动端性能未优化；未推送公开仓库。</li>
+<li>本轮交付为实际画面与对照，视觉评审待你判断。</li>
+</ul>
+
+<h2>11. 文件清单</h2>
+<table>
+<tr><th>路径</th><th>内容</th></tr>
+<tr><td><code>images/stage_*.png</code></td><td>未处理 5 张（concept / concept_terrain / village / village_terrain / orbit）</td></tr>
+<tr><td><code>images/wc_*.png</code></td><td>WaterColorFilter 5 张</td></tr>
+<tr><td><code>images/ink_*.png</code></td><td>CIPR 5 张</td></tr>
+<tr><td><code>compare/compare_*.png</code></td><td>同机位三联对照 5 张</td></tr>
+<tr><td><code>stage.mp4 / wc.mp4 / ink.mp4</code></td><td>三组运行视频（96 帧环视）</td></tr>
+<tr><td><code>compare_3up.mp4</code></td><td>三联并排视频</td></tr>
+<tr><td><code>reference/</code></td><td>概念图、Blender 彩色渲染</td></tr>
+</table>
+
+</main>
+</body>
+</html>
