@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>R48 · 三维地貌与二维建筑精灵的视觉统一</title>
+<style>
+:root{--bg:#171512;--fg:#efe9dd;--dim:#a89f8f;--line:#3a352c;--accent:#d8b46a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 "Microsoft YaHei",system-ui,sans-serif}
+header{padding:56px 6vw 28px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}
+header p{margin:0;color:var(--dim)}
+main{padding:0 6vw 80px}
+h2{margin:56px 0 14px;font-size:21px;border-left:3px solid var(--accent);padding-left:10px}
+h3{margin:30px 0 8px;font-size:17px;color:#e7d9bd}
+p{margin:8px 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.stat{border:1px solid var(--line);padding:10px 14px;border-radius:4px;min-width:150px}
+.stat b{display:block;font-size:20px;color:var(--accent)}
+.stat span{color:var(--dim);font-size:13px}
+figure{margin:18px 0}
+figure img{width:100%;max-width:1600px;display:block;border:1px solid var(--line)}
+figcaption{color:var(--dim);font-size:13px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid img{width:100%;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--accent);font-weight:600}
+code{background:#24201a;padding:1px 5px;border-radius:3px;font-size:13px}
+.note{border:1px solid var(--line);background:#1e1b16;padding:14px 16px;margin:16px 0}
+.note b{color:var(--accent)}
+ul{margin:8px 0;padding-left:22px}
+.small{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+<h1>R48 · 三维地貌与二维建筑精灵的视觉统一</h1>
+<p>村庄游戏机位为主 · 保留 R47 两条实验线 · 2026-12-12</p>
+</header>
+<main>
+
+<div class="stats">
+<div class="stat"><b>5.8°</b><span>精灵烘焙光与场景太阳的屏幕夹角（无需转太阳）</span></div>
+<div class="stat"><b>452</b><span>精灵纹素 / 世界单位</span></div>
+<div class="stat"><b>2</b><span>新增实验场景（IslandLab / IslandStageR48）</span></div>
+<div class="stat"><b>0</b><span>正式游戏资产替换</span></div>
+</div>
+
+<h2>1. 本轮范围</h2>
+<p>R47 评审建议：保留水彩与美术两条实验线，暂缓新增滤镜/Shader 候选，集中研究三维地貌与二维建筑精灵在光照、投影、色彩、纹理精度和透视上的一致性。本轮按此执行，选取民居、商店、农田、树木四类代表资产做局部实验；浅海优先改水下基座材质与几何表现；正式资产不替换。</p>
+
+<h2>2. 资产对照（审计结论）</h2>
+<table>
+<tr><th>项目</th><th>现状</th><th>结论</th></tr>
+<tr><td>光照方向</td><td>精灵烘焙光统一在左上 30–35°；太阳屏幕方位 −56.4°；<code>Day1CelSprite._LightDir</code> (−0.55, 0.75) ≈ 53.7°</td><td>三者相差约 5.8°，不需要为对位旋转太阳；精灵本身的光照语言是一致的</td></tr>
+<tr><td>透视 / 精度</td><td>2:1 等距；精灵 452 texels/unit；网格 cell 0.2、缩放 0.93</td><td>透视一致；纹理精度在村庄机位足够</td></tr>
+<tr><td>投影</td><td>只有树带烘焙软影（486×77 px，α 13%，画布下缘截断）；建筑无烘焙影子</td><td>建筑靠 cel 描边 + 接触阴影接地；树的影子需要单独判断</td></tr>
+<tr><td>色彩</td><td>建筑中调色相 27–31°，草地 74°；亮度：农田 80、商店 120、民居 143、树 136、草地 ~177</td><td>农田最暗、与草地色相差最大；民居有一圈米白 halo（2262 px，#f7eabb，α 0.33）</td></tr>
+<tr><td>cel 材质</td><td><code>Day1CelSprite</code>：描边 6 texel，<code>_ToneMix 0.36</code>，<code>_ShadowTint</code> 偏冷 (0.84, 0.91, 1.05)</td><td>当前舞台场景只给民居/装饰套 cel，商店仍是原始材质——与正式游戏的分配不一致</td></tr>
+</table>
+
+<h2>3. 代表资产局部实验（IslandLab）</h2>
+<p>同机位、同 cel 材质、同接触阴影下，把四类资产的原版与处理后版本并排放在草地上，便于直接比较：</p>
+<figure><img src="media/compare/sprite_lab.png" alt="四类资产原版与变体"><figcaption>上：原版；下：变体。民居去 halo + 色相 +12°/饱和 ×0.95；商店色相 +10°/饱和 ×0.94；农田提亮（V^0.82×1.28，饱和 ×0.84）；树木去掉烘焙影子。</figcaption></figure>
+<p>结果与判断：</p>
+<ul>
+<li><b>民居</b>：去掉米白 halo 后，边缘的深色描边直接压在草地上，反而更像贴纸；亮度轻微上移在 cel 的三段色阶里被放大成整块变浅，没有变好。不采用。</li>
+<li><b>商店</b>：色相/饱和变化幅度小，村庄里几乎看不出差别。不采用。</li>
+<li><b>农田</b>：提亮后与草地对比更清楚，但土壤层次变薄，亮度从 80 抬到约 126，偏粉。若继续，应把提亮幅度减半再测。</li>
+<li><b>树木</b>：去掉烘焙影子后，只剩接触阴影贴片，树底与地面脱开，看起来轻微浮起；原版的烘焙影子与太阳方向一致，保留原版。</li>
+</ul>
+<div class="note"><b>流程问题（已修）：</b>独立变体 PNG 默认按中心轴、PPU 100 导入，直接换进场景会让建筑沉到地面以下一半；实验脚本必须复制原图的 pivot/PPU/网格类型。第一次 R48 截图就是这个状态，修正后才用于评审。</div>
+
+<h2>4. 村庄整合场景（IslandStageR48）</h2>
+<p>在 R47 美术场景（<code>IslandStageArt</code>）基础上做三件事：给所有商店套用正式游戏的 <code>Day1CelSprite</code>；换上第 3 节的四类变体；把 cel 的阴影色从冷蓝改成草绿做一版对照。同机位三组：</p>
+<figure><img src="media/compare/cel_village.png" alt="村庄三组对照"><figcaption>左：R47 基准（商店无 cel）；中：cel 统一 + 变体；右：影子染草（实验）。</figcaption></figure>
+<p>结论：<b>cel 统一商店是有效改动</b>——商店的描边、明暗分段与民居/树一致，村庄不再出现“商店像贴图、民居像手绘”的分裂。草绿阴影让屋顶和木材略暖，可作为正式材质的候选参数，但差异很小，本轮不定稿。变体精灵整体不采用。</p>
+<figure><img src="media/compare/sprite_close.png" alt="近景原版与变体"><figcaption>同一近景机位：变体（左）与原始精灵（右）。变体版民居边缘更硬、树底缺影。</figcaption></figure>
+
+<h2>5. 水下基座：材质改善</h2>
+<p><code>GouacheArt</code> 增加 <code>_Seabed</code> 分支：世界高度低于海平面（由 <code>Tide</code> 包围盒读取，实际 0）的三角形改用按深度分段的沙洲色（湿沙 → 灰绿 → 深板岩），并用自发光压低法线明暗差，让低面数基座不再呈现大三角色块。浅水不透明度未动。</p>
+<figure><img src="media/compare/seabed_orbit.png" alt="水下基座对照"><figcaption>上：隐藏 Tide 的基座；下：Tide 开启。左：R47；右：R48。</figcaption></figure>
+<p>材质路线有效：Tide 关闭时，基座从一整块灰褐大面变成近岸沙洲到深水的连续渐变；Tide 开启时，浅海不再透出多边形明暗块。基座外缘的几何仍是低面数斜坡，几何改善（浅水沙洲环带/外缘过渡）留作下一轮。</p>
+<figure><img src="media/compare/concept.png" alt="全岛对照"><figcaption>全岛概念机位：R47 基准 / R48。</figcaption></figure>
+
+<h2>6. 验证与边界</h2>
+<ul>
+<li>两个新场景（<code>IslandLab</code>、<code>IslandStageR48</code>）在隔离工程中完成构建、运行与截图，并已拷回主工程；GUID 引用逐项可解析（缺 2 个为 Unity 内建默认资源）。</li>
+<li>未触碰主工程里打开的编辑器会话；未替换正式游戏资产；未改动已验收的 <code>Island.strata</code>。</li>
+<li>植被重新分布未执行：需要在 Blender 里按概念图的分区保留率重摆灌木（北侧 0.40、东北 0.52、东 0.75、西 0.63、西北 0.24、南侧 1.0，7 个丛中心、4 棵内部树），再安全导出到临时路径并与已验收资产比对。留待下一轮。</li>
+<li>R47 的两条实验线（水彩处理范围、未处理美术改善）原样保留，本轮场景不叠加水彩后期。</li>
+</ul>
+
+<h2>7. 文件清单</h2>
+<table>
+<tr><th>路径</th><th>内容</th></tr>
+<tr><td><code>images/r48_village.png</code></td><td>村庄 · cel 统一 + 变体（1920×1080）</td></tr>
+<tr><td><code>images/r48_village_grass.png</code></td><td>村庄 · 影子染草</td></tr>
+<tr><td><code>images/r48_village_origs.png</code></td><td>村庄 · 原始精灵对照</td></tr>
+<tr><td><code>images/r48_close.png</code> / <code>r48_close_origs.png</code></td><td>近景 · 变体 / 原版</td></tr>
+<tr><td><code>images/r48_orbit.png</code> / <code>r48dry_orbit.png</code></td><td>环视 · Tide 开 / 关</td></tr>
+<tr><td><code>images/r48_concept.png</code> 等</td><td>全岛、地形机位</td></tr>
+<tr><td><code>images/art_*.png</code>、<code>wcdry_orbit.png</code></td><td>R47 基准（复用）</td></tr>
+<tr><td><code>images/sprite_lab.png</code></td><td>四类资产实验场景</td></tr>
+<tr><td><code>compare/*.png</code></td><td>五张对照：村庄、近景、水下基座、全岛、资产实验</td></tr>
+</table>
+
+</main>
+</body>
+</html>

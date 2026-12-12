@@ -41,7 +41,30 @@ public class PreviewBatch
         EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStageWatercolor.unity");
         EditorApplication.isPlaying = true;
     }
+    public static void RunLab()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.lab", true);
+        SessionState.SetString("PB.prefix", "lab");
+        EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandLab.unity");
+        EditorApplication.isPlaying = true;
+    }
     public static void RunArt() { WcRun("art", "Assets/StrataShowcase/IslandStageArt.unity", false); }
+    public static void RunR48() { R48Run("r48", false); }
+    public static void RunR48Dry() { R48Run("r48dry", true); }
+    static void R48Run(string prefix, bool dry)
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        SessionState.SetBool("PB.stage", true);
+        SessionState.SetBool("PB.wc", false);
+        SessionState.SetBool("PB.ink", false);
+        SessionState.SetBool("PB.lab", false);
+        SessionState.SetBool("PB.dry", dry);
+        SessionState.SetString("PB.prefix", prefix);
+        EditorSceneManager.OpenScene("Assets/StrataShowcase/IslandStageR48.unity");
+        EditorApplication.isPlaying = true;
+    }
     public static void RunWcSoft() { WcRun("wcs", "Assets/StrataShowcase/IslandStageWcSoft.unity", false); }
     public static void RunWcTerrain() { WcRun("wct", "Assets/StrataShowcase/IslandStageWcTerrain.unity", false); }
     public static void RunWcBuildings() { WcRun("wcb", "Assets/StrataShowcase/IslandStageWcBuildings.unity", false); }
@@ -120,6 +143,25 @@ public class PreviewBatch
                 var tide = GameObject.Find("Tide");
                 if (tide) tide.SetActive(false);
             }
+            if (SessionState.GetBool("PB.lab", false))
+            {
+                var lv = c.GetComponent<IslandView>();
+                var lrt = RenderTexture.GetTemporary(1920, 1080, 24);
+                c.targetTexture = lrt;
+                var ltex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                lv.Lab();
+                Debug.Log("SNAP lab");
+                c.Render();
+                RenderTexture.active = lrt;
+                ltex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                ltex.Apply();
+                File.WriteAllBytes("lab.png", ltex.EncodeToPNG());
+                c.targetTexture = null;
+                RenderTexture.active = null;
+                RenderTexture.ReleaseTemporary(lrt);
+                EditorApplication.Exit(0);
+                return;
+            }
             if (Movie)
             {
                 var layout0 = GameObject.Find("Initial layout (game assets)");
@@ -176,6 +218,40 @@ public class PreviewBatch
                 Shot("stage_village_terrain");
                 if (layout != null) layout.SetActive(true);
                 v.Orbit(); Shot("stage_orbit");
+                if (SessionState.GetString("PB.prefix", "") == "r48")
+                {
+                    var cel = Resources.Load<Material>("Day1CelSprite");
+                    if (cel)
+                    {
+                        cel.SetColor("_ShadowTint", new Color(.86f, .93f, .88f, 1f));
+                        v.Town(); Shot("stage_village_grass");
+                    }
+                    c.orthographic = true;
+                    c.orthographicSize = 1.1f;
+                    c.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+                    c.transform.position = new Vector3(.9f, .75f, -1f) - c.transform.forward * 44f;
+                    Shot("stage_close");
+                    foreach (var sr in Object.FindObjectsOfType<SpriteRenderer>())
+                    {
+                        if (!sr.sprite || !sr.sprite.name.EndsWith("_lab")) continue;
+                        Debug.Log($"VAR {sr.transform.parent.name} {sr.sprite.name} order={sr.sortingOrder} b={sr.bounds.center}");
+                    }
+                    foreach (var sr in Object.FindObjectsOfType<SpriteRenderer>())
+                    {
+                        if (!sr.sprite || !sr.sprite.name.EndsWith("_lab")) continue;
+                        var k = sr.sprite.name.Substring(0, sr.sprite.name.Length - 4);
+                        var o = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/" + k + "_final.png");
+                        if (!o) o = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/" + k + ".png");
+                        if (o) sr.sprite = o;
+                        Debug.Log($"ORIG {sr.transform.parent.name} {sr.sprite.name} order={sr.sortingOrder} b={sr.bounds.center}");
+                    }
+                    c.orthographic = true;
+                    c.orthographicSize = 1.1f;
+                    c.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+                    c.transform.position = new Vector3(.9f, .75f, -1f) - c.transform.forward * 44f;
+                    Shot("stage_close_origs");
+                    v.Town(); Shot("stage_village_origs");
+                }
                 c.targetTexture = null;
                 RenderTexture.active = null;
                 RenderTexture.ReleaseTemporary(srt);

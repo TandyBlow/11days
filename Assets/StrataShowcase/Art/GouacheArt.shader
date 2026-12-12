@@ -8,6 +8,8 @@ Shader "11days/Strata/GouacheArt"
         _Leaf ("Foliage", Float) = 0
         _Broad ("Broad mottle", Float) = 0
         _Rock ("Rock contrast", Float) = 0
+        _Seabed ("Seabed", Float) = 0
+        _SeaLevel ("Sea level", Float) = 0.3
     }
     SubShader
     {
@@ -26,6 +28,8 @@ Shader "11days/Strata/GouacheArt"
         float _Leaf;
         float _Broad;
         float _Rock;
+        float _Seabed;
+        float _SeaLevel;
         float hash(float2 p)
         {
             float3 a = frac(p.xyx*.1031);
@@ -41,6 +45,20 @@ Shader "11days/Strata/GouacheArt"
         void surf(Input IN, inout SurfaceOutput o)
         {
             float3 p = IN.worldPos;
+            if (_Seabed > .5 && p.y < _SeaLevel)
+            {
+                // Depth shelf: flat pigment keeps facet shading out of the water.
+                float d = saturate((_SeaLevel - p.y) / 2.6);
+                half3 shelf = lerp(half3(.60,.53,.37), half3(.31,.37,.35), smoothstep(.05,.55,d));
+                shelf = lerp(shelf, half3(.13,.18,.19), smoothstep(.55,.95,d));
+                float grit = noise(float2(p.x*2.3+p.z*.7, p.z*3.1-p.x*.9))*.5
+                           + noise(float2(p.x*7.1-p.z*1.3, p.z*5.7+p.x*2.9))*.5;
+                shelf *= .88+.24*grit;
+                o.Albedo = shelf;
+                o.Emission = shelf*.55;
+                o.Alpha = 1;
+                return;
+            }
             float3 pigment = _Pigment.rgb * IN.color.rgb;
             #ifdef UNITY_COLORSPACE_GAMMA
                 pigment = LinearToGammaSpace(pigment);
