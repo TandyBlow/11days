@@ -1,0 +1,4 @@
+﻿# Strata 03 — massing in progress
+Run python ArtSource/Strata/form.py (numpy, scipy, opencv-python, scikit-image), then D:/software/Steam/steamapps/common/Blender/blender.exe -b -t 8 -P ArtSource/Strata/studio.py from repo root. This regenerates solids.npz and overwrites Strata.blend and live renders. Duplicate the blend before sculpting. Copy ../R45R/00_source/concept.png here for the local HTML comparison.
+Orthographic 32 px/unit, sin elevation .56, Y north, Z up. Independently authored hull controls and volume cuts. No third party assets. Existing game scale and placement still unverified.
+Reviewed v1, v2, v3 Cycles. Next split the west toe diagonal, replace rectangular east block and pointed foreground wedge, widen summit, fix gridded top normals and southeast wave edge. Inspect reverse and plan views. Need turf volumes, coastline, material and UV work, collision/LOD, Unity scene and full view review. Preserve pre-existing changes on experiment/island-strata.
