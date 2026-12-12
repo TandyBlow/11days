@@ -1,0 +1,1286 @@
+{
+ "generated": "2026-12-12",
+ "source": "workflow r6-stylized-survey-round2 (6 agents, 403 tool calls)",
+ "discovered": [
+  {
+   "assetDependence": "Medium. The filter is scene-agnostic, but the demo look depends on included paper/watercolor textures and authored lighting; demo models and textures ship in the repo. Shader code alone does not reproduce the look.",
+   "author": "nobnak",
+   "authorMedia": [
+    {
+     "caption": "Author watercolor demo still 1",
+     "kind": "image",
+     "url": "https://github.com/nobnak/WaterColorFilter/raw/master/Images/Thumbnail01.png"
+    },
+    {
+     "caption": "Author watercolor demo still 2",
+     "kind": "image",
+     "url": "https://github.com/nobnak/WaterColorFilter/raw/master/Images/Thumbnail02.png"
+    },
+    {
+     "caption": "Author YouTube short 1",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/7eo3udsdT9s"
+    },
+    {
+     "caption": "Author YouTube short 2",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/Fmr0TWbR7l4"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Unity 2022.3.37f1; Built-in Render Pipeline; Post Processing Stack v2 3.4.0; no SRP package",
+   "exampleScene": "Assets/Examples/CorridorDemo.unity; ModelTest.unity; ToneTest.unity",
+   "fit11days": "Strongest immediate fit. 11days is Unity 2022.3.27f1c1 and Built-in: GraphicsSettings has m_CustomRenderPipeline {fileID: 0}, all six QualitySettings levels have customRenderPipeline {fileID: 0}, and Packages/manifest.json has no URP/HDRP package. Repo is 2022.3.37f1 Built-in. Only gap: the formal manifest lacks the Post Processing Stack v2 package; add it in a branch or port the effect to a camera callback.",
+   "implementable": "Full runnable project: open Assets/Examples/CorridorDemo.unity, ModelTest.unity, or ToneTest.unity. Also packaged for OpenUPM (jp.nobnak).",
+   "kind": "Open-source Unity watercolor image effect — full runnable project with three example scenes",
+   "license": "MIT (GitHub API and license file).",
+   "name": "WaterColorFilter",
+   "risks": "Demo scenes are small; gameplay-distance readability is unproven. Full-resolution post effect can soften thin geometry; paper tiling may swim during camera pan. Media not independently reviewed; links are the author's. MIT license clean.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub; OpenUPM package.",
+   "sourceUrl": "https://github.com/nobnak/WaterColorFilter",
+   "techniqueSummary": "Screen-space watercolor filter over normally shaded 3D: tone-based diffuse shading, UV wobble, edge darkening, paper effect. README cites Bousseau & Kaplan 2006, Gooch et al. 1998, Luft & Deussen 2006.",
+   "transferable": "High: a whole-scene screen-space effect works with the 2:1 orthographic camera. Paper-grain scale and edge-darkening width need retuning for small isometric buildings; screen-space grain must be checked for swimming during camera pan.",
+   "visualSummary": "Author stills and two YouTube shorts show a soft paper-watercolor look: tone-banded shading, darkened pigment edges, visible paper grain, slight UV wobble. Demo content is a corridor, a model test, and a tone test, not an island."
+  },
+  {
+   "assetDependence": "Likely high: ships ProjectAssets and example levels; the ink look is tied to mesh silhouettes, material shading, and paper/ink textures. A shader port alone would not reproduce the demo scenes.",
+   "author": "sacshadow",
+   "authorMedia": [
+    {
+     "caption": "Author still 1",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5152.PNG"
+    },
+    {
+     "caption": "Author still 2",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5153.PNG"
+    },
+    {
+     "caption": "Author still 3",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5154.PNG"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2019.1.14f1; Built-in Render Pipeline; Post Processing Stack 2.1.7; no SRP package",
+   "exampleScene": "Assets/CIPR Example Scenes/Level_Example.unity; Shader_Example.unity; CIPR Step by Step.unity; Explanation.unity",
+   "fit11days": "Built-in, so no pipeline migration; but Unity 2019.1.14f1 and Post Processing 2.1.7 require an editor upgrade and shader recompilation. 11days' Built-in config is confirmed; keep this on a comparison branch rather than the formal project.",
+   "implementable": "Full runnable project: Assets/CIPR Example Scenes/Level_Example.unity, Shader_Example.unity, CIPR Step by Step.unity, Explanation.unity.",
+   "kind": "Open-source Unity ink-painting project — full runnable project with four example scenes",
+   "license": "MIT (GitHub API; LICENSE file present).",
+   "name": "3D Chinese Ink Painting Style Shader (CIPR)",
+   "risks": "Sparse README; three stills only; no video. Ink treatment may hurt readability of small isometric buildings and UI. Duplicate stylistic territory with Sumi-e in 3D. Media not independently reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub.",
+   "sourceUrl": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader",
+   "techniqueSummary": "Chinese ink-painting shader package (CIPR): ink-wash shading and brush-like contours on 3D scenes, with step-by-step example scenes. README does not document the per-material vs post-process split.",
+   "transferable": "Medium-high visually for a poetic island, but it overlaps the Sumi-e in 3D experiment already selected. Best used as a second ink implementation/control for testing whether the look survives on 11days' models, not as a new art direction.",
+   "visualSummary": "Three author stills show 3D scenes in a Chinese ink-painting register. No video or technical breakdown in the README; quality beyond the stills is unverified."
+  },
+  {
+   "assetDependence": "High: brush maps are authored per material and carry much of the look; demo assets are included. Transfer to 11days needs painted brush maps and matching UVs/materials, not just a shader swap.",
+   "author": "madumpa",
+   "authorMedia": [
+    {
+     "caption": "Author overview screenshot",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100261095-9adcfc00-2f8d-11eb-8d21-866438c88b71.png"
+    },
+    {
+     "caption": "Author v1.2 feature GIF",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/35050187/122582888-a0b63e00-d093-11eb-9a76-c9135392cd18.gif"
+    },
+    {
+     "caption": "Author brush-map example",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100262018-ef34ab80-2f8e-11eb-8654-9a2ac7743afd.png"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2020.3.7f1; URP 10.4+ (URP package, not Built-in)",
+   "exampleScene": "Demo scene imported from Samples/Demo Assets (README does not name the scene asset)",
+   "fit11days": "Not directly usable in 11days' Built-in project: no SRP asset in GraphicsSettings or any QualitySettings level, and no URP package in Packages/manifest.json. Use Boat Attack URP 14 as the test scene.",
+   "implementable": "Full runnable project: install from Git URL (#packageManagerWork), import Samples > Demo Assets, open the demo scene. Also a standalone UPM package.",
+   "kind": "Open-source Unity URP stylized-lighting project — full runnable project with demo scene",
+   "license": "No license file (GitHub API license: null). README permits free use and asks commercial users to email the author; not an OSI license. Research-only until clarified.",
+   "name": "Madumpa URP Stylized Lit Shader",
+   "risks": "License ambiguity is the main blocker. Unity 2020.3/URP 10.4 → 2022.3/URP 14 upgrade may break shader code. Brush-map authoring is real art work; without it the shader collapses to ordinary toon-lit. Media not independently reviewed.",
+   "sourceAvailable": "Yes — full project/package and demo assets on GitHub; no license file.",
+   "sourceUrl": "https://github.com/madumpa/URP_StylizedLitShader",
+   "techniqueSummary": "URP Lit-based stylized shader: procedural Lambert ramp with threshold/smoothing; separate metal/non-metal cubemap brightness; brush texture packing (R midtone, G shadow, B reflection); real-time shadow color; shadow smoothing; GI intensity; depth-normal SSAO; GGX or stylized specular; directional Fresnel occlusion.",
+   "transferable": "Medium-high for island buildings and props: per-material stylized lighting suits a hand-painted look. URP-only; formal game is Built-in. Test in the Boat Attack URP 14 project with a URP 10.4→14 shader upgrade; verify Fresnel/rim under the Y=0.5 parent scale.",
+   "visualSummary": "Author screenshots and GIF show a stylized PBR environment material: three-tone diffuse ramp, tinted shadows, controlled specular/Fresnel, brush-texture breakup in midtone/shadow/reflection. It reads as hand-painted stylized lighting, not a screen-space filter."
+  },
+  {
+   "assetDependence": "Low-medium: mostly procedural with one fingerprint texture; any mesh can receive the material. The demo's charm comes from authored prop shapes and composition, which the shader does not generate.",
+   "author": "Joe Binns",
+   "authorMedia": [
+    {
+     "caption": "Author demo GIF of the Purveyor of Stars scene",
+     "kind": "gif",
+     "url": "https://joebinns.com/documents/gifs/purveyor_of_stars.gif"
+    },
+    {
+     "caption": "Author portfolio and project page",
+     "kind": "author site",
+     "url": "https://joebinns.com"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2021.3.9f1; URP 12.1.7",
+   "exampleScene": "Assets/Scenes/Purveyor of Stars",
+   "fit11days": "Formal project is Built-in; this is URP 12.1.7, so test in a URP branch or Boat Attack URP 14. Clay material can go on existing island props, but runtime cost requires baking; the author recommends baking in Blender. Vertex displacement must be checked against the Y=0.5 parent scale.",
+   "implementable": "Full runnable project: open Assets/Scenes/Purveyor of Stars and press Play.",
+   "kind": "Open-source Unity clay material project — full runnable project with demo scene",
+   "license": "MIT (GitHub API and license file).",
+   "name": "Clay Shader — Purveyor of Stars",
+   "risks": "Author states the shader is unbaked, generates/discards noise each frame, is slow, and is not advisable for commercial use as-is; MIT license still permits reuse. Single small scene; no video. Clay look may read as toy-like rather than painterly. Media not independently reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub.",
+   "sourceUrl": "https://github.com/joebinns/clay",
+   "techniqueSummary": "ShaderGraph clay material: fingerprint texture perturbs normals and gloss; Voronoi noise levels normals; modified Perlin creates valleys/creases and normal offsets; tileable Perlin displaces vertices; scattered seven-sided impurities. Unbaked; noise textures generated/discarded per frame.",
+   "transferable": "High for a clay-diorama island direction: material applies to buildings/terrain props without new UV art. But it is a material, not a whole-scene lighting/renderer scheme; URP-only and performance-heavy.",
+   "visualSummary": "Author GIF shows a small stop-motion-like clay diorama: rounded props with fingerprint dents, matte sheen, subtle creases and color variation. It is a material study on a prop arrangement, not a landscape."
+  },
+  {
+   "assetDependence": "Low: post effects are scene-agnostic; visual quality depends on the source scene's lighting and detail. No dedicated art assets or demo scene are provided.",
+   "author": "Garrett Gunnell (Acerola)",
+   "authorMedia": [
+    {
+     "caption": "Author YouTube series on the post-processing pipeline",
+     "kind": "video",
+     "url": "https://www.youtube.com/playlist?list=PLUKV95Q13e_Un9ADYZ9NyWJ3W1R2cbCYv"
+    },
+    {
+     "caption": "Kuwahara basic comparison",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/GarrettGunnell/Post-Processing/main/examples/kuwaharabasic.png"
+    },
+    {
+     "caption": "Anisotropic Kuwahara comparison",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/GarrettGunnell/Post-Processing/main/examples/kuwaharaanisotropic.png"
+    },
+    {
+     "caption": "All comparison images and GIFs",
+     "kind": "gallery",
+     "url": "https://github.com/GarrettGunnell/Post-Processing/tree/main/examples"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2021.2.7f1 (ProjectVersion.txt; README says 2021.3.1); Built-in Render Pipeline",
+   "exampleScene": "No scene; per-effect comparison images and GIFs under /examples",
+   "fit11days": "Built-in, same pipeline family as 11days; Unity 2021.2.7f1 project should open in 2022.3 with minor upgrade. No demo scene means wiring the effect onto 11days yourself. Repo implements its own passes, so the formal manifest's lack of a post-processing package is not a blocker.",
+   "implementable": "Full Unity project with effect source folders under Assets (Kuwahara Filter, Comic, Edge Detection, Pixel Art, etc.) and comparison media under /examples. No documented demo scene; assemble the effect yourself.",
+   "kind": "Open-source Unity post-processing toolkit — full source project, no demo scene",
+   "license": "MIT (GitHub API and license file).",
+   "name": "Unity Post-Processing (Acerola)",
+   "risks": "Author warns the effects are modular experiments and not production-ready. Kuwahara is expensive at full resolution and can blur small isometric details. No scene. Overlaps the post-processing filter direction the user wants to avoid. Media not independently reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub; no demo scene.",
+   "sourceUrl": "https://github.com/GarrettGunnell/Post-Processing",
+   "techniqueSummary": "Modular post-processing pipeline: Kuwahara (simple/generalized/anisotropic), depth-based edge detection, comic shading, ordered dithering/palette swapping, tonemapping, bloom, fog, color correction. Separate passes for experimentation, not optimized into one production stack.",
+   "transferable": "Medium-high as a free Built-in renderer-side base: Kuwahara + edge detection can be tuned on the island without per-asset textures. But it is a filter stack, and the user is moving away from self-built filters; use it as a reference/control for the renderer-side bucket, not the main path.",
+   "visualSummary": "Example images show Kuwahara painterly abstraction in basic, generalized, and anisotropic variants, plus comic, edge, and dither looks. A toolkit, not a single art-directed scene."
+  },
+  {
+   "assetDependence": "The demo models are deliberately simple: white wall volumes, tiled roofs, low-detail trees and rocks. The ink character comes from the CIPR shaders, materials, brush/paper textures and paper-white framing; reusing it on 11days buildings means re-authoring materials and stroke textures, but the source assets are not hero PBR props, so technique and asset contribution are separable.",
+   "author": "sacshadow",
+   "authorMedia": [
+    {
+     "caption": "Top-down ink-painted courtyard village (author preview)",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/sacshadow/3D_ChineseInkPaintingStyleShader/main/Image/IMG_5154.PNG"
+    },
+    {
+     "caption": "Ink-painted mountain landscape (author preview)",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/sacshadow/3D_ChineseInkPaintingStyleShader/main/Image/IMG_5152.PNG"
+    },
+    {
+     "caption": "Second ink landscape capture (author preview)",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/sacshadow/3D_ChineseInkPaintingStyleShader/main/Image/IMG_5153.PNG"
+    }
+   ],
+   "confidence": "High for source, pipeline, license and visual style; medium for production readiness.",
+   "engine": "Unity 2019.1.14f1, Built-in Render Pipeline; postprocessing v2",
+   "exampleScene": "Level_Example.unity; Shader_Example.unity; CIPR Step by Step.unity; Explanation.unity",
+   "fit11days": "Very high for an ink direction: it shows a complete village-like scene in Built-in RP with a top-down composition and simple architecture, directly usable as a controlled ink reference alongside the Sumi-e experiment. The monochrome palette is the main art-direction mismatch with the current island look.",
+   "implementable": "Full runnable project with four example scenes, including a village level",
+   "kind": "Open-source complete Unity project: ink-painting shader family plus example scenes",
+   "license": "MIT",
+   "name": "3D Chinese Ink Painting Style Rendering (CIPR)",
+   "risks": "Minimal documentation (one-line README), no video, 2019-era Unity and postprocessing v2, only three preview images and four commits; performance, third-party asset rights and 2022.3 migration effort are unverified. Ink style may read too flat or monochrome for the game's palette.",
+   "sourceAvailable": "Yes — full Unity project (Assets, Packages, ProjectSettings), four scenes, MIT",
+   "sourceUrl": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader",
+   "techniqueSummary": "Dedicated shader family rather than a single post filter: Gou (勾) outline passes, CunCa (皴擦) brush-stroke surface passes, and Ran (染) ink-wash diffuse/MatCap/rim variants. Example scenes step through each stage; the project uses Built-in RP and postprocessing v2.",
+   "transferable": "High: Built-in 2019 project with no URP/HDRP dependency; the shader stages can likely be ported to Unity 2022.3 Built-in and tuned for the 2:1 isometric camera. The village capture is already close to an isometric diorama composition.",
+   "visualSummary": "A complete 3D Chinese-ink environment: an orthographic/top-down courtyard village of white-walled, tiled-roof houses, ink-outlined walls, fences and carts, brush-textured trees and rocks on paper-white ground; other captures show ink-wash mountain landscapes. The frame reads as an ink scroll rather than a PBR scene."
+  },
+  {
+   "assetDependence": "Low: the demo uses placeholder primitives, simple terrain and flat palettes, and the README states PBR textures fight the style. The look is produced by the low-res render/outline/composite/upscale chain and palette, not by detailed models or textures.",
+   "author": "Bababuyyy",
+   "authorMedia": [
+    {
+     "caption": "Demo clip: isometric pixel-art pipeline",
+     "kind": "video",
+     "url": "https://github.com/user-attachments/assets/2ce64edf-1cb1-42fd-8b4b-039c94fd1b00"
+    },
+    {
+     "caption": "Day/night clip",
+     "kind": "video",
+     "url": "https://github.com/user-attachments/assets/c3f1c248-9554-4c48-9f8b-f6d56a40e7ac"
+    },
+    {
+     "caption": "Playable WebGL demo and author screenshots",
+     "kind": "demo",
+     "url": "https://bababuyyyy.itch.io/unity-isometric-pixel-art-shader-demo"
+    }
+   ],
+   "confidence": "High for project facts and license; medium for visual ambition.",
+   "engine": "Unity 6 (6000.x), URP 17 with Render Graph",
+   "exampleScene": "DemoScene.unity",
+   "fit11days": "Medium-high for readability and isometric presentation: the texel-snapped camera and one-pixel outline stack are a clean controlled test for edge clarity at a 2:1 angle. The pixel-art direction differs from ink or watercolor, and the scene is a tech demo rather than a visual target.",
+   "implementable": "Full runnable project with DemoScene; playable itch build",
+   "kind": "Open-source complete Unity URP project plus playable WebGL demo",
+   "license": "MIT",
+   "name": "Unity Isometric Pixel-Art Render Pipeline",
+   "risks": "Unity 6 only; the WebGL demo omits outline and crease passes because of Render Graph limits; SSAO must be off; grass is excluded from depth/normal passes and can leave crease artifacts; placeholder art means it is not a visual-quality benchmark; no performance data for 11days scene density.",
+   "sourceAvailable": "Yes — full Unity 6 URP project, MIT",
+   "sourceUrl": "https://github.com/bababuyyy/unity-isometric-pixel-pipeline",
+   "techniqueSummary": "Five-pass Render Graph chain: color copy, downsample, depth-plus-normal outline, composite and sharp upscale. Toon-lit shader with banded lighting, Bayer dithering and cloud shadows; GPU-instanced grass billboards; isometric camera snaps to the texel grid with UV compensation.",
+   "transferable": "Medium: the low-res outline/composite/upscale idea and texel-snapped isometric camera are directly relevant, but the Render Graph passes are Unity 6 URP and need rewriting for Unity 2022.3 Built-in. A camera RT plus composite pass can reproduce the core idea.",
+   "visualSummary": "Isometric pixel-art test arena: low-resolution green terrain, pixelated rocks, wooden crates, a red ball and a green gem, with one-pixel outlines, stepped toon bands, dithering and dense instanced grass. The scene is deliberately simple; the visual interest is the rendering stack, not authored environment art."
+  },
+  {
+   "assetDependence": "High: the comparison depends on the character's authored textures and brush maps, and the shader keeps PBR inputs. It is a material layer, not a whole-scene style; applying it to buildings or terrain requires new brush textures and ramp palettes.",
+   "author": "Madumpa",
+   "authorMedia": [
+    {
+     "caption": "Stylized Lit versus Lit character comparison",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100261095-9adcfc00-2f8d-11eb-8d21-866438c88b71.png"
+    },
+    {
+     "caption": "Brush texture channels",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100262018-ef34ab80-2f8e-11eb-8654-9a2ac7743afd.png"
+    },
+    {
+     "caption": "v1.2 feature demo",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/35050187/122582888-a0b63e00-d093-11eb-9a76-c9135392cd18.gif"
+    }
+   ],
+   "confidence": "Medium-high for project, demo and media; license is informal.",
+   "engine": "Unity 2020.3.7f1, URP 10.4+",
+   "exampleScene": "Demo scene included in the Demo Assets sample",
+   "fit11days": "Medium: a way to give buildings, terrain and props a painted surface without a post-process filter, using brush maps and ramp colors. The author's evidence is character-centric, so an environment test on 11days geometry is required.",
+   "implementable": "Source and demo available: UPM package plus Demo Assets sample with a demo scene; not a full environment production",
+   "kind": "Open-source URP stylized lit shader plus demo assets",
+   "license": "No formal license file; README grants free use and asks commercial users to email the author",
+   "name": "URP Stylized Lit Shader",
+   "risks": "Informal license; Unity 2020.3 baseline; brush-texture tiling shared across RGB channels; no full environment; no video; no performance data.",
+   "sourceAvailable": "Yes — UPM shader package plus Demo Assets; no formal license file",
+   "sourceUrl": "https://github.com/madumpa/URP_StylizedLitShader",
+   "techniqueSummary": "URP Lit derivative: three-color diffuse ramp with threshold and smoothness, stylized reflection and Fresnel, brush textures packed into RGB channels for midtone, shadow and reflection, real-time shadow coloring, GI intensity, SSAO depth-normals pass, selectable GGX or stylized specular.",
+   "transferable": "Medium: URP 10.4 shader; a Built-in port needs a surface-shader rewrite, but the three-color ramp and brush-map channel idea are portable and testable on 11days materials.",
+   "visualSummary": "Side-by-side character material study: default Lit versus Stylized Lit on a sci-fi character. The stylized version adds illustrated brush/hatch surface detail, a controlled three-color ramp, softened specular and rim treatment. No environment capture; the evidence is surface shading."
+  },
+  {
+   "assetDependence": "High: the showcase depends on an authored anime model, smoothed normals, face and hair masks, shading maps and a detailed interior set. The pipeline is designed around character assets; environment use is not demonstrated.",
+   "author": "Jason Ma (JasonMa0012)",
+   "authorMedia": [
+    {
+     "caption": "Author works showcase",
+     "kind": "video",
+     "url": "https://www.bilibili.com/video/BV1wD4y1w7oU"
+    },
+    {
+     "caption": "Author tutorial",
+     "kind": "video",
+     "url": "https://www.bilibili.com/video/BV1AA411A7RR/"
+    },
+    {
+     "caption": "Anime interior sample scene",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/JasonMa0012/JTRP/master/README.assets/1647811318271.png"
+    }
+   ],
+   "confidence": "High for facts and license; low for fit.",
+   "engine": "Unity 2021 (latest release), HDRP with custom pipeline asset; DX12 ray tracing",
+   "exampleScene": "JTRP_Samples.unitypackage (sample scenes)",
+   "fit11days": "Low: best used as a quality ceiling for cel shading, outlines and rim light, not as an environment pipeline for a 2022.3 Built-in isometric island. Its interior scene shows whole-scene dressing but not outdoor terrain.",
+   "implementable": "Full runnable project plus JTRP_Samples.unitypackage; sample scenes under Assets/JTRP_Samples/SampleScenes",
+   "kind": "Open-source HDRP toon render pipeline plus sample package",
+   "license": "MIT (LICENSE file; README itself does not state it)",
+   "name": "JTRP — Unity HDRP Toon Shading Render Pipeline",
+   "risks": "HDRP and Unity 2021; preview/WIP; Blender required for sample models; Custom Pass required or toon objects render gray; post-process and geometry outlines incomplete; optional Pencil+ is paid; derived from the already-surveyed UTS.",
+   "sourceAvailable": "Yes — full project plus sample package, MIT",
+   "sourceUrl": "https://github.com/JasonMa0012/JTRP",
+   "techniqueSummary": "Extends Unity-chan Toon Shader 2 into HDRP. A custom pass owns toon objects and global outline settings; back-face, Pencil+, post-process and geometry outline modes; ShadingGradeMap workflow, spherical normals, hair highlights, screen-space rim light, real-time style transfer.",
+   "transferable": "Low: HDRP and Unity 2021, plus character-centric shading maps, do not move directly to Unity 2022.3 Built-in. Outline, ramp and rim concepts can inform a simpler toon pass for the island.",
+   "visualSummary": "High-end anime interior: a cel-shaded girl in a detailed bedroom at dusk, warm lamps, props and a city skyline through the window. Hard toon bands, soft contours, controlled face and hair shadows; a character showcase in a dressed room, not an outdoor island."
+  },
+  {
+   "assetDependence": "High on the style input: a hand-painted exemplar plus guidance buffers drive the look; target meshes and textures can stay unchanged. This is the closest candidate to an 'asset defines the style' experiment.",
+   "author": "Daniel Sýkora, Ondřej Jamriška, Ondřej Texler, Jakub Fišer, Michal Lukáč, Jingwan Lu, Eli Shechtman",
+   "authorMedia": [
+    {
+     "caption": "Live Emscripten demo linked from the project page.",
+     "kind": "demo",
+     "url": "https://dcgi.fel.cvut.cz/home/sykorad/StyleBlit/demo.html"
+    },
+    {
+     "caption": "Project-page teaser showing exemplar-guided stylization.",
+     "kind": "image",
+     "url": "https://dcgi.fel.cvut.cz/home/sykorad/pics/title/styleblit_2.png"
+    },
+    {
+     "caption": "Live app capture from the repository README.",
+     "kind": "gif",
+     "url": "https://raw.githubusercontent.com/jamriska/styleblit/master/styleblitlive.gif"
+    }
+   ],
+   "confidence": "high",
+   "engine": "C++/OpenGL 3.2; Emscripten web build; Unity plugin (Unity version not stated)",
+   "exampleScene": "The live demo's source/target pair and the paper's supplementary video; the Unity plugin test scene.",
+   "fit11days": "Medium: run the demo/plugin in one or two days and apply it to an island frame in another two; a stable production look is not guaranteed in the window.",
+   "implementable": "Source/demo available but not a full 3D scene: C++/OpenGL source, live browser demo, paper video, and a downloadable Unity plugin project (source at github.com/AdamPospisil/StyleBlitUnity).",
+   "kind": "Academic real-time example-based stylization with public C++ source and Unity plugin",
+   "license": "No license file in the C++ repository or the Unity plugin repository; the project page offers source and plugin without stated terms. Treat as research use until clarified.",
+   "name": "StyleBlit",
+   "risks": "No license; Unity plugin age and version unknown; per-frame style transfer can pop or swim under camera motion; exemplar image rights; the demo page loaded only as 'Loading...' in a headless fetch, so verify it in a browser.",
+   "sourceAvailable": "Yes: C++/GLSL source, Emscripten build, and Unity plugin source.",
+   "sourceUrl": "https://github.com/jamriska/styleblit",
+   "techniqueSummary": "Example-based local style transfer: matches small patches from a style exemplar to the target using guidance buffers such as normals, UVs, or displacement, without optimization; the paper reports real-time performance on a single CPU core.",
+   "transferable": "High for Unity: a Unity plugin exists; feed an island frame and a concept-art exemplar. Rebuild: the guidance-buffer pass and temporal stabilization; keep the island's existing meshes and textures.",
+   "visualSummary": "Target footage takes on the brushwork, edge softness, and palette of a supplied painting; the output reads as the exemplar's medium rather than as a filter laid over the target."
+  },
+  {
+   "assetDependence": "None: no image, model, or audio files ship with the repository; meshes, textures, signs, clouds, and audio are generated at load. The only dependency is three.",
+   "author": "StarKnightt (Prasenjit)",
+   "authorMedia": [
+    {
+     "caption": "Playable browser demo.",
+     "kind": "demo",
+     "url": "https://starknightt.github.io/summer-cycle/"
+    },
+    {
+     "caption": "Seven-second capture reel, opening to the shop row.",
+     "kind": "video",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/reel.webp"
+    },
+    {
+     "caption": "Opening frame.",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/01-opening.jpg"
+    },
+    {
+     "caption": "Sunset over the paddies.",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/03-sunset-paddies.jpg"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Three.js / WebGL (only runtime dependency is three)",
+   "exampleScene": "Opening shop row and sunset paddies; the autoplay/timelapse URL options show the time-of-day range.",
+   "fit11days": "High: browser demo same day; porting the cel/ink/Kuwahara stack to URP takes a few days.",
+   "implementable": "Full runnable project: browser game with source, build scripts, and a live demo.",
+   "kind": "Indie full game / WebGL technical demo with public source",
+   "license": "MIT (copyright Prasenjit, 2026).",
+   "name": "Summer Cycle",
+   "risks": "Desktop Chromium only; AI-assisted development; anime toon rather than watercolor; Kuwahara and ink can shimmer; no mobile or reduced-quality mode.",
+   "sourceAvailable": "Yes: full Three.js source and build scripts.",
+   "sourceUrl": "https://github.com/StarKnightt/summer-cycle",
+   "techniqueSummary": "One cel shader family specialized by a geometry-derived material bitmask; smoothstepped cel bands plus rim; screen-space ink from HDR color, view normals, outline-group IDs, and per-surface weights; small-radius Kuwahara; bloom, grading, vignette, grain, and sharpen; mirrored paddy reflections and adaptive MSAA/SMAA.",
+   "transferable": "High: cel bands, ink post-process, Kuwahara, and grading map to URP. Rebuild: the shading/outline/filter stack and material-variant strategy; replace the procedural world with island assets.",
+   "visualSummary": "Sunlit anime countryside: flat cel bands, warm sun-side rim light, cool ink contours, and Kuwahara-flattened foliage; the read stays clear at gameplay distance across four times of day."
+  },
+  {
+   "assetDependence": "Low: the look lives in post-process materials using depth and normals; the demo level and Lyra assets are demonstration content, not the technique. Painted textures are not required for the effect.",
+   "author": "ymt3d (3dnchu.com)",
+   "authorMedia": [
+    {
+     "caption": "Example-level demo.",
+     "kind": "video",
+     "url": "https://www.youtube.com/watch?v=G-_1xHfr3_E"
+    },
+    {
+     "caption": "Lyra example.",
+     "kind": "video",
+     "url": "https://www.youtube.com/watch?v=NJjwrQialp8"
+    },
+    {
+     "caption": "Hatching example from the README.",
+     "kind": "image",
+     "url": "https://github.com/ymt3d/UE5-StylizedPostProcess/assets/7782271/3b03273b-85d8-4bd3-bb25-d1a8c0357da8"
+    },
+    {
+     "caption": "Stylized test image from the README.",
+     "kind": "image",
+     "url": "https://github.com/ymt3d/UE5-StylizedPostProcess/assets/7782271/947db18e-0a0c-4986-ba19-32e04024ecc0"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Unreal Engine 5.1+ (Lumen; SSAO; distance-field shadows; soft normal decals)",
+   "exampleScene": "Content/3Dnchu example level; Lyra demo; README hatching and Cybertruck images.",
+   "fit11days": "Medium: watching the demos is immediate; running the project needs a UE5 install; a URP hatching/Kuwahara port takes a few days.",
+   "implementable": "Full runnable UE5 project: .uproject, Config, and Content; example level plus a Lyra test.",
+   "kind": "Technical-artist Unreal Engine 5 post-process project with full project source",
+   "license": "MIT (LICENSE file, English and Japanese). README also points to a paid Gumroad package; the repository code itself is MIT.",
+   "name": "UE5 Stylized Post Process",
+   "risks": "Unreal-only and heavy; hatching can alias or shimmer; sample content has its own licenses; the GitHub web page returned 404 in one fetch while the API and raw README worked, so verify access.",
+   "sourceAvailable": "Yes: full UE5 project and post-process materials.",
+   "sourceUrl": "https://github.com/ymt3d/UE5-StylizedPostProcess",
+   "techniqueSummary": "Post-process material stack: hatching and cross-hatching, Kuwahara abstraction, traditional SSAO kept under Lumen, distance-field shadows, and soft normal decals; versions add effects incrementally.",
+   "transferable": "Medium-high: hatching and Kuwahara can be reimplemented as a URP renderer feature. Rebuild: the post-process stack in Unity; drop or emulate Lumen/SSAO coupling, distance-field shadows, and soft normal decals.",
+   "visualSummary": "Cross-hatched and Kuwahara-flattened UE5 scenes; ink-like line clusters build up in shadow and midtone, giving a hand-drawn technical-illustration feel without painted textures."
+  },
+  {
+   "assetDependence": "Medium-high: the sample character, textures, and lighting are part of the demo; the same model is reused across style variants, which makes it a useful controlled material comparison, but the look still depends on the asset's painted textures and material setup.",
+   "author": "Kayac (studio); sample character 'Dreamy' by Matsumura Masahiro",
+   "authorMedia": [
+    {
+     "caption": "Feature screenshot from the project README.",
+     "kind": "image",
+     "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111300.png"
+    },
+    {
+     "caption": "Shader feature example from the README.",
+     "kind": "image",
+     "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111720.png"
+    },
+    {
+     "caption": "System/feature GIF from the README.",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/2058959/34143425-fb4c15aa-e4cf-11e7-86b4-954ec2a09fc9.gif"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Unity 5.6+ / Built-in pipeline (README targets Unity 5.6.x; no URP/HDRP support stated)",
+   "exampleScene": "DreamyHatchScene, DreamyWaterColorScene, DreamyPaintScene, DreamyAnimeScene, and the 2D outline example scene.",
+   "fit11days": "High: open the sample scenes and compare styles on the same character; applying the materials to island assets takes a few days; upgrading the Unity 5.6 project may consume time.",
+   "implementable": "Full runnable Unity project with multiple example scenes and material variants; the repository contains the shaders, scenes, sample character, and materials.",
+   "kind": "Studio open-source Unity NPR shader suite with sample scenes",
+   "license": "MIT for the software; the 'Dreamy' character is CC-BY-SA 4.0 (attribution and share-alike). See LICENSE.md.",
+   "name": "Kamakura Shaders",
+   "risks": "Unity 5.6-era project and Built-in only; shader upgrade to 2022.3 may need fixes; sample character is CC-BY-SA share-alike; overlaps Flat Kit/UTS in the toon/hatch space, so treat it as a free controlled comparison rather than a new direction.",
+   "sourceAvailable": "Yes: full Unity project with shaders, sample scenes, character, and materials.",
+   "sourceUrl": "https://github.com/kayac/kamakura-shaders",
+   "techniqueSummary": "Unity shader suite with filter, specular, light-ramp, shadow, ambient, outline, hatch (separate light/medium/strong channels), rim, emission, cube-color, and stencil controls; local light system, editable ramp textures, and a 2D SDF outline shader.",
+   "transferable": "High for Built-in Unity: material-level shaders can be applied to island buildings and props; hatch/outline/ramp ideas port to URP with work. Rebuild: materials and textures per island asset; the sample character is not needed.",
+   "visualSummary": "Material variants for the same sample character cover Anime, Hatch, Paint, Sumie, and Watercolor, plus GI and CubeColor scenes; hatching, ramp shading, and outlines change visibly side by side."
+  },
+  {
+   "assetDependence": "Medium: the shader is material-level, but the sample scenes depend on specific models, photos, paper textures, and lighting settings; the watercolor look is tuned per material and light setup.",
+   "author": "nobnak (Nakata Nobuyuki)",
+   "authorMedia": [
+    {
+     "caption": "Author's watercolor test short.",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/7eo3udsdT9s"
+    },
+    {
+     "caption": "Author's second watercolor test short.",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/Fmr0TWbR7l4"
+    },
+    {
+     "caption": "Sample thumbnail from the repository.",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/nobnak/WaterColorFilter/master/Images/Thumbnail01.png"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Unity 2022.3.37f1; project lists no URP/HDRP package (Built-in-style setup)",
+   "exampleScene": "Assets/Examples/CorridorDemo.unity, ModelTest.unity, ToneTest.unity.",
+   "fit11days": "High: sample scenes and material swap in one or two days; tuning on island meshes takes another two or three.",
+   "implementable": "Full runnable Unity project plus .unitypackage: sample scenes CorridorDemo, ModelTest, and ToneTest, with materials, textures, photos, and lighting settings.",
+   "kind": "Open-source Unity 3D watercolor shader package with sample scenes",
+   "license": "MIT (copyright Nakata Nobuyuki, 2016).",
+   "name": "Water-color filter for Unity (nobnak)",
+   "risks": "Unity version/package dependencies; paper and wobble effects may fight a 2:1 isometric camera; only short videos, no full game; Built-in vs URP is unconfirmed.",
+   "sourceAvailable": "Yes: full Unity project, .unitypackage, shaders, and sample scenes.",
+   "sourceUrl": "https://github.com/nobnak/WaterColorFilter",
+   "techniqueSummary": "Watercolor shading for 3D objects and scenes with tone-based diffuse shading, wobbling, edge darkening, and a paper effect; references Bousseau and Kaplan 2006, Gooch et al. 1998, and Luft and Deussen 2006; distributed as an OpenUPM package.",
+   "transferable": "High: same Unity 2022.3 line as the project; apply the materials to island buildings and props, then tune. Rebuild: materials, paper textures, lighting, and per-object tuning; check Built-in/URP compatibility.",
+   "visualSummary": "3D models and a corridor rendered as watercolor: tone-banded diffuse shading, wobbly contours, darkened edges, and paper grain; the effect is on the objects, not only a screen filter."
+  }
+ ],
+ "verified": [
+  {
+   "assetDependence": "Low-medium: the watercolor treatment is a scene-agnostic screen-space effect with its own paper texture, so it can be tested on the island without new art assets. Source lighting and geometry still show through, so it adds a treatment rather than replacing art direction. The demo also contains a Unity Technologies corridor scene, whose assets may have separate terms.",
+   "author": "nobnak",
+   "authorMedia": [
+    {
+     "caption": "Author watercolor demo still 1",
+     "kind": "image",
+     "url": "https://github.com/nobnak/WaterColorFilter/raw/master/Images/Thumbnail01.png"
+    },
+    {
+     "caption": "Author watercolor demo still 2",
+     "kind": "image",
+     "url": "https://github.com/nobnak/WaterColorFilter/raw/master/Images/Thumbnail02.png"
+    },
+    {
+     "caption": "Author YouTube short 1 (oEmbed: Nobu - Digital Art R&D)",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/7eo3udsdT9s"
+    },
+    {
+     "caption": "Author YouTube short 2 (oEmbed: Nobu - Digital Art R&D)",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/Fmr0TWbR7l4"
+    }
+   ],
+   "confidence": "high",
+   "engine": "Unity 2022.3.37f1; Built-in Render Pipeline; Post Processing Stack v2 3.4.0; no SRP package",
+   "exampleScene": "Assets/Examples/CorridorDemo.unity; Assets/Examples/ModelTest.unity; Assets/Examples/ToneTest.unity",
+   "fit11days": "Strongest immediate fit. 11days is Unity 2022.3.27f1c1 and Built-in: GraphicsSettings m_CustomRenderPipeline is null, all six QualitySettings levels have customRenderPipeline null, and Packages/manifest.json has no URP/HDRP package. The repo is 2022.3.37f1 Built-in. The only gap is that the formal manifest lacks Post Processing Stack v2; add it on a branch or port the effect to a camera callback.",
+   "implementable": "Full runnable project: open one of the three example scenes. Also packaged for OpenUPM (scope jp.nobnak).",
+   "kind": "Open-source Unity watercolor image effect; full runnable project with three example scenes",
+   "license": "MIT for the repository code (LICENSE.md). The repo also contains Assets/Unity Technologies/Corridor Lighting Example; those assets may carry the Unity Companion License rather than MIT.",
+   "name": "WaterColorFilter",
+   "risks": "Demo scenes are small; gameplay-distance readability is unproven. A full-resolution post effect can soften thin geometry; paper tiling may swim during camera pan. Adding PPv2 is a project change. The corridor assets may have separate license terms. Media URLs resolve, but content was not frame-by-frame reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub; OpenUPM package.",
+   "sourceUrl": "https://github.com/nobnak/WaterColorFilter",
+   "techniqueSummary": "Screen-space watercolor filter over normally shaded 3D: tone-based diffuse shading, UV wobble, edge darkening, paper effect. README cites Bousseau & Kaplan 2006, Gooch et al. 1998, Luft & Deussen 2006.",
+   "transferable": "High for a whole-scene effect on the 2:1 orthographic camera. Paper-grain scale and edge-darkening width need retuning for small isometric buildings; screen-space grain must be checked for swimming during camera pan.",
+   "visualSummary": "Author stills and two YouTube shorts show a soft paper-watercolor look: tone-banded shading, darkened pigment edges, visible paper grain, slight UV wobble. The demo content is a corridor, a model test, and a tone test, not an island."
+  },
+  {
+   "assetDependence": "Medium-high, unverified: the project ships ProjectAssets (FBX, prefabs, materials, textures) plus CIPR Materials/Textures. The shader family is the ink mechanism, but the preview look combines shaders with authored meshes, materials, brush/paper textures and scene lighting. The claim that technique and asset contribution are 'separable' is a hypothesis, not a tested result; a shader port alone has not been shown to reproduce the demo.",
+   "author": "sacshadow",
+   "authorMedia": [
+    {
+     "caption": "Top-down ink-painted courtyard village (author preview)",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5154.PNG"
+    },
+    {
+     "caption": "Ink-painted mountain landscape (author preview)",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5152.PNG"
+    },
+    {
+     "caption": "Second ink landscape capture (author preview)",
+     "kind": "image",
+     "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5153.PNG"
+    }
+   ],
+   "confidence": "high for source, pipeline, license and shader structure; medium for production readiness and visual transfer",
+   "engine": "Unity 2019.1.14f1; Built-in Render Pipeline; Post Processing Stack v2 2.1.7; no SRP package",
+   "exampleScene": "Assets/CIPR Example Scenes/Level_Example.unity; Shader_Example.unity; CIPR Step by Step.unity; Explanation.unity",
+   "fit11days": "High as a secondary ink control. It shows a complete village-like scene in Built-in RP with a top-down composition and simple architecture, directly comparable to the Sumi-e experiment. The monochrome palette is the main art-direction mismatch with the current island look; the 2019 editor and postprocessing versions require an upgrade before a 2022.3 test.",
+   "implementable": "Full runnable project: open the four scenes under Assets/CIPR Example Scenes.",
+   "kind": "Open-source Unity ink-painting project; full runnable project with four example scenes",
+   "license": "MIT (LICENSE file and GitHub license metadata).",
+   "name": "3D Chinese Ink Painting Style Shader (CIPR)",
+   "risks": "Minimal documentation (one-line README), no video, 2019-era Unity and postprocessing v2, three preview images, four commits. Performance, third-party asset rights and 2022.3 migration effort are unverified; ProjectAssets has no documented credits. The ink style may read too flat or monochrome for the game's palette. Media URLs resolve, but content was not frame-by-frame reviewed.",
+   "sourceAvailable": "Yes — full Unity project (Assets, Packages, ProjectSettings), four scenes, MIT.",
+   "sourceUrl": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader",
+   "techniqueSummary": "Dedicated shader family, confirmed by filenames: CIPR_0_Gou_step_0..2 (outline), CIPR_1_CunCa_step_0..2 (brush-stroke surface), and CIPR_2_Ran_And_Other_Diffuse/MatCap/RimLight (ink-wash shading). Example scenes step through the stages; Built-in RP with postprocessing v2.",
+   "transferable": "Medium-high: a Built-in 2019 project with no URP/HDRP dependency; the shader stages can likely be ported to Unity 2022.3 Built-in, but the 2019 shaders and postprocessing need an upgrade and the island assets need re-authored ink materials. The village capture is already close to an isometric diorama composition.",
+   "visualSummary": "Three author stills show 3D scenes in a Chinese ink-painting register, including a courtyard village with white-walled, tiled-roof houses and ink-wash mountain landscapes. No video; the stills were not re-inspected frame by frame in this pass."
+  },
+  {
+   "assetDependence": "Medium: the core stylized ramp, reflection, Fresnel and shadow controls are shader parameters; the brush texture is an optional added breakup, not the sole source of the look. Authored albedo and UVs still matter, and the README presents brush maps as a way to add style rather than a requirement. The earlier claim that the shader 'collapses to ordinary toon-lit' without a brush map is not supported by the README.",
+   "author": "madumpa",
+   "authorMedia": [
+    {
+     "caption": "Author overview screenshot",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100261095-9adcfc00-2f8d-11eb-8d21-866438c88b71.png"
+    },
+    {
+     "caption": "Author v1.2 feature GIF",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/35050187/122582888-a0b63e00-d093-11eb-9a76-c9135392cd18.gif"
+    },
+    {
+     "caption": "Author brush-map example",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100262018-ef34ab80-2f8e-11eb-8654-9a2ac7743afd.png"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2020.3.7f1; URP 10.4.0 (README asks for 10.4+)",
+   "exampleScene": "Demo scene imported from Samples > Demo Assets via the #packageManagerWork Git URL; the repo also contains Assets/URPStylizedPBRShader/URPStylizedPBRShader.unity",
+   "fit11days": "Not directly usable in 11days' Built-in project: no SRP asset in GraphicsSettings or any QualitySettings level, and no URP package in Packages/manifest.json. Use Boat Attack URP 14 as the test scene.",
+   "implementable": "Full package and demo assets: add https://github.com/madumpa/URP_StylizedLitShader.git#packageManagerWork in Package Manager, import Samples > Demo Assets, open the demo scene.",
+   "kind": "Public-source Unity URP stylized-lighting project; installable package with demo assets; no license file",
+   "license": "No license file; GitHub license metadata is null. The README says the shader is free to use and asks commercial users to leave an email or star, which is permission-like but not an OSI license. Research-only until clarified; do not integrate into the formal project.",
+   "name": "Madumpa URP Stylized Lit Shader",
+   "risks": "License ambiguity is the main blocker. A Unity 2020.3/URP 10.4 to 2022.3/URP 14 upgrade may break shader code. Brush-map authoring is real art work; without it the shader still exposes stylized ramp/specular/Fresnel controls, so it does not simply collapse. Media URLs resolve, but content was not frame-by-frame reviewed.",
+   "sourceAvailable": "Yes — full project/package and demo assets on GitHub; no license file.",
+   "sourceUrl": "https://github.com/madumpa/URP_StylizedLitShader",
+   "techniqueSummary": "URP Lit-based stylized shader: procedural Lambert ramp with threshold/smoothing; separate metal/non-metal cubemap brightness; optional brush texture packed as R midtone, G shadow, B reflection; real-time shadow color; shadow smoothing; GI intensity; depth-normal SSAO; GGX or stylized specular; directional Fresnel occlusion.",
+   "transferable": "Medium-high for island buildings and props: per-material stylized lighting suits a hand-painted look. URP-only while the formal game is Built-in. Test in the Boat Attack URP 14 project with a URP 10.4 to 14 shader upgrade; verify Fresnel/rim under the Y=0.5 parent scale. Treat as research-only until the license is clarified.",
+   "visualSummary": "Author screenshots and a v1.2 GIF show a stylized PBR environment material: three-tone diffuse ramp, tinted shadows, controlled specular/Fresnel, brush-texture breakup in midtone/shadow/reflection. It reads as hand-painted stylized lighting, not a screen-space filter."
+  },
+  {
+   "assetDependence": "Low-medium: mostly procedural with one fingerprint texture; the demo's charm comes from authored prop shapes and composition, which the shader does not generate. UV and mesh-density requirements for the fingerprint map and vertex displacement are not documented, so 'any mesh without new UV art' is unverified.",
+   "author": "Joe Binns",
+   "authorMedia": [
+    {
+     "caption": "Author demo GIF of the Purveyor of Stars scene",
+     "kind": "gif",
+     "url": "https://joebinns.com/documents/gifs/purveyor_of_stars.gif"
+    },
+    {
+     "caption": "Author portfolio and project page",
+     "kind": "author site",
+     "url": "https://joebinns.com"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2021.3.9f1; URP 12.1.7",
+   "exampleScene": "Assets/Scenes/Purveyor of Stars",
+   "fit11days": "Formal project is Built-in; this is URP 12.1.7, so test in a URP branch or Boat Attack URP 14. The clay material can go on existing island props, but runtime cost requires baking; the author recommends baking in Blender. Vertex displacement must be checked against the Y=0.5 parent scale.",
+   "implementable": "Full runnable project: open Assets/Scenes/Purveyor of Stars and press Play.",
+   "kind": "Open-source Unity clay material project; full runnable project with demo scene",
+   "license": "MIT (LICENSE and GitHub metadata). The fingerprint texture is credited to cgbookcase.com; its terms are separate from the MIT code license.",
+   "name": "Clay Shader — Purveyor of Stars",
+   "risks": "The author states the shader is unbaked, generates and discards noise each frame, is slow, and is not advisable for commercial use as-is; MIT still permits reuse. Single small scene; no video. The clay look may read as toy-like rather than painterly. The fingerprint texture has separate terms. Media URLs resolve, but content was not frame-by-frame reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub.",
+   "sourceUrl": "https://github.com/joebinns/clay",
+   "techniqueSummary": "ShaderGraph clay material: fingerprint texture perturbs normals and gloss; Voronoi noise levels normals; modified Perlin creates valleys/creases and normal offsets; tileable Perlin displaces vertices; scattered seven-sided impurities. Unbaked; noise textures generated and discarded per frame.",
+   "transferable": "Medium-high for a clay-diorama island direction: the material can be applied per building or prop, but low-poly 11days meshes may need subdivision and UV checks for displacement and fingerprint mapping. It is a material, not a whole-scene lighting/renderer scheme; URP-only and performance-heavy.",
+   "visualSummary": "Author GIF shows a small stop-motion-like clay diorama: rounded props with fingerprint dents, matte sheen, subtle creases and color variation. It is a material study on a prop arrangement, not a landscape."
+  },
+  {
+   "assetDependence": "Low: the post effects are scene-agnostic; visual quality depends on the source scene's lighting and detail. No dedicated art assets or demo scene are provided. This does not mean the effects alone create an art direction; they are filters over existing art.",
+   "author": "Garrett Gunnell (Acerola)",
+   "authorMedia": [
+    {
+     "caption": "Author YouTube series on the post-processing pipeline (link corrected to the README URL; playlist ownership not independently confirmed)",
+     "kind": "video",
+     "url": "https://www.youtube.com/playlist?list=PLUKV95Q13e_Un6ADYZ9NyWJ3W1R2cbCYv"
+    },
+    {
+     "caption": "Kuwahara basic comparison",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/GarrettGunnell/Post-Processing/main/examples/kuwaharabasic.png"
+    },
+    {
+     "caption": "Anisotropic Kuwahara comparison",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/GarrettGunnell/Post-Processing/main/examples/kuwaharaanisotropic.png"
+    },
+    {
+     "caption": "All comparison images and GIFs",
+     "kind": "gallery",
+     "url": "https://github.com/GarrettGunnell/Post-Processing/tree/main/examples"
+    }
+   ],
+   "confidence": "medium",
+   "engine": "Unity 2021.2.7f1 per ProjectVersion.txt; README says 2021.3.1; Built-in Render Pipeline",
+   "exampleScene": "No scene; per-effect comparison images and GIFs under /examples",
+   "fit11days": "Built-in, same pipeline family as 11days; the ProjectVersion is 2021.2.7f1, so a 2022.3 open is plausible but untested, and the missing Packages/manifest.json leaves package setup unclear. No demo scene means wiring the effect onto 11days yourself. The repo implements its own passes, so the formal manifest's lack of a post-processing package is not a blocker.",
+   "implementable": "Full Unity project with effect source folders under Assets (Kuwahara Filter, Comic, Edge Detection, Pixel Art, and others) and comparison media under /examples. No documented demo scene; assemble the effect yourself. The repo also has no Packages/manifest.json, so package setup is undocumented.",
+   "kind": "Open-source Unity post-processing toolkit; full source project, no demo scene",
+   "license": "MIT (LICENSE.md and GitHub metadata).",
+   "name": "Unity Post-Processing (Acerola)",
+   "risks": "The author warns the effects are modular experiments and not production-ready. Kuwahara is expensive at full resolution and can blur small isometric details. No scene and no manifest. Overlaps the post-processing filter direction the user wants to avoid. The candidate playlist URL was wrong; corrected to the README link. Media URLs resolve, but content was not frame-by-frame reviewed.",
+   "sourceAvailable": "Yes — full Unity project and MIT source on GitHub; no demo scene.",
+   "sourceUrl": "https://github.com/GarrettGunnell/Post-Processing",
+   "techniqueSummary": "Modular post-processing pipeline: Kuwahara (simple/generalized/anisotropic), depth-based edge detection, comic shading, ordered dithering/palette swapping, tonemapping, bloom, fog, color correction. Separate passes for experimentation, not optimized into one production stack.",
+   "transferable": "Medium as a free Built-in renderer-side reference: Kuwahara and edge detection can be tuned on the island without per-asset textures. But it is a filter stack, and the user is moving away from self-built filters; use it as a reference or control, not the main path.",
+   "visualSummary": "Example images show Kuwahara painterly abstraction in basic, generalized, and anisotropic variants, plus comic, edge, and dither looks. A toolkit, not a single art-directed scene."
+  },
+  {
+   "assetDependence": "Low: the demo uses placeholder primitives, simple terrain and flat palettes; the README states PBR textures conflict with the style. The pixel-art read comes from the low-res render/outline/composite/upscale chain and flat material colors, not from detailed models or textures. This does not make the demo a visual-quality benchmark; its art is intentionally simple.",
+   "author": "bababuyyy",
+   "authorMedia": [
+    {
+     "caption": "Author demo clip embedded in README (direct URL returned 403 to scripted requests)",
+     "kind": "video",
+     "url": "https://github.com/user-attachments/assets/2ce64edf-1cb1-42fd-8b4b-039c94fd1b00"
+    },
+    {
+     "caption": "Author day/night clip embedded in README (direct URL returned 403 to scripted requests)",
+     "kind": "video",
+     "url": "https://github.com/user-attachments/assets/c3f1c248-9554-4c48-9f8b-f6d56a40e7ac"
+    },
+    {
+     "caption": "Playable WebGL demo and author screenshots; page confirms outline/crease are omitted in WebGL",
+     "kind": "demo",
+     "url": "https://bababuyyyy.itch.io/unity-isometric-pixel-art-shader-demo"
+    }
+   ],
+   "confidence": "high for project facts and license; medium for visual ambition",
+   "engine": "Unity 6000.3.5f2 (Unity 6.3); URP 17.3.0 with Render Graph",
+   "exampleScene": "Assets/Scenes/DemoScene.unity",
+   "fit11days": "Medium for readability and isometric presentation: the texel-snapped camera and one-pixel outline stack are a clean controlled test for edge clarity at a 2:1 angle. The pixel-art direction differs from ink or watercolor, and the scene is a tech demo rather than a visual target.",
+   "implementable": "Full runnable project with DemoScene; playable itch WebGL demo (outline and crease omitted in WebGL).",
+   "kind": "Open-source complete Unity URP project plus playable WebGL demo",
+   "license": "MIT (LICENSE and GitHub metadata).",
+   "name": "Unity Isometric Pixel-Art Render Pipeline",
+   "risks": "Unity 6 only; the WebGL demo omits the outline shader and crease detection because of Render Graph limits (author-confirmed), while the full project includes them; SSAO must be off; grass is excluded from depth/normal passes and can leave crease artifacts at object bases; placeholder art means it is not a visual-quality benchmark; no performance data for 11days scene density. The two GitHub user-attachment clips returned 403 to scripted requests; the README embeds them and the itch demo resolves.",
+   "sourceAvailable": "Yes — full Unity 6 URP project, MIT.",
+   "sourceUrl": "https://github.com/bababuyyy/unity-isometric-pixel-pipeline",
+   "techniqueSummary": "Five-pass Render Graph chain: color copy, downsample to 640x360, depth-plus-normal outline, composite and sharp upscale. Toon-lit shader with banded lighting, Bayer dithering and cloud shadows; GPU-instanced grass billboards; isometric camera snaps to the texel grid with UV compensation.",
+   "transferable": "Medium: the texel-snapped isometric camera and the low-res outline/composite/upscale idea are directly relevant, but the Render Graph passes are Unity 6 URP and need rewriting for Unity 2022.3 Built-in. The demo camera uses a fixed (20, 45, 0) orthographic rig, not 11days' 2:1 45-degree rotation plus Y=0.5 parent compression; the texel-snap and UV compensation need re-derivation for that projection. A camera RT plus composite pass can reproduce the core outline idea.",
+   "visualSummary": "Isometric pixel-art test arena: low-resolution green terrain, pixelated rocks, wooden crates, a red ball and a green gem, with one-pixel outlines, stepped toon bands, dithering and dense instanced grass. The scene is deliberately simple; the visual interest is the rendering stack, not authored environment art."
+  },
+  {
+   "assetDependence": "High: the comparison depends on the character's authored textures and brush maps, and the shader keeps PBR inputs. It is a material layer, not a whole-scene style; applying it to buildings or terrain requires new brush textures and ramp palettes.",
+   "author": "Madumpa",
+   "authorMedia": [
+    {
+     "caption": "Stylized Lit versus Lit character comparison (README)",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100261095-9adcfc00-2f8d-11eb-8d21-866438c88b71.png"
+    },
+    {
+     "caption": "Brush texture channels (README)",
+     "kind": "image",
+     "url": "https://user-images.githubusercontent.com/35050187/100262018-ef34ab80-2f8e-11eb-8654-9a2ac7743afd.png"
+    },
+    {
+     "caption": "v1.2 feature demo (README)",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/35050187/122582888-a0b63e00-d093-11eb-9a76-c9135392cd18.gif"
+    }
+   ],
+   "confidence": "Medium-high for project, demo and media; license is informal, so legal status is not open-source.",
+   "engine": "Unity 2020.3.7f1, URP 10.4+",
+   "exampleScene": "Demo scene included in the Demo Assets sample",
+   "fit11days": "Medium: a way to give buildings, terrain and props a painted surface without a custom post-process filter, using brush maps and ramp colors. The author's evidence is character-centric, and the shader is URP-only; an environment test on island geometry in the URP experiment is required, and direct 11days Built-in use needs a port.",
+   "implementable": "Source and demo available: UPM package installed from the Git URL plus a Demo Assets sample with a demo scene; not a full environment production. Shader is URP-only; a Built-in version would need a rewrite.",
+   "kind": "Public-source URP stylized lit shader plus demo assets (no license file)",
+   "license": "No formal license file. The Korean README states use is free and asks commercial users to send an email or star the repository. That is a permission statement, not an OSI license; default copyright otherwise applies. Ask the author before redistribution.",
+   "name": "URP Stylized Lit Shader",
+   "risks": "Informal license and no LICENSE file; Unity 2020.3 baseline; brush-texture tiling shared across RGB channels; character-only evidence; no full environment; no video; no performance data.",
+   "sourceAvailable": "Yes: UPM shader package source plus Demo Assets; no formal license file",
+   "sourceUrl": "https://github.com/madumpa/URP_StylizedLitShader",
+   "techniqueSummary": "URP Lit derivative: three-color diffuse ramp with threshold and smoothness, stylized reflection and Fresnel, brush textures packed into RGB channels for midtone, shadow and reflection, real-time shadow coloring, GI intensity, SSAO depth-normals pass, selectable GGX or stylized specular.",
+   "transferable": "Medium: URP 10.4 shader; a Built-in port needs a surface-shader rewrite, but the three-color ramp and brush-map channel idea are portable and testable on 11days materials. The formal 11days project is Built-in, so this is a Boat Attack/URP experiment candidate unless ported.",
+   "visualSummary": "Side-by-side character material study: default Lit versus Stylized Lit on the demo character. The stylized version adds illustrated brush/hatch surface detail, a controlled three-color ramp, softened specular and rim treatment. No environment capture; the evidence is surface shading."
+  },
+  {
+   "assetDependence": "High: the showcase depends on an authored anime model, smoothed normals, face and hair masks, shading maps and a detailed interior set. The pipeline is designed around character assets; environment use is not demonstrated.",
+   "author": "Jason Ma (JasonMa0012)",
+   "authorMedia": [
+    {
+     "caption": "Author work showcase (JTRP README)",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/JasonMa0012/JTRP/master/README.assets/1647811386474.png"
+    },
+    {
+     "caption": "Author tutorial (uploader JasonMa0012)",
+     "kind": "video",
+     "url": "https://www.bilibili.com/video/BV1AA411A7RR/"
+    },
+    {
+     "caption": "Anime interior sample scene (JTRP README)",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/JasonMa0012/JTRP/master/README.assets/1647811318271.png"
+    }
+   ],
+   "confidence": "High for facts and media; license is layered (MIT plus UCL 2.0); low for fit.",
+   "engine": "Unity 2021 (latest release), HDRP with custom pipeline asset; DX12 ray tracing",
+   "exampleScene": "JTRP_Samples.unitypackage (sample scenes under Assets/JTRP_Samples/SampleScenes)",
+   "fit11days": "Low: best used as a quality ceiling for cel shading, outlines and rim light, not as an environment pipeline for a 2022.3 Built-in isometric island. Its interior scene shows whole-scene dressing but not outdoor terrain.",
+   "implementable": "Full runnable project plus JTRP_Samples.unitypackage; sample scenes under Assets/JTRP_Samples/SampleScenes. Requires the JTRP Custom Pass for toon objects and Blender for the sample models; Unity 2021/HDRP, not 2022.3 Built-in.",
+   "kind": "Public-source HDRP toon render pipeline plus sample package (MIT for JTRP code; UTS2-derived parts under Unity-Chan License 2.0)",
+   "license": "MIT for JTRP's own code (LICENSE, copyright 2020 JasonMa). The README states it is '基于UTS二次开发' (built on UTS); UTS2 is under the Unity-Chan License 2.0, so the MIT declaration does not relicense UTS-derived parts. Review before redistribution.",
+   "name": "JTRP — Unity HDRP Toon Shading Render Pipeline",
+   "risks": "HDRP and Unity 2021; preview/WIP; author states no further maintenance plans and recommends official UTS; UTS2-derived parts carry Unity-Chan License 2.0; Blender required for sample models; Custom Pass required or toon objects render gray; post-process and geometry outlines incomplete; optional Pencil+ is paid.",
+   "sourceAvailable": "Yes: full project plus sample package; MIT for JTRP code, UTS2-derived parts under Unity-Chan License 2.0",
+   "sourceUrl": "https://github.com/JasonMa0012/JTRP",
+   "techniqueSummary": "Extends Unity-chan Toon Shader 2 into HDRP. A custom pass owns toon objects and global outline settings; back-face, Pencil+, post-process and geometry outline modes; ShadingGradeMap workflow, spherical normals, hair highlights, screen-space rim light, real-time style transfer.",
+   "transferable": "Low: HDRP and Unity 2021, plus character-centric shading maps, do not move directly to Unity 2022.3 Built-in. Outline, ramp and rim concepts can inform a simpler toon pass for the island.",
+   "visualSummary": "High-end anime interior: a cel-shaded girl in a detailed bedroom at dusk, warm lamps, props and a city skyline through the window. Hard toon bands, soft contours, controlled face and hair shadows; a character showcase in a dressed room, not an outdoor island."
+  },
+  {
+   "assetDependence": "The style exemplar defines the look; target meshes and textures can stay unchanged. This is a different axis from material/asset dependence: it is an image-space style transfer, not a material or shader port. It can support an 'exemplar defines style' test, but it cannot answer whether a material shader reproduces an asset-driven look.",
+   "author": "Daniel Sýkora, Ondřej Jamriška, Ondřej Texler, Jakub Fišer, Michal Lukáč, Jingwan Lu, Eli Shechtman",
+   "authorMedia": [
+    {
+     "caption": "Live Emscripten demo linked from the repository README; returns 200 but shows only 'Loading...' in a headless fetch, so open it in a WebGL-capable browser",
+     "kind": "demo",
+     "url": "https://dcgi.fel.cvut.cz/home/sykorad/StyleBlit/demo.html"
+    },
+    {
+     "caption": "Project-page teaser showing exemplar-guided stylization",
+     "kind": "image",
+     "url": "https://dcgi.fel.cvut.cz/home/sykorad/pics/title/styleblit_2.png"
+    },
+    {
+     "caption": "Live app capture from the repository README",
+     "kind": "gif",
+     "url": "https://raw.githubusercontent.com/jamriska/styleblit/master/styleblitlive.gif"
+    }
+   ],
+   "confidence": "High for facts, media, and the no-license finding; medium for fit.",
+   "engine": "C++/OpenGL 3.2; Emscripten web build; Unity plugin project on Unity 2019.2.6f1",
+   "exampleScene": "The live demo's source/target pair, the README GIF, and the Unity plugin's MaterialExample and ImageEffectExample scenes",
+   "fit11days": "Medium: run the demo/plugin in one or two days and apply it to an island frame in another two; the plugin targets Unity 2019.2 and a stable production look is not guaranteed in the window. It is an image-space style transfer, not a material pipeline.",
+   "implementable": "Source/demo available but not a full 3D scene: C++/OpenGL source, live browser demo, paper and supplementary PDFs (no supplementary video), and a downloadable Unity plugin (unity_plugin.zip) whose source is the StyleBlitUnity project (MaterialExample and ImageEffectExample scenes). The plugin is Unity 2019.2.6f1 and needs an upgrade for 2022.3.",
+   "kind": "Academic example-based image stylization with public C++ source and a Unity plugin; no license",
+   "license": "No license file in the C++ repository (GitHub API license is null) or in the StyleBlitUnity plugin repository; no stated terms on the project page. Default copyright applies; treat as research use only and do not redistribute until the authors grant permission.",
+   "name": "StyleBlit",
+   "risks": "No license; Unity plugin is Unity 2019.2.6f1 and needs an upgrade; per-frame style transfer can pop or swim under camera motion; exemplar image rights; the demo page loaded only as 'Loading...' in a headless fetch; no supplementary video; the paper's video section is blank.",
+   "sourceAvailable": "Yes: C++/GLSL source, Emscripten build, and Unity plugin source; no license",
+   "sourceUrl": "https://github.com/jamriska/styleblit",
+   "techniqueSummary": "Example-based local style transfer: matches small patches from a style exemplar to the target using guidance buffers such as normals, UVs, or displacement, without optimization; the paper reports real-time performance on a single CPU core.",
+   "transferable": "Medium for Unity as a research tool: a Unity plugin exists; feed an island frame and a concept-art exemplar. Rebuild: the guidance-buffer pass, temporal stabilization, and the Unity 2019.2 project upgrade; keep the island's existing meshes and textures. This remains a screen-space transfer, not a 3D renderer.",
+   "visualSummary": "Target images take on the brushwork, edge softness, and palette of a supplied painting; the output reads as the exemplar's medium rather than as a filter laid over the target. Evidence is the project teaser, README GIF, and live demo; there is no video."
+  },
+  {
+   "assetDependence": "None in shipped art files: the repository ships no runtime image, model, or audio assets; everything is generated at load. But the look is co-authored by procedural scene data: surface-type masks, per-surface line weights, palette, and lighting. It is not asset-free in the authoring sense, and a shader port alone will not reproduce it on the island.",
+   "author": "StarKnightt (Prasenjit)",
+   "authorMedia": [
+    {
+     "caption": "Playable browser demo; headless fetch shows the loading text, so verify in a Chromium browser",
+     "kind": "demo",
+     "url": "https://starknightt.github.io/summer-cycle/"
+    },
+    {
+     "caption": "Animated WebP capture reel, opening to the shop row",
+     "kind": "gif",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/reel.webp"
+    },
+    {
+     "caption": "Opening frame",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/01-opening.jpg"
+    },
+    {
+     "caption": "Sunset over the paddies",
+     "kind": "image",
+     "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/03-sunset-paddies.jpg"
+    }
+   ],
+   "confidence": "High for project, license, and media; medium for port effort.",
+   "engine": "Three.js / WebGL (only runtime dependency is three ^0.186.0)",
+   "exampleScene": "Opening shop row and sunset paddies; the autoplay/timelapse URL options show the time-of-day range.",
+   "fit11days": "Medium-high for study, medium for porting: the browser demo is immediate; a faithful URP port is a multi-day rebuild because of the per-surface cel variants, ink masks, Kuwahara, mirror reflections, and adaptive AA. The formal 11days project is Built-in, so this is an experiment candidate unless ported further.",
+   "implementable": "Full runnable project: browser game with source, build scripts, and a live demo. The repository ships no runtime art assets; meshes, textures, signs, clouds, and audio are generated at load.",
+   "kind": "Indie full game / WebGL technical demo with public source",
+   "license": "MIT (LICENSE, copyright 2026 Prasenjit).",
+   "name": "Summer Cycle",
+   "risks": "Desktop Chromium only; AI-assisted development; anime toon rather than watercolor; Kuwahara and ink can shimmer; no mobile or reduced-quality mode; the look also depends on authored procedural content, not only the shader stack.",
+   "sourceAvailable": "Yes: full Three.js source and build scripts",
+   "sourceUrl": "https://github.com/StarKnightt/summer-cycle",
+   "techniqueSummary": "One cel shader family specialized by a geometry-derived material bitmask; smoothstepped cel bands plus rim; screen-space ink from HDR color, view normals, outline-group IDs, and per-surface weights; small-radius Kuwahara; bloom, grading, vignette, grain, and sharpen; mirrored paddy reflections and adaptive MSAA/SMAA.",
+   "transferable": "Medium-high: cel bands, ink post-process, Kuwahara, and grading map to URP, but the project uses 31 surface-specific material variants and per-surface ink weights. Rebuild the shading/outline/filter stack, re-tag island surfaces, and replace the procedural world with island assets; this is a multi-day rebuild, not a drop-in shader.",
+   "visualSummary": "Sunlit anime countryside: flat cel bands, warm sun-side rim light, cool ink contours, and Kuwahara-flattened foliage; the read stays clear at gameplay distance across four times of day."
+  },
+  {
+   "assetDependence": "Low for the post-process: the look lives in post-process materials using depth and normals, and painted textures are not required. The demo's overall lighting still depends on Lumen, SSAO, distance-field shadows, and the sample content; a Unity port would drop or emulate those.",
+   "author": "ymt3d (3dnchu.com)",
+   "authorMedia": [
+    {
+     "caption": "Example-level demo (YouTube channel 3D人-3dnchu-, confirmed by oEmbed)",
+     "kind": "video",
+     "url": "https://www.youtube.com/watch?v=G-_1xHfr3_E"
+    },
+    {
+     "caption": "Lyra example (YouTube channel 3D人-3dnchu-, confirmed by oEmbed)",
+     "kind": "video",
+     "url": "https://www.youtube.com/watch?v=NJjwrQialp8"
+    },
+    {
+     "caption": "Hatching example from the README; GitHub asset endpoint needs a browser-like GET",
+     "kind": "gif",
+     "url": "https://github.com/ymt3d/UE5-StylizedPostProcess/assets/7782271/3b03273b-85d8-4bd3-bb25-d1a8c0357da8"
+    },
+    {
+     "caption": "Stylized test image from the README; GitHub asset endpoint needs a browser-like GET",
+     "kind": "image",
+     "url": "https://github.com/ymt3d/UE5-StylizedPostProcess/assets/7782271/947db18e-0a0c-4986-ba19-32e04024ecc0"
+    }
+   ],
+   "confidence": "High for project, license, and media; medium for Unity port effort.",
+   "engine": "Unreal Engine 5.1+ (Lumen; SSAO; distance-field shadows; soft normal decals)",
+   "exampleScene": "Content/3Dnchu example level; Lyra demo; README hatching and Cybertruck images.",
+   "fit11days": "Medium for the URP/Boat Attack experiment: watching the demos is immediate; running the project needs a UE5 install; a URP hatching/Kuwahara port takes a few days. Low for direct 11days Built-in use, which needs a separate reimplementation.",
+   "implementable": "Full runnable UE5 project: .uproject, Config, and Content; example level plus a Lyra test. The repository page loads; the GitHub /assets/ image links return 403 to HEAD but 200 to a browser-like GET via a signed S3 redirect.",
+   "kind": "Technical-artist Unreal Engine 5 post-process project with full project source",
+   "license": "MIT (LICENSE, copyright 2023 ymt3d; English and Japanese). The UE5 engine and Lyra sample content are governed by Epic's EULA, not the repository MIT. README also points to a paid Gumroad package; the repository code itself is MIT.",
+   "name": "UE5 Stylized Post Process",
+   "risks": "Unreal-only and heavy; hatching can alias or shimmer; sample content has its own licenses (UE5 and Lyra under Epic's EULA); the GitHub /assets/ links are not HEAD-friendly; Lumen/SSAO/distance-field shadows do not port to Unity.",
+   "sourceAvailable": "Yes: full UE5 project and post-process materials; MIT for the repository code",
+   "sourceUrl": "https://github.com/ymt3d/UE5-StylizedPostProcess",
+   "techniqueSummary": "Post-process material stack: hatching and cross-hatching, Kuwahara abstraction, traditional SSAO kept under Lumen, distance-field shadows, and soft normal decals; versions add effects incrementally.",
+   "transferable": "Medium-high: hatching and Kuwahara can be reimplemented as a URP renderer feature. Rebuild: the post-process stack in Unity; drop or emulate Lumen/SSAO coupling, distance-field shadows, and soft normal decals. The formal 11days project is Built-in, so a Built-in port is a separate effort.",
+   "visualSummary": "Cross-hatched and Kuwahara-flattened UE5 scenes; ink-like line clusters build up in shadow and midtone, giving a hand-drawn technical-illustration feel without painted textures."
+  },
+  {
+   "assetDependence": "Medium-high: the sample character, textures, and lighting are part of the demo; the same model is reused across style variants, which makes it a useful controlled material comparison, but the look still depends on the asset's painted textures and material setup. The comparison isolates style, not asset contribution across different assets.",
+   "author": "Kayac (studio); sample character 'Dreamy' by Matsumura Masahiro",
+   "authorMedia": [
+    {
+     "caption": "Feature screenshot from the project README",
+     "kind": "image",
+     "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111300.png"
+    },
+    {
+     "caption": "Shader feature example from the README",
+     "kind": "image",
+     "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111720.png"
+    },
+    {
+     "caption": "System/feature GIF embedded in the README; uploaded by GitHub user hitorijanai, not Kayac's account",
+     "kind": "gif",
+     "url": "https://user-images.githubusercontent.com/2058959/34143425-fb4c15aa-e4cf-11e7-86b4-954ec2a09fc9.gif"
+    }
+   ],
+   "confidence": "High for facts, license, and media.",
+   "engine": "Unity 5.6+ / Built-in pipeline (README targets Unity 5.6.x; no URP/HDRP support stated)",
+   "exampleScene": "DreamyHatchScene, DreamyWaterColorScene, DreamyPaintScene, DreamyAnimeScene, CubeColor/GI scenes, and the 2D OutlineExampleScene",
+   "fit11days": "High for Built-in material experiments: open the sample scenes and compare styles on the same character. Applying the materials to island assets requires new ramps and textures and is not a drop-in; upgrading the Unity 5.6 project may also consume time. The demo's same-character comparison does not establish transfer to the island.",
+   "implementable": "Full runnable Unity project with multiple example scenes and material variants; the repository contains the shaders, scenes, sample character, and materials. The shaders are Built-in surface shaders and may need fixes when opened in Unity 2022.3.",
+   "kind": "Studio open-source Unity NPR shader suite with sample scenes",
+   "license": "MIT for the software (LICENSE.md, copyright 2017 Kayac Inc.); the 'Dreamy' sample character is CC-BY-SA 4.0 by Matsumura Masahiro (attribution and share-alike).",
+   "name": "Kamakura Shaders",
+   "risks": "Unity 5.6-era project and Built-in only; shader upgrade to 2022.3 may need fixes; sample character is CC-BY-SA share-alike; overlaps Flat Kit/UTS in the toon/hatch space, so treat it as a free controlled comparison rather than a new direction; no Sumie scene, only Sumie materials.",
+   "sourceAvailable": "Yes: full Unity project with shaders, sample scenes, character, and materials",
+   "sourceUrl": "https://github.com/kayac/kamakura-shaders",
+   "techniqueSummary": "Unity shader suite with filter, specular, light-ramp, shadow, ambient, outline, hatch (separate light/medium/strong channels), rim, emission, cube-color, and stencil controls; local light system, editable ramp textures, and a 2D SDF outline shader.",
+   "transferable": "High for Built-in Unity: material-level shaders can be applied to island buildings and props; hatch/outline/ramp ideas port to URP with work. Rebuild: materials, ramps, and textures per island asset; the sample character is not needed, and the demo look will not carry over without that authoring.",
+   "visualSummary": "Material variants for the same sample character cover Anime, Hatch, Paint, and WaterColor, plus GI and CubeColor scenes; hatching, ramp shading, and outlines change visibly side by side. Sumie exists as materials but no Sumie scene appears in the repository tree."
+  },
+  {
+   "assetDependence": "Medium: the shader is material-level, but the sample scenes depend on specific models, photos, paper textures, and lighting settings; the watercolor look is tuned per material and light setup.",
+   "author": "nobnak (Nakata Nobuyuki)",
+   "authorMedia": [
+    {
+     "caption": "Author's watercolor test short (YouTube channel Nobu - Digital Art R&D, confirmed by oEmbed)",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/7eo3udsdT9s"
+    },
+    {
+     "caption": "Author's second watercolor test short (same channel)",
+     "kind": "video",
+     "url": "https://youtube.com/shorts/Fmr0TWbR7l4"
+    },
+    {
+     "caption": "Sample thumbnail from the repository (Git LFS media URL; the raw.githubusercontent URL returns an LFS pointer)",
+     "kind": "image",
+     "url": "https://media.githubusercontent.com/media/nobnak/WaterColorFilter/master/Images/Thumbnail01.png"
+    }
+   ],
+   "confidence": "High for facts, license, media, and pipeline.",
+   "engine": "Unity 2022.3.37f1; project manifest has no URP/HDRP package (Built-in-style setup; ShaderGraph package present)",
+   "exampleScene": "Assets/Examples/CorridorDemo.unity, ModelTest.unity, ToneTest.unity",
+   "fit11days": "High: sample scenes and material swap in one or two days; tuning on island meshes takes another two or three. This is the closest candidate to a direct 11days Built-in material test because the project is Unity 2022.3 and Built-in.",
+   "implementable": "Full runnable Unity project plus WaterColorFilter.unitypackage; sample scenes CorridorDemo, ModelTest, and ToneTest, with materials, textures, photos, and lighting settings. The shader is Built-in; there is no URP/HDRP package in the manifest.",
+   "kind": "Open-source Unity 3D watercolor shader package with sample scenes",
+   "license": "MIT (LICENSE.md, copyright 2016 Nakata Nobuyuki).",
+   "name": "Water-color filter for Unity (nobnak)",
+   "risks": "Unity version/package dependencies; paper and wobble effects may fight a 2:1 isometric camera; only short videos, no full game; the demo relies on specific photos, paper textures, and lighting, so the shader alone will not reproduce the look on the island.",
+   "sourceAvailable": "Yes: full Unity project, WaterColorFilter.unitypackage, shaders, and sample scenes",
+   "sourceUrl": "https://github.com/nobnak/WaterColorFilter",
+   "techniqueSummary": "Watercolor shading for 3D objects and scenes with tone-based diffuse shading, wobbling, edge darkening, and a paper effect; references Bousseau and Kaplan 2006, Gooch et al. 1998, and Luft and Deussen 2006; distributed as an OpenUPM package.",
+   "transferable": "High: same Unity 2022.3 line as the project; apply the materials to island buildings and props, then tune. Rebuild: materials, paper textures, lighting, and per-object tuning. Built-in confirmed; no URP/HDRP package in the manifest.",
+   "visualSummary": "3D models and a corridor rendered as watercolor: tone-banded diffuse shading, wobbly contours, darkened edges, and paper grain; the effect is on the objects, not only a screen filter."
+  }
+ ],
+ "report": {
+  "shortlist": [
+   {
+    "assetBound": "Medium-high (shader plus authored meshes, materials and brush textures; separability untested)",
+    "assetDependence": "Medium-high, unverified. The repository ships ProjectAssets (FBX, prefabs, materials, textures) and CIPR Materials/Textures. The shader family is the ink mechanism, but the preview look combines authored meshes, brush/paper textures, materials and scene lighting. Whether the shader alone reproduces the demo is untested; the claim that technique and asset contribution are separable is a hypothesis, not a tested result.",
+    "author": "sacshadow",
+    "authorMedia": [
+     {
+      "caption": "Author top-down ink-painted courtyard village preview",
+      "kind": "image",
+      "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5154.PNG"
+     },
+     {
+      "caption": "Author ink-painted mountain landscape preview",
+      "kind": "image",
+      "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5152.PNG"
+     },
+     {
+      "caption": "Second author ink landscape capture",
+      "kind": "image",
+      "url": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader/raw/main/Image/IMG_5153.PNG"
+     }
+    ],
+    "cost": "Free (MIT).",
+    "engine": "Unity 2019.1.14f1; Built-in Render Pipeline; Post Processing Stack v2 2.1.7; no SRP package",
+    "exampleScene": "Assets/CIPR Example Scenes/Level_Example.unity; Shader_Example.unity; CIPR Step by Step.unity; Explanation.unity.",
+    "fit11days": "High as the next ink experiment after Sumi-e. The project is Built-in 2019.1, so the editor, shaders and PPv2 2.1.7 need an upgrade to 2022.3. The formal 11days project lacks PPv2; add it on an isolated branch or port the post stack. The monochrome palette is an art-direction mismatch with the current island colors. Four scenes allow staged comparison. Boat Attack: use as a URP shader-port study, not a direct application.",
+    "implementable": "Full runnable project: open the four scenes under Assets/CIPR Example Scenes. The 2019.1 project and PPv2 2.1.7 need an upgrade for Unity 2022.3.",
+    "kind": "Open-source Unity ink-painting shader project; full runnable project with four example scenes",
+    "license": "MIT (LICENSE file and GitHub license metadata).",
+    "name": "3D Chinese Ink Painting Style Shader (CIPR)",
+    "rank": 1,
+    "risks": "Thin documentation (one-line README), four commits, no video, three preview stills. Unity 2019 and PPv2 2.1.7 upgrade effort is unverified. ProjectAssets has no documented credits, so redistribution needs a rights check. Performance in a dense island scene is unmeasured. The ink look may read too flat or monochrome for 11days. Author media was not reviewed frame by frame.",
+    "sourceAvailable": "Yes — full Unity project (Assets, Packages, ProjectSettings), four scenes, MIT.",
+    "sourceUrl": "https://github.com/sacshadow/3D_ChineseInkPaintingStyleShader",
+    "techniqueSummary": "Dedicated Built-in shader stages: CIPR_0_Gou outline, CIPR_1_CunCa brush-stroke surface, CIPR_2_Ran_And_Other_Diffuse/MatCap/RimLight ink-wash shading. Four step-by-step example scenes; PPv2 2.1.7.",
+    "transferable": "The shader stages and parameters can likely be upgraded to Unity 2022.3 Built-in; the four step scenes give a staged reference. Island buildings need re-authored ink materials, ramps and brush textures. The 2:1 projection and small building scale require retuning outline width and stroke density; object-space brush and normal effects need checking under the Y=0.5 parent compression. A URP port is a shader rewrite, not a drop-in.",
+    "visualSummary": "3D scenes in a Chinese ink-painting register: a courtyard village with white-walled, tiled-roof houses and ink-wash mountain landscapes; dark contours, brush-stroke surface texture, restrained palette. No video.",
+    "whyVisual": "Author-published stills show a top-down courtyard village with white-walled, tiled-roof houses and ink-wash mountain landscapes. The village composition is already close to an isometric diorama: simple architecture, readable roofs, open ground. Ink texture appears in surface strokes and contours, not only as a screen overlay. It is the closest author environment in this set to the Sumi-e-first direction and to 11days' island-village subject."
+   },
+   {
+    "assetBound": "Low-medium (screen effect with its own paper texture; source lighting still visible)",
+    "assetDependence": "Low-medium. The treatment is a scene-agnostic screen effect with its own paper texture, so it can be tested on the island without new art assets. Source lighting and geometry still show through; it adds a treatment rather than replacing art direction. The demo corridor assets are input, not the style source, and may carry separate terms.",
+    "author": "nobnak (Nakata Nobuyuki)",
+    "authorMedia": [
+     {
+      "caption": "Author watercolor demo still",
+      "kind": "image",
+      "url": "https://media.githubusercontent.com/media/nobnak/WaterColorFilter/master/Images/Thumbnail01.png"
+     },
+     {
+      "caption": "Author YouTube short 1 (channel Nobu - Digital Art R&D)",
+      "kind": "video",
+      "url": "https://youtube.com/shorts/7eo3udsdT9s"
+     },
+     {
+      "caption": "Author YouTube short 2 (same channel)",
+      "kind": "video",
+      "url": "https://youtube.com/shorts/Fmr0TWbR7l4"
+     }
+    ],
+    "cost": "Free (MIT; corridor assets may have separate terms).",
+    "engine": "Unity 2022.3.37f1; Built-in Render Pipeline; Post Processing Stack v2 3.4.0; no SRP package",
+    "exampleScene": "Assets/Examples/CorridorDemo.unity; ModelTest.unity; ToneTest.unity.",
+    "fit11days": "Strongest immediate fit: the repository is Unity 2022.3.37f1 Built-in, the same 2022.3 line as 11days 2022.3.27f1c1. Three example scenes open directly. The only formal-project gap is PPv2. Its screen-space nature means it is a treatment over existing art, not a substitute for authored island materials. Boat Attack: port the pass to URP 14 to test the same effect on a complete 3D region.",
+    "implementable": "Full runnable project: open one of the three example scenes. Also packaged for OpenUPM (scope jp.nobnak). The formal 11days manifest lacks PPv2, so add it on a branch or port the effect to a camera callback.",
+    "kind": "Open-source Unity watercolor image effect; full runnable project with three example scenes",
+    "license": "MIT for repository code (LICENSE.md). The repository includes Assets/Unity Technologies/Corridor Lighting Example; those assets may carry the Unity Companion License rather than MIT.",
+    "name": "WaterColorFilter",
+    "rank": 2,
+    "risks": "Demo scenes are small; gameplay-distance readability is unproven. Full-resolution paper and edge effects can soften thin geometry. Paper tiling may swim during camera pan. Adding PPv2 is a project change. Corridor assets may carry the Unity Companion License rather than MIT. Media URLs resolve, but content was not reviewed frame by frame.",
+    "sourceAvailable": "Yes — full Unity project and MIT source on GitHub; OpenUPM package.",
+    "sourceUrl": "https://github.com/nobnak/WaterColorFilter",
+    "techniqueSummary": "Screen-space watercolor image effect over normally shaded 3D: tone-based diffuse shading, UV wobble, edge darkening and paper effect; Built-in plus PPv2 3.4.0; references Bousseau and Kaplan 2006, Gooch et al. 1998, Luft and Deussen 2006; OpenUPM package.",
+    "transferable": "High for a whole-scene effect on the 2:1 orthographic camera. Paper-grain scale and edge-darkening width must be retuned for small isometric buildings; screen-space grain must be checked for swimming during camera pan. The formal manifest lacks PPv2, so add PPv2 on a branch or port the pass to a camera callback. URP requires a ScriptableRendererFeature port.",
+    "visualSummary": "Soft paper-watercolor over 3D: tone bands, dark pigment edges, visible paper grain, slight contour wobble. Demo content is a corridor, a model test and a tone test, not a landscape.",
+    "whyVisual": "Author stills and two shorts show a coherent paper-watercolor treatment: tone-banded shading, darkened pigment edges, visible paper grain and slight UV wobble. It holds across a corridor, a model test and a tone test, which suggests the effect is not tied to one hero asset. The two shorts add motion evidence, which most candidates in this set lack. It ships its own paper texture, so the paper read does not depend on scene albedo."
+   },
+   {
+    "assetBound": "Medium (no shipped art files; procedural surface masks and per-surface line weights co-author the look)",
+    "assetDependence": "No runtime art files are shipped: meshes, textures, signs, clouds and audio are generated at load. The look is still co-authored by procedural scene data: surface-type masks, per-surface line weights, palette and lighting. It is not asset-free in the authoring sense, and a shader port alone will not reproduce it on the island.",
+    "author": "StarKnightt (Prasenjit)",
+    "authorMedia": [
+     {
+      "caption": "Playable browser demo; verify in a Chromium browser",
+      "kind": "demo",
+      "url": "https://starknightt.github.io/summer-cycle/"
+     },
+     {
+      "caption": "Animated capture reel, opening to the shop row",
+      "kind": "gif",
+      "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/reel.webp"
+     },
+     {
+      "caption": "Opening frame",
+      "kind": "image",
+      "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/01-opening.jpg"
+     },
+     {
+      "caption": "Sunset over the paddies",
+      "kind": "image",
+      "url": "https://raw.githubusercontent.com/StarKnightt/summer-cycle/master/media/03-sunset-paddies.jpg"
+     }
+    ],
+    "cost": "Free (MIT).",
+    "engine": "Three.js / WebGL; only runtime dependency is three ^0.186.0",
+    "exampleScene": "Opening shop row and sunset paddies; the autoplay/timelapse URL options show the time-of-day range.",
+    "fit11days": "Medium-high for study, medium for porting. The browser demo is immediate, so the reference can be assessed without a Unity install. A faithful URP port is a multi-day rebuild, and the formal project is Built-in, so this is an experiment candidate, not a direct 11days chang. Boat Attack: rebuild the stack in URP 14 and re-tag surfaces; the concepts transfer, the code does not.",
+    "implementable": "Full runnable browser game with source and build scripts. No Unity project; a URP port is a rebuild.",
+    "kind": "Indie full game / WebGL technical demo with public source",
+    "license": "MIT (LICENSE, copyright 2026 Prasenjit).",
+    "name": "Summer Cycle",
+    "rank": 3,
+    "risks": "Desktop Chromium only; no mobile or reduced-quality mode. Anime toon rather than watercolor, so it may not match the island's current art direction. Kuwahara and ink can shimmer under motion. The look depends on authored procedural content, not only the shader stack. No Unity project.",
+    "sourceAvailable": "Yes — full Three.js source and build scripts; no runtime art assets.",
+    "sourceUrl": "https://github.com/StarKnightt/summer-cycle",
+    "techniqueSummary": "One cel shader family specialized by a geometry-derived material bitmask; smoothstepped cel bands plus rim; screen-space ink from HDR color, view normals, outline-group IDs and per-surface weights; small-radius Kuwahara; bloom, grading, vignette, grain and sharpen; mirrored paddy reflections; adaptive MSAA/SMAA; Three.js/WebGL.",
+    "transferable": "Cel bands, screen-space ink, Kuwahara and grading map to URP, but the project uses 31 surface-specific material variants and per-surface ink weights. A URP port is a multi-day rebuild: rewrite the shading, outline and filter stack, re-tag island surfaces, and replace the procedural world with island assets. Line widths and Kuwahara radius are tuned to its own camera and need re-derivation for the 2:1 orthographic view. Not a drop-in shader.",
+    "visualSummary": "Sunlit anime countryside: flat cel bands, warm sun-side rim light, cool ink contours, Kuwahara-flattened foliage, mirrored paddies. Opening shop row and sunset paddies; four times of day; readable at gameplay distance.",
+    "whyVisual": "The most complete high-quality scene in the set: a sunlit anime countryside with flat cel bands, warm rim light, cool ink contours, Kuwahara-flattened foliage, mirrored paddies and four times of day. The read stays clear at gameplay distance, which is the relevant test for small isometric buildings. Because it is a full game with source, the visual is a real scene rather than a tuned demo prop."
+   },
+   {
+    "assetBound": "Medium-high (per-material ramps, masks and textures; character-centric demo)",
+    "assetDependence": "Medium-high. The sample character, textures and lighting are part of the demo. Reusing the same model across style variants makes it a useful controlled material comparison, but the look still depends on the character's painted textures and material setup. The comparison isolates style, not asset contribution across different assets.",
+    "author": "Kayac (studio); sample character Dreamy by Matsumura Masahiro",
+    "authorMedia": [
+     {
+      "caption": "Shader feature screenshot from the project README",
+      "kind": "image",
+      "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111300.png"
+     },
+     {
+      "caption": "Second shader feature example from the README",
+      "kind": "image",
+      "url": "https://cdn-ak.f.st-hatena.com/images/fotolife/m/mu4ma6/20170830/20170830111720.png"
+     },
+     {
+      "caption": "System/feature GIF embedded in the README; uploaded by GitHub user hitorijanai, not Kayac's account",
+      "kind": "gif",
+      "url": "https://user-images.githubusercontent.com/2058959/34143425-fb4c15aa-e4cf-11e7-86b4-954ec2a09fc9.gif"
+     }
+    ],
+    "cost": "Free (MIT; sample character CC-BY-SA 4.0).",
+    "engine": "Unity 5.6+ / Built-in pipeline (README targets Unity 5.6.x; no URP/HDRP support stated)",
+    "exampleScene": "DreamyHatchScene; DreamyWaterColorScene; DreamyPaintScene; DreamyAnimeScene; CubeColor/GI scenes; 2D OutlineExampleScene.",
+    "fit11days": "High for a free Built-in comparison suite, especially against Sumi-e and Flat Kit. The project is Unity 5.6-era, so opening in 2022.3 may require surface-shader fixes. It offers controlled style variants, not a complete island scene. Boat Attack: Built-in surface shaders need a URP rewrite; the parameter structure and ramp/hatch concepts transfer.",
+    "implementable": "Full runnable Unity project with shaders, scenes, sample character and materials. The Unity 5.6-era Built-in surface shaders may need fixes when opened in 2022.3.",
+    "kind": "Studio open-source Unity NPR shader suite with multiple sample scenes",
+    "license": "MIT for the software (LICENSE.md, copyright 2017 Kayac Inc.). The Dreamy sample character is CC-BY-SA 4.0 by Matsumura Masahiro; attribution and share-alike apply.",
+    "name": "Kamakura Shaders",
+    "rank": 4,
+    "risks": "Unity 5.6-era project and Built-in only; shader upgrade to 2022.3 may need fixes. The sample character is CC-BY-SA 4.0, so attribution and share-alike apply to that asset. Overlaps Flat Kit/UTS in the toon/hatch space; treat it as a free controlled comparison, not a new direction. No Sumie scene and no video.",
+    "sourceAvailable": "Yes — full Unity project with shaders, sample scenes, character and materials.",
+    "sourceUrl": "https://github.com/kayac/kamakura-shaders",
+    "techniqueSummary": "Built-in surface-shader suite: filter, specular, light-ramp, shadow, ambient, outline, hatch (separate light/medium/strong channels), rim, emission, cube-color and stencil controls; local light system; editable ramp textures; 2D SDF outline shader.",
+    "transferable": "High for Built-in material experiments: the shaders can be applied to island buildings and props, and hatch/outline/ramp ideas port to URP with work. Materials, ramps and textures must be authored per island asset. The sample character is not needed. Check ramp and normal shading under the Y=0.5 parent compression. A Sumie look is demonstrated only as materials, not as a scene.",
+    "visualSummary": "Material variants for one sample character cover anime, hatch, paint and watercolor, plus GI and CubeColor scenes; hatching, ramp shading and outlines change visibly side by side. Sumie exists as materials, not as a scene.",
+    "whyVisual": "The same character and scene are shown across Anime, Hatch, Paint and WaterColor material variants, plus GI/CubeColor and 2D outline scenes. Because the model and lighting stay fixed, the visible change is attributable to shading controls rather than a scene swap. It includes Sumie materials, so it is a free controlled comparison for the Sumi-e direction on existing assets. Its value is breadth and control, not a high-end environment showcase."
+   },
+   {
+    "assetBound": "Low-medium (procedural material; authored prop shapes; one fingerprint texture)",
+    "assetDependence": "Low-medium. Mostly procedural plus one fingerprint texture. The demo's charm comes from authored prop shapes and composition, which the shader does not generate. UV and mesh-density requirements for the fingerprint map and vertex displacement are undocumented, so the implication that any mesh works without new UV art is unverified.",
+    "author": "Joe Binns",
+    "authorMedia": [
+     {
+      "caption": "Author demo GIF of the Purveyor of Stars scene",
+      "kind": "gif",
+      "url": "https://joebinns.com/documents/gifs/purveyor_of_stars.gif"
+     },
+     {
+      "caption": "Author portfolio and project page",
+      "kind": "author site",
+      "url": "https://joebinns.com"
+     }
+    ],
+    "cost": "Free (MIT; fingerprint texture terms separate).",
+    "engine": "Unity 2021.3.9f1; URP 12.1.7",
+    "exampleScene": "Assets/Scenes/Purveyor of Stars.",
+    "fit11days": "Medium. The formal project is Built-in, so test in a URP branch or Boat Attack. The clay material can go on existing island props, but runtime cost requires baking. The clay look may read toy-like rather than painterly. Boat Attack: URP ShaderGraph, upgrade 12.1.7 to 14 and bake; the closest URP-native material test in this set.",
+    "implementable": "Full runnable project: open Assets/Scenes/Purveyor of Stars and press Play. URP 12.1.7; upgrade for URP 14 and bake the noise/displacement for production.",
+    "kind": "Open-source Unity clay material project; full runnable project with one demo scene",
+    "license": "MIT (LICENSE and GitHub metadata). The fingerprint texture is credited to cgbookcase.com; its terms are separate from the MIT code license.",
+    "name": "Clay Shader — Purveyor of Stars",
+    "rank": 5,
+    "risks": "The author states the shader is unbaked, generates and discards noise each frame, is slow, and is not advisable for commercial use as-is. Single small scene; no video. The fingerprint texture is credited to cgbookcase.com with separate terms. The clay look may read toy-like. UV and mesh-density requirements are undocumented.",
+    "sourceAvailable": "Yes — full Unity project and MIT source on GitHub.",
+    "sourceUrl": "https://github.com/joebinns/clay",
+    "techniqueSummary": "ShaderGraph clay material: a fingerprint texture perturbs normals and gloss; Voronoi noise levels normals; modified Perlin creates valleys/creases and normal offsets; tileable Perlin displaces vertices; scattered seven-sided impurities. Unbaked; noise is generated and discarded per frame.",
+    "transferable": "The material can be applied per building or prop, but low-poly 11days meshes may need subdivision and UV checks for displacement and fingerprint mapping. It is a material, not a whole-scene lighting or renderer scheme. URP-only; the author recommends baking in Blender, and runtime noise must be baked for production. Check displacement under the Y=0.5 parent scale.",
+    "visualSummary": "A small stop-motion-like clay diorama: rounded props with fingerprint dents, matte sheen, subtle creases and color variation. A material study on a prop arrangement, not a landscape.",
+    "whyVisual": "The author GIF shows a small stop-motion-like clay diorama: rounded props, fingerprint dents, matte sheen, subtle creases and color variation. It is a distinct handcrafted material direction that could suit an island diorama, and it is a full runnable scene rather than a still. The charm comes from prop shapes and composition as much as the shader, so it is a material study, not a landscape."
+   }
+  ],
+  "matrix": [
+   {
+    "assetDriven": "Authored meshes, materials, brush/paper textures, scene lighting and palette; separability from the shader is untested.",
+    "boatAttackTransfer": "Port the three stages to URP 14 as shader rewrites; re-author island materials and brush textures. No drop-in.",
+    "name": "3D Chinese Ink Painting Style Shader (CIPR)",
+    "rendererDriven": "Three shader stages (outline, Cun brush-stroke surface, Ran/MatCap/Rim ink wash) plus PPv2; the ink mechanism is shader-side."
+   },
+   {
+    "assetDriven": "Source lighting and geometry still show through; corridor assets are input, not the style source; the treatment is scene-agnostic.",
+    "boatAttackTransfer": "Reimplement as a URP 14 ScriptableRendererFeature; retune grain and edge width for the 2:1 camera. The Built-in pass does not carry over.",
+    "name": "WaterColorFilter",
+    "rendererDriven": "Screen-space tone bands, UV wobble, edge darkening and paper grain; the paper texture ships with the effect."
+   },
+   {
+    "assetDriven": "No shipped art files, but procedural surface masks, per-surface line weights, palette and lighting co-author the look.",
+    "boatAttackTransfer": "Rebuild the stack in URP 14 and re-tag surfaces; Three.js code does not transfer. Multi-day.",
+    "name": "Summer Cycle",
+    "rendererDriven": "Cel shader variants, screen-space ink, Kuwahara, grading and adaptive AA."
+   },
+   {
+    "assetDriven": "Per-material ramp textures, masks, sample character textures and lighting; character-centric evidence.",
+    "boatAttackTransfer": "Built-in surface shaders need a URP rewrite; ramp/hatch/outline parameter ideas transfer.",
+    "name": "Kamakura Shaders",
+    "rendererDriven": "Ramp, hatch, outline, rim, emission, local lights, stencil and 2D SDF outline controls."
+   },
+   {
+    "assetDriven": "Authored prop shapes and composition; one fingerprint texture; UV and mesh-density requirements undocumented.",
+    "boatAttackTransfer": "Upgrade URP 12.1.7 ShaderGraph to URP 14 and bake noise/displacement; closest URP-native material test.",
+    "name": "Clay Shader — Purveyor of Stars",
+    "rendererDriven": "ShaderGraph procedural normals, creases, vertex displacement and impurities; unbaked noise."
+   }
+  ],
+  "notes": [
+   "Selection scope: the verified input has 13 entries. Two duplicate pairs (nobnak WaterColorFilter, Madumpa Stylized Lit) leave 11 unique works. Five are selected; the two duplicate listings and six unique works are in excluded. This pass used the verified metadata, example-scene paths, licenses and author-media URLs; no repository was cloned, downloaded or run.",
+   "No commercial game is in the verified round-2 set; every unique work ships public source. No commercial-only visual reference was added, so no selected row is marked visual reference only. The round-1 commercial references (Dorfromantik, Sable, A Short Hike) remain as they were and are not re-listed.",
+   "Rank is research-queue priority weighted toward fit to the 2:1 isometric island and immediate runnability, not a final art-direction decision. The Sumi-e in 3D reproduction is recorded and remains the baseline; this is the follow-up queue. Flat Kit remains a later candidate with no purchase.",
+   "Visual evidence: author-published stills, GIFs and shorts were the evidence; none was reviewed frame by frame in this pass. Contribution statements are qualitative and no ratio estimates are used. Untested claims about shader-versus-asset contribution are labeled hypotheses.",
+   "Direct runnability: WaterColorFilter is the only selected work on the same 2022.3 line and Built-in; it needs PPv2 or a camera-callback port. CIPR (2019.1) and Kamakura (5.6-era) are Built-in but need editor, PPv2 or shader upgrades. Clay is URP 12.1.7 and needs a URP 14 upgrade plus baking. Summer Cycle is Three.js and has no Unity project.",
+   "Pipeline context: the formal 11days project is Unity 2022.3.27f1c1 Built-in; GraphicsSettings and QualitySettings have no custom SRP, and Packages/manifest.json has no URP/HDRP and no PPv2. Boat Attack is the URP 14 test bed at Unity 2022.3.27f1c1. No migration is proposed.",
+   "Boat Attack transfer: WaterColorFilter is a URP renderer-feature port; CIPR and Kamakura are URP shader rewrites; Clay is a ShaderGraph 12 to 14 upgrade plus baking; Summer Cycle is a multi-day rebuild. None is a drop-in from its original project.",
+   "Asset/renderer split: the shortlist spans a whole-scene screen filter (WaterColorFilter), an ink shader family (CIPR), a Built-in NPR suite with Sumie, Watercolor and Hatch variants (Kamakura), a procedural clay material (Clay), and a full-game cel, ink and Kuwahara stack (Summer Cycle). No candidate shows that a shader port alone reproduces an asset-driven look.",
+   "Licenses: WaterColorFilter MIT for repository code, but its corridor demo may include Unity Companion License assets. CIPR MIT with undocumented ProjectAssets credits. Kamakura MIT for software plus a CC-BY-SA 4.0 sample character. Clay MIT plus a cgbookcase.com fingerprint texture with separate terms. Summer Cycle MIT. All selected works are free; none requires a purchase.",
+   "Duplicates and near-duplicates: the two nobnak listings are one repository; the two Madumpa listings are one repository. CIPR and Kamakura are not duplicates of Sumi-e in 3D or Flat Kit: CIPR is a distinct ink shader project and Kamakura is a broader Built-in NPR suite with Sumie materials but no Sumie scene.",
+   "Excluded but worth keeping as references: UE5 Stylized Post Process for hatching and Kuwahara (Unreal-only, no Unity transfer); Unity Isometric Pixel-Art Render Pipeline for the texel-snapped isometric camera and low-res outline/composite/upscale idea (Unity 6 Render Graph, placeholder art). Neither is a style candidate for 11days now.",
+   "Why five, not eight: the remaining unique works were rejected for missing license (Madumpa, StyleBlit), engine and character mismatch (JTRP), no example scene or non-production status (Acerola), or Unreal and Unity 6-only scope with no isometric island evidence (UE5, pixel pipeline). The list does not fill every medium.",
+   "Media caveats: some author-media URLs had request quirks (GitHub user-attachment 403 to scripted requests, a Git LFS pointer, YouTube oEmbed only). The selected entries use verified stills or shorts; the Kamakura GIF is embedded in the README but uploaded by a user other than Kayac. The user's caveat that not every author image has been reviewed still stands.",
+   "Suggested first checks if the list is accepted: open WaterColorFilter's CorridorDemo and CIPR's Level_Example in their original versions first; then run controlled comparisons on island assets in an isolated branch, and only then consider a URP/Boat Attack port. Preserve original scenes, assets and settings and record the differences.",
+   "Project context: docs/tasks/r6-reproduce-survey.md records the round-2 candidate survey and formal pipeline check; docs/tasks/r6-sumi-e.md records the Sumi-e reproduction and controlled-variable run."
+  ],
+  "excluded": [
+   {
+    "name": "Water-color filter for Unity (nobnak) — duplicate listing",
+    "reason": "Same repository as the selected WaterColorFilter (the second nobnak entry); merged into one shortlist entry. No separate evaluation."
+   },
+   {
+    "name": "URP Stylized Lit Shader (Madumpa) — duplicate listing",
+    "reason": "Same repository as the other Madumpa entry; merged. The unique Madumpa project is rejected below for license and evidence reasons."
+   },
+   {
+    "name": "Madumpa URP Stylized Lit Shader",
+    "reason": "No LICENSE file; the README permits free use and asks commercial users to email or star, which is not an OSI license, so default copyright applies and it is research-only. Demo evidence is a character material comparison, not an environment; per-material stylized lighting overlaps Kamakura. A URP 10.4 to 14 Boat Attack test is possible, but license ambiguity and weaker environment evidence keep it out."
+   },
+   {
+    "name": "JTRP — Unity HDRP Toon Shading Render Pipeline",
+    "reason": "HDRP and Unity 2021, character-centric anime interior. JTRP code is MIT, but UTS2-derived parts are under the Unity-Chan License 2.0, so MIT does not relicense them. The author states no further maintenance plans and recommends official UTS. High-end anime interior is a quality reference, not a fit for a Built-in isometric island; low transfer."
+   },
+   {
+    "name": "Unity Post-Processing (Acerola)",
+    "reason": "MIT source but no demo scene and no Packages/manifest.json; the author calls the effects modular experiments and not production-ready. Kuwahara, edge and comic filters overlap the self-built screen-filter direction the user ended. Keep as a technique reference, not a shortlist candidate."
+   },
+   {
+    "name": "StyleBlit",
+    "reason": "No license in either the C++ repository or the Unity plugin repository, so default copyright applies and it is research-only. It is image-space exemplar transfer, not a material or renderer pipeline; the Unity plugin is 2019.2.6f1 and there is no 3D example scene. Cannot be integrated or redistributed."
+   },
+   {
+    "name": "UE5 Stylized Post Process",
+    "reason": "Unreal Engine 5 only; post-process material stack. Lumen, SSAO and distance-field shadows are part of the demo look and do not port to Unity. Strong hatching and Kuwahara visual reference with a full project and MIT code, but no isometric island evidence and a separate Unity reimplementation. Not shortlisted; revisit if a hatching direction is wanted."
+   },
+   {
+    "name": "Unity Isometric Pixel-Art Render Pipeline",
+    "reason": "Unity 6 URP 17 Render Graph; the demo uses placeholder art, so it is not a visual-quality benchmark; the WebGL demo omits outline and crease detection. The texel-snapped isometric camera and low-res outline/composite/upscale idea are useful presentation references, but the project is not a style candidate for 11days."
+   }
+  ]
+ },
+ "verifyNotes": [
+  "Input items 2 and 7 are the same repository (sacshadow/3D_ChineseInkPaintingStyleShader). They were merged into one CIPR entry; the corrected list contains seven unique candidates.",
+  "None of the seven is a round-1 work (Sumi-e in 3D, Dorfromantik, MK Watercolor Shader, Flat Kit, Sable, A Short Hike, Stylized Water 2). Acerola's Kuwahara overlaps the rejected self-built screen-filter direction but is a public implementation, not a round-1 candidate.",
+  "Static image URLs returned HTTP 200. WaterColorFilter's two YouTube shorts resolve; oEmbed names the channel 'Nobu - Digital Art R&D' (nobnak). CIPR, madumpa and clay media are hosted in the authors' repositories or sites. The pixel pipeline's two GitHub user-attachment video URLs returned 403 to scripted HEAD/range requests; they are embedded in the author README, so authorship is established but direct resolution is unconfirmed. The Acerola playlist URL in the input was one character off the README link and was corrected; YouTube served a bot placeholder, so playlist ownership was not independently confirmed.",
+  "License checks: WaterColorFilter MIT (LICENSE.md), CIPR MIT, clay MIT, Acerola MIT (LICENSE.md), pixel pipeline MIT. madumpa has no license file; its README permits free use and asks commercial users to email the author, which is not an OSI license. Treat madumpa as research-only.",
+  "Third-party asset caveats: WaterColorFilter's CorridorDemo includes Assets/Unity Technologies/Corridor Lighting Example, which may carry the Unity Companion License rather than MIT; clay credits its fingerprint texture to cgbookcase.com; CIPR's ProjectAssets has no documented credits. Verify these before redistributing demo assets.",
+  "Formal 11days config verified: Unity 2022.3.27f1c1; GraphicsSettings m_CustomRenderPipeline is null; all six QualitySettings levels have customRenderPipeline null; Packages/manifest.json has no URP/HDRP package and no Post Processing Stack v2. No migration was made; Boat Attack remains the URP 14 test bed.",
+  "Asset-vs-renderer corrections: no candidate claims a shader port alone reproduces an asset-driven look. The closest claims were CIPR's 'technique and asset contribution are separable' (now a hypothesis, not a finding) and Clay's 'any mesh without new UV art' (unverified; UV and mesh-density requirements are undocumented). madumpa's 'without a brush map the shader collapses to ordinary toon-lit' is unsupported; the README presents the brush texture as optional, so its asset dependence was lowered from high to medium. WaterColorFilter was lowered from medium to low-medium because its treatment is a scene-agnostic effect that ships its own paper texture; the corridor assets are input, not the style source.",
+  "Implementable classifications: WaterColorFilter and CIPR are full projects with three and four example scenes; madumpa is a public-source package with demo assets but no license; clay is a full project with one scene; Acerola is a source toolkit with no scene and no Packages/manifest.json; the pixel pipeline is a full Unity 6 URP project with DemoScene plus a WebGL demo.",
+  "No candidate was dropped for lack of public implementation or usable visual evidence. Acerola is retained only as a reference/control: it has source and comparison images but no scene, and the author calls the effects non-production-ready.",
+  "Study-design fit: the set covers distinct layers — whole-scene screen filter (WaterColorFilter), ink shader family (CIPR), per-material stylized lighting (madumpa), procedural material (Clay), post-filter toolkit (Acerola), and isometric render stack (pixel pipeline). Only WaterColorFilter and CIPR are Built-in full projects that can be run without a pipeline migration.",
+  "Sumi-e in 3D remains the primary experiment; this pass is verification only and does not change that selection. Flat Kit stays a later candidate with no purchase. No repository was cloned, downloaded, or run; checks were limited to GitHub metadata and raw text, HTTP status checks, and author pages. No percentages are used; the only numbers are verified versions, scene counts, and repository metadata.",
+  "Scope and method: web verification only. I fetched public repository pages, raw README and LICENSE files, GitHub API trees, HTTP status for every media URL, and YouTube oEmbed for attribution. I did not clone repositories, download project archives, install Unity or UE5, or run any project. No media was reviewed frame by frame.",
+  "All seven candidates have a public implementation and usable visual evidence, so none is dropped. Caution ranking: JTRP is derivative and HDRP/Unity 2021; StyleBlit has no license and is image-space; UE5 is Unreal-only; Madumpa has no license; Summer Cycle and UE5 need ports; Kamakura and nobnak are the most direct Built-in material tests.",
+  "Newness and duplicates: none of the seven is one of the round-1 exclusions (Sumi-e in 3D, Dorfromantik, MK Watercolor Shader, Flat Kit, Sable, A Short Hike, Stylized Water 2). JTRP is a new project but a derivative of UTS ('基于UTS二次开发'), so it is not an independent technique. Kamakura and nobnak overlap the toon/watercolor space but are distinct projects.",
+  "Madumpa: no LICENSE file; the Korean README says use is free and asks commercial users to email or star. That is not an OSI license, so it is reclassified from open-source to public-source with default copyright. Unity 2020.3.7f1 and URP 10.4.0 are confirmed in Packages/manifest.json; the UPM branch packageManagerWork and the Demo Assets sample exist; all three media URLs return 200 and belong to GitHub user 35050187 (madumpa).",
+  "JTRP media and license: the candidate's BV1wD4y1w7oU is uploaded by '临时的Wing翼' and credits JasonMa as renderer, so it is not author-published; I replaced it with a README work image and kept the author tutorial BV1AA411A7RR (uploader JasonMa0012) and the README sample image. LICENSE is MIT (copyright 2020 JasonMa), but the README says it is built on UTS; UTS2 is under the Unity-Chan License 2.0, so MIT does not relicense UTS-derived parts. The author's tutorial description says no further maintenance plans and recommends official UTS, while the README still mentions a future UTS3 refactor. Bilibili returns 412 to curl HEAD but the pages load in WebFetch.",
+  "StyleBlit: the C++ repository has no license (GitHub API license is null) and the Unity plugin repository has no license or README; default copyright applies, research use only. The plugin source is real (shaders, C# scripts, materials, MaterialExample and ImageEffectExample scenes) but is Unity 2019.2.6f1, not unknown. The project page has no supplementary video; the 'Supplementary Video' section is blank, so the candidate's 'paper video' claim is removed. The demo page returns 200 but shows only 'Loading...' in a headless fetch; the teaser and README GIF are the usable evidence. Classification: image-space exemplar transfer, not a material or shader port.",
+  "Summer Cycle: MIT (copyright 2026 Prasenjit) confirmed; three ^0.186.0 is the only runtime dependency; there are no runtime art assets, but the repository does ship media/ captures, so the 'no image files at all' wording was corrected. The live demo returns 200 but headless shows only loading; verify in Chromium. The look is co-authored by procedural surface masks, per-surface line weights, palette, and lighting, so asset dependence is 'none in shipped art files; medium in authored scene data,' not zero.",
+  "UE5 Stylized Post Process: the repository page loads; the earlier 404 is not reproducible. LICENSE is MIT (copyright 2023 ymt3d, English and Japanese), but UE5 and Lyra content are under Epic's EULA. GitHub /assets/ image URLs return 403 to HEAD but 200 to a browser-like GET via a signed S3 redirect. YouTube oEmbed confirms both demos are on the author's channel '3D人-3dnchu-'. Low asset dependence applies to the post-process only; Lumen/SSAO/distance-field shadows are part of the demo look and do not port to Unity.",
+  "Kamakura Shaders: MIT (copyright 2017 Kayac Inc.) for the software, with the 'Dreamy' character CC-BY-SA 4.0 by Matsumura Masahiro. The scene tree confirms the four Dreamy scenes, GI/CubeColor scenes, and the 2D OutlineExampleScene; there is no Sumie scene, only Hair_Sumie and Skin_Sumie materials, so the visual summary was corrected. The third media GIF is embedded in the README but uploaded by GitHub user hitorijanai, not Kayac's account; the two still images are from the blog linked in the README. The same-character comparison isolates style, not asset contribution across different assets.",
+  "nobnak WaterColorFilter: Unity 2022.3.37f1 confirmed; Packages/manifest.json has no URP or HDRP package, so it is Built-in (ShaderGraph package present, no SRP). CorridorDemo, ModelTest, ToneTest, and WaterColorFilter.unitypackage are confirmed; LICENSE.md is MIT (copyright 2016 Nakata Nobuyuki). The README thumbnail raw.githubusercontent URL is a Git LFS pointer; the corrected media.githubusercontent.com URL returns image/png. YouTube oEmbed confirms both shorts are on the author's channel 'Nobu - Digital Art R&D'.",
+  "Asset-vs-renderer: after correction, no candidate claims that a shader port alone reproduces an asset-driven look. Madumpa, JTRP, Kamakura, and nobnak are material-level and need per-asset textures, ramps, paper, and lighting; their demos are character- or scene-specific. Summer Cycle's look is co-authored by procedural content. UE5's post-process is low-asset but depends on Lumen/SSAO/distance-field shadows. StyleBlit is an exemplar-driven image-space transfer, not a renderer. The earlier quantitative style/asset split is withdrawn.",
+  "Pipeline context: D:/others/TapTapGameJam/11days_2/docs/tasks/r6-reproduce-survey.md confirms the formal 11days project is Built-in (GraphicsSettings and QualitySettings have no custom SRP; Packages/manifest.json has no URP package). Boat Attack is the URP 14 experiment. Madumpa (URP 10.4), a Summer Cycle port, and a UE5 port are experiment-only unless ported; JTRP is HDRP; Kamakura and nobnak are the only candidates that can be tested directly in the formal Built-in pipeline after shader upgrades. No migration is proposed.",
+  "Limits: verification is URL, license, source-tree, and pipeline-level only; I did not validate visual quality, performance, or exact shader behavior in 2022.3. The user's caveat that the author media has not been reviewed image by image still stands. These results qualify the round-2 list only and do not change the Sumi-e-first plan."
+ ]
+}

@@ -28,9 +28,23 @@
 - 关键结论：Shader 移植不等于画风复现。Sumi-e / MK / Dorfromantik 高度依赖资产；Sable / A Short Hike / Flat Kit 更偏渲染器主导；SW2 只解决水面。
 - 口径：本报告不使用百分比。“主要/更偏/很轻”都是定性判断，尚未做对照实验；`shortlist.json` 与 `workflow_result.json` 中的数字是调查阶段 agent 的估计，不是实验数据。
 - 管线：已核对正式工程 `ProjectSettings/GraphicsSettings.asset`（`m_CustomRenderPipeline: {fileID: 0}`）、`QualitySettings.asset`（`customRenderPipeline: 0`）与 `Packages/manifest.json`（无 URP 包）：11days 当前 Built-in；Boat Attack 是 URP 14 试验场。未迁移正式工程。
-- 可复现性：7 个里，Sumi-e 是唯一含完整 URP 14 工程、可立即跑通的候选；其余是视觉基准、单层水面或商业插件。第二轮调查已启动，扩大 SIGGRAPH、Unity 技术美术社区、GitHub、独立开发者和专业图形学项目搜索。
+- 可复现性：7 个里，Sumi-e 是唯一含完整 URP 14 工程、可立即跑通的候选；其余是视觉基准、单层水面或商业插件。Flat Kit 仍是后续候选（未购买）。
 - 付费：MK $59.90、Flat Kit $39.90、SW2 $35；Sumi-e 免费 MIT。
-- 下一步：用户视觉筛选 1–2 个方向；之后才在原工程运行、迁移、应用。Sumi-e 已获选开始复现。
+- 下一步：用户视觉筛选 1–2 个方向；Sumi-e 已获选并完成复现（见 `../SumiE/`）。第二轮调查已完成，见下节。
+
+## 第二轮（2026-12-12 完成）
+
+- 范围：SIGGRAPH 相关实现、Unity 技术美术社区、GitHub 独立项目、非 Unity 专业项目；不局限 Asset Store。
+- 流程：14 个发现 → 校验 13 → 选出 5 个；6 个唯一候选 + 2 个重复条目被排除。只查作者画面与资料，未 clone/下载工程、未安装 Unity、未跑构建；作者图片/GIF 已下载到 `images/08–12`，供本地/云盘评审。
+- 新增候选（全部 MIT 代码，页面 `round2.html`）：
+  1. WaterColorFilter（nobnak）— Unity 2022.3 / Built-in / PPv2，屏幕空间水彩；与 11days 最近。
+  2. CIPR（sacshadow）— Unity 2019.1 / Built-in，水墨 shader 系列（勾线/皴擦/渲染），俯视院落预览。
+  3. Summer Cycle（StarKnightt）— Three.js 完整游戏源码，cel + 墨线 + Kuwahara，画面上限参照。
+  4. Kamakura Shaders（Kayac）— Unity 5.6 时代 / Built-in，NPR shader 套件，同模型多风格对照；示例角色 CC-BY-SA。
+  5. Clay Shader（Joe Binns）— Unity 2021.3 / URP 12，黏土材质，未烘焙、性能重。
+- 排除：Madumpa（无许可证）、JTRP（UTS2/Unity-Chan 许可）、Acerola 后处理（无 demo、与已停止的自研滤镜重叠）、StyleBlit（无许可证、图像空间）、UE5 后处理（非 Unity）、Unity 6 像素等距管线（占位美术）。
+- 数据：`round2.json`（discovered / verified / report / verifyNotes）。
+- 口径：不使用百分比；贡献判断为定性，作者画面未逐帧核对。
 
 作者图片/视频来自各候选链接；仅内部评审，不再分发，版权归原作者/发行商。
 
