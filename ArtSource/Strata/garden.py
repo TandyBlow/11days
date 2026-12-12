@@ -42,7 +42,7 @@ def flowers(q,scale,col):
         for k in range(5):
             b=k*math.tau/5
             cushion(core+Vector((math.cos(b),.55*math.sin(b),.74*math.sin(b)))*scale*.084,.069*scale,col)
-for key in ['West_Back','West_Scarp','West_Spur','West_Toe','WestCloven','Spur_Lip','Saddle','North_Left','Summit','North_Right','East_Crown','East_Shelf','East_Point']:
+for key in ['West_Back','West_Scarp','West_Spur','West_Toe','WestCloven','WestSkirt','Spur_Lip','Saddle','North_Left','Summit','North_Right','East_Crown','East_Shelf','East_Point']:
     rock=bpy.data.objects[key]
     vs=[];fs=[];idx=[]
     pts=geo[key]
@@ -53,11 +53,17 @@ for key in ['West_Back','West_Scarp','West_Spur','West_Toe','WestCloven','Spur_L
         x,y=[uniform(lower[i],upper[i]) for i in range(2)]
         hit,p,n,_=rock.ray_cast((x,y,11),(0,0,-1))
         if not hit or n.z<.52 or p.z<upper[2]*.74: continue
-        size=uniform(.67,1.14) if key not in ['East_Point','West_Toe','Spur_Lip'] else uniform(.51,.85)
+        size=uniform(.68,1.16) if key not in ['East_Point','West_Toe','Spur_Lip'] else uniform(.51,.85)
         if any((q-p).length<(size+r)*.57 for q,r in centres): continue
         if key in ('West_Spur','Spur_Lip') and x>-8.15: continue
-        if key=='East_Crown' and y<12.25: continue
+        if key=='East_Crown' and y<11.65: continue
         if key=='WestCloven' and x<-12: size*=1.35
+        if key=='West_Scarp' and y<7.6: continue
+        if key=='North_Right' and x<5.73: size*=.74
+        if key=='WestSkirt':
+            if x>-12.6 or y<-.5: continue
+            size*=.78
+        if key=='East_Point' and y<-.4: size*=1.24
         centres.append((p,size))
         cushion(p,size*.78,0)
         for j in range(6):
@@ -81,6 +87,12 @@ for key in ['West_Back','West_Scarp','West_Spur','West_Toe','WestCloven','Spur_L
             if j%2==0:
                 leaves(q+Vector((-.11,-.22,.15))*size,size*.44,6,tone)
     if not vs: continue
+    if key in ('West_Back','WestCloven','Summit','East_Shelf','East_Crown','Saddle'):
+        # Accent flowers at the front lip of a crown, picked by exposure.
+        p,size=max(centres,key=lambda e:e[0].z-.78*e[0].y)
+        for j in range(3):
+            a=j*2.4
+            flowers(p+Vector((.26*math.cos(a),-.705,.66+.2*math.sin(a)))*size,size*1.19,[4,6,5][j])
     mesh=bpy.data.meshes.new('Scrub_'+key)
     mesh.from_pydata(vs,[],fs)
     for material in palette: mesh.materials.append(material)
@@ -103,6 +115,20 @@ for rock in rocks:
         if any(ob.ray_cast((x,y,10),(0,0,-1),distance=10-p.z)[0] for ob in rocks): continue
         leaves(p-Vector((0,0,.054)),uniform(.16,.39),rng.randint(5,10),rng.choice([1,2,2]))
         if rng.random()<.055: flowers(p+Vector((0,0,.235)),.55,5)
+# Loose meadow borders and small chalk daisies outside the buildable grid.
+cells=np.argwhere(np.load(out/'Fit/buildable.npy'))
+ax,ay=cells.T*.2-np.array([[4],[12.4]])
+mx=-4.4+.93*(ax-ay)/math.sqrt(2)
+my=-4.8+.93*(ax+ay)/math.sqrt(2)
+for x0,y0 in [(-9.8,-1),(-7.6,-9.4),(-3.45,-14.8),(2.2,-14.2),(6.8,-8.6),(9,-4.6),(5.8,6.4),(2.1,13.5),(-1.8,11.3)]:
+    for j in range(21):
+        x,y=rng.gauss(x0,.55),rng.gauss(y0,.41)
+        if np.min((mx-x)**2+(my-y)**2)<.7: continue
+        ok,p,_,_=meadow.ray_cast((x,y,9),(0,0,-1))
+        if not ok or p.z<.6: continue
+        if any(ob.ray_cast((x,y,10),(0,0,-1),distance=10-p.z)[0] for ob in rocks): continue
+        leaves(p-Vector((0,0,.036)),uniform(.115,.265),6,rng.choice([1,2,2]))
+        if j%5==0: flowers(p+Vector((0,0,.14)),.55,5)
 mesh=bpy.data.meshes.new('Scrub_Foothills')
 mesh.from_pydata(vs,[],fs)
 for material in palette: mesh.materials.append(material)

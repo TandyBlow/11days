@@ -1,0 +1,86 @@
+﻿using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using ElevenDays.Strata;
+using System.IO;
+using System.Linq;
+
+[InitializeOnLoad]
+public class PreviewBatch
+{
+    static PreviewBatch()
+    {
+        EditorApplication.playModeStateChanged += Ready;
+    }
+    public static void Run()
+    {
+        if (!Application.isBatchMode) throw new System.Exception("Batch verification only");
+        EditorSceneManager.OpenScene(Showcase.ScenePath);
+        EditorApplication.isPlaying = true;
+    }
+    static void Ready(PlayModeStateChange state)
+    {
+        if (!Application.isBatchMode || state!=PlayModeStateChange.EnteredPlayMode) return;
+        EditorApplication.delayCall += Check;
+    }
+    static void Check()
+    {
+        try
+        {
+            var c=Camera.main;
+            var v=c.GetComponent<IslandView>();
+            Debug.Log($"CHECK {Application.isPlaying} {Object.FindObjectsOfType<MeshCollider>().Length} colliders {Object.FindObjectsOfType<MeshFilter>().Sum(m=>m.sharedMesh.triangles.Length/3)} tris");
+            Physics.SyncTransforms();
+            if (!Physics.Raycast(new Vector3(0,20,0),Vector3.down,out var hit)) throw new System.Exception("No floor");
+            Debug.Log($"HIT {hit.collider.name} {hit.point}");
+            var mask=File.ReadAllBytes("buildable.npy");
+            if (mask.Length<13000 || mask[0]!=147 || mask[6]!=1) throw new System.Exception("Invalid mask format");
+            int start=10+mask[8]+mask[9]*256;
+            int cells=0, errors=0;
+            float lo=100,hi=-100;
+            for(int i=0;i<100;i++) for(int j=0;j<130;j++)
+            {
+                if(mask[start+i*130+j]==0) continue;
+                ++cells;
+                for(int u=0;u<5;u++) for(int w=0;w<5;w++)
+                {
+                    float a=.2f*(i+.25f*u)-4, b=.2f*(j+.25f*w)-12.4f;
+                    var point=new Vector3(-4.4f+.93f*(a-b)/Mathf.Sqrt(2),20,-4.8f+.93f*(a+b)/Mathf.Sqrt(2));
+                    if(!Physics.Raycast(point,Vector3.down,out var h) || h.collider.name!="Terrace" || Mathf.Abs(h.point.y-.75f)>.04f) ++errors;
+                    lo=Mathf.Min(lo,h.point.y); hi=Mathf.Max(hi,h.point.y);
+                }
+            }
+            Debug.Log($"GRID {cells} cells {errors} bad samples range {lo} to {hi}");
+            if(cells!=5065 || errors!=0) throw new System.Exception("Buildable collider test failed");
+            var tr=RenderTexture.GetTemporary(1348,1167,24);
+            c.targetTexture=tr;
+            var tex=new Texture2D(tr.width,tr.height,TextureFormat.RGB24,false);
+            void Snap(string key)
+            {
+                c.Render();
+                RenderTexture.active=tr;
+                tex.ReadPixels(new Rect(0,0,tr.width,tr.height),0,0);
+                tex.Apply();
+                File.WriteAllBytes(key+".png",tex.EncodeToPNG());
+            }
+            v.Concept(); Snap("unity");
+            v.Orbit(); Snap("orbit");
+            c.transform.position=new Vector3(-6,4,-5); c.transform.LookAt(new Vector3(-10,1.55f,0)); Snap("detail");
+            v.ToggleFootprints(); v.Village(); Snap("village");
+            c.targetTexture=null;
+            RenderTexture.active=null;
+            RenderTexture.ReleaseTemporary(tr);
+            tr=RenderTexture.GetTemporary(1600,900,24);
+            c.targetTexture=tr;
+            c.aspect=16f/9;
+            tex=new Texture2D(1600,900,TextureFormat.RGB24,false);
+            Snap("game16");
+            c.targetTexture=null;
+            RenderTexture.active=null;
+            RenderTexture.ReleaseTemporary(tr);
+            EditorApplication.Exit(0);
+        }
+        catch(System.Exception ex) {Debug.LogException(ex);EditorApplication.Exit(2);}
+    }
+}
+

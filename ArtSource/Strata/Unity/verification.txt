@@ -1,0 +1,3 @@
+﻿CHECK True 31 colliders 216159 tris
+HIT Terrace (0.00, 0.75, 0.00)
+GRID 5065 cells 0 bad samples range 0.743589 to 0.7618559

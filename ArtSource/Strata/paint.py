@@ -35,14 +35,27 @@ for key in geo.files:
     uvbox(mesh,geo[key],geo[key+'_tri'])
     m=mottling(x,y,z)
     if key=='Terrace':
+        # Coherent noise in meadow space avoids bands aligned with triangulation.
+        gen=np.random.default_rng(382)
+        m=np.zeros_like(x)
+        for span,amp in [(3.5,.108),(1.13,.078),(.52,.065),(.21,.045)]:
+            i=(x+30)/span
+            j=(y+36)/span
+            u,v=np.int32(i),np.int32(j)
+            a=gen.normal(size=(u.max()+2,v.max()+2))
+            f,g=i-u,j-v
+            m+=amp*((a[u,v]*(1-f)+a[u+1,v]*f)*(1-g)+(a[u,v+1]*(1-f)+a[u+1,v+1]*f)*g)
         lush=np.clip((y+.43*x+10)/17,0,1)
-        rgb=np.stack([1.08+1.38*m-.27*lush,1+.93*m-.16*lush,.94-.4*m+.26*lush],1)
+        rgb=np.stack([1.03+1.3*m-.32*lush,.963+.93*m-.19*lush,.94-.45*m+.26*lush],1)
         rgb+=np.random.default_rng(813).normal(0,.07,(len(z),1))
         # Blend dune sand through dry ochre grass to green blades, preserving linear HDR values.
         weight=np.clip((.653-z+.09*m)*6.5,0,1)*np.clip((-y-.95*x-14.4)*1.6,0,1)
         soil=np.array([.92,.6,.245])[None,:]*(1+m[:,None]*.51)
         soil[z<.17]*=[.83,.74,.74]
         rgb=rgb*(1-weight[:,None])+weight[:,None]*soil/np.array(grass.diffuse_color[:3])
+        intertidal=np.clip((.085-z)*5,0,1)[:,None]
+        stone=(1+m[:,None]*.58)*np.array([.36,.29,.237])
+        rgb=rgb*(1-intertidal)+intertidal*stone/np.array(grass.diffuse_color[:3])
         mesh.polygons.foreach_set('material_index',np.zeros(len(mesh.polygons),'i'))
     else:
         band=np.sin(z*4.6+x*1.4-y*.68+3*m)
@@ -50,7 +63,7 @@ for key in geo.files:
         rgb=np.stack([.72+fade*.32+m,.69+fade*.31+m,.84+fade*.16+m*.74],1)
         rgb+=.055*band[:,None]
         rgb[z<.24]*=[.62,.61,.67]
-    paint(mesh,rgb)
+    paint(mesh,np.maximum(.03,rgb))
 # The water plane keeps a single material. Its packed map derives from 3D tide cuts.
 d=np.load(out/'littoral.npy')
 y,x=np.indices(d.shape)*.08-32
@@ -65,11 +78,11 @@ for span,amp in [(80,.09),(25,.065),(10,.04),(4,.045),(2,.035)]:
     f,g=i-u,j-v
     m+=amp*((a[u,v]*(1-f)+a[u+1,v]*f)*(1-g)+(a[u,v+1]*(1-f)+a[u+1,v+1]*f)*g)
 for _ in range(3): m=(m*2+np.roll(m,1,0)+np.roll(m,-1,0)+np.roll(m,1,1)+np.roll(m,-1,1))/6
-u=np.exp(-d*.49)
-foam=np.clip((.085-abs(d-.18-.46*m))*13,0,1)+np.clip((.09-abs(d-.64-m)) *10,0,1)*np.clip(m*4,0,.75)
+u=np.exp(-d*.385)
+foam=np.clip((.085-abs(d-.18-.46*m))*13,0,1)+np.clip((.098-abs(d-.74-m*1.35)) *11,0,1)*np.clip(.24+m*3.9,0,.85)
 rgba=np.stack([.045+.16*u,.195+.34*u,.415+.105*u,np.ones_like(d)],2)
 rgba[:,:,:3]+=m[:,:,None]*[.066,.23,.28]
-rgba[:,:,:3]+=foam[:,:,None]*[.62,.54,.41]
+rgba[:,:,:3]+=foam[:,:,None]*[.74,.63,.49]
 blend=np.clip((32-np.maximum(abs(x),abs(y)))/6,0,1)
 rgba[:,:,:3]=rgba[:,:,:3]*blend[:,:,None]+(1-blend[:,:,None])*[.045,.195,.415]
 img=bpy.data.images.new('Tidal shallows',800,800,float_buffer=True)
