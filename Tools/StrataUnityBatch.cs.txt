@@ -57,6 +57,7 @@ public class PreviewBatch
             var tex=new Texture2D(tr.width,tr.height,TextureFormat.RGB24,false);
             void Snap(string key)
             {
+                Debug.Log($"SNAP {key} ortho={c.orthographic} size={c.orthographicSize} pos={c.transform.position} rot={c.transform.eulerAngles}");
                 c.Render();
                 RenderTexture.active=tr;
                 tex.ReadPixels(new Rect(0,0,tr.width,tr.height),0,0);
