@@ -26,7 +26,8 @@ public static class R49CQwenCapture
                 }
             }
             if (cam == null) throw new System.Exception("Stage camera not found");
-
+            var cc = cam.GetComponent<CameraController>();
+            if (cc != null) cc.enabled = false;
             var target = go.transform.position;
             var rot = Quaternion.Euler(30f, 0f, 0f);
             cam.transform.SetPositionAndRotation(target - rot * Vector3.forward * 20f, rot);
