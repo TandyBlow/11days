@@ -1,0 +1,22 @@
+{
+  "canvas": [
+    640,
+    800
+  ],
+  "ppu": 500.0,
+  "pivot": [
+    0.5,
+    0.037625
+  ],
+  "ground_anchor_px": [
+    320.0,
+    769.9
+  ],
+  "footprint": 0.85,
+  "kind": "resident02fix",
+  "camera": {
+    "rot_x": 60,
+    "rot_z": 45,
+    "ortho": 1.6
+  }
+}
