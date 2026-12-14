@@ -173,6 +173,8 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        // 序章云层揭示与标题期间不计时
+        if (PrologueBridge.TailActive) return;
         // 晨卡按真实时间倒数；暂停时停表，避免选卡被悄悄跳过
         if (DawnChoicePending)
         {

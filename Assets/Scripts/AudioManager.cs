@@ -43,6 +43,7 @@ public class AudioManager : MonoBehaviour
     private bool musicAIsCurrent = true;
     private float musicFadeToken;
     private string currentMusicName;
+    private bool prologueMute;
     private float pendingMenuMusicDelay;
     private float seaLevel = 0.7f;
     private float birdLevel;
@@ -211,6 +212,14 @@ public class AudioManager : MonoBehaviour
     private void Update()
     {
         UpdatePanelDuck(Time.unscaledDeltaTime);
+        if (prologueMute)
+        {
+            if (musicA != null) musicA.volume = 0f;
+            if (musicB != null) musicB.volume = 0f;
+            if (ambienceSource != null) ambienceSource.volume = 0f;
+            if (ambienceBirds != null) ambienceBirds.volume = 0f;
+            if (ambienceWind != null) ambienceWind.volume = 0f;
+        }
         if (heartbeatSource == null) return;
         heartbeatSource.volume = Mathf.MoveTowards(heartbeatSource.volume, heartbeatTarget, Time.unscaledDeltaTime * 0.5f);
         heartbeatSource.pitch = Mathf.MoveTowards(heartbeatSource.pitch, heartbeatPitchTarget, Time.unscaledDeltaTime * 0.1f);
@@ -255,6 +264,43 @@ public class AudioManager : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ sfx
+    // 序章下潜：菜单音乐与环境声让位给 Dive / ShoreLoop
+    public static void BeginPrologueMute()
+    {
+        if (Instance != null) Instance.BeginPrologueMuteInternal();
+    }
+
+    private void BeginPrologueMuteInternal()
+    {
+        if (prologueMute) return;
+        prologueMute = true;
+        StartCoroutine(PrologueMuteRoutine(0.7f));
+    }
+
+    private IEnumerator PrologueMuteRoutine(float fade)
+    {
+        float t = 0f;
+        float mA = musicA.volume, mB = musicB.volume, aS = ambienceSource.volume, aB = ambienceBirds.volume, aW = ambienceWind.volume;
+        while (t < fade)
+        {
+            t += Time.unscaledDeltaTime;
+            float k = 1f - Mathf.Clamp01(t / fade);
+            musicA.volume = mA * k;
+            musicB.volume = mB * k;
+            ambienceSource.volume = aS * k;
+            ambienceBirds.volume = aB * k;
+            ambienceWind.volume = aW * k;
+            yield return null;
+        }
+        musicA.Stop();
+        musicB.Stop();
+        ambienceSource.Stop();
+        ambienceBirds.Stop();
+        ambienceWind.Stop();
+        currentMusicName = null;
+        pendingMenuMusicDelay = 0f;
+    }
+
     public static void PlaySfx(string clipName, float volume = 1f, float pitch = 1f)
     {
         if (Instance != null) Instance.PlaySfxInternal(clipName, volume, pitch);
@@ -393,6 +439,7 @@ public class AudioManager : MonoBehaviour
     {
         HookButtons();
         string name = scene.name;
+        if (prologueMute && name != "MainMenu_Waterline") prologueMute = false;
         if (name != "MainMenu_Waterline") ResetWaterlinePanelDuck();
         if (name == "MainMenu" || name == "SplashScene" || name == "MainMenu_Waterline")
         {
@@ -441,7 +488,7 @@ public class AudioManager : MonoBehaviour
 
     private void HandleDayStart(int day)
     {
-        PlaySfxInternal("day_start", 0.55f, 1f);
+        if (!PrologueBridge.SessionActive) PlaySfxInternal("day_start", 0.55f, 1f);
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale) return;
         SetAmbienceForDay(day);
         PlayMusicInternal(day >= 6 ? "music_unease_real" : "music_day_real", 2.0f);

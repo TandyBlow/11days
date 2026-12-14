@@ -178,6 +178,7 @@ public class BuildingInstance : MonoBehaviour
         // 只有 Normal 且晨卡已结束才跑经济；换日/建造/终局期间停止售卖、生长与施工
         GameManager gm = GameManager.Instance;
         if (gm != null && (gm.CurrentState != GameState.Normal || gm.DawnChoicePending)) return;
+        if (PrologueBridge.TailActive) return;
 
         if (IsUnderConstruction)
         {

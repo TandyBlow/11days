@@ -34,6 +34,10 @@ public class BuildManager : MonoBehaviour
     private GridSystem grid; 
     private bool isInBuildMode = false;
     private BuildingData selectedBuilding;
+    public bool InBuildMode => isInBuildMode;
+    public BuildingData SelectedBuilding => selectedBuilding;
+    public bool HasPreview => previewObject != null;
+    public static event System.Action RoadPlaced;
 
     private GameObject previewObject; // 用于存放半透明的预览建筑
     private Vector2Int previewPosition; // 预览建筑所在的网格坐标
@@ -321,6 +325,7 @@ public class BuildManager : MonoBehaviour
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
         EconomyMath.InvalidateLocalDemand();
+        if (placingBuilding.buildingType == BuildingType.Road) RoadPlaced?.Invoke();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
         // 道路连续铺设：留在建造模式，下一帧虚影会跟着光标重新出现
