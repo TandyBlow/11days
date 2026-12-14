@@ -3,7 +3,7 @@ Shader "Waterline/Char"
     Properties
     {
         _MainTex ("Character", 2D) = "white" {}
-        _SwayAmp ("Sway Amp", Float) = 0.09
+        _SwayAmp ("Sway Amp", Float) = 1
         _Fade ("Fade", Range(0,1)) = 1
         _Tint ("Tint", Color) = (1,1,1,1)
     }
@@ -29,6 +29,8 @@ Shader "Waterline/Char"
             {
                 float4 vertex : POSITION;
                 float2 texcoord : TEXCOORD0;
+                float2 motion : TEXCOORD1;
+                float2 phase : TEXCOORD2;
                 fixed4 color : COLOR;
             };
 
@@ -42,15 +44,34 @@ Shader "Waterline/Char"
             v2f vert (appdata_t v)
             {
                 v2f o;
-                float w = saturate(v.color.r + v.color.g * 0.8);
-                float ph = v.color.a * 6.2831853;
+                float wh = v.color.r;
+                float ws = v.color.g;
+                float wl = v.color.b;
+                float wb = v.motion.x;
+                float wlean = v.motion.y;
+                float phH = v.phase.x * 6.2831853;
+                float phS = v.phase.y * 6.2831853;
                 float t = _WTime;
-                float s1 = sin(t * 0.9 + ph);
-                float s2 = sin(t * 1.53 + ph * 1.7);
-                float dx = (s1 * 0.7 + s2 * 0.3) * _SwayAmp * w;
-                float dy = (cos(t * 0.7 + ph * 0.8) * 0.35 + 0.15) * _SwayAmp * w * 0.55;
-                v.vertex.x += dx;
-                v.vertex.y += dy;
+
+                float breathe = sin(t * 1.366 + 0.35 * sin(t * 0.21)) * 0.030;
+                float lean = sin(t * 0.748 + 0.4) * 0.055;
+
+                float2 d = 0;
+                // 发梢：慢摆 + 次频，相位按股分散
+                d.x += (sin(t * 0.92 + phH * 1.37) * 0.72 + sin(t * 1.57 + phH * 0.61) * 0.28) * 0.105 * wh;
+                d.y += (cos(t * 0.71 + phH * 1.11) * 0.40 + 0.10) * 0.058 * wh;
+                // 裙摆：更慢，横向为主
+                d.x += sin(t * 0.61 + phS * 1.2 + 1.1) * 0.082 * ws;
+                d.y += (cos(t * 0.83 + phS * 0.8) * 0.50 + 0.12) * 0.036 * ws;
+                // 腿脚：滞后，向脚端
+                d.x += sin(t * 0.47 - phH * 0.4 - 0.6) * 0.060 * wl;
+                d.y += cos(t * 0.53 - phS * 0.3 - 0.9) * 0.050 * wl;
+                // 呼吸与上身慢摆
+                d.y += breathe * wb;
+                d.x += lean * wlean;
+
+                v.vertex.x += d.x * _SwayAmp;
+                v.vertex.y += d.y * _SwayAmp;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.texcoord;
                 o.color = v.color;

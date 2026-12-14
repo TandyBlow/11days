@@ -117,6 +117,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
     private bool prepared;
     private float finishAt = -1f;
     private int exitCode;
+    private EventSystem es;
 
     private RectTransform cursor;
     private Vector2 cursorPos;
@@ -168,6 +169,8 @@ public class WaterlineCaptureDriver : MonoBehaviour
             }
             if (menu.IntroTime < 1.35f) return;
             prepared = true;
+            es = EventSystem.current;
+            if (es != null) es.enabled = false;
             BuildSteps();
             stepAt = now;
         }
@@ -212,9 +215,14 @@ public class WaterlineCaptureDriver : MonoBehaviour
             case "noveo":
             case "noevo": BuildNoUiVideo(); break;
             case "interaction": BuildInteraction(); break;
-            case "perf": BuildPerf(); break;
+            case "perf": BuildPerf(false); break;
+            case "perfhover": BuildPerf(true); break;
             case "continue": BuildContinue(); break;
             case "newgame": BuildNewGame(); break;
+            case "bubble": BuildBubble(); break;
+            case "anim": BuildAnim(); break;
+            case "wide": BuildWide(); break;
+            case "panels": BuildPanels(); break;
             default: BuildStills(); break;
         }
         Log("steps " + steps.Count);
@@ -227,20 +235,111 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
         Add(0.7f, () => Capture("menu_" + state + "_hover_1920.png"));
         Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, false));
-        Add(0.9f, () => menu.SelectButton(state == "none" ? 1 : 0, true));
+        Add(0.05f, () => SetEs(true));
+        Add(0.05f, () => menu.SelectButton(state == "none" ? 1 : 0, true));
         Add(0.7f, () => Capture("menu_" + state + "_key_1920.png"));
         Add(0.05f, () => menu.SelectButton(state == "none" ? 1 : 0, false));
+        Add(0.05f, () => SetEs(false));
         Add(1.0f, () => SetAspect(1280, 720));
         Add(0.25f, () => Capture("menu_" + state + "_1280.png"));
         Add(0.05f, () => SetAspect(2560, 1080));
         Add(0.25f, () => Capture("menu_" + state + "_2560.png"));
         Add(0.05f, () => SetAspect(1920, 1080));
-        Add(0.05f, () => menu.ClickButton(3));
+        Add(0.05f, () => menu.OpenSettingsPanel());
         Add(0.8f, () => Capture("menu_" + state + "_settings_1920.png"));
         Add(0.05f, () => menu.ClosePanels());
-        Add(0.05f, () => menu.ClickButton(5));
+        Add(0.05f, () => menu.OpenHelpPanel());
+        Add(0.8f, () => Capture("menu_" + state + "_help_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+        Add(0.05f, () => menu.OpenCreditsPanel());
         Add(0.8f, () => Capture("menu_" + state + "_credits_1920.png"));
         Add(0.05f, () => menu.ClosePanels());
+        Add(0.05f, () => menu.OpenQuitConfirm());
+        Add(0.8f, () => Capture("menu_" + state + "_confirm_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+    }
+
+    private void BuildBubble()
+    {
+        int index = state == "none" ? 1 : 0;
+        Add(0.2f, () => SetAspect(1920, 1080));
+        Add(0.2f, () => menu.HoverButton(index, true));
+        Add(0.05f, () => Capture("bubble_enter_005.png"));
+        Add(0.05f, () => Capture("bubble_enter_010.png"));
+        Add(0.08f, () => Capture("bubble_enter_018.png"));
+        Add(0.10f, () => Capture("bubble_enter_028.png"));
+        Add(0.30f, () => Capture("bubble_enter_058.png"));
+        Add(1.20f, () => Capture("bubble_hold_a.png"));
+        Add(1.70f, () => Capture("bubble_hold_b.png"));
+        Add(0.05f, () => CaptureBackdrop("bubble_backdrop.png"));
+        Add(0.05f, () => menu.HoverButton(index, false));
+        Add(0.08f, () => Capture("bubble_exit_008.png"));
+        Add(0.16f, () => Capture("bubble_exit_024.png"));
+        Add(0.36f, () => Capture("bubble_exit_060.png"));
+        Add(0.30f, () => Capture("bubble_exit_090.png"));
+        Add(0.30f, () => menu.BurstButton(index));
+        Add(0.04f, () => Capture("bubble_burst_004.png"));
+        Add(0.10f, () => Capture("bubble_burst_014.png"));
+        Add(0.18f, () => Capture("bubble_burst_032.png"));
+        Add(0.28f, () => Capture("bubble_burst_060.png"));
+        Add(0.4f, () => menu.ClosePanels());
+
+        // 快速扫过：不应残留
+        Add(0.3f, () => menu.HoverButton(2, true));
+        Add(0.08f, () => menu.HoverButton(2, false));
+        Add(0.02f, () => menu.HoverButton(3, true));
+        Add(0.08f, () => menu.HoverButton(3, false));
+        Add(0.02f, () => menu.HoverButton(4, true));
+        Add(0.08f, () => menu.HoverButton(4, false));
+        Add(0.02f, () => menu.HoverButton(1, true));
+        Add(0.10f, () => menu.HoverButton(1, false));
+        Add(0.10f, () => menu.HoverButton(0, true));
+        Add(0.10f, () => menu.HoverButton(0, false));
+        Add(0.6f, () => Capture("bubble_after_sweep.png"));
+    }
+
+    private void BuildAnim()
+    {
+        Add(0.2f, () => SetAspect(1920, 1080));
+        Add(0.2f, () => { menu.SetUiVisible(false); menu.SetTitleVisible(false); });
+        Add(0.8f, () => { });
+        for (int i = 0; i < 16; i++)
+        {
+            int frame = i;
+            Add(i == 0 ? 0f : 0.6f, () => Capture("anim_" + frame.ToString("00") + ".png"));
+        }
+        Add(1.0f, () => { menu.SetUiVisible(true); menu.SetTitleVisible(true); });
+    }
+
+    private void BuildWide()
+    {
+        Add(0.2f, () => SetAspect(2560, 1080));
+        Add(0.25f, () => Capture("wide_" + state + "_2560.png"));
+        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
+        Add(0.8f, () => Capture("wide_" + state + "_hover_2560.png"));
+        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, false));
+        Add(0.05f, () => SetAspect(1920, 1080));
+        Add(0.25f, () => Capture("wide_" + state + "_1920.png"));
+    }
+
+    private void BuildPanels()
+    {
+        Add(0.2f, () => SetAspect(1920, 1080));
+        Add(0.2f, () => menu.OpenSettingsPanel());
+        Add(0.9f, () => Capture("panel_settings_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+        Add(0.2f, () => menu.OpenHelpPanel());
+        Add(0.9f, () => Capture("panel_help_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+        Add(0.2f, () => menu.OpenCreditsPanel());
+        Add(0.9f, () => Capture("panel_credits_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+        Add(0.2f, () => menu.OpenQuitConfirm());
+        Add(0.9f, () => Capture("panel_confirm_1920.png"));
+        Add(0.05f, () => menu.ClosePanels());
+        Add(0.3f, () => menu.OpenSettingsPanel());
+        Add(0.35f, () => menu.ClosePanels());
+        Add(0.05f, () => Capture("panel_after_close_1920.png"));
     }
 
     private void BuildNoUiVideo()
@@ -262,13 +361,23 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.2f, () => menu.HoverButton(1, false));
         HoverTo(3, 0.8f);
         Add(0.2f, () => menu.ClickButton(3));
-        Add(1.8f, () => menu.ClosePanels());
+        Add(1.8f, () => menu.ClosePanelsAnimated());
         HoverTo(2, 0.8f);
         Add(0.2f, () => menu.ClickButton(2));
-        Add(1.8f, () => menu.ClosePanels());
+        Add(1.8f, () => menu.ClosePanelsAnimated());
         HoverTo(5, 0.8f);
         Add(0.2f, () => menu.ClickButton(5));
-        Add(1.8f, () => menu.ClosePanels());
+        Add(1.8f, () => menu.ClosePanelsAnimated());
+        HoverTo(4, 0.8f);
+        Add(0.2f, () => menu.ClickButton(4));
+        Add(1.8f, () => menu.ClosePanelsAnimated());
+        HoverTo(1, 0.8f);
+        Add(0.2f, () => menu.ClickButton(1));
+        Add(1.8f, () => menu.ClosePanelsAnimated());
+        Add(0.1f, () => SetEs(true));
+        Add(0.4f, () => menu.SelectButton(first, true));
+        Add(1.0f, () => menu.SelectButton(first, false));
+        Add(0.1f, () => SetEs(false));
         HoverTo(0, 1.2f);
         Add(0.2f, () => menu.HoverButton(0, false));
         Add(0.4f, () => SetCursorVisible(false));
@@ -293,6 +402,10 @@ public class WaterlineCaptureDriver : MonoBehaviour
     {
         Add(0.2f, () => SetAspect(1920, 1080));
         Add(0.2f, () => menu.ClickButton(1));
+        Add(0.3f, () =>
+        {
+            menu.ConfirmNewGame();
+        });
         Add(0f, () => Log("waiting game scene"),
             () => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null);
         Add(2.0f, () =>
@@ -315,9 +428,14 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(hold, () => { });
     }
 
-    private void BuildPerf()
+    private void BuildPerf(bool hover)
     {
         Add(0.3f, () => SetAspect(1920, 1080));
+        if (hover)
+        {
+            Add(0.2f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
+            Add(0.6f, () => { });
+        }
         Add(2.0f, () =>
         {
             perfRt = new RenderTexture(1920, 1080, 24);
@@ -328,7 +446,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
             gcHeapStart = GC.GetTotalMemory(false);
             ftSum = 0f; ftMax = 0f; ftMin = 999f; ftCount = 0; gcSum = 0;
             perfActive = true;
-            Log("perf start rt=" + perfRt.width + "x" + perfRt.height + " vsync=" + QualitySettings.vSyncCount);
+            Log("perf start rt=" + perfRt.width + "x" + perfRt.height + " vsync=" + QualitySettings.vSyncCount + " hover=" + hover);
         });
         Add(10f, () =>
         {
@@ -344,6 +462,11 @@ public class WaterlineCaptureDriver : MonoBehaviour
                 Destroy(perfRt);
             }
         });
+    }
+
+    private void SetEs(bool on)
+    {
+        if (es != null) es.enabled = on;
     }
 
     private void Add(float delay, Action action, Func<bool> until = null)
@@ -412,6 +535,21 @@ public class WaterlineCaptureDriver : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) { Log("no main camera"); return; }
         CaptureCamera(cam, 1920, 1080, Path.Combine(outDir, file));
+    }
+
+    private void CaptureBackdrop(string file)
+    {
+        var tex = menu != null && menu.Backdrop != null ? menu.Backdrop.Texture : null;
+        if (tex == null) { Log("no backdrop"); return; }
+        var prev = RenderTexture.active;
+        RenderTexture.active = tex;
+        var read = new Texture2D(tex.width, tex.height, TextureFormat.RGB24, false);
+        read.ReadPixels(new Rect(0, 0, tex.width, tex.height), 0, 0);
+        read.Apply();
+        File.WriteAllBytes(Path.Combine(outDir, file), read.EncodeToPNG());
+        RenderTexture.active = prev;
+        Destroy(read);
+        Log("capture " + file + " rt=" + tex.width + "x" + tex.height);
     }
 
     private void CaptureCamera(Camera cam, int w, int h, string path)

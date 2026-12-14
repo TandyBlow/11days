@@ -60,6 +60,7 @@ public static class WaterlineMenuEditor
         Configure("bg_wide", false, true, false, 4096);
         Configure("char_above", true, true, false, 2048);
         Configure("char_above_weights", true, false, true, 2048);
+        Configure("char_motion", true, false, true, 2048);
         Configure("flow_mask", true, false, false, 4096);
         Configure("title", true, true, false, 2048);
         ConfigureSprite("dot_soft");

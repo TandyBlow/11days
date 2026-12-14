@@ -42,16 +42,20 @@ public static class WaterlineField
         return mesh;
     }
 
-    public static Mesh Grid(float width, float height, int cols, int rows, Texture2D weights)
+    public static Mesh Grid(float width, float height, int cols, int rows, Texture2D weights, Texture2D motion)
     {
         var mesh = new Mesh { name = "WaterlineCharGrid" };
         int vx = cols + 1;
         int vy = rows + 1;
         var vertices = new Vector3[vx * vy];
         var uvs = new Vector2[vx * vy];
+        var uv2 = new Vector2[vx * vy];
+        var uv3 = new Vector2[vx * vy];
         var colors = new Color[vx * vy];
         int texW = weights != null ? weights.width : 1;
         int texH = weights != null ? weights.height : 1;
+        int motW = motion != null ? motion.width : 1;
+        int motH = motion != null ? motion.height : 1;
 
         for (int row = 0; row < vy; row++)
         {
@@ -62,15 +66,23 @@ public static class WaterlineField
                 int idx = row * vx + col;
                 vertices[idx] = new Vector3((u - 0.5f) * width, (v - 0.5f) * height, 0f);
                 uvs[idx] = new Vector2(u, v);
-                Color w = Color.white;
+                Color w = Color.black;
+                Color m = Color.black;
                 if (weights != null)
                 {
                     int px = Mathf.Clamp(Mathf.RoundToInt(u * (texW - 1)), 0, texW - 1);
                     int py = Mathf.Clamp(Mathf.RoundToInt(v * (texH - 1)), 0, texH - 1);
                     w = weights.GetPixel(px, py);
                 }
-                float phase = 0.5f + 0.5f * Mathf.Sin((u * 2.1f + v * 1.3f) * Mathf.PI);
-                colors[idx] = new Color(w.r, w.g, w.b, phase);
+                if (motion != null)
+                {
+                    int px = Mathf.Clamp(Mathf.RoundToInt(u * (motW - 1)), 0, motW - 1);
+                    int py = Mathf.Clamp(Mathf.RoundToInt(v * (motH - 1)), 0, motH - 1);
+                    m = motion.GetPixel(px, py);
+                }
+                colors[idx] = new Color(w.r, w.g, w.b, 1f);
+                uv2[idx] = new Vector2(m.r, m.g);
+                uv3[idx] = new Vector2(m.b, m.a);
             }
         }
 
@@ -92,6 +104,8 @@ public static class WaterlineField
 
         mesh.vertices = vertices;
         mesh.uv = uvs;
+        mesh.uv2 = uv2;
+        mesh.uv3 = uv3;
         mesh.colors = colors;
         mesh.triangles = triangles;
         mesh.bounds = new Bounds(Vector3.zero, new Vector3(width + 2f, height + 2f, 1f));

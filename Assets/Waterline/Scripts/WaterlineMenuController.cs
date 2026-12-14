@@ -25,13 +25,22 @@ public class WaterlineMenuController : MonoBehaviour
     private Canvas canvas;
     private RectTransform canvasRect;
     private GameObject uiRoot;
+    private GameObject menuRoot;
+    private CanvasGroup menuGroup;
+    private RectTransform panelLayer;
+    private WaterlinePanels panels;
+    private WaterlineBackdrop backdrop;
     private Image fade;
     private GameObject charObj;
     private GameObject titleObj;
     private Material charMat;
     private Material titleMat;
+    private Material titleGlowMat;
+    private Material titleGlowMat2;
     private Vector3 charHome;
     private Vector3 titleHome;
+    private float dim;
+    private float dimTarget;
 
     private WaterlineButton continueButton;
     private WaterlineButton newButton;
@@ -39,7 +48,6 @@ public class WaterlineMenuController : MonoBehaviour
     private readonly List<WaterlineButton> allButtons = new List<WaterlineButton>();
     private WaterlineButton creditsButton;
 
-    private GameObject creditsRoot;
     private bool hasSave;
     private bool ngplus;
     private int savedDay;
@@ -52,14 +60,18 @@ public class WaterlineMenuController : MonoBehaviour
     public Camera Cam => cam;
     public Canvas UiCanvas => canvas;
     public RectTransform UiRootRect => canvasRect;
+    public WaterlineBackdrop Backdrop => backdrop;
 
     private void Awake()
     {
         ApplyTestIsolation();
         ResolveCamera();
+        backdrop = gameObject.AddComponent<WaterlineBackdrop>();
         BuildWorld();
         BuildCanvas();
         BuildMenu();
+        panels = gameObject.AddComponent<WaterlinePanels>();
+        panels.Init(canvas, panelLayer, OnDimChanged);
         if (fade != null) fade.transform.SetAsLastSibling();
         ApplySaveState();
         Shader.SetGlobalFloat("_WaterY", WaterlineField.WaterlineY);
@@ -75,8 +87,9 @@ public class WaterlineMenuController : MonoBehaviour
 
         if (charObj != null)
         {
-            float bob = Mathf.Sin(t * Mathf.PI * 2f / 7.2f) * 0.05f;
-            charObj.transform.position = charHome + new Vector3(0f, bob, 0f);
+            float bob = Mathf.Sin(t * Mathf.PI * 2f / 9.5f) * 0.022f;
+            float drift = Mathf.Sin(t * Mathf.PI * 2f / 13.0f) * 0.010f;
+            charObj.transform.position = charHome + new Vector3(drift, bob, 0f);
         }
         if (titleObj != null)
         {
@@ -84,14 +97,29 @@ public class WaterlineMenuController : MonoBehaviour
             titleObj.transform.position = titleHome + new Vector3(0f, bob, 0f);
         }
 
+        dim = Mathf.MoveTowards(dim, dimTarget, dt * 5f);
+        if (menuGroup != null) menuGroup.alpha = 1f - dim;
+
         introTime += dt;
         float intro = Mathf.Clamp01(introTime / 0.9f);
         if (fade != null) fade.color = new Color(0f, 0f, 0f, 1f - intro * intro * (3f - 2f * intro));
         if (titleMat != null)
         {
             float k = Mathf.Clamp01(introTime / 1.2f);
-            titleMat.SetFloat("_Fade", k * k * (3f - 2f * k));
+            float tf = k * k * (3f - 2f * k) * (1f - dim);
+            titleMat.SetFloat("_Fade", tf);
+            if (titleGlowMat != null)
+                titleGlowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.42f * tf));
+            if (titleGlowMat2 != null)
+                titleGlowMat2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.26f * tf));
         }
+
+        bool anyBubble = false;
+        for (int i = 0; i < allButtons.Count; i++)
+        {
+            if (allButtons[i].BubbleVisible) { anyBubble = true; break; }
+        }
+        if (backdrop != null) backdrop.SetActive(anyBubble);
 
         if (exiting && !loadStarted)
         {
@@ -114,6 +142,11 @@ public class WaterlineMenuController : MonoBehaviour
             var first = continueButton != null && continueButton.Button.interactable ? continueButton : newButton;
             if (first != null && !blockMenu) EventSystem.current.SetSelectedGameObject(first.gameObject);
         }
+    }
+
+    private void OnDimChanged(bool on)
+    {
+        dimTarget = on ? 1f : 0f;
     }
 
     private void LateUpdate()
@@ -142,6 +175,30 @@ public class WaterlineMenuController : MonoBehaviour
         catch (Exception e)
         {
             Debug.LogWarning("[Waterline] test state read failed: " + e.Message);
+        }
+#else
+        try
+        {
+            var args = Environment.GetCommandLineArgs();
+            string dir = null;
+            bool testMode = false;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == "-wlSaveDir") dir = args[i + 1];
+                else if (args[i] == "-wlMode") testMode = true;
+            }
+            string exeDir = Path.GetDirectoryName(Application.dataPath);
+            bool testBuild = exeDir != null && File.Exists(Path.Combine(exeDir, "waterline_test_build.txt"));
+            if (!string.IsNullOrEmpty(dir)) SaveManager.BeginIsolation(dir, true);
+            else if (testMode || testBuild)
+            {
+                SaveManager.IsolationFailed = true;
+                Debug.LogError("[Waterline] player test has no -wlSaveDir; save access blocked.");
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[Waterline] player isolation failed: " + e.Message);
         }
 #endif
     }
@@ -178,21 +235,24 @@ public class WaterlineMenuController : MonoBehaviour
         }
         var bg = WaterlineField.RendererObject("Background", WaterlineField.Quad(25.6f, 10.8f), bgMat, -1000, transform);
         bg.transform.position = new Vector3(0f, 0f, 0.2f);
+        bg.layer = WaterlineBackdrop.Layer;
 
         var charTex = WaterlineField.LoadTexture("char_above");
         var weightTex = WaterlineField.LoadTexture("char_above_weights");
+        var motionTex = WaterlineField.LoadTexture("char_motion");
         charMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineChar"));
         if (charMat != null)
         {
             charMat.SetTexture("_MainTex", charTex);
-            charMat.SetFloat("_SwayAmp", 0.08f);
+            charMat.SetFloat("_SwayAmp", 1f);
             charMat.SetFloat("_Fade", 1f);
             charMat.SetColor("_Tint", Color.white);
         }
         float charW = 1671f * WaterlineField.Unit;
         float charH = 280f * WaterlineField.Unit;
-        var charMesh = WaterlineField.Grid(charW, charH, 417, 70, weightTex);
+        var charMesh = WaterlineField.Grid(charW, charH, 417, 70, weightTex, motionTex);
         charObj = WaterlineField.RendererObject("Character", charMesh, charMat, 10, transform);
+        charObj.layer = WaterlineBackdrop.Layer;
         charHome = new Vector3(0f, WaterlineField.WorldY(390f), 0f);
         charObj.transform.position = charHome;
 
@@ -209,13 +269,38 @@ public class WaterlineMenuController : MonoBehaviour
         titleHome = new Vector3(WaterlineField.WorldX(1243f), WaterlineField.WorldY(158f), 0.01f);
         titleObj.transform.position = titleHome;
 
+        var glowMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineParticle"));
+        if (glowMat != null)
+        {
+            var glowSprite = WaterlineField.LoadSprite("dot_soft");
+            if (glowSprite != null) glowMat.SetTexture("_MainTex", glowSprite.texture);
+            glowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.42f));
+            titleGlowMat = glowMat;
+            var glow = WaterlineField.RendererObject("TitleGlow",
+                WaterlineField.Quad(titleW * 1.78f, titleH * 2.55f), glowMat, 48, titleObj.transform);
+            glow.transform.localPosition = new Vector3(0f, 0f, 0.004f);
+
+            var glow2 = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineParticle"));
+            if (glow2 != null)
+            {
+                if (glowSprite != null) glow2.SetTexture("_MainTex", glowSprite.texture);
+                glow2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.26f));
+                titleGlowMat2 = glow2;
+                var core = WaterlineField.RendererObject("TitleGlowCore",
+                    WaterlineField.Quad(titleW * 1.12f, titleH * 1.58f), glow2, 49, titleObj.transform);
+                core.transform.localPosition = new Vector3(0f, 0f, 0.005f);
+            }
+        }
+
         var surfaceMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineSurface"));
         var surface = WaterlineField.RendererObject("WaterSurface", WaterlineField.Quad(34f, 0.9f), surfaceMat, 20, transform);
         surface.transform.position = new Vector3(0f, WaterlineField.WaterlineY, 0.02f);
+        surface.layer = WaterlineBackdrop.Layer;
 
         var causticMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineCaustics"));
         var caustics = WaterlineField.RendererObject("UnderwaterCaustics", WaterlineField.Quad(34f, 6.4f), causticMat, 30, transform);
         caustics.transform.position = new Vector3(0f, WaterlineField.WaterlineY - 3.15f, 0.03f);
+        caustics.layer = WaterlineBackdrop.Layer;
 
         BuildBubbles();
     }
@@ -232,6 +317,7 @@ public class WaterlineMenuController : MonoBehaviour
         var go = new GameObject("UnderwaterBubbles");
         go.transform.SetParent(transform, false);
         go.transform.position = new Vector3(0f, WaterlineField.WaterlineY - 2.0f, -0.1f);
+        go.layer = WaterlineBackdrop.Layer;
         var ps = go.AddComponent<ParticleSystem>();
         var main = ps.main;
         main.loop = true;
@@ -290,6 +376,24 @@ public class WaterlineMenuController : MonoBehaviour
         if (FindObjectOfType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
+        var menuGo = new GameObject("MenuRoot", typeof(RectTransform), typeof(CanvasGroup));
+        menuGo.transform.SetParent(canvasRect, false);
+        var menuRt = (RectTransform)menuGo.transform;
+        menuRt.anchorMin = Vector2.zero;
+        menuRt.anchorMax = Vector2.one;
+        menuRt.offsetMin = Vector2.zero;
+        menuRt.offsetMax = Vector2.zero;
+        menuRoot = menuGo;
+        menuGroup = menuGo.GetComponent<CanvasGroup>();
+
+        var panelsGo = new GameObject("PanelLayer", typeof(RectTransform));
+        panelsGo.transform.SetParent(canvasRect, false);
+        panelLayer = (RectTransform)panelsGo.transform;
+        panelLayer.anchorMin = Vector2.zero;
+        panelLayer.anchorMax = Vector2.one;
+        panelLayer.offsetMin = Vector2.zero;
+        panelLayer.offsetMax = Vector2.zero;
+
         var fadeGo = new GameObject("Fade", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         fadeGo.transform.SetParent(canvasRect, false);
         var fr = (RectTransform)fadeGo.transform;
@@ -307,7 +411,7 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void BuildTexts()
     {
-        var version = MakeText(canvasRect, "Version", "v1.1 · 玉振翼工作室", 20f,
+        var version = MakeText(menuRoot.transform, "Version", "v1.1 · 玉振翼工作室", 20f,
             new Vector2(30f, 20f), new Vector2(420f, 30f), new Color(0.92f, 0.97f, 1f, 0.72f),
             TextAlignmentOptions.Left);
         version.rectTransform.anchorMin = version.rectTransform.anchorMax = new Vector2(0f, 0f);
@@ -318,20 +422,20 @@ public class WaterlineMenuController : MonoBehaviour
     private void BuildMenu()
     {
         continueButton = CreateMenuButton("ContinueButton", "继续", new Vector2(0f, (0.5f - 0.68f) * RefH),
-            new Vector2(560f, 84f), 56f, 0.0f, false, OnContinue, 1.7f);
+            new Vector2(620f, 92f), 66f, 0.0f, false, OnContinue, 1.7f);
         newButton = CreateMenuButton("NewGameButton", "新游戏", new Vector2(0f, (0.5f - 0.79f) * RefH),
-            new Vector2(560f, 84f), 56f, 1.9f, false, OnNewGame, 3.4f);
+            new Vector2(620f, 92f), 66f, 1.9f, false, OnNewGame, 3.4f);
 
         float auxY = (0.5f - 0.89f) * RefH;
-        auxButtons.Add(CreateMenuButton("HelpButton", "玩法", new Vector2(-260f, auxY),
-            new Vector2(150f, 46f), 34f, 3.0f, true, OnHelp, 5.1f));
+        auxButtons.Add(CreateMenuButton("HelpButton", "玩法", new Vector2(-270f, auxY),
+            new Vector2(180f, 52f), 40f, 3.0f, true, OnHelp, 5.1f));
         auxButtons.Add(CreateMenuButton("SettingsButton", "设置", new Vector2(0f, auxY),
-            new Vector2(150f, 46f), 34f, 4.2f, true, OnSettings, 0.8f));
-        auxButtons.Add(CreateMenuButton("QuitButton", "退出", new Vector2(260f, auxY),
-            new Vector2(150f, 46f), 34f, 5.4f, true, OnQuit, 2.6f));
+            new Vector2(180f, 52f), 40f, 4.2f, true, OnSettings, 0.8f));
+        auxButtons.Add(CreateMenuButton("QuitButton", "退出", new Vector2(270f, auxY),
+            new Vector2(180f, 52f), 40f, 5.4f, true, OnQuit, 2.6f));
 
         creditsButton = CreateMenuButton("CreditsButton", "素材鸣谢", Vector2.zero,
-            new Vector2(150f, 36f), 22f, 0.6f, true, OnCredits, 4.4f);
+            new Vector2(180f, 40f), 26f, 0.6f, true, OnCredits, 4.4f);
         var cr = (RectTransform)creditsButton.transform;
         cr.anchorMin = cr.anchorMax = new Vector2(1f, 0f);
         cr.pivot = new Vector2(1f, 0f);
@@ -369,7 +473,7 @@ public class WaterlineMenuController : MonoBehaviour
         float fontSize, float depth, bool compact, Action onClick, float phase)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        go.transform.SetParent(canvasRect, false);
+        go.transform.SetParent(menuRoot.transform, false);
         var rt = (RectTransform)go.transform;
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
@@ -390,7 +494,7 @@ public class WaterlineMenuController : MonoBehaviour
         var bubbleRt = (RectTransform)bubbleGo.transform;
         bubbleRt.anchorMin = bubbleRt.anchorMax = new Vector2(0.5f, 0.5f);
         bubbleRt.pivot = new Vector2(0.5f, 0.5f);
-        bubbleRt.sizeDelta = new Vector2(size.x + 80f, compact ? 76f : 120f);
+        bubbleRt.sizeDelta = new Vector2(size.x + 140f, compact ? 76f : 120f);
         bubbleRt.anchoredPosition = Vector2.zero;
         var bubbleImg = bubbleGo.GetComponent<Image>();
         bubbleImg.material = bubbleMat;
@@ -403,7 +507,7 @@ public class WaterlineMenuController : MonoBehaviour
         var ringRt = (RectTransform)ringGo.transform;
         ringRt.anchorMin = ringRt.anchorMax = new Vector2(0.5f, 0.5f);
         ringRt.pivot = new Vector2(0.5f, 0.5f);
-        ringRt.sizeDelta = new Vector2(compact ? 70f : 130f, compact ? 70f : 130f);
+        ringRt.sizeDelta = new Vector2(compact ? 76f : 140f, compact ? 76f : 140f);
         ringRt.anchoredPosition = Vector2.zero;
         var ringImg = ringGo.GetComponent<Image>();
         ringImg.sprite = WaterlineField.LoadSprite("ring_soft");
@@ -412,22 +516,28 @@ public class WaterlineMenuController : MonoBehaviour
 
         var text = MakeText(rt, "Label", label, fontSize, Vector2.zero, size, Color.white,
             TextAlignmentOptions.Center);
-        text.characterSpacing = compact ? 6f : 10f;
+        text.fontStyle = FontStyles.Bold;
+        text.characterSpacing = compact ? (fontSize < 30f ? 1.5f : 2.5f) : 1.5f;
         text.enableWordWrapping = false;
         text.overflowMode = TextOverflowModes.Overflow;
-        text.outlineWidth = 0.05f;
-        text.outlineColor = new Color(0.62f, 0.84f, 1f, 0.30f);
+        text.outlineWidth = 0f;
+        text.enableVertexGradient = true;
+        text.colorGradient = new VertexGradient(
+            new Color(1f, 1f, 1f, 1f), new Color(1f, 1f, 1f, 1f),
+            new Color(0.70f, 0.88f, 1f, 1f), new Color(0.70f, 0.88f, 1f, 1f));
         var mat = text.fontMaterial;
         mat.EnableKeyword("UNDERLAY_ON");
-        mat.SetColor("_UnderlayColor", new Color(0.05f, 0.20f, 0.35f, 0.20f));
-        mat.SetFloat("_UnderlayOffsetY", -0.25f);
-        mat.SetFloat("_UnderlayDilate", 0.20f);
-        mat.SetFloat("_UnderlaySoftness", 0.35f);
-        text.color = new Color(0.90f, 0.97f, 1f, 0.92f);
+        mat.SetColor("_UnderlayColor", new Color(0.48f, 0.80f, 1f, 0.38f));
+        mat.SetFloat("_UnderlayOffsetX", 0f);
+        mat.SetFloat("_UnderlayOffsetY", 0f);
+        mat.SetFloat("_UnderlayDilate", 0.46f);
+        mat.SetFloat("_UnderlaySoftness", 0.60f);
+        text.color = new Color(0.90f, 0.97f, 1f, 0.96f);
 
         var wb = go.AddComponent<WaterlineButton>();
         var dot = WaterlineField.LoadSprite("dot_soft");
-        wb.Initialize(button, text, bubbleImg, bubbleRt, bubbleMat, ringImg, dot, phase, compact);
+        var bubbleSprite = WaterlineField.LoadSprite("bubble_small");
+        wb.Initialize(button, text, bubbleImg, bubbleRt, bubbleMat, ringImg, dot, bubbleSprite, phase, compact);
         go.AddComponent<UiSound>();
         button.onClick.AddListener(() =>
         {
@@ -474,7 +584,7 @@ public class WaterlineMenuController : MonoBehaviour
 
         if (continueButton != null)
         {
-            continueButton.SetLabel(hasSave && savedDay > 0 ? $"继续 · 第 {savedDay} 日" : "继续");
+            continueButton.SetLabel(hasSave && savedDay > 0 ? $"继续 · 第{savedDay}日" : "继续");
             continueButton.SetDisabled(!hasSave);
         }
         if (newButton != null)
@@ -488,7 +598,7 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void PollPanels()
     {
-        bool open = OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || creditsRoot != null;
+        bool open = panels != null && panels.AnyVisible;
         if (open == panelOpen) return;
         panelOpen = open;
         blockMenu = open;
@@ -497,16 +607,18 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void HandleKeyboard()
     {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (panels != null && panels.AnyVisible) panels.Close();
+            return;
+        }
+        if (panels != null && panels.AnyVisible) return;
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow))
         {
             var es = EventSystem.current;
             if (es != null && es.currentSelectedGameObject == null)
                 es.SetSelectedGameObject((hasSave ? continueButton : newButton).Button.gameObject);
         }
-        if (!Input.GetKeyDown(KeyCode.Escape)) return;
-        if (creditsRoot != null) { CloseCredits(); return; }
-        if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return; }
-        if (OverlayPanels.HelpVisible) OverlayPanels.HideHelp();
     }
 
     private void OnContinue()
@@ -521,6 +633,17 @@ public class WaterlineMenuController : MonoBehaviour
     private void OnNewGame()
     {
         if (exiting) return;
+        if (hasSave && savedDay > 0)
+        {
+            panels.ShowConfirm("开始新的循环", $"第 {savedDay} 日的存档会被删除，无法恢复。",
+                "开始新游戏", StartNewGame);
+            return;
+        }
+        StartNewGame();
+    }
+
+    private void StartNewGame()
+    {
         GameManager.IsNewGamePlusPending = SaveManager.HasCompletionFlag();
         SaveManager.DeleteSaveData();
         GameManager.ShouldLoadGame = false;
@@ -538,16 +661,22 @@ public class WaterlineMenuController : MonoBehaviour
     private void OnHelp()
     {
         if (blockMenu) return;
-        OverlayPanels.ShowHelp(canvas);
+        panels.ShowHelp();
     }
 
     private void OnSettings()
     {
         if (blockMenu) return;
-        OverlayPanels.ShowSettings(canvas);
+        panels.ShowSettings();
     }
 
     private void OnQuit()
+    {
+        if (blockMenu) return;
+        panels.ShowConfirm("退出游戏", "确定要离开这片海面吗？", "退出", QuitNow);
+    }
+
+    private void QuitNow()
     {
         AudioManager.PlaySfx("ui_click", 0.8f);
 #if UNITY_EDITOR
@@ -559,44 +688,8 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void OnCredits()
     {
-        if (creditsRoot != null) return;
-        var root = UiKit.CreateRect("CreditsOverlay", canvasRect);
-        root.anchorMin = Vector2.zero;
-        root.anchorMax = Vector2.one;
-        root.offsetMin = Vector2.zero;
-        root.offsetMax = Vector2.zero;
-        UiKit.AddImage(root, null, new Color(0.03f, 0.03f, 0.04f, 0.78f), true);
-        creditsRoot = root.gameObject;
-
-        var card = UiKit.CreatePanel(root, "Card", new Vector2(1180f, 620f));
-        UiKit.CreateText(card, "Title", "素材鸣谢", 40f, new Vector2(0f, 240f),
-            new Vector2(800f, 60f), UiKit.Ink);
-        const string body =
-            "音乐\n" +
-            "Dreamy Flashback · Floating Cities · Darkest Child\n" +
-            "Five Armies · Heartbreaking · Virtutes Instrumenti\n" +
-            "作曲：Kevin MacLeod（incompetech.com）\n" +
-            "授权：Creative Commons Attribution 4.0\n" +
-            "https://creativecommons.org/licenses/by/4.0/\n\n" +
-            "环境声与音效\n" +
-            "本项目程序化生成（Tools/audio_gen.py）\n\n" +
-            "字体：MaoKenZhuYuanTi / Noto Serif CJK SC（SIL OFL 1.1）";
-        var text = UiKit.CreateText(card, "Body", body, 24f, new Vector2(0f, -10f),
-            new Vector2(1040f, 430f), new Color(0.26f, 0.22f, 0.18f));
-        text.lineSpacing = 10f;
-        var close = UiKit.CreateButton(card, "关闭", new Vector2(220f, 60f), new Vector2(0f, -250f),
-            CloseCredits, 24f);
-        var label = close.GetComponentInChildren<TextMeshProUGUI>();
-        if (label != null) label.color = UiKit.Ink;
-    }
-
-    private void CloseCredits()
-    {
-        if (creditsRoot != null)
-        {
-            Destroy(creditsRoot);
-            creditsRoot = null;
-        }
+        if (blockMenu) return;
+        panels.ShowCredits();
     }
 
     // ------------------------------------------------------------------ test hooks
@@ -646,7 +739,8 @@ public class WaterlineMenuController : MonoBehaviour
     {
         var es = EventSystem.current;
         var b = ButtonAt(index);
-        if (es == null || b == null) return;
+        if (b == null) return;
+        if (es == null) { b.SimulateSelect(on); return; }
         es.SetSelectedGameObject(on ? b.Button.gameObject : null);
     }
 
@@ -658,13 +752,24 @@ public class WaterlineMenuController : MonoBehaviour
         b.Button.onClick.Invoke();
     }
 
-    public void OpenSettingsPanel() => OnSettings();
-    public void ClosePanels()
+    public void BurstButton(int index)
     {
-        if (creditsRoot != null) CloseCredits();
-        if (OverlayPanels.SettingsVisible) OverlayPanels.HideSettings();
-        if (OverlayPanels.HelpVisible) OverlayPanels.HideHelp();
+        var b = ButtonAt(index);
+        if (b != null) b.PlayBurst();
     }
+
+    public void OpenSettingsPanel() => OnSettings();
+    public void OpenHelpPanel() => OnHelp();
+    public void OpenCreditsPanel() => OnCredits();
+    public void OpenQuitConfirm() => OnQuit();
+    public void ConfirmNewGame()
+    {
+        panels?.CloseAllImmediate();
+        StartNewGame();
+    }
+    public bool PanelOpen => panels != null && panels.AnyVisible;
+    public void ClosePanels() => panels?.CloseAllImmediate();
+    public void ClosePanelsAnimated() => panels?.Close();
 
     public string DebugSummary()
     {

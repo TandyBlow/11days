@@ -10,6 +10,7 @@ public class WaterlineButton : MonoBehaviour,
 {
     public Button Button { get; private set; }
     public RectTransform Rect { get; private set; }
+    public bool BubbleVisible => bubbleMaterial != null && (grow > 0.01f || burst > 0.001f);
 
     private TextMeshProUGUI label;
     private RectTransform textRect;
@@ -19,10 +20,11 @@ public class WaterlineButton : MonoBehaviour,
     private Material bubbleMaterial;
     private CanvasGroup group;
     private readonly Image[] drops = new Image[6];
+    private readonly Image[] rises = new Image[6];
 
     private Vector2 textHome;
     private Vector2 bubbleHome;
-    private Color normalColor = new Color(0.90f, 0.97f, 1f, 0.92f);
+    private Color normalColor = new Color(0.90f, 0.97f, 1f, 0.94f);
     private Color hoverColor = new Color(0.99f, 1f, 1f, 1f);
     private Color disabledColor = new Color(0.66f, 0.80f, 0.92f, 0.38f);
 
@@ -32,6 +34,7 @@ public class WaterlineButton : MonoBehaviour,
     private float burstTimer = -1f;
     private float dropTimer = -1f;
     private bool dropBurst;
+    private float riseTimer = -1f;
     private bool hovered;
     private bool selected;
     private bool disabled;
@@ -42,9 +45,13 @@ public class WaterlineButton : MonoBehaviour,
     private float phase;
     private bool compact;
     private bool emphasized;
+    private float padX;
+    private float padY;
+    private Vector3[][] baseVerts;
+    private bool vertsDirty = true;
 
     public void Initialize(Button button, TextMeshProUGUI text, Image bubble, RectTransform bubbleRt,
-        Material material, Image ring, Sprite dotSprite, float phaseSeed, bool isCompact)
+        Material material, Image ring, Sprite dotSprite, Sprite bubbleSprite, float phaseSeed, bool isCompact)
     {
         Button = button;
         Rect = (RectTransform)transform;
@@ -56,6 +63,8 @@ public class WaterlineButton : MonoBehaviour,
         ringImage = ring;
         phase = phaseSeed;
         compact = isCompact;
+        padX = compact ? 60f : 90f;
+        padY = compact ? 8f : 22f;
         textHome = textRect.anchoredPosition;
         bubbleHome = bubbleRect.anchoredPosition;
         group = gameObject.GetComponent<CanvasGroup>();
@@ -65,6 +74,7 @@ public class WaterlineButton : MonoBehaviour,
         label.ForceMeshUpdate();
         labelWidth = label.preferredWidth;
         bubbleMaterial.SetFloat("_Seed", phaseSeed);
+        bubbleMaterial.SetFloat("_Fill", compact ? 0.035f : 0.05f);
         bubbleImage.raycastTarget = false;
         if (ringImage != null)
         {
@@ -76,19 +86,24 @@ public class WaterlineButton : MonoBehaviour,
 
         for (int i = 0; i < drops.Length; i++)
         {
-            var go = new GameObject("Drop" + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            go.transform.SetParent(bubbleRect.parent, false);
-            var rt = (RectTransform)go.transform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(compact ? 7f : 10f, compact ? 7f : 10f);
-            var img = go.GetComponent<Image>();
-            img.sprite = dotSprite;
-            img.raycastTarget = false;
-            var col = new Color(0.85f, 0.97f, 1f, 0f);
-            img.color = col;
-            drops[i] = img;
+            drops[i] = MakeBubble(dotSprite, compact ? 7f : 10f, "Drop" + i, 0f);
+            rises[i] = MakeBubble(bubbleSprite, compact ? 11f : 16f, "Rise" + i, 0f);
         }
+    }
+
+    private Image MakeBubble(Sprite sprite, float size, string name, float alpha)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        go.transform.SetParent(bubbleRect.parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(size, size);
+        var img = go.GetComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        img.color = new Color(0.86f, 0.97f, 1f, alpha);
+        return img;
     }
 
     public void SetLabel(string value)
@@ -97,6 +112,7 @@ public class WaterlineButton : MonoBehaviour,
         label.text = value;
         label.ForceMeshUpdate();
         labelWidth = label.preferredWidth;
+        vertsDirty = true;
     }
 
     public void SetDisabled(bool value)
@@ -127,10 +143,13 @@ public class WaterlineButton : MonoBehaviour,
     public void PlayBurst()
     {
         burstTimer = 0f;
+        dropTimer = 0.0001f;
+        dropBurst = true;
     }
 
     public void SimulateEnter() { OnPointerEnter(null); }
     public void SimulateExit() { OnPointerExit(null); }
+    public void SimulateSelect(bool on) { if (on) OnSelect(null); else OnDeselect(null); }
 
     private void Update()
     {
@@ -151,21 +170,21 @@ public class WaterlineButton : MonoBehaviour,
 
         bool active = !disabled && !blocked && (hovered || selected);
         float target = active ? 1f : 0f;
-        grow = Mathf.SmoothDamp(grow, target, ref growVelocity, 0.13f, Mathf.Infinity, dt);
+        grow = Mathf.SmoothDamp(grow, target, ref growVelocity, 0.085f, Mathf.Infinity, dt);
 
         if (burstTimer >= 0f)
         {
             burstTimer += dt;
-            burst = Mathf.Clamp01(burstTimer / 0.45f);
-            if (burstTimer >= 0.45f) burstTimer = -1f;
+            burst = Mathf.Clamp01(burstTimer / 0.55f);
+            if (burstTimer >= 0.55f) burstTimer = -1f;
         }
         else
         {
             burst = 0f;
         }
 
-        float bubbleW = labelWidth + (compact ? 96f : 170f);
-        float bubbleH = compact ? 70f : 108f;
+        float bubbleW = labelWidth + padX * 2f;
+        float bubbleH = compact ? 70f : 112f;
         bubbleRect.sizeDelta = new Vector2(bubbleW, bubbleH);
         if (bubbleMaterial != null)
         {
@@ -173,21 +192,23 @@ public class WaterlineButton : MonoBehaviour,
             bubbleMaterial.SetFloat("_Burst", burst);
             bubbleMaterial.SetFloat("_Aspect", bubbleW / bubbleH);
         }
-        bubbleRect.anchoredPosition = bubbleHome + new Vector2(0f, (1f - grow) * (compact ? 6f : 12f));
+        bubbleRect.anchoredPosition = bubbleHome + new Vector2(0f, (1f - grow) * (compact ? 5f : 9f));
 
-        float amp = compact ? 3.5f : 5f;
+        float amp = compact ? 3.2f : 4.8f;
         float floatY = Mathf.Sin(t * 0.55f + phase) * amp;
+        float floatX = Mathf.Sin(t * 0.23f + phase * 1.7f) * (compact ? 0.8f : 1.4f);
         float rise = entranceTimer >= 0f ? -18f * (1f - group.alpha) : 0f;
-        textRect.anchoredPosition = textHome + new Vector2(0f, floatY + rise);
+        textRect.anchoredPosition = textHome + new Vector2(floatX, floatY + rise);
+        AnimateGlyphs(t);
 
         if (ringImage != null)
         {
             if (burst > 0f)
             {
-                float s = Mathf.Lerp(0.45f, 2.1f, burst);
+                float s = Mathf.Lerp(0.55f, 2.6f, burst);
                 ringImage.rectTransform.localScale = new Vector3(s, s, 1f);
                 var c = ringImage.color;
-                c.a = (1f - burst) * 0.55f;
+                c.a = (1f - burst) * 0.42f;
                 ringImage.color = c;
             }
             else
@@ -205,20 +226,75 @@ public class WaterlineButton : MonoBehaviour,
             for (int i = 0; i < drops.Length; i++)
             {
                 float a = (i / (float)drops.Length) * Mathf.PI * 2f + phase + 0.6f;
-                float dist = (dropBurst ? 72f : 30f) * d;
-                float up = (dropBurst ? 22f : 52f) * d;
+                float dist = (dropBurst ? 78f : 30f) * d;
+                float up = (dropBurst ? 24f : 52f) * d;
                 drops[i].rectTransform.anchoredPosition =
                     new Vector2(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.55f + up);
                 var c = drops[i].color;
-                c.a = (1f - d) * (dropBurst ? 0.55f : 0.38f);
+                c.a = (1f - d) * (dropBurst ? 0.5f : 0.34f);
                 drops[i].color = c;
-                float s = (compact ? 0.8f : 1f) * (1f + d * 0.6f);
+                float s = (compact ? 0.8f : 1f) * (1f + d * 0.7f);
                 drops[i].rectTransform.localScale = new Vector3(s, s, 1f);
             }
             if (dropTimer >= 0.62f) dropTimer = -1f;
         }
 
+        if (riseTimer >= 0f)
+        {
+            riseTimer += dt;
+            float d = Mathf.Clamp01(riseTimer / 0.72f);
+            float half = labelWidth * 0.5f + padX * 0.55f;
+            for (int i = 0; i < rises.Length; i++)
+            {
+                float f = (i + 0.5f) / rises.Length;
+                float x = Mathf.Lerp(-half, half, f) + Mathf.Sin(d * 4.2f + i) * 3f;
+                float y = 8f + d * (36f + i * 3f);
+                rises[i].rectTransform.anchoredPosition = new Vector2(x, y);
+                var c = rises[i].color;
+                c.a = Mathf.Sin(d * Mathf.PI) * 0.55f;
+                rises[i].color = c;
+                float s = (compact ? 0.8f : 1f) * (0.8f + d * 0.5f);
+                rises[i].rectTransform.localScale = new Vector3(s, s, 1f);
+            }
+            if (riseTimer >= 0.72f) riseTimer = -1f;
+        }
+
         Recolor();
+    }
+
+    private void AnimateGlyphs(float t)
+    {
+        if (label == null) return;
+        var ti = label.textInfo;
+        if (ti == null || ti.characterCount == 0 || ti.meshInfo == null) return;
+        if (vertsDirty || baseVerts == null || baseVerts.Length != ti.meshInfo.Length)
+        {
+            baseVerts = new Vector3[ti.meshInfo.Length][];
+            for (int m = 0; m < ti.meshInfo.Length; m++)
+                baseVerts[m] = (Vector3[])ti.meshInfo[m].vertices.Clone();
+            vertsDirty = false;
+        }
+        for (int i = 0; i < ti.characterCount; i++)
+        {
+            var ci = ti.characterInfo[i];
+            if (!ci.isVisible) continue;
+            int mi = ci.materialReferenceIndex;
+            if (mi < 0 || mi >= baseVerts.Length) continue;
+            var mesh = ti.meshInfo[mi];
+            int vi = ci.vertexIndex;
+            if (vi < 0 || vi + 3 >= mesh.vertices.Length || vi + 3 >= baseVerts[mi].Length) continue;
+            float ph = i * 0.62f + phase;
+            float dx = Mathf.Sin(t * 1.02f + ph) * 0.8f;
+            float dy = Mathf.Sin(t * 0.78f + ph * 1.37f) * 0.5f;
+            for (int k = 0; k < 4; k++)
+            {
+                var v = baseVerts[mi][vi + k];
+                v.x += dx;
+                v.y += dy;
+                mesh.vertices[vi + k] = v;
+            }
+        }
+        label.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
     }
 
     private void Recolor()
@@ -232,7 +308,7 @@ public class WaterlineButton : MonoBehaviour,
         Color baseColor = Color.Lerp(normalColor, hoverColor, grow);
         if (emphasized && grow < 0.5f)
         {
-            float pulse = 0.12f + 0.08f * Mathf.Sin(Time.unscaledTime * 1.25f + phase);
+            float pulse = 0.10f + 0.07f * Mathf.Sin(Time.unscaledTime * 1.25f + phase);
             baseColor = Color.Lerp(baseColor, Color.white, pulse);
         }
         label.color = baseColor;
@@ -246,7 +322,7 @@ public class WaterlineButton : MonoBehaviour,
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (hovered) dropTimer = dropBurst ? dropTimer : 0.0001f;
+        if (hovered) riseTimer = 0.0001f;
         hovered = false;
     }
 
@@ -270,7 +346,7 @@ public class WaterlineButton : MonoBehaviour,
 
     public void OnDeselect(BaseEventData eventData)
     {
-        if (selected) dropTimer = 0.0001f;
+        if (selected) riseTimer = 0.0001f;
         selected = false;
     }
 
