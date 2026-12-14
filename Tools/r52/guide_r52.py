@@ -646,8 +646,8 @@ def build_deco02():
     dia(0.45, C["path"])
     dia(0.95, C["cream"], 1.4)
     dia(1.35, C["path"], 1.4)
-    dia(2.3, C["path_dark"], 1.4)
-    dia(2.55, C["path"], 1.4)
+    dia(2.3, C["straw"], 1.4)
+    dia(2.55, C["cream"], 1.4)
     # radial joints
     for i in range(8):
         a = math.pi / 4 * i
@@ -674,7 +674,7 @@ def build_deco02():
     for i, (mx, my) in enumerate([(1.35, 1.35), (6.65, 1.35), (1.35, 6.65), (6.65, 6.65)]):
         g.flower_bed(mx - 0.55, my - 0.55, mx + 0.55, my + 0.55, n=10, seed=20 + i)
     for i, (tx, ty) in enumerate([(1.05, 1.05), (6.95, 1.05), (1.05, 6.95), (6.95, 6.95)]):
-        tree(g, tx, ty, h=2.9, r=0.82, seed=30 + i, blossom=C["pink"] if i % 2 == 0 else None, depth=380)
+        tree(g, tx, ty, h=3.6, r=1.5, seed=30 + i, blossom=C["pink"] if i % 2 == 0 else None, depth=380)
     # lamps around plaza
     for i in range(8):
         a = math.pi / 4 * i + math.pi / 8

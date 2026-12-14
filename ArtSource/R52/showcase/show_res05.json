@@ -1,0 +1,60 @@
+{
+ "version": 1,
+ "buildings": [
+  {
+   "buildingName": "Resident_05",
+   "gridX": 36,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 34,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 32,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 30,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 28,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  }
+ ]
+}

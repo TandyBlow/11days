@@ -3863,7 +3863,7 @@
    "rotation": 0
   },
   {
-   "buildingName": "Commercial_03",
+   "buildingName": "Commercial_02",
    "gridX": 38,
    "gridY": 36,
    "currentState": 3,
@@ -3907,9 +3907,9 @@
    "rotation": 0
   },
   {
-   "buildingName": "Commercial_03",
-   "gridX": 46,
-   "gridY": 36,
+   "buildingName": "Commercial_01",
+   "gridX": 36,
+   "gridY": 30,
    "currentState": 3,
    "timer": 10.0,
    "stockCounter": 40,
@@ -3930,8 +3930,8 @@
   },
   {
    "buildingName": "Commercial_01",
-   "gridX": 38,
-   "gridY": 30,
+   "gridX": 40,
+   "gridY": 42,
    "currentState": 3,
    "timer": 10.0,
    "stockCounter": 40,
@@ -3941,7 +3941,7 @@
   },
   {
    "buildingName": "FarmLand_01",
-   "gridX": 64,
+   "gridX": 62,
    "gridY": 86,
    "currentState": 2,
    "timer": 10.0,
@@ -3952,8 +3952,8 @@
   },
   {
    "buildingName": "FarmLand_01",
-   "gridX": 74,
-   "gridY": 78,
+   "gridX": 68,
+   "gridY": 76,
    "currentState": 2,
    "timer": 10.0,
    "stockCounter": 0,
@@ -3964,7 +3964,7 @@
   {
    "buildingName": "FarmLand_01",
    "gridX": 68,
-   "gridY": 74,
+   "gridY": 70,
    "currentState": 2,
    "timer": 10.0,
    "stockCounter": 0,
@@ -3974,8 +3974,8 @@
   },
   {
    "buildingName": "FarmLand_01",
-   "gridX": 68,
-   "gridY": 78,
+   "gridX": 60,
+   "gridY": 82,
    "currentState": 2,
    "timer": 10.0,
    "stockCounter": 0,
@@ -3985,8 +3985,8 @@
   },
   {
    "buildingName": "Decoration_01",
-   "gridX": 10,
-   "gridY": 60,
+   "gridX": 28,
+   "gridY": 44,
    "currentState": 3,
    "timer": 10.0,
    "stockCounter": 0,
@@ -3996,8 +3996,8 @@
   },
   {
    "buildingName": "Decoration_01",
-   "gridX": 42,
-   "gridY": 42,
+   "gridX": 10,
+   "gridY": 60,
    "currentState": 3,
    "timer": 10.0,
    "stockCounter": 0,

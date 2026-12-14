@@ -96,8 +96,8 @@ def main():
         lay.write_text(json.dumps({"version": 1, "buildings": [b] + roads}, ensure_ascii=False, indent=1), encoding="utf-8")
         cx = sum(p[0] for p in [corner_world(2 * i, 2 * j), corner_world(2 * i + s, 2 * j), corner_world(2 * i + s, 2 * j + s), corner_world(2 * i, 2 * j + s)]) / 4
         cy = sum(p[1] for p in [corner_world(2 * i, 2 * j), corner_world(2 * i + s, 2 * j), corner_world(2 * i + s, 2 * j + s), corner_world(2 * i, 2 * j + s)]) / 4
-        ortho = 3.3 if s == 8 else (2.0 if s == 2 else 2.7)
-        camx, camy = cx, cy + ortho * 0.10
+        ortho = 1.5
+        camx, camy = cx, cy + 0.80
         index.append({"key": key, "name": name, "cx": round(cx, 3), "cy": round(cy, 3), "ortho": ortho, "layout": str(lay).replace("\\", "/")})
         lines.append(f"{lay.as_posix()}|{(SHOTS / ('showcase_' + key)).as_posix()}|{ortho}|{camx:.3f}|{camy:.3f}")
         if key == "farm01":

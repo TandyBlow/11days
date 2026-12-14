@@ -134,9 +134,10 @@ def main():
         keys = sys.argv[2:] or ORDER
         for key in keys:
             guide, _, _, stem = JOBS[key]
-            src = RAW / f"{key}_s101.png"
-            if not src.exists():
-                print("missing raw", src, flush=True); continue
+            cands = sorted(RAW.glob(f"{key}_s*.png"))
+            if not cands:
+                print("missing raw", key, flush=True); continue
+            src = cands[-1]
             im = Image.open(src).convert("RGB")
             cut = remove(im, session=session, post_process_mask=True)
             rgba = cut.convert("RGBA")

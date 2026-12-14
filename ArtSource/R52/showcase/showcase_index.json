@@ -1,0 +1,138 @@
+[
+ {
+  "key": "res01",
+  "name": "Resident_01",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res01.json"
+ },
+ {
+  "key": "res02",
+  "name": "Resident_02",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res02.json"
+ },
+ {
+  "key": "res03",
+  "name": "Resident_03",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res03.json"
+ },
+ {
+  "key": "res04",
+  "name": "Resident_04",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res04.json"
+ },
+ {
+  "key": "res05",
+  "name": "Resident_05",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res05.json"
+ },
+ {
+  "key": "res06",
+  "name": "Resident_06",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_res06.json"
+ },
+ {
+  "key": "com01",
+  "name": "Commercial_01",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com01.json"
+ },
+ {
+  "key": "com02",
+  "name": "Commercial_02",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com02.json"
+ },
+ {
+  "key": "com03",
+  "name": "Commercial_03",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com03.json"
+ },
+ {
+  "key": "com04",
+  "name": "Commercial_04",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com04.json"
+ },
+ {
+  "key": "com05",
+  "name": "Commercial_05",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com05.json"
+ },
+ {
+  "key": "com06",
+  "name": "Commercial_06",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_com06.json"
+ },
+ {
+  "key": "deco01",
+  "name": "Decoration_01",
+  "cx": 4.187,
+  "cy": 0.24,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_deco01.json"
+ },
+ {
+  "key": "deco02",
+  "name": "Decoration_02",
+  "cx": 4.187,
+  "cy": 0.664,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_deco02.json"
+ },
+ {
+  "key": "deco03",
+  "name": "Decoration_03",
+  "cx": 4.187,
+  "cy": 0.664,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_deco03.json"
+ },
+ {
+  "key": "deco04",
+  "name": "Decoration_04",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_deco04.json"
+ },
+ {
+  "key": "farm01",
+  "name": "FarmLand_01",
+  "cx": 4.187,
+  "cy": 0.381,
+  "ortho": 1.5,
+  "layout": "D:/others/TapTapGameJam/11days_2/_simshots/r52/showcase/show_farm01.json"
+ }
+]

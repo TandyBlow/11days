@@ -437,8 +437,8 @@ def main():
         "FarmLand_01": 1, "Decoration_02": 1}, 2,
         specials_sel=[("Decoration_02", world_of_uv(*plaza_uv), 4.5)]))
     summary.append(tier("mid_25", 5102, 13, 6, {
-        "Resident_01": 3, "Resident_02": 2, "Resident_03": 2, "Resident_05": 1,
-        "Commercial_01": 1, "Commercial_02": 1, "Commercial_03": 1, "Commercial_04": 1,
+        "Resident_01": 4, "Resident_02": 3, "Resident_03": 3, "Resident_05": 1,
+        "Commercial_01": 1, "Commercial_02": 2, "Commercial_03": 1, "Commercial_04": 1,
         "FarmLand_01": 2, "Decoration_02": 1}, 6,
         specials_sel=[("Decoration_02", world_of_uv(*plaza_uv), 4.5), ("Resident_04", world_of_uv(0.05, 0.40), 5.0)]))
     mature = dict(ref_quotas)
@@ -475,17 +475,20 @@ def main():
         q = {}
         # distribute
         pl = list(rng.permutation(kinds_res)); cl = list(rng.permutation(kinds_com))
-        for k in range(n_res):
+        left = n_res; k = 0
+        while left > 0 and k < 400:
             nm = pl[k % len(pl)]
-            if q.get(nm, 0) >= 9:
-                nm = pl[0]
-            q[nm] = q.get(nm, 0) + 1
-        for k in range(n_com):
+            lim = 6 if nm in ("Resident_05", "Resident_06") else 9
+            if q.get(nm, 0) < lim:
+                q[nm] = q.get(nm, 0) + 1; left -= 1
+            k += 1
+        com_cap = {"Commercial_04": 2, "Commercial_05": 2, "Commercial_06": 2}
+        left = n_com; k = 0
+        while left > 0 and k < 400:
             nm = cl[k % len(cl)]
-            cap = 2 if nm in ("Commercial_04", "Commercial_05", "Commercial_06") else 5
-            if q.get(nm, 0) >= cap:
-                nm = cl[0] if q.get(cl[0], 0) < 5 else cl[1]
-            q[nm] = q.get(nm, 0) + 1
+            if q.get(nm, 0) < com_cap.get(nm, 5):
+                q[nm] = q.get(nm, 0) + 1; left -= 1
+            k += 1
         q["FarmLand_01"] = n_farm
         deco_pool = ["Decoration_02", "Decoration_03", "Decoration_04"]
         rng.shuffle(deco_pool)
