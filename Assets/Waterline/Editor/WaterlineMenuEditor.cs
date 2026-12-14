@@ -66,6 +66,7 @@ public static class WaterlineMenuEditor
         ConfigureSprite("dot_soft");
         ConfigureSprite("ring_soft");
         ConfigureSprite("bubble_small");
+        ConfigureSprite("droplet");
         ConfigureFont();
         AssetDatabase.Refresh();
         Debug.Log("[Waterline] textures configured");

@@ -232,6 +232,16 @@ Shader "Waterline/Bubble"
                 float spec = (exp(-dot(q1, q1)) * 0.70 + exp(-dot(q2, q2)) * 0.32
                             + exp(-dot(q3, q3)) * 0.12) * vis;
 
+                // 右下短反光：沿下缘的一段弧光 + 内侧短椭圆反光
+                float brLobe = pow(saturate(cos(ang + 0.72)), 5.0) * (1.0 - smoothstep(0.05, 0.42, abs(ang + 0.72)));
+                float brArc = exp(-pow(abs(d + 0.006) / 0.016, 2.0)) * brLobe * smoothstep(0.05, 0.75, g);
+                float2 s4 = float2(spread * 0.43, -0.300);
+                float2 q4 = (p - s4) / float2(0.21, 0.014);
+                float brSoft = exp(-dot(q4, q4)) * vis;
+                float2 s5 = float2(spread * 0.62, -0.205);
+                float2 q5 = (p - s5) / float2(0.045, 0.011);
+                float brDot = exp(-dot(q5, q5)) * vis;
+
                 float3 rgb = bg * inside * 0.52;
                 rgb += float3(0.28, 0.70, 0.92) * inside * (0.045 + 0.025 * topness);
                 rgb += float3(0.30, 0.80, 1.0) * innerGlow * 0.70;
@@ -240,6 +250,8 @@ Shader "Waterline/Bubble"
                 rgb += float3(1.0, 1.0, 1.0) * rimCore * vis * sideFade * topDir * 0.30;
                 rgb += float3(1.0, 1.0, 1.0) * (arcA * 0.50 + arcB * 0.30) * vis;
                 rgb += float3(1.0, 1.0, 1.0) * spec * 0.90;
+                rgb += float3(0.86, 0.97, 1.0) * brArc * 0.46;
+                rgb += float3(1.0, 1.0, 1.0) * (brSoft * 0.26 + brDot * 0.20);
                 rgb += float3(0.55, 0.86, 1.0) * inside * _Fill * 0.45;
 
                 float ring = 0.0;
@@ -250,9 +262,10 @@ Shader "Waterline/Bubble"
                 }
 
                 float alpha = saturate(inside * 0.52 + rim * 0.38 + spec * 0.45 + innerGlow * 0.55
-                                     + cloud * 0.60 + arcA * 0.30 + arcB * 0.16 + ring * 0.5);
+                                     + cloud * 0.60 + arcA * 0.30 + arcB * 0.16 + ring * 0.5
+                                     + brArc * 0.22 + brSoft * 0.12 + brDot * 0.10);
                 alpha *= i.color.a;
-                rgb *= i.color.rgb;
+                rgb *= i.color.rgb * i.color.a;
 
                 #ifdef UNITY_UI_CLIP_RECT
                 float clip = UnityGet2DClipping(i.worldPosition.xy, _ClipRect);

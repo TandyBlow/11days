@@ -19,7 +19,10 @@ public class WaterlineMenuController : MonoBehaviour
 {
     private const float RefW = 1920f;
     private const float RefH = 1080f;
-    private const string GameScene = "SampleScene";
+    public const string GameScene = "SampleScene";
+    private const float MainY = (0.5f - 0.68f) * RefH;
+    private const float SecondY = (0.5f - 0.79f) * RefH;
+    private const float AuxY = (0.5f - 0.89f) * RefH;
 
     private Camera cam;
     private Canvas canvas;
@@ -30,6 +33,8 @@ public class WaterlineMenuController : MonoBehaviour
     private RectTransform panelLayer;
     private WaterlinePanels panels;
     private WaterlineBackdrop backdrop;
+    private WaterlineAudio audio;
+    private WaterlineEnter enter;
     private Image fade;
     private GameObject charObj;
     private GameObject titleObj;
@@ -37,10 +42,15 @@ public class WaterlineMenuController : MonoBehaviour
     private Material titleMat;
     private Material titleGlowMat;
     private Material titleGlowMat2;
+    private TextMeshProUGUI versionText;
+    private TextMeshProUGUI warningText;
+    private TextMeshProUGUI noticeText;
+    private float noticeUntil = -1f;
     private Vector3 charHome;
     private Vector3 titleHome;
     private float dim;
     private float dimTarget;
+    private float enterFade;
 
     private WaterlineButton continueButton;
     private WaterlineButton newButton;
@@ -49,18 +59,39 @@ public class WaterlineMenuController : MonoBehaviour
     private WaterlineButton creditsButton;
 
     private bool hasSave;
+    private bool saveFileExists;
+    private bool saveCorrupt;
     private bool ngplus;
     private int savedDay;
     private bool exiting;
     private bool blockMenu;
     private bool panelOpen;
     private float introTime;
-    private bool loadStarted;
+    private float quitPendingAt = -1f;
+    private GameObject focusBeforeEnter;
+    private readonly List<string> inputEvents = new List<string>();
+    private readonly List<string> lifecycleEvents = new List<string>();
 
     public Camera Cam => cam;
     public Canvas UiCanvas => canvas;
     public RectTransform UiRootRect => canvasRect;
     public WaterlineBackdrop Backdrop => backdrop;
+    public WaterlinePanels Panels => panels;
+    public WaterlineAudio Audio => audio;
+    public WaterlineEnter Enter => enter;
+    public bool PanelOpen => panels != null && panels.AnyVisible;
+    public bool Exiting => exiting;
+    public bool QuitPending => quitPendingAt >= 0f;
+    public float IntroTime => introTime;
+    public bool HasSaveState => hasSave;
+    public bool SaveFileExistsState => saveFileExists;
+    public bool SaveCorruptState => saveCorrupt;
+    public int SavedDay => savedDay;
+    public bool ContinueVisible => continueButton != null && continueButton.gameObject.activeSelf;
+    public bool NewGameAtPrimary => newButton != null && Mathf.Abs(((RectTransform)newButton.transform).anchoredPosition.y - MainY) < 1f;
+    public float EnterFade => enterFade;
+    public bool NoticeVisible => noticeText != null && noticeText.gameObject.activeSelf;
+    public string NoticeText => noticeText != null ? noticeText.text : "";
 
     private void Awake()
     {
@@ -69,13 +100,17 @@ public class WaterlineMenuController : MonoBehaviour
         backdrop = gameObject.AddComponent<WaterlineBackdrop>();
         BuildWorld();
         BuildCanvas();
+        audio = gameObject.AddComponent<WaterlineAudio>();
+        enter = gameObject.AddComponent<WaterlineEnter>();
+        enter.Init(this, audio);
         BuildMenu();
         panels = gameObject.AddComponent<WaterlinePanels>();
-        panels.Init(canvas, panelLayer, OnDimChanged);
+        panels.Init(canvas, panelLayer, audio, OnDimChanged);
         if (fade != null) fade.transform.SetAsLastSibling();
         ApplySaveState();
         Shader.SetGlobalFloat("_WaterY", WaterlineField.WaterlineY);
         Shader.SetGlobalFloat("_WTime", 0f);
+        if (backdrop != null) backdrop.SetActive(true);
         for (int i = 0; i < allButtons.Count; i++) allButtons[i].BeginEntrance(0.25f + i * 0.09f);
     }
 
@@ -84,6 +119,9 @@ public class WaterlineMenuController : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         float t = Time.unscaledTime;
         Shader.SetGlobalFloat("_WTime", t);
+
+        if (enter != null) enter.Tick(dt);
+        if (audio != null) audio.Tick(dt);
 
         if (charObj != null)
         {
@@ -98,50 +136,40 @@ public class WaterlineMenuController : MonoBehaviour
         }
 
         dim = Mathf.MoveTowards(dim, dimTarget, dt * 5f);
-        if (menuGroup != null) menuGroup.alpha = 1f - dim;
+        enterFade = enter != null ? enter.Fade : 0f;
+        if (menuGroup != null) menuGroup.alpha = (1f - dim) * (1f - enterFade);
 
         introTime += dt;
         float intro = Mathf.Clamp01(introTime / 0.9f);
-        if (fade != null) fade.color = new Color(0f, 0f, 0f, 1f - intro * intro * (3f - 2f * intro));
+        if (fade != null && quitPendingAt < 0f) fade.color = new Color(0f, 0f, 0f, 1f - intro * intro * (3f - 2f * intro));
         if (titleMat != null)
         {
             float k = Mathf.Clamp01(introTime / 1.2f);
-            float tf = k * k * (3f - 2f * k) * (1f - dim);
+            float tf = k * k * (3f - 2f * k) * (1f - dim) * (1f - enterFade);
             titleMat.SetFloat("_Fade", tf);
             if (titleGlowMat != null)
-                titleGlowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.42f * tf));
+                titleGlowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.14f * tf));
             if (titleGlowMat2 != null)
-                titleGlowMat2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.26f * tf));
+                titleGlowMat2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.07f * tf));
         }
 
-        bool anyBubble = false;
-        for (int i = 0; i < allButtons.Count; i++)
-        {
-            if (allButtons[i].BubbleVisible) { anyBubble = true; break; }
-        }
-        if (backdrop != null) backdrop.SetActive(anyBubble);
-
-        if (exiting && !loadStarted)
-        {
-            float k = Mathf.Clamp01((introTime - exitStart) / 0.55f);
-            if (fade != null) fade.color = new Color(0f, 0f, 0f, k);
-            if (k >= 1f)
-            {
-                loadStarted = true;
-                SceneManager.LoadScene(GameScene);
-            }
-        }
-
+        if (backdrop != null) backdrop.SetActive(true);
         PollPanels();
-        HandleKeyboard();
 
-        if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null &&
-            (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.UpArrow) ||
-             Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.Tab)))
+        if (quitPendingAt >= 0f)
         {
-            var first = continueButton != null && continueButton.Button.interactable ? continueButton : newButton;
-            if (first != null && !blockMenu) EventSystem.current.SetSelectedGameObject(first.gameObject);
+            float left = quitPendingAt - t;
+            float k = Mathf.Clamp01(1f - left / 0.36f);
+            if (fade != null) fade.color = new Color(0f, 0f, 0f, k);
+            if (left <= 0f) QuitNowExecute();
         }
+        else
+        {
+            HandleKeyboard();
+        }
+
+        if (noticeText != null && noticeText.gameObject.activeSelf && t > noticeUntil)
+            noticeText.gameObject.SetActive(false);
     }
 
     private void OnDimChanged(bool on)
@@ -156,8 +184,6 @@ public class WaterlineMenuController : MonoBehaviour
         if (Mathf.Abs(canvasRect.sizeDelta.x - w) > 0.5f)
             canvasRect.sizeDelta = new Vector2(w, RefH);
     }
-
-    private float exitStart;
 
     // ------------------------------------------------------------------ setup
 
@@ -190,10 +216,18 @@ public class WaterlineMenuController : MonoBehaviour
             string exeDir = Path.GetDirectoryName(Application.dataPath);
             bool testBuild = exeDir != null && File.Exists(Path.Combine(exeDir, "waterline_test_build.txt"));
             if (!string.IsNullOrEmpty(dir)) SaveManager.BeginIsolation(dir, true);
-            else if (testMode || testBuild)
+            else if (testMode)
             {
                 SaveManager.IsolationFailed = true;
                 Debug.LogError("[Waterline] player test has no -wlSaveDir; save access blocked.");
+            }
+            else if (testBuild)
+            {
+                // 测试构建 company 带后缀，persistentDataPath 与正式档分离，可直接体验
+                bool prefsIsolated = Application.companyName.EndsWith("_WLTest");
+                Debug.Log($"[Waterline] test build launch company={Application.companyName} " +
+                          $"prefsIsolated={prefsIsolated} dataPath={Application.persistentDataPath}");
+                if (!prefsIsolated) SaveManager.IsolationFailed = true;
             }
         }
         catch (Exception e)
@@ -237,6 +271,19 @@ public class WaterlineMenuController : MonoBehaviour
         bg.transform.position = new Vector3(0f, 0f, 0.2f);
         bg.layer = WaterlineBackdrop.Layer;
 
+        // 下潜时背景板以下的深水延伸，颜色接 bg 底边
+        var deepMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineDeep"));
+        if (deepMat != null)
+        {
+            deepMat.SetColor("_TopColor", new Color(0.0017f, 0.260f, 0.491f, 1f));
+            deepMat.SetColor("_BottomColor", new Color(0f, 0.045f, 0.12f, 1f));
+            deepMat.SetFloat("_DepthTop", -5.38f);
+            deepMat.SetFloat("_DepthRange", 12f);
+        }
+        var deep = WaterlineField.RendererObject("DeepWater", WaterlineField.Quad(34f, 22f), deepMat, -1001, transform);
+        deep.transform.position = new Vector3(0f, -5.38f - 11f, 0.21f);
+        deep.layer = WaterlineBackdrop.Layer;
+
         var charTex = WaterlineField.LoadTexture("char_above");
         var weightTex = WaterlineField.LoadTexture("char_above_weights");
         var motionTex = WaterlineField.LoadTexture("char_motion");
@@ -274,7 +321,7 @@ public class WaterlineMenuController : MonoBehaviour
         {
             var glowSprite = WaterlineField.LoadSprite("dot_soft");
             if (glowSprite != null) glowMat.SetTexture("_MainTex", glowSprite.texture);
-            glowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.42f));
+            glowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.14f));
             titleGlowMat = glowMat;
             var glow = WaterlineField.RendererObject("TitleGlow",
                 WaterlineField.Quad(titleW * 1.78f, titleH * 2.55f), glowMat, 48, titleObj.transform);
@@ -284,7 +331,7 @@ public class WaterlineMenuController : MonoBehaviour
             if (glow2 != null)
             {
                 if (glowSprite != null) glow2.SetTexture("_MainTex", glowSprite.texture);
-                glow2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.26f));
+                glow2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.07f));
                 titleGlowMat2 = glow2;
                 var core = WaterlineField.RendererObject("TitleGlowCore",
                     WaterlineField.Quad(titleW * 1.12f, titleH * 1.58f), glow2, 49, titleObj.transform);
@@ -411,65 +458,49 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void BuildTexts()
     {
-        var version = MakeText(menuRoot.transform, "Version", "v1.1 · 玉振翼工作室", 20f,
+        versionText = MakeText(menuRoot.transform, "Version", "v1.1 · 玉振翼工作室", 20f,
             new Vector2(30f, 20f), new Vector2(420f, 30f), new Color(0.92f, 0.97f, 1f, 0.72f),
             TextAlignmentOptions.Left);
-        version.rectTransform.anchorMin = version.rectTransform.anchorMax = new Vector2(0f, 0f);
-        version.rectTransform.pivot = new Vector2(0f, 0f);
-        version.rectTransform.anchoredPosition = new Vector2(30f, 18f);
+        versionText.rectTransform.anchorMin = versionText.rectTransform.anchorMax = new Vector2(0f, 0f);
+        versionText.rectTransform.pivot = new Vector2(0f, 0f);
+        versionText.rectTransform.anchoredPosition = new Vector2(30f, 18f);
+
+        warningText = MakeText(menuRoot.transform, "SaveWarning", "", 25f,
+            new Vector2(0f, (0.5f - 0.955f) * RefH), new Vector2(900f, 36f),
+            new Color(1f, 0.85f, 0.62f, 0.95f), TextAlignmentOptions.Center);
+        warningText.enableWordWrapping = false;
+        warningText.gameObject.SetActive(false);
+
+        noticeText = MakeText(menuRoot.transform, "Notice", "", 27f,
+            new Vector2(0f, (0.5f - 0.955f) * RefH), new Vector2(900f, 36f),
+            new Color(1f, 0.88f, 0.70f, 0.96f), TextAlignmentOptions.Center);
+        noticeText.enableWordWrapping = false;
+        noticeText.gameObject.SetActive(false);
     }
 
     private void BuildMenu()
     {
-        continueButton = CreateMenuButton("ContinueButton", "继续", new Vector2(0f, (0.5f - 0.68f) * RefH),
+        continueButton = CreateMenuButton(0, "ContinueButton", "继续", new Vector2(0f, MainY),
             new Vector2(620f, 92f), 66f, 0.0f, false, OnContinue, 1.7f);
-        newButton = CreateMenuButton("NewGameButton", "新游戏", new Vector2(0f, (0.5f - 0.79f) * RefH),
+        newButton = CreateMenuButton(1, "NewGameButton", "新游戏", new Vector2(0f, SecondY),
             new Vector2(620f, 92f), 66f, 1.9f, false, OnNewGame, 3.4f);
 
-        float auxY = (0.5f - 0.89f) * RefH;
-        auxButtons.Add(CreateMenuButton("HelpButton", "玩法", new Vector2(-270f, auxY),
+        auxButtons.Add(CreateMenuButton(2, "HelpButton", "玩法", new Vector2(-270f, AuxY),
             new Vector2(180f, 52f), 40f, 3.0f, true, OnHelp, 5.1f));
-        auxButtons.Add(CreateMenuButton("SettingsButton", "设置", new Vector2(0f, auxY),
+        auxButtons.Add(CreateMenuButton(3, "SettingsButton", "设置", new Vector2(0f, AuxY),
             new Vector2(180f, 52f), 40f, 4.2f, true, OnSettings, 0.8f));
-        auxButtons.Add(CreateMenuButton("QuitButton", "退出", new Vector2(270f, auxY),
+        auxButtons.Add(CreateMenuButton(4, "QuitButton", "退出", new Vector2(270f, AuxY),
             new Vector2(180f, 52f), 40f, 5.4f, true, OnQuit, 2.6f));
 
-        creditsButton = CreateMenuButton("CreditsButton", "素材鸣谢", Vector2.zero,
+        creditsButton = CreateMenuButton(5, "CreditsButton", "素材鸣谢", Vector2.zero,
             new Vector2(180f, 40f), 26f, 0.6f, true, OnCredits, 4.4f);
         var cr = (RectTransform)creditsButton.transform;
         cr.anchorMin = cr.anchorMax = new Vector2(1f, 0f);
         cr.pivot = new Vector2(1f, 0f);
         cr.anchoredPosition = new Vector2(-30f, 16f);
-
-        var navC = new Navigation { mode = Navigation.Mode.Explicit };
-        var navN = new Navigation { mode = Navigation.Mode.Explicit };
-        navC.selectOnDown = newButton.Button;
-        navC.selectOnUp = newButton.Button;
-        navN.selectOnUp = newButton.Button;
-        navN.selectOnDown = auxButtons[1].Button;
-        continueButton.Button.navigation = navC;
-        newButton.Button.navigation = navN;
-        var navH = new Navigation { mode = Navigation.Mode.Explicit };
-        navH.selectOnUp = newButton.Button;
-        navH.selectOnLeft = auxButtons[2].Button;
-        navH.selectOnRight = auxButtons[1].Button;
-        auxButtons[0].Button.navigation = navH;
-        var navS = new Navigation { mode = Navigation.Mode.Explicit };
-        navS.selectOnUp = newButton.Button;
-        navS.selectOnLeft = auxButtons[0].Button;
-        navS.selectOnRight = auxButtons[2].Button;
-        auxButtons[1].Button.navigation = navS;
-        var navQ = new Navigation { mode = Navigation.Mode.Explicit };
-        navQ.selectOnUp = newButton.Button;
-        navQ.selectOnLeft = auxButtons[1].Button;
-        navQ.selectOnRight = auxButtons[0].Button;
-        auxButtons[2].Button.navigation = navQ;
-        var navCr = new Navigation { mode = Navigation.Mode.Explicit };
-        navCr.selectOnUp = auxButtons[2].Button;
-        creditsButton.Button.navigation = navCr;
     }
 
-    private WaterlineButton CreateMenuButton(string name, string label, Vector2 position, Vector2 size,
+    private WaterlineButton CreateMenuButton(int index, string name, string label, Vector2 position, Vector2 size,
         float fontSize, float depth, bool compact, Action onClick, float phase)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -537,13 +568,9 @@ public class WaterlineMenuController : MonoBehaviour
         var wb = go.AddComponent<WaterlineButton>();
         var dot = WaterlineField.LoadSprite("dot_soft");
         var bubbleSprite = WaterlineField.LoadSprite("bubble_small");
-        wb.Initialize(button, text, bubbleImg, bubbleRt, bubbleMat, ringImg, dot, bubbleSprite, phase, compact);
-        go.AddComponent<UiSound>();
-        button.onClick.AddListener(() =>
-        {
-            wb.PlayBurst();
-            onClick?.Invoke();
-        });
+        wb.Initialize(button, text, bubbleImg, bubbleRt, bubbleMat, ringImg, dot, bubbleSprite, phase, compact,
+            audio, index);
+        button.onClick.AddListener(() => HandleMenuClick(wb, onClick));
         allButtons.Add(wb);
         return wb;
     }
@@ -573,89 +600,242 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void ApplySaveState()
     {
-        hasSave = SaveManager.HasSaveData();
+        saveFileExists = SaveManager.HasSaveData();
+        saveCorrupt = false;
+        hasSave = false;
         savedDay = 0;
-        if (hasSave)
+        if (saveFileExists)
         {
             var data = SaveManager.LoadGame();
-            if (data != null) savedDay = data.day;
+            if (data != null && data.day > 0)
+            {
+                hasSave = true;
+                savedDay = data.day;
+            }
+            else
+            {
+                saveCorrupt = true;
+            }
         }
         ngplus = SaveManager.HasCompletionFlag();
 
         if (continueButton != null)
         {
-            continueButton.SetLabel(hasSave && savedDay > 0 ? $"继续 · 第{savedDay}日" : "继续");
+            continueButton.SetLabel(hasSave ? $"继续 · 第{savedDay}日" : "继续");
             continueButton.SetDisabled(!hasSave);
+            continueButton.gameObject.SetActive(saveFileExists);
         }
         if (newButton != null)
         {
             newButton.SetLabel(ngplus ? "新的循环" : "新游戏");
-            newButton.SetEmphasized(!hasSave);
+            newButton.SetEmphasized(!saveFileExists);
         }
+        ApplyLayout();
+        if (warningText != null)
+        {
+            warningText.text = saveCorrupt ? "存档读取失败，原存档已保留；开始新游戏会先确认覆盖" : "";
+            warningText.gameObject.SetActive(saveCorrupt);
+        }
+    }
+
+    private void ApplyLayout()
+    {
+        if (continueButton == null || newButton == null || auxButtons.Count < 3) return;
+        var cRt = (RectTransform)continueButton.transform;
+        var nRt = (RectTransform)newButton.transform;
+        float auxY = saveFileExists ? AuxY : SecondY;
+        if (saveFileExists)
+        {
+            cRt.anchoredPosition = new Vector2(0f, MainY);
+            nRt.anchoredPosition = new Vector2(0f, SecondY);
+        }
+        else
+        {
+            nRt.anchoredPosition = new Vector2(0f, MainY);
+        }
+        for (int i = 0; i < 3; i++)
+            ((RectTransform)auxButtons[i].transform).anchoredPosition = new Vector2((i - 1) * 270f, auxY);
+
+        var navN = new Navigation { mode = Navigation.Mode.Explicit };
+        navN.selectOnUp = saveFileExists ? continueButton.Button : newButton.Button;
+        navN.selectOnDown = auxButtons[1].Button;
+        newButton.Button.navigation = navN;
+
+        if (saveFileExists)
+        {
+            var navC = new Navigation { mode = Navigation.Mode.Explicit };
+            navC.selectOnUp = newButton.Button;
+            navC.selectOnDown = newButton.Button;
+            continueButton.Button.navigation = navC;
+        }
+
+        var navH = new Navigation { mode = Navigation.Mode.Explicit };
+        navH.selectOnUp = newButton.Button;
+        navH.selectOnLeft = auxButtons[2].Button;
+        navH.selectOnRight = auxButtons[1].Button;
+        auxButtons[0].Button.navigation = navH;
+        var navS = new Navigation { mode = Navigation.Mode.Explicit };
+        navS.selectOnUp = newButton.Button;
+        navS.selectOnLeft = auxButtons[0].Button;
+        navS.selectOnRight = auxButtons[2].Button;
+        auxButtons[1].Button.navigation = navS;
+        var navQ = new Navigation { mode = Navigation.Mode.Explicit };
+        navQ.selectOnUp = newButton.Button;
+        navQ.selectOnLeft = auxButtons[1].Button;
+        navQ.selectOnRight = auxButtons[0].Button;
+        auxButtons[2].Button.navigation = navQ;
+        var navCr = new Navigation { mode = Navigation.Mode.Explicit };
+        navCr.selectOnUp = auxButtons[2].Button;
+        creditsButton.Button.navigation = navCr;
     }
 
     // ------------------------------------------------------------------ interaction
 
+    private void HandleMenuClick(WaterlineButton wb, Action action)
+    {
+        if (exiting || quitPendingAt >= 0f || blockMenu) return;
+        audio?.MarkClick(wb);
+        wb?.PlayBurst();
+        LogInput($"click #{wb?.SlotIndex} {wb?.name}");
+        action?.Invoke();
+    }
+
     private void PollPanels()
     {
         bool open = panels != null && panels.AnyVisible;
-        if (open == panelOpen) return;
         panelOpen = open;
-        blockMenu = open;
-        for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(open);
+        bool wantBlock = open || exiting || quitPendingAt >= 0f;
+        if (wantBlock != blockMenu)
+        {
+            blockMenu = wantBlock;
+            for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(wantBlock);
+        }
     }
 
     private void HandleKeyboard()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (panels != null && panels.AnyVisible) panels.Close();
-            return;
-        }
+        if (exiting || quitPendingAt >= 0f) return;
         if (panels != null && panels.AnyVisible) return;
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow))
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow) ||
+            Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.Tab))
         {
             var es = EventSystem.current;
             if (es != null && es.currentSelectedGameObject == null)
-                es.SetSelectedGameObject((hasSave ? continueButton : newButton).Button.gameObject);
+            {
+                var first = hasSave ? continueButton : newButton;
+                if (first != null)
+                {
+                    es.SetSelectedGameObject(first.gameObject);
+                    LogInput("key-nav-first");
+                }
+            }
         }
     }
 
     private void OnContinue()
     {
-        if (!hasSave || exiting) return;
+        if (exiting || !hasSave) return;
         var save = SaveManager.LoadGame();
-        GameManager.ShouldLoadGame = true;
-        GameManager.IsNewGamePlusPending = save != null && save.isNewGamePlus;
-        StartExit();
+        if (save == null)
+        {
+            ApplySaveState();
+            ShowNotice("存档读取失败，原存档已保留");
+            return;
+        }
+        BeginEnter(WaterlineEnterKind.Continue, continueButton);
     }
 
     private void OnNewGame()
     {
         if (exiting) return;
-        if (hasSave && savedDay > 0)
+        if (saveFileExists)
         {
-            panels.ShowConfirm("开始新的循环", $"第 {savedDay} 日的存档会被删除，无法恢复。",
-                "开始新游戏", StartNewGame);
+            string msg = saveCorrupt
+                ? "现有存档无法读取。开始新游戏会覆盖原存档文件，且无法恢复。"
+                : $"第 {savedDay} 日的存档会被删除，无法恢复。";
+            panels.ShowConfirm(saveCorrupt ? "开始新游戏" : "开始新的循环", msg, "开始新游戏", ConfirmNewGameAction);
             return;
         }
-        StartNewGame();
+        BeginEnter(WaterlineEnterKind.NewGame, newButton);
     }
 
-    private void StartNewGame()
-    {
-        GameManager.IsNewGamePlusPending = SaveManager.HasCompletionFlag();
-        SaveManager.DeleteSaveData();
-        GameManager.ShouldLoadGame = false;
-        StartExit();
-    }
-
-    private void StartExit()
+    private void ConfirmNewGameAction()
     {
         if (exiting) return;
+        BeginEnter(WaterlineEnterKind.NewGame, newButton);
+    }
+
+    private void BeginEnter(WaterlineEnterKind kind, WaterlineButton source)
+    {
+        if (exiting) return;
+        var es = EventSystem.current;
+        focusBeforeEnter = audio != null && audio.CurrentFocus != null
+            ? audio.CurrentFocus.gameObject
+            : (es != null ? es.currentSelectedGameObject : null);
         exiting = true;
-        exitStart = introTime;
-        if (fade != null) fade.raycastTarget = true;
+        blockMenu = true;
+        introTime = Mathf.Max(introTime, 2f);
+        if (noticeText != null) noticeText.gameObject.SetActive(false);
+        for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
+        bool ok = enter.Begin(kind, source, CommitEnter);
+        if (!ok)
+        {
+            exiting = false;
+            blockMenu = false;
+            for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(false);
+            return;
+        }
+        LogLifecycle($"begin-enter kind={kind} source={source?.name}");
+    }
+
+    private void CommitEnter(WaterlineEnterKind kind)
+    {
+        if (kind == WaterlineEnterKind.Continue)
+        {
+            var save = SaveManager.LoadGame();
+            if (save == null || save.day <= 0) throw new Exception("save-unreadable");
+            GameManager.ShouldLoadGame = true;
+            GameManager.IsNewGamePlusPending = save.isNewGamePlus;
+            LogLifecycle($"commit continue day={save.day} ngplus={save.isNewGamePlus}");
+        }
+        else
+        {
+            bool ng = SaveManager.HasCompletionFlag();
+            if (SaveManager.HasSaveData())
+            {
+                bool deleted = SaveManager.DeleteSaveData();
+                if (!deleted || SaveManager.HasSaveData()) throw new Exception("delete-save-failed");
+                LogLifecycle("commit newgame save-deleted");
+            }
+            GameManager.IsNewGamePlusPending = ng;
+            GameManager.ShouldLoadGame = false;
+            LogLifecycle($"commit newgame ngplus={ng}");
+        }
+    }
+
+    // 供 WaterlineEnter 失败时回调
+    public void OnEnterFailed(string reason)
+    {
+        exiting = false;
+        blockMenu = false;
+        for (int i = 0; i < allButtons.Count; i++)
+        {
+            allButtons[i].ClearEnterHold();
+            allButtons[i].SetBlocked(false);
+        }
+        dimTarget = 0f;
+        ApplySaveState();
+        var es = EventSystem.current;
+        if (audio != null) audio.OnEnterFailed();
+        if (es != null && focusBeforeEnter != null && focusBeforeEnter.activeInHierarchy)
+        {
+            var target = focusBeforeEnter;
+            if (audio != null) audio.Suppress(() => es.SetSelectedGameObject(target));
+            else es.SetSelectedGameObject(target);
+        }
+        focusBeforeEnter = null;
+        ShowNotice("进入游戏失败，请重试");
+        LogLifecycle("enter-failed " + reason);
     }
 
     private void OnHelp()
@@ -678,7 +858,20 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void QuitNow()
     {
-        AudioManager.PlaySfx("ui_click", 0.8f);
+        if (quitPendingAt >= 0f) return;
+        audio?.CuePop("quit-confirm");
+        exiting = true;
+        blockMenu = true;
+        for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
+        if (fade != null) fade.raycastTarget = true;
+        quitPendingAt = Time.unscaledTime + 0.36f;
+        LogLifecycle("quit-pending");
+    }
+
+    private void QuitNowExecute()
+    {
+        quitPendingAt = -1f;
+        LogLifecycle("quit");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -690,6 +883,28 @@ public class WaterlineMenuController : MonoBehaviour
     {
         if (blockMenu) return;
         panels.ShowCredits();
+    }
+
+    private void ShowNotice(string text)
+    {
+        if (noticeText == null) return;
+        noticeText.text = text;
+        noticeText.gameObject.SetActive(true);
+        noticeUntil = Time.unscaledTime + 2.6f;
+    }
+
+    private void LogInput(string message)
+    {
+        string line = $"{DateTime.Now:HH:mm:ss.fff} u={Time.unscaledTime:F3} {message}";
+        inputEvents.Add(line);
+        Debug.Log("[WaterlineInput] " + line);
+    }
+
+    private void LogLifecycle(string message)
+    {
+        string line = $"{DateTime.Now:HH:mm:ss.fff} u={Time.unscaledTime:F3} {message}";
+        lifecycleEvents.Add(line);
+        Debug.Log("[WaterlineLifecycle] " + line);
     }
 
     // ------------------------------------------------------------------ test hooks
@@ -727,12 +942,14 @@ public class WaterlineMenuController : MonoBehaviour
         }
     }
 
+    public WaterlineButton ButtonRef(int index) => ButtonAt(index);
+
     public void HoverButton(int index, bool on)
     {
         var b = ButtonAt(index);
         if (b == null) return;
-        if (on) b.SimulateEnter();
-        else b.SimulateExit();
+        if (on) { b.SimulateEnter(); LogInput($"hover-on #{index}"); }
+        else { b.SimulateExit(); LogInput($"hover-off #{index}"); }
     }
 
     public void SelectButton(int index, bool on)
@@ -742,13 +959,15 @@ public class WaterlineMenuController : MonoBehaviour
         if (b == null) return;
         if (es == null) { b.SimulateSelect(on); return; }
         es.SetSelectedGameObject(on ? b.Button.gameObject : null);
+        LogInput(on ? $"select #{index}" : "select-off");
     }
 
     public void ClickButton(int index)
     {
         var b = ButtonAt(index);
         if (b == null || b.Button == null) return;
-        b.PlayBurst();
+        if (!b.gameObject.activeInHierarchy || !b.Button.interactable) { LogInput($"click-skip #{index} inactive/disabled"); return; }
+        LogInput($"click-invoke #{index}");
         b.Button.onClick.Invoke();
     }
 
@@ -764,19 +983,80 @@ public class WaterlineMenuController : MonoBehaviour
     public void OpenQuitConfirm() => OnQuit();
     public void ConfirmNewGame()
     {
-        panels?.CloseAllImmediate();
-        StartNewGame();
+        panels?.CloseForEnter();
+        ConfirmNewGameAction();
     }
-    public bool PanelOpen => panels != null && panels.AnyVisible;
+
+    public void ConfirmOkButton()
+    {
+        if (panels != null && panels.DebugOkButton != null) panels.DebugOkButton.onClick.Invoke();
+    }
+
+    public void ConfirmCancelButton()
+    {
+        if (panels != null && panels.DebugCancelButton != null) panels.DebugCancelButton.onClick.Invoke();
+    }
+
+    public void ClosePillButton()
+    {
+        if (panels != null && panels.DebugClosePill != null) panels.DebugClosePill.onClick.Invoke();
+    }
+
     public void ClosePanels() => panels?.CloseAllImmediate();
-    public void ClosePanelsAnimated() => panels?.Close();
+    public void ClosePanelsAnimated() => panels?.Close("test-close");
+
+    public void DebugForceFailEnterOnce()
+    {
+        enter?.ForceNextFailure();
+        LogLifecycle("force-fail-armed");
+    }
+
+    // 进场时间轴静帧：静默开始并冻结在 time
+    public void DebugEnterStill(WaterlineEnterKind kind, float time)
+    {
+        panels?.CloseForEnter();
+        if (audio != null) { audio.OnEnterFailed(); audio.ResetFocusForRetry(); }
+        exiting = true;
+        blockMenu = true;
+        for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
+        var source = kind == WaterlineEnterKind.Continue ? continueButton : newButton;
+        bool ok = enter.Begin(kind, source, null, pauseAtZero: true, silentMode: true);
+        if (ok) enter.DebugSetPaused(true, time);
+        LogLifecycle($"debug-enter-still kind={kind} t={time:F2} ok={ok}");
+    }
+
+    public void DebugEndEnterStill()
+    {
+        enter?.DebugCancel();
+        exiting = false;
+        blockMenu = false;
+        for (int i = 0; i < allButtons.Count; i++)
+        {
+            allButtons[i].ClearEnterHold();
+            allButtons[i].SetBlocked(false);
+        }
+        if (fade != null) fade.color = new Color(0f, 0f, 0f, 0f);
+        LogLifecycle("debug-enter-still-end");
+    }
 
     public string DebugSummary()
     {
-        return $"save={hasSave} day={savedDay} ngplus={ngplus} exiting={exiting}";
+        return $"saveFile={saveFileExists} hasSave={hasSave} corrupt={saveCorrupt} day={savedDay} ngplus={ngplus} " +
+               $"continueVisible={ContinueVisible} exiting={exiting} panel={PanelOpen} dim={dim:F2} " +
+               $"{enter?.DebugSummary()} audio[{audio?.DebugSummary()}]";
     }
 
-    public float IntroTime => introTime;
-    public bool HasSaveState => hasSave;
-    public int SavedDay => savedDay;
+    public string DumpInputEvents()
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < inputEvents.Count; i++) sb.AppendLine(inputEvents[i]);
+        return sb.ToString();
+    }
+
+    public string DumpLifecycleEvents()
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < lifecycleEvents.Count; i++) sb.AppendLine(lifecycleEvents[i]);
+        return sb.ToString();
+    }
 }

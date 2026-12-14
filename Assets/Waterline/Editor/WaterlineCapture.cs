@@ -65,6 +65,10 @@ public static class WaterlineCapture
         string flag = Path.Combine(dir, "ngplus.unlocked");
         if (File.Exists(save)) File.Delete(save);
         if (File.Exists(flag)) File.Delete(flag);
+        if (name == "corrupt")
+        {
+            File.WriteAllText(save, "{ \"version\": 1, \"day\": ");
+        }
         if (name == "save" || name == "ngplus")
         {
             var data = new SaveData
@@ -132,6 +136,19 @@ public class WaterlineCaptureDriver : MonoBehaviour
     private long gcHeapStart;
     private ProfilerRecorder gcRec;
     private RenderTexture perfRt;
+    private string snapInput = "";
+    private string snapLife = "";
+    private string snapEnter = "";
+    private string snapAudio = "";
+
+    private void Snapshot()
+    {
+        if (menu == null) return;
+        snapInput = menu.DumpInputEvents();
+        snapLife = menu.DumpLifecycleEvents();
+        if (menu.Enter != null) snapEnter = menu.Enter.DumpTimeline();
+        if (menu.Audio != null) snapAudio = menu.Audio.DumpEvents();
+    }
 
     public void Init(string m, string s, string o)
     {
@@ -176,6 +193,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
         }
 
         UpdateCursor();
+        Snapshot();
         if (perfActive)
         {
             float dt = Time.unscaledDeltaTime;
@@ -223,6 +241,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
             case "anim": BuildAnim(); break;
             case "wide": BuildWide(); break;
             case "panels": BuildPanels(); break;
+            case "enter": BuildEnterStills(); break;
             default: BuildStills(); break;
         }
         Log("steps " + steps.Count);
@@ -231,14 +250,14 @@ public class WaterlineCaptureDriver : MonoBehaviour
     private void BuildStills()
     {
         Add(0.2f, () => SetAspect(1920, 1080));
-        Add(0.25f, () => Capture("menu_" + state + "_1920.png"));
-        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
+        Add(0.25f, () => { Log("summary " + menu.DebugSummary()); Capture("menu_" + state + "_1920.png"); });
+        Add(0.05f, () => menu.HoverButton((state == "none" || state == "corrupt") ? 1 : 0, true));
         Add(0.7f, () => Capture("menu_" + state + "_hover_1920.png"));
-        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, false));
+        Add(0.05f, () => menu.HoverButton((state == "none" || state == "corrupt") ? 1 : 0, false));
         Add(0.05f, () => SetEs(true));
-        Add(0.05f, () => menu.SelectButton(state == "none" ? 1 : 0, true));
+        Add(0.05f, () => menu.SelectButton((state == "none" || state == "corrupt") ? 1 : 0, true));
         Add(0.7f, () => Capture("menu_" + state + "_key_1920.png"));
-        Add(0.05f, () => menu.SelectButton(state == "none" ? 1 : 0, false));
+        Add(0.05f, () => menu.SelectButton((state == "none" || state == "corrupt") ? 1 : 0, false));
         Add(0.05f, () => SetEs(false));
         Add(1.0f, () => SetAspect(1280, 720));
         Add(0.25f, () => Capture("menu_" + state + "_1280.png"));
@@ -246,7 +265,12 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.25f, () => Capture("menu_" + state + "_2560.png"));
         Add(0.05f, () => SetAspect(1920, 1080));
         Add(0.05f, () => menu.OpenSettingsPanel());
-        Add(0.8f, () => Capture("menu_" + state + "_settings_1920.png"));
+        Add(0.8f, () =>
+        {
+            Capture("menu_" + state + "_settings_1920.png");
+            menu.Panels.CheckSettingsLayout(out string detail);
+            Log("layout " + detail);
+        });
         Add(0.05f, () => menu.ClosePanels());
         Add(0.05f, () => menu.OpenHelpPanel());
         Add(0.8f, () => Capture("menu_" + state + "_help_1920.png"));
@@ -257,11 +281,40 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.05f, () => menu.OpenQuitConfirm());
         Add(0.8f, () => Capture("menu_" + state + "_confirm_1920.png"));
         Add(0.05f, () => menu.ClosePanels());
+        if (menu.SaveFileExistsState)
+        {
+            Add(0.05f, () => menu.ClickButton(1));
+            Add(0.8f, () => Capture("menu_" + state + "_overwrite_1920.png"));
+            Add(0.05f, () => menu.ClosePanels());
+        }
+    }
+
+    private void BuildEnterStills()
+    {
+        Add(0.2f, () => SetAspect(1920, 1080));
+        float[] shortT = { 0.05f, 0.16f, 0.30f, 0.44f, 0.58f, 0.78f, 1.10f };
+        for (int i = 0; i < shortT.Length; i++)
+        {
+            float tt = shortT[i];
+            Add(i == 0 ? 0.1f : 0.08f, () => menu.DebugEnterStill(WaterlineEnterKind.Continue, tt));
+            Add(0.10f, () => Capture("enter_continue_" + tt.ToString("00.00").Replace(".", "") + ".png"));
+            Add(0.02f, () => menu.DebugEndEnterStill());
+            Add(0.05f, () => { });
+        }
+        float[] longT = { 0.05f, 0.20f, 0.36f, 0.52f, 0.66f, 0.80f, 0.94f, 1.06f, 1.22f, 1.44f, 1.90f, 2.60f };
+        for (int i = 0; i < longT.Length; i++)
+        {
+            float tt = longT[i];
+            Add(i == 0 ? 0.1f : 0.08f, () => menu.DebugEnterStill(WaterlineEnterKind.NewGame, tt));
+            Add(0.10f, () => Capture("enter_newgame_" + tt.ToString("00.00").Replace(".", "") + ".png"));
+            Add(0.02f, () => menu.DebugEndEnterStill());
+            Add(0.05f, () => { });
+        }
     }
 
     private void BuildBubble()
     {
-        int index = state == "none" ? 1 : 0;
+        int index = (state == "none" || state == "corrupt") ? 1 : 0;
         Add(0.2f, () => SetAspect(1920, 1080));
         Add(0.2f, () => menu.HoverButton(index, true));
         Add(0.05f, () => Capture("bubble_enter_005.png"));
@@ -315,9 +368,9 @@ public class WaterlineCaptureDriver : MonoBehaviour
     {
         Add(0.2f, () => SetAspect(2560, 1080));
         Add(0.25f, () => Capture("wide_" + state + "_2560.png"));
-        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
+        Add(0.05f, () => menu.HoverButton((state == "none" || state == "corrupt") ? 1 : 0, true));
         Add(0.8f, () => Capture("wide_" + state + "_hover_2560.png"));
-        Add(0.05f, () => menu.HoverButton(state == "none" ? 1 : 0, false));
+        Add(0.05f, () => menu.HoverButton((state == "none" || state == "corrupt") ? 1 : 0, false));
         Add(0.05f, () => SetAspect(1920, 1080));
         Add(0.25f, () => Capture("wide_" + state + "_1920.png"));
     }
@@ -354,7 +407,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
     {
         Add(0.1f, () => SetAspect(1920, 1080));
         Add(0.4f, () => StartRecording(Path.Combine(outDir, "interaction_1080"), 1920, 1080, true));
-        int first = state == "none" ? 1 : 0;
+        int first = (state == "none" || state == "corrupt") ? 1 : 0;
         HoverTo(first, 1.4f);
         Add(0.2f, () => menu.HoverButton(first, false));
         HoverTo(1, 1.2f);
@@ -390,10 +443,13 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.2f, () => menu.ClickButton(0));
         Add(0f, () => Log("waiting game scene"),
             () => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null);
-        Add(2.0f, () =>
+        Add(0.3f, () =>
         {
             var gm = GameManager.Instance;
             Log($"enter game day={gm.day} ngplus={gm.isNewGamePlus}");
+        });
+        Add(1.5f, () =>
+        {
             CaptureMainCamera("game_from_menu_" + state + "_1920.png");
         });
     }
@@ -404,7 +460,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.2f, () => menu.ClickButton(1));
         Add(0.3f, () =>
         {
-            menu.ConfirmNewGame();
+            if (menu.PanelOpen) menu.ConfirmNewGame();
         });
         Add(0f, () => Log("waiting game scene"),
             () => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null);
@@ -433,7 +489,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
         Add(0.3f, () => SetAspect(1920, 1080));
         if (hover)
         {
-            Add(0.2f, () => menu.HoverButton(state == "none" ? 1 : 0, true));
+            Add(0.2f, () => menu.HoverButton((state == "none" || state == "corrupt") ? 1 : 0, true));
             Add(0.6f, () => { });
         }
         Add(2.0f, () =>
@@ -637,7 +693,13 @@ public class WaterlineCaptureDriver : MonoBehaviour
         {
             string stateFile = Path.GetFullPath(Path.Combine(Application.dataPath, "../_simshots/waterline_test_state.json"));
             if (File.Exists(stateFile)) File.Delete(stateFile);
-            File.WriteAllText(Path.Combine(outDir, "capture_" + mode + "_" + state + ".log"), log.ToString());
+            var extra = new StringBuilder();
+            extra.AppendLine("--- input ---").Append(snapInput);
+            extra.AppendLine("--- lifecycle ---").Append(snapLife);
+            extra.AppendLine("--- audio ---").Append(snapAudio);
+            extra.AppendLine("--- enter ---").Append(snapEnter);
+            File.WriteAllText(Path.Combine(outDir, "capture_" + mode + "_" + state + ".log"),
+                log.ToString() + extra.ToString());
         }
         catch (Exception e)
         {

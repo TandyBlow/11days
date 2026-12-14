@@ -1,0 +1,542 @@
+// WaterlineEnter.cs
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum WaterlineEnterKind { Continue, NewGame }
+
+// 相机下潜折射：只在进入游戏演出期间启用
+public class WaterlineDiveRefract : MonoBehaviour
+{
+    private Material mat;
+    public float Strength { get; private set; }
+
+    private void Ensure()
+    {
+        if (mat != null) return;
+        var shader = WaterlineField.LoadShader("WaterlineDiveRefract");
+        if (shader != null) mat = new Material(shader) { hideFlags = HideFlags.DontSave };
+    }
+
+    public void SetStrength(float value)
+    {
+        Ensure();
+        Strength = value;
+        if (mat != null) mat.SetFloat("_Strength", value);
+        enabled = mat != null && value > 0.002f;
+    }
+
+    private void OnRenderImage(RenderTexture src, RenderTexture dst)
+    {
+        if (mat == null) { Graphics.Blit(src, dst); return; }
+        Graphics.Blit(src, dst, mat);
+    }
+
+    private void OnDisable()
+    {
+        Strength = 0f;
+        if (mat != null) mat.SetFloat("_Strength", 0f);
+    }
+}
+
+// 深蓝遮罩：跨场景保留，场景切换后柔和淡出显现新场景
+public class WaterlineDiveOverlay : MonoBehaviour
+{
+    private Canvas canvas;
+    private Material mat;
+    private Camera worldCam;
+    private float alpha;
+    private float ripple;
+    private bool reveal;
+    private float revealT;
+    private float revealDur = 0.86f;
+    private const string OriginScene = "MainMenu_Waterline";
+
+    public bool Revealing => reveal;
+    public float Alpha => alpha;
+
+    public static WaterlineDiveOverlay Ensure(Camera cam)
+    {
+        var existing = FindObjectOfType<WaterlineDiveOverlay>();
+        if (existing != null) { existing.AssignCamera(cam); return existing; }
+        var go = new GameObject("[WaterlineDiveOverlay]");
+        DontDestroyOnLoad(go);
+        var overlay = go.AddComponent<WaterlineDiveOverlay>();
+        overlay.Build(cam);
+        return overlay;
+    }
+
+    private void Build(Camera cam)
+    {
+        canvas = gameObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.worldCamera = cam;
+        canvas.planeDistance = 1f;
+        canvas.sortingOrder = 600;
+        worldCam = cam;
+        gameObject.AddComponent<GraphicRaycaster>();
+        var imgGo = new GameObject("DeepBlue", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imgGo.transform.SetParent(transform, false);
+        var rt = (RectTransform)imgGo.transform;
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        var img = imgGo.GetComponent<Image>();
+        var shader = WaterlineField.LoadShader("WaterlineDive");
+        mat = shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null;
+        img.material = mat;
+        img.color = Color.white;
+        img.raycastTarget = true;
+        canvas.enabled = false;
+    }
+
+    public void AssignCamera(Camera cam)
+    {
+        if (cam == null) return;
+        worldCam = cam;
+        if (canvas != null) canvas.worldCamera = cam;
+    }
+
+    public void Show(float a, float r, Camera cam)
+    {
+        alpha = Mathf.Clamp01(a);
+        ripple = Mathf.Clamp01(r);
+        AssignCamera(cam);
+        bool on = alpha > 0.001f;
+        if (canvas != null && canvas.enabled != on) canvas.enabled = on;
+        if (on && mat != null)
+        {
+            mat.SetFloat("_Alpha", alpha);
+            mat.SetFloat("_Ripple", ripple);
+        }
+    }
+
+    public void HideImmediate()
+    {
+        alpha = 0f;
+        reveal = false;
+        if (canvas != null) canvas.enabled = false;
+    }
+
+    private void Update()
+    {
+        if (reveal)
+        {
+            revealT += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(revealT / Mathf.Max(0.05f, revealDur));
+            k = k * k * (3f - 2f * k);
+            alpha = 1f - k;
+            if (k >= 1f)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Apply();
+            return;
+        }
+        if (canvas != null && canvas.enabled && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != OriginScene)
+        {
+            reveal = true;
+            revealT = 0f;
+            alpha = 1f;
+            Apply();
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (canvas == null || !canvas.enabled) return;
+        if (worldCam == null || !worldCam.isActiveAndEnabled)
+        {
+            var cam = Camera.main;
+            if (cam != null && cam != worldCam) AssignCamera(cam);
+        }
+    }
+
+    private void Apply()
+    {
+        if (mat == null) return;
+        Shader.SetGlobalFloat("_WTime", Time.unscaledTime);
+        mat.SetFloat("_Alpha", alpha);
+        mat.SetFloat("_Ripple", ripple);
+        if (canvas != null && !canvas.enabled) canvas.enabled = alpha > 0.001f;
+    }
+
+    private void OnDestroy()
+    {
+        if (mat != null) Destroy(mat);
+    }
+}
+
+public class WaterlineEnter : MonoBehaviour
+{
+    private WaterlineMenuController ctl;
+    private WaterlineAudio audio;
+    private Camera cam;
+    private WaterlineDiveRefract refract;
+    private WaterlineDiveOverlay overlay;
+    private RectTransform fxRoot;
+    private readonly List<Image> bubbles = new List<Image>();
+    private float[] bubbleStart;
+    private float[] bubbleDur;
+    private float[] bubbleX;
+    private float[] bubbleDrift;
+    private float[] bubbleSize;
+    private float[] bubbleSeed;
+
+    private AsyncOperation loadOp;
+    private Action<WaterlineEnterKind> onCommit;
+    private WaterlineEnterKind kind;
+    private bool active;
+    private bool paused;
+    private float pausedT;
+    private float t;
+    private bool loadingStarted;
+    private bool committed;
+    private bool activating;
+    private bool failed;
+    private bool forceFailOnce;
+    private bool silent;
+    private float tBurstLock, tDiveEnd, tCoverStart, tCoverEnd, tRevealAt, tLoadStart;
+    private float enterFade;
+    private Vector3 camHome;
+    private float orthoHome;
+    private Color bgHome;
+    private float timeout = 25f;
+    private readonly List<string> timeline = new List<string>();
+
+    public bool Active => active;
+    public bool Failed => failed;
+    public bool Paused => paused;
+    public float Fade => enterFade;
+    public float TimeNow => paused ? pausedT : t;
+    public bool LoadingStarted => loadingStarted;
+    public bool Committed => committed;
+    public WaterlineEnterKind Kind => kind;
+    public float Progress => loadOp != null ? loadOp.progress : 0f;
+
+    public void Init(WaterlineMenuController controller, WaterlineAudio wlAudio)
+    {
+        ctl = controller;
+        audio = wlAudio;
+        cam = controller.Cam;
+    }
+
+    public void ForceNextFailure() { forceFailOnce = true; }
+
+    private void ConfigureTimeline(WaterlineEnterKind k)
+    {
+        if (k == WaterlineEnterKind.Continue)
+        {
+            tBurstLock = 0.14f; tDiveEnd = 0.54f; tCoverStart = 0.42f; tCoverEnd = 0.68f;
+            tRevealAt = 0.95f; tLoadStart = 0.04f;
+        }
+        else
+        {
+            tBurstLock = 0.20f; tDiveEnd = 0.80f; tCoverStart = 0.62f; tCoverEnd = 1.02f;
+            tRevealAt = 1.40f; tLoadStart = 0.15f;
+        }
+    }
+
+    public bool Begin(WaterlineEnterKind k, WaterlineButton source, Action<WaterlineEnterKind> commit, bool pauseAtZero = false, bool silentMode = false)
+    {
+        if (active) return false;
+        kind = k;
+        onCommit = commit;
+        silent = silentMode;
+        active = true;
+        failed = false;
+        paused = false;
+        committed = false;
+        activating = false;
+        loadingStarted = false;
+        loadOp = null;
+        t = 0f;
+        pausedT = 0f;
+        enterFade = 0f;
+        timeline.Clear();
+        ConfigureTimeline(k);
+        cam = ctl.Cam;
+        camHome = cam.transform.position;
+        orthoHome = cam.orthographicSize;
+        bgHome = cam.backgroundColor;
+        EnsureFx();
+        source?.HoldForEnter();
+        source?.PlayBurst();
+        if (!silent && audio != null) audio.CueDive(k == WaterlineEnterKind.Continue ? "continue" : "newgame");
+        Log($"begin kind={k} short={k == WaterlineEnterKind.Continue} silent={silent} camY={camHome.y:F2} ortho={orthoHome:F2}");
+        if (pauseAtZero)
+        {
+            paused = true;
+            pausedT = 0f;
+            ApplyState(0f);
+        }
+        return true;
+    }
+
+    public void DebugSetPaused(bool on, float at)
+    {
+        paused = on;
+        pausedT = at;
+        if (on) ApplyState(at);
+        else t = Mathf.Max(t, at);
+    }
+
+    public void DebugCancel()
+    {
+        if (!active && !paused) return;
+        ResetVisuals();
+        active = false;
+        paused = false;
+        failed = false;
+        committed = false;
+        loadingStarted = false;
+        loadOp = null;
+        Log("debug-cancel");
+    }
+
+    public void Tick(float dt)
+    {
+        if (!active) return;
+        if (paused)
+        {
+            ApplyState(pausedT);
+            return;
+        }
+        t += dt;
+        ApplyState(t);
+        if (failed) return;
+        if (!loadingStarted && t >= tLoadStart) StartLoad();
+        if (loadingStarted && !committed && !failed)
+        {
+            bool ready = loadOp != null && loadOp.progress >= 0.9f;
+            if (t >= tRevealAt && ready)
+            {
+                Commit();
+            }
+            else if (t > tRevealAt + timeout)
+            {
+                Fail("load-timeout");
+            }
+        }
+    }
+
+    private void StartLoad()
+    {
+        loadingStarted = true;
+        if (forceFailOnce)
+        {
+            forceFailOnce = false;
+            Fail("forced-test-failure");
+            return;
+        }
+        try
+        {
+            loadOp = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(WaterlineMenuController.GameScene);
+            if (loadOp == null) { Fail("load-op-null"); return; }
+            loadOp.allowSceneActivation = false;
+            Log($"load-start progress={loadOp.progress:F2}");
+        }
+        catch (Exception e)
+        {
+            Fail("load-exception: " + e.Message);
+        }
+    }
+
+    private void Commit()
+    {
+        committed = true;
+        try
+        {
+            onCommit?.Invoke(kind);
+        }
+        catch (Exception e)
+        {
+            committed = false;
+            Fail("commit-exception: " + e.Message);
+            return;
+        }
+        if (failed) return;
+        activating = true;
+        Log($"commit kind={kind} t={t:F3} loadProgress={loadOp.progress:F2}");
+        if (overlay != null) overlay.Show(1f, 1f, cam);
+        loadOp.allowSceneActivation = true;
+    }
+
+    private void Fail(string reason)
+    {
+        if (failed) return;
+        failed = true;
+        active = false;
+        paused = false;
+        loadingStarted = false;
+        committingCancel();
+        ResetVisuals();
+        Log($"fail reason={reason}");
+        ctl.OnEnterFailed(reason);
+    }
+
+    private void committingCancel()
+    {
+        committed = false;
+        activating = false;
+        if (loadOp != null)
+        {
+            try { loadOp.allowSceneActivation = false; } catch { }
+            loadOp = null;
+        }
+    }
+
+    private void ResetVisuals()
+    {
+        enterFade = 0f;
+        if (cam != null)
+        {
+            cam.transform.position = camHome;
+            cam.orthographicSize = orthoHome;
+            cam.backgroundColor = bgHome;
+        }
+        if (refract != null) refract.SetStrength(0f);
+        if (overlay != null) overlay.HideImmediate();
+        if (fxRoot != null) fxRoot.gameObject.SetActive(false);
+    }
+
+    public void OnEnterSucceededCleanup()
+    {
+        // scene activation destroys this object; nothing persistent left besides overlay reveal
+    }
+
+    // ------------------------------------------------------------------ visuals
+
+    private void EnsureFx()
+    {
+        cam = ctl.Cam;
+        if (refract == null)
+        {
+            refract = cam.GetComponent<WaterlineDiveRefract>();
+            if (refract == null) refract = cam.gameObject.AddComponent<WaterlineDiveRefract>();
+            refract.enabled = false;
+        }
+        overlay = WaterlineDiveOverlay.Ensure(cam);
+        overlay.AssignCamera(cam);
+        if (fxRoot == null)
+        {
+            var go = new GameObject("DiveFx", typeof(RectTransform));
+            go.transform.SetParent(ctl.UiRootRect, false);
+            fxRoot = (RectTransform)go.transform;
+            fxRoot.anchorMin = Vector2.zero;
+            fxRoot.anchorMax = Vector2.one;
+            fxRoot.offsetMin = Vector2.zero;
+            fxRoot.offsetMax = Vector2.zero;
+            fxRoot.SetAsLastSibling();
+            var bubbleSprite = WaterlineField.LoadSprite("bubble_small");
+            var dotSprite = WaterlineField.LoadSprite("dot_soft");
+            var rng = new System.Random(1403);
+            int count = 26;
+            bubbleStart = new float[count];
+            bubbleDur = new float[count];
+            bubbleX = new float[count];
+            bubbleDrift = new float[count];
+            bubbleSize = new float[count];
+            bubbleSeed = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                var bgo = new GameObject("Bubble" + i, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                bgo.transform.SetParent(fxRoot, false);
+                var brt = (RectTransform)bgo.transform;
+                brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
+                brt.pivot = new Vector2(0.5f, 0.5f);
+                var img = bgo.GetComponent<Image>();
+                img.sprite = i % 3 == 0 ? dotSprite : bubbleSprite;
+                img.raycastTarget = false;
+                img.color = new Color(0.86f, 0.97f, 1f, 0f);
+                bubbleStart[i] = 0.10f + (float)rng.NextDouble() * 0.42f;
+                bubbleDur[i] = 0.42f + (float)rng.NextDouble() * 0.34f;
+                bubbleX[i] = ((float)rng.NextDouble() - 0.5f) * 1900f;
+                bubbleDrift[i] = ((float)rng.NextDouble() - 0.5f) * 220f;
+                bubbleSize[i] = 8f + (float)rng.NextDouble() * 22f;
+                bubbleSeed[i] = (float)rng.NextDouble() * 6.28f;
+                bubbles.Add(img);
+                brt.gameObject.SetActive(false);
+            }
+        }
+        if (fxRoot != null) fxRoot.gameObject.SetActive(true);
+    }
+
+    private void ApplyState(float time)
+    {
+        if (cam == null) return;
+        float dur = Mathf.Max(0.01f, tDiveEnd - tBurstLock);
+        float d = Mathf.Clamp01((time - tBurstLock) / dur);
+        float s = d * d * (3f - 2f * d);
+        enterFade = s;
+
+        float sink = (-9.2f) * (d * d);
+        cam.transform.position = new Vector3(camHome.x, camHome.y + sink, camHome.z);
+        cam.orthographicSize = Mathf.Lerp(orthoHome, orthoHome * 0.90f, d * d);
+        cam.backgroundColor = Color.Lerp(bgHome, new Color(0.0f, 0.055f, 0.13f), Mathf.Clamp01(d * 1.25f));
+
+        float rs = 0f;
+        float rIn = tBurstLock;
+        float rFull = tBurstLock + 0.20f;
+        float rOut = Mathf.Max(rFull + 0.04f, tCoverEnd - 0.30f);
+        if (time > rIn && time < tCoverEnd + 0.04f)
+        {
+            float up = Mathf.Clamp01((time - rIn) / Mathf.Max(0.01f, rFull - rIn));
+            float down = 1f - Mathf.Clamp01((time - rOut) / Mathf.Max(0.01f, tCoverEnd + 0.04f - rOut)) * 0.35f;
+            float fadeOut = 1f - Mathf.Clamp01((time - (tCoverEnd - 0.18f)) / 0.22f);
+            rs = up * down * fadeOut;
+        }
+        if (refract != null) refract.SetStrength(rs * 0.92f);
+
+        float cov = Mathf.Clamp01((time - tCoverStart) / Mathf.Max(0.01f, tCoverEnd - tCoverStart));
+        float alpha = cov * cov * (3f - 2f * cov);
+        bool waiting = loadingStarted && (loadOp == null || loadOp.progress < 0.9f) && time > tCoverEnd;
+        if (overlay != null) overlay.Show(alpha, waiting ? 1f : 0.55f, cam);
+
+        if (fxRoot != null)
+        {
+            int visible = 0;
+            for (int i = 0; i < bubbles.Count; i++)
+            {
+                float p = (time - bubbleStart[i]) / bubbleDur[i];
+                bool on = p > 0f && p < 1f;
+                if (bubbles[i].gameObject.activeSelf != on) bubbles[i].gameObject.SetActive(on);
+                if (!on) continue;
+                visible++;
+                float e = p * p * (3f - 2f * p);
+                float y = Mathf.Lerp(-640f, 640f, p * p * 0.55f + p * 0.45f);
+                float x = bubbleX[i] + bubbleDrift[i] * p + Mathf.Sin(p * 9f + bubbleSeed[i]) * 26f;
+                var brt = (RectTransform)bubbles[i].transform;
+                brt.anchoredPosition = new Vector2(x, y);
+                float sz = bubbleSize[i] * (0.7f + 0.5f * p);
+                brt.sizeDelta = new Vector2(sz, sz);
+                var c = bubbles[i].color;
+                c.a = Mathf.Sin(Mathf.Clamp01(p) * Mathf.PI) * 0.62f;
+                bubbles[i].color = c;
+            }
+        }
+    }
+
+    private void Log(string message)
+    {
+        string line = $"{DateTime.Now:HH:mm:ss.fff} t={TimeNow:F3} {message}";
+        timeline.Add(line);
+        Debug.Log("[WaterlineEnter] " + line);
+    }
+
+    public string DumpTimeline()
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < timeline.Count; i++) sb.AppendLine(timeline[i]);
+        return sb.ToString();
+    }
+
+    public string DebugSummary()
+    {
+        return $"enter active={active} paused={paused} kind={kind} t={TimeNow:F2} fade={enterFade:F2} " +
+               $"loading={loadingStarted} committed={committed} progress={Progress:F2} failed={failed}";
+    }
+}

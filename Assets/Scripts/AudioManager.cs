@@ -32,6 +32,12 @@ public class AudioManager : MonoBehaviour
     private float heartbeatPitchTarget = 1f;
     private bool heartbeatWanted;
     private float musicDuck = 1f;
+    private AudioLowPassFilter musicLowA;
+    private AudioLowPassFilter musicLowB;
+    private float panelDuckK;
+    private float panelDuckTarget;
+    private const float PanelDuckFactor = 0.7079458f;
+    public static event System.Action<string, float, float> SfxPlayed;
     private int duckToken;
     private int sfxCursor;
     private bool musicAIsCurrent = true;
@@ -98,6 +104,8 @@ public class AudioManager : MonoBehaviour
     {
         musicA = NewSource("MusicA", true);
         musicB = NewSource("MusicB", true);
+        musicLowA = NewMusicLowPass(musicA);
+        musicLowB = NewMusicLowPass(musicB);
         ambienceSource = NewSource("Ambience", true);
         ambienceBirds = NewSource("AmbienceBirds", true);
         ambienceWind = NewSource("AmbienceWind", true);
@@ -117,6 +125,15 @@ public class AudioManager : MonoBehaviour
         src.loop = loop;
         src.spatialBlend = 0f;
         return src;
+    }
+
+    private static AudioLowPassFilter NewMusicLowPass(AudioSource src)
+    {
+        var lp = src.gameObject.AddComponent<AudioLowPassFilter>();
+        lp.cutoffFrequency = 22000f;
+        lp.lowpassResonanceQ = 1f;
+        lp.enabled = false;
+        return lp;
     }
 
     // ------------------------------------------------------------------ volume
@@ -166,11 +183,15 @@ public class AudioManager : MonoBehaviour
         voiceSource.Play();
     }
 
-    private float MusicTargetVolume => MusicGain * MasterVolume * MusicVolume * musicDuck;
+    private float MusicTargetVolume =>
+        MusicGain * MasterVolume * MusicVolume * musicDuck * Mathf.Pow(PanelDuckFactor, panelDuckK);
 
     public bool HeartbeatPlaying => heartbeatSource != null && heartbeatSource.isPlaying;
     public float HeartbeatVolume => heartbeatSource != null ? heartbeatSource.volume : 0f;
     public float MusicDuckFactor => musicDuck;
+    public float WaterlinePanelDuckK => panelDuckK;
+    public bool MusicLowPassActive => (musicLowA != null && musicLowA.enabled) || (musicLowB != null && musicLowB.enabled);
+    public float MusicLowPassCutoff => musicLowA != null ? musicLowA.cutoffFrequency : 22000f;
 
     private void ApplyMusicVolume()
     {
@@ -189,10 +210,48 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        UpdatePanelDuck(Time.unscaledDeltaTime);
         if (heartbeatSource == null) return;
         heartbeatSource.volume = Mathf.MoveTowards(heartbeatSource.volume, heartbeatTarget, Time.unscaledDeltaTime * 0.5f);
         heartbeatSource.pitch = Mathf.MoveTowards(heartbeatSource.pitch, heartbeatPitchTarget, Time.unscaledDeltaTime * 0.1f);
         if (!heartbeatWanted && heartbeatSource.isPlaying && heartbeatSource.volume <= 0.001f) heartbeatSource.Stop();
+    }
+
+    private void UpdatePanelDuck(float dt)
+    {
+        if (Mathf.Approximately(panelDuckK, panelDuckTarget)) return;
+        panelDuckK = Mathf.MoveTowards(panelDuckK, panelDuckTarget, dt * 2.4f);
+        if (panelDuckK <= 0.0005f) panelDuckK = 0f;
+        bool on = panelDuckK > 0f;
+        if (musicLowA != null) musicLowA.enabled = on;
+        if (musicLowB != null) musicLowB.enabled = on;
+        float cutoff = on
+            ? Mathf.Exp(Mathf.Lerp(Mathf.Log(22000f), Mathf.Log(4800f), panelDuckK))
+            : 22000f;
+        if (musicLowA != null) musicLowA.cutoffFrequency = cutoff;
+        if (musicLowB != null) musicLowB.cutoffFrequency = cutoff;
+        ApplyMusicVolume();
+    }
+
+    // 水线菜单弹窗期间：音乐约 -3dB + 温和低通；关闭或切场后完全复原
+    public static void SetWaterlinePanelDuck(bool on)
+    {
+        if (Instance != null) Instance.SetWaterlinePanelDuckInternal(on);
+    }
+
+    private void SetWaterlinePanelDuckInternal(bool on)
+    {
+        panelDuckTarget = on ? 1f : 0f;
+        if (!on && panelDuckK <= 0.0005f) ResetWaterlinePanelDuck();
+    }
+
+    private void ResetWaterlinePanelDuck()
+    {
+        panelDuckTarget = 0f;
+        panelDuckK = 0f;
+        if (musicLowA != null) { musicLowA.enabled = false; musicLowA.cutoffFrequency = 22000f; }
+        if (musicLowB != null) { musicLowB.enabled = false; musicLowB.cutoffFrequency = 22000f; }
+        ApplyMusicVolume();
     }
 
     // ------------------------------------------------------------------ sfx
@@ -215,6 +274,7 @@ public class AudioManager : MonoBehaviour
         src.volume = Mathf.Clamp01(volume) * SfxVolume * MasterVolume;
         src.clip = clip;
         src.Play();
+        SfxPlayed?.Invoke(clipName, src.volume, Time.realtimeSinceStartup);
     }
 
     // ------------------------------------------------------------------ music
@@ -333,6 +393,7 @@ public class AudioManager : MonoBehaviour
     {
         HookButtons();
         string name = scene.name;
+        if (name != "MainMenu_Waterline") ResetWaterlinePanelDuck();
         if (name == "MainMenu" || name == "SplashScene" || name == "MainMenu_Waterline")
         {
             PlayAmbienceInternal("amb_sea", 0.6f, 2.5f);
@@ -574,6 +635,8 @@ public class AudioManager : MonoBehaviour
         // Button 之外，Toggle / Slider 也应该有点击音
         foreach (Selectable selectable in FindObjectsOfType<Selectable>(true))
         {
+            // 水线菜单自管音效，不挂旧 ui_hover/ui_click 自动监听
+            if (selectable.gameObject.scene.name == "MainMenu_Waterline") continue;
             if (selectable.GetComponent<UiSound>() == null) selectable.gameObject.AddComponent<UiSound>();
         }
     }
