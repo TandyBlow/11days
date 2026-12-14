@@ -31,9 +31,13 @@ public class BuildManager : MonoBehaviour
     [Tooltip("喷泉不能拆，UI 需要知道这一点才能正确置灰拆除按钮")]
     public BuildingData FountainBuildingData => fountainBuildingData;
     public LayerMask groundLayer;
-    private GridSystem grid; 
+    private GridSystem grid;
     private bool isInBuildMode = false;
     private BuildingData selectedBuilding;
+    public bool InBuildMode => isInBuildMode;
+    public bool InteractionActive => isInBuildMode || isInDemolishMode;
+    public BuildingData SelectedBuilding => selectedBuilding;
+    public bool HasPreview => previewObject != null;
 
     private GameObject previewObject; // 用于存放半透明的预览建筑
     private Vector2Int previewPosition; // 预览建筑所在的网格坐标
@@ -246,8 +250,9 @@ public class BuildManager : MonoBehaviour
 
         // 建造前校验余额。以前是直接 AddMoney(-cost) 再由 GameManager 把负数夹到 0，
         // 相当于钱不够也能白拿建筑。
+        bool freeBuild = FreeBuildMode.Active;
         int buildCost = GameManager.Instance.GetBuildCost(selectedBuilding);
-        if (GameManager.Instance.money < buildCost)
+        if (!freeBuild && GameManager.Instance.money < buildCost)
         {
             Debug.LogWarning($"金钱不足，无法建造 {selectedBuilding.name}：需要 {buildCost}，当前 {GameManager.Instance.money}。");
             AudioManager.PlaySfx("error", 0.8f);
@@ -271,8 +276,11 @@ public class BuildManager : MonoBehaviour
         {
             Debug.LogError($"放置的建筑 {selectedBuilding.name} 的Prefab上没有找到 BuildingInstance 脚本！");
         }
-        GameManager.Instance.AddMoney(-buildCost);
-        GameManager.Instance.totalBuildSpend += buildCost;
+        if (!freeBuild)
+        {
+            GameManager.Instance.AddMoney(-buildCost);
+            GameManager.Instance.totalBuildSpend += buildCost;
+        }
         AudioManager.PlaySfx("build", 0.9f);
         FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
         FeedbackFx.Shake(0.022f, 0.12f);
@@ -325,7 +333,11 @@ public class BuildManager : MonoBehaviour
 
         // 道路连续铺设：留在建造模式，下一帧虚影会跟着光标重新出现
         bool chainRoad = placingBuilding.buildingType == BuildingType.Road;
-        if (chainRoad)
+        if (freeBuild)
+        {
+            // 自由建造保持当前建筑选中，连续放置，直到右键/ESC
+        }
+        else if (chainRoad)
         {
             if (!roadChainHintShown)
             {
@@ -635,8 +647,9 @@ public class BuildManager : MonoBehaviour
         BuildingInstance instance = placedObject.GetInstance();
         Vector3 popupPosition = instance != null ? instance.transform.position + Vector3.up * 0.45f : Vector3.zero;
 
-        // 喷泉是“海洋之心”的替换锚点；海洋之心本身也不允许拆，否则真结局会被玩家自己删掉
-        if ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement)
+        // 正式游戏中喷泉是“海洋之心”的替换锚点；自由建造允许清空一切
+        bool freeBuild = FreeBuildMode.Active;
+        if (!freeBuild && ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement))
         {
             AudioManager.PlaySfx("error", 0.7f);
             FeedbackFx.Popup(popupPosition, data.isSpecialReplacement ? "海洋之心无法拆除" : "喷泉无法拆除", new Color(1f, 0.62f, 0.5f));
@@ -644,9 +657,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        // 第一天全额返还：让新玩家敢拆敢试
+        // 第一天全额返还：让新玩家敢拆敢试；自由建造不结算金钱
         float refundRatio = GameManager.Instance.day == 1 ? 1f : demolishRefundRatio;
-        int refund = Mathf.RoundToInt(data.cost * refundRatio);
+        int refund = freeBuild ? 0 : Mathf.RoundToInt(data.cost * refundRatio);
 
         ClearDemolishCandidate();
 
@@ -662,9 +675,9 @@ public class BuildManager : MonoBehaviour
         // 人口由场上的住宅推导，拆掉住宅后必须重算
         GameManager.Instance.RecalculatePopulation();
 
-        // 拆除是砍树/拆房的即时来源；台词走气泡
-        bool moodSignal = KiraMood.NotifyDemolished(data);
-        if (KiraController.Instance != null)
+        // 拆除是砍树/拆房的即时来源；台词走气泡（自由建造没有剧情）
+        bool moodSignal = !freeBuild && KiraMood.NotifyDemolished(data);
+        if (!freeBuild && KiraController.Instance != null)
         {
             if (data.buildingType == BuildingType.Residential)
                 KiraController.Instance.ShowLine(KiraLineEvent.HouseDemolished);
@@ -1052,6 +1065,7 @@ public class BuildManager : MonoBehaviour
     private void ClearAllBuildings()
     {
         EconomyMath.InvalidateLocalDemand();
+        fountainInstance = null;
         foreach (Transform child in buildingParent)
         {
             Destroy(child.gameObject);

@@ -29,6 +29,9 @@ public class BuildAutoPlayLauncher : MonoBehaviour
             AcceptanceAutoPlayer.MaxBuildings = maxBuildings;
         if (float.TryParse(ArgStatic(args, "-timescale"), out float scale) && scale > 0f)
             timeScaleOverride = scale;
+        if (Array.IndexOf(args, "-freebuild") >= 0) FreeBuildMode.Pending = true;
+        string fbLayout = ArgStatic(args, "-fbLayout");
+        if (!string.IsNullOrEmpty(fbLayout)) FreeBuildMode.LayoutPathOverride = fbLayout;
         if (Array.IndexOf(args, "-ngplus") >= 0) GameManager.IsNewGamePlusPending = true;
         // 带 -loadsave 时跳过菜单直接读 -savedir 里的存档，便于构建内 720p/1080p 复检
         if (Array.IndexOf(args, "-loadsave") >= 0) GameManager.ShouldLoadGame = true;
@@ -85,6 +88,14 @@ public class BuildAutoPlayLauncher : MonoBehaviour
                 }
             }
             Debug.Log($"[BuildAutoPlay] 存档隔离：{SaveManager.GetSaveFilePath()}");
+        }
+
+        // 自由建造直接进 SampleScene，不经主菜单/序章
+        if (FreeBuildMode.Wanted && string.IsNullOrEmpty(ArgStatic(args, "-shot")) &&
+            SceneManager.GetActiveScene().name != "SampleScene" && !shotMenu)
+        {
+            SceneManager.LoadScene("SampleScene");
+            return;
         }
 
         // -shot <png> -shotdelay <s>：截图后自动退出，用于 720p/1080p 检查

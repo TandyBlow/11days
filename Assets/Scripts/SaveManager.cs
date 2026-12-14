@@ -5,6 +5,7 @@ public static class SaveManager
 {
     private static readonly string saveFileName = "savegame.json";
     private static readonly string completionFlagFile = "ngplus.unlocked";
+    private static readonly string freeBuildFileName = "freebuild_layout.json";
 
     /// <summary>测试用：把存档重定向到临时目录，避免覆盖玩家的真实进度。</summary>
     public static string DirectoryOverride;
@@ -193,6 +194,61 @@ public static class SaveManager
     public static bool HasSaveData()
     {
         return File.Exists(GetSaveFilePath());
+    }
+
+    // ------------------------------------------------------------------ 自由建造布局（独立文件，不碰正式存档）
+
+    public static string GetFreeBuildFilePath()
+    {
+        return Path.Combine(Root, freeBuildFileName);
+    }
+
+    public static bool SaveFreeBuildLayout(FreeBuildLayout layout)
+    {
+        if (!CanWrite() || layout == null) return false;
+        try
+        {
+            string json = JsonUtility.ToJson(layout, true);
+            Directory.CreateDirectory(Root);
+            string path = GetFreeBuildFilePath();
+            string temp = path + ".tmp";
+            File.WriteAllText(temp, json);
+            if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
+            else File.Move(temp, path);
+            Debug.Log("[FreeBuild] 布局已保存: " + path);
+            return true;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("[FreeBuild] 布局保存失败: " + e.Message);
+            return false;
+        }
+    }
+
+    public static FreeBuildLayout LoadFreeBuildLayout()
+    {
+        return TryLoadFreeBuild(GetFreeBuildFilePath()) ?? TryLoadFreeBuild(GetFreeBuildFilePath() + ".bak");
+    }
+
+    public static FreeBuildLayout LoadFreeBuildLayoutFromFile(string path)
+    {
+        return TryLoadFreeBuild(path);
+    }
+
+    private static FreeBuildLayout TryLoadFreeBuild(string path)
+    {
+        if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+        try
+        {
+            FreeBuildLayout layout = JsonUtility.FromJson<FreeBuildLayout>(File.ReadAllText(path));
+            if (layout != null && layout.buildings == null) layout.buildings = new System.Collections.Generic.List<BuildingSaveData>();
+            return layout;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[FreeBuild] 布局读取失败: " + path + " " + e.Message);
+            return null;
+        }
     }
 
     public static bool DeleteSaveData()

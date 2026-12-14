@@ -50,4 +50,15 @@ public class BuildingSaveData
     // v4：田里种的作物；施工阶段（-1 = 已完工）
     public int cropType = 1;
     public int constructionStage = -1;
+    // 朝向 0..3（无多方向素材的建筑始终为 0）
+    public int rotation = 0;
+}
+
+/// <summary>自由建造布局存档，与正式存档完全分离。</summary>
+[System.Serializable]
+public class FreeBuildLayout
+{
+    public const int CurrentVersion = 1;
+    public int version = CurrentVersion;
+    public List<BuildingSaveData> buildings = new List<BuildingSaveData>();
 }

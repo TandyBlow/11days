@@ -286,6 +286,13 @@ public class KiraController : MonoBehaviour
 
     private void Start()
     {
+        if (FreeBuildMode.Active)
+        {
+            if (normalKiraVisual != null) normalKiraVisual.SetActive(false);
+            if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
+            if (bubbleRoot != null) bubbleRoot.gameObject.SetActive(false);
+            return;
+        }
         // 确保游戏开始时显示的是普通立绘
         if (normalKiraVisual != null) normalKiraVisual.SetActive(true);
         if (suggestionKiraVisual != null) suggestionKiraVisual.SetActive(false);
@@ -307,6 +314,7 @@ public class KiraController : MonoBehaviour
 
     private void Update()
     {
+        if (FreeBuildMode.Active) return;
         // 用缓存键列表更新冷却，避免每帧 ToList() 分配
         for (int i = cooldownKeys.Count - 1; i >= 0; i--)
         {
@@ -461,7 +469,7 @@ public class KiraController : MonoBehaviour
     /// <summary>不记账的随口台词（每日问候、放置建筑时的点评），走奶油气泡和 Kira_01。</summary>
     public void ShowComment(string text, float duration = 4f)
     {
-        if (string.IsNullOrEmpty(text)) return;
+        if (FreeBuildMode.Active || string.IsNullOrEmpty(text)) return;
         if (isShowingSuggestion)
         {
             // 正在说话时先排队，尤其是真建筑那句“这是什么？”不能丢
@@ -474,6 +482,7 @@ public class KiraController : MonoBehaviour
     /// <summary>行为/关键节拍台词；同一事件的一次性台词只播一次。</summary>
     public bool ShowLine(KiraLineEvent evt)
     {
+        if (FreeBuildMode.Active) return false;
         int day = GameManager.Instance != null ? GameManager.Instance.day : 1;
         KiraLine line = KiraLineBank.Pick(evt, day, playedLines);
         if (line == null) return false;

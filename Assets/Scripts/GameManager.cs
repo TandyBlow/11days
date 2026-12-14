@@ -127,9 +127,15 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public bool IsFreeBuild => FreeBuildMode.Active;
+
     private void Start()
     {
-        if (ShouldLoadGame)
+        if (FreeBuildMode.Wanted)
+        {
+            EnterFreeBuild();
+        }
+        else if (ShouldLoadGame)
         {
             LoadGameState();
         }
@@ -137,6 +143,50 @@ public class GameManager : MonoBehaviour
         {
             StartNewGame();
         }
+    }
+
+    // 自由建造入口：空岛开局，可选继续上次自由建造布局；不读初始布局、不触发剧情/解锁/换日
+    private void EnterFreeBuild()
+    {
+        FreeBuildMode.Active = true;
+        GameManager.ShouldLoadGame = false;
+        GameManager.IsNewGamePlusPending = false;
+        day = 1;
+        dayTimer = 0f;
+        DawnChoicePending = false;
+        dawnChoiceTimer = 0f;
+        money = 999999;
+        goods = 9999;
+        population = 0;
+        totalMoneyCollected = 0;
+        totalGoodsHarvested = 0;
+        commercialBuiltCount = 0;
+        totalBuildingsPlaced = 0;
+        totalRentIncome = 0;
+        totalShopIncome = 0;
+        totalTradeIncome = 0;
+        totalBuildSpend = 0;
+        foodShortageCount = 0;
+
+        if (UnlockManager.Instance != null) UnlockManager.Instance.UnlockAllForFreeBuild();
+        if (BuildManager.Instance != null)
+        {
+            BuildManager.Instance.LoadBuildingsFromSave(new List<BuildingSaveData>());
+        }
+
+        string layoutPath = FreeBuildMode.LayoutPathOverride ?? FreeBuildMode.ArgValue("-fbLayout");
+        FreeBuildLayout layout = null;
+        if (!string.IsNullOrEmpty(layoutPath) && System.IO.File.Exists(layoutPath))
+            layout = SaveManager.LoadFreeBuildLayoutFromFile(layoutPath);
+        else if (Array.IndexOf(Environment.GetCommandLineArgs(), "-fbNew") < 0)
+            layout = SaveManager.LoadFreeBuildLayout();
+        if (layout != null && layout.buildings != null && layout.buildings.Count > 0 && BuildManager.Instance != null)
+            BuildManager.Instance.LoadBuildingsFromSave(layout.buildings);
+
+        RecalculatePopulation();
+        UpdateGameState(GameState.Normal);
+        if (uiManager != null) uiManager.UpdateAllDisplays(money, goods);
+        Debug.Log($"[FreeBuild] 进入自由建造：{BuildManager.Instance?.GetPlacedBuildingsSaveData().Count ?? 0} 栋建筑");
     }
 
     // 新游戏的唯一入口：Start() 与“读档失败”的回退都走这里，
@@ -173,6 +223,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (FreeBuildMode.Active) return;
         // 晨卡按真实时间倒数；暂停时停表，避免选卡被悄悄跳过
         if (DawnChoicePending)
         {
@@ -305,7 +356,7 @@ public class GameManager : MonoBehaviour
     /// <summary>晨卡选择；超时传 None。选完焦点当天生效，次日 StartNewDay 重置。</summary>
     public void ChooseFocus(DailyFocus focus)
     {
-        if (!DawnChoicePending) return;
+        if (FreeBuildMode.Active || !DawnChoicePending) return;
         DawnChoicePending = false;
         CurrentFocus = focus;
         dawnChoiceTimer = 0f;
@@ -369,6 +420,7 @@ public class GameManager : MonoBehaviour
 
     private void SaveIfPlaying()
     {
+        if (FreeBuildMode.Active) return;
         // 中途退出不再丢掉当天的进度；主菜单/结局阶段不覆盖存档
         if (CurrentState == GameState.Normal || CurrentState == GameState.Building)
         {
@@ -378,6 +430,7 @@ public class GameManager : MonoBehaviour
 
     public void SaveGameState()
     {
+        if (FreeBuildMode.Active) return;
         // 终局/换日阶段写盘会把 day=10 存成一个无法继续的状态；此时不覆盖存档
         if (CurrentState != GameState.Normal && CurrentState != GameState.Building)
         {
@@ -460,7 +513,7 @@ public class GameManager : MonoBehaviour
     {
         if (buildingToBuild == null) return;
 
-        if (buildingToBuild.isSpecialReplacement)
+        if (buildingToBuild.isSpecialReplacement && !FreeBuildMode.Active)
         {
             // 特殊替换不是“进入建造模式”，而是直接替换场上已有的建筑
             if (CurrentState == GameState.Building)
@@ -493,6 +546,7 @@ public class GameManager : MonoBehaviour
     /// 开发期调试：立刻结束今天，后续走正常的换日流程（闪回、存档、解锁都会正常跑）。
     public void SkipCurrentDay()
     {
+        if (FreeBuildMode.Active) return;
         if (CurrentState != GameState.Normal) return;
         // 跳日不再等晨卡
         if (DawnChoicePending) ChooseFocus(DailyFocus.None);
@@ -502,6 +556,7 @@ public class GameManager : MonoBehaviour
     /// 开发期调试：直接跳到第 9 天末尾，用来快速看到最终战与结局。
     public void JumpToFinale()
     {
+        if (FreeBuildMode.Active) return;
         if (CurrentState != GameState.Normal) return;
 
         if (day < 9)

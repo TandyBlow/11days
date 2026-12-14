@@ -82,6 +82,8 @@ public class PauseMenu : MonoBehaviour
         {
             if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return; }
             if (OverlayPanels.HelpVisible) { OverlayPanels.HideHelp(); return; }
+            // 建造/拆除/移动时 ESC 先取消当前操作，不弹暂停面板
+            if (BuildManager.Instance != null && BuildManager.Instance.InteractionActive) return;
             TogglePause();
         }
     }
@@ -164,7 +166,9 @@ public class PauseMenu : MonoBehaviour
     {
         if (infoLabel == null || GameManager.Instance == null) return;
         GameManager gm = GameManager.Instance;
-        infoLabel.text = $"第 {gm.day} 日 · 现金 {gm.money} · 货物 {gm.goods}";
+        infoLabel.text = gm.IsFreeBuild
+            ? $"自由建造 · {BuildManager.Instance?.GetPlacedBuildingsSaveData().Count ?? 0} 栋建筑"
+            : $"第 {gm.day} 日 · 现金 {gm.money} · 货物 {gm.goods}";
     }
 
     private void ConfirmQuit()
@@ -178,7 +182,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         Time.timeScale = 1f;
-        GameManager.Instance?.SaveGameState();
+        if (!FreeBuildMode.Active) GameManager.Instance?.SaveGameState();
         AudioManager.PlaySfx("ui_click", 0.9f);
         SceneManager.LoadScene("MainMenu");
     }

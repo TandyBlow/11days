@@ -30,7 +30,8 @@ public static class SaveIsolationBootstrap
     {
         if (Application.isEditor || Application.isBatchMode) return true;
         if (Has(args, "-autoplay") || Has(args, "-shot") || Has(args, "-savedir") ||
-            Has(args, "-loadsave") || Has(args, "-shotmenu") || Has(args, "-buildmenu")) return true;
+            Has(args, "-loadsave") || Has(args, "-shotmenu") || Has(args, "-buildmenu") ||
+            Has(args, "-townshot") || Has(args, "-fbtest")) return true;
         foreach (string arg in args)
             if (arg.StartsWith("-r41", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r42", StringComparison.OrdinalIgnoreCase) ||

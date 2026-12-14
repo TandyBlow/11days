@@ -54,6 +54,7 @@ public class UnlockManager : MonoBehaviour
     // 每天开始时调用，检查是否有新的建筑需要解锁
     public void CheckForUnlocks(int currentDay)
     {
+        if (FreeBuildMode.Active) return;
         if (buildingDatabase == null) return;
         bool anyNewUnlock = false;
         List<string> unlockedNames = new List<string>();
@@ -183,6 +184,20 @@ public class UnlockManager : MonoBehaviour
             Debug.Log($"<color=cyan>建筑已解锁: {buildingName}</color>");
             // 你可以在这里触发一个事件，让UI显示解锁动画等
         }
+    }
+
+    // 自由建造：解锁全部常规建筑（含二周目的海洋之心），不生成真建筑
+    public void UnlockAllForFreeBuild()
+    {
+        unlockedBuildings.Clear();
+        runtimeTrueBuildings.Clear();
+        if (buildingDatabase == null) return;
+        foreach (var building in buildingDatabase.allBuildings)
+        {
+            if (building == null || building.isTrueVersion) continue;
+            unlockedBuildings.Add(building.name);
+        }
+        Debug.Log($"[FreeBuild] 已解锁全部建筑：{unlockedBuildings.Count}");
     }
 
     // 清空所有解锁状态（用于开始新游戏）
