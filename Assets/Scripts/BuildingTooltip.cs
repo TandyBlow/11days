@@ -14,6 +14,7 @@ public class BuildingTooltip : MonoBehaviour
     private TextMeshProUGUI title;
     private TextMeshProUGUI body;
     private TextMeshProUGUI hint;
+    public static bool Suppressed;
     private BuildingInstance current;
     private SpriteRenderer hoverGlow;
 
@@ -43,6 +44,11 @@ public class BuildingTooltip : MonoBehaviour
     private void Update()
     {
         GameManager gm = GameManager.Instance;
+        if (Suppressed)
+        {
+            Hide();
+            return;
+        }
         if (canvas == null || Time.timeScale <= 0f || gm == null
             || (hudParent != null && !hudParent.gameObject.activeInHierarchy)
             || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
@@ -102,14 +108,16 @@ public class BuildingTooltip : MonoBehaviour
         {
             var root = UiKit.CreateRect("Tooltip", hudParent != null ? hudParent : canvas.transform);
             root.sizeDelta = new Vector2(420f, 200f);
-            UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.96f), false);
+            Image bg = UiKit.AddImage(root, TownSkin.Panel, Color.white, true);
+            bg.type = Image.Type.Sliced;
+            bg.raycastTarget = false;
             panel = root;
-            title = UiKit.CreateText(root, "Title", "", 30f, new Vector2(13f, 62f),
-                new Vector2(380f, 38f), UiKit.Ink, TextAlignmentOptions.Left);
-            body = UiKit.CreateText(root, "Body", "", 24f, new Vector2(13f, 4f),
-                new Vector2(380f, 96f), new Color(0.36f, 0.3f, 0.24f), TextAlignmentOptions.Left);
-            hint = UiKit.CreateText(root, "Hint", "", 23f, new Vector2(13f, -70f),
-                new Vector2(380f, 34f), new Color(0.2f, 0.5f, 0.42f), TextAlignmentOptions.Left);
+            title = TownSkin.MakeText(root, "Title", "", 28f, new Vector2(22f, 64f),
+                new Vector2(376f, 38f), TownSkin.Text);
+            body = TownSkin.MakeText(root, "Body", "", 23f, new Vector2(22f, 6f),
+                new Vector2(376f, 90f), new Color(0.84f, 0.93f, 1f, 0.92f), TextAlignmentOptions.Left, false);
+            hint = TownSkin.MakeText(root, "Hint", "", 22f, new Vector2(22f, -68f),
+                new Vector2(376f, 34f), TownSkin.Warm, TextAlignmentOptions.Left, false);
             title.enableWordWrapping = false;
             hint.enableWordWrapping = true;
         }

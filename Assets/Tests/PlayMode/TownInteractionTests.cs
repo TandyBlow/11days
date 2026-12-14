@@ -155,4 +155,62 @@ public class TownInteractionTests
         Assert.IsNotNull(FindBuildingAt(world, data), "撤销恢复的建筑不在原位");
         bm.ExitDemolishMode();
     }
+
+    [UnityTest]
+    public IEnumerator FreeBuildSaveSlot_SurvivesClearAndReloads()
+    {
+        yield return LoadGameScene();
+        bool prevFree = FreeBuildMode.Active;
+        FreeBuildMode.Active = true;
+        try
+        {
+            BuildManager bm = BuildManager.Instance;
+            GameManager gm = GameManager.Instance;
+            BuildingData data = bm.buildingDatabase.allBuildings.Find(b => b.name == "Resident_01");
+            Assert.IsNotNull(data);
+            Vector2Int cell = FindIsolatedCell(bm, data);
+            Assert.AreEqual(0, cell.x, "找不到空旷可建造格");
+            Vector3 world = bm.GetGrid().GetWorldPosition(cell.x, cell.y);
+            yield return PlaceViaBuildMode(bm, data, cell);
+            gm.RequestEnterNormalMode();
+            yield return null;
+            BuildingInstance placed = FindBuildingAt(world, data);
+            Assert.IsNotNull(placed, "自由建造放置失败");
+            Assert.IsFalse(placed.IsUnderConstruction, "自由建造放置的住宅不应停在施工状态");
+            BuildingData shop = bm.buildingDatabase.allBuildings.Find(b => b.name == "Commercial_02");
+            Assert.IsNotNull(shop);
+            Vector2Int cell2 = FindIsolatedCell(bm, shop);
+            Assert.IsTrue(cell2.x >= 0, "找不到商铺可建造格");
+            Vector3 world2 = bm.GetGrid().GetWorldPosition(cell2.x, cell2.y);
+            yield return PlaceViaBuildMode(bm, shop, cell2);
+            gm.RequestEnterNormalMode();
+            yield return null;
+            BuildingInstance shopPlaced = FindBuildingAt(world2, shop);
+            Assert.IsNotNull(shopPlaced, "自由建造商铺放置失败");
+            Assert.IsFalse(shopPlaced.IsUnderConstruction, "自由建造放置的商铺不应停在施工状态");
+
+            bm.SaveLayoutNow();
+            int savedCount = bm.GetPlacedBuildingsSaveData().Count;
+            Assert.GreaterOrEqual(savedCount, 1);
+            bm.ClearIsland();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, bm.GetPlacedBuildingsSaveData().Count, "清空后不应有建筑");
+
+            bm.LoadSavedLayout();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(savedCount, bm.GetPlacedBuildingsSaveData().Count, "读取布局未恢复保存内容");
+            BuildingInstance reloaded = FindBuildingAt(world, data);
+            Assert.IsNotNull(reloaded, "读取布局恢复的建筑不在原位");
+            Assert.IsFalse(reloaded.IsUnderConstruction, "读取自由建造布局后住宅仍是施工状态");
+            BuildingInstance shopReloaded = FindBuildingAt(world2, shop);
+            Assert.IsNotNull(shopReloaded, "读取布局未恢复商铺");
+            Assert.IsFalse(shopReloaded.IsUnderConstruction, "读取自由建造布局后商铺仍是施工状态");
+        }
+        finally
+        {
+            FreeBuildMode.Active = prevFree;
+        }
+    }
 }

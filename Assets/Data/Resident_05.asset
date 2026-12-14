@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Resident_05
   m_EditorClassIdentifier: 
   buildingName: "\u5408\u9662"
-  prefab: {fileID: 8107666441300293020, guid: 1121b515c82f3fe4292d2abe35876c20, type: 3}
+  prefab: {fileID: 7322709162003024550, guid: 4a1cfc104c67d8a46924eb4e4e8edad2, type: 3}
   cost: 4000
   width: 4
   height: 4
@@ -29,5 +29,5 @@ MonoBehaviour:
   doesNotBecomeTower: 0
   towerRole: 0
   windowAnchors:
-  - {x: 0.12, y: 0.30}
-  - {x: 0.78, y: 0.30}
+  - {x: 0.12, y: 0.3}
+  - {x: 0.78, y: 0.3}

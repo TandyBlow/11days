@@ -22,6 +22,7 @@ public class TownHud : MonoBehaviour
     private Button undoButton;
     private Button redoButton;
     private Button saveButton;
+    private Button loadButton;
     private Button clearButton;
     private RectTransform objectiveCard;
     private RectTransform supplyStrip;
@@ -285,22 +286,24 @@ public class TownHud : MonoBehaviour
         utilityRow.anchorMin = utilityRow.anchorMax = new Vector2(1f, 0f);
         utilityRow.pivot = new Vector2(1f, 0f);
         utilityRow.anchoredPosition = new Vector2(0f, 72f);
-        utilityRow.sizeDelta = new Vector2(600f, 46f);
+        utilityRow.sizeDelta = new Vector2(720f, 46f);
 
         undoButton = TownSkin.MakeButton(utilityRow, "UndoButton", "撤销", new Vector2(88f, 42f),
-            new Vector2(-252f, 0f), () => BuildManager.Instance?.Undo(), TownSkin.ButtonSprite, 21);
+            new Vector2(-272f, 0f), () => BuildManager.Instance?.Undo(), TownSkin.ButtonSprite, 20);
         redoButton = TownSkin.MakeButton(utilityRow, "RedoButton", "重做", new Vector2(88f, 42f),
-            new Vector2(-156f, 0f), () => BuildManager.Instance?.Redo(), TownSkin.ButtonSprite, 21);
+            new Vector2(-176f, 0f), () => BuildManager.Instance?.Redo(), TownSkin.ButtonSprite, 20);
         if (freeBuild)
         {
-            saveButton = TownSkin.MakeButton(utilityRow, "SaveButton", "保存布局", new Vector2(116f, 42f),
-                new Vector2(-46f, 0f), () => BuildManager.Instance?.SaveLayoutNow(), TownSkin.PrimarySprite, 21);
-            clearButton = TownSkin.MakeButton(utilityRow, "ClearButton", "清空岛屿", new Vector2(116f, 42f),
-                new Vector2(78f, 0f), () => BuildManager.Instance?.ClearIsland(), TownSkin.DangerSprite, 21);
+            saveButton = TownSkin.MakeButton(utilityRow, "SaveButton", "保存布局", new Vector2(112f, 42f),
+                new Vector2(-68f, 0f), () => BuildManager.Instance?.SaveLayoutNow(), TownSkin.PrimarySprite, 20);
+            loadButton = TownSkin.MakeButton(utilityRow, "LoadButton", "读取布局", new Vector2(104f, 42f),
+                new Vector2(48f, 0f), () => BuildManager.Instance?.LoadSavedLayout(), TownSkin.ButtonSprite, 20);
+            clearButton = TownSkin.MakeButton(utilityRow, "ClearButton", "清空岛屿", new Vector2(112f, 42f),
+                new Vector2(164f, 0f), () => BuildManager.Instance?.ClearIsland(), TownSkin.DangerSprite, 20);
         }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        TownSkin.MakeButton(utilityRow, "GridButton", "网格 F6", new Vector2(96f, 42f),
-            new Vector2(206f, 0f), () => { }, TownSkin.ButtonSprite, 20);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TOWN_AUDIT_OVERLAY
+        TownSkin.MakeButton(utilityRow, "GridButton", "网格 F6", new Vector2(88f, 42f),
+            new Vector2(272f, 0f), () => BuildAuditOverlay.ToggleVisible(), TownSkin.ButtonSprite, 20);
 #endif
 
         float y = 28f;
@@ -341,7 +344,7 @@ public class TownHud : MonoBehaviour
             var hr = (RectTransform)hint;
             hr.anchorMin = hr.anchorMax = new Vector2(1f, 0f);
             hr.pivot = new Vector2(1f, 0f);
-            hr.anchoredPosition = new Vector2(0f, 126f);
+            hr.anchoredPosition = new Vector2(-26f, 126f);
         }
     }
 

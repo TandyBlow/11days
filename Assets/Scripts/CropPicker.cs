@@ -50,9 +50,10 @@ public class CropPicker : MonoBehaviour
 
         root = UiKit.CreateRect("CropPanel", parent);
         root.sizeDelta = new Vector2(660f, 268f);
-        UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.98f), true);
-        title = UiKit.CreateText(root, "Title", "种点什么？", 30f, new Vector2(0f, 96f),
-            new Vector2(400f, 40f), UiKit.Ink);
+        Image panelBg = UiKit.AddImage(root, TownSkin.Panel, Color.white, true);
+        panelBg.type = Image.Type.Sliced;
+        title = TownSkin.MakeText(root, "Title", "种点什么？", 28f, new Vector2(0f, 96f),
+            new Vector2(400f, 40f), TownSkin.Text, TextAlignmentOptions.Center);
 
         for (int i = 0; i < CropTable.All.Length; i++)
         {
@@ -62,12 +63,13 @@ public class CropPicker : MonoBehaviour
             var card = UiKit.CreateRect("Crop_" + crop.Name, root);
             card.anchoredPosition = new Vector2(x, -14f);
             card.sizeDelta = new Vector2(198f, 170f);
-            var img = UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.99f, 0.95f, 1f), true);
+            var img = UiKit.AddImage(card, TownSkin.Card, Color.white, true);
+            img.type = Image.Type.Sliced;
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
             var colors = btn.colors;
-            colors.highlightedColor = new Color(0.94f, 1f, 0.96f);
-            colors.pressedColor = new Color(0.86f, 0.94f, 0.88f);
+            colors.highlightedColor = new Color(1.14f, 1.18f, 1.22f);
+            colors.pressedColor = new Color(0.84f, 0.92f, 1f);
             btn.colors = colors;
             btn.onClick.AddListener(() => Choose(index));
             card.gameObject.AddComponent<UiSound>();
@@ -78,12 +80,12 @@ public class CropPicker : MonoBehaviour
             var iconImg = UiKit.AddImage(icon, Resources.Load<Sprite>(crop.Icon), Color.white);
             iconImg.preserveAspect = true;
 
-            UiKit.CreateText(card, "Name", crop.Name, 26f, new Vector2(0f, -8f),
-                new Vector2(160f, 32f), UiKit.Ink);
-            var info = UiKit.CreateText(card, "Info",
+            TownSkin.MakeText(card, "Name", crop.Name, 24f, new Vector2(0f, -8f),
+                new Vector2(160f, 32f), TownSkin.Text, TextAlignmentOptions.Center);
+            var info = TownSkin.MakeText(card, "Info",
                 $"{crop.Seconds:0} 秒 · {EconomyMath.FarmGoodsPerMinute(crop):0} 货/分\n{crop.Goods} 货/次",
                 17f, new Vector2(0f, -46f), new Vector2(186f, 42f),
-                new Color(0.45f, 0.39f, 0.32f));
+                TownSkin.Muted, TextAlignmentOptions.Center, false);
             info.lineSpacing = 0f;
         }
         root.gameObject.SetActive(false);

@@ -192,7 +192,8 @@ public class BuildMenuUI : MonoBehaviour
 
         if (tabs.Count > 0)
         {
-            int defaultTab = GameManager.Instance != null && GameManager.Instance.day == 1
+            int defaultTab = !FreeBuildMode.Active && GameManager.Instance != null
+                             && GameManager.Instance.day == 1
                              && GameManager.Instance.commercialBuiltCount == 0 && tabs.Count > 2
                 ? 2
                 : 0;

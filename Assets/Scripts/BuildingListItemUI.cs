@@ -29,10 +29,14 @@ public class BuildingListItemUI : MonoBehaviour
         this.buildingData = data;
         this.unlocked = isUnlocked;
 
-        // 1. 从建筑Prefab上获取SpriteRenderer组件
-        if (data.prefab != null && data.prefab.TryGetComponent<SpriteRenderer>(out var spriteRenderer))
+        // 1. 优先用裁掉透明边的新图标，否则退回 Prefab 主贴图
+        Sprite townIcon = Resources.Load<Sprite>("TownIcons/" + data.name);
+        if (townIcon != null)
         {
-            // 2. 将获取到的Sprite直接赋值给UI的Image组件
+            iconImage.sprite = townIcon;
+        }
+        else if (data.prefab != null && data.prefab.TryGetComponent<SpriteRenderer>(out var spriteRenderer))
+        {
             iconImage.sprite = spriteRenderer.sprite;
         }
         else

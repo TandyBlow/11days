@@ -88,11 +88,11 @@ public static class BuildTool
 
     // 自由建造独立构建：启动参数 -freebuild，附带一键 bat
     [MenuItem("游戏工具 (Game Tools)/构建自由建造 Windows 版")]
-    public static void BuildWindowsFreeBuild() => BuildWindowsTo("Builds/Windows_FreeBuild");
+    public static void BuildWindowsFreeBuild() => BuildWindowsTo("Builds/Windows_FreeBuild", false, false, new[] { "TOWN_AUDIT_OVERLAY" });
 
     public static void ScheduleBuildFreeBuild() => Schedule(BuildWindowsFreeBuild);
 
-    private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false)
+    private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         var scenes = new System.Collections.Generic.List<string>();
@@ -116,6 +116,7 @@ public static class BuildTool
             locationPathName = Path.Combine(outputDir, ExeName),
             target = BuildTarget.StandaloneWindows64,
             options = development ? BuildOptions.Development : BuildOptions.None,
+            extraScriptingDefines = extraDefines,
         };
 
         BuildReport report = BuildPipeline.BuildPlayer(options);

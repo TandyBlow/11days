@@ -48,9 +48,101 @@ public static class TownArtInstaller
             if (!File.Exists(png)) continue;
             if (InstallOne(row[0], png)) installed++;
         }
+        int roads = ConfigureRoadTiles();
+        int icons = ConfigureTownIcons();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[TownArt] installed " + installed + " buildings");
+        Debug.Log("[TownArt] installed " + installed + " buildings, " + roads + " road tiles, " + icons + " icons");
+    }
+
+    private static int ConfigureTownIcons()
+    {
+        int count = 0;
+        const string dir = "Assets/Resources/TownIcons";
+        if (!Directory.Exists(dir)) return 0;
+        foreach (string path in Directory.GetFiles(dir, "*.png"))
+        {
+            string p = path.Replace('\\', '/');
+            TextureImporter ti = AssetImporter.GetAtPath(p) as TextureImporter;
+            if (ti == null) continue;
+            TextureImporterSettings s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = 100f;
+            ti.mipmapEnabled = false;
+            ti.alphaIsTransparency = true;
+            ti.isReadable = false;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.maxTextureSize = 512;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            s.textureType = TextureImporterType.Sprite;
+            s.spriteMode = (int)SpriteImportMode.Single;
+            s.spritePixelsPerUnit = 100f;
+            s.spriteAlignment = (int)SpriteAlignment.Center;
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            s.spriteGenerateFallbackPhysicsShape = false;
+            s.alphaIsTransparency = true;
+            s.mipmapEnabled = false;
+            ti.SetTextureSettings(s);
+            ti.SaveAndReimport();
+            count++;
+        }
+        return count;
+    }
+
+    private static Sprite LoadOptional(string path, Sprite fallback)
+    {
+        if (!File.Exists(path)) return fallback;
+        ConfigureImporter(path);
+        Sprite s = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        return s != null ? s : fallback;
+    }
+
+    private static int ConfigureRoadTiles()
+    {
+        int count = 0;
+        const string dir = "Assets/Resources/Ground/Road";
+        for (int i = 0; i < 16; i++)
+        {
+            string path = dir + "/road_" + i.ToString("00") + ".png";
+            if (!File.Exists(path)) continue;
+            TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (ti == null) continue;
+            float w = 566f, h = 283f;
+            Texture2D probe = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            if (ImageConversion.LoadImage(probe, File.ReadAllBytes(path))) { w = probe.width; h = probe.height; }
+            UnityEngine.Object.DestroyImmediate(probe);
+            float ppu = w / 2.83f;
+            TextureImporterSettings s = new TextureImporterSettings();
+            ti.ReadTextureSettings(s);
+            ti.textureType = TextureImporterType.Sprite;
+            ti.spriteImportMode = SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = ppu;
+            ti.mipmapEnabled = true;
+            ti.alphaIsTransparency = true;
+            ti.isReadable = true;
+            ti.filterMode = FilterMode.Trilinear;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.maxTextureSize = 2048;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            s.textureType = TextureImporterType.Sprite;
+            s.spriteMode = (int)SpriteImportMode.Single;
+            s.spritePixelsPerUnit = ppu;
+            s.spriteAlignment = (int)SpriteAlignment.Custom;
+            s.spritePivot = new Vector2(0.5f, 0f);
+            s.spriteMeshType = SpriteMeshType.FullRect;
+            s.spriteBorder = Vector4.zero;
+            s.spriteGenerateFallbackPhysicsShape = false;
+            s.alphaIsTransparency = true;
+            s.mipmapEnabled = true;
+            s.readable = true;
+            ti.SetTextureSettings(s);
+            ti.SaveAndReimport();
+            count++;
+        }
+        return count;
     }
 
     private static bool InstallOne(string buildingKey, string pngPath)
@@ -107,8 +199,8 @@ public static class TownArtInstaller
             if (bi != null)
             {
                 SerializedObject so = new SerializedObject(bi);
-                SetSprite(so, "plantableSprite", sprite);
-                SetSprite(so, "growingSprite", sprite);
+                SetSprite(so, "plantableSprite", LoadOptional(ArtDir + "/Sprite_FarmLand_01_02.png", sprite));
+                SetSprite(so, "growingSprite", LoadOptional(ArtDir + "/Sprite_FarmLand_01_03.png", sprite));
                 SetSprite(so, "harvestableSprite", sprite);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
@@ -154,10 +246,10 @@ public static class TownArtInstaller
         ti.textureType = TextureImporterType.Sprite;
         ti.spriteImportMode = SpriteImportMode.Single;
         ti.spritePixelsPerUnit = Ppu;
-        ti.mipmapEnabled = false;
+        ti.mipmapEnabled = true;
         ti.alphaIsTransparency = true;
-        ti.isReadable = false;
-        ti.filterMode = FilterMode.Bilinear;
+        ti.isReadable = true;
+        ti.filterMode = FilterMode.Trilinear;
         ti.wrapMode = TextureWrapMode.Clamp;
         ti.maxTextureSize = 2048;
         ti.textureCompression = TextureImporterCompression.Uncompressed;
@@ -169,7 +261,8 @@ public static class TownArtInstaller
         s.spriteMeshType = SpriteMeshType.FullRect;
         s.spriteGenerateFallbackPhysicsShape = false;
         s.alphaIsTransparency = true;
-        s.mipmapEnabled = false;
+        s.mipmapEnabled = true;
+        s.readable = true;
         ti.SetTextureSettings(s);
         ti.SaveAndReimport();
     }

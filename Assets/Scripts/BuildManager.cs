@@ -763,6 +763,32 @@ public class BuildManager : MonoBehaviour
         ClearOccluders();
     }
 
+    private static readonly Dictionary<Sprite, byte[]> alphaMasks = new Dictionary<Sprite, byte[]>();
+
+    // 逐像素透明判定：避免被前排建筑贴图的透明角落挡掉点击
+    private static bool SpriteAlphaHit(SpriteRenderer sr, Vector3 world)
+    {
+        Sprite sp = sr.sprite;
+        Texture2D tex = sp.texture;
+        if (tex == null || !tex.isReadable) return true;
+        if (!alphaMasks.TryGetValue(sp, out byte[] mask))
+        {
+            Color32[] px = tex.GetPixels32();
+            mask = new byte[px.Length];
+            for (int i = 0; i < px.Length; i++) mask[i] = px[i].a;
+            alphaMasks[sp] = mask;
+        }
+        Vector3 local = sr.transform.InverseTransformPoint(world);
+        Bounds lb = sp.bounds;
+        float u = (local.x - lb.min.x) / lb.size.x;
+        float v = (local.y - lb.min.y) / lb.size.y;
+        if (u < 0f || u > 1f || v < 0f || v > 1f) return false;
+        Rect tr = sp.textureRect;
+        int pxX = Mathf.Clamp((int)(tr.x + u * tr.width), 0, tex.width - 1);
+        int pxY = Mathf.Clamp((int)(tr.y + v * tr.height), 0, tex.height - 1);
+        return mask[pxY * tex.width + pxX] > 24;
+    }
+
     public BuildingInstance PickBuildingAtScreen(Vector2 screenPosition)
     {
         if (grid == null || Camera.main == null) return null;
@@ -775,9 +801,11 @@ public class BuildManager : MonoBehaviour
             if (inst == null || (carried != null && inst == carried.instance)) continue;
             SpriteRenderer sr = inst.GetComponent<SpriteRenderer>();
             if (sr == null || sr.sprite == null) continue;
-            Bounds b = sr.bounds;
+            BoxCollider box = inst.GetComponent<BoxCollider>();
+            Bounds b = box != null ? box.bounds : sr.bounds;
             if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) continue;
             if (sr.sortingOrder <= bestOrder) continue;
+            if (!SpriteAlphaHit(sr, ground)) continue;
             best = inst;
             bestOrder = sr.sortingOrder;
         }
@@ -886,8 +914,32 @@ public class BuildManager : MonoBehaviour
 
     public void SaveLayoutNow()
     {
+        if (!FreeBuildMode.Active)
+        {
+            SaveCurrentStateNow();
+            HudDirector.Toast("进度已保存");
+            return;
+        }
+        FreeBuildLayout layout = new FreeBuildLayout { buildings = GetPlacedBuildingsSaveData() };
+        SaveManager.SaveFreeBuildSlot(layout);
         SaveCurrentStateNow();
-        HudDirector.Toast(FreeBuildMode.Active ? "自由建造布局已保存" : "进度已保存");
+        HudDirector.Toast("自由建造布局已保存");
+    }
+
+    public void LoadSavedLayout()
+    {
+        if (!FreeBuildMode.Active || grid == null) return;
+        FreeBuildLayout layout = SaveManager.LoadFreeBuildSlot();
+        if (layout == null)
+        {
+            HudDirector.Toast("没有已保存的布局");
+            return;
+        }
+        PushUndoSnapshot();
+        DestroyPreview();
+        LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>());
+        SaveCurrentStateNow();
+        HudDirector.Toast("已读取保存的布局");
     }
 
     public bool LoadLayoutPreset(string path)
@@ -1072,8 +1124,9 @@ public class BuildManager : MonoBehaviour
         if (buildingInstance != null)
         {
             buildingInstance.Initialize(selectedBuilding);
-            // 住宅/商铺从工地开始；道路、农田、装饰立即完工
-            buildingInstance.BeginConstruction();
+            // 自由建造时间暂停，跳过工地直接成景
+            if (freeBuild) buildingInstance.ApplyConstructionStage(-1);
+            else buildingInstance.BeginConstruction();
             buildingInstance.PlayPlacementPop();
         }
         else
@@ -1827,6 +1880,7 @@ public class BuildManager : MonoBehaviour
             {
                 buildingInstance.Initialize(buildingData);
                 buildingInstance.RestoreState(data);
+                if (FreeBuildMode.Active) buildingInstance.ApplyConstructionStage(-1);
                 allLoadedInstances.Add(buildingInstance);
                 if (fountainBuildingData != null && buildingData == fountainBuildingData)
                 {

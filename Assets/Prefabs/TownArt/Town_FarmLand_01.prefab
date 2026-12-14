@@ -154,8 +154,8 @@ MonoBehaviour:
   interactionBubble: {fileID: 6764707926617635206}
   goodsBubbleSprite: {fileID: 21300000, guid: 20b904bc16c0f48438eb8ed6c3f470ae, type: 3}
   cashBubbleSprite: {fileID: 21300000, guid: 64d1406a6a153884fabba3a75fb0409d, type: 3}
-  plantableSprite: {fileID: 21300000, guid: 4bf2a5876e903ae479e3de996aef4393, type: 3}
-  growingSprite: {fileID: 21300000, guid: 4bf2a5876e903ae479e3de996aef4393, type: 3}
+  plantableSprite: {fileID: 21300000, guid: 9943fbc875690764bb8b81064441b9d9, type: 3}
+  growingSprite: {fileID: 21300000, guid: a9a5a4e9f809aca4298cba4447ad1b90, type: 3}
   harvestableSprite: {fileID: 21300000, guid: 4bf2a5876e903ae479e3de996aef4393, type: 3}
 --- !u!1 &6764707926617635206
 GameObject:

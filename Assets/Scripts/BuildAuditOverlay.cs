@@ -1,5 +1,5 @@
 // BuildAuditOverlay.cs
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TOWN_AUDIT_OVERLAY
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -20,6 +20,7 @@ public class BuildAuditOverlay : MonoBehaviour
     private RectTransform infoRoot;
     private TextMeshProUGUI infoText;
     private int buildableCount = -1;
+    private bool autoShow;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -28,11 +29,23 @@ public class BuildAuditOverlay : MonoBehaviour
         var go = new GameObject("[BuildAuditOverlay]");
         DontDestroyOnLoad(go);
         instance = go.AddComponent<BuildAuditOverlay>();
+        instance.autoShow = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-gridoverlay") >= 0;
     }
 
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.F6)) Toggle();
+        if (autoShow && BuildManager.Instance != null)
+        {
+            autoShow = false;
+            if (!visible)
+            {
+                visible = true;
+                EnsureInfo();
+                BuildStatic();
+                UpdateInfo(ComputeLayoutKey());
+            }
+        }
         if (!visible) return;
         if (BuildManager.Instance == null) return;
 
@@ -63,6 +76,31 @@ public class BuildAuditOverlay : MonoBehaviour
             if (staticRoot != null) staticRoot.SetActive(false);
             if (dynamicRoot != null) dynamicRoot.SetActive(false);
             if (infoRoot != null) infoRoot.gameObject.SetActive(false);
+        }
+    }
+
+    public static void ToggleVisible()
+    {
+        if (instance != null) instance.Toggle();
+    }
+
+    public static void ForceVisible(bool on)
+    {
+        if (instance == null) return;
+        instance.autoShow = false;
+        if (instance.visible == on) return;
+        instance.visible = on;
+        if (on)
+        {
+            instance.EnsureInfo();
+            instance.BuildStatic();
+            instance.UpdateInfo(instance.ComputeLayoutKey());
+        }
+        else
+        {
+            if (instance.staticRoot != null) instance.staticRoot.SetActive(false);
+            if (instance.dynamicRoot != null) instance.dynamicRoot.SetActive(false);
+            if (instance.infoRoot != null) instance.infoRoot.gameObject.SetActive(false);
         }
     }
 
@@ -219,9 +257,11 @@ public class BuildAuditOverlay : MonoBehaviour
         infoRoot.pivot = new Vector2(0f, 1f);
         infoRoot.anchoredPosition = new Vector2(18f, -118f);
         infoRoot.sizeDelta = new Vector2(760f, 78f);
-        UiKit.AddImage(infoRoot, UiKit.PanelSprite, new Color(0.04f, 0.08f, 0.12f, 0.86f), false);
-        infoText = UiKit.CreateText(infoRoot, "Text", "", 20f, Vector2.zero,
-            new Vector2(736f, 68f), new Color(0.9f, 0.98f, 1f), TextAlignmentOptions.Left);
+        UnityEngine.UI.Image bg = UiKit.AddImage(infoRoot, TownSkin.Panel, Color.white, true);
+        bg.type = UnityEngine.UI.Image.Type.Sliced;
+        bg.raycastTarget = false;
+        infoText = TownSkin.MakeText(infoRoot, "Text", "", 20f, Vector2.zero,
+            new Vector2(736f, 68f), new Color(0.9f, 0.98f, 1f), TextAlignmentOptions.Left, false);
         infoText.enableWordWrapping = true;
         infoRoot.SetAsLastSibling();
     }

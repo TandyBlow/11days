@@ -12,6 +12,10 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private static float timeScaleOverride = 1f;
     private static bool openBuildMenu;
     private static bool shotMenu;
+    private static float shotOrthoSize;
+    private static string shotListPath;
+    private static int rtWidth;
+    private static int rtHeight;
 
     // 场景加载前解析实验参数：NG+ 必须在 GameManager.Awake 之前生效
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -29,6 +33,11 @@ public class BuildAutoPlayLauncher : MonoBehaviour
             AcceptanceAutoPlayer.MaxBuildings = maxBuildings;
         if (float.TryParse(ArgStatic(args, "-timescale"), out float scale) && scale > 0f)
             timeScaleOverride = scale;
+        if (float.TryParse(ArgStatic(args, "-camortho"), out float ortho) && ortho > 0f)
+            shotOrthoSize = ortho;
+        shotListPath = ArgStatic(args, "-shotlist");
+        int.TryParse(ArgStatic(args, "-rtwidth"), out rtWidth);
+        int.TryParse(ArgStatic(args, "-rtheight"), out rtHeight);
         if (Array.IndexOf(args, "-freebuild") >= 0) FreeBuildMode.Pending = true;
         string fbLayout = ArgStatic(args, "-fbLayout");
         if (!string.IsNullOrEmpty(fbLayout)) FreeBuildMode.LayoutPathOverride = fbLayout;
@@ -91,7 +100,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         }
 
         // 自由建造直接进 SampleScene，不经主菜单/序章
-        if (FreeBuildMode.Wanted && string.IsNullOrEmpty(ArgStatic(args, "-shot")) &&
+        if (FreeBuildMode.Wanted && string.IsNullOrEmpty(ArgStatic(args, "-shot")) && string.IsNullOrEmpty(shotListPath) &&
             SceneManager.GetActiveScene().name != "SampleScene" && !shotMenu)
         {
             SceneManager.LoadScene("SampleScene");
@@ -100,7 +109,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
 
         // -shot <png> -shotdelay <s>：截图后自动退出，用于 720p/1080p 检查
         string shot = ArgStatic(args, "-shot");
-        if (!string.IsNullOrEmpty(shot))
+        if (!string.IsNullOrEmpty(shot) || !string.IsNullOrEmpty(shotListPath))
         {
             shotPath = shot;
             float.TryParse(ArgStatic(args, "-shotdelay") ?? "3", out shotDelay);
@@ -124,10 +133,11 @@ public class BuildAutoPlayLauncher : MonoBehaviour
 
     private void Start()
     {
-        if (!string.IsNullOrEmpty(shotPath))
+        if (!string.IsNullOrEmpty(shotPath) || !string.IsNullOrEmpty(shotListPath))
         {
             if (!shotMenu) SceneManager.LoadScene("SampleScene");
-            StartCoroutine(ShotRoutine());
+            if (!string.IsNullOrEmpty(shotListPath)) StartCoroutine(BatchShotRoutine());
+            else StartCoroutine(ShotRoutine());
             if (!shotMenu && openBuildMenu) StartCoroutine(OpenMenuRoutine());
             return;
         }
@@ -145,9 +155,107 @@ public class BuildAutoPlayLauncher : MonoBehaviour
 
     private System.Collections.IEnumerator ShotRoutine()
     {
+        BuildingTooltip.Suppressed = true;
+        if (shotOrthoSize > 0f)
+        {
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (Camera.main != null) Camera.main.orthographicSize = shotOrthoSize;
+        }
         yield return new WaitForSecondsRealtime(shotDelay);
-        ScreenCapture.CaptureScreenshot(shotPath);
+        if (rtWidth >= 640 && rtHeight >= 360) yield return CaptureHighRes(shotPath);
+        else ScreenCapture.CaptureScreenshot(shotPath);
         yield return new WaitForSecondsRealtime(1.5f);
+        Application.Quit();
+    }
+
+    private System.Collections.IEnumerator CaptureHighRes(string path)
+    {
+        Camera cam = Camera.main;
+        UIManager ui = UIManager.Instance;
+        Canvas canvas = ui != null ? ui.MainCanvas : null;
+        if (cam == null || canvas == null) yield break;
+        RenderTexture rt = new RenderTexture(rtWidth, rtHeight, 24, RenderTextureFormat.ARGB32);
+        rt.antiAliasing = 1;
+        RenderMode oldMode = canvas.renderMode;
+        Camera oldCam = canvas.worldCamera;
+        float oldPlane = canvas.planeDistance;
+        RenderTexture oldTarget = cam.targetTexture;
+        cam.targetTexture = rt;
+        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.worldCamera = cam;
+        canvas.planeDistance = 1f;
+        Canvas.ForceUpdateCanvases();
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        RenderTexture.active = rt;
+        Texture2D tex = new Texture2D(rtWidth, rtHeight, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, rtWidth, rtHeight), 0, 0);
+        tex.Apply();
+        RenderTexture.active = null;
+        System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+        cam.targetTexture = oldTarget;
+        canvas.renderMode = oldMode;
+        canvas.worldCamera = oldCam;
+        canvas.planeDistance = oldPlane;
+        Canvas.ForceUpdateCanvases();
+        Destroy(tex);
+        rt.Release();
+        Destroy(rt);
+        yield return null;
+    }
+
+    private static void SetGridOverlay(bool on)
+    {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || TOWN_AUDIT_OVERLAY
+        BuildAuditOverlay.ForceVisible(on);
+#endif
+    }
+
+    private System.Collections.IEnumerator BatchShotRoutine()
+    {
+        float wait = 0f;
+        while ((GameManager.Existing == null || FindObjectOfType<BuildManager>() == null) && wait < 10f)
+        {
+            wait += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        yield return null;
+        yield return new WaitForSecondsRealtime(0.8f);
+        CameraController cc = FindObjectOfType<CameraController>();
+        if (cc != null) cc.enabled = false;
+        BuildingTooltip.Suppressed = true;
+        string[] lines = System.IO.File.ReadAllLines(shotListPath);
+        foreach (string raw in lines)
+        {
+            string line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("#")) continue;
+            string[] parts = line.Split('|');
+            if (parts.Length < 2) continue;
+            if (parts[0] != "-" && BuildManager.Instance != null)
+                BuildManager.Instance.LoadLayoutPreset(parts[0]);
+            float ortho = parts.Length > 2 && float.TryParse(parts[2], out float o) ? o : 0f;
+            float camX = parts.Length > 3 && float.TryParse(parts[3], out float cx) ? cx : 0.55f;
+            float camY = parts.Length > 4 && float.TryParse(parts[4], out float cy) ? cy : 0.35f;
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                cam.orthographicSize = ortho > 0f ? ortho : 4.4f;
+                cam.transform.position = new Vector3(camX, camY, -10f);
+            }
+            SetGridOverlay(false);
+            yield return new WaitForSecondsRealtime(0.45f);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(parts[1] + ".png");
+            yield return new WaitForSecondsRealtime(0.35f);
+            SetGridOverlay(true);
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(parts[1] + "_grid.png");
+            yield return new WaitForSecondsRealtime(0.35f);
+        }
+        SetGridOverlay(false);
+        BuildingTooltip.Suppressed = false;
+        yield return new WaitForSecondsRealtime(0.8f);
         Application.Quit();
     }
 
