@@ -38,6 +38,8 @@ public class HudDirector : MonoBehaviour
     private float nextSupplyRefresh;
     private float nextObjectiveRefresh;
     private bool prologueHidden;
+    private bool objectiveHidden;
+    public static bool ObjectiveCardVisible => instance != null && instance.objectiveCard != null && instance.objectiveCard.activeSelf;
     private static string hintOverride;
     private string lastOverrideText;
 
@@ -46,6 +48,14 @@ public class HudDirector : MonoBehaviour
     {
         hintOverride = text;
         if (instance != null) instance.lastOverrideText = null;
+    }
+
+    public static void SetObjectiveHidden(bool hidden)
+    {
+        if (instance == null) return;
+        instance.objectiveHidden = hidden;
+        if (hidden && instance.objectiveCard != null && instance.objectiveCard.activeSelf)
+            instance.objectiveCard.SetActive(false);
     }
 
     public static void SetPrologueHidden(bool hidden)
@@ -58,7 +68,7 @@ public class HudDirector : MonoBehaviour
             return;
         }
         if (instance.populationChip != null) instance.populationChip.SetActive(true);
-        if (instance.objectiveCard != null) instance.objectiveCard.SetActive(true);
+        if (instance.objectiveCard != null) instance.objectiveCard.SetActive(!instance.objectiveHidden);
         if (instance.supplyRoot != null) instance.supplyRoot.gameObject.SetActive(true);
         if (instance.focusRoot != null) instance.focusRoot.gameObject.SetActive(true);
         if (instance.harvestAllChip != null) instance.harvestAllChip.gameObject.SetActive(true);
@@ -446,6 +456,11 @@ public class HudDirector : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
         if (prologueHidden) return;
+        if (objectiveHidden)
+        {
+            if (objectiveCard.activeSelf) objectiveCard.SetActive(false);
+            return;
+        }
         if (!string.IsNullOrEmpty(hintOverride))
         {
             if (!force && hintOverride == lastOverrideText && objectiveCard.activeSelf) return;

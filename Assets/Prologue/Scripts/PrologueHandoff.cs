@@ -2,8 +2,9 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-// SampleScene 内接管：云层散开 → 第一日标题 → 路牌与建造按钮点亮 → 铺路教学
+// SampleScene 内接管：云层散开 → 干净岛屿 + 第一日 → 琪拉纸面台词 → 举牌铺路教学
 public class PrologueHandoff : MonoBehaviour
 {
     public static PrologueHandoff Instance;
@@ -14,10 +15,26 @@ public class PrologueHandoff : MonoBehaviour
     public bool TailDone => tutorialStarted;
     public float TailTime => t;
     public bool BuildButtonGlow => glowOnBuild;
-    public bool RoadTabGlow => glowOnRoadTab;
-    public bool SignShowing => host != null && host.SignVisible;
+    public bool RoadTabGlow => glowOnTab;
+    public bool RoadCardGlow => glowOnCard;
+    public bool SignShowing => false;
     public float RevealProgress => revealValue;
     public float TitleAlpha => titleAlpha;
+    public string KiraPose => rig == null || !rig.Visible ? "none" : (rig.ShowingBoard ? "board" : "idle");
+    public bool BoardVisible => rig != null && rig.ShowingBoard && !rig.Retracted;
+    public bool BoardRetracted => rig != null && rig.Retracted;
+    public string BoardLine1 => rig != null && rig.BoardLine1 != null ? rig.BoardLine1.text : "";
+    public string BoardLine2 => rig != null && rig.BoardLine2 != null ? rig.BoardLine2.text : "";
+    public bool DialogueVisible => dialogueView != null && dialogueView.Active && dialogueView.Alpha > 0.05f;
+    public bool DialogueNextVisible => dialogueView != null && dialogueView.Active && dialogueView.NextVisible && dialogueView.NextAlpha > 0.5f;
+    public float DialogueReveal => dialogueView != null ? dialogueView.Reveal : 0f;
+    public string DialogueLine => dialogueView != null ? dialogueView.RawText : "";
+    public bool DialogueTyping => dialogueView != null && dialogueView.IsTyping;
+    public bool HudShown => hudPanel != null && hudPanel.activeInHierarchy;
+    public bool InGameUiShown => ui != null && ui.InGameUIParent != null && ui.InGameUIParent.gameObject.activeInHierarchy;
+    public bool OldKiraShown => kiraRootObj != null && kiraRootObj.activeSelf;
+    public bool ObjectiveCardShown => HudDirector.ObjectiveCardVisible;
+    public bool GlowActive => host != null && host.GlowActive;
 
     private PrologueHost host;
     private Camera cam;
@@ -28,19 +45,22 @@ public class PrologueHandoff : MonoBehaviour
     private BuildMenuUI buildMenu;
     private KiraIdle kiraIdle;
     private RectTransform kiraRect;
+    private GameObject kiraRootObj;
     private GameObject hudPanel;
     private GameObject demolishBtn;
     private RectTransform buildBtnRect;
+    private PrologueOnboardingRig rig;
+    private PrologueDialogueView dialogueView;
 
-    private const float RevealStart = 0.12f;
-    private const float RevealDur = 2.45f;
-    private const float TitleIn = 1.95f;
-    private const float TitleInDur = 0.75f;
-    private const float TitleHoldEnd = 5.15f;
-    private const float TitleOutDur = 0.8f;
-    private const float SignIn = 1.75f;
-    private const float RoadSubIn = 2.35f;
-    private const float TutorialStartNormal = 5.75f;
+    private const float RevealStart = 0.10f;
+    private const float RevealDur = 1.80f;
+    private const float TitleIn = 2.25f;
+    private const float TitleInDur = 0.62f;
+    private const float TitleHoldEnd = 4.25f;
+    private const float TitleOutDur = 0.55f;
+    private const float LineStart = 4.85f;
+    private const float LineAutoAdvance = 1.90f;
+    private const float BoardIntroDur = 0.32f;
 
     private float t;
     private int framesReady;
@@ -49,11 +69,16 @@ public class PrologueHandoff : MonoBehaviour
     private Stage stage = Stage.Tail;
     private float revealValue = 1f;
     private float titleAlpha;
-    private bool signShown, roadShown, dawnPlayed;
+    private bool dawnPlayed;
     private bool tailSkipped;
     private float inputLockUntil;
     private float tutorialRealStart;
-    private bool roadLineDismissed;
+    private bool lineStarted;
+    private bool lineDone;
+    private float lineCompleteAt = -1f;
+    private int tailGen;
+    private float origKiraScale = 0.56f;
+    private Vector2 origKiraOffset;
 
     // 教学
     private int step = -1;
@@ -61,9 +86,9 @@ public class PrologueHandoff : MonoBehaviour
     private float stepTime;
     private float postRoadTime;
     private float nextPostRoadRefresh;
-    private bool glowOnBuild, glowOnRoadTab;
+    private bool glowOnBuild, glowOnTab, glowOnCard;
+    private bool failRetry;
     private int roadPlacedCount;
-    private bool keepKiraFrozen;
     private bool roadPlacedEver;
     private bool subscribed;
 
@@ -119,14 +144,32 @@ public class PrologueHandoff : MonoBehaviour
             GameObject buildBtn = FindChild(mama, "Button");
             if (buildBtn != null) buildBtnRect = (RectTransform)buildBtn.transform;
             GameObject kira = FindChild(mama, "Kira");
-            if (kira != null) kiraRect = (RectTransform)kira.transform;
+            if (kira != null)
+            {
+                kiraRect = (RectTransform)kira.transform;
+                kiraRootObj = kira;
+            }
         }
         if (buildMenu != null && buildBtnRect == null) buildBtnRect = buildMenu.BuildButtonRect;
+        if (ui != null) ui.HideInGameUI();
         if (hudPanel != null) hudPanel.SetActive(false);
         if (demolishBtn != null) demolishBtn.SetActive(false);
+        if (kiraRootObj != null) kiraRootObj.SetActive(false);
+        origKiraScale = KiraIdle.LayoutScale;
+        origKiraOffset = KiraIdle.LayoutOffset;
         KiraIdle.LayoutScale = 0.56f;
         KiraIdle.LayoutOffset = new Vector2(6f, -20f);
-        keepKiraFrozen = true;
+        if (kiraIdle != null) KiraIdle.Freeze = true;
+        HudDirector.SetPrologueHidden(true);
+        HudDirector.SetObjectiveHidden(true);
+        if (host != null) host.HideGlow();
+
+        rig = PrologueOnboardingRig.Create();
+        rig.Layout(GetCanvasWidth(), 1080f);
+        rig.HideAll(true);
+        if (host != null && host.CanvasRect != null)
+            dialogueView = new PrologueDialogueView(host.CanvasRect, null);
+        if (dialogueView != null) dialogueView.Hide(true);
         if (!subscribed)
         {
             BuildManager.RoadPlaced += OnRoadPlaced;
@@ -135,7 +178,12 @@ public class PrologueHandoff : MonoBehaviour
         if (host != null)
         {
             host.ShowVeil(1f);
-            if (!PrologueBridge.SkippedStory)
+            if (PrologueBridge.SkippedStory)
+            {
+                host.SetSkipVisible(false);
+                StartCoroutine(QuickToBoard(0.65f));
+            }
+            else
             {
                 host.SetSkipVisible(true);
                 if (host.Audio != null && host.Audio.CloudCount == 0) host.Audio.PlayCloud();
@@ -162,6 +210,7 @@ public class PrologueHandoff : MonoBehaviour
             Destroy(host.gameObject);
             host = null;
         }
+        if (rig != null) { rig.Destroy(); rig = null; }
         if (camController != null) camController.enabled = true;
     }
 
@@ -201,6 +250,12 @@ public class PrologueHandoff : MonoBehaviour
     {
         if (stage == Stage.Done) return;
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        if (dialogueView != null && host != null && host.CanvasRect != null)
+        {
+            dialogueView.SetCanvasSize(host.CanvasRect.rect.width, host.CanvasRect.rect.height);
+            dialogueView.Tick(dt, Time.unscaledTime);
+        }
+        if (rig != null) rig.Tick(dt, Time.unscaledTime);
         if (stage == Stage.Tail)
         {
             framesReady++;
@@ -215,103 +270,62 @@ public class PrologueHandoff : MonoBehaviour
     private void LateUpdate()
     {
         if (stage == Stage.Done) return;
-        if (stage == Stage.Tail && framesReady >= 3 && !tailSkipped)
+        if (stage == Stage.Tail && framesReady >= 3 && !tailSkipped && !PrologueBridge.SkippedStory)
         {
-            float k;
-            if (PrologueBridge.SkippedStory)
-                k = Smooth((t - RevealStart) / 0.9f);
-            else
-                k = Smooth((t - 0.10f) / 2.9f);
+            float k = Smooth((t - RevealStart) / RevealDur);
             if (cam != null)
             {
                 cam.transform.position = Vector3.Lerp(CamStartPos, CamEndPos, k);
                 cam.orthographicSize = Mathf.Lerp(CamStartOrtho, CamEndOrtho, k);
             }
         }
-        // 隐藏 HUD 部件（HudDirector 的 Start 可能晚于本组件的 Start）
-        if (stage != Stage.Done && !tutorialStarted)
+        if (!tutorialStarted)
         {
             HudDirector.SetPrologueHidden(true);
+            HudDirector.SetObjectiveHidden(true);
             if (hudPanel != null && hudPanel.activeSelf) hudPanel.SetActive(false);
             if (demolishBtn != null && demolishBtn.activeSelf) demolishBtn.SetActive(false);
+            if (kiraRootObj != null && kiraRootObj.activeSelf) kiraRootObj.SetActive(false);
         }
-        // 冻结琪拉立绘并摆放路牌
-        if (kiraIdle != null)
+        else if (stage == Stage.Tutorial)
         {
-            if (keepKiraFrozen) KiraIdle.Freeze = true;
-        }
-        if (host != null && host.SignVisible && kiraRect != null)
-        {
-            Vector3 w = kiraRect.TransformPoint(new Vector3(kiraRect.rect.width * 0.60f, kiraRect.rect.height * 0.80f, 0f));
-            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, w);
-            host.PlaceSignScreen(sp, new Vector2(96f, 34f));
+            if (kiraRootObj != null && kiraRootObj.activeSelf) kiraRootObj.SetActive(false);
         }
     }
 
     private void UpdateTail(float dt)
     {
-        float skipDur = tailSkipped ? 0.75f : 0.95f;
-        bool skipped = PrologueBridge.SkippedStory;
-        float startAt = RevealStart;
-        float dur = skipped || tailSkipped ? skipDur : RevealDur;
-
-        // 尾段跳过按钮
-        if (!skipped && host != null && !tailSkipped && framesReady > 2)
-        {
-            bool skipClick = host.SkipContains(Input.mousePosition) && Input.GetMouseButtonDown(0);
-            bool skipKey = Input.GetKeyDown(KeyCode.Escape);
-            if (skipClick || skipKey)
-            {
-                tailSkipped = true;
-                host.SetSkipVisible(false);
-                t = Mathf.Max(t, startAt);
-                RevealStartJump(skipDur);
-                return;
-            }
-        }
-
         if (framesReady < 3)
         {
             if (host != null) host.ShowVeil(1f);
             revealValue = 1f;
             return;
         }
-        if (tailSkipped) return; // QuickReveal 协程接管云幕与镜头
+        if (tailSkipped || PrologueBridge.SkippedStory) return;
         t += dt;
-        float k = Mathf.Clamp01((t - startAt) / dur);
-        k = skipped ? k * k * (3f - 2f * k) : Smooth(k);
-        revealValue = 1f - k;
+
+        // 转场跳过
+        if (host != null && !tutorialStarted)
+        {
+            bool skipClick = host.SkipContains(Input.mousePosition) && Input.GetMouseButtonDown(0);
+            bool skipKey = Input.GetKeyDown(KeyCode.Escape);
+            if (skipClick || skipKey)
+            {
+                SkipTail();
+                return;
+            }
+        }
+
+        float rk = Mathf.Clamp01((t - RevealStart) / RevealDur);
+        rk = Smooth(rk);
+        revealValue = 1f - rk;
         if (host != null)
         {
             if (revealValue > 0.001f) host.ShowVeil(revealValue);
             else host.HideVeil();
         }
 
-        if (skipped)
-        {
-            if (t >= startAt + dur)
-            {
-                if (host != null) host.HideVeil();
-                StartTutorial();
-            }
-            return;
-        }
-
-        // 路牌与建造按钮高亮
-        if (t >= SignIn)
-        {
-            if (!signShown && host != null)
-            {
-                host.SetSignVisible(true);
-                signShown = true;
-            }
-            if (!glowOnBuild && buildBtnRect != null && host != null)
-            {
-                host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
-                glowOnBuild = true;
-            }
-        }
-        // 第一日标题
+        // 第一日标题（云散后，全程无 HUD/立绘/提示遮挡）
         if (t >= TitleIn)
         {
             float a;
@@ -319,54 +333,141 @@ public class PrologueHandoff : MonoBehaviour
             else a = 1f - Mathf.Clamp01((t - TitleHoldEnd) / TitleOutDur);
             a = Smooth(a);
             titleAlpha = a;
-            float inp = Smooth((t - TitleIn) / 1.1f);
+            float inp = Smooth((t - TitleIn) / 1.05f);
             float scale = Mathf.Lerp(0.93f, 1.0f, inp);
-            host.ShowTitle(a, scale, Mathf.Lerp(-12f, 4f, inp));
-            if (!dawnPlayed && host.Audio != null)
+            if (host != null) host.ShowTitle(a, scale, Mathf.Lerp(-12f, 4f, inp));
+            if (!dawnPlayed && host != null && host.Audio != null)
             {
                 host.Audio.PlayDawn();
                 dawnPlayed = true;
             }
         }
-        // 琪拉尾句
-        if (t >= RoadSubIn && !roadShown && host != null)
+        else
         {
-            PrologueLine road = PrologueData.Find(PrologueData.Load(), "road");
-            bool plus = gm != null ? gm.isNewGamePlus : GameManager.IsNewGamePlusPending;
-            host.BeginRoadLine(PrologueData.TextFor(road, plus));
-            roadShown = true;
+            titleAlpha = 0f;
         }
-        if (t >= TutorialStartNormal)
+
+        // 标题淡出后：琪拉 Idle + 纸面台词
+        if (t >= LineStart)
         {
-            StartTutorial();
+            if (!lineStarted) StartRoadLine();
+            UpdateRoadLineInput();
         }
     }
 
-    private void RevealStartJump(float skipDur)
+    private void StartRoadLine()
     {
-        // 跳过尾段演出：快速掀开云幕
-        StartCoroutine(QuickReveal(skipDur));
+        lineStarted = true;
+        lineDone = false;
+        lineCompleteAt = -1f;
+        PrologueLine road = PrologueData.Find(PrologueData.Load(), "road");
+        bool plus = gm != null ? gm.isNewGamePlus : GameManager.IsNewGamePlusPending;
+        string text = PrologueData.TextFor(road, plus);
+        if (rig != null) rig.SetIdle(true);
+        if (dialogueView != null) dialogueView.Show(3, text, true);
     }
 
-    private IEnumerator QuickReveal(float dur)
+    private void UpdateRoadLineInput()
     {
+        if (lineDone || dialogueView == null) return;
+        bool advanceKey = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) ||
+                          Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.JoystickButton0);
+        bool click = Input.GetMouseButtonDown(0);
+        if (click && host != null && host.SkipContains(Input.mousePosition)) return;
+        if (dialogueView.IsTyping)
+        {
+            if (click || advanceKey) dialogueView.FinishTyping();
+            return;
+        }
+        if (!dialogueView.LineComplete)
+        {
+            if (click || advanceKey) dialogueView.Advance();
+            return;
+        }
+        if (click || advanceKey) dialogueView.Advance();
+        if (lineCompleteAt < 0f) lineCompleteAt = Time.unscaledTime;
+        if (click || advanceKey || Time.unscaledTime - lineCompleteAt >= LineAutoAdvance)
+        {
+            lineDone = true;
+            dialogueView.Hide(false);
+            if (host != null) host.SetSkipVisible(false);
+            if (rig != null)
+            {
+                rig.SetIdle(false);
+                rig.SetBoard(true);
+            }
+            StartCoroutine(BoardIntroThenTutorial());
+        }
+    }
+
+    private IEnumerator BoardIntroThenTutorial()
+    {
+        int gen = ++tailGen;
+        yield return WaitUnscaled(BoardIntroDur);
+        if (gen != tailGen) yield break;
+        while (Input.GetMouseButton(0) || Input.GetMouseButtonDown(0)) yield return null;
+        StartTutorial();
+    }
+
+    private IEnumerator WaitUnscaled(float seconds)
+    {
+        float e = 0f;
+        while (e < seconds)
+        {
+            e += Time.unscaledDeltaTime;
+            yield return null;
+        }
+    }
+
+    private void SkipTail()
+    {
+        if (tailSkipped || tutorialStarted) return;
+        tailSkipped = true;
+        if (host != null)
+        {
+            host.SetSkipVisible(false);
+            host.ShowTitle(0f, 1f, 0f);
+        }
+        if (dialogueView != null) dialogueView.Hide(true);
+        if (rig != null) rig.HideAll(true);
+        StartCoroutine(QuickToBoard(0.45f));
+    }
+
+    private IEnumerator QuickToBoard(float dur)
+    {
+        int gen = ++tailGen;
         float e = 0f;
         while (e < dur)
         {
             e += Time.unscaledDeltaTime;
             float k = Mathf.Clamp01(e / dur);
-            revealValue = 1f - k * k * (3f - 2f * k);
+            float kk = k * k * (3f - 2f * k);
+            revealValue = 1f - kk;
             if (host != null) host.ShowVeil(revealValue);
             if (cam != null)
             {
-                float kk = Smooth(e / dur);
                 cam.transform.position = Vector3.Lerp(CamStartPos, CamEndPos, kk);
                 cam.orthographicSize = Mathf.Lerp(CamStartOrtho, CamEndOrtho, kk);
             }
             yield return null;
         }
-        if (host != null) host.HideVeil();
-        if (stage == Stage.Tail) StartTutorial();
+        if (gen != tailGen) yield break;
+        if (host != null)
+        {
+            host.HideVeil();
+            host.ShowTitle(0f, 1f, 0f);
+            host.SetSkipVisible(false);
+        }
+        if (rig != null)
+        {
+            rig.HideAll(true);
+            rig.SetBoard(true, true);
+            rig.SetRetract(false);
+        }
+        yield return null;
+        while (Input.GetMouseButton(0) || Input.GetMouseButtonDown(0)) yield return null;
+        if (gen != tailGen) yield break;
+        StartTutorial();
     }
 
     // ------------------------------------------------------------------ tutorial
@@ -388,17 +489,7 @@ public class PrologueHandoff : MonoBehaviour
             host.HideVeil();
             host.SetSkipVisible(false);
             host.ShowTitle(0f, 1f, 0f);
-            if (!PrologueBridge.SkippedStory)
-            {
-                host.SetSignVisible(true);
-                signShown = true;
-            }
-            else
-            {
-                host.SetSignVisible(false, true);
-                signShown = false;
-                keepKiraFrozen = false;
-            }
+            host.HideGlow();
         }
         if (cam != null)
         {
@@ -410,58 +501,107 @@ public class PrologueHandoff : MonoBehaviour
             camController.enabled = true;
             camController.SetCinematic(false);
         }
+        if (ui != null) ui.ShowInGameUI();
         HudDirector.SetPrologueHidden(false);
+        HudDirector.SetObjectiveHidden(true);
         if (hudPanel != null) hudPanel.SetActive(true);
         if (demolishBtn != null) demolishBtn.SetActive(true);
+        if (kiraRootObj != null) kiraRootObj.SetActive(false);
+        if (rig != null)
+        {
+            rig.HideAll(false);
+            rig.SetIdle(false);
+            rig.SetBoard(true);
+            rig.SetRetract(false);
+            rig.Layout(GetCanvasWidth(), 1080f);
+        }
+        failRetry = false;
         EnterStep(0);
-        Debug.Log($"[PrologueHandoff] tutorial-start skipped={PrologueBridge.SkippedStory} t={t:F2}");
+        Debug.Log($"[PrologueHandoff] tutorial-start skipped={PrologueBridge.SkippedStory} tailSkip={tailSkipped} t={t:F2}");
+    }
+
+    private float GetCanvasWidth()
+    {
+        if (host != null && host.CanvasRect != null) return host.CanvasRect.rect.width;
+        return Screen.height > 0 ? 1080f * Screen.width / Screen.height : 1920f;
     }
 
     private void EnterStep(int newStep)
     {
         step = newStep;
         stepTime = 0f;
-        if (host == null) return;
         PrologueBridge.TutorialRoadTab = newStep <= 2;
         switch (newStep)
         {
             case 0:
                 SetObjective("点击右下角的建造按钮，打开建造菜单");
-                if (buildBtnRect != null)
+                HudDirector.SetObjectiveHidden(true);
+                if (rig != null)
+                {
+                    rig.SetRetract(false);
+                    rig.SetBoard(true);
+                    if (failRetry) rig.SetBoardLines("还没铺路呢", "再点一次右下角的建造吧");
+                    else rig.SetBoardLines("先点右下角的建造", "选道路，铺一段路吧");
+                }
+                if (buildBtnRect != null && host != null)
                 {
                     host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
-                    glowOnBuild = true; glowOnRoadTab = false;
+                    glowOnBuild = true; glowOnTab = false; glowOnCard = false;
                 }
+                failRetry = false;
                 break;
             case 1:
-                SetObjective("选择路分类，点击道路卡片");
-                glowOnBuild = false;
-                RectTransform tabRect = FindRoadTabRect();
-                if (tabRect != null)
+                SetObjective("点一下右边的道路卡片");
+                HudDirector.SetObjectiveHidden(true);
+                if (rig != null)
                 {
-                    host.ShowGlow(tabRect, new Vector2(14f, 14f), new Color(1f, 0.86f, 0.52f, 0.95f), 30f);
-                    glowOnRoadTab = true;
+                    rig.SetRetract(false);
+                    rig.SetBoard(true);
+                    rig.SetBoardLines("选道路，铺一段路吧", "点一下右边的道路卡片");
+                }
+                glowOnBuild = false;
+                {
+                    RectTransform card = FindRoadCardRect();
+                    RectTransform target = card != null ? card : FindRoadTabRect();
+                    if (target != null && host != null)
+                    {
+                        host.ShowGlow(target, new Vector2(14f, 14f), new Color(1f, 0.86f, 0.52f, 0.95f), 30f);
+                        glowOnCard = card != null;
+                        glowOnTab = card == null;
+                    }
+                    else { glowOnCard = false; glowOnTab = false; }
                 }
                 break;
             case 2:
                 SetObjective("在地面上点一下放下路，再点一下确认（绿色格子可铺）");
-                host.HideGlow();
-                glowOnBuild = false; glowOnRoadTab = false;
+                HudDirector.SetObjectiveHidden(false);
+                if (rig != null)
+                {
+                    rig.SetRetract(true);
+                    rig.SetBoard(false);
+                }
+                if (host != null) host.HideGlow();
+                glowOnBuild = false; glowOnTab = false; glowOnCard = false;
                 break;
             case 3:
                 SetObjective("路铺好了！再点右下角的取消按钮结束连续铺路");
-                host.SetSignVisible(false);
-                keepKiraFrozen = false;
-                if (buildBtnRect != null)
+                HudDirector.SetObjectiveHidden(false);
+                if (rig != null)
+                {
+                    rig.SetRetract(true);
+                    rig.SetBoard(false);
+                }
+                if (buildBtnRect != null && host != null)
                 {
                     host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
-                    glowOnBuild = true; glowOnRoadTab = false;
+                    glowOnBuild = true; glowOnTab = false; glowOnCard = false;
                 }
                 break;
             case 4:
-                host.HideGlow();
-                glowOnBuild = false; glowOnRoadTab = false;
+                if (host != null) host.HideGlow();
+                glowOnBuild = false; glowOnTab = false; glowOnCard = false;
                 postRoadTime = 0f;
+                HudDirector.SetObjectiveHidden(false);
                 break;
         }
         Debug.Log($"[PrologueHandoff] step={step} obj={currentObjective}");
@@ -482,6 +622,22 @@ public class PrologueHandoff : MonoBehaviour
         return null;
     }
 
+    private RectTransform FindRoadCardRect()
+    {
+        if (buildMenu == null) buildMenu = FindObjectOfType<BuildMenuUI>();
+        if (buildMenu == null || buildMenu.ContentParent == null) return null;
+        Transform content = buildMenu.ContentParent;
+        for (int i = 0; i < content.childCount; i++)
+        {
+            Transform child = content.GetChild(i);
+            if (!child.gameObject.activeInHierarchy) continue;
+            BuildingListItemUI item = child.GetComponent<BuildingListItemUI>();
+            if (item != null && item.Data != null && item.Data.buildingType == BuildingType.Road)
+                return item.CardRect;
+        }
+        return null;
+    }
+
     private void SetObjective(string text)
     {
         if (text == currentObjective) return;
@@ -492,12 +648,11 @@ public class PrologueHandoff : MonoBehaviour
     private void UpdateTutorial(float dt)
     {
         stepTime += dt;
+        HudDirector.SetObjectiveHidden(step <= 1);
         if (step == 0)
         {
-            if (BuildMenuUI.IsAnyMenuOpen)
-            {
-                if (Time.unscaledTime >= inputLockUntil) EnterStep(1);
-            }
+            if (BuildMenuUI.IsAnyMenuOpen && Time.unscaledTime >= inputLockUntil)
+                EnterStep(1);
         }
         else if (step == 1)
         {
@@ -509,17 +664,15 @@ public class PrologueHandoff : MonoBehaviour
             {
                 var sel = buildManager != null ? buildManager.SelectedBuilding : null;
                 if (sel != null && sel.buildingType == BuildingType.Road)
-                {
                     EnterStep(2);
-                }
             }
         }
         else if (step == 2)
         {
             if (gm.CurrentState == GameState.Normal && !roadPlacedEver)
             {
+                failRetry = true;
                 EnterStep(0);
-                SetObjective("还没铺路呢：再点右下角的建造按钮试一次");
             }
             else if (gm.CurrentState == GameState.Building && buildManager != null)
             {
@@ -532,24 +685,11 @@ public class PrologueHandoff : MonoBehaviour
         else if (step == 3)
         {
             if (gm.CurrentState == GameState.Normal)
-            {
                 EnterStep(4);
-            }
         }
         else if (step == 4)
         {
             UpdatePostRoad(dt);
-        }
-
-        // 尾句字幕：菜单打开或稍后自动收起
-        if (roadShown && !roadLineDismissed && host != null)
-        {
-            bool menuOpen = BuildMenuUI.IsAnyMenuOpen;
-            if (menuOpen || gm.CurrentState == GameState.Building || Time.unscaledTime - tutorialRealStart > 2.2f)
-            {
-                host.HideRoadLine();
-                roadLineDismissed = true;
-            }
         }
     }
 
@@ -624,13 +764,25 @@ public class PrologueHandoff : MonoBehaviour
         PrologueBridge.TutorialRoadTab = false;
         PrologueBridge.SessionActive = false;
         HudDirector.SetHintOverride(null);
-        keepKiraFrozen = false;
+        HudDirector.SetObjectiveHidden(false);
+        if (kiraRootObj != null) kiraRootObj.SetActive(true);
+        KiraController kc = KiraController.Instance;
+        if (kc != null)
+        {
+            if (kc.NormalKiraVisual != null) kc.NormalKiraVisual.SetActive(true);
+            if (kc.SuggestionKiraVisual != null) kc.SuggestionKiraVisual.SetActive(false);
+        }
         KiraIdle.Freeze = false;
+        KiraIdle.LayoutScale = origKiraScale;
+        KiraIdle.LayoutOffset = origKiraOffset;
+        if (dialogueView != null) { dialogueView.Hide(true); dialogueView.Dispose(); dialogueView = null; }
+        if (rig != null) { rig.Destroy(); rig = null; }
         if (host != null)
         {
             host.HideGlow();
             host.SetSkipVisible(false);
             host.SetSignVisible(false, true);
+            host.HideRoadLine();
             if (host.Audio != null) host.Audio.StopAll();
             var h = host;
             host = null;
@@ -645,11 +797,26 @@ public class PrologueHandoff : MonoBehaviour
     public void DebugSkipTail()
     {
         if (stage == Stage.Tail && framesReady > 2 && !tailSkipped && !PrologueBridge.SkippedStory)
+            SkipTail();
+    }
+
+    public void DebugAdvanceLine()
+    {
+        if (stage == Stage.Tail && lineStarted && !lineDone)
         {
-            tailSkipped = true;
-            if (host != null) host.SetSkipVisible(false);
-            t = Mathf.Max(t, RevealStart);
-            RevealStartJump(0.75f);
+            if (dialogueView != null)
+            {
+                if (dialogueView.IsTyping) dialogueView.FinishTyping();
+                else if (dialogueView.LineComplete)
+                {
+                    dialogueView.Advance();
+                    lineDone = true;
+                    dialogueView.Hide(false);
+                    if (host != null) host.SetSkipVisible(false);
+                    if (rig != null) { rig.SetIdle(false); rig.SetBoard(true); }
+                    StartCoroutine(BoardIntroThenTutorial());
+                }
+            }
         }
     }
 
@@ -683,12 +850,69 @@ public class PrologueHandoff : MonoBehaviour
         return false;
     }
 
+    public Rect RigRectScreen(bool board)
+    {
+        if (rig == null) return new Rect();
+        RectTransform rt = board ? rig.BoardRoot : rig.IdleRoot;
+        if (rt == null || !rt.gameObject.activeInHierarchy) return new Rect();
+        Vector3[] c = new Vector3[4];
+        rt.GetWorldCorners(c);
+        Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, c[i]);
+            mn = Vector2.Min(mn, sp); mx = Vector2.Max(mx, sp);
+        }
+        return Rect.MinMaxRect(mn.x, mn.y, mx.x, mx.y);
+    }
+
+    public Vector2 RigEyeScreen(bool board)
+    {
+        if (rig == null) return Vector2.zero;
+        RectTransform rt = board ? rig.BoardRoot : rig.IdleRoot;
+        float ex = board ? PrologueOnboardingRig.EyeBoardX : PrologueOnboardingRig.EyeIdleX;
+        float ey = board ? PrologueOnboardingRig.EyeBoardY : PrologueOnboardingRig.EyeIdleY;
+        Vector3 w = rt.TransformPoint(new Vector3(ex * PrologueOnboardingRig.Scale, -ey * PrologueOnboardingRig.Scale, 0f));
+        Vector3 sp = RectTransformUtility.WorldToScreenPoint(null, w);
+        return new Vector2(sp.x, sp.y);
+    }
+
+    public Rect RigBoardLineScreenRect(int i)
+    {
+        if (rig == null) return new Rect();
+        var t = i == 0 ? rig.BoardLine1 : rig.BoardLine2;
+        if (t == null) return new Rect();
+        Vector3[] c = new Vector3[4];
+        t.rectTransform.GetWorldCorners(c);
+        Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+        for (int k = 0; k < 4; k++)
+        {
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, c[k]);
+            mn = Vector2.Min(mn, sp); mx = Vector2.Max(mx, sp);
+        }
+        return Rect.MinMaxRect(mn.x, mn.y, mx.x, mx.y);
+    }
+
+    public float RigBoardFontSize => rig != null && rig.BoardLine1 != null ? rig.BoardLine1.fontSize : 0f;
+    public bool KiraLayoutRestored => KiraIdle.LayoutOffset == origKiraOffset && Mathf.Abs(KiraIdle.LayoutScale - origKiraScale) < 0.001f;
+    public float RigRetractT => rig != null ? rig.RetractT : 0f;
+    public string RigDebugRect => rig != null
+        ? $"idlePos={rig.IdleRoot.anchoredPosition} boardPos={rig.BoardRoot.anchoredPosition} canvasPl={CanvasRectSize()}"
+        : "no-rig";
+
+    private string CanvasRectSize()
+    {
+        return host != null && host.CanvasRect != null ? host.CanvasRect.rect.width.ToString("F0") + "x" + host.CanvasRect.rect.height.ToString("F0") : "-";
+    }
+
     public string DebugState()
     {
         return $"stage={stage} t={t:F2} reveal={revealValue:F2} title={titleAlpha:F2} step={step} " +
                $"tailSkip={tailSkipped} storySkip={PrologueBridge.SkippedStory} obj={currentObjective} " +
-               $"glowBuild={glowOnBuild} glowTab={glowOnRoadTab} sign={SignShowing} roads={roadPlacedCount} " +
-               $"gameState={(gm != null ? gm.CurrentState.ToString() : "-")} money={gm?.money} " +
-               $"timer={(gm != null ? "?" : "-")}";
+               $"glowBuild={glowOnBuild} glowTab={glowOnTab} glowCard={glowOnCard} roads={roadPlacedCount} " +
+               $"kira={KiraPose} board={BoardVisible} retract={BoardRetracted} line='{BoardLine1}|{BoardLine2}' " +
+               $"dialogue={DialogueVisible} next={DialogueNextVisible} typing={DialogueTyping} " +
+               $"hud={HudShown} oldKira={OldKiraShown} objCard={ObjectiveCardShown} " +
+               $"gameState={(gm != null ? gm.CurrentState.ToString() : "-")} money={gm?.money}";
     }
 }

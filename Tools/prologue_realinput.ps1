@@ -193,7 +193,12 @@ try {
         ClickAt 960 560 "advance-dream"
         Start-Sleep -Milliseconds 3400
         ClickAt 960 560 "advance-invite"
-        Start-Sleep -Milliseconds 10800
+        # 入岛：鼠标停在房屋上跨过云散与第一日标题，确认无悬停提示/无 HUD 遮挡
+        Start-Sleep -Milliseconds 2000
+        MoveTo 960 560; Note "hover-house-over-title"
+        Start-Sleep -Milliseconds 5800
+        MoveTo 1804 1024; Start-Sleep -Milliseconds 1400
+        Start-Sleep -Milliseconds 4600
         ClickAt 1804 1024 "open-build-menu"
         Start-Sleep -Milliseconds 1600
         ClickAt 1020 800 "road-tab"
@@ -205,9 +210,16 @@ try {
         ClickAt 1470 771 "place-road"
         Start-Sleep -Milliseconds 1200
         ClickAt 1804 1024 "cancel-build"
-        Start-Sleep -Milliseconds 1500
+        Start-Sleep -Milliseconds 1600
         ClickAt 778 741 "collect-rent-bubble"
-        Start-Sleep -Milliseconds 3500
+        Start-Sleep -Milliseconds 2600
+        # 教程结束后：悬停恢复 + 首次有效点击（打开建造菜单）
+        MoveTo 960 560; Note "hover-house-after-tutorial"
+        Start-Sleep -Milliseconds 1300
+        ClickAt 1804 1024 "open-build-menu-after-tutorial"
+        Start-Sleep -Milliseconds 1400
+        ClickAt 1804 1024 "close-build-menu"
+        Start-Sleep -Milliseconds 1200
     }
     elseif ($Scenario -eq "savemenu") {
         Start-Sleep -Milliseconds 3000

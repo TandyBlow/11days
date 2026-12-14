@@ -32,7 +32,7 @@ public class PrologueDirector : MonoBehaviour
     private const float RefH = 1080f;
     private const float CharInterval = 0.055f;
     private const float MouthCadence = 0.10f;
-    private const float HandHintDelay = 2.8f;
+    private const float HandHintDelay = 2.0f;
     private const float BlinkHalf = 0.0f;
     private const float BlinkClosed = 0.055f;
     private const float BlinkHalf2 = 0.128f;
@@ -64,38 +64,28 @@ public class PrologueDirector : MonoBehaviour
     private CanvasGroup callGroup;
     private TextMeshProUGUI callText;
 
-    private RectTransform dialogueRoot;
-    private CanvasGroup dialogueGroup;
-    private RawImage dialogueBg;
-    private Material dialogueMat;
-    private TextMeshProUGUI dialogueTag, dialogueText;
-    private RectTransform dialogueIndicator;
-    private Image dialogueIndicatorImg;
-    private float dialogueAlpha, dialogueTargetAlpha;
-    private int dialogueCg;
+    private PrologueDialogueView dialogue;
+    private int dialogueCg = -1;
+    private float dialogueAlpha;
 
     private RectTransform choiceRoot;
-    private CanvasGroup choiceGroup;
-    private RawImage[] choiceBg = new RawImage[2];
-    private Material[] choiceMat = new Material[2];
+    private RectTransform[] choiceRowRect = new RectTransform[2];
+    private RawImage[] choicePaperBg = new RawImage[2];
+    private RawImage[] choiceBrush = new RawImage[2];
     private TextMeshProUGUI[] choiceText = new TextMeshProUGUI[2];
-    private RectTransform choiceHint;
     private TextMeshProUGUI choiceHintText;
+    private float[] choiceSelT = new float[2];
     private float choiceAlpha;
     private int choiceSelected;
     private int choiceHover = -1;
 
-    private RectTransform handHintRoot;
-    private CanvasGroup handHintGroup;
-    private RawImage handHintRing;
-    private Material handHintMat;
-    private TextMeshProUGUI handHintText;
-    private float handHintAlpha, handHintTarget;
+    private RawImage palmRaw;
+    private Material palmMat;
+    private Texture2D palmMaskTex;
+    private float palmStrength, palmHover;
 
-    private RectTransform skipRect;
-    private RawImage skipBg;
-    private Material skipMat;
-    private TextMeshProUGUI skipText;
+    private float handHintAlpha, handHintTarget;
+    private PrologueSkipView skipView;
 
     private CgTex[] cgCache = new CgTex[4];
     private class CgTex
@@ -184,10 +174,8 @@ public class PrologueDirector : MonoBehaviour
         if (kiraMat != null) Destroy(kiraMat);
         if (eyelidMat != null) Destroy(eyelidMat);
         if (cloudMat != null) Destroy(cloudMat);
-        if (dialogueMat != null) Destroy(dialogueMat);
-        if (skipMat != null) Destroy(skipMat);
-        if (handHintMat != null) Destroy(handHintMat);
-        for (int i = 0; i < 2; i++) if (choiceMat[i] != null) Destroy(choiceMat[i]);
+        if (palmMat != null) Destroy(palmMat);
+        if (dialogue != null) dialogue.Dispose();
     }
 
     // ------------------------------------------------------------------ build
@@ -295,6 +283,16 @@ public class PrologueDirector : MonoBehaviour
         foreach (var r in new[] { eyeHalf, eyeClosed, mouthRest, mouthSmall, mouthWide, mouthRound })
             r.gameObject.SetActive(false);
 
+        palmRaw = AddRaw(cgRoot, "PalmGlow");
+        PlaceFull(palmRaw.rectTransform);
+        palmMat = NewMat("ProloguePalm");
+        palmMaskTex = PrologueR2Ui.Tex("UI/PalmMask");
+        palmRaw.texture = palmMaskTex;
+        palmRaw.material = palmMat;
+        palmRaw.color = Color.white;
+        if (palmMat != null) palmMat.SetFloat("_Strength", 0f);
+        palmRaw.gameObject.SetActive(false);
+
         eyelidRaw = AddRaw(canvasRect, "EyelidVeil");
         Stretch((RectTransform)eyelidRaw.transform);
         eyelidRaw.texture = Texture2D.whiteTexture;
@@ -360,142 +358,43 @@ public class PrologueDirector : MonoBehaviour
         callText.raycastTarget = false;
         callRoot.gameObject.SetActive(false);
 
-        // 对话框
-        dialogueRoot = new GameObject("Dialogue", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
-        dialogueRoot.SetParent(canvasRect, false);
-        dialogueRoot.anchorMin = dialogueRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        dialogueRoot.pivot = new Vector2(0.5f, 0.5f);
-        dialogueRoot.sizeDelta = new Vector2(900f, 220f);
-        dialogueGroup = dialogueRoot.GetComponent<CanvasGroup>();
-        dialogueGroup.alpha = 0f;
-        dialogueGroup.blocksRaycasts = false;
-        dialogueBg = AddRaw(dialogueRoot, "Bg");
-        Stretch(dialogueBg.rectTransform);
-        dialogueBg.texture = Texture2D.whiteTexture;
-        dialogueMat = NewMat("ProloguePanel");
-        dialogueMat.SetColor("_Color", new Color(0.035f, 0.065f, 0.115f, 0.80f));
-        dialogueMat.SetColor("_RimColor", new Color(1f, 0.92f, 0.78f, 0.45f));
-        dialogueMat.SetFloat("_Radius", 28f);
-        dialogueBg.material = dialogueMat;
-        dialogueTag = UiKit.CreateText(dialogueRoot, "Tag", "琪拉", 25f, Vector2.zero, new Vector2(140f, 34f),
-            new Color(1f, 0.88f, 0.66f, 0.96f), TextAlignmentOptions.Left);
-        dialogueTag.font = Serif;
-        dialogueTag.enableWordWrapping = false;
-        dialogueTag.characterSpacing = 6f;
-        dialogueText = UiKit.CreateText(dialogueRoot, "Text", "", 38f, Vector2.zero, new Vector2(800f, 150f),
-            new Color(0.99f, 0.97f, 0.92f, 1f), TextAlignmentOptions.TopLeft);
-        dialogueText.font = Serif;
-        dialogueText.enableWordWrapping = true;
-        dialogueText.lineSpacing = 14f;
-        dialogueText.overflowMode = TextOverflowModes.Overflow;
-        dialogueIndicator = new GameObject("Indicator", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<RectTransform>();
-        dialogueIndicator.SetParent(dialogueRoot, false);
-        dialogueIndicator.anchorMin = dialogueIndicator.anchorMax = new Vector2(1f, 0f);
-        dialogueIndicator.pivot = new Vector2(0.5f, 0.5f);
-        dialogueIndicator.anchoredPosition = new Vector2(-30f, 24f);
-        dialogueIndicator.sizeDelta = new Vector2(14f, 14f);
-        dialogueIndicatorImg = dialogueIndicator.GetComponent<Image>();
-        dialogueIndicatorImg.sprite = UiKit.DotSprite;
-        dialogueIndicatorImg.color = new Color(1f, 0.9f, 0.68f, 0.9f);
-        dialogueIndicatorImg.raycastTarget = false;
-        dialogueRoot.gameObject.SetActive(false);
+        // R2 纸面对话框
+        dialogue = new PrologueDialogueView(canvasRect, cam);
+        dialogue.Root.SetSiblingIndex(cgFrame.GetSiblingIndex() + 1);
+        BuildChoices();
+        skipView = PrologueSkipView.Create(canvasRect);
+    }
 
-        // 选项
-        choiceRoot = new GameObject("Choices", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
-        choiceRoot.SetParent(canvasRect, false);
-        choiceRoot.anchorMin = choiceRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        choiceRoot.pivot = new Vector2(0.5f, 0.5f);
-        choiceRoot.anchoredPosition = Vector2.zero;
-        choiceRoot.sizeDelta = new Vector2(600f, 300f);
-        choiceGroup = choiceRoot.GetComponent<CanvasGroup>();
-        choiceGroup.alpha = 0f;
-        choiceGroup.blocksRaycasts = false;
+    private void BuildChoices()
+    {
+        choiceRoot = PrologueR2Ui.Rect("Choices", dialogue.PaperRoot);
+        PrologueR2Ui.TopLeft(choiceRoot, 40f, 44f, 700f, 212f);
         for (int i = 0; i < 2; i++)
         {
-            var b = AddRaw(choiceRoot, "Choice" + (i == 0 ? "A" : "B"));
-            b.texture = Texture2D.whiteTexture;
-            var rt = b.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(560f, 92f);
-            var mat = NewMat("ProloguePanel");
-            mat.SetVector("_Size", new Vector4(560f, 92f, 0f, 0f));
-            mat.SetFloat("_Radius", 30f);
-            mat.SetColor("_Color", new Color(0.035f, 0.065f, 0.115f, 0.82f));
-            mat.SetColor("_RimColor", new Color(1f, 0.92f, 0.78f, 0.45f));
-            b.material = mat;
-            choiceBg[i] = b;
-            choiceMat[i] = mat;
-            var label = UiKit.CreateText(rt, "Label", "", 36f, new Vector2(0f, 0f), new Vector2(480f, 70f),
-                new Color(0.99f, 0.97f, 0.92f, 1f));
-            label.font = Serif;
-            label.enableWordWrapping = false;
-            label.characterSpacing = 4f;
+            var row = PrologueR2Ui.Rect("Choice" + (i == 0 ? "A" : "B"), choiceRoot);
+            PrologueR2Ui.TopLeft(row, 0f, i * 90f, 620f, 84f);
+            choiceRowRect[i] = row;
+            var bg = PrologueR2Ui.Raw(row, "Paper", PrologueR2Ui.Tex("UI/White"), null);
+            PrologueR2Ui.Stretch(bg.rectTransform);
+            bg.color = new Color(1f, 0.995f, 0.975f, 0.97f);
+            choicePaperBg[i] = bg;
+            var br = PrologueR2Ui.Raw(row, "Brush", PrologueR2Ui.Tex("UI/Name"), null);
+            PrologueR2Ui.Stretch(br.rectTransform);
+            br.color = new Color(1f, 1f, 1f, 0f);
+            choiceBrush[i] = br;
+            var label = PrologueR2Ui.Text(row, "Label", "", 34f, PrologueR2Ui.Ink, TextAlignmentOptions.Center);
+            var lr = label.rectTransform;
+            lr.anchorMin = lr.anchorMax = new Vector2(0.5f, 0.5f);
+            lr.pivot = new Vector2(0.5f, 0.5f);
+            lr.anchoredPosition = Vector2.zero;
+            lr.sizeDelta = new Vector2(560f, 70f);
+            label.characterSpacing = 2f;
             choiceText[i] = label;
         }
-        choiceHint = new GameObject("Hint", typeof(RectTransform)).GetComponent<RectTransform>();
-        choiceHint.SetParent(choiceRoot, false);
-        choiceHint.anchorMin = choiceHint.anchorMax = new Vector2(0.5f, 0.5f);
-        choiceHint.sizeDelta = new Vector2(620f, 40f);
-        choiceHintText = UiKit.CreateText(choiceHint, "Text", "点击选择 · A/D 切换 · 空格/回车 确认", 22f,
-            Vector2.zero, new Vector2(600f, 34f), new Color(0.99f, 0.96f, 0.9f, 0.85f));
-        choiceHintText.font = Serif;
-        choiceHintText.enableWordWrapping = false;
-        choiceHintText.characterSpacing = 3f;
+        choiceHintText = PrologueR2Ui.Text(choiceRoot, "Hint", "点击选择 · A/D 切换 · 空格/回车 确认", 18f,
+            new Color(0.10f, 0.18f, 0.34f, 0.62f), TextAlignmentOptions.Left);
+        PrologueR2Ui.TopLeft(choiceHintText.rectTransform, 12f, 182f, 520f, 24f);
         choiceRoot.gameObject.SetActive(false);
-
-        // 手掌提示
-        handHintRoot = new GameObject("HandHint", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
-        handHintRoot.SetParent(canvasRect, false);
-        handHintRoot.anchorMin = handHintRoot.anchorMax = new Vector2(0.5f, 0.5f);
-        handHintRoot.pivot = new Vector2(0.5f, 0.5f);
-        handHintRoot.sizeDelta = new Vector2(500f, 500f);
-        handHintGroup = handHintRoot.GetComponent<CanvasGroup>();
-        handHintGroup.alpha = 0f;
-        handHintGroup.blocksRaycasts = false;
-        handHintRing = AddRaw(handHintRoot, "Ring");
-        handHintRing.texture = Texture2D.whiteTexture;
-        handHintRing.rectTransform.anchorMin = handHintRing.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-        handHintRing.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        handHintRing.rectTransform.anchoredPosition = Vector2.zero;
-        handHintRing.rectTransform.sizeDelta = new Vector2(440f, 440f);
-        handHintMat = NewMat("PrologueGlow");
-        handHintMat.SetVector("_Size", new Vector4(440f, 440f, 0f, 0f));
-        handHintMat.SetFloat("_Radius", 220f);
-        handHintMat.SetFloat("_Core", 0.05f);
-        handHintMat.SetColor("_Color", new Color(1f, 0.9f, 0.62f, 0.9f));
-        handHintRing.material = handHintMat;
-        handHintText = UiKit.CreateText(handHintRoot, "HintText", "点击琪拉的手", 30f,
-            new Vector2(0f, 250f), new Vector2(420f, 44f), new Color(1f, 0.96f, 0.86f, 0.95f));
-        handHintText.font = Serif;
-        handHintText.enableWordWrapping = false;
-        handHintText.characterSpacing = 6f;
-        handHintText.outlineWidth = 0.18f;
-        handHintText.outlineColor = new Color(0.05f, 0.09f, 0.16f, 0.7f);
-        handHintRoot.gameObject.SetActive(false);
-
-        // 跳过
-        var sgo = new GameObject("SkipButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
-        sgo.transform.SetParent(canvasRect, false);
-        skipRect = (RectTransform)sgo.transform;
-        skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 1f);
-        skipRect.pivot = new Vector2(1f, 1f);
-        skipRect.anchoredPosition = new Vector2(-36f, -30f);
-        skipRect.sizeDelta = new Vector2(148f, 54f);
-        skipBg = sgo.GetComponent<RawImage>();
-        skipBg.texture = Texture2D.whiteTexture;
-        skipBg.raycastTarget = false;
-        skipMat = NewMat("ProloguePanel");
-        skipMat.SetVector("_Size", new Vector4(148f, 54f, 0f, 0f));
-        skipMat.SetFloat("_Radius", 25f);
-        skipMat.SetColor("_Color", new Color(0.03f, 0.06f, 0.11f, 0.58f));
-        skipMat.SetColor("_RimColor", new Color(1f, 0.92f, 0.78f, 0.42f));
-        skipBg.material = skipMat;
-        skipText = UiKit.CreateText(skipRect, "Label", "跳过 ›", 27f, Vector2.zero, new Vector2(134f, 44f),
-            new Color(0.99f, 0.95f, 0.86f, 0.95f));
-        skipText.font = Serif;
-        skipText.enableWordWrapping = false;
-        skipText.characterSpacing = 4f;
     }
 
     private static TMP_FontAsset Serif
@@ -541,11 +440,24 @@ public class PrologueDirector : MonoBehaviour
         cgFrame.gameObject.SetActive(true);
         fillRaw.texture = t.orig;
         fillMat.SetTexture("_MainTex", t.orig);
-        backdropMat.SetTexture("_Backdrop", t.plate);
+        backdropRaw.texture = t.plate;
+        backdropMat.SetTexture("_MainTex", t.plate);
         backdropMat.SetTexture("_Mask", t.mask);
         kiraRaw.texture = t.kira;
         kiraMat.SetTexture("_MainTex", t.kira);
         kiraMat.SetTexture("_Weights", t.weights);
+        if (palmMat != null)
+        {
+            palmMat.SetTexture("_MainTex", palmMaskTex);
+            palmMat.SetTexture("_KiraTex", t.kira);
+            palmMat.SetFloat("_Strength", 0f);
+        }
+        if (palmRaw != null) palmRaw.gameObject.SetActive(false);
+        palmStrength = 0f;
+        palmHover = 0f;
+        handHintAlpha = 0f;
+        handHintTarget = 0f;
+        dialogueCg = -1;
         PatchBox eb = PrologueData.EyeBox(cg);
         PatchBox mb = PrologueData.MouthBox(cg);
         PlacePatch(eyeHalf.rectTransform, eb);
@@ -737,8 +649,7 @@ public class PrologueDirector : MonoBehaviour
 
     private void PrepareCall(string text)
     {
-        dialogueTargetAlpha = 0f;
-        dialogueRoot.gameObject.SetActive(false);
+        if (dialogue != null) dialogue.Hide(false);
         callRoot.gameObject.SetActive(true);
         callGroup.alpha = 1f;
         callText.text = text;
@@ -759,67 +670,79 @@ public class PrologueDirector : MonoBehaviour
         bool isCall = line.cg <= 0 || CurrentCg <= 0;
         string text = PrologueData.TextFor(line, plusMode);
         CurrentDisplayText = text;
-        int total = text.Length;
-        var times = new float[total];
-        float tt = LeadIn;
-        for (int i = 0; i < total; i++)
-        {
-            times[i] = tt;
-            tt += CharInterval;
-            tt += PrologueData.PauseAfter(text[i]);
-        }
-        TMP_Text targetText;
         if (isCall)
         {
             Phase = StagePhase.BlackCall;
             PrepareCall(text);
-            targetText = callText;
+            callText.text = text;
+            callText.maxVisibleCharacters = 0;
+            callText.ForceMeshUpdate();
+            int total = text.Length;
+            var times = PrologueData.BuildCharTimes(text, CharInterval, LeadIn);
+            float elapsed = 0f;
+            int shown = 0;
+            while (shown < total)
+            {
+                if (skipRequested) yield break;
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                elapsed += dt;
+                int ns = 0;
+                while (ns < total && elapsed >= times[ns]) ns++;
+                if (ns != shown) { shown = ns; callText.maxVisibleCharacters = shown; }
+                if (ConsumeAdvanceInput()) { callText.maxVisibleCharacters = total; break; }
+                yield return null;
+            }
+            if (skipRequested) yield break;
+            LineFullyShown = true;
+            while (true)
+            {
+                if (skipRequested) yield break;
+                if (ConsumeAdvanceInput()) break;
+                yield return null;
+            }
+            yield break;
         }
-        else
-        {
-            Phase = handGate ? StagePhase.Hand : StagePhase.Cg;
-            ConfigureDialogue(line.cg, text);
-            targetText = dialogueText;
-            targetText.text = text;
-            targetText.maxVisibleCharacters = 0;
-            targetText.ForceMeshUpdate();
-            dialogueIndicator.gameObject.SetActive(false);
-        }
+
+        Phase = handGate ? StagePhase.Hand : StagePhase.Cg;
+        bool fresh = !dialogue.Active || dialogue.Alpha <= 0.05f || dialogueCg != line.cg;
+        dialogueCg = line.cg;
+        dialogue.SetCanvasSize(canvasWidth, RefH);
+        dialogue.Show(line.cg, text, fresh);
         SetMouth(-1);
         mouthLastShape = -1;
         mouthTimer = 0f;
         mouthInPause = false;
 
-        float elapsed = 0f;
-        int shown = 0;
-        while (shown < total)
+        while (true)
         {
             if (skipRequested) yield break;
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            elapsed += dt;
-            int ns = 0;
-            while (ns < total && elapsed >= times[ns]) ns++;
-            if (ns != shown)
+            if (dialogue.IsTyping)
             {
-                shown = ns;
-                targetText.maxVisibleCharacters = shown;
+                if (ConsumeAdvanceInput()) dialogue.FinishTyping();
             }
-            UpdateTypingMouth(text, times, elapsed, dt);
-            if (ConsumeAdvanceInput())
+            else
             {
-                shown = total;
-                targetText.maxVisibleCharacters = total;
-                break;
+                LineFullyShown = dialogue.LineComplete;
+                if (handGate)
+                {
+                    // 牵手句不要求额外“推进”点击，整句显示完直接进入牵手等待
+                    if (dialogue.LineComplete) break;
+                    if (ConsumeAdvanceInput()) dialogue.Advance();
+                }
+                else if (ConsumeAdvanceInput())
+                {
+                    if (dialogue.Advance()) break;
+                }
             }
             yield return null;
         }
         if (skipRequested) yield break;
         SetMouth(-1);
         LineFullyShown = true;
-        if (!isCall && dialogueIndicator != null) dialogueIndicator.gameObject.SetActive(true);
 
         if (handGate)
         {
+            dialogue.NextAllowed = false;
             float waitStart = now;
             bool hintOn = false;
             Phase = StagePhase.Hand;
@@ -830,7 +753,6 @@ public class PrologueDirector : MonoBehaviour
                 {
                     hintOn = true;
                     handHintTarget = 1f;
-                    if (handHintRoot != null) handHintRoot.gameObject.SetActive(true);
                 }
                 if (ConsumeAdvanceKey()) break;
                 if (frameClick && !clickUsed)
@@ -841,28 +763,25 @@ public class PrologueDirector : MonoBehaviour
                 yield return null;
             }
             handHintTarget = 0f;
-            yield break;
-        }
-
-        while (true)
-        {
-            if (skipRequested) yield break;
-            if (ConsumeAdvanceInput()) break;
-            yield return null;
+            dialogue.NextAllowed = true;
         }
     }
 
-    private void UpdateTypingMouth(string text, float[] times, float elapsed, float dt)
+    private void UpdateTypingMouthFromView(float dt)
     {
-        int n = text.Length;
-        int shown = 0;
-        while (shown < n && elapsed >= times[shown]) shown++;
-        if (shown <= 0) { SetMouth(-1); return; }
+        if (dialogue == null || !dialogue.IsTyping) return;
+        if (CurrentCg < 1 || Exiting) return;
+        string text = dialogue.PageText;
+        int shown = dialogue.Shown;
+        if (string.IsNullOrEmpty(text) || shown <= 0) { SetMouth(-1); return; }
+        if (shown > text.Length) shown = text.Length;
         int last = shown - 1;
         char lastChar = text[last];
-        float nextTime = shown < n ? times[shown] : float.MaxValue;
+        if (lastChar == '\n') { SetMouth(0); return; }
+        var times = dialogue.CharTimes;
+        float nextTime = shown < times.Length ? times[shown] : float.MaxValue;
         float gap = nextTime - times[last];
-        bool pause = PrologueData.IsPunctuation(lastChar) || (shown < n && gap > CharInterval + 0.03f);
+        bool pause = PrologueData.IsPunctuation(lastChar) || (shown < times.Length && gap > CharInterval + 0.03f);
         if (pause)
         {
             mouthInPause = true;
@@ -877,7 +796,7 @@ public class PrologueDirector : MonoBehaviour
             mouthTimer = 0f;
         }
         mouthTimer -= dt;
-        if (mouthTimer <= 0f && shown < n)
+        if (mouthTimer <= 0f && shown < times.Length)
         {
             mouthTimer = MouthCadence;
             int shape = PrologueData.MouthForChar(lastChar, mouthSeq++);
@@ -887,34 +806,9 @@ public class PrologueDirector : MonoBehaviour
         }
     }
 
-    private void ConfigureDialogue(int cg, string text)
-    {
-        Rect r = PrologueData.DialogueRect(cg);
-        float w = (r.xMax - r.xMin) * PrologueData.StageScale;
-        float h = (r.yMax - r.yMin) * PrologueData.StageScale;
-        Vector2 c = PrologueData.OrigToCanvas((r.xMin + r.xMax) * 0.5f, (r.yMin + r.yMax) * 0.5f);
-        dialogueCg = cg;
-        dialogueRoot.anchoredPosition = c;
-        dialogueRoot.sizeDelta = new Vector2(w, h);
-        dialogueMat.SetVector("_Size", new Vector4(w, h, 0f, 0f));
-        dialogueMat.SetFloat("_Radius", 28f);
-        dialogueTag.rectTransform.anchoredPosition = new Vector2(-w * 0.5f + 86f, h * 0.5f - 34f);
-        dialogueTag.rectTransform.sizeDelta = new Vector2(120f, 30f);
-        float fontSize = cg == 1 ? 38f : (cg == 2 ? 34f : 35f);
-        dialogueText.fontSize = fontSize;
-        float textW = w - 76f;
-        float textH = h - 76f;
-        dialogueText.rectTransform.anchoredPosition = new Vector2(0f, -16f);
-        dialogueText.rectTransform.sizeDelta = new Vector2(textW, textH);
-        dialogueIndicator.anchoredPosition = new Vector2(w * 0.5f - 28f, -h * 0.5f + 24f);
-        if (!dialogueRoot.gameObject.activeSelf) dialogueRoot.gameObject.SetActive(true);
-        dialogueTargetAlpha = 1f;
-    }
-
     private void HideDialogue()
     {
-        dialogueTargetAlpha = 0f;
-        if (dialogueIndicator != null) dialogueIndicator.gameObject.SetActive(false);
+        if (dialogue != null) dialogue.Hide(false);
     }
 
     private IEnumerator ChoiceRoutine()
@@ -925,26 +819,25 @@ public class PrologueDirector : MonoBehaviour
         string lb = line != null ? line.b : "这里是哪里？";
         if (string.IsNullOrEmpty(la)) la = "你是谁？";
         if (string.IsNullOrEmpty(lb)) lb = "这里是哪里？";
-        HideDialogue();
-        // 等旧台词淡出，避免与选项重叠
-        float waitFade = 0f;
-        while (dialogueAlpha > 0.06f && waitFade < 0.25f) { waitFade += Time.unscaledDeltaTime; yield return null; }
-        Rect r = PrologueData.DialogueRect(1);
-        Vector2 c = PrologueData.OrigToCanvas((r.xMin + r.xMax) * 0.5f, (r.yMin + r.yMax) * 0.5f);
-        choiceRoot.anchoredPosition = c + new Vector2(0f, 6f);
+        dialogue.SetCanvasSize(canvasWidth, RefH);
+        if (!dialogue.Active || dialogue.Alpha <= 0.05f)
+        {
+            dialogueCg = 1;
+            dialogue.Show(1, "", true);
+        }
+        else
+        {
+            dialogue.Show(1, "", false);
+        }
+        dialogue.NextAllowed = false;
         choiceText[0].text = la;
         choiceText[1].text = lb;
-        choiceBg[0].rectTransform.anchoredPosition = new Vector2(0f, 50f);
-        choiceBg[1].rectTransform.anchoredPosition = new Vector2(0f, -50f);
-        choiceHintText.text = "点击选择 · A/D 切换 · 空格/回车 确认";
-        choiceHint.anchoredPosition = new Vector2(0f, -128f);
         choiceSelected = 0;
         choiceHover = -1;
         choiceAlpha = 0f;
-        choiceGroup.alpha = 0f;
+        choiceSelT[0] = 0f;
+        choiceSelT[1] = 0f;
         choiceRoot.gameObject.SetActive(true);
-        // 鼠标悬停定位
-        Vector2[] mouseLocal = new Vector2[2];
         float pressedAt = now;
         bool chosen = false;
         int result = 0;
@@ -953,18 +846,15 @@ public class PrologueDirector : MonoBehaviour
             if (skipRequested) yield break;
             if (ConsumeLeft()) choiceSelected = 0;
             if (ConsumeRight()) choiceSelected = 1;
-            if (Time.unscaledTime > pressedAt + 0.25f)
+            if (Time.unscaledTime > pressedAt + 0.25f && frameClick && !clickUsed)
             {
-                if (frameClick && !clickUsed)
+                int hit = ChoiceHit(clickPos);
+                if (hit >= 0)
                 {
-                    int hit = ChoiceHit(clickPos);
-                    if (hit >= 0)
-                    {
-                        clickUsed = true;
-                        choiceSelected = hit;
-                        result = hit + 1;
-                        chosen = true;
-                    }
+                    clickUsed = true;
+                    choiceSelected = hit;
+                    result = hit + 1;
+                    chosen = true;
                 }
             }
             if (!chosen && ConsumeAdvanceKey())
@@ -975,14 +865,14 @@ public class PrologueDirector : MonoBehaviour
             if (!chosen) yield return null;
         }
         Branch = result;
-        // 确认反馈后收起
         float t = 0f;
-        while (t < 0.16f)
+        while (t < 0.18f)
         {
             t += Time.unscaledDeltaTime;
             yield return null;
         }
         choiceRoot.gameObject.SetActive(false);
+        dialogue.NextAllowed = true;
         choiceAlpha = 0f;
         Phase = StagePhase.Cg;
     }
@@ -991,8 +881,8 @@ public class PrologueDirector : MonoBehaviour
     {
         for (int i = 0; i < 2; i++)
         {
-            if (i == 1 && choiceHover == 0) { }
-            if (RectTransformUtility.RectangleContainsScreenPoint(choiceBg[i].rectTransform, screenPos, cam))
+            if (choiceRowRect[i] != null && choiceRowRect[i].gameObject.activeInHierarchy &&
+                RectTransformUtility.RectangleContainsScreenPoint(choiceRowRect[i], screenPos, cam))
                 return i;
         }
         return -1;
@@ -1055,8 +945,8 @@ public class PrologueDirector : MonoBehaviour
 
     public Vector2 DebugChoiceScreenCenter(int i)
     {
-        if (choiceBg[i] == null) return Vector2.zero;
-        Vector3 sp = RectTransformUtility.WorldToScreenPoint(cam, choiceBg[i].rectTransform.position);
+        if (choiceRowRect[i] == null) return Vector2.zero;
+        Vector3 sp = RectTransformUtility.WorldToScreenPoint(cam, choiceRowRect[i].position);
         return new Vector2(sp.x, sp.y);
     }
 
@@ -1068,9 +958,9 @@ public class PrologueDirector : MonoBehaviour
     public bool DebugDialogueBounds(out Vector2 min, out Vector2 max)
     {
         min = max = Vector2.zero;
-        if (dialogueRoot == null || !dialogueRoot.gameObject.activeSelf) return false;
+        if (dialogue == null || !dialogue.Active || dialogue.PaperRawRect == null) return false;
         Vector3[] corners = new Vector3[4];
-        dialogueRoot.GetWorldCorners(corners);
+        dialogue.PaperRawRect.GetWorldCorners(corners);
         min = new Vector2(float.MaxValue, float.MaxValue);
         max = new Vector2(float.MinValue, float.MinValue);
         for (int i = 0; i < 4; i++)
@@ -1080,6 +970,28 @@ public class PrologueDirector : MonoBehaviour
             max = Vector2.Max(max, new Vector2(sp.x, sp.y));
         }
         return true;
+    }
+
+    public bool DebugDialogueOverlapsHand()
+    {
+        if (!DebugDialogueBounds(out Vector2 mn, out Vector2 mx) || handPoly == null) return false;
+        for (int i = 0; i < handPoly.Length; i++)
+        {
+            Vector2 local = PrologueData.OrigToCanvas(handPoly[i].x, handPoly[i].y);
+            Vector3 w = cgRoot.TransformPoint(new Vector3(local.x, local.y, 0f));
+            Vector3 sp = cam.WorldToScreenPoint(w);
+            if (sp.x >= mn.x && sp.x <= mx.x && sp.y >= mn.y && sp.y <= mx.y) return true;
+        }
+        return false;
+    }
+
+    public Vector2 DebugTextOriginScreen()
+    {
+        if (dialogue == null || dialogue.DebugBodyText == null) return Vector2.zero;
+        Rect br = dialogue.DebugBodyText.rectTransform.rect;
+        Vector3 world = dialogue.DebugBodyText.rectTransform.TransformPoint(new Vector3(br.xMin, br.yMax, 0f));
+        Vector3 sp = cam.WorldToScreenPoint(world);
+        return new Vector2(sp.x, sp.y);
     }
 
     public Vector3 FaceWorld(int cg)
@@ -1183,8 +1095,7 @@ public class PrologueDirector : MonoBehaviour
                 advanceKeyUsed = true;
                 RequestSkip("key");
             }
-            else if (frameClick && skipRect != null && !hideSkip &&
-                     RectTransformUtility.RectangleContainsScreenPoint(skipRect, clickPos, cam))
+            else if (frameClick && skipView != null && !hideSkip && skipView.Contains(clickPos, cam))
             {
                 clickUsed = true;
                 RequestSkip("click");
@@ -1259,6 +1170,12 @@ public class PrologueDirector : MonoBehaviour
         }
 
         UpdateFace(dt);
+        if (dialogue != null)
+        {
+            dialogue.Tick(dt, Time.unscaledTime);
+            if (CurrentCg >= 1 && dialogue.Active && dialogue.Alpha > 0.05f) UpdateTypingMouthFromView(dt);
+            if (dialogue.Active && !dialogue.IsTyping && Phase != StagePhase.Choice && mouthShape >= 0) SetMouth(-1);
+        }
         UpdateUiState(dt);
     }
 
@@ -1283,6 +1200,8 @@ public class PrologueDirector : MonoBehaviour
         if (fillMat != null) fillMat.SetFloat("_Aspect", aspect);
         if (eyelidMat != null) eyelidMat.SetFloat("_Aspect", aspect);
         if (cloudMat != null) cloudMat.SetFloat("_Aspect", aspect);
+        if (dialogue != null) dialogue.SetCanvasSize(canvasWidth, RefH);
+        if (skipView != null) skipView.Root.anchoredPosition = new Vector2(-20f, -12f);
     }
 
     private void UpdateFace(float dt)
@@ -1311,56 +1230,71 @@ public class PrologueDirector : MonoBehaviour
 
     private void UpdateUiState(float dt)
     {
-        // 跳过按钮悬停
-        if (skipMat != null)
+        if (skipView != null)
         {
-            bool hover = !hideSkip && skipRect != null && RectTransformUtility.RectangleContainsScreenPoint(skipRect, Input.mousePosition, cam);
-            skipMat.SetFloat("_Highlight", Mathf.MoveTowards(skipMat.GetFloat("_Highlight"), hover ? 1f : 0f, dt * 8f));
+            bool shown = !hideSkip && !Exiting;
+            skipView.SetVisible(shown);
+            if (shown)
+            {
+                bool hover = skipView.Contains(Input.mousePosition, cam);
+                skipView.UpdateVisual(dt, hover);
+            }
         }
-        // 对话框淡入淡出
-        dialogueAlpha = Mathf.MoveTowards(dialogueAlpha, dialogueTargetAlpha, dt * (dialogueTargetAlpha > dialogueAlpha ? 6f : 9f));
-        if (dialogueGroup != null) dialogueGroup.alpha = dialogueAlpha;
-        if (dialogueRoot != null && dialogueRoot.gameObject.activeSelf && dialogueAlpha <= 0.001f && dialogueTargetAlpha <= 0f)
-            dialogueRoot.gameObject.SetActive(false);
-        if (dialogueIndicator != null && dialogueIndicator.gameObject.activeSelf)
-        {
-            float a = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5.5f);
-            var c = dialogueIndicatorImg.color; c.a = a; dialogueIndicatorImg.color = c;
-        }
-        // 选项显示与悬停
+        dialogueAlpha = dialogue != null && dialogue.Active ? dialogue.Alpha : 0f;
         if (choiceRoot != null && choiceRoot.gameObject.activeSelf)
         {
-            choiceAlpha = Mathf.MoveTowards(choiceAlpha, 1f, dt * 6f);
-            choiceGroup.alpha = choiceAlpha;
+            choiceAlpha = Mathf.MoveTowards(choiceAlpha, 1f, dt * 7f);
+            int hoverI = -1;
             if (Phase == StagePhase.Choice)
             {
-                int hoverI = -1;
                 for (int i = 0; i < 2; i++)
-                    if (RectTransformUtility.RectangleContainsScreenPoint(choiceBg[i].rectTransform, Input.mousePosition, cam))
+                    if (RectTransformUtility.RectangleContainsScreenPoint(choiceRowRect[i], Input.mousePosition, cam))
                         hoverI = i;
-                for (int i = 0; i < 2; i++)
+            }
+            choiceHover = hoverI;
+            for (int i = 0; i < 2; i++)
+            {
+                bool lit = Phase == StagePhase.Choice ? (hoverI >= 0 ? hoverI == i : choiceSelected == i) : choiceSelected == i;
+                choiceSelT[i] = Mathf.MoveTowards(choiceSelT[i], lit ? 1f : 0f, dt * 9f);
+                float t = choiceSelT[i];
+                if (choicePaperBg[i] != null) choicePaperBg[i].color = new Color(1f, 0.995f, 0.975f, 0.97f * (1f - t) * choiceAlpha);
+                if (choiceBrush[i] != null) choiceBrush[i].color = new Color(1f, 1f, 1f, t * choiceAlpha);
+                if (choiceText[i] != null)
                 {
-                    bool lit = hoverI >= 0 ? hoverI == i : choiceSelected == i;
-                    choiceMat[i].SetFloat("_Highlight", Mathf.MoveTowards(choiceMat[i].GetFloat("_Highlight"), lit ? 1f : 0f, dt * 9f));
-                    choiceBg[i].rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 1.025f, choiceMat[i].GetFloat("_Highlight"));
+                    var c = Color.Lerp(PrologueR2Ui.Ink, Color.white, t);
+                    c.a = Mathf.Max(0.01f, choiceAlpha);
+                    choiceText[i].color = c;
                 }
+                if (choiceRowRect[i] != null)
+                    choiceRowRect[i].localScale = Vector3.one * Mathf.Lerp(0.94f, 1f, choiceAlpha) * Mathf.Lerp(1f, 1.03f, t * 0.5f);
+            }
+            if (choiceHintText != null)
+            {
+                var hc = choiceHintText.color;
+                hc.a = 0.62f * choiceAlpha;
+                choiceHintText.color = hc;
             }
         }
-        // 手掌提示与悬停
-        handHintAlpha = Mathf.MoveTowards(handHintAlpha, handHintTarget, dt * 3f);
-        if (handHintGroup != null) handHintGroup.alpha = handHintAlpha;
-        if (handHintRoot != null && handHintRoot.gameObject.activeSelf && handHintAlpha <= 0.001f && handHintTarget <= 0f)
-            handHintRoot.gameObject.SetActive(false);
-        if (Phase == StagePhase.Hand && CurrentCg == 2)
+        // 手掌柔光提示
+        handHintAlpha = Mathf.MoveTowards(handHintAlpha, handHintTarget, dt * 2.4f);
+        bool palmOn = CurrentCg == 2 && palmRaw != null && handHintAlpha > 0.001f && !Exiting;
+        if (palmRaw != null && palmRaw.gameObject.activeSelf != palmOn) palmRaw.gameObject.SetActive(palmOn);
+        if (palmOn)
         {
-            Vector2 hc = HandCentroidOrig();
-            handHintRoot.anchoredPosition = PrologueData.OrigToCanvas(hc.x, hc.y);
-            if (handHintMat != null)
+            float hover = Phase == StagePhase.Hand && PointInHand(Input.mousePosition) ? 1f : 0f;
+            palmHover = Mathf.MoveTowards(palmHover, hover, dt * 5f);
+            palmStrength = handHintAlpha;
+            if (palmMat != null)
             {
-                bool hover = PointInHand(Input.mousePosition);
-                handHintMat.SetFloat("_Pulse", hover ? 1f : 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 2.8f));
-                handHintMat.SetFloat("_Core", hover ? 0.14f : 0.05f);
+                palmMat.SetFloat("_Strength", palmStrength);
+                palmMat.SetFloat("_Hover", palmHover);
+                palmMat.SetFloat("_PLTime", Time.unscaledTime);
             }
+        }
+        else
+        {
+            palmStrength = 0f;
+            palmHover = 0f;
         }
         // 闪光
         if (flashAlpha > 0.001f)
@@ -1405,9 +1339,22 @@ public class PrologueDirector : MonoBehaviour
 
     public int DebugEyeMode => eyeClosed != null && eyeClosed.gameObject.activeSelf ? 2 : (eyeHalf != null && eyeHalf.gameObject.activeSelf ? 1 : 0);
     public int DebugMouthShape => mouthShape;
+    public bool DebugTyping => (dialogue != null && dialogue.IsTyping) || (Phase == StagePhase.BlackCall && !LineFullyShown);
+    public bool DebugPalmRaycast => palmRaw != null && palmRaw.raycastTarget;
     public bool DebugCloudActive => cloudRaw != null && cloudRaw.gameObject.activeSelf;
     public float DebugCloudProgress => cloudMat != null ? cloudMat.GetFloat("_Progress") : 0f;
-    public bool DebugDialogueVisible => dialogueRoot != null && dialogueRoot.gameObject.activeSelf && dialogueAlpha > 0.05f;
+    public bool DebugDialogueVisible => dialogue != null && dialogue.Active && dialogueAlpha > 0.05f;
+    public bool DebugNextVisible => dialogue != null && dialogue.Active && dialogue.NextVisible && dialogue.NextAllowed && dialogue.NextAlpha > 0.5f;
+    public float DebugPaperReveal => dialogue != null ? dialogue.Reveal : 0f;
+    public float DebugWaveOffset => dialogue != null ? dialogue.WaveOffset : 0f;
+    public float DebugNextOffset => dialogue != null ? dialogue.NextOffset : 0f;
+    public float DebugDialogueFontSize => dialogue != null ? dialogue.BodyFontSize : 0f;
+    public PrologueLineInfo DebugDialogueInfo => dialogue != null ? dialogue.DebugInfo : default(PrologueLineInfo);
+    public float DebugPalmStrength => palmStrength;
+    public bool DebugPalmVisible => palmRaw != null && palmRaw.gameObject.activeSelf;
+    public float DebugHandHintAlpha => handHintAlpha;
+    public RectTransform DebugSkipRect => skipView != null ? skipView.Root : null;
+    public int DebugChoiceHover => choiceHover;
 
     public void DebugInjectClick(Vector2 screenPos)
     {

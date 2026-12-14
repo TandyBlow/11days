@@ -12,6 +12,7 @@ public class PrologueHost : MonoBehaviour
     public PrologueAudio Audio { get; private set; }
     public RectTransform CanvasRect { get; private set; }
     public RectTransform SkipRect { get; private set; }
+    public bool GlowActive => glowActive;
 
     private Canvas canvas;
     private RawImage veil;
@@ -30,9 +31,7 @@ public class PrologueHost : MonoBehaviour
 
     private RectTransform titleRoot;
     private CanvasGroup titleGroup;
-    private Material skipMat;
-
-    private RectTransform skipRoot;
+    private PrologueSkipView skipView;
     private bool skipVisible;
 
     private RectTransform signRoot;
@@ -93,7 +92,6 @@ public class PrologueHost : MonoBehaviour
         if (Instance == this) Instance = null;
         if (veilMat != null) Destroy(veilMat);
         if (glowMat != null) Destroy(glowMat);
-        if (skipMat != null) Destroy(skipMat);
         if (roadMat != null) Destroy(roadMat);
     }
 
@@ -116,7 +114,7 @@ public class PrologueHost : MonoBehaviour
         var scaler = cgo.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.matchWidthOrHeight = 1f;
         CanvasRect = (RectTransform)cgo.transform;
         CanvasRect.anchorMin = Vector2.zero;
         CanvasRect.anchorMax = Vector2.one;
@@ -215,39 +213,18 @@ public class PrologueHost : MonoBehaviour
 
     public void SetSkipVisible(bool visible)
     {
-        if (visible && skipRoot == null) BuildSkip();
+        if (visible && skipView == null) BuildSkip();
         skipVisible = visible;
-        if (skipRoot != null && skipRoot.gameObject.activeSelf != visible)
-            skipRoot.gameObject.SetActive(visible);
-        if (skipMat != null) skipMat.SetFloat("_Highlight", 0f);
+        if (skipView != null) skipView.SetVisible(visible);
     }
 
     private void BuildSkip()
     {
-        var rt = new GameObject("TailSkip", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RectTransform>();
-        rt.SetParent(CanvasRect, false);
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-        rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-34f, -28f);
-        rt.sizeDelta = new Vector2(154f, 58f);
-        var img = rt.GetComponent<RawImage>();
-        img.texture = Texture2D.whiteTexture;
-        img.raycastTarget = false;
-        skipMat = new Material(Resources.Load<Shader>("Prologue/Shaders/ProloguePanel")) { hideFlags = HideFlags.DontSave };
-        skipMat.SetVector("_Size", new Vector4(154f, 58f, 0f, 0f));
-        skipMat.SetFloat("_Radius", 26f);
-        skipMat.SetColor("_Color", new Color(0.03f, 0.06f, 0.11f, 0.58f));
-        skipMat.SetColor("_RimColor", new Color(1f, 0.92f, 0.78f, 0.42f));
-        img.material = skipMat;
-        img.color = Color.white;
-        var txt = UiKit.CreateText(rt, "Label", "跳过 ›", 28f, new Vector2(0f, 0f), new Vector2(140f, 46f),
-            new Color(0.99f, 0.95f, 0.86f, 0.95f));
-        txt.font = Serif;
-        txt.enableWordWrapping = false;
-        txt.characterSpacing = 4f;
-        SkipRect = rt;
-        skipRoot = rt;
+        skipView = PrologueSkipView.Create(CanvasRect);
+        SkipRect = skipView.Root;
     }
+
+    public PrologueSkipView SkipView => skipView;
 
     public bool SkipContains(Vector2 screenPos)
     {
@@ -567,10 +544,10 @@ public class PrologueHost : MonoBehaviour
         }
 
         // 跳过悬停
-        if (skipVisible && skipMat != null)
+        if (skipVisible && skipView != null)
         {
             bool hover = SkipContains(Input.mousePosition);
-            skipMat.SetFloat("_Highlight", Mathf.MoveTowards(skipMat.GetFloat("_Highlight"), hover ? 1f : 0f, dt * 8f));
+            skipView.UpdateVisual(dt, hover);
         }
 
         // 尾句字幕打字与淡出

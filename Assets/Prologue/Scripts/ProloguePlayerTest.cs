@@ -130,6 +130,7 @@ public class ProloguePlayerTest : MonoBehaviour
         else if (mode == "closeups") yield return RunCloseups();
         else if (mode == "perf") yield return RunPerf();
         else if (mode == "clicks") yield return RunClicks();
+        else if (mode == "entry") yield return RunEntry();
         else Check("unknown_mode", false, mode);
         Finish();
     }
@@ -163,10 +164,11 @@ public class ProloguePlayerTest : MonoBehaviour
     private IEnumerator CompleteLineWait(float timeout = 12f)
     {
         float t0 = Time.unscaledTime;
+        bool sent = false;
         while (dir != null && !dir.Exiting && !dir.LineFullyShown &&
                dir.Phase != PrologueDirector.StagePhase.Choice && Time.unscaledTime - t0 < timeout)
         {
-            dir.DebugAdvance();
+            if (!sent && dir.DebugTyping) { dir.DebugAdvance(); sent = true; }
             yield return null;
         }
         yield return null;
@@ -183,6 +185,13 @@ public class ProloguePlayerTest : MonoBehaviour
         while (dir != null && dir.CurrentLineId == id && !dir.Exiting &&
                dir.Phase != PrologueDirector.StagePhase.Choice && Time.unscaledTime - t0 < timeout)
             yield return null;
+    }
+
+    private bool PauseUiVisible()
+    {
+        foreach (TextMeshProUGUI t in FindObjectsOfType<TextMeshProUGUI>(true))
+            if (t.gameObject.activeInHierarchy && t.text == "II") return true;
+        return false;
     }
 
     private void DumpUiTexts(string tag)
@@ -277,7 +286,7 @@ public class ProloguePlayerTest : MonoBehaviour
     {
         bool subset = w != 1280 || h != 720;
         if (subsetSkip && subset) yield break;
-        if (!name.StartsWith("03_") && !name.StartsWith("14_") && !name.StartsWith("15_"))
+        if (!name.StartsWith("03") && !name.StartsWith("14_") && !name.StartsWith("15_"))
             yield return new WaitForSecondsRealtime(0.3f);
         string path = Path.Combine(outDir, "stills", $"{w}x{h}", folder, name + ".png");
         yield return CaptureToFile(w, h, path);
@@ -302,7 +311,8 @@ public class ProloguePlayerTest : MonoBehaviour
         yield return new WaitForSecondsRealtime(0.42f);
         yield return Shot(w, h, "01_cg01", "03_eyelid_opening", true);
 
-        yield return WaitFor(() => dir.Phase == PrologueDirector.StagePhase.Cg && dir.CurrentLineId == "awake", 8f);
+        yield return WaitFor(() => dir.Phase == PrologueDirector.StagePhase.Cg && dir.CurrentLineId == "awake" && dir.DebugDialogueVisible, 8f);
+        yield return Shot(w, h, "01_cg01", "03b_paper_reveal_mid", false);
         yield return CompleteLineWait();
         yield return Shot(w, h, "01_cg01", "04_awake", false);
 
@@ -383,6 +393,10 @@ public class ProloguePlayerTest : MonoBehaviour
         {
             yield return FlowSkip("black");
         }
+        else if (v == "skip_button")
+        {
+            yield return FlowSkip("button");
+        }
         else if (v == "skip_cg1")
         {
             yield return FlowSkip("cg1");
@@ -442,31 +456,79 @@ public class ProloguePlayerTest : MonoBehaviour
         }
         string seqStr = string.Join(",", eyeSeq.ConvertAll(x => x.ToString()).ToArray());
         Check("wake_eye_sequence", dir.Phase == PrologueDirector.StagePhase.Cg && seqStr.Contains("2") && seqStr.Contains("1,0,1,2") && seqStr.EndsWith("0"), "seq=" + seqStr);
-        yield return WaitFor(() => dir.CurrentLineId == "awake" && dir.LineFullyShown, 5f);
+
+        // R2 纸面初现约 0.3s 沿纹理晕开；逐字时 Next 不出现
+        yield return WaitFor(() => dir.CurrentLineId == "awake" && dir.DebugDialogueVisible, 5f);
+        float paperR0 = dir.DebugPaperReveal;
+        float paperT0 = Time.unscaledTime;
+        bool nextDuringTyping = dir.DebugNextVisible;
+        yield return WaitFor(() => dir.DebugPaperReveal >= 0.999f, 2f);
+        float paperRevealDur = Time.unscaledTime - paperT0;
+        Check("paper_reveal_starts_0_3s", paperR0 < 0.95f && paperR0 >= 0f && lastOk && paperRevealDur >= 0.04f && paperRevealDur <= 0.55f,
+            $"r0={paperR0:F2} dur={paperRevealDur:F2}");
+        Check("next_hidden_while_typing", !nextDuringTyping);
+        Check("dialogue_font_36", Mathf.Abs(dir.DebugDialogueFontSize - 36f) < 0.6f, "font=" + dir.DebugDialogueFontSize);
+
+        yield return WaitFor(() => dir.LineFullyShown, 3.5f);
         Check("awake_line", lastOk);
         string expAwake = ngplus ? "……早上好。" : "啊，醒了！";
         Check("text_awake", dir.CurrentDisplayText == expAwake, dir.CurrentDisplayText);
         Check("mouth_moved_on_awake", dir.MouthSwitchCount > 0, "switches=" + dir.MouthSwitchCount);
         Check("mouth_idle_original", dir.DebugMouthShape == -1, "shape=" + dir.DebugMouthShape);
 
+        yield return WaitFor(() => dir.DebugNextVisible, 1.5f);
+        Check("next_visible_after_complete", lastOk);
+        float nextOffA = dir.DebugNextOffset;
+        float wmin = 99f, wmax = -99f;
+        Vector2 tmin = new Vector2(9e9f, 9e9f), tmax = new Vector2(-9e9f, -9e9f);
+        float tw = Time.unscaledTime;
+        bool floated = false;
+        while (Time.unscaledTime - tw < 3.2f)
+        {
+            float wo = dir.DebugWaveOffset;
+            if (wo < wmin) wmin = wo;
+            if (wo > wmax) wmax = wo;
+            Vector2 o = dir.DebugTextOriginScreen();
+            tmin = Vector2.Min(tmin, o); tmax = Vector2.Max(tmax, o);
+            if (Mathf.Abs(dir.DebugNextOffset - nextOffA) > 0.08f) floated = true;
+            yield return null;
+        }
+        float waveAbs = Mathf.Max(Mathf.Abs(wmin), Mathf.Abs(wmax));
+        Check("wave_bob_within_1_to_3px", waveAbs >= 0.85f && waveAbs <= 3.05f, $"min={wmin:F2} max={wmax:F2}");
+        Check("text_stable_during_wave", (tmax - tmin).magnitude < 0.05f, $"drift={(tmax - tmin).magnitude:F3}px");
+        Check("next_gentle_float", floated, $"off={dir.DebugNextOffset:F2}");
+        dir.DebugDialogueBounds(out Vector2 cg1Min, out Vector2 cg1Max);
+
+        // 点击补全与推进分开：beach 逐字中点击只补全，再点才进选项
         yield return AdvanceOutOfLine();
-        yield return WaitFor(() => dir.CurrentLineId == "beach", 4f);
-        yield return CompleteLineWait();
+        yield return WaitFor(() => dir.CurrentLineId == "beach" && dir.DebugTyping, 4f);
+        Check("beach_typing", lastOk);
+        Check("consecutive_line_no_reentrance", dir.DebugPaperReveal >= 0.999f && dir.DebugDialogueVisible, $"reveal={dir.DebugPaperReveal:F2}");
+        dir.DebugInjectClick(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+        yield return WaitFor(() => !dir.DebugTyping && dir.LineFullyShown, 1.0f);
+        Check("click_completes_text_only", lastOk && dir.CurrentLineId == "beach" && dir.Phase != PrologueDirector.StagePhase.Choice, dir.DebugState());
         string expBeach = ngplus ? "这回倒是醒得挺早。" : "你怎么又在这儿睡着啦？";
         Check("text_beach", dir.CurrentDisplayText == expBeach, dir.CurrentDisplayText);
+        yield return WaitFor(() => dir.DebugNextVisible, 1.0f);
+        Check("beach_next_after_complete", lastOk);
+        dir.DebugInjectClick(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+        yield return WaitFor(() => dir.Phase == PrologueDirector.StagePhase.Choice && dir.ChoiceVisible, 2f);
+        Check("click_advances_to_choice", lastOk);
 
         // 选项
-        dir.DebugAdvance();
-        yield return WaitFor(() => dir.Phase == PrologueDirector.StagePhase.Choice && dir.ChoiceVisible, 4f);
         Check("choice_visible", lastOk);
         Vector2 cA = dir.DebugChoiceScreenCenter(0), cB = dir.DebugChoiceScreenCenter(1);
         Check("choice_layout_two_rows", cA.y > cB.y + 20f && Mathf.Abs(cA.x - cB.x) < 2f && cA.y < Screen.height && cB.y > 0f,
             $"A={cA} B={cB} screen={Screen.width}x{Screen.height}");
+        Check("choice_inside_paper", cA.x > cg1Min.x && cA.x < cg1Max.x && cA.y > cg1Min.y && cA.y < cg1Max.y &&
+            cB.x > cg1Min.x && cB.x < cg1Max.x && cB.y > cg1Min.y && cB.y < cg1Max.y,
+            $"paper={cg1Min}..{cg1Max} A={cA} B={cB}");
         Check("choice_hit_mapping", dir.DebugChoiceHitAt(cA) == 0 && dir.DebugChoiceHitAt(cB) == 1 && dir.DebugChoiceHitAt(new Vector2(4f, 4f)) == -1);
         dir.DebugChoose(choiceIdx);
         yield return WaitFor(() => dir.CurrentLineId == (choiceIdx == 0 ? "answerA" : "answerB"), 5f);
         Check("branch_selected", lastOk && dir.Branch == choiceIdx + 1, "branch=" + dir.Branch);
         yield return CompleteLineWait();
+        Check("answer_dialogue_single_entrance", dir.DebugPaperReveal >= 0.999f && dir.DebugDialogueVisible, $"reveal={dir.DebugPaperReveal:F2}");
         string expAns = choiceIdx == 0 ? (ngplus ? "……还是没想起来呀。" : "……我是琪拉呀。")
                                        : (ngplus ? "还是那片海滩呀。" : "海滩呀。你……连这里也忘了？");
         Check("text_answer", dir.CurrentDisplayText == expAns, dir.CurrentDisplayText);
@@ -477,51 +539,82 @@ public class ProloguePlayerTest : MonoBehaviour
         string expIntro = ngplus ? "没关系。我们重新认识一下吧，我叫琪拉。" : "那我们重新认识一下吧。我叫琪拉，是这座岛的神明！";
         Check("text_intro", dir.CurrentDisplayText == expIntro, dir.CurrentDisplayText);
 
+        // 排版：短句不拆，长句在句末断开，超行分页
+        {
+            var L3 = PrologueData.GetDialogueLayout(3);
+            Func<string, float> measure35 = s => s.Length * 35f;
+            string wView = PrologueData.WrapAndPaginate("怎么样？很漂亮吧？", L3, measure35, out List<string> pView);
+            Check("wrap_short_sentence_single_line", wView == "怎么样？很漂亮吧？" && pView.Count == 1, wView);
+            string wInv = PrologueData.WrapAndPaginate("要不要留下来帮我？我们一起，把这里变成一座热热闹闹的小镇吧！", L3, measure35, out List<string> pInv);
+            Check("wrap_long_sentence_breaks_at_punct", wInv == "要不要留下来帮我？\n我们一起，把这里变成一座热热闹闹的小镇吧！" && pInv.Count == 1, wInv.Replace("\n", "|"));
+            string longText = new string('啊', 70) + "。" + new string('呀', 40) + "！";
+            string wLong = PrologueData.WrapAndPaginate(longText, L3, measure35, out List<string> pLong);
+            bool pagesOk = pLong.Count >= 2;
+            foreach (string pg in pLong)
+            {
+                string[] ls = pg.Split('\n');
+                if (ls.Length > 3) pagesOk = false;
+                foreach (string ln in ls) if (measure35(ln) > L3.textMaxWidth + 35f) pagesOk = false;
+            }
+            Check("wrap_paginates_long_text", pagesOk && wLong.Replace("\n", "").Length == longText.Length, $"pages={pLong.Count}");
+        }
+
         // CG02 牵手
         dir.DebugAdvance();
-        yield return WaitFor(() => dir.CurrentCg == 2 && dir.CurrentLineId == "hand" && dir.LineFullyShown, 9f);
+        yield return WaitFor(() => dir.CurrentCg == 2 && dir.CurrentLineId == "hand" && dir.DebugDialogueVisible, 9f);
         Check("cg02_hand_line", lastOk);
+        float cg2SeenAt = Time.unscaledTime;
+        dir.DebugDialogueBounds(out Vector2 hmin, out Vector2 hmax);
+        float cg1W = cg1Max.x - cg1Min.x, cg2W = hmax.x - hmin.x;
+        Check("cg02_dialogue_narrower", cg2W > cg1W * 0.58f && cg2W < cg1W * 0.70f, $"cg1={cg1W:F0} cg2={cg2W:F0}");
+        Check("cg02_dialogue_moved_up", hmin.y > cg1Min.y + 20f && hmax.y > cg1Max.y + 20f, $"cg1={cg1Min.y:F0}..{cg1Max.y:F0} cg2={hmin.y:F0}..{hmax.y:F0}");
+        Check("cg02_dialogue_avoids_hand", !dir.DebugDialogueOverlapsHand());
+        Check("cg02_font_29", Mathf.Abs(dir.DebugDialogueFontSize - 29f) < 0.6f, "font=" + dir.DebugDialogueFontSize);
         int blinkAtCg2 = dir.BlinkCount;
-        float cg2ShownAt = Time.unscaledTime;
         Check("hand_hint_hidden_initially", !dir.HandHintVisible);
         Check("auto_blink_on", dir.AutoBlink);
-        yield return new WaitForSecondsRealtime(0.6f);
+        yield return CompleteLineWait();
+        float handLineShownAt = Time.unscaledTime;
+        Check("cg02_hand_enters_hand_phase", dir.LineFullyShown && dir.Phase == PrologueDirector.StagePhase.Hand, dir.DebugState());
+        yield return new WaitForSecondsRealtime(0.35f);
         Vector2 palm = dir.DebugHandScreenPoint();
         Vector2 blank = new Vector2(Screen.width * 0.82f, Screen.height * 0.86f);
         Check("hand_center_in_polygon", dir.PointInHand(palm), palm.ToString());
         Check("blank_outside_polygon", !dir.PointInHand(blank), blank.ToString());
+        Check("next_hidden_during_hand_wait", !dir.DebugNextVisible);
         dir.DebugInjectClick(blank);
-        yield return new WaitForSecondsRealtime(0.3f);
+        yield return new WaitForSecondsRealtime(0.25f);
         Check("blank_click_no_advance", dir.CurrentLineId == "hand" && dir.Phase == PrologueDirector.StagePhase.Hand);
-        Check("hand_hint_hidden_before_delay", !dir.HandHintVisible);
-        float hintAt = -1f;
+        Check("hand_hint_hidden_before_delay", !dir.HandHintVisible, $"t={Time.unscaledTime - handLineShownAt:F2}");
         float th = Time.unscaledTime;
-        while (Time.unscaledTime - th < 5f && !dir.HandHintVisible)
-        {
-            yield return null;
-        }
-        if (dir.HandHintVisible && hintAt < 0f) hintAt = Time.unscaledTime - cg2ShownAt;
-        Check("hand_hint_after_idle", dir.HandHintVisible && hintAt >= 2.6f, $"hintAt={hintAt:F2}");
+        while (Time.unscaledTime - th < 4.5f && !dir.HandHintVisible) yield return null;
+        float hintAt = Time.unscaledTime - handLineShownAt;
+        Check("hand_hint_after_idle", dir.HandHintVisible && hintAt >= 1.75f && hintAt <= 3.4f, $"hintAt={hintAt:F2}");
+        yield return new WaitForSecondsRealtime(0.55f);
+        Check("hand_hint_is_palm_glow", dir.DebugPalmVisible && dir.DebugPalmStrength > 0.5f && !dir.DebugPalmRaycast,
+            $"vis={dir.DebugPalmVisible} str={dir.DebugPalmStrength:F2} ray={dir.DebugPalmRaycast}");
+        Check("hand_hint_no_next", !dir.DebugNextVisible);
         dir.DebugInjectClick(blank);
         yield return new WaitForSecondsRealtime(0.2f);
         Check("blank_after_hint_no_advance", dir.CurrentLineId == "hand");
         // 自然眨眼应在 3~7 秒
         float tb = Time.unscaledTime;
         while (Time.unscaledTime - tb < 8f && dir.BlinkCount == blinkAtCg2) yield return null;
-        float blinkDelay = Time.unscaledTime - cg2ShownAt;
-        Check("blink_natural_interval", dir.BlinkCount > blinkAtCg2 && blinkDelay >= 2.8f && blinkDelay <= 8.0f, $"delay={blinkDelay:F2}");
+        float blinkDelay = Time.unscaledTime - cg2SeenAt;
+        Check("blink_natural_interval", dir.BlinkCount > blinkAtCg2 && blinkDelay >= 2.7f && blinkDelay <= 8.4f, $"delay={blinkDelay:F2}");
         // 点掌
         dir.DebugInjectClick(palm);
         yield return WaitFor(() => dir.CurrentCg == 3 || dir.Exiting, 5f);
         Check("palm_click_advances", lastOk && dir.Branch == choiceIdx + 1);
         audioH = PrologueHost.Instance != null ? PrologueHost.Instance.Audio : null;
         Check("rise_once", audioH != null && audioH.RiseCount == 1, audioH != null ? audioH.RiseCount.ToString() : "no-audio");
-        yield return WaitFor(() => dir.CurrentCg == 3 && dir.CurrentLineId == "view", 9f);
+        yield return WaitFor(() => dir.CurrentCg == 3 && dir.CurrentLineId == "view" && dir.DebugDialogueVisible, 9f);
         Check("cg03_view_starts", lastOk);
-
-        // CG03 台词 + 标点口型停顿（自然打字，观察 dream）
+        float viewR0 = dir.DebugPaperReveal;
         yield return CompleteLineWait();
+        Check("cg03_new_cg_reveal", viewR0 < 0.95f, $"r0={viewR0:F2}");
         Check("text_view", dir.CurrentDisplayText == "怎么样？很漂亮吧？", dir.CurrentDisplayText);
+        Check("view_wrapped_single_line", dir.DebugDialogueInfo.wrapped == "怎么样？很漂亮吧？" && dir.DebugDialogueInfo.pages == 1, dir.DebugDialogueInfo.wrapped);
         yield return AdvanceOutOfLine();
         yield return WaitFor(() => dir.CurrentLineId == "dream", 4f);
         bool sawClosed = false, sawOpen = false;
@@ -539,6 +632,8 @@ public class ProloguePlayerTest : MonoBehaviour
         yield return WaitFor(() => dir.CurrentLineId == "invite", 4f);
         yield return CompleteLineWait();
         Check("text_invite", dir.CurrentDisplayText == "要不要留下来帮我？我们一起，把这里变成一座热热闹闹的小镇吧！", dir.CurrentDisplayText);
+        Check("invite_wrapped_two_lines", dir.DebugDialogueInfo.wrapped == "要不要留下来帮我？\n我们一起，把这里变成一座热热闹闹的小镇吧！" && dir.DebugDialogueInfo.pages == 1,
+            dir.DebugDialogueInfo.wrapped.Replace("\n", "|"));
 
         // 穿云 → SampleScene
         int loadsBeforeExit = sceneLoadCount;
@@ -557,26 +652,70 @@ public class ProloguePlayerTest : MonoBehaviour
         Check("fade_transparent", ui != null && ui.fadeScreen != null && ui.fadeScreen.color.a < 0.02f);
         Check("cloud_audio_once", PrologueHost.Instance != null && PrologueHost.Instance.Audio.CloudCount == 1, PrologueHost.Instance != null ? PrologueHost.Instance.Audio.CloudCount.ToString() : "no-host");
 
-        yield return WaitFor(() => handoff != null && handoff.TitleAlpha > 0.5f, 6f);
-        Check("title_shown_with_sign_glow", lastOk && handoff.SignShowing && handoff.BuildButtonGlow);
+        // 云散：先干净岛景，无标题/HUD/立绘/提示，跳过按钮在
+        yield return WaitFor(() => handoff != null && handoff.TailTime >= 1.95f && handoff.RevealProgress <= 0.02f, 6f);
+        if (handoff == null) { Check("tail_handoff_ready", false); yield break; }
+        Check("clean_island_before_title", lastOk && handoff.TitleAlpha < 0.01f && !handoff.HudShown && !handoff.InGameUiShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && !handoff.DialogueVisible && handoff.KiraPose == "none" && !handoff.GlowActive,
+            handoff != null ? handoff.DebugState() : "no-handoff");
+        Check("skip_visible_during_tail", PrologueHost.Instance != null && PrologueHost.Instance.SkipRect != null && PrologueHost.Instance.SkipRect.gameObject.activeInHierarchy);
+
+        yield return WaitFor(() => handoff.TitleAlpha > 0.92f, 6f);
+        Check("title_shown_clean", lastOk && !handoff.HudShown && !handoff.InGameUiShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && !handoff.SignShowing && !handoff.GlowActive && handoff.KiraPose == "none" && !handoff.DialogueVisible,
+            handoff != null ? handoff.DebugState() : "no-handoff");
+        Check("title_no_overlay_objects", GameObject.Find("Tooltip") == null && GameObject.Find("ObjectiveCard") == null && GameObject.Find("DayBanner") == null && !PauseUiVisible());
         Check("dawn_once", PrologueHost.Instance != null && PrologueHost.Instance.Audio.DawnCount == 1, PrologueHost.Instance != null ? PrologueHost.Instance.Audio.DawnCount.ToString() : "no-host");
-        Check("no_day_banner", GameObject.Find("DayBanner") == null);
-        Check("no_morning_bubble", KiraController.Instance == null || !KiraController.Instance.SpeechBubbleVisible);
-        Check("no_pause_button_during_tail", GameObject.Find("PauseButton") == null);
         Check("timer_frozen_during_tail", timerUpdatesDuringTail == 0 && timerUpdatesAfterTail == 0, $"tail={timerUpdatesDuringTail} after={timerUpdatesAfterTail}");
         float tailElapsed = handoff.TailTime;
-        Check("tail_timeline", tailElapsed > 1.5f && tailElapsed < 4.5f, $"t={tailElapsed:F2}");
+        Check("tail_timeline", tailElapsed > 2.2f && tailElapsed < 4.6f, $"t={tailElapsed:F2}");
 
-        yield return WaitFor(() => handoff.TutorialStarted, 8f);
-        Check("tutorial_started", lastOk && handoff.TutorialStep == 0 && !PrologueBridge.TailActive && PrologueBridge.TutorialActive && PrologueBridge.TutorialRoadTab);
+        // 标题淡出后：琪拉 Idle + 纸面台词
+        yield return WaitFor(() => handoff.TailTime >= 4.95f && handoff.DialogueVisible, 5f);
+        Check("road_line_after_title", lastOk && handoff.TitleAlpha < 0.02f && handoff.KiraPose == "idle" && handoff.DialogueLine == "那就先铺一段路吧。这样大家去田里就方便啦。" && !handoff.HudShown && !handoff.OldKiraShown,
+            handoff != null ? handoff.DebugState() : "no-handoff");
+        Rect idleR = handoff.RigRectScreen(false);
+        Vector2 eyeIdle = handoff.RigEyeScreen(false), eyeBoard = handoff.RigEyeScreen(true);
+        Check("rig_idle_cut_at_bottom", idleR.height > 10f && idleR.yMin < -8f && idleR.yMax <= Screen.height + 1f, $"idle={idleR}");
+        Check("rig_eye_aligned", (eyeIdle - eyeBoard).magnitude <= 2f, $"idle={eyeIdle} board={eyeBoard}");
+        float kWin = Screen.height / 1080f;
+        Vector2 expEye = new Vector2((1920f - 495f) * kWin, Screen.height - 479f * kWin);
+        Check("rig_eye_anchor_expected", (eyeBoard - expEye).magnitude <= 2.5f, $"eye={eyeBoard} exp={expEye}");
+
+        if (handoff.DialogueTyping) handoff.DebugAdvanceLine();
+        yield return new WaitForSecondsRealtime(0.12f);
+        if (!handoff.TutorialStarted && handoff.DialogueNextVisible) handoff.DebugAdvanceLine();
+        yield return WaitFor(() => handoff.TutorialStarted, 4f);
+        Check("tutorial_started", lastOk && handoff.TutorialStep == 0 && !PrologueBridge.TailActive && PrologueBridge.TutorialActive && PrologueBridge.TutorialRoadTab && PrologueBridge.SessionActive,
+            handoff != null ? handoff.DebugState() : "no-handoff");
+        Check("tail_line_timeline", handoff.TailTime > 4.8f && handoff.TailTime < 8f, $"t={handoff.TailTime:F2}");
         Check("title_hidden_at_tutorial", handoff.TitleAlpha < 0.01f);
-        Check("sign_showing_at_tutorial", handoff.SignShowing);
+        Check("board_visible_at_step0", handoff.BoardVisible && handoff.KiraPose == "board" && handoff.BoardLine1 == "先点右下角的建造" && handoff.BoardLine2 == "选道路，铺一段路吧",
+            handoff.DebugState());
+        Check("hud_shown_during_board", handoff.HudShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && !handoff.DialogueVisible,
+            handoff != null ? handoff.DebugState() : "no-handoff");
         yield return new WaitForSecondsRealtime(0.2f);
         Check("skip_hidden_at_tutorial", PrologueHost.Instance != null && !PrologueHost.Instance.SkipRect.gameObject.activeInHierarchy);
         yield return new WaitForSecondsRealtime(1.0f);
+        Check("pause_kept_during_board", PauseUiVisible());
         Check("day_timer_runs_after_tail", timerUpdatesAfterTail > 0 && lastTimer < 119.6f && lastTimer > 108f, $"timer={lastTimer:F2} dur={lastDur:F1} updates={timerUpdatesAfterTail}");
         Check("no_day_banner_later", GameObject.Find("DayBanner") == null);
         Check("objective_step0", handoff.ObjectiveText.Contains("建造") && handoff.BuildButtonGlow, handoff.ObjectiveText);
+
+        // 举牌文字安全区 (120,58,784,179) 与眼睛对齐
+        {
+            Rect bR = handoff.RigRectScreen(true);
+            Check("rig_board_stops_at_bottom", bR.height > 10f && Mathf.Abs(bR.yMin) <= 3f && bR.yMax <= Screen.height + 1f && bR.xMax <= Screen.width + 1f, $"board={bR}");
+            Rect l1 = handoff.RigBoardLineScreenRect(0), l2 = handoff.RigBoardLineScreenRect(1);
+            bool inBoard = l1.xMin >= bR.xMin && l1.xMax <= bR.xMax && l1.yMin >= bR.yMin && l1.yMax <= bR.yMax &&
+                           l2.xMin >= bR.xMin && l2.xMax <= bR.xMax && l2.yMin >= bR.yMin && l2.yMax <= bR.yMax;
+            Check("board_lines_inside_board", inBoard, $"l1={l1} l2={l2} board={bR}");
+            float kBoard = PrologueOnboardingRig.Scale * kWin;
+            float t1 = (bR.yMax - l1.yMax) / kBoard, t2top = (bR.yMax - l2.yMax) / kBoard;
+            float lx = (l1.xMin - bR.xMin) / kBoard, rx = (l1.xMax - bR.xMin) / kBoard;
+            Check("board_text_two_dynamic_lines", !string.IsNullOrEmpty(handoff.BoardLine1) && !string.IsNullOrEmpty(handoff.BoardLine2) && handoff.RigBoardFontSize > 28f && handoff.RigBoardFontSize < 36f,
+                $"font={handoff.RigBoardFontSize:F1}");
+            Check("board_text_safe_area", t1 >= 55f && t1 <= 100f && t2top <= 58f + 179f && lx >= 112f && lx <= 128f && rx <= 910f,
+                $"t1={t1:F0} t2={t2top:F0} lx={lx:F0} rx={rx:F0}");
+        }
         DumpUiTexts("tutorial");
 
         buildMenu = FindObjectOfType<BuildMenuUI>();
@@ -588,7 +727,11 @@ public class ProloguePlayerTest : MonoBehaviour
         // 打开建造菜单
         buildMenu.ToggleMenu();
         yield return WaitFor(() => handoff.TutorialStep == 1, 3f);
-        Check("step1_road_tab_prompt", lastOk && BuildMenuUI.IsAnyMenuOpen && handoff.RoadTabGlow, handoff.ObjectiveText);
+        Check("step1_road_card_prompt", lastOk && BuildMenuUI.IsAnyMenuOpen && (handoff.RoadCardGlow || handoff.RoadTabGlow) && handoff.ObjectiveText.Contains("道路卡片"),
+            $"card={handoff.RoadCardGlow} tab={handoff.RoadTabGlow} obj={handoff.ObjectiveText}");
+        Check("step1_board_lines", handoff.BoardVisible && handoff.BoardLine1 == "选道路，铺一段路吧" && handoff.BoardLine2 == "点一下右边的道路卡片",
+            $"'{handoff.BoardLine1}|{handoff.BoardLine2}'");
+        Check("step1_objective_card_hidden", !handoff.ObjectiveCardShown);
         int roadTab = -1, selTab = -1;
         for (int i = 0; i < buildMenu.Tabs.Count; i++)
         {
@@ -615,7 +758,11 @@ public class ProloguePlayerTest : MonoBehaviour
         gm.RequestEnterBuildMode(roadData);
         yield return WaitFor(() => handoff.TutorialStep == 2, 3f);
         Check("step2_build_mode", lastOk && gm.CurrentState == GameState.Building && buildManager.SelectedBuilding == roadData && buildManager.HasPreview);
-        Check("tab_glow_off", !handoff.RoadTabGlow);
+        Check("step2_objective_visible", handoff.ObjectiveCardShown && handoff.ObjectiveText.Contains("点一下") && !handoff.BuildButtonGlow && !handoff.RoadCardGlow && !handoff.RoadTabGlow,
+            handoff.ObjectiveText);
+        yield return new WaitForSecondsRealtime(0.6f);
+        Check("step2_board_retracted", handoff.BoardRetracted && !handoff.BoardVisible && handoff.RigRectScreen(true).width <= 0.5f && handoff.HudShown && !handoff.OldKiraShown,
+            handoff.DebugState());
 
         // 无效落点不推进
         buildManager.HandleTapOnGrid(new Vector3(500f, 500f, 0f));
@@ -627,14 +774,18 @@ public class ProloguePlayerTest : MonoBehaviour
             // 取消建造（走右下角“取消”按钮同一入口）
             buildMenu.ToggleMenu();
             yield return WaitFor(() => handoff.TutorialStep == 0, 3f);
-            Check("cancel_returns_step0", lastOk && handoff.ObjectiveText.Contains("还没铺路") && !buildManager.InBuildMode && gm.CurrentState == GameState.Normal, handoff.ObjectiveText);
+            yield return new WaitForSecondsRealtime(0.35f);
+            Check("cancel_returns_step0", lastOk && handoff.BoardVisible && handoff.BoardLine1 == "还没铺路呢" && handoff.BoardLine2 == "再点一次右下角的建造吧"
+                && !handoff.ObjectiveCardShown && handoff.BuildButtonGlow && !buildManager.InBuildMode && gm.CurrentState == GameState.Normal,
+                $"'{handoff.BoardLine1}|{handoff.BoardLine2}' obj={handoff.ObjectiveText}");
             buildMenu.ToggleMenu();
             yield return WaitFor(() => handoff.TutorialStep == 1, 3f);
-            Check("reopen_menu_step1", lastOk);
+            Check("reopen_menu_step1", lastOk && handoff.BoardLine1 == "选道路，铺一段路吧", $"'{handoff.BoardLine1}|{handoff.BoardLine2}'");
             buildMenu.CloseMenuIfOpen();
             gm.RequestEnterBuildMode(roadData);
             yield return WaitFor(() => handoff.TutorialStep == 2, 3f);
             Check("reenter_build_step2", lastOk && gm.CurrentState == GameState.Building && buildManager.HasPreview);
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         // 有效空地
@@ -668,9 +819,9 @@ public class ProloguePlayerTest : MonoBehaviour
         buildManager.HandleTapOnGrid(cellWorld);
         yield return null; yield return null;
         Check("road_placed_step3", handoff.TutorialStep == 3 && gm.CurrentState == GameState.Building && gm.totalBuildingsPlaced >= 1, handoff.ObjectiveText);
-        Check("step3_cancel_hint", handoff.ObjectiveText.Contains("取消") && handoff.BuildButtonGlow);
+        Check("step3_exit_prompt", handoff.ObjectiveText.Contains("取消") && handoff.BuildButtonGlow && handoff.ObjectiveCardShown, handoff.ObjectiveText);
         yield return new WaitForSecondsRealtime(0.7f);
-        Check("sign_lowered", !handoff.SignShowing);
+        Check("step3_board_hidden", !handoff.BoardVisible && handoff.RigRetractT > 0.9f && handoff.HudShown && !handoff.OldKiraShown, handoff.DebugState());
         if (!buildManager.HasPreview)
         {
             int qx = -1, qy = -1;
@@ -697,8 +848,8 @@ public class ProloguePlayerTest : MonoBehaviour
 
         // 等住宅冒泡
         bool bubble = false;
-        float tw = Time.unscaledTime;
-        while (Time.unscaledTime - tw < 34f && handoff.TutorialStep == 4)
+        float tw2 = Time.unscaledTime;
+        while (Time.unscaledTime - tw2 < 34f && handoff.TutorialStep == 4)
         {
             if (handoff.DebugBubbleScreenInfo(out Vector2 sp, out int secs)) { bubble = true; break; }
             yield return null;
@@ -721,7 +872,7 @@ public class ProloguePlayerTest : MonoBehaviour
             target.HandleInteraction();
             yield return new WaitForSecondsRealtime(0.6f);
             Check("rent_collected", gm.totalMoneyCollected > 0 && gm.money > moneyBefore, $"money {moneyBefore}->{gm.money} collected={gm.totalMoneyCollected}");
-            Check("tutorial_finished", !PrologueBridge.TutorialActive && !PrologueBridge.TutorialRoadTab && !PrologueBridge.SessionActive);
+            Check("tutorial_finished", !PrologueBridge.TutorialActive && !PrologueBridge.TutorialRoadTab && !PrologueBridge.SessionActive && !PrologueBridge.TailActive);
             yield return new WaitForSecondsRealtime(0.5f);
             Check("host_cleaned", PrologueHost.Instance == null);
             var card = GameObject.Find("ObjectiveCard");
@@ -729,6 +880,8 @@ public class ProloguePlayerTest : MonoBehaviour
             var hudText = hudTextT != null ? hudTextT.GetComponent<TextMeshProUGUI>() : null;
             string hudObj = hudText != null ? hudText.text : "";
             Check("hud_hint_released", !string.IsNullOrEmpty(hudObj) && !hudObj.Contains("冒泡泡啦") && !hudObj.Contains("路铺好了"), "hud=" + hudObj);
+            Check("hud_restored_after_tutorial", handoff.HudShown && handoff.OldKiraShown && !handoff.GlowActive && handoff.ObjectiveCardShown && handoff.KiraLayoutRestored && !KiraIdle.Freeze,
+                $"hud={handoff.HudShown} kira={handoff.OldKiraShown} obj={handoff.ObjectiveCardShown} layout={handoff.KiraLayoutRestored} freeze={KiraIdle.Freeze}");
             Check("day1_still_running", gm.day == 1 && lastTimer > 0f && lastTimer < 118f, $"timer={lastTimer:F2}");
             Check("no_morning_bubble_after_tutorial", KiraController.Instance == null || !KiraController.Instance.SpeechBubbleVisible);
         }
@@ -747,6 +900,23 @@ public class ProloguePlayerTest : MonoBehaviour
             yield return new WaitForSecondsRealtime(0.15f);
             dir.DebugSkip();
         }
+        else if (where == "button")
+        {
+            yield return WaitFor(() => dir.CurrentLineId == "call" && dir.DebugSkipRect != null && dir.DebugSkipRect.gameObject.activeInHierarchy, 6f);
+            yield return new WaitForSecondsRealtime(0.15f);
+            RectTransform sr = dir.DebugSkipRect;
+            Vector3 wc = sr.TransformPoint(sr.rect.center);
+            Vector3 sp3 = dir.Cam.WorldToScreenPoint(wc);
+            Vector2 sp = new Vector2(sp3.x, sp3.y);
+            bool posOk = sp.x > Screen.width * 0.85f && sp.x < Screen.width && sp.y > Screen.height * 0.85f && sp.y < Screen.height;
+            Transform lbl = sr.Find("Label");
+            TMP_Text lblT = lbl != null ? lbl.GetComponent<TMP_Text>() : null;
+            Check("skip_button_layout", posOk && lblT != null && lblT.text == "跳过" && sr.Find("Chevron") != null && sr.Find("Paper") != null,
+                $"center={sp} label={(lblT != null ? lblT.text : "null")} screen={Screen.width}x{Screen.height}");
+            dir.DebugInjectClick(sp);
+            yield return WaitFor(() => dir.Exiting, 2f);
+            Check("skip_button_click_skips", lastOk);
+        }
         else if (where == "cg1")
         {
             yield return WaitFor(() => dir.CurrentLineId == "beach" && dir.LineFullyShown, 12f);
@@ -762,12 +932,16 @@ public class ProloguePlayerTest : MonoBehaviour
         {
             yield return FlowToTailQuick();
             yield return WaitFor(() => handoff != null && handoff.TitleAlpha > 0.1f, 5f);
-            Check("tail_ready", lastOk, handoff != null ? handoff.DebugState() : "no-handoff");
+            if (handoff == null) { Check("tail_ready", false); yield break; }
+            Check("tail_ready", lastOk, handoff.DebugState());
             handoff.DebugSkipTail();
             float ts = Time.unscaledTime;
             yield return WaitFor(() => handoff.TutorialStarted, 4f);
             Check("tail_skip_fast", lastOk && Time.unscaledTime - ts < 2.2f, $"dt={Time.unscaledTime - ts:F2}");
-            Check("tail_skip_flags", !PrologueBridge.SkippedStory && PrologueBridge.TutorialActive && handoff.TutorialStep == 0 && handoff.SignShowing, handoff.DebugState());
+            Check("tail_skip_flags", !PrologueBridge.SkippedStory && PrologueBridge.TutorialActive && handoff.TutorialStep == 0 && handoff.BoardVisible
+                && handoff.BoardLine1 == "先点右下角的建造" && !handoff.SignShowing, handoff.DebugState());
+            Check("tail_skip_clean", handoff.TitleAlpha < 0.01f && !handoff.DialogueVisible && handoff.HudShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && handoff.BuildButtonGlow,
+                handoff.DebugState());
             Check("tail_skip_obj", handoff.ObjectiveText.Contains("建造") && handoff.BuildButtonGlow, handoff.ObjectiveText);
             yield return FinishCheckHostAlive();
             yield break;
@@ -780,9 +954,11 @@ public class ProloguePlayerTest : MonoBehaviour
         float t0 = Time.unscaledTime;
         yield return WaitFor(() => handoff != null && handoff.TutorialStarted, 5f);
         Check("skip_tutorial_fast", lastOk && Time.unscaledTime - t0 < 3.0f, $"dt={Time.unscaledTime - t0:F2}");
-        Check("skip_no_title", handoff.TitleAlpha < 0.01f && !handoff.SignShowing);
+        Check("skip_no_title", handoff.TitleAlpha < 0.01f && !handoff.SignShowing && !handoff.DialogueVisible, handoff.DebugState());
         Check("skip_no_dawn", PrologueHost.Instance == null || PrologueHost.Instance.Audio.DawnCount == 0);
-        Check("skip_step0", handoff.TutorialStep == 0 && PrologueBridge.TutorialActive && handoff.ObjectiveText.Contains("建造") && handoff.BuildButtonGlow, handoff.ObjectiveText);
+        Check("skip_step0_board", handoff.TutorialStep == 0 && PrologueBridge.TutorialActive && handoff.BoardVisible
+            && handoff.BoardLine1 == "先点右下角的建造" && handoff.BoardLine2 == "选道路，铺一段路吧", handoff.DebugState());
+        Check("skip_step0", handoff.ObjectiveText.Contains("建造") && handoff.BuildButtonGlow && handoff.HudShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown, handoff.ObjectiveText);
         Check("skip_cleanup", PrologueDirector.Instance == null);
         yield return FinishCheckHostAlive();
     }
@@ -951,6 +1127,25 @@ public class ProloguePlayerTest : MonoBehaviour
         bool faceInBox = faceSp.x >= dmin.x && faceSp.x <= dmax.x && faceSp.y >= dmin.y && faceSp.y <= dmax.y;
         Check($"clicks_{w}x{h}_dialogue_bounds", dmin.x >= -1f && dmin.y >= -1f && dmax.x <= w + 1f && dmax.y <= h + 1f && !faceInBox,
             $"min={dmin} max={dmax} face=({faceSp.x:F0},{faceSp.y:F0})");
+        var L = PrologueData.GetDialogueLayout(1);
+        float paperScale = (dmax.x - dmin.x) / L.paperW;
+        float expScale = PrologueData.StageScale * (h / 1080f);
+        Check($"clicks_{w}x{h}_paper_width_target", Mathf.Abs(paperScale - expScale) < 0.012f * expScale, $"scale={paperScale:F4} exp={expScale:F4}");
+        Vector2 to = dir.DebugTextOriginScreen();
+        float expTx = dmin.x + (L.textX - L.paperX) * paperScale;
+        float expTy = dmax.y - (L.textY - L.paperY) * paperScale;
+        Check($"clicks_{w}x{h}_text_origin_target", Mathf.Abs(to.x - expTx) <= 3f && Mathf.Abs(to.y - expTy) <= 3f,
+            $"to=({to.x:F1},{to.y:F1}) exp=({expTx:F1},{expTy:F1}) orig={(to.x - dmin.x) / paperScale + L.paperX:F1},{(dmax.y - to.y) / paperScale + L.paperY:F1}");
+        Check($"clicks_{w}x{h}_font_36", Mathf.Abs(dir.DebugDialogueFontSize - 36f) < 0.6f, "font=" + dir.DebugDialogueFontSize);
+        if (dir.DebugSkipRect != null)
+        {
+            Vector3[] sc = new Vector3[4];
+            dir.DebugSkipRect.GetWorldCorners(sc);
+            Vector2 smin = new Vector2(9e9f, 9e9f), smax = new Vector2(-9e9f, -9e9f);
+            for (int i = 0; i < 4; i++) { Vector3 p = cam.WorldToScreenPoint(sc[i]); smin = Vector2.Min(smin, new Vector2(p.x, p.y)); smax = Vector2.Max(smax, new Vector2(p.x, p.y)); }
+            Check($"clicks_{w}x{h}_skip_top_right", smin.x >= w * 0.80f && smax.x <= w + 1f && smin.y >= h * 0.86f && smax.y <= h + 1f, $"min={smin} max={smax}");
+        }
+        float cg1W = dmax.x - dmin.x;
         dir.DebugAdvance();
         yield return WaitFor(() => dir.CurrentCg == 2 && dir.CurrentLineId == "hand" && dir.LineFullyShown, 9f);
         Vector2 palm = dir.DebugHandScreenPoint();
@@ -959,11 +1154,14 @@ public class ProloguePlayerTest : MonoBehaviour
         Check($"clicks_{w}x{h}_hand_center", palmIn && dir.PointInHand(palm) && cornerOut, $"palm={palm}");
         dir.DebugDialogueBounds(out Vector2 hmin, out Vector2 hmax);
         bool palmInDialogue = palm.x >= hmin.x && palm.x <= hmax.x && palm.y >= hmin.y && palm.y <= hmax.y;
-        Check($"clicks_{w}x{h}_dialogue_avoids_hand", hmin.x >= -1f && hmin.y >= -1f && hmax.x <= w + 1f && hmax.y <= h + 1f && !palmInDialogue,
+        Check($"clicks_{w}x{h}_dialogue_avoids_hand", hmin.x >= -1f && hmin.y >= -1f && hmax.x <= w + 1f && hmax.y <= h + 1f && !palmInDialogue && !dir.DebugDialogueOverlapsHand(),
             $"min={hmin} max={hmax} palm={palm}");
+        float ratio = (hmax.x - hmin.x) / cg1W;
+        Check($"clicks_{w}x{h}_cg02_narrow_up", ratio > 0.58f && ratio < 0.70f && hmin.y > dmin.y + 10f, $"ratio={ratio:F2} y1={dmin.y:F0} y2={hmin.y:F0}");
         dir.DebugInjectClick(new Vector2(w - 12f, 12f));
         yield return new WaitForSecondsRealtime(0.2f);
         Check($"clicks_{w}x{h}_blank_no_advance", dir.CurrentLineId == "hand");
+        yield return WaitFor(() => dir.Phase == PrologueDirector.StagePhase.Hand, 1f);
         dir.DebugInjectClick(palm);
         yield return WaitFor(() => dir.CurrentCg == 3, 4f);
         Check($"clicks_{w}x{h}_hand_click_advances", dir.CurrentCg == 3);
@@ -971,6 +1169,103 @@ public class ProloguePlayerTest : MonoBehaviour
         cam.ResetAspect();
         RenderTexture.ReleaseTemporary(rt);
         yield return null;
+    }
+
+    private IEnumerator ScreenShot(string name)
+    {
+        string folder = Path.Combine(outDir, "entry");
+        Directory.CreateDirectory(folder);
+        string path = Path.Combine(folder, name + ".png");
+        if (File.Exists(path)) File.Delete(path);
+        ScreenCapture.CaptureScreenshot(path);
+        float t0 = Time.unscaledTime;
+        while (!File.Exists(path) && Time.unscaledTime - t0 < 3f) yield return null;
+        yield return null;
+        UnityEngine.Debug.Log($"[PLTEST] entry shot {path} ok={File.Exists(path)} screen={Screen.width}x{Screen.height}");
+    }
+
+    private IEnumerator RunEntry()
+    {
+        yield return FlowToTailQuick();
+        handoff = PrologueHandoff.Instance;
+        gm = GameManager.Instance;
+        ui = UIManager.Instance;
+        if (handoff == null) { Check("entry_handoff", false); yield break; }
+        yield return WaitFor(() => handoff.TailTime >= 1.95f && handoff.RevealProgress <= 0.02f, 8f);
+        Check("entry_clean_island", lastOk && handoff.TitleAlpha < 0.01f && !handoff.HudShown && !handoff.InGameUiShown && !handoff.OldKiraShown && !handoff.DialogueVisible && !handoff.ObjectiveCardShown && handoff.KiraPose == "none",
+            handoff.DebugState());
+        yield return ScreenShot("01_island_clean");
+        yield return WaitFor(() => handoff.TitleAlpha > 0.92f, 6f);
+        Check("entry_title_clean", lastOk && !handoff.HudShown && !handoff.InGameUiShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && !handoff.DialogueVisible && handoff.KiraPose == "none",
+            handoff.DebugState());
+        yield return ScreenShot("02_title_first_day");
+        yield return WaitFor(() => handoff.TailTime >= 4.9f && handoff.DialogueVisible, 6f);
+        Check("entry_idle_line", lastOk && handoff.KiraPose == "idle" && handoff.DialogueLine.Length > 0, handoff.DebugState());
+        yield return ScreenShot("03_road_line_reveal");
+        yield return WaitFor(() => handoff.DialogueNextVisible, 6f);
+        Check("entry_line_next", lastOk && !handoff.DialogueTyping, handoff.DebugState());
+        yield return ScreenShot("04_road_line_next");
+        if (handoff.DialogueTyping) handoff.DebugAdvanceLine();
+        yield return new WaitForSecondsRealtime(0.12f);
+        if (!handoff.TutorialStarted && handoff.DialogueNextVisible) handoff.DebugAdvanceLine();
+        yield return WaitFor(() => handoff.TutorialStarted, 4f);
+        Check("entry_tutorial_started", lastOk && handoff.TutorialStep == 0 && handoff.BoardVisible, handoff.DebugState());
+        yield return new WaitForSecondsRealtime(0.7f);
+        Check("entry_step0_hud", handoff.HudShown && !handoff.OldKiraShown && !handoff.ObjectiveCardShown && !handoff.DialogueVisible && PauseUiVisible(),
+            handoff.DebugState());
+        yield return ScreenShot("05_tutorial_step0_board");
+
+        buildMenu = FindObjectOfType<BuildMenuUI>();
+        buildManager = BuildManager.Instance;
+        if (buildMenu == null || buildManager == null) { Check("entry_refs", false); yield break; }
+        buildMenu.ToggleMenu();
+        yield return WaitFor(() => handoff.TutorialStep == 1, 3f);
+        yield return new WaitForSecondsRealtime(0.6f);
+        Check("entry_step1_card", lastOk && (handoff.RoadCardGlow || handoff.RoadTabGlow) && handoff.BoardLine2 == "点一下右边的道路卡片", handoff.DebugState());
+        yield return ScreenShot("06_tutorial_step1_menu");
+        BuildingData roadData = null;
+        var db = Resources.Load<BuildingDatabase>("BuildingDatabase");
+        if (db != null)
+            foreach (var b in db.allBuildings)
+                if (b != null && b.buildingType == BuildingType.Road && !b.isTrueVersion && b.unlockDay <= 1) { roadData = b; break; }
+        if (roadData == null) { Check("entry_road_data", false); yield break; }
+        buildMenu.CloseMenuIfOpen();
+        gm.RequestEnterBuildMode(roadData);
+        yield return WaitFor(() => handoff.TutorialStep == 2, 3f);
+        yield return new WaitForSecondsRealtime(0.7f);
+        Check("entry_step2_retracted", lastOk && handoff.BoardRetracted && !handoff.BoardVisible && handoff.ObjectiveCardShown, handoff.DebugState());
+        yield return ScreenShot("07_tutorial_step2_retracted");
+        GridSystem grid = buildManager.GetGrid();
+        int px = -1, py = -1;
+        for (int y = grid.height - 3; y >= 2 && px < 0; y--)
+            for (int x = 2; x < grid.width - 2; x++)
+                if (grid.CanBuildArea(x, y, roadData.width, roadData.height)) { px = x; py = y; break; }
+        if (px >= 0)
+        {
+            Vector3 cw = grid.GetWorldPosition(px, py);
+            buildManager.HandleTapOnGrid(cw);
+            buildManager.HandleTapOnGrid(cw);
+        }
+        yield return WaitFor(() => handoff.TutorialStep == 3, 3f);
+        yield return new WaitForSecondsRealtime(0.5f);
+        Check("entry_step3_placed", lastOk && handoff.ObjectiveText.Contains("取消") && handoff.BuildButtonGlow, handoff.DebugState());
+        yield return ScreenShot("08_tutorial_step3_placed");
+        buildMenu.ToggleMenu();
+        yield return WaitFor(() => handoff.TutorialStep == 4, 3f);
+        yield return new WaitForSecondsRealtime(0.6f);
+        Check("entry_step4_postroad", lastOk && gm.CurrentState == GameState.Normal && handoff.ObjectiveCardShown, handoff.DebugState() + " obj=" + handoff.ObjectiveText);
+        yield return ScreenShot("09_tutorial_step4_postroad");
+        bool bubble = false;
+        float tw = Time.unscaledTime;
+        while (Time.unscaledTime - tw < 34f && handoff.TutorialStep == 4)
+        {
+            if (handoff.DebugBubbleScreenInfo(out Vector2 sp, out int secs)) { bubble = true; break; }
+            yield return null;
+        }
+        yield return new WaitForSecondsRealtime(0.4f);
+        Check("entry_bubble_appeared", bubble && handoff.ObjectiveText.Contains("冒泡泡啦"), handoff.ObjectiveText);
+        yield return ScreenShot("10_postroad_bubble");
+        Check("entry_complete", true);
     }
 
     // ------------------------------------------------------------------ closeups
@@ -1116,6 +1411,8 @@ public class ProloguePlayerTest : MonoBehaviour
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         perfActive = true;
+        long memStart = GC.GetTotalMemory(false);
+        int gc0Start = GC.CollectionCount(0);
         yield return StartPrologue(false);
         if (dir == null) { Check("perf_director", false); yield break; }
         dir.DebugBlinkInterval = 1.2f;
@@ -1176,17 +1473,31 @@ public class ProloguePlayerTest : MonoBehaviour
         yield return new WaitForSecondsRealtime(2.5f);
         yield return AdvanceOutOfLine();
         yield return WaitFor(() => dir.CurrentLineId == "dream", 4f);
-        yield return CompleteLineWait(); dir.DebugAdvance();
+        yield return CompleteLineWait();
+        {
+            long ma = GC.GetTotalMemory(false); int g0 = GC.CollectionCount(0); int f0 = Time.frameCount; float ta = Time.unscaledTime;
+            yield return new WaitForSecondsRealtime(4f);
+            long mb = GC.GetTotalMemory(false); int g1 = GC.CollectionCount(0); float tb = Time.unscaledTime;
+            perfRt.AppendLine($"steady_cg03_dialogue: seconds={tb - ta:F2} frames={Time.frameCount - f0} gc_mem_kb={ma / 1024}->{mb / 1024} gen0={g1 - g0}");
+        }
+        dir.DebugAdvance();
         yield return WaitFor(() => dir.CurrentLineId == "invite", 4f);
-        yield return CompleteLineWait(); dir.DebugAdvance();
+        yield return CompleteLineWait();
+        dir.DebugAdvance();
         yield return WaitFor(() => SceneManager.GetActiveScene().name == "SampleScene" && PrologueHandoff.Instance != null, 10f);
         handoff = PrologueHandoff.Instance;
         if (handoff != null)
         {
             yield return WaitFor(() => handoff.TutorialStarted, 8f);
             yield return new WaitForSecondsRealtime(2.0f);
+            long ma = GC.GetTotalMemory(false); int g0 = GC.CollectionCount(0); int f0 = Time.frameCount; float ta = Time.unscaledTime;
+            yield return new WaitForSecondsRealtime(2f);
+            long mb = GC.GetTotalMemory(false); int g1 = GC.CollectionCount(0); float tb = Time.unscaledTime;
+            perfRt.AppendLine($"steady_tutorial_board: seconds={tb - ta:F2} frames={Time.frameCount - f0} gc_mem_kb={ma / 1024}->{mb / 1024} gen0={g1 - g0}");
         }
         perfActive = false;
+        long memEnd = GC.GetTotalMemory(false);
+        perfRt.AppendLine($"gc_summary: mem_kb={memStart / 1024}->{memEnd / 1024} gen0={GC.CollectionCount(0) - gc0Start}");
         WritePerf();
         Check("perf_ran", true);
     }

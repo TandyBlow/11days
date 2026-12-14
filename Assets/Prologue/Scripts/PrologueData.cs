@@ -1,5 +1,6 @@
 // PrologueData.cs
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -134,5 +135,144 @@ public static class PrologueData
             case '—': return 0.12f;
             default: return 0f;
         }
+    }
+
+    // R2 对话纸面布局（CG 原图像素，左上角原点）
+    public struct DialogueLayout
+    {
+        public float scale;
+        public float paperX, paperY, paperW, paperH;
+        public float waveX, waveY, waveW, waveH;
+        public float nameX, nameY, nameW, nameH, nameFontSize;
+        public float crestX, crestY, crestW, crestH;
+        public float textX, textY, fontSize, lineStep, textMaxWidth, textH;
+        public float nextX, nextY, nextW, nextH;
+        public int maxLines;
+    }
+
+    public static DialogueLayout GetDialogueLayout(int cg)
+    {
+        if (cg == 2)
+        {
+            return new DialogueLayout
+            {
+                scale = 0.80f,
+                paperX = 24f, paperY = 352f, paperW = 800f, paperH = 202f,
+                waveX = 11f, waveY = 465f, waveW = 788f, waveH = 102f,
+                nameX = 30f, nameY = 314f, nameW = 228f, nameH = 72f, nameFontSize = 30f,
+                crestX = 78f, crestY = 324f, crestW = 42f, crestH = 36f,
+                textX = 90f, textY = 387f, fontSize = 29f, lineStep = 50f, textMaxWidth = 660f, textH = 149f,
+                nextX = 746f, nextY = 502f, nextW = 35f, nextH = 35f,
+                maxLines = 3
+            };
+        }
+        return new DialogueLayout
+        {
+            scale = 1f,
+            paperX = 16f, paperY = 645f, paperW = 1000f, paperH = 253f,
+            waveX = 0f, waveY = 786f, waveW = 985f, waveH = 128f,
+            nameX = 24f, nameY = 597f, nameW = 285f, nameH = 90f, nameFontSize = 36f,
+            crestX = 84f, crestY = 610f, crestW = 52f, crestH = 45f,
+            textX = 98f, textY = 689f, fontSize = 36f, lineStep = 62f, textMaxWidth = 848f, textH = 178f,
+            nextX = 919f, nextY = 832f, nextW = 44f, nextH = 44f,
+            maxLines = 3
+        };
+    }
+
+    public static float[] BuildCharTimes(string text, float interval, float leadIn)
+    {
+        int n = text != null ? text.Length : 0;
+        var times = new float[n];
+        float t = leadIn;
+        for (int i = 0; i < n; i++)
+        {
+            times[i] = t;
+            char c = text[i];
+            if (c == '\n') continue;
+            t += interval + PauseAfter(c);
+        }
+        return times;
+    }
+
+    private static bool IsSentenceEnd(string s, int i)
+    {
+        char c = s[i];
+        if (c == '。' || c == '！' || c == '？' || c == '；') return true;
+        if (c == '…') return i + 1 >= s.Length || s[i + 1] != '…';
+        return false;
+    }
+
+    private static bool IsClosingPunct(char c)
+    {
+        return c == '，' || c == '。' || c == '！' || c == '？' || c == '…' || c == '、' ||
+               c == '：' || c == '；' || c == '”' || c == '」' || c == '）' || c == '—';
+    }
+
+    // 按句末标点分句，整句放不下再按宽度/逗号拆行；超过最大行数自动分页
+    public static string WrapAndPaginate(string raw, DialogueLayout L, Func<string, float> measure, out List<string> pages)
+    {
+        raw = raw ?? "";
+        var chunks = new List<string>();
+        string seg = "";
+        for (int i = 0; i < raw.Length; i++)
+        {
+            char c = raw[i];
+            if (c == '\n') { if (seg.Length > 0) { chunks.Add(seg); seg = ""; } continue; }
+            seg += c;
+            if (IsSentenceEnd(raw, i))
+            {
+                while (i + 1 < raw.Length && (raw[i + 1] == '”' || raw[i + 1] == '」' || raw[i + 1] == '）')) { i++; seg += raw[i]; }
+                chunks.Add(seg);
+                seg = "";
+            }
+        }
+        if (seg.Length > 0) chunks.Add(seg);
+        if (chunks.Count == 0) chunks.Add("");
+
+        float maxW = Mathf.Max(1f, L.textMaxWidth);
+        var lines = new List<string>();
+        string cur = "";
+        foreach (string chunk in chunks)
+        {
+            if (cur.Length > 0)
+            {
+                if (measure(cur + chunk) <= maxW) { cur += chunk; continue; }
+                lines.Add(cur);
+                cur = "";
+            }
+            string rest = chunk;
+            while (rest.Length > 0)
+            {
+                if (measure(rest) <= maxW) { cur = rest; rest = ""; break; }
+                int fit = 0;
+                for (int k = 1; k <= rest.Length; k++)
+                {
+                    if (measure(rest.Substring(0, k)) > maxW) break;
+                    fit = k;
+                }
+                if (fit <= 0) fit = 1;
+                if (fit < rest.Length && IsClosingPunct(rest[fit]) && fit > 1) fit++;
+                int bp = -1;
+                for (int k = Mathf.Min(fit, rest.Length - 1); k >= 2; k--)
+                {
+                    char pc = rest[k - 1];
+                    if (pc == '，' || pc == '、' || pc == '：') { bp = k; break; }
+                }
+                int take = bp > 0 ? bp : Mathf.Min(fit, rest.Length);
+                lines.Add(rest.Substring(0, take));
+                rest = rest.Substring(take);
+            }
+        }
+        if (cur.Length > 0) lines.Add(cur);
+        if (lines.Count == 0) lines.Add("");
+
+        int maxLines = Mathf.Max(1, L.maxLines);
+        pages = new List<string>();
+        for (int i = 0; i < lines.Count; i += maxLines)
+        {
+            int end = Mathf.Min(lines.Count, i + maxLines);
+            pages.Add(string.Join("\n", lines.GetRange(i, end - i).ToArray()));
+        }
+        return string.Join("\n", lines.ToArray());
     }
 }

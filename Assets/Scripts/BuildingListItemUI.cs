@@ -11,6 +11,8 @@ public class BuildingListItemUI : MonoBehaviour
     [SerializeField] private Button button;
 
     private BuildingData buildingData;
+    public BuildingData Data => buildingData;
+    public RectTransform CardRect => (RectTransform)transform;
     private bool unlocked;
     private TextMeshProUGUI effectText;
     private DailyFocus shownFocus;
