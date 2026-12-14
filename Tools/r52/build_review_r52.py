@@ -226,7 +226,8 @@ def main():
             shots = f"""<div class="shots">
               <img src="buildings/showcase_{k}.png" alt="{title}">
               <img src="buildings/showcase_{k}_grid.png" alt="{title} 网格叠加"></div>"""
-        bcards.append(f'<div class="bcard"><h4>{title} <span class="tag">{name}</span></h4><div class="meta">4×4 · 1024 导引 → 1200² 成品</div>{shots}<p style="font-size:12.5px;margin:6px 0 6px">{desc}</p></div>')
+        foot = {"deco01": "2×2", "deco02": "8×8", "deco03": "8×8"}.get(k, "4×4")
+        bcards.append(f'<div class="bcard"><h4>{title} <span class="tag">{name}</span></h4><div class="meta">{foot} · 1024 导引 → 1200² 成品</div>{shots}<p style="font-size:12.5px;margin:6px 0 6px">{desc}</p></div>')
     buildings_html = f"""
 <p class="secdesc">每张卡片左为正常观感、右为游戏内 F6 网格/足迹/精灵包围盒叠加（同机位同布局，ortho 1.38 ≈ 2× 常规近景）。</p>
 <div class="grid2">{''.join(bcards)}</div>
