@@ -837,6 +837,8 @@ public class ProloguePlayerTest : MonoBehaviour
         buildMenu.ToggleMenu();
         yield return WaitFor(() => handoff.TutorialStep == 4, 3f);
         Check("step4_after_exit", lastOk && gm.CurrentState == GameState.Normal);
+        var buildLabel = buildMenu.BuildButtonRect.GetComponentInChildren<TextMeshProUGUI>(true);
+        Check("step4_build_button_label_restored", buildLabel != null && buildLabel.text == "建造", buildLabel != null ? buildLabel.text : "null");
         yield return new WaitForSecondsRealtime(0.4f);
         string post = handoff.ObjectiveText;
         bool bubbleNow = handoff.DebugBubbleScreenInfo(out Vector2 bspNow, out int secsNow);

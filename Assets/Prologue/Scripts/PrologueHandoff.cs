@@ -602,6 +602,7 @@ public class PrologueHandoff : MonoBehaviour
                 glowOnBuild = false; glowOnTab = false; glowOnCard = false;
                 postRoadTime = 0f;
                 HudDirector.SetObjectiveHidden(false);
+                RestoreBuildButtonLabel();
                 break;
         }
         Debug.Log($"[PrologueHandoff] step={step} obj={currentObjective}");
@@ -757,6 +758,13 @@ public class PrologueHandoff : MonoBehaviour
         }
     }
 
+    private void RestoreBuildButtonLabel()
+    {
+        if (buildBtnRect == null) return;
+        var label = buildBtnRect.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
+        if (label != null) label.text = "建造";
+    }
+
     private void FinishTutorial()
     {
         Debug.Log($"[PrologueHandoff] tutorial-finish roads={roadPlacedCount} money={gm.totalMoneyCollected}");
@@ -765,6 +773,7 @@ public class PrologueHandoff : MonoBehaviour
         PrologueBridge.SessionActive = false;
         HudDirector.SetHintOverride(null);
         HudDirector.SetObjectiveHidden(false);
+        RestoreBuildButtonLabel();
         if (kiraRootObj != null) kiraRootObj.SetActive(true);
         KiraController kc = KiraController.Instance;
         if (kc != null)
