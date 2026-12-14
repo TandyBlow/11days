@@ -60,7 +60,6 @@ public class BuildManager : MonoBehaviour
     private PlacedObject demolishCandidate;
     private BuildingBurnFlicker demolishCandidateFlicker;
     private Color demolishCandidateBaseColor = Color.white;
-    private float autoHarvestTimer;
     private static bool roadChainHintShown;
 
     public bool IsInDemolishMode => isInDemolishMode;
@@ -142,7 +141,6 @@ public class BuildManager : MonoBehaviour
     private void Update()
     {
         if (denyFlash > 0f) denyFlash -= Time.deltaTime;
-        TickAutoTownwork();
         if (!isInBuildMode) return;
 
         // 桌面：虚影一直跟着光标，点一下就能落地
@@ -150,24 +148,6 @@ public class BuildManager : MonoBehaviour
         {
             UpdatePreviewFollowPointer();
         }
-    }
-
-    // 第 5 天自动收割、第 7 天自动补货；建造/升级/布局仍由玩家决定
-    private void TickAutoTownwork()
-    {
-        if (grid == null || GameManager.Instance == null) return;
-        if (GameManager.Instance.CurrentState != GameState.Normal) return;
-        int day = GameManager.Instance.day;
-        if (day < 5) return;
-        autoHarvestTimer -= Time.deltaTime;
-        if (autoHarvestTimer > 0f) return;
-        autoHarvestTimer = 1.2f;
-        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
-        {
-            BuildingInstance instance = placed.GetInstance();
-            if (instance != null) instance.TryHarvest();
-        }
-        if (day >= 7) RestockAll(true);
     }
     
     // 从BuildableArea初始化网格系统

@@ -26,15 +26,10 @@ public class HudDirector : MonoBehaviour
     private float stagePulse;
     private float moneyPulse;
     private float goodsPulse;
-    private Button harvestAllChip;
-    private Button restockAllChip;
-    private Button tradeChip;
-    private TextMeshProUGUI tradeLabel;
     private RectTransform supplyRoot;
     private TextMeshProUGUI supplyText;
     private RectTransform focusRoot;
     private TextMeshProUGUI focusText;
-    private float nextBatchRefresh;
     private float nextSupplyRefresh;
     private float nextObjectiveRefresh;
 
@@ -68,7 +63,6 @@ public class HudDirector : MonoBehaviour
         hudParent = ui != null ? ui.InGameUIParent : canvas.transform;
         BuildPopulationChip();
         BuildObjectiveCard();
-        BuildBatchChips();
         BuildSupplyStrip();
 
         moneyText = FindText(hudParent, "Money_text");
@@ -235,21 +229,6 @@ public class HudDirector : MonoBehaviour
         UpdateObjective(true);
     }
 
-    private void BuildBatchChips()
-    {
-        Transform parent = hudParent != null ? hudParent : canvas.transform;
-        harvestAllChip = UiKit.CreateButton(parent, "收获全部", new Vector2(200f, 58f),
-            Vector2.zero, () => BuildManager.Instance?.HarvestAll(), 26f);
-        restockAllChip = UiKit.CreateButton(parent, "补货全部", new Vector2(200f, 58f),
-            Vector2.zero, () => BuildManager.Instance?.RestockAll(), 26f);
-        tradeChip = UiKit.CreateButton(parent, "外销余货", new Vector2(200f, 58f),
-            Vector2.zero, () => TradeManager.SellSurplus(), 26f);
-        tradeLabel = tradeChip.GetComponentInChildren<TextMeshProUGUI>();
-        SetBottomCenter((RectTransform)harvestAllChip.transform, new Vector2(-110f, 40f));
-        SetBottomCenter((RectTransform)restockAllChip.transform, new Vector2(100f, 40f));
-        SetBottomCenter((RectTransform)tradeChip.transform, new Vector2(310f, 40f));
-    }
-
     private void BuildSupplyStrip()
     {
         Transform parent = hudParent != null ? hudParent : canvas.transform;
@@ -289,9 +268,6 @@ public class HudDirector : MonoBehaviour
             if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
             if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
             if (toastRoot != null) toastRoot.SetActive(false);
-            if (harvestAllChip != null) harvestAllChip.gameObject.SetActive(false);
-            if (restockAllChip != null) restockAllChip.gameObject.SetActive(false);
-            if (tradeChip != null) tradeChip.gameObject.SetActive(false);
             if (supplyRoot != null) supplyRoot.gameObject.SetActive(false);
             if (focusRoot != null) focusRoot.gameObject.SetActive(false);
             return;
@@ -327,35 +303,8 @@ public class HudDirector : MonoBehaviour
             populationText.transform.localScale = Vector3.one * Mathf.Lerp(1f, 1.18f, Mathf.Clamp01(stagePulse / 0.2f));
         }
 
-        UpdateBatchChips();
         UpdateSupplyStrip();
         UpdateObjective(false);
-    }
-
-    private void UpdateBatchChips()
-    {
-        GameManager gm = GameManager.Instance;
-        BuildManager bm = BuildManager.Instance;
-        bool visible = gm != null && gm.CurrentState == GameState.Normal
-                       && !BuildMenuUI.IsAnyMenuOpen && !CropPicker.IsOpen
-                       && (bm == null || !bm.IsInDemolishMode);
-        if (harvestAllChip != null) harvestAllChip.gameObject.SetActive(visible);
-        if (restockAllChip != null) restockAllChip.gameObject.SetActive(visible);
-        if (tradeChip != null) tradeChip.gameObject.SetActive(visible);
-        if (!visible || bm == null || harvestAllChip == null || restockAllChip == null) return;
-        if (Time.unscaledTime < nextBatchRefresh) return;
-
-        nextBatchRefresh = Time.unscaledTime + 0.25f;
-        harvestAllChip.interactable = bm.HasHarvestTargets();
-        restockAllChip.interactable = bm.HasRestockTargets();
-        if (tradeChip != null && gm != null)
-        {
-            bool ordered = TradeManager.LastOrderDay == gm.day;
-            int quote = ordered ? 0 : TradeManager.Quote(gm.goods, gm.population, gm.day);
-            tradeChip.interactable = quote > 0;
-            if (tradeLabel != null)
-                tradeLabel.text = ordered ? "今日已外销" : quote > 0 ? $"外销 +{quote}金" : "外销余货";
-        }
     }
 
     private void UpdateSupplyStrip()
@@ -366,18 +315,14 @@ public class HudDirector : MonoBehaviour
         bool visible = (gm.CurrentState == GameState.Normal || gm.CurrentState == GameState.Building)
                        && !BuildMenuUI.IsAnyMenuOpen && !CropPicker.IsOpen;
         if (supplyRoot != null) supplyRoot.gameObject.SetActive(visible);
-        // 第一天还没有焦点可选，别放一个“焦点：无”的噪音
-        if (focusRoot != null) focusRoot.gameObject.SetActive(visible && gm.day > 1);
+        if (focusRoot != null) focusRoot.gameObject.SetActive(false);
         if (!visible || Time.unscaledTime < nextSupplyRefresh) return;
 
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
-        bool hungry = gm.goods < gm.population;
-        supplyText.text = hungry
-            ? $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 {Signed(flow.DemandPerMinute)} · 口粮 {Signed(flow.FoodPerMinute)} · 缺粮 {gm.goods}/{gm.population}"
-            : $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺 {Signed(flow.DemandPerMinute)} · 口粮 {Signed(flow.FoodPerMinute)}";
-        supplyText.color = hungry ? new Color(0.72f, 0.22f, 0.16f) : new Color(0.33f, 0.28f, 0.22f);
+        supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Signed(flow.DemandPerMinute)}/分";
+        supplyText.color = new Color(0.33f, 0.28f, 0.22f);
         if (focusText != null)
         {
             focusText.text = gm.DawnChoicePending
@@ -409,18 +354,16 @@ public class HudDirector : MonoBehaviour
             string dailyHint;
             if (flow.Shops == 0)
                 dailyHint = "没有商铺：在住宅附近建一间，把货物变成现金";
-            else if (flow.GoodsPerMinute + 0.01f < flow.FoodPerMinute + flow.DemandPerMinute)
-                dailyHint = "口粮/货物偏紧：建一块田，或先把成熟作物收掉";
+            else if (flow.GoodsPerMinute + 0.01f < flow.DemandPerMinute)
+                dailyHint = "货物偏紧：建一块田，或先把成熟作物收掉";
             else if (flow.DemandPerMinute < 1f)
                 dailyHint = "商铺缺客：把路连到住宅，或在附近建新住宅";
-            else if (TradeManager.Surplus(gm.goods, gm.population) >= 400 && gm.day < 8)
-                dailyHint = $"货物余 {TradeManager.Surplus(gm.goods, gm.population)}：外销换现金，集市日更贵";
             else if (gm.day >= 8)
                 dailyHint = gm.isNewGamePlus
                     ? "第十日将近：树/瞭望塔/喷泉 + 真建筑护盾或强化"
                     : "第十日将近：树、瞭望塔、喷泉各有用处，别只堆树";
             else
-                dailyHint = "今天有余量：升级住宅/商铺，或存货物等市场日";
+                dailyHint = "今天有余量：多建住宅和商铺，记得手动收租、收获和补货";
             objectiveCard.SetActive(true);
             objectiveText.text = dailyHint;
             objectiveText.color = new Color(0.32f, 0.28f, 0.22f);

@@ -39,38 +39,18 @@ public class BuildingInstance : MonoBehaviour
     // 读档后首帧补连接时不能重走 ChangeState，否则会重置计时/库存
     private bool restoredFromSave;
 
-    // 施工：-1 = 已完工；0..required-1 = 施工中。自动推进，点击可加速。
+    // 施工：-1 = 已完工；0..required-1 = 施工中。按原始设计：只能点击推进。
     private int constructionStage = -1;
     private int requiredStages;
-    private float constructionTimer;
     private GameObject scaffoldObject;
     private static Sprite buildBubbleSpriteCache;
-    private const float AutoBuildSeconds = 5f;
 
     // 作物：只对农田有意义，默认小麦
     private int cropIndex = 1;
 
-    // 租金代收：第 3 天起，琪拉会在租金就绪 12 秒后替玩家收掉
-    [Header("租金代收")]
-    [SerializeField] private int autoCollectFromDay = 3;
-    [SerializeField] private float autoCollectDelay = 12f;
-    private float autoCollectTimer;
-    private static float lastFoodWarnTime;
-
-    /// <summary>实际收租周期；第 3 天起代收会额外等 12 秒。</summary>
-    public float EffectiveRentCycleSeconds
-    {
-        get
-        {
-            bool auto = GameManager.Instance != null && GameManager.Instance.day >= autoCollectFromDay;
-            return buildingData.rewardsTime + (auto ? autoCollectDelay : 0f);
-        }
-    }
-
     // 点击反馈用的协程与基准缩放
     private Coroutine punchCoroutine;
     private Vector3 baseLocalScale = Vector3.one;
-    private static float lastAutoCoinSfxTime;
 
     // 道路 16 种邻接贴图，按需加载
     private static Sprite[] roadSprites;
@@ -179,12 +159,7 @@ public class BuildingInstance : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm != null && (gm.CurrentState != GameState.Normal || gm.DawnChoicePending)) return;
 
-        if (IsUnderConstruction)
-        {
-            constructionTimer -= Time.deltaTime;
-            if (constructionTimer <= 0f) AdvanceConstruction(true);
-            return;
-        }
+        if (IsUnderConstruction) return;
 
         // 农田的生长逻辑独立处理
         if (buildingData.buildingType == BuildingType.Farmland)
@@ -202,28 +177,10 @@ public class BuildingInstance : MonoBehaviour
             return; // 农田不执行后续的商业逻辑
         }
 
-        // 租金代收：只处理住宅的可收取状态，玩家早点掉仍然照常
+        // 住宅等待玩家点击收租；不会再自动入账
         if (buildingData.buildingType == BuildingType.Residential
-            && currentState == BuildingState.rewardsRequired && isConnectedToRoad)
+            && currentState == BuildingState.rewardsRequired)
         {
-            GameManager rentGm = GameManager.Instance;
-            if (rentGm != null && rentGm.CurrentState == GameState.Normal)
-            {
-                // 第 3 天开始时，已经在等收租的房子也要补上代收计时
-                if (autoCollectTimer <= 0f && rentGm.day >= autoCollectFromDay)
-                {
-                    autoCollectTimer = autoCollectDelay;
-                }
-                if (autoCollectTimer > 0f)
-                {
-                    autoCollectTimer -= Time.deltaTime;
-                    if (autoCollectTimer <= 0f)
-                    {
-                        autoCollectTimer = 0f;
-                        HandleInteractionInternal();
-                    }
-                }
-            }
             return;
         }
 
@@ -288,51 +245,15 @@ public class BuildingInstance : MonoBehaviour
 
             if (stockCounter <= 0)
             {
-                BankCommercialSale();
-                ChangeState(BuildingState.goodsRequired);
+                // 原始设计：备货售罄进入结账状态，等玩家点击收现金
+                ChangeState(BuildingState.rewardsRequired);
             }
         }
-    }
-
-    // 自动入账：旧存档/手动路径仍走 rewardsRequired
-    private void BankCommercialSale()
-    {
-        GameManager gameManager = GameManager.Instance;
-        gameManager.AddMoney(buildingData.rewards);
-        gameManager.totalMoneyCollected += buildingData.rewards;
-        gameManager.totalShopIncome += buildingData.rewards;
-        if (IsOnScreen(transform.position + Vector3.up * 0.45f))
-        {
-            HudDirector.FlyResource(transform.position + Vector3.up * 0.45f, true, buildingData.rewards);
-        }
-        if (Time.unscaledTime - lastAutoCoinSfxTime >= 0.15f)
-        {
-            lastAutoCoinSfxTime = Time.unscaledTime;
-            AudioManager.PlaySfx("coin", 0.6f, Random.Range(0.98f, 1.04f));
-        }
-        FeedbackFx.Coins(transform.position + Vector3.up * 0.35f, 3);
-    }
-
-    private static bool IsOnScreen(Vector3 worldPosition)
-    {
-        Camera cam = Camera.main;
-        if (cam == null) return false;
-        Vector3 screen = cam.WorldToScreenPoint(worldPosition);
-        return screen.z > 0f && screen.x >= 0f && screen.y >= 0f
-               && screen.x <= Screen.width && screen.y <= Screen.height;
     }
 
     private void ChangeState(BuildingState newState)
     {
         currentState = newState;
-        autoCollectTimer = 0f;
-        if (newState == BuildingState.rewardsRequired
-            && buildingData.buildingType == BuildingType.Residential
-            && GameManager.Instance != null
-            && GameManager.Instance.day >= autoCollectFromDay)
-        {
-            autoCollectTimer = autoCollectDelay;
-        }
         Debug.Log($"{buildingData.buildingName} 进入状态: {newState}");
 
         // --- 农田的特殊状态处理：更换贴图 ---
@@ -409,7 +330,7 @@ public class BuildingInstance : MonoBehaviour
 
         if (IsUnderConstruction)
         {
-            AdvanceConstruction(false);
+            AdvanceConstruction();
             PlayPunch();
             return;
         }
@@ -490,29 +411,10 @@ public class BuildingInstance : MonoBehaviour
         }
     }
 
-    // 住户要吃饭：每次收租消耗 population 点货物，缺粮只交一半租金
+    // 原始设计：点击收租直接获得租金，人口只影响收取速率
     private void CollectResidentialRent()
     {
-        int food = Mathf.Max(0, buildingData.population);
         int pay = buildingData.rewards;
-        if (food > 0)
-        {
-            // 缺粮也要把剩下的粮吃掉，不能出现“饿着还囤粮”的漏洞
-            int fed = Mathf.Min(GameManager.Instance.goods, food);
-            if (fed > 0) GameManager.Instance.AddGoods(-fed);
-            if (fed < food)
-            {
-                pay = Mathf.Max(1, buildingData.rewards / 2);
-                GameManager.Instance.foodShortageCount++;
-                FeedbackFx.Popup(transform.position + Vector3.up * 0.45f, "缺粮", new Color(1f, 0.55f, 0.45f));
-                if (Time.unscaledTime - lastFoodWarnTime > 20f)
-                {
-                    lastFoodWarnTime = Time.unscaledTime;
-                    HudDirector.Toast("口粮不足：住宅只交一半租金");
-                }
-            }
-        }
-
         GameManager.Instance.AddMoney(pay);
         GameManager.Instance.totalMoneyCollected += pay;
         GameManager.Instance.totalRentIncome += pay;
@@ -544,9 +446,8 @@ public class BuildingInstance : MonoBehaviour
         int harvested = CropTable.Get(cropIndex).Goods;
         GameManager.Instance.AddGoods(harvested);
         GameManager.Instance.totalGoodsHarvested += harvested;
+        // 原始设计：收获后农田复原为闲置，需要玩家重新选作物
         ChangeState(BuildingState.plantsRequired);
-        // 自动补种沿用上一作物；换作物走 SwitchCrop
-        PlantCrop(cropIndex, false);
         return harvested;
     }
 
@@ -772,7 +673,6 @@ public class BuildingInstance : MonoBehaviour
         }
         requiredStages = RequiredStagesFor(buildingData.cost);
         constructionStage = 0;
-        constructionTimer = AutoBuildSeconds;
         ShowConstructionVisuals();
     }
 
@@ -798,8 +698,6 @@ public class BuildingInstance : MonoBehaviour
             if (wasConstructing) ChangeState(currentState);
             return;
         }
-        // 读档回来时计时器默认是 0，不重置会在下一帧直接推进一级
-        constructionTimer = AutoBuildSeconds;
         ShowConstructionVisuals();
     }
 
@@ -846,18 +744,13 @@ public class BuildingInstance : MonoBehaviour
         if (buildingRenderer != null) buildingRenderer.color = Color.white;
     }
 
-    private void AdvanceConstruction(bool automatic)
+    private void AdvanceConstruction()
     {
         if (!IsUnderConstruction) return;
         constructionStage++;
-        constructionTimer = AutoBuildSeconds;
-
-        if (!automatic)
-        {
-            AudioManager.PlaySfx("build_advance", 0.75f, Random.Range(0.95f, 1.05f));
-            FeedbackFx.Crystal(transform.position + Vector3.up * 0.25f,
-                new Color(0.88f, 0.8f, 0.62f, 0.9f), 6, 0.55f);
-        }
+        AudioManager.PlaySfx("build_advance", 0.75f, Random.Range(0.95f, 1.05f));
+        FeedbackFx.Crystal(transform.position + Vector3.up * 0.25f,
+            new Color(0.88f, 0.8f, 0.62f, 0.9f), 6, 0.55f);
 
         if (constructionStage >= requiredStages) CompleteConstruction(false);
         else ShowConstructionVisuals();

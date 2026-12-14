@@ -51,11 +51,10 @@ public class GameManager : MonoBehaviour
     public bool DawnChoicePending { get; private set; }
     private float dawnChoiceTimer;
 
-    public float FarmSpeedMultiplier => CurrentFocus == DailyFocus.Farm ? 1.4f
-        : CurrentFocus == DailyFocus.Shop || CurrentFocus == DailyFocus.Build ? 0.75f : 1f;
-    public float ShopSpeedMultiplier => CurrentFocus == DailyFocus.Shop ? 1.4f
-        : CurrentFocus == DailyFocus.Farm || CurrentFocus == DailyFocus.Build ? 0.75f : 1f;
-    public float BuildCostMultiplier => CurrentFocus == DailyFocus.Build ? 0.8f : 1f;
+    // 原始经营设计没有每日焦点加成
+    public float FarmSpeedMultiplier => 1f;
+    public float ShopSpeedMultiplier => 1f;
+    public float BuildCostMultiplier => 1f;
 
     public int GetBuildCost(BuildingData data)
     {
@@ -332,25 +331,12 @@ public class GameManager : MonoBehaviour
         dayTimer = dayDuration;
         CurrentFocus = DailyFocus.None;
         RecommendedFocus = PickRecommendedFocus();
-        DawnChoicePending = true;
-        dawnChoiceTimer = DawnChoiceSeconds;
+        DawnChoicePending = false;
+        dawnChoiceTimer = 0f;
         UpdateGameState(GameState.Normal);
         // 晨间台词可能带自己的表情，先按情绪定底色，再让 OnDayStart 覆盖
         KiraExpression.SetExpression(KiraMood.Expression);
         OnDayStart?.Invoke(day);
-        // 第一天先让玩家动手，第二天再引入镇务焦点
-        if (day > 1)
-        {
-            DawnFocusCard.Show(day, RecommendedFocus);
-        }
-        else
-        {
-            DawnChoicePending = false;
-            dawnChoiceTimer = 0f;
-        }
-        if (day == 3) HudDirector.Toast("悬停建筑按 U 原地升级");
-        if (day == 5) HudDirector.Toast("第 5 天起，农夫会自动收割庄稼");
-        if (day == 7) HudDirector.Toast("第 7 天起，商铺会自动补货");
     }
 
     /// <summary>晨卡选择；超时传 None。选完焦点当天生效，次日 StartNewDay 重置。</summary>

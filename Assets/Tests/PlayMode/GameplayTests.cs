@@ -123,11 +123,19 @@ public class GameplayTests
         built.HandleInteraction();
         Assert.AreEqual(stage + 1, built.ConstructionStage, "点击应推进施工");
 
-        // WaitForSeconds 走的是缩放后的游戏时间，所以这里等 16 个“游戏秒”
+        // 原始设计只能点击推进，等待不会自动施工
         Time.timeScale = 20f;
         yield return new WaitForSeconds(16f);
         Time.timeScale = 1f;
-        Assert.IsFalse(built.IsUnderConstruction, "施工应自动推进完成");
+        Assert.AreEqual(stage + 1, built.ConstructionStage, "等待不应自动推进施工");
+
+        int guard = 0;
+        while (built.IsUnderConstruction && guard++ < 10)
+        {
+            built.HandleInteraction();
+            yield return null;
+        }
+        Assert.IsFalse(built.IsUnderConstruction, "点击应能完成施工");
         Assert.AreEqual(popWhileBuilding + 5, GameManager.Instance.population, "完工后人口应增加 5");
     }
 
@@ -159,8 +167,9 @@ public class GameplayTests
         Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, farm.CurrentState, "作物应成熟");
         farm.HandleInteraction();
         Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
-        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "收获后应自动补种");
-        Assert.AreEqual("南瓜", farm.CropName, "自动补种应沿用上一作物");
+        Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState, "收获后应回到闲置等待手动种植");
+        farm.PlantCrop(2);
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "手动种植应开始生长");
     }
 
     [UnityTest]
@@ -352,7 +361,7 @@ public class GameplayTests
     }
 
     [UnityTest]
-    public IEnumerator Day3_RentAutoCollectsWithoutClick()
+    public IEnumerator Day3_RentRequiresManualClick()
     {
         yield return LoadGameScene();
         int originalDay = GameManager.Instance.day;
@@ -376,11 +385,13 @@ public class GameplayTests
 
         int moneyBefore = GameManager.Instance.money;
         Time.timeScale = 20f;
-        // WaitForSeconds 走缩放时间：16 个游戏秒足够覆盖 12 秒的代收延迟
         yield return new WaitForSeconds(16f);
         Time.timeScale = 1f;
+        Assert.AreEqual(moneyBefore, GameManager.Instance.money, "租金应等待玩家点击收取");
+        Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, house.CurrentState);
 
-        Assert.Greater(GameManager.Instance.money, moneyBefore, "第 3 天起租金应自动收取");
+        house.HandleInteraction();
+        Assert.AreEqual(moneyBefore + house.GetBuildingData().rewards, GameManager.Instance.money, "点击后应收到全额租金");
         GameManager.Instance.day = originalDay;
         yield return null;
     }
@@ -494,9 +505,8 @@ public class GameplayTests
         });
         Assert.IsTrue(instance.IsUnderConstruction, "施工阶段未恢复");
         Assert.AreEqual(1, instance.ConstructionStage);
-        var constructionTimer = typeof(BuildingInstance).GetField("constructionTimer", BindingFlags.NonPublic | BindingFlags.Instance);
-        Assert.IsNotNull(constructionTimer);
-        Assert.Greater((float)constructionTimer.GetValue(instance), 0f, "读档后施工计时器应重新武装");
+        yield return new WaitForSeconds(0.3f);
+        Assert.AreEqual(1, instance.ConstructionStage, "施工只能点击推进，不应自动变化");
 
         var saved = instance.GetSaveData(1, 1);
         Assert.AreEqual(2, saved.cropType);
@@ -509,38 +519,35 @@ public class GameplayTests
     // ---------------------------------------------------------------- E1
 
     [UnityTest]
-    public IEnumerator Commercial_AutoBanksWithoutClick()
+    public IEnumerator Commercial_RequiresManualCheckoutAfterSelling()
     {
         yield return LoadGameScene();
         BuildingInstance shop = null;
         yield return BuildConnectedCommercial(b => shop = b);
 
-        // 新规则：库存必须由补货动作填充，先补一次再验证自动入账
         GameManager.Instance.goods = shop.GetBuildingData().goodsNeeded;
         ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
         shop.HandleInteraction();
         Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState, "补货后应开始营业");
-        GameManager.Instance.population = 10000; // 旧断言保留：本地客流不读这个全局人口
-        // 这是人为人口，不要把口粮判成短缺，否则商铺成交被 0.6 倍惩罚
+        GameManager.Instance.population = 10000;
         GameManager.Instance.goods = GameManager.Instance.population + 100;
         Assert.Greater(EconomyMath.LocalCustomers(shop), 0.5f, "商铺没有道路连通的本地顾客");
 
         int moneyBefore = GameManager.Instance.money;
-        int collectedBefore = GameManager.Instance.totalMoneyCollected;
         Time.timeScale = 20f;
         yield return new WaitForSeconds(40f);
         Time.timeScale = 1f;
 
-        Assert.GreaterOrEqual(GameManager.Instance.money - moneyBefore, shop.GetBuildingData().rewards,
-            "库存卖空后应自动入账，不需要点击");
-        Assert.GreaterOrEqual(GameManager.Instance.totalMoneyCollected - collectedBefore,
-            shop.GetBuildingData().rewards, "totalMoneyCollected 应同步累加");
-        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
-            "自动入账后应等待补货");
+        Assert.AreEqual(moneyBefore, GameManager.Instance.money, "卖空后应等玩家点击结账");
+        Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, shop.CurrentState, "卖空后应进入结账状态");
+
+        shop.HandleInteraction();
+        Assert.AreEqual(moneyBefore + shop.GetBuildingData().rewards, GameManager.Instance.money, "点击结账应入账");
+        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState, "结账后应等待补货");
     }
 
     [UnityTest]
-    public IEnumerator Farm_AutoReplantsAfterHarvest()
+    public IEnumerator Farm_HarvestReturnsToIdleForManualReplant()
     {
         yield return LoadGameScene();
         BuildingInstance farm = FindFarm();
@@ -557,9 +564,11 @@ public class GameplayTests
         farm.HandleInteraction();
 
         Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods, "收获数量不对");
-        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "收获后应自动补种");
-        Assert.AreEqual("南瓜", farm.CropName, "自动补种不应丢失上一作物");
-        Assert.AreEqual(CropTable.Get(2).Seconds, farm.StateTimer, 0.01f, "补种后应重置生长计时");
+        Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState, "收获后应回到闲置，等待手动选种");
+        Assert.AreEqual("南瓜", farm.CropName, "闲置时仍记住上一作物");
+        farm.PlantCrop(2);
+        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "重新种植应进入生长");
+        Assert.AreEqual(CropTable.Get(2).Seconds, farm.StateTimer, 0.01f, "种植后应重置生长计时");
         yield return null;
     }
 

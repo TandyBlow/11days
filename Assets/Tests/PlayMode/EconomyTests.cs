@@ -53,17 +53,17 @@ public class EconomyTests
     // ---------------------------------------------------------------- E3 晨间焦点
 
     [UnityTest]
-    public IEnumerator DawnFocus_StartsOnDayTwo_AndHoldsTimer()
+    public IEnumerator DawnFocus_Disabled_DayRunsImmediately()
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
         var dayTimerField = typeof(GameManager).GetField("dayTimer", Private);
         Assert.IsNotNull(dayTimerField);
-        Assert.IsFalse(gm.DawnChoicePending, "第一天先让玩家动手，不弹焦点卡");
+        Assert.IsFalse(gm.DawnChoicePending, "第一天不弹焦点卡");
 
         float running = (float)dayTimerField.GetValue(gm);
         yield return new WaitForSecondsRealtime(0.35f);
-        Assert.Less((float)dayTimerField.GetValue(gm), running - 0.1f, "第一天日程应直接开始");
+        Assert.Less((float)dayTimerField.GetValue(gm), running - 0.1f, "日程应直接开始");
 
         int startDay = gm.day;
         gm.SkipCurrentDay();
@@ -74,132 +74,37 @@ public class EconomyTests
             yield return null;
         }
         Assert.AreEqual(startDay + 1, gm.day);
-        Assert.IsTrue(gm.DawnChoicePending, "第二天应弹晨间焦点卡");
-
-        float frozen = (float)dayTimerField.GetValue(gm);
+        Assert.IsFalse(gm.DawnChoicePending, "原始设计没有晨间焦点卡");
+        Assert.AreEqual(DailyFocus.None, gm.CurrentFocus);
+        float afterDay = (float)dayTimerField.GetValue(gm);
         yield return new WaitForSecondsRealtime(0.35f);
-        Assert.AreEqual(frozen, (float)dayTimerField.GetValue(gm), 0.001f, "未选择时日程应冻结");
-
-        gm.ChooseFocus(DailyFocus.Shop);
-        Assert.IsFalse(gm.DawnChoicePending);
-        Assert.AreEqual(DailyFocus.Shop, gm.CurrentFocus);
-        float afterChoice = (float)dayTimerField.GetValue(gm);
-        yield return new WaitForSecondsRealtime(0.35f);
-        Assert.Less((float)dayTimerField.GetValue(gm), afterChoice - 0.1f, "选择后日程应恢复");
-
-        startDay = gm.day;
-        gm.SkipCurrentDay();
-        timeout = 20f;
-        while ((gm.day == startDay || gm.CurrentState == GameState.Transitioning) && timeout > 0f)
-        {
-            timeout -= Time.unscaledDeltaTime;
-            yield return null;
-        }
-        Assert.IsTrue(gm.DawnChoicePending, "新一天应再次弹卡");
-
-        yield return new WaitForSecondsRealtime(GameManager.DawnChoiceSeconds + 0.6f);
-        Assert.IsFalse(gm.DawnChoicePending, "超时后应自动跳过");
-        Assert.AreEqual(DailyFocus.None, gm.CurrentFocus, "超时应回 None");
-        float resumed = (float)dayTimerField.GetValue(gm);
-        yield return new WaitForSecondsRealtime(0.3f);
-        Assert.Less((float)dayTimerField.GetValue(gm), resumed - 0.05f, "超时后日程应恢复");
+        Assert.Less((float)dayTimerField.GetValue(gm), afterDay - 0.1f, "新一天日程应立即走表");
         yield return null;
     }
 
     [UnityTest]
-    public IEnumerator DawnFocus_AppliesOnlyChosenCategoryAndExpiresNextDay()
+    public IEnumerator DawnFocus_DoesNotChangeRates()
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
         yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Farm);
-        Assert.AreEqual(1.4f, gm.FarmSpeedMultiplier, 0.001f);
-        Assert.AreEqual(0.75f, gm.ShopSpeedMultiplier, 0.001f);
-        Assert.AreEqual(1f, gm.BuildCostMultiplier, 0.001f);
-
-        BuildingInstance farm = FindFarm();
-        Assert.IsNotNull(farm);
-        farm.PlantCrop(0);
-        var timerField = typeof(BuildingInstance).GetField("timer", Private);
-        Assert.IsNotNull(timerField);
-        timerField.SetValue(farm, 20f);
-
-        float before = farm.StateTimer;
-        float gameTimeBefore = Time.time;
-        yield return new WaitForSeconds(0.8f);
-        float elapsed = Time.time - gameTimeBefore;
-        float sped = before - farm.StateTimer;
-        Assert.Greater(sped, elapsed * 1.05f, "农田焦点应加快生长");
-        Assert.Less(sped, elapsed * 1.45f, "农田焦点不应过度加速");
-
-        int startDay = gm.day;
-        gm.SkipCurrentDay();
-        float timeout = 20f;
-        while ((gm.day == startDay || gm.CurrentState == GameState.Transitioning) && timeout > 0f)
-        {
-            timeout -= Time.unscaledDeltaTime;
-            yield return null;
-        }
-        Assert.AreEqual(startDay + 1, gm.day);
-        Assert.AreEqual(DailyFocus.None, gm.CurrentFocus, "次日焦点应重置");
         Assert.AreEqual(1f, gm.FarmSpeedMultiplier, 0.001f);
-        gm.ChooseFocus(DailyFocus.None);
+        Assert.AreEqual(1f, gm.ShopSpeedMultiplier, 0.001f);
+        Assert.AreEqual(1f, gm.BuildCostMultiplier, 0.001f);
         yield return null;
     }
 
     [UnityTest]
-    public IEnumerator DawnFocus_BuildDiscountAppliesToListAndPlacement()
+    public IEnumerator BuildCost_HasNoFocusDiscount()
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
         yield return SkipToNextDay();
         gm.ChooseFocus(DailyFocus.Build);
-        Assert.AreEqual(0.8f, gm.BuildCostMultiplier, 0.001f);
-
         BuildingData house = BuildManager.Instance.buildingDatabase.allBuildings.Find(b => b.name == "Resident_01");
         Assert.IsNotNull(house);
-        int discounted = gm.GetBuildCost(house);
-        Assert.AreEqual(160, discounted, "平房折后价应为 160");
-
-        BuildMenuUI menu = Object.FindObjectOfType<BuildMenuUI>();
-        Assert.IsNotNull(menu);
-        menu.ToggleMenu();
-        yield return new WaitForSecondsRealtime(0.45f);
-
-        var content = (Transform)typeof(BuildMenuUI).GetField("contentParent", Private).GetValue(menu);
-        Assert.IsNotNull(content);
-        TMP_Text cardCost = null;
-        foreach (BuildingListItemUI item in content.GetComponentsInChildren<BuildingListItemUI>(true))
-        {
-            var nameText = (TMP_Text)typeof(BuildingListItemUI).GetField("nameText", Private).GetValue(item);
-            var costText = (TMP_Text)typeof(BuildingListItemUI).GetField("costText", Private).GetValue(item);
-            if (nameText != null && costText != null && nameText.text.StartsWith(house.buildingName)) cardCost = costText;
-        }
-        Assert.IsNotNull(cardCost, "列表里找不到平房");
-        StringAssert.Contains("160", cardCost.text, "列表价未应用建造焦点");
-        menu.CloseMenuIfOpen();
-        yield return null;
-
-        gm.AddMoney(1000);
-        int moneyBefore = gm.money;
-        BuildManager bm = BuildManager.Instance;
-        GridSystem grid = bm.GetGrid();
-        int x = -1, y = -1;
-        for (int gy = 2; gy <= grid.height - house.height && x < 0; gy++)
-        {
-            for (int gx = 2; gx <= grid.width - house.width && x < 0; gx++)
-            {
-                if (grid.CanBuildArea(gx, gy, house.width, house.height)) { x = gx; y = gy; }
-            }
-        }
-        Assert.GreaterOrEqual(x, 0, "找不到空地");
-
-        gm.RequestEnterBuildMode(house);
-        var place = typeof(BuildManager).GetMethod("PlaceBuilding", Private);
-        Assert.IsNotNull(place);
-        place.Invoke(bm, new object[] { x, y });
-        yield return null;
-        Assert.AreEqual(moneyBefore - discounted, gm.money, "建造扣款未应用折扣");
+        Assert.AreEqual(house.cost, gm.GetBuildCost(house), "原始设计没有建造折扣");
         yield return null;
     }
 
@@ -229,12 +134,12 @@ public class EconomyTests
         Assert.AreEqual(expected, gained, "批量收获总量不对");
         Assert.AreEqual(goodsBefore + expected, GameManager.Instance.goods);
         foreach (BuildingInstance farm in farms)
-            Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "收获后应自动补种");
+            Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState, "收获后应回到闲置");
         yield return null;
     }
 
     [UnityTest]
-    public IEnumerator AutoHarvest_StartsOnDayFive()
+    public IEnumerator Harvest_NeverAutoCollectsOnLaterDays()
     {
         yield return LoadGameScene();
         GameManager.Instance.ChooseFocus(DailyFocus.None);
@@ -243,21 +148,19 @@ public class EconomyTests
                                  && b.GetBuildingData().buildingType == BuildingType.Farmland);
         Assert.IsNotNull(farm, "初始布局应有农田");
 
-        GameManager.Instance.day = 4;
-        ForceState(farm, BuildingInstance.BuildingState.rewardsRequired);
         int goodsBefore = GameManager.Instance.goods;
-        yield return new WaitForSeconds(2.4f);
-        Assert.AreEqual(goodsBefore, GameManager.Instance.goods, "第 4 天不应自动收割");
-
-        GameManager.Instance.day = 5;
-        ForceState(farm, BuildingInstance.BuildingState.rewardsRequired);
-        yield return new WaitForSeconds(2.4f);
-        Assert.Greater(GameManager.Instance.goods, goodsBefore, "第 5 天起应自动收割");
-        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState, "自动收割后应补种");
+        foreach (int day in new[] { 4, 5, 9 })
+        {
+            GameManager.Instance.day = day;
+            ForceState(farm, BuildingInstance.BuildingState.rewardsRequired);
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual(goodsBefore, GameManager.Instance.goods, "任何一天都不应自动收割");
+            Assert.AreEqual(BuildingInstance.BuildingState.rewardsRequired, farm.CurrentState);
+        }
     }
 
     [UnityTest]
-    public IEnumerator AutoRestock_StartsOnDaySeven()
+    public IEnumerator Restock_NeverAutoUpdatesOnLaterDays()
     {
         yield return LoadGameScene();
         GameManager.Instance.ChooseFocus(DailyFocus.None);
@@ -266,17 +169,14 @@ public class EconomyTests
         BuildingInstance shop = shops[0];
         GameManager.Instance.goods = 200;
 
-        GameManager.Instance.day = 6;
-        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
-        yield return new WaitForSeconds(2.4f);
-        Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
-            "第 6 天不应自动补货");
-
-        GameManager.Instance.day = 7;
-        ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
-        yield return new WaitForSeconds(2.4f);
-        Assert.AreEqual(BuildingInstance.BuildingState.waiting, shop.CurrentState,
-            "第 7 天起应自动补货");
+        foreach (int day in new[] { 6, 7, 9 })
+        {
+            GameManager.Instance.day = day;
+            ForceState(shop, BuildingInstance.BuildingState.goodsRequired);
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual(BuildingInstance.BuildingState.goodsRequired, shop.CurrentState,
+                "任何一天都不应自动补货");
+        }
     }
 
     [UnityTest]
@@ -302,39 +202,22 @@ public class EconomyTests
     }
 
     [UnityTest]
-    public IEnumerator BatchChips_HideInBuildAndDemolishModes()
+    public IEnumerator BatchChips_RemovedFromHud()
     {
         yield return LoadGameScene();
         yield return null;
         HudDirector hud = Object.FindObjectOfType<HudDirector>();
         Assert.IsNotNull(hud);
-        var harvest = (Button)typeof(HudDirector).GetField("harvestAllChip", Private).GetValue(hud);
-        var restock = (Button)typeof(HudDirector).GetField("restockAllChip", Private).GetValue(hud);
-        Assert.IsNotNull(harvest);
-        Assert.IsNotNull(restock);
-        Assert.IsTrue(harvest.gameObject.activeSelf, "Normal 下应显示批量按钮");
-
-        GameManager.Instance.RequestEnterBuildMode(
-            BuildManager.Instance.buildingDatabase.allBuildings.Find(b => b.name == "Road_01"));
-        yield return null;
-        Assert.IsFalse(harvest.gameObject.activeSelf, "建造模式应隐藏批量按钮");
-        GameManager.Instance.RequestEnterNormalMode();
-        yield return null;
-        Assert.IsTrue(harvest.gameObject.activeSelf);
-
-        BuildManager.Instance.EnterDemolishMode();
-        yield return null;
-        Assert.IsFalse(harvest.gameObject.activeSelf, "拆除模式应隐藏批量按钮");
-        BuildManager.Instance.ExitDemolishMode();
-        yield return null;
-        Assert.IsTrue(harvest.gameObject.activeSelf);
+        Assert.IsNull(typeof(HudDirector).GetField("harvestAllChip", Private), "批量收获按钮应已撤销");
+        Assert.IsNull(typeof(HudDirector).GetField("restockAllChip", Private), "批量补货按钮应已撤销");
+        Assert.IsNull(typeof(HudDirector).GetField("tradeChip", Private), "外销按钮应已撤销");
         yield return null;
     }
 
     // ---------------------------------------------------------------- E2b 住户口粮
 
     [UnityTest]
-    public IEnumerator HouseRent_ConsumesFoodAndHalvesWhenShort()
+    public IEnumerator HouseRent_FullManualRewardWithoutFood()
     {
         yield return LoadGameScene();
         GameManager gm = GameManager.Instance;
@@ -349,21 +232,14 @@ public class EconomyTests
             }
         }
         Assert.IsNotNull(house, "初始布局没有连路住宅");
-        int food = house.GetBuildingData().population;
         int reward = house.GetBuildingData().rewards;
 
         gm.goods = 0;
         gm.money = 0;
         ForceState(house, BuildingInstance.BuildingState.rewardsRequired);
         house.HandleInteraction();
-        Assert.AreEqual(reward / 2, gm.money, "缺粮时只应收到一半租金");
-
-        gm.goods = food + 10;
-        gm.money = 0;
-        ForceState(house, BuildingInstance.BuildingState.rewardsRequired);
-        house.HandleInteraction();
-        Assert.AreEqual(reward, gm.money, "有粮时应收到全额租金");
-        Assert.AreEqual(10, gm.goods, "应扣除住户口粮");
+        Assert.AreEqual(reward, gm.money, "点击收租应收到全额租金");
+        Assert.AreEqual(0, gm.goods, "收租不应消耗货物");
         yield return null;
     }
 
@@ -387,8 +263,8 @@ public class EconomyTests
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         StringAssert.Contains($"货物 +{flow.GoodsPerMinute:0}/分", supply.text);
-        StringAssert.Contains($"商铺 {SignedExpect(flow.DemandPerMinute)}", supply.text);
-        StringAssert.Contains($"口粮 {SignedExpect(flow.FoodPerMinute)}", supply.text);
+        StringAssert.Contains($"商铺需求 {SignedExpect(flow.DemandPerMinute)}/分", supply.text);
+        StringAssert.DoesNotContain("口粮", supply.text);
         StringAssert.DoesNotContain("-0", supply.text);
         StringAssert.Contains("焦点：无", focus.text);
         yield return null;
@@ -440,7 +316,7 @@ public class EconomyTests
     }
 
     [UnityTest]
-    public IEnumerator Crop_AutoReplantUsesChosenCrop()
+    public IEnumerator Crop_HarvestReturnsToIdleUntilManualPlant()
     {
         yield return LoadGameScene();
         GameManager.Instance.ChooseFocus(DailyFocus.None);
@@ -456,8 +332,8 @@ public class EconomyTests
 
         farm.HandleInteraction();
         Assert.AreEqual(goodsBefore + CropTable.Get(2).Goods, GameManager.Instance.goods);
-        Assert.AreEqual("南瓜", farm.CropName, "自动补种应沿用刚选的作物");
-        Assert.AreEqual(BuildingInstance.BuildingState.waiting, farm.CurrentState);
+        Assert.AreEqual(BuildingInstance.BuildingState.plantsRequired, farm.CurrentState, "收获后应闲置等待手动种植");
+        Assert.AreEqual("南瓜", farm.CropName, "仍记住上一作物");
         yield return null;
     }
 

@@ -34,11 +34,7 @@ public static class EconomyMath
     public static float LocalSellChance(BuildingInstance shop)
     {
         // 线性上限：全镇总成交速度 = 连通居民 / 20 每秒，多开店只会摊薄、不会凭空造顾客
-        float chance = Mathf.Clamp01(LocalCustomers(shop) / LocalSellScale);
-        // 存粮不够全镇吃一轮时，居民不买货；与缺粮半租叠加
-        GameManager gm = GameManager.Existing;
-        if (gm != null && gm.goods < gm.population) chance *= 0.6f;
-        return chance;
+        return Mathf.Clamp01(LocalCustomers(shop) / LocalSellScale);
     }
 
 
@@ -309,9 +305,6 @@ public static class EconomyMath
                     flow.Houses++;
                     flow.MoneyPerMinute += ResidentialMoneyPerMinute(data);
                     flow.ClicksPerMinute += ResidentialClicksPerMinute(data);
-                    // 居民每次收租要吃 population 点货物；第 3 天起代收延迟要计入周期
-                    float cycle = instance != null ? instance.EffectiveRentCycleSeconds : data.rewardsTime;
-                    flow.FoodPerMinute += data.population * 60f / Mathf.Max(0.01f, cycle);
                     break;
             }
         }

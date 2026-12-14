@@ -16,7 +16,6 @@ public class BuildingTooltip : MonoBehaviour
     private TextMeshProUGUI hint;
     private BuildingInstance current;
     private SpriteRenderer hoverGlow;
-    private BuildingData upgradeTarget;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -49,13 +48,6 @@ public class BuildingTooltip : MonoBehaviour
             || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
         {
             Hide();
-            return;
-        }
-
-        // 悬停时按 U 原地升级，不用拆了重摆
-        if (current != null && upgradeTarget != null && Input.GetKeyDown(KeyCode.U))
-        {
-            BuildManager.Instance?.TryUpgrade(current);
             return;
         }
 
@@ -175,7 +167,7 @@ public class BuildingTooltip : MonoBehaviour
         if (building.IsUnderConstruction)
         {
             body.text = $"施工中 {building.ConstructionStage}/{building.RequiredStages}";
-            hint.text = "点击加快施工（也会自动推进）";
+            hint.text = "点击推进施工";
             return;
         }
 
@@ -228,7 +220,7 @@ public class BuildingTooltip : MonoBehaviour
                 else
                 {
                     status = $"{building.CropName}正在生长（{building.StateTimer:0} 秒）";
-                    action = "点击换作物";
+                    action = "等待成熟后点击收获";
                 }
                 break;
             case BuildingType.Road:
@@ -243,22 +235,6 @@ public class BuildingTooltip : MonoBehaviour
 
         body.text = status;
         hint.text = action;
-
-        upgradeTarget = null;
-        BuildManager builder = BuildManager.Instance;
-        if (builder != null)
-        {
-            upgradeTarget = builder.NextUpgrade(data);
-            if (upgradeTarget != null)
-            {
-                int cost = builder.UpgradeCost(data, upgradeTarget);
-                int missing = cost - GameManager.Instance.money;
-                string up = missing > 0
-                    ? $"U 升级 {upgradeTarget.buildingName} · 还差 {missing} 金"
-                    : $"U 升级 {upgradeTarget.buildingName} · {cost} 金";
-                body.text = status + "\n" + up;
-            }
-        }
     }
 
     private void FollowPointer()
