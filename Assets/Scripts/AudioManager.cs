@@ -333,7 +333,7 @@ public class AudioManager : MonoBehaviour
     {
         HookButtons();
         string name = scene.name;
-        if (name == "MainMenu" || name == "SplashScene")
+        if (name == "MainMenu" || name == "SplashScene" || name == "MainMenu_Waterline")
         {
             PlayAmbienceInternal("amb_sea", 0.6f, 2.5f);
             PlayLoopLayer(ambienceBirds, "amb_birds", 0.2f, 2.5f);
