@@ -54,17 +54,18 @@ public class PauseMenu : MonoBehaviour
         rt.anchorMin = new Vector2(1f, 1f);
         rt.anchorMax = new Vector2(1f, 1f);
         rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-26f, -26f);
-        rt.sizeDelta = new Vector2(78f, 78f);
-        var img = UiKit.AddImage(rt, UiTheme19.Active.Button, Color.white, true);
+        rt.anchoredPosition = new Vector2(-22f, -16f);
+        rt.sizeDelta = new Vector2(64f, 60f);
+        var img = UiKit.AddImage(rt, TownSkin.Pill, Color.white, true);
         img.type = Image.Type.Sliced;
         var btn = rt.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
         rt.gameObject.AddComponent<UiSound>();
         btn.onClick.AddListener(TogglePause);
 
-        var label = UiKit.CreateText(rt, "Icon", "II", 30f, new Vector2(0f, 2f), new Vector2(60f, 50f),
-            UiTheme19.Active.Ink, TextAlignmentOptions.Center);
+        var label = UiKit.CreateText(rt, "Icon", "II", 26f, new Vector2(0f, 2f), new Vector2(56f, 46f),
+            TownSkin.Text, TextAlignmentOptions.Center);
+        label.font = TownSkin.HeadingFont;
         label.enableWordWrapping = false;
         pauseButtonRect = rt;
     }

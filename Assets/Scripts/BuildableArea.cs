@@ -5,6 +5,18 @@ using System.Collections.Generic;
 public class BuildableArea : MonoBehaviour
 {
     public List<Vector3> points = new List<Vector3>();
+
+    public bool TryGetWorldBounds(out Bounds bounds)
+    {
+        bounds = new Bounds();
+        if (points == null || points.Count == 0) return false;
+        Vector3 first = transform.TransformPoint(points[0]);
+        bounds = new Bounds(first, Vector3.zero);
+        for (int i = 1; i < points.Count; i++)
+            bounds.Encapsulate(transform.TransformPoint(points[i]));
+        return true;
+    }
+
     public bool IsWorldPointInside(Vector3 worldPoint)
     {
         // 将世界坐标点转换为 MyBuildableArea 对象的本地坐标

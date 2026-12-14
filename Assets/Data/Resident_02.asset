@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Resident_02
   m_EditorClassIdentifier: 
   buildingName: "\u9AD8\u811A\u5C4B"
-  prefab: {fileID: 9032359303021384669, guid: 5f038389831631a4ebc26d3baac370e2, type: 3}
+  prefab: {fileID: 7432178114080790150, guid: a0ae61d56f731b64b94b805ef29df7be, type: 3}
   cost: 480
   width: 4
   height: 4

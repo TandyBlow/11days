@@ -147,9 +147,11 @@ public class HudDirector : MonoBehaviour
         root.anchoredPosition = new Vector2(0f, -206f);
         float width = Mathf.Clamp(240f + text.Length * 26f, 400f, 960f);
         root.sizeDelta = new Vector2(width, 56f);
-        UiKit.AddImage(root, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.95f), false);
-        var label = UiKit.CreateText(root, "Text", text, 26f, Vector2.zero,
-            new Vector2(width - 40f, 40f), new Color(0.3f, 0.42f, 0.32f));
+        Image toastBg = UiKit.AddImage(root, TownSkin.Pill, Color.white, false);
+        toastBg.type = Image.Type.Sliced;
+        var label = UiKit.CreateText(root, "Text", text, 24f, Vector2.zero,
+            new Vector2(width - 40f, 40f), TownSkin.Text);
+        label.font = TownSkin.HeadingFont;
         label.enableWordWrapping = false;
         var group = root.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
@@ -210,20 +212,22 @@ public class HudDirector : MonoBehaviour
         card.pivot = new Vector2(0.5f, 1f);
         card.anchoredPosition = new Vector2(0f, -132f);
         card.sizeDelta = new Vector2(660f, 64f);
-        UiKit.AddImage(card, UiKit.PanelSprite, new Color(1f, 0.98f, 0.92f, 0.88f), false);
+        Image cardBg = UiKit.AddImage(card, TownSkin.Panel, Color.white, false);
+        cardBg.type = Image.Type.Sliced;
         var dot = UiKit.CreateRect("Dot", card);
         dot.anchorMin = new Vector2(0f, 0.5f);
         dot.anchorMax = new Vector2(0f, 0.5f);
         dot.anchoredPosition = new Vector2(32f, 0f);
         dot.sizeDelta = new Vector2(28f, 28f);
-        UiKit.AddImage(dot, UiKit.DotSprite, UiKit.Teal);
-        var mark = UiKit.CreateText(dot, "Mark", "!", 22f, new Vector2(0f, 1f),
-            new Vector2(24f, 24f), new Color(1f, 0.98f, 0.9f));
+        UiKit.AddImage(dot, UiKit.DotSprite, new Color(0.18f, 0.48f, 0.58f, 1f));
+        var mark = UiKit.CreateText(dot, "Mark", "!", 20f, new Vector2(0f, 1f),
+            new Vector2(24f, 24f), TownSkin.Text);
         mark.fontStyle = FontStyles.Bold;
         mark.enableWordWrapping = false;
 
-        objectiveText = UiKit.CreateText(card, "Text", "", 28f, new Vector2(18f, 0f),
-            new Vector2(600f, 56f), UiKit.Ink, TextAlignmentOptions.Left);
+        objectiveText = UiKit.CreateText(card, "Text", "", 24f, new Vector2(18f, 0f),
+            new Vector2(600f, 56f), TownSkin.Text, TextAlignmentOptions.Left);
+        objectiveText.font = TownSkin.HeadingFont;
         objectiveText.enableWordWrapping = false;
         objectiveCard = card.gameObject;
         UpdateObjective(true);
@@ -235,9 +239,11 @@ public class HudDirector : MonoBehaviour
 
         supplyRoot = UiKit.CreateRect("SupplyStrip", parent);
         supplyRoot.sizeDelta = new Vector2(620f, 40f);
-        UiKit.AddImage(supplyRoot, UiKit.PanelSprite, new Color(1f, 0.98f, 0.9f, 0.72f));
-        supplyText = UiKit.CreateText(supplyRoot, "Text", "", 21f, Vector2.zero,
-            new Vector2(596f, 34f), new Color(0.33f, 0.28f, 0.22f));
+        Image supplyBg = UiKit.AddImage(supplyRoot, TownSkin.Pill, Color.white);
+        supplyBg.type = Image.Type.Sliced;
+        supplyText = UiKit.CreateText(supplyRoot, "Text", "", 19f, Vector2.zero,
+            new Vector2(596f, 34f), TownSkin.Muted);
+        supplyText.font = TownSkin.HeadingFont;
         supplyText.enableWordWrapping = false;
         SetBottomCenter(supplyRoot, new Vector2(40f, 112f));
 
@@ -261,6 +267,15 @@ public class HudDirector : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+
+        if (FreeBuildMode.Active)
+        {
+            if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
+            if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
+            if (supplyRoot != null && supplyRoot.gameObject.activeSelf) supplyRoot.gameObject.SetActive(false);
+            if (focusRoot != null && focusRoot.gameObject.activeSelf) focusRoot.gameObject.SetActive(false);
+            return;
+        }
 
         // 第十日演出时让画面只留下岛和字幕
         if (gm.CurrentState == GameState.Finale)
@@ -322,7 +337,7 @@ public class HudDirector : MonoBehaviour
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Signed(flow.DemandPerMinute)}/分";
-        supplyText.color = new Color(0.33f, 0.28f, 0.22f);
+        supplyText.color = TownSkin.Muted;
         if (focusText != null)
         {
             focusText.text = gm.DawnChoicePending
@@ -366,7 +381,7 @@ public class HudDirector : MonoBehaviour
                 dailyHint = "今天有余量：多建住宅和商铺，记得手动收租、收获和补货";
             objectiveCard.SetActive(true);
             objectiveText.text = dailyHint;
-            objectiveText.color = new Color(0.32f, 0.28f, 0.22f);
+            objectiveText.color = TownSkin.Text;
             FitObjectiveCard();
             return;
         }
@@ -388,13 +403,14 @@ public class HudDirector : MonoBehaviour
             default: hint = "基础操作都会了。剩下的时间，看你想把岛变成什么样。"; break;
         }
         objectiveText.text = hint;
+        objectiveText.color = TownSkin.Text;
         FitObjectiveCard();
 
         if (stage == 3)
         {
             CancelInvoke(nameof(HideObjective));
             Invoke(nameof(HideObjective), 5f);
-            objectiveText.color = new Color(0.2f, 0.45f, 0.3f);
+            objectiveText.color = TownSkin.Good;
         }
     }
 
@@ -406,7 +422,7 @@ public class HudDirector : MonoBehaviour
         var card = (RectTransform)objectiveCard.transform;
         RectTransform parent = card.parent as RectTransform;
         float canvasWidth = parent != null ? parent.rect.width : 1920f;
-        float maxCardWidth = Mathf.Clamp(canvasWidth - 640f, 660f, 1400f);
+        float maxCardWidth = Mathf.Clamp(canvasWidth - 1010f, 620f, 900f);
         float maxTextWidth = Mathf.Max(200f, maxCardWidth - 84f);
 
         Vector2 unwrapped = objectiveText.GetPreferredValues();

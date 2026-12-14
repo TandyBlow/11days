@@ -9,20 +9,64 @@ public static class WashiSkin19
     public static void ApplyPanel(RectTransform panel)
     {
         if (panel == null) return;
-        UiTheme19.Theme19 t = UiTheme19.Active;
         var bg = panel.GetComponent<Image>();
         if (bg != null)
         {
-            bg.sprite = t.Panel;
+            bg.sprite = TownSkin.Panel;
             bg.type = Image.Type.Sliced;
             bg.color = Color.white;
         }
         Transform border = panel.Find(panel.name + "_Border");
         if (border != null) border.gameObject.SetActive(false);
 
-        foreach (Button b in panel.GetComponentsInChildren<Button>(true)) StyleButton(b, t);
-        foreach (Slider s in panel.GetComponentsInChildren<Slider>(true)) StyleSlider(s, t);
-        foreach (TMP_Text text in panel.GetComponentsInChildren<TMP_Text>(true)) text.color = t.Ink;
+        foreach (Button b in panel.GetComponentsInChildren<Button>(true))
+        {
+            var img = b.GetComponent<Image>();
+            if (img != null)
+            {
+                img.sprite = TownSkin.ButtonSprite;
+                img.type = Image.Type.Sliced;
+                img.color = Color.white;
+                img.pixelsPerUnitMultiplier = 1f;
+            }
+            var colors = b.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.16f, 1.2f, 1f);
+            colors.pressedColor = new Color(0.84f, 0.92f, 1f, 1f);
+            colors.disabledColor = new Color(0.62f, 0.62f, 0.62f, 0.55f);
+            colors.fadeDuration = 0.08f;
+            b.colors = colors;
+            foreach (TMP_Text label in b.GetComponentsInChildren<TMP_Text>(true))
+            {
+                label.color = TownSkin.Text;
+                label.font = TownSkin.HeadingFont;
+            }
+        }
+        foreach (Slider s in panel.GetComponentsInChildren<Slider>(true))
+        {
+            if (s.fillRect != null)
+            {
+                var fill = s.fillRect.GetComponent<Image>();
+                if (fill != null) fill.color = TownSkin.Accent;
+            }
+            if (s.handleRect != null)
+            {
+                var handle = s.handleRect.GetComponent<Image>();
+                if (handle != null) handle.color = Color.white;
+            }
+            Transform sbg = s.transform.Find("Background");
+            if (sbg != null)
+            {
+                var img = sbg.GetComponent<Image>();
+                if (img != null) img.color = new Color(0.62f, 0.88f, 1f, 0.28f);
+            }
+        }
+        foreach (TMP_Text text in panel.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (text.GetComponentInParent<Button>(true) != null) continue;
+            text.font = TownSkin.HeadingFont;
+            text.color = text.name == "Info" || text.name == "Hint" ? TownSkin.Muted : TownSkin.Text;
+        }
     }
 
     public static void ApplyMenu(Canvas canvas)

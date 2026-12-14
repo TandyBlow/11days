@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Decoration_01
   m_EditorClassIdentifier: 
   buildingName: "\u6811"
-  prefab: {fileID: 2563154261341243696, guid: ce40b9ade2bfd1e40b00778efeb83ce9, type: 3}
+  prefab: {fileID: 4188560977574648140, guid: 5edae875599609844849653f4bd51cd6, type: 3}
   cost: 600
   width: 2
   height: 2
@@ -26,3 +26,6 @@ MonoBehaviour:
   isTrueVersion: 0
   isSpecialReplacement: 0
   newGamePlusOnly: 0
+  doesNotBecomeTower: 0
+  towerRole: 0
+  windowAnchors: []

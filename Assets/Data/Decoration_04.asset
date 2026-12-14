@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
   m_Name: Decoration_04
-  m_EditorClassIdentifier:
-  buildingName: "瞭望塔"
-  prefab: {fileID: 2563154261341243696, guid: 708e6db119f04cc9a27ad118ec13a9b3, type: 3}
+  m_EditorClassIdentifier: 
+  buildingName: "\u77AD\u671B\u5854"
+  prefab: {fileID: 4348889243562349017, guid: 9b7bad00c22051b439e6b61492b225ad, type: 3}
   cost: 1600
   width: 4
   height: 4
@@ -28,3 +28,4 @@ MonoBehaviour:
   newGamePlusOnly: 0
   doesNotBecomeTower: 0
   towerRole: 1
+  windowAnchors: []

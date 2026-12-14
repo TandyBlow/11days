@@ -48,7 +48,7 @@ public class FountainController : MonoBehaviour
         if (fountain == null || fountain.sprite == null) return;
 
         Bounds b = fountain.sprite.bounds;
-        if (enableSpray) BuildSpray(new Vector3(b.center.x, b.center.y + b.extents.y * 0.66f, 0f));
+        if (enableSpray) BuildSpray(new Vector3(b.center.x, b.center.y, 0f));
         BuildRipples(new Vector3(b.center.x, b.center.y - b.extents.y * 0.23f, 0f));
     }
 

@@ -166,6 +166,12 @@ public class BuildMenuUI : MonoBehaviour
     // 主建设按钮调用的方法
     public void ToggleMenu()
     {
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Building)
+        {
+            CloseMenuIfOpen();
+            GameManager.Instance.RequestEnterNormalMode();
+            return;
+        }
         isMenuOpen = !isMenuOpen;
         IsAnyMenuOpen = isMenuOpen;
         if (isMenuOpen)
@@ -180,34 +186,22 @@ public class BuildMenuUI : MonoBehaviour
 
     private void OpenMenu()
     {
-        // 1. 先按琪拉立绘和建造按钮之间可用的宽度收窄面板
         buildMenuPanelRect.gameObject.SetActive(true);
-        ApplyAvailableWidth();
-
-        // 2. 设置菜单的高度并与建设按钮对齐，再把左边缘对齐到琪拉右侧
-        SetPanelPositionAndHeight();
-        AlignRightOfKira();
         BuildMenuSkin19.Apply(this);
+        openX = buildMenuPanelRect.anchoredPosition.x;
 
-        // 3. 默认选中并显示第一个选项卡的内容；第一天先推商业页，配合首个商铺目标
         if (tabs.Count > 0)
         {
             int defaultTab = GameManager.Instance != null && GameManager.Instance.day == 1
                              && GameManager.Instance.commercialBuiltCount == 0 && tabs.Count > 2
                 ? 2
                 : 0;
-            // 场景刚加载时监听器可能还没注册，isOn=true 不会触发 onValueChanged；
-            // 这里主动刷新一次，保证第一次打开菜单就有建筑卡
             tabs[defaultTab].Toggle.isOn = true;
             OnTabSelected(tabs[defaultTab]);
         }
 
-        // 3.5 列表填充后高度可能变化；按实际世界坐标再夹一次，低分辨率下也别切底
-        Canvas.ForceUpdateCanvases();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(buildMenuPanelRect);
-        ClampPanelToScreen();
+        BuildMenuSkin19.Apply(this);
 
-        // 4. 从屏幕外滑入
         if (animationCoroutine != null) StopCoroutine(animationCoroutine);
         float hiddenX = openX + HiddenOffset();
         buildMenuPanelRect.anchoredPosition = new Vector2(hiddenX, buildMenuPanelRect.anchoredPosition.y);
@@ -256,8 +250,7 @@ public class BuildMenuUI : MonoBehaviour
     /// <summary>从打开位置再往右移动多少本地单位才能完全出屏。</summary>
     private float HiddenOffset()
     {
-        float scale = Mathf.Max(0.0001f, buildMenuPanelRect.lossyScale.x);
-        return (Screen.width + 80f - kiraSafeWidth * CanvasScaleFactor()) / scale;
+        return buildMenuPanelRect.rect.width + 80f;
     }
 
     /// <summary>选中建筑/打开别的面板时把菜单收起来，避免两层 UI 叠在一起。</summary>

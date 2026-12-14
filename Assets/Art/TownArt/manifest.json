@@ -1,0 +1,721 @@
+{
+  "manifestVersion": 1,
+  "meta": {
+    "project": "11days_2 town art prototype (unified first pass)",
+    "outputDir": "D:/others/TapTapGameJam/11days_2/_simshots/town/art",
+    "spriteCount": 9,
+    "verification": {
+      "allFootprintVerified": true,
+      "maxCornerVerificationErrorPx": 0.001,
+      "maxProjectionErrorPx": 0.0002,
+      "anyCanvasEdgeTouch": false,
+      "anchorMatchesExpected": true,
+      "footprintOverlays": "lineup_grid.png + debug/<key>_footprint.png"
+    },
+    "canvas": {
+      "width": 1200,
+      "height": 1200
+    },
+    "anchorPx": [
+      600.0,
+      1150.0
+    ],
+    "ppu": 500,
+    "worldPerPixel": 0.002,
+    "cellSizeWorld": 0.2,
+    "projection": {
+      "type": "orthographic 2:1 dimetric, 45-degree rotated grid",
+      "cameraRotationEulerDeg": [
+        60,
+        0,
+        -45
+      ],
+      "orthoScale": 2.4,
+      "axisMapping": "+X right-and-up +26.565deg; +Y left-and-up -26.565deg; +Z vertical",
+      "footprintWorldFormula": "S = max(w,h) * cellSizeWorld = cells * 0.2",
+      "footprintDiamondWidthWorld": "S * sqrt(2)",
+      "footprintDiamondHalfWidthPx": "S * sqrt(2) / 2 * PPU",
+      "anchor": "projected footprint bottom vertex (-S/2,-S/2,0); pins canvas pixel (600,1150)"
+    },
+    "render": {
+      "engine": "Blender 5.3.1 Cycles (OptiX GPU)",
+      "samples": 48,
+      "denoise": true,
+      "resolution": [
+        1200,
+        1200
+      ],
+      "filmTransparent": true,
+      "colorMode": "RGBA 8-bit sRGB",
+      "viewTransform": "Standard",
+      "sunDirectionToLight": [
+        -0.52,
+        -0.26,
+        0.8
+      ],
+      "sunAngleDeg": 9.0,
+      "groundPlane": "none in sprite render; soft contact shadows added only in lineup sheets"
+    },
+    "measurement": {
+      "alphaThreshold": 8,
+      "extentCoordinates": "inclusive pixel indices, origin top-left",
+      "cornerVerification": "footprint corners recomputed from anchorPx + halfWidth checked against world_to_camera_view projection"
+    },
+    "lineup": {
+      "files": [
+        "lineup.png",
+        "lineup_grid.png"
+      ],
+      "canvas": [
+        4400,
+        992
+      ],
+      "scale": 0.6336,
+      "baselineY": 828,
+      "note": "all sprites share the same display scale (true relative scale); anchors aligned on baselineY",
+      "columns": [
+        {
+          "key": "Resident_01_01",
+          "anchorX": 310.23,
+          "colCenter": 309.92,
+          "colWidth": 475.84,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "Resident_02_01",
+          "anchorX": 830.07,
+          "colCenter": 829.75,
+          "colWidth": 475.84,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "Commercial_01_01",
+          "anchorX": 1290.98,
+          "colCenter": 1290.93,
+          "colWidth": 358.52,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "Commercial_02_01",
+          "anchorX": 1752.43,
+          "colCenter": 1752.11,
+          "colWidth": 475.84,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "Decoration_04_01",
+          "anchorX": 2213.24,
+          "colCenter": 2213.24,
+          "colWidth": 358.42,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "FarmLand_01_01",
+          "anchorX": 2615.66,
+          "colCenter": 2615.66,
+          "colWidth": 358.42,
+          "scaledHalfWidthPx": 179.21
+        },
+        {
+          "key": "Road_01_01",
+          "anchorX": 2987.77,
+          "colCenter": 2987.77,
+          "colWidth": 297.79,
+          "scaledHalfWidthPx": 89.6
+        },
+        {
+          "key": "Decoration_01_01",
+          "anchorX": 3375.18,
+          "colCenter": 3373.91,
+          "colWidth": 386.5,
+          "scaledHalfWidthPx": 89.6
+        },
+        {
+          "key": "Decoration_02_01",
+          "anchorX": 3969.58,
+          "colCenter": 3969.58,
+          "colWidth": 716.84,
+          "scaledHalfWidthPx": 358.42
+        }
+      ]
+    }
+  },
+  "sprites": [
+    {
+      "sprite": "Resident_01_01",
+      "key": "Resident_01_01",
+      "name": "Resident_01_01",
+      "nameEn": "Cottage",
+      "nameZh": "平房",
+      "file": "Sprite_Resident_01_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 224,
+        "top": 246,
+        "right": 975,
+        "bottom": 1165,
+        "width": 752,
+        "height": 920
+      },
+      "visualTopPx": 246,
+      "visualLeftPx": 224,
+      "visualRightPx": 975,
+      "visualBottomPx": 1165,
+      "nonTransparentPixels": 434201,
+      "alphaCoveragePercent": 30.153,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Resident_01_01_footprint.png"
+    },
+    {
+      "sprite": "Resident_02_01",
+      "key": "Resident_02_01",
+      "name": "Resident_02_01",
+      "nameEn": "Stilt House",
+      "nameZh": "高脚屋",
+      "file": "Sprite_Resident_02_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 224,
+        "top": 79,
+        "right": 975,
+        "bottom": 1139,
+        "width": 752,
+        "height": 1061
+      },
+      "visualTopPx": 79,
+      "visualLeftPx": 224,
+      "visualRightPx": 975,
+      "visualBottomPx": 1139,
+      "nonTransparentPixels": 490963,
+      "alphaCoveragePercent": 34.095,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Resident_02_01_footprint.png"
+    },
+    {
+      "sprite": "Commercial_01_01",
+      "key": "Commercial_01_01",
+      "name": "Commercial_01_01",
+      "nameEn": "Market Stall",
+      "nameZh": "小摊铺",
+      "file": "Sprite_Commercial_01_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 317,
+        "top": 553,
+        "right": 882,
+        "bottom": 1143,
+        "width": 566,
+        "height": 591
+      },
+      "visualTopPx": 553,
+      "visualLeftPx": 317,
+      "visualRightPx": 882,
+      "visualBottomPx": 1143,
+      "nonTransparentPixels": 225607,
+      "alphaCoveragePercent": 15.667,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Commercial_01_01_footprint.png"
+    },
+    {
+      "sprite": "Commercial_02_01",
+      "key": "Commercial_02_01",
+      "name": "Commercial_02_01",
+      "nameEn": "Brick & Plaster Shop",
+      "nameZh": "砖石杂货铺",
+      "file": "Sprite_Commercial_02_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 224,
+        "top": 51,
+        "right": 975,
+        "bottom": 1165,
+        "width": 752,
+        "height": 1115
+      },
+      "visualTopPx": 51,
+      "visualLeftPx": 224,
+      "visualRightPx": 975,
+      "visualBottomPx": 1165,
+      "nonTransparentPixels": 573477,
+      "alphaCoveragePercent": 39.825,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Commercial_02_01_footprint.png"
+    },
+    {
+      "sprite": "Decoration_04_01",
+      "key": "Decoration_04_01",
+      "name": "Decoration_04_01",
+      "nameEn": "Watchtower",
+      "nameZh": "瞭望塔",
+      "file": "Sprite_Decoration_04_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 328,
+        "top": 60,
+        "right": 871,
+        "bottom": 1135,
+        "width": 544,
+        "height": 1076
+      },
+      "visualTopPx": 60,
+      "visualLeftPx": 328,
+      "visualRightPx": 871,
+      "visualBottomPx": 1135,
+      "nonTransparentPixels": 316502,
+      "alphaCoveragePercent": 21.979,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Decoration_04_01_footprint.png"
+    },
+    {
+      "sprite": "FarmLand_01_01",
+      "key": "FarmLand_01_01",
+      "name": "FarmLand_01_01",
+      "nameEn": "Farmland",
+      "nameZh": "耕地",
+      "file": "Sprite_FarmLand_01_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        4,
+        4
+      ],
+      "footprint": "4x4",
+      "footprintWorld": 0.8,
+      "footprintDiamondHalfWidthPx": 282.843,
+      "footprintDiamondWidthPx": 565.686,
+      "footprintDiamondWidthWorld": 1.13137,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          882.843,
+          1008.579
+        ],
+        "top": [
+          600.0,
+          867.157
+        ],
+        "left": [
+          317.157,
+          1008.579
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 318,
+        "top": 774,
+        "right": 881,
+        "bottom": 1141,
+        "width": 564,
+        "height": 368
+      },
+      "visualTopPx": 774,
+      "visualLeftPx": 318,
+      "visualRightPx": 881,
+      "visualBottomPx": 1141,
+      "nonTransparentPixels": 116046,
+      "alphaCoveragePercent": 8.059,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/FarmLand_01_01_footprint.png"
+    },
+    {
+      "sprite": "Road_01_01",
+      "key": "Road_01_01",
+      "name": "Road_01_01",
+      "nameEn": "Cobblestone Road",
+      "nameZh": "石板路",
+      "file": "Sprite_Road_01_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        2,
+        2
+      ],
+      "footprint": "2x2",
+      "footprintWorld": 0.4,
+      "footprintDiamondHalfWidthPx": 141.421,
+      "footprintDiamondWidthPx": 282.842,
+      "footprintDiamondWidthWorld": 0.56568,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          741.421,
+          1079.289
+        ],
+        "top": [
+          600.0,
+          1008.579
+        ],
+        "left": [
+          458.579,
+          1079.289
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 459,
+        "top": 989,
+        "right": 740,
+        "bottom": 1148,
+        "width": 282,
+        "height": 160
+      },
+      "visualTopPx": 989,
+      "visualLeftPx": 459,
+      "visualRightPx": 740,
+      "visualBottomPx": 1148,
+      "nonTransparentPixels": 25690,
+      "alphaCoveragePercent": 1.784,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0001,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Road_01_01_footprint.png"
+    },
+    {
+      "sprite": "Decoration_01_01",
+      "key": "Decoration_01_01",
+      "name": "Decoration_01_01",
+      "nameEn": "Lush Tree",
+      "nameZh": "圆冠树",
+      "file": "Sprite_Decoration_01_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        2,
+        2
+      ],
+      "footprint": "2x2",
+      "footprintWorld": 0.4,
+      "footprintDiamondHalfWidthPx": 141.421,
+      "footprintDiamondWidthPx": 282.842,
+      "footprintDiamondWidthWorld": 0.56568,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          741.421,
+          1079.289
+        ],
+        "top": [
+          600.0,
+          1008.579
+        ],
+        "left": [
+          458.579,
+          1079.289
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 293,
+        "top": 371,
+        "right": 903,
+        "bottom": 1115,
+        "width": 611,
+        "height": 745
+      },
+      "visualTopPx": 371,
+      "visualLeftPx": 293,
+      "visualRightPx": 903,
+      "visualBottomPx": 1115,
+      "nonTransparentPixels": 253610,
+      "alphaCoveragePercent": 17.612,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0001,
+      "cornerVerificationMaxErrorPx": 0.0005,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Decoration_01_01_footprint.png"
+    },
+    {
+      "sprite": "Decoration_02_01",
+      "key": "Decoration_02_01",
+      "name": "Decoration_02_01",
+      "nameEn": "Stone Fountain",
+      "nameZh": "石泉",
+      "file": "Sprite_Decoration_02_01.png",
+      "canvasW": 1200,
+      "canvasH": 1200,
+      "canvas": {
+        "width": 1200,
+        "height": 1200
+      },
+      "anchorPx": [
+        600.0,
+        1150.0
+      ],
+      "footprintCells": [
+        8,
+        8
+      ],
+      "footprint": "8x8",
+      "footprintWorld": 1.6,
+      "footprintDiamondHalfWidthPx": 565.685,
+      "footprintDiamondWidthPx": 1131.37,
+      "footprintDiamondWidthWorld": 2.26274,
+      "footprintCornersPx": {
+        "bottom": [
+          600.0,
+          1150.0
+        ],
+        "right": [
+          1165.685,
+          867.157
+        ],
+        "top": [
+          600.0,
+          584.314
+        ],
+        "left": [
+          34.315,
+          867.157
+        ]
+      },
+      "visualExtentsPx": {
+        "left": 37,
+        "top": 483,
+        "right": 1162,
+        "bottom": 1139,
+        "width": 1126,
+        "height": 657
+      },
+      "visualTopPx": 483,
+      "visualLeftPx": 37,
+      "visualRightPx": 1162,
+      "visualBottomPx": 1139,
+      "nonTransparentPixels": 392783,
+      "alphaCoveragePercent": 27.277,
+      "touchesCanvasEdge": false,
+      "projectionMaxErrorPx": 0.0002,
+      "cornerVerificationMaxErrorPx": 0.001,
+      "footprintVerified": true,
+      "debugOverlay": "debug/Decoration_02_01_footprint.png"
+    }
+  ]
+}

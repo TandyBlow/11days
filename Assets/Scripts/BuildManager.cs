@@ -1,6 +1,7 @@
 // BuildManager.cs
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TMPro;
 using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
@@ -35,14 +36,64 @@ public class BuildManager : MonoBehaviour
     private bool isInBuildMode = false;
     private BuildingData selectedBuilding;
     public bool InBuildMode => isInBuildMode;
-    public bool InteractionActive => isInBuildMode || isInDemolishMode;
+    public bool IsInMoveMode => isInMoveMode;
+    public bool InteractionActive => isInBuildMode || isInDemolishMode || isInMoveMode || carried != null;
+    public bool PrimaryPointerCaptured => InteractionActive;
     public BuildingData SelectedBuilding => selectedBuilding;
     public bool HasPreview => previewObject != null;
+    public bool PreviewCanBuild { get; private set; }
+    public string PreviewDenyReason { get; private set; }
+    public Vector2Int PreviewCell => previewPosition;
+    public bool CanUndo => undoStack.Count > 0;
+    public bool CanRedo => redoStack.Count > 0;
+    public bool CanClearIsland => grid != null && grid.GetAllPlacedObjects().Count > 0;
+    public bool IsCarrying => carried != null;
 
     private GameObject previewObject; // 用于存放半透明的预览建筑
     private Vector2Int previewPosition; // 预览建筑所在的网格坐标
     private SpriteRenderer previewRenderer; // 预览建筑的SpriteRenderer，方便修改颜色
     private float denyFlash;
+
+    private const int UndoLimit = 30;
+    private readonly List<LayoutSnapshot> undoStack = new List<LayoutSnapshot>();
+    private readonly List<LayoutSnapshot> redoStack = new List<LayoutSnapshot>();
+
+    private bool isDraggingRoad;
+    private bool roadDragUndoPushed;
+    private bool roadDragChanged;
+
+    private bool isInMoveMode;
+    private CarriedBuilding carried;
+    private bool demolishPointerDown;
+    private Vector2 demolishPointerDownPos;
+    private BuildingInstance lastDraggedDemolish;
+    private readonly HashSet<BuildingInstance> occluders = new HashSet<BuildingInstance>();
+    private RectTransform hintRoot;
+    private TextMeshProUGUI hintText;
+
+    private class CarriedBuilding
+    {
+        public BuildingInstance instance;
+        public PlacedObject placed;
+        public int originX;
+        public int originY;
+        public Vector2Int grabCell;
+        public Vector2Int targetCell;
+        public LayoutSnapshot before;
+        public Color rendererColor;
+        public int sortingOrder;
+        public Collider[] colliders;
+        public bool[] colliderEnabled;
+        public BuildingBurnFlicker flicker;
+    }
+
+    private struct LayoutSnapshot
+    {
+        public List<BuildingSaveData> buildings;
+        public int money;
+        public int goods;
+    }
+
 
     private GameObject[,] gridVisualArray;
     private List<Vector2Int> highlightedCells;
@@ -98,6 +149,7 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
+        PushUndoSnapshot();
         GameManager.Instance.AddMoney(-replacementCost);
         GameManager.Instance.totalBuildSpend += replacementCost;
 
@@ -124,7 +176,7 @@ public class BuildManager : MonoBehaviour
         FeedbackFx.Shake(0.07f, 0.35f);
 
         GameManager.Instance.RequestEnterNormalMode();
-        GameManager.Instance.SaveGameState();
+        SaveCurrentStateNow();
     }
 
 
@@ -138,16 +190,784 @@ public class BuildManager : MonoBehaviour
         GameManager.OnGameStateChanged -= HandleGameStateChange;
     }
 
+    private Vector2Int roadDragStartCell;
+    private Vector2Int roadDragTargetCell;
+    private BuildingInstance moveHover;
+
     private void Update()
     {
         if (denyFlash > 0f) denyFlash -= Time.deltaTime;
-        if (!isInBuildMode) return;
+        HandleUndoRedoKeys();
+        if (!InteractionActive && GameManager.Instance != null
+            && GameManager.Instance.CurrentState == GameState.Normal
+            && Input.GetKeyDown(KeyCode.M) && !GroundPicker.IsPointerOverUi())
+            ToggleMoveMode();
+        if (isInBuildMode) UpdateBuildModeInput();
+        else if (isInDemolishMode) UpdateDemolishInput();
+        else if (isInMoveMode) UpdateMoveInput();
+        UpdateHintFollow();
+    }
 
-        // 桌面：虚影一直跟着光标，点一下就能落地
-        if (Input.mousePresent)
+    private void HandleUndoRedoKeys()
+    {
+        if (Time.timeScale <= 0f || GameManager.Instance == null) return;
+        if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)
+              || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand))) return;
+        if (Input.GetKeyDown(KeyCode.Z))
         {
-            UpdatePreviewFollowPointer();
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) Redo();
+            else Undo();
         }
+        else if (Input.GetKeyDown(KeyCode.Y))
+        {
+            Redo();
+        }
+    }
+
+    private static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+
+    private void UpdateBuildModeInput()
+    {
+        if (selectedBuilding == null) return;
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        {
+            CancelBuildInteraction();
+            return;
+        }
+        if (!isDraggingRoad) UpdateBuildPreview();
+        if (GroundPicker.IsPointerOverUi())
+        {
+            if (isDraggingRoad) EndRoadDrag();
+            return;
+        }
+        if (!isDraggingRoad && Input.GetMouseButtonDown(0))
+        {
+            if (selectedBuilding.buildingType == BuildingType.Road) BeginRoadDrag();
+            else ConfirmPreviewPlacement(ShiftHeld);
+        }
+        else if (isDraggingRoad)
+        {
+            if (Input.GetMouseButtonUp(0)) EndRoadDrag();
+            else if (Input.GetMouseButton(0)) ContinueRoadDrag();
+        }
+    }
+
+    private void CancelBuildInteraction()
+    {
+        if (isDraggingRoad) EndRoadDrag();
+        GameManager.Instance?.RequestEnterNormalMode();
+    }
+
+    private void UpdateBuildPreview()
+    {
+        if (selectedBuilding == null) return;
+        Camera cam = Camera.main;
+        Vector3 ground = Vector3.zero;
+        if (cam == null || GroundPicker.IsPointerOverUi()
+            || !GroundPicker.TryScreenToGround(cam, Input.mousePosition, out ground))
+        {
+            HidePreviewAndHint();
+            return;
+        }
+
+        grid.GetXY(ground, out int x, out int y);
+        previewPosition = new Vector2Int(x, y);
+        bool inside = InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height);
+        if (previewObject == null) CreatePreview(x, y);
+        else previewObject.transform.position = grid.GetWorldPosition(x, y);
+        SetPreviewVisible(inside);
+
+        if (!inside)
+        {
+            ClearHighlights();
+            ClearOccluders();
+            PreviewCanBuild = false;
+            PreviewDenyReason = "超出地图范围";
+            TintPreview(false);
+            ShowHint(PreviewDenyReason, true);
+            return;
+        }
+
+        bool canBuild = CanBuildSelectedAt(x, y);
+        PreviewCanBuild = canBuild;
+        PreviewDenyReason = canBuild ? null : BuildDenyReasonFor(x, y, selectedBuilding.width, selectedBuilding.height);
+        TintPreview(canBuild);
+        UpdatePlacementHighlight(x, y, selectedBuilding.width, selectedBuilding.height);
+        UpdateOccludersAt(x, y, selectedBuilding.width, selectedBuilding.height, null);
+        if (canBuild) HideHint();
+        else ShowHint(PreviewDenyReason, true);
+    }
+
+    private bool CanBuildSelectedAt(int x, int y)
+    {
+        if (selectedBuilding == null || !InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
+        if (!grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
+        if (FreeBuildMode.Active) return true;
+        return GameManager.Instance != null && GameManager.Instance.money >= GameManager.Instance.GetBuildCost(selectedBuilding);
+    }
+
+    private bool InsideGrid(int x, int y, int w, int h)
+    {
+        return x >= 0 && y >= 0 && x + w <= gridWidth && y + h <= gridHeight;
+    }
+
+    private void ConfirmPreviewPlacement(bool continuous)
+    {
+        if (selectedBuilding == null) { return; }
+        if (!PreviewCanBuild || previewObject == null)
+        {
+            DenyAtPreview();
+            return;
+        }
+        Vector2Int at = previewPosition;
+        PlaceBuildingInternal(at.x, at.y, continuous, true, true);
+    }
+
+    private void DenyAtPreview()
+    {
+        Vector3 at = grid != null ? grid.GetWorldPosition(previewPosition.x, previewPosition.y) : Vector3.zero;
+        string reason = string.IsNullOrEmpty(PreviewDenyReason) ? BuildDenyReasonFor(previewPosition.x, previewPosition.y, selectedBuilding != null ? selectedBuilding.width : 1, selectedBuilding != null ? selectedBuilding.height : 1) : PreviewDenyReason;
+        FeedbackFx.Popup(at + Vector3.up * 0.35f, reason, new Color(1f, 0.62f, 0.45f));
+        ShowHint(reason, true);
+        DenyBuild();
+    }
+
+    private void HidePreviewAndHint()
+    {
+        SetPreviewVisible(false);
+        ClearHighlights();
+        ClearOccluders();
+        HideHint();
+    }
+
+    private void UpdatePlacementHighlight(int startX, int startY, int width, int height)
+    {
+        ClearHighlights();
+        Color legal = new Color(0.15f, 0.95f, 0.45f, 0.8f);
+        Color illegal = denyFlash > 0f ? new Color(1f, 0.1f, 0.05f, 1f) : new Color(1f, 0.16f, 0.1f, 0.8f);
+        for (int dx = 0; dx < width; dx++)
+        {
+            for (int dy = 0; dy < height; dy++)
+            {
+                int cx = startX + dx;
+                int cy = startY + dy;
+                if (cx < 0 || cy < 0 || cx >= gridWidth || cy >= gridHeight) continue;
+                GameObject visual = gridVisualArray != null ? gridVisualArray[cx, cy] : null;
+                if (visual == null) continue;
+                GridObject cell = grid.GetGridObject(cx, cy);
+                bool ok = cell != null && cell.CanBuild();
+                SpriteRenderer sr = visual.GetComponent<SpriteRenderer>();
+                if (sr != null) sr.color = ok ? legal : illegal;
+                highlightedCells.Add(new Vector2Int(cx, cy));
+            }
+        }
+    }
+
+    private void UpdateOccludersAt(int startX, int startY, int width, int height, BuildingInstance exclude)
+    {
+        var wanted = new HashSet<BuildingInstance>();
+        if (grid != null && InsideGrid(startX, startY, width, height))
+        {
+            Vector3 p0 = grid.GetWorldPosition(startX, startY);
+            Vector3 p1 = grid.GetWorldPosition(startX + width, startY);
+            Vector3 p2 = grid.GetWorldPosition(startX + width, startY + height);
+            Vector3 p3 = grid.GetWorldPosition(startX, startY + height);
+            Vector3 center = (p0 + p1 + p2 + p3) * 0.25f;
+            foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+            {
+                BuildingInstance inst = placed != null ? placed.GetInstance() : null;
+                if (inst == null || inst == exclude) continue;
+                SpriteRenderer sr = inst.GetComponent<SpriteRenderer>();
+                if (sr == null || sr.sprite == null) continue;
+                Bounds b = sr.bounds;
+                if (OverlapsPoint(b, center) || OverlapsPoint(b, p0) || OverlapsPoint(b, p1)
+                    || OverlapsPoint(b, p2) || OverlapsPoint(b, p3))
+                    wanted.Add(inst);
+            }
+        }
+        if (occluders.Count > 0)
+        {
+            var remove = new List<BuildingInstance>();
+            foreach (BuildingInstance inst in occluders) if (!wanted.Contains(inst)) remove.Add(inst);
+            foreach (BuildingInstance inst in remove)
+            {
+                if (inst != null && inst.TryGetComponent(out BuildingFade fade)) fade.SetOccluder(false);
+                occluders.Remove(inst);
+            }
+        }
+        foreach (BuildingInstance inst in wanted)
+        {
+            if (occluders.Contains(inst)) continue;
+            if (inst.TryGetComponent(out BuildingFade fade)) fade.SetOccluder(true);
+            occluders.Add(inst);
+        }
+    }
+
+    private static bool OverlapsPoint(Bounds b, Vector3 p)
+    {
+        return p.x >= b.min.x && p.x <= b.max.x && p.y >= b.min.y && p.y <= b.max.y;
+    }
+
+    private void ClearOccluders()
+    {
+        foreach (BuildingInstance inst in occluders)
+            if (inst != null && inst.TryGetComponent(out BuildingFade fade)) fade.SetOccluder(false);
+        occluders.Clear();
+    }
+
+    private void BeginRoadDrag()
+    {
+        if (selectedBuilding == null) return;
+        if (!PreviewCanBuild) { DenyAtPreview(); return; }
+        isDraggingRoad = true;
+        roadDragUndoPushed = false;
+        roadDragChanged = false;
+        roadDragStartCell = previewPosition;
+        roadDragTargetCell = previewPosition;
+        SetPreviewVisible(false);
+        TryPlaceRoadAt(previewPosition.x, previewPosition.y);
+    }
+
+    private void ContinueRoadDrag()
+    {
+        if (selectedBuilding == null || selectedBuilding.buildingType != BuildingType.Road) return;
+        Camera cam = Camera.main;
+        Vector3 ground = Vector3.zero;
+        if (cam == null || GroundPicker.IsPointerOverUi()
+            || !GroundPicker.TryScreenToGround(cam, Input.mousePosition, out ground)) return;
+        grid.GetXY(ground, out int cx, out int cy);
+        int w = Mathf.Max(1, selectedBuilding.width);
+        int h = Mathf.Max(1, selectedBuilding.height);
+        int nx = Mathf.RoundToInt((cx - roadDragStartCell.x) / (float)w);
+        int ny = Mathf.RoundToInt((cy - roadDragStartCell.y) / (float)h);
+        if (Mathf.Abs(nx) >= Mathf.Abs(ny)) ny = 0;
+        else nx = 0;
+        Vector2Int target = new Vector2Int(roadDragStartCell.x + nx * w, roadDragStartCell.y + ny * h);
+        if (target == roadDragTargetCell) return;
+        roadDragTargetCell = target;
+        int steps = Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny));
+        for (int i = 1; i <= steps; i++)
+        {
+            int tx = roadDragStartCell.x + Mathf.RoundToInt(nx * i / (float)steps) * w;
+            int ty = roadDragStartCell.y + Mathf.RoundToInt(ny * i / (float)steps) * h;
+            TryPlaceRoadAt(tx, ty);
+        }
+    }
+
+    private bool TryPlaceRoadAt(int x, int y)
+    {
+        if (selectedBuilding == null) return false;
+        int w = selectedBuilding.width;
+        int h = selectedBuilding.height;
+        if (!InsideGrid(x, y, w, h) || !grid.CanBuildArea(x, y, w, h)) return false;
+        if (!FreeBuildMode.Active && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding)) return false;
+        if (!roadDragUndoPushed)
+        {
+            PushUndoSnapshot();
+            roadDragUndoPushed = true;
+        }
+        PlaceBuildingInternal(x, y, true, false, false);
+        roadDragChanged = true;
+        return true;
+    }
+
+    private void EndRoadDrag()
+    {
+        if (!isDraggingRoad) return;
+        isDraggingRoad = false;
+        if (roadDragChanged) SaveCurrentStateNow();
+        roadDragChanged = false;
+        roadDragUndoPushed = false;
+        if (isInBuildMode && selectedBuilding != null && previewObject != null)
+            UpdateBuildPreview();
+    }
+
+    private void UpdateDemolishInput()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        {
+            ExitDemolishMode();
+            return;
+        }
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Normal)
+        {
+            ExitDemolishMode();
+            return;
+        }
+        bool overUi = GroundPicker.IsPointerOverUi();
+        BuildingInstance hover = overUi ? null : PickBuildingAtScreen(Input.mousePosition);
+        if (Input.GetMouseButtonDown(0) && !overUi)
+        {
+            demolishPointerDown = true;
+            demolishPointerDownPos = Input.mousePosition;
+            lastDraggedDemolish = null;
+            Vector3 ground = Vector3.zero;
+            if (hover != null && GroundPicker.TryScreenToGround(Camera.main, Input.mousePosition, out ground))
+                HandleTapInDemolishMode(ground, hover);
+        }
+        if (demolishPointerDown && Input.GetMouseButton(0) && hover != null
+            && ((Vector2)Input.mousePosition - demolishPointerDownPos).sqrMagnitude > 64f
+            && hover != lastDraggedDemolish)
+        {
+            PlacedObject po = ResolvePlacedObject(hover);
+            if (po != null && po != demolishCandidate)
+            {
+                ClearDemolishCandidate();
+                Demolish(po);
+                lastDraggedDemolish = hover;
+            }
+        }
+        if (Input.GetMouseButtonUp(0))
+        {
+            demolishPointerDown = false;
+            lastDraggedDemolish = null;
+        }
+    }
+
+    public void ToggleMoveMode()
+    {
+        if (isInMoveMode) ExitMoveMode();
+        else EnterMoveMode();
+    }
+
+    public void EnterMoveMode()
+    {
+        if (GameManager.Instance == null) return;
+        if (GameManager.Instance.CurrentState == GameState.Building)
+            GameManager.Instance.RequestEnterNormalMode();
+        if (GameManager.Instance.CurrentState != GameState.Normal) return;
+        if (isInDemolishMode) ExitDemolishMode();
+        DestroyPreview();
+        isInMoveMode = true;
+        ShowGridVisual();
+        HudDirector.Toast("移动模式：拖动建筑到新位置 · 右键/ESC 退出");
+    }
+
+    public void ExitMoveMode()
+    {
+        if (carried != null) CancelCarryInternal(true);
+        if (moveHover != null && moveHover.TryGetComponent(out BuildingFade hoverFade)) hoverFade.SetHovered(false);
+        moveHover = null;
+        bool wasMove = isInMoveMode;
+        isInMoveMode = false;
+        ClearHighlights();
+        ClearOccluders();
+        HideHint();
+        if (wasMove && !isInBuildMode) HideGridVisual();
+    }
+
+    private void UpdateMoveInput()
+    {
+        if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Normal)
+        {
+            ExitMoveMode();
+            return;
+        }
+        if (carried == null)
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+            {
+                ExitMoveMode();
+                return;
+            }
+            bool overUi = GroundPicker.IsPointerOverUi();
+            BuildingInstance hover = overUi ? null : PickBuildingAtScreen(Input.mousePosition);
+            if (hover != moveHover)
+            {
+                if (moveHover != null && moveHover.TryGetComponent(out BuildingFade oldFade)) oldFade.SetHovered(false);
+                moveHover = hover;
+                if (moveHover != null && moveHover.TryGetComponent(out BuildingFade newFade)) newFade.SetHovered(true);
+            }
+            if (Input.GetMouseButtonDown(0) && !overUi && hover != null) BeginCarry(hover);
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(1))
+        {
+            CancelCarryInternal(true);
+            ExitMoveMode();
+            return;
+        }
+        UpdateCarryPreview();
+        if (Input.GetMouseButtonUp(0))
+        {
+            bool moved = carried.targetCell.x != carried.originX || carried.targetCell.y != carried.originY;
+            if (moved && PreviewCanBuild) CommitCarry();
+            else
+            {
+                CancelCarryInternal(true);
+                ExitMoveMode();
+            }
+        }
+    }
+
+    private void BeginCarry(BuildingInstance instance)
+    {
+        if (instance == null || grid == null) return;
+        BuildingData data = instance.GetBuildingData();
+        PlacedObject placed = ResolvePlacedObject(instance);
+        if (data == null || placed == null) return;
+        bool freeBuild = FreeBuildMode.Active;
+        if (!freeBuild && ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement))
+        {
+            AudioManager.PlaySfx("error", 0.7f);
+            FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.4f, "不能移动这栋建筑", new Color(1f, 0.62f, 0.5f));
+            return;
+        }
+        Vector3 ground = Vector3.zero;
+        if (Camera.main == null || !GroundPicker.TryScreenToGround(Camera.main, Input.mousePosition, out ground)) return;
+        grid.GetXY(ground, out int cx, out int cy);
+        if (moveHover != null && moveHover.TryGetComponent(out BuildingFade hoverFade)) hoverFade.SetHovered(false);
+        moveHover = null;
+
+        CarriedBuilding c = new CarriedBuilding
+        {
+            instance = instance,
+            placed = placed,
+            originX = placed.GetOriginX(),
+            originY = placed.GetOriginY(),
+            grabCell = new Vector2Int(cx, cy),
+            targetCell = new Vector2Int(placed.GetOriginX(), placed.GetOriginY()),
+            before = CaptureSnapshot()
+        };
+        SpriteRenderer sr = instance.GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            c.rendererColor = sr.color;
+            c.sortingOrder = sr.sortingOrder;
+        }
+        c.colliders = instance.GetComponentsInChildren<Collider>(true);
+        c.colliderEnabled = new bool[c.colliders.Length];
+        for (int i = 0; i < c.colliders.Length; i++)
+        {
+            c.colliderEnabled[i] = c.colliders[i].enabled;
+            c.colliders[i].enabled = false;
+        }
+        c.flicker = instance.GetComponent<BuildingBurnFlicker>();
+        if (c.flicker != null) c.flicker.enabled = false;
+        grid.ClearObjectArea(c.originX, c.originY, data.width, data.height);
+        carried = c;
+        UpdateCarryPreview();
+    }
+
+    private void UpdateCarryPreview()
+    {
+        if (carried == null) return;
+        BuildingData data = carried.instance.GetBuildingData();
+        Camera cam = Camera.main;
+        Vector3 ground = Vector3.zero;
+        if (cam == null || GroundPicker.IsPointerOverUi()
+            || !GroundPicker.TryScreenToGround(cam, Input.mousePosition, out ground))
+        {
+            PreviewCanBuild = false;
+            PreviewDenyReason = "移动光标到地面";
+            ApplyCarryTint(false);
+            HideHint();
+            return;
+        }
+        grid.GetXY(ground, out int cx, out int cy);
+        int tx = cx + (carried.originX - carried.grabCell.x);
+        int ty = cy + (carried.originY - carried.grabCell.y);
+        carried.targetCell = new Vector2Int(tx, ty);
+        carried.instance.transform.position = grid.GetWorldPosition(tx, ty);
+        SpriteRenderer sr = carried.instance.GetComponent<SpriteRenderer>();
+        if (sr != null) sr.sortingOrder = 60000;
+
+        bool valid = InsideGrid(tx, ty, data.width, data.height)
+                     && grid.CanBuildArea(tx, ty, data.width, data.height);
+        PreviewCanBuild = valid;
+        PreviewDenyReason = valid ? null : BuildDenyReasonFor(tx, ty, data.width, data.height);
+        ApplyCarryTint(valid);
+        UpdatePlacementHighlight(tx, ty, data.width, data.height);
+        UpdateOccludersAt(tx, ty, data.width, data.height, carried.instance);
+        if (valid) HideHint();
+        else ShowHint(PreviewDenyReason, true);
+    }
+
+    private void ApplyCarryTint(bool valid)
+    {
+        if (carried == null) return;
+        SpriteRenderer sr = carried.instance.GetComponent<SpriteRenderer>();
+        if (sr == null) return;
+        sr.color = valid ? new Color(1f, 1f, 1f, 0.8f) : new Color(1f, 0.55f, 0.5f, 0.68f);
+    }
+
+    private void RestoreCarriedVisual(CarriedBuilding c)
+    {
+        if (c == null || c.instance == null) return;
+        SpriteRenderer sr = c.instance.GetComponent<SpriteRenderer>();
+        if (sr != null)
+        {
+            sr.color = c.rendererColor;
+            sr.sortingOrder = c.sortingOrder;
+        }
+        if (c.colliders != null)
+        {
+            for (int i = 0; i < c.colliders.Length; i++)
+                if (c.colliders[i] != null) c.colliders[i].enabled = c.colliderEnabled[i];
+        }
+        if (c.flicker != null) c.flicker.enabled = true;
+    }
+
+    private void CommitCarry()
+    {
+        if (carried == null) return;
+        CarriedBuilding c = carried;
+        BuildingData data = c.instance.GetBuildingData();
+        carried = null;
+        Vector2Int target = c.targetCell;
+        PushExistingUndoSnapshot(c.before);
+        c.instance.transform.position = grid.GetWorldPosition(target.x, target.y);
+        c.instance.transform.rotation = Quaternion.identity;
+        grid.PlaceObjectOnArea(target.x, target.y, data.width, data.height,
+            new PlacedObject(data, target.x, target.y, c.instance));
+        RestoreCarriedVisual(c);
+        c.instance.UpdateRoadConnectionStatus();
+        if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
+        NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
+        NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+        EconomyMath.InvalidateLocalDemand();
+        GameManager.Instance?.RecalculatePopulation();
+        AudioManager.PlaySfx("build", 0.8f, 1.02f);
+        FeedbackFx.Crystal(c.instance.transform.position + Vector3.up * 0.25f,
+            new Color(0.82f, 0.95f, 0.9f, 0.9f), 7, 0.6f);
+        SaveCurrentStateNow();
+        ClearHighlights();
+        HideHint();
+        ClearOccluders();
+        isInMoveMode = false;
+        HideGridVisual();
+    }
+
+    private void CancelCarryInternal(bool restore)
+    {
+        if (carried == null) return;
+        CarriedBuilding c = carried;
+        BuildingData data = c.instance.GetBuildingData();
+        carried = null;
+        if (restore && data != null && grid != null)
+        {
+            c.instance.transform.position = grid.GetWorldPosition(c.originX, c.originY);
+            c.instance.transform.rotation = Quaternion.identity;
+            grid.PlaceObjectOnArea(c.originX, c.originY, data.width, data.height,
+                new PlacedObject(data, c.originX, c.originY, c.instance));
+            RestoreCarriedVisual(c);
+            c.instance.UpdateRoadConnectionStatus();
+            if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
+            NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+            EconomyMath.InvalidateLocalDemand();
+            GameManager.Instance?.RecalculatePopulation();
+        }
+        ClearHighlights();
+        HideHint();
+        ClearOccluders();
+    }
+
+    public BuildingInstance PickBuildingAtScreen(Vector2 screenPosition)
+    {
+        if (grid == null || Camera.main == null) return null;
+        if (!GroundPicker.TryScreenToGround(Camera.main, screenPosition, out Vector3 ground)) return null;
+        BuildingInstance best = null;
+        int bestOrder = int.MinValue;
+        foreach (PlacedObject placed in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance inst = placed != null ? placed.GetInstance() : null;
+            if (inst == null || (carried != null && inst == carried.instance)) continue;
+            SpriteRenderer sr = inst.GetComponent<SpriteRenderer>();
+            if (sr == null || sr.sprite == null) continue;
+            Bounds b = sr.bounds;
+            if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) continue;
+            if (sr.sortingOrder <= bestOrder) continue;
+            best = inst;
+            bestOrder = sr.sortingOrder;
+        }
+        return best;
+    }
+
+    private LayoutSnapshot CaptureSnapshot()
+    {
+        LayoutSnapshot snap = new LayoutSnapshot
+        {
+            buildings = new List<BuildingSaveData>(),
+            money = GameManager.Instance != null ? GameManager.Instance.money : 0,
+            goods = GameManager.Instance != null ? GameManager.Instance.goods : 0
+        };
+        if (grid != null)
+        {
+            foreach (BuildingSaveData data in GetPlacedBuildingsSaveData())
+                if (data != null) snap.buildings.Add(CloneSaveData(data));
+        }
+        return snap;
+    }
+
+    private static BuildingSaveData CloneSaveData(BuildingSaveData s)
+    {
+        return new BuildingSaveData
+        {
+            buildingName = s.buildingName,
+            gridX = s.gridX,
+            gridY = s.gridY,
+            currentState = s.currentState,
+            timer = s.timer,
+            stockCounter = s.stockCounter,
+            cropType = s.cropType,
+            constructionStage = s.constructionStage,
+            rotation = s.rotation
+        };
+    }
+
+    private void PushUndoSnapshot()
+    {
+        if (grid == null) return;
+        PushExistingUndoSnapshot(CaptureSnapshot());
+    }
+
+    private void PushExistingUndoSnapshot(LayoutSnapshot snapshot)
+    {
+        undoStack.Add(snapshot);
+        if (undoStack.Count > UndoLimit) undoStack.RemoveAt(0);
+        redoStack.Clear();
+    }
+
+    public bool Undo()
+    {
+        if (undoStack.Count == 0 || GameManager.Instance == null) return false;
+        if (isDraggingRoad) EndRoadDrag();
+        LayoutSnapshot current = CaptureSnapshot();
+        LayoutSnapshot prev = undoStack[undoStack.Count - 1];
+        undoStack.RemoveAt(undoStack.Count - 1);
+        redoStack.Add(current);
+        ApplySnapshot(prev);
+        SaveCurrentStateNow();
+        HudDirector.Toast("已撤销");
+        return true;
+    }
+
+    public bool Redo()
+    {
+        if (redoStack.Count == 0 || GameManager.Instance == null) return false;
+        if (isDraggingRoad) EndRoadDrag();
+        LayoutSnapshot current = CaptureSnapshot();
+        LayoutSnapshot next = redoStack[redoStack.Count - 1];
+        redoStack.RemoveAt(redoStack.Count - 1);
+        undoStack.Add(current);
+        ApplySnapshot(next);
+        SaveCurrentStateNow();
+        HudDirector.Toast("已重做");
+        return true;
+    }
+
+    private void ApplySnapshot(LayoutSnapshot snap)
+    {
+        ClearDemolishCandidate();
+        ClearOccluders();
+        ClearHighlights();
+        HideHint();
+        DestroyPreview();
+        List<BuildingSaveData> buildings = snap.buildings != null
+            ? snap.buildings.Select(CloneSaveData).ToList()
+            : new List<BuildingSaveData>();
+        LoadBuildingsFromSave(buildings);
+        GameManager.Instance.money = snap.money;
+        GameManager.Instance.goods = snap.goods;
+        if (GameManager.Instance.uiManager != null)
+            GameManager.Instance.uiManager.UpdateAllDisplays(snap.money, snap.goods);
+    }
+
+    public void ClearIsland()
+    {
+        if (!FreeBuildMode.Active || !CanClearIsland) return;
+        PushUndoSnapshot();
+        DestroyPreview();
+        LoadBuildingsFromSave(new List<BuildingSaveData>());
+        SaveCurrentStateNow();
+        HudDirector.Toast("已清空岛屿 · Ctrl+Z 可撤销");
+    }
+
+    public void SaveLayoutNow()
+    {
+        SaveCurrentStateNow();
+        HudDirector.Toast(FreeBuildMode.Active ? "自由建造布局已保存" : "进度已保存");
+    }
+
+    public bool LoadLayoutPreset(string path)
+    {
+        if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return false;
+        FreeBuildLayout layout = SaveManager.LoadFreeBuildLayoutFromFile(path);
+        if (layout == null) return false;
+        PushUndoSnapshot();
+        DestroyPreview();
+        LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>());
+        SaveCurrentStateNow();
+        return true;
+    }
+
+    private void SaveCurrentStateNow()
+    {
+        if (GameManager.Instance == null || grid == null) return;
+        if (FreeBuildMode.Active)
+        {
+            FreeBuildLayout layout = new FreeBuildLayout { buildings = GetPlacedBuildingsSaveData() };
+            SaveManager.SaveFreeBuildLayout(layout);
+        }
+        else
+        {
+            GameManager.Instance.SaveGameState();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        if (FreeBuildMode.Active && !IsCarrying && grid != null) SaveCurrentStateNow();
+    }
+
+    private void EnsureHint()
+    {
+        if (hintRoot != null) return;
+        UIManager ui = UIManager.Instance;
+        Canvas canvas = ui != null && ui.MainCanvas != null ? ui.MainCanvas : FindObjectOfType<Canvas>();
+        if (canvas == null) return;
+        Transform parent = ui != null && ui.InGameUIParent != null ? ui.InGameUIParent : canvas.transform;
+        hintRoot = UiKit.CreateRect("PlacementHint", parent);
+        hintRoot.sizeDelta = new Vector2(360f, 44f);
+        UnityEngine.UI.Image bg = UiKit.AddImage(hintRoot, TownSkin.Pill, Color.white, true);
+        bg.type = UnityEngine.UI.Image.Type.Sliced;
+        hintText = TownSkin.MakeText(hintRoot, "Text", "", 22f, Vector2.zero,
+            new Vector2(340f, 36f), new Color(1f, 0.92f, 0.82f), TextAlignmentOptions.Center);
+        hintText.enableWordWrapping = false;
+        hintRoot.gameObject.SetActive(false);
+    }
+
+    private void ShowHint(string text, bool danger)
+    {
+        if (string.IsNullOrEmpty(text)) { HideHint(); return; }
+        EnsureHint();
+        if (hintRoot == null || hintText == null) return;
+        if (!hintRoot.gameObject.activeSelf) hintRoot.gameObject.SetActive(true);
+        hintText.text = text;
+        hintText.color = danger ? new Color(1f, 0.78f, 0.66f) : new Color(0.8f, 1f, 0.92f);
+    }
+
+    private void HideHint()
+    {
+        if (hintRoot != null && hintRoot.gameObject.activeSelf) hintRoot.gameObject.SetActive(false);
+    }
+
+    private void UpdateHintFollow()
+    {
+        if (hintRoot == null || !hintRoot.gameObject.activeSelf) return;
+        RectTransform parentRect = hintRoot.parent as RectTransform;
+        if (parentRect == null) return;
+        Canvas canvas = hintRoot.GetComponentInParent<Canvas>();
+        Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, Input.mousePosition, uiCam, out Vector2 local)) return;
+        local += new Vector2(0f, -34f);
+        float halfW = hintRoot.sizeDelta.x * 0.5f;
+        float halfH = hintRoot.sizeDelta.y * 0.5f;
+        Rect pr = parentRect.rect;
+        local.x = Mathf.Clamp(local.x, pr.xMin + halfW + 8f, pr.xMax - halfW - 8f);
+        local.y = Mathf.Clamp(local.y, pr.yMin + halfH + 8f, pr.yMax - halfH - 8f);
+        hintRoot.anchoredPosition = local;
     }
     
     // 从BuildableArea初始化网格系统
@@ -218,18 +1038,20 @@ public class BuildManager : MonoBehaviour
     // 在指定网格坐标放置建筑
     private void PlaceBuilding(int startX, int startY)
     {
+        PlaceBuildingInternal(startX, startY, false, true, true);
+    }
+
+    private void PlaceBuildingInternal(int startX, int startY, bool forceContinuous, bool saveNow, bool pushUndo)
+    {
         if (selectedBuilding == null) return;
 
         // 先存一份：RequestEnterNormalMode() 会触发状态变化，
         // BuildManager 自己的 HandleGameStateChange 会把 selectedBuilding 置空。
-        // 以前直接在“置空之后”读 selectedBuilding，每次建造都会抛 NullReferenceException。
         BuildingData placingBuilding = selectedBuilding;
 
         // 这个点就是 (startX, startY) 格子的左下角顶点
         Vector3 placementPosition = grid.GetWorldPosition(startX, startY);
 
-        // 建造前校验余额。以前是直接 AddMoney(-cost) 再由 GameManager 把负数夹到 0，
-        // 相当于钱不够也能白拿建筑。
         bool freeBuild = FreeBuildMode.Active;
         int buildCost = GameManager.Instance.GetBuildCost(selectedBuilding);
         if (!freeBuild && GameManager.Instance.money < buildCost)
@@ -241,6 +1063,8 @@ public class BuildManager : MonoBehaviour
             GameManager.Instance.RequestEnterNormalMode();
             return;
         }
+        if (pushUndo) PushUndoSnapshot();
+
         // 实例化建筑，它的Pivot(底部中心)会被精确地放置在 placementPosition 上
         GameObject buildingGO = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
 
@@ -311,21 +1135,9 @@ public class BuildManager : MonoBehaviour
         EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
-        // 道路连续铺设：留在建造模式，下一帧虚影会跟着光标重新出现
         bool chainRoad = placingBuilding.buildingType == BuildingType.Road;
-        if (freeBuild)
-        {
-            // 自由建造保持当前建筑选中，连续放置，直到右键/ESC
-        }
-        else if (chainRoad)
-        {
-            if (!roadChainHintShown)
-            {
-                roadChainHintShown = true;
-                HudDirector.Toast("连续铺路：继续点击 · 再点“建造”退出");
-            }
-        }
-        else
+        bool stayInBuildMode = forceContinuous || freeBuild || chainRoad || ShiftHeld;
+        if (!stayInBuildMode)
         {
             GameManager.Instance.RequestEnterNormalMode();
 
@@ -353,9 +1165,13 @@ public class BuildManager : MonoBehaviour
                     placingBuilding.isTrueVersion ? 4f : 3.4f);
             }
         }
+        else if (!freeBuild && chainRoad && !roadChainHintShown)
+        {
+            roadChainHintShown = true;
+            HudDirector.Toast("连续铺路：按住拖动可连铺 · 右键/ESC 退出");
+        }
 
-        // 放下/拆掉建筑就落一次盘，避免中途退出丢掉整天的布置
-        GameManager.Instance.SaveGameState();
+        if (saveNow) SaveCurrentStateNow();
     }
 
     private static string PlacementComment(BuildingData data)
@@ -403,20 +1219,22 @@ public class BuildManager : MonoBehaviour
 
         if (isInBuildMode)
         {
-            // 丢掉上一栋的预览，并把网格重新显示出来
-            if (previewObject != null)
-            {
-                Destroy(previewObject);
-                previewObject = null;
-            }
+            DestroyPreview();
+            ClearHighlights();
+            HideHint();
             ShowGridVisual();
+            UpdateBuildPreview();
         }
     }
 
     private void HandleGameStateChange(GameState state)
     {
-        // 离开 Normal（进入建造、换日、最终战）时一律退出拆除模式
-        if (state != GameState.Normal) ExitDemolishMode();
+        // 离开 Normal（进入建造、换日、最终战）时一律退出拆除/移动模式
+        if (state != GameState.Normal)
+        {
+            ExitDemolishMode();
+            ExitMoveMode();
+        }
 
         if (state == GameState.Building)
         {
@@ -440,16 +1258,12 @@ public class BuildManager : MonoBehaviour
     private void EnterBuildMode()
     {
         isInBuildMode = true;
+        isInMoveMode = false;
         ShowGridVisual();
 
-        // 桌面设备一进建造模式就把虚影放到光标下，避免“先盲点一次才看得到预览”
-        if (Input.mousePresent && selectedBuilding != null)
-        {
-            UpdatePreviewFollowPointer();
-        }
-
-        // 光标没落在地图上（或触屏根本没有悬停）时也要给出虚影，否则玩家仍然在盲点
-        if (previewObject == null)
+        UpdateBuildPreview();
+        // 触屏没有悬停位置时也要给出虚影，否则玩家仍然在盲点
+        if (!Input.mousePresent && previewObject == null)
         {
             CreatePreviewNearCamera();
         }
@@ -459,8 +1273,21 @@ public class BuildManager : MonoBehaviour
 
     private void ExitBuildMode()
     {
-        if (!isInBuildMode) return;
+        if (!isInBuildMode)
+        {
+            DestroyPreview();
+            ClearHighlights();
+            ClearOccluders();
+            HideHint();
+            return;
+        }
+        isDraggingRoad = false;
+        roadDragUndoPushed = false;
+        roadDragChanged = false;
         DestroyPreview();
+        ClearHighlights();
+        ClearOccluders();
+        HideHint();
         isInBuildMode = false;
         selectedBuilding = null;
         HideGridVisual();
@@ -490,12 +1317,17 @@ public class BuildManager : MonoBehaviour
         }
 
         isInDemolishMode = true;
+        demolishPointerDown = false;
+        lastDraggedDemolish = null;
+        HudDirector.Toast("拆除模式：点一次选中、再点确认；按住拖动可连续拆除");
         Debug.Log("进入拆除模式：第一次点击选中，再点同一栋确认拆除。");
     }
 
     public void ExitDemolishMode()
     {
         ClearDemolishCandidate();
+        demolishPointerDown = false;
+        lastDraggedDemolish = null;
         if (!isInDemolishMode) return;
         isInDemolishMode = false;
         Debug.Log("退出拆除模式");
@@ -614,7 +1446,7 @@ public class BuildManager : MonoBehaviour
         }
         AudioManager.PlaySfx("build", 0.9f, 1.05f);
         FeedbackFx.Crystal(position + Vector3.up * 0.3f, new Color(1f, 0.9f, 0.7f, 0.9f), 10, 0.9f);
-        GameManager.Instance.SaveGameState();
+        SaveCurrentStateNow();
         return true;
     }
 
@@ -641,6 +1473,7 @@ public class BuildManager : MonoBehaviour
         float refundRatio = GameManager.Instance.day == 1 ? 1f : demolishRefundRatio;
         int refund = freeBuild ? 0 : Mathf.RoundToInt(data.cost * refundRatio);
 
+        PushUndoSnapshot();
         ClearDemolishCandidate();
 
         grid.ClearObjectArea(originX, originY, data.width, data.height);
@@ -670,7 +1503,7 @@ public class BuildManager : MonoBehaviour
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
-        GameManager.Instance.SaveGameState();
+        SaveCurrentStateNow();
     }
 
     private void SetDemolishCandidate(PlacedObject placedObject)
@@ -804,35 +1637,7 @@ public class BuildManager : MonoBehaviour
     /// 桌面端：让虚影跟着光标，并实时提示能不能建。
     private void UpdatePreviewFollowPointer()
     {
-        if (selectedBuilding == null) return;
-        if (Camera.main == null) return;
-
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        if (!Physics.Raycast(ray, out RaycastHit hit, 100f) || !TryGetTargetCell(hit.point, out int x, out int y))
-        {
-            ClearHighlights();
-            SetPreviewVisible(false);
-            return;
-        }
-
-        SetPreviewVisible(true);
-        bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
-
-        if (previewObject == null)
-        {
-            if (canBuild) CreatePreview(x, y);
-        }
-        else
-        {
-            previewObject.transform.position = grid.GetWorldPosition(x, y);
-            previewPosition = new Vector2Int(x, y);
-        }
-
-        TintPreview(canBuild);
-        Color cellColor = canBuild
-            ? new Color(0.15f, 1f, 0.2f, 0.75f)
-            : (denyFlash > 0f ? new Color(1f, 0.1f, 0.05f, 1f) : new Color(1f, 0.15f, 0.1f, 0.75f));
-        UpdateAreaHighlight(x, y, selectedBuilding.width, selectedBuilding.height, cellColor);
+        UpdateBuildPreview();
     }
 
     private bool TryGetTargetCell(Vector3 worldPosition, out int x, out int y)
@@ -845,15 +1650,27 @@ public class BuildManager : MonoBehaviour
     {
         BuildingData data = selectedBuilding;
         if (data == null) return "无法建造";
-        for (int dx = 0; dx < data.width; dx++)
+        return BuildDenyReasonFor(x, y, data.width, data.height);
+    }
+
+    private string BuildDenyReasonFor(int x, int y, int width, int height)
+    {
+        if (!InsideGrid(x, y, width, height)) return "超出地图范围";
+        bool occupied = false;
+        for (int dx = 0; dx < width; dx++)
         {
-            for (int dy = 0; dy < data.height; dy++)
+            for (int dy = 0; dy < height; dy++)
             {
                 GridObject cell = grid.GetGridObject(x + dx, y + dy);
                 if (cell == null || !cell.isBuildable) return "超出可建造区域";
+                if (!cell.CanBuild()) occupied = true;
             }
         }
-        return "这里已经有建筑";
+        if (occupied) return "这里已经有建筑";
+        if (selectedBuilding != null && !FreeBuildMode.Active && GameManager.Instance != null
+            && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding))
+            return "现金不足";
+        return "无法建造";
     }
 
     private void CreatePreview(int x, int y)
@@ -866,9 +1683,12 @@ public class BuildManager : MonoBehaviour
 
         // 虚影不跑逻辑
         if (previewObject.TryGetComponent<BuildingInstance>(out var instance)) instance.enabled = false;
+        if (previewObject.TryGetComponent<IsometricSorter>(out var sorter)) sorter.enabled = false;
 
         // 虚影自带的碰撞体会被射线打到，导致虚影自己骗自己的位置
-        foreach (Collider collider in previewObject.GetComponentsInChildren<Collider>()) collider.enabled = false;
+        foreach (Collider collider in previewObject.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+        foreach (SpriteRenderer sr in previewObject.GetComponentsInChildren<SpriteRenderer>(true))
+            sr.sortingOrder = 60000;
 
         previewRenderer = previewObject.GetComponent<SpriteRenderer>();
         TintPreview(true);

@@ -44,33 +44,15 @@ public class BuildingListItemUI : MonoBehaviour
         nameText.text = data.buildingType == BuildingType.Residential
             ? $"{data.buildingName} 人口+{data.population}"
             : data.buildingName;
-        // 卡片放大并加大文字，避免小字难读与相邻卡片重叠
-        var cardRect = (RectTransform)transform;
-        cardRect.sizeDelta = new Vector2(220f, 210f);
-        if (iconImage != null)
-        {
-            iconImage.rectTransform.sizeDelta = new Vector2(170f, 100f);
-            iconImage.rectTransform.anchoredPosition = new Vector2(0f, 48f);
-        }
-        nameText.fontSize = 30f;
-        nameText.enableAutoSizing = false;
-        nameText.enableWordWrapping = false;
-        nameText.rectTransform.sizeDelta = new Vector2(200f, 34f);
-        nameText.rectTransform.anchoredPosition = new Vector2(0f, -26f);
-        costText.fontSize = 20f;
-        costText.enableAutoSizing = false;
-        costText.enableWordWrapping = false;
-        costText.rectTransform.sizeDelta = new Vector2(200f, 24f);
-        costText.rectTransform.anchoredPosition = new Vector2(0f, -56f);
         EnsureEffectText();
         ApplyTheme();
 
         if (!unlocked)
         {
-            iconImage.color = new Color(0.22f, 0.24f, 0.22f, 0.42f);
-            nameText.color = new Color(0.42f, 0.4f, 0.36f);
-            costText.color = new Color(0.5f, 0.46f, 0.4f);
-            costText.text = $"第 {data.unlockDay} 日解锁";
+            iconImage.color = new Color(0.35f, 0.45f, 0.5f, 0.42f);
+            nameText.color = TownSkin.Muted;
+            costText.color = TownSkin.Muted;
+            costText.text = $"第 {data.unlockDay} 日解锁 · {data.width}×{data.height}";
             if (effectText != null) effectText.gameObject.SetActive(false);
             button.interactable = false;
             return;
@@ -79,7 +61,7 @@ public class BuildingListItemUI : MonoBehaviour
         shownFocus = GameManager.Instance.CurrentFocus;
         int buildCost = GameManager.Instance.GetBuildCost(data);
         bool discounted = shownFocus == DailyFocus.Build;
-        costText.text = EconomyMath.ListCostText(buildCost, discounted);
+        costText.text = CostLine(data, buildCost, discounted);
         if (effectText != null)
         {
             effectText.gameObject.SetActive(true);
@@ -87,7 +69,8 @@ public class BuildingListItemUI : MonoBehaviour
         }
         bool affordable = GameManager.Instance.money >= buildCost;
         button.interactable = affordable;
-        costText.color = affordable ? costBaseColor : new Color(0.72f, 0.24f, 0.2f);
+        costText.color = affordable ? costBaseColor : TownSkin.Bad;
+        iconImage.color = Color.white;
 
         if (!data.isTrueVersion && GameManager.Instance.day > 1 && data.unlockDay == GameManager.Instance.day)
         {
@@ -100,64 +83,64 @@ public class BuildingListItemUI : MonoBehaviour
 
     public void RefreshTheme() => ApplyTheme();
 
+    private static string CostLine(BuildingData data, int buildCost, bool discounted)
+    {
+        return EconomyMath.ListCostText(buildCost, discounted) + $" · {data.width}×{data.height}";
+    }
+
     private void ApplyTheme()
     {
-        UiTheme19.Theme19 theme = UiTheme19.Active;
         var rt = (RectTransform)transform;
-        rt.sizeDelta = theme.CardSize;
+        rt.sizeDelta = new Vector2(204f, 206f);
         var bg = GetComponent<Image>();
         if (bg != null)
         {
-            bg.sprite = theme.Card;
-            bg.type = theme.Id == UiTheme19.ThemeId.Washi ? Image.Type.Simple : Image.Type.Sliced;
+            bg.sprite = TownSkin.Card;
+            bg.type = Image.Type.Sliced;
             bg.color = Color.white;
         }
-        bool row = theme.Id != UiTheme19.ThemeId.PictureBook;
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1.15f, 1.2f, 1.25f, 1f);
+        colors.pressedColor = new Color(0.86f, 0.94f, 1f, 1f);
+        colors.disabledColor = new Color(0.62f, 0.62f, 0.62f, 0.6f);
+        button.colors = colors;
+
         if (iconImage != null)
         {
             iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
             iconImage.rectTransform.anchorMin = iconImage.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            iconImage.rectTransform.anchoredPosition = row
-                ? new Vector2(-118f, 0f)
-                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, 80f) : new Vector2(0f, 84f);
-            iconImage.rectTransform.sizeDelta = row
-                ? new Vector2(96f, 96f)
-                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(260f, 172f) : new Vector2(196f, 134f);
+            iconImage.rectTransform.anchoredPosition = new Vector2(0f, 46f);
+            iconImage.rectTransform.sizeDelta = new Vector2(116f, 92f);
         }
-        nameText.fontSize = theme.NameSize;
-        // 名字锁定字号，不再靠 auto-size 缩到 22
+        nameText.fontSize = 20f;
+        nameText.font = TownSkin.HeadingFont;
         nameText.enableAutoSizing = false;
-        nameText.color = theme.CardText;
         nameText.enableWordWrapping = false;
-        nameText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
-        nameText.rectTransform.anchoredPosition = row
-            ? new Vector2(52f, 46f)
-            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -54f) : new Vector2(0f, -38f);
-        nameText.rectTransform.sizeDelta = row ? new Vector2(232f, 34f)
-            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 42f) : new Vector2(212f, 38f);
-        costText.fontSize = theme.CostSize;
-        costText.color = theme.CardText;
-        costBaseColor = theme.CardText;
-        costText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
-        costText.rectTransform.anchoredPosition = row
-            ? new Vector2(52f, 10f)
-            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -102f) : new Vector2(0f, -100f);
-        costText.rectTransform.sizeDelta = row ? new Vector2(232f, 28f)
-            : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(270f, 32f) : new Vector2(212f, 30f);
+        nameText.color = TownSkin.Text;
+        nameText.alignment = TextAlignmentOptions.Center;
+        nameText.rectTransform.anchorMin = nameText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        nameText.rectTransform.anchoredPosition = new Vector2(0f, -16f);
+        nameText.rectTransform.sizeDelta = new Vector2(192f, 28f);
+        costText.fontSize = 18f;
+        costText.font = TownSkin.HeadingFont;
+        costBaseColor = TownSkin.Warm;
+        costText.color = costBaseColor;
+        costText.alignment = TextAlignmentOptions.Center;
+        costText.rectTransform.anchorMin = costText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        costText.rectTransform.anchoredPosition = new Vector2(0f, -40f);
+        costText.rectTransform.sizeDelta = new Vector2(192f, 24f);
         if (effectText != null)
         {
-            effectText.fontSize = theme.EffectSize;
-            effectText.color = theme.Id == UiTheme19.ThemeId.NightGlass
-                ? new Color(0.66f, 0.78f, 0.78f)
-                : new Color(0.42f, 0.36f, 0.28f);
-            effectText.alignment = row ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
-            effectText.rectTransform.anchoredPosition = row
-                ? new Vector2(52f, -34f)
-                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(0f, -132f) : new Vector2(0f, -128f);
-            effectText.rectTransform.sizeDelta = row ? new Vector2(232f, 52f)
-                : theme.Id == UiTheme19.ThemeId.PictureBook ? new Vector2(272f, 52f) : new Vector2(214f, 46f);
-            effectText.fontSize = theme.EffectSize;
-            effectText.lineSpacing = 0f;
+            effectText.font = UiKit.Font;
+            effectText.fontSize = 16f;
+            effectText.color = TownSkin.Muted;
+            effectText.alignment = TextAlignmentOptions.Center;
+            effectText.rectTransform.anchorMin = effectText.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            effectText.rectTransform.anchoredPosition = new Vector2(0f, -74f);
+            effectText.rectTransform.sizeDelta = new Vector2(192f, 52f);
+            effectText.lineSpacing = -4f;
             effectText.enableWordWrapping = true;
         }
     }
@@ -165,9 +148,9 @@ public class BuildingListItemUI : MonoBehaviour
     private void EnsureEffectText()
     {
         if (effectText != null) return;
-        effectText = UiKit.CreateText(transform, "Effect", "", 18f, new Vector2(0f, -82f),
-            new Vector2(206f, 44f), new Color(0.42f, 0.36f, 0.28f));
-        effectText.enableWordWrapping = false;
+        effectText = UiKit.CreateText(transform, "Effect", "", 14f, new Vector2(0f, -74f),
+            new Vector2(192f, 50f), TownSkin.Muted);
+        effectText.enableWordWrapping = true;
         effectText.lineSpacing = 0f;
     }
 
@@ -208,13 +191,13 @@ public class BuildingListItemUI : MonoBehaviour
         {
             shownFocus = GameManager.Instance.CurrentFocus;
             int buildCost = GameManager.Instance.GetBuildCost(buildingData);
-            costText.text = EconomyMath.ListCostText(buildCost, shownFocus == DailyFocus.Build);
+            costText.text = CostLine(buildingData, buildCost, shownFocus == DailyFocus.Build);
             if (effectText != null)
                 effectText.text = EconomyMath.ListEffectText(buildingData, GameManager.Instance.population, buildCost);
         }
         bool canAfford = GameManager.Instance.money >= GameManager.Instance.GetBuildCost(buildingData);
         if (button.interactable != canAfford) button.interactable = canAfford;
-        costText.color = canAfford ? costBaseColor : new Color(0.72f, 0.24f, 0.2f);
+        costText.color = canAfford ? costBaseColor : TownSkin.Bad;
     }
 
     private void CreateRecommendBadge()

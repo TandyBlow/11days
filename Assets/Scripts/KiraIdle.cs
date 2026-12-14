@@ -127,7 +127,8 @@ public class KiraIdle : MonoBehaviour
         GameManager gm = GameManager.Instance;
         bool finale = gm != null && gm.CurrentState == GameState.Finale;
         bool building = (gm != null && gm.CurrentState == GameState.Building)
-            || (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode);
+            || BuildMenuUI.IsAnyMenuOpen
+            || (BuildManager.Instance != null && (BuildManager.Instance.IsInDemolishMode || BuildManager.Instance.IsInMoveMode));
         // Build 状态气泡会被强制隐藏，看两个可见性
         bool talking = !finale && kira != null
             && (kira.SpeechBubbleVisible

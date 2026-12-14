@@ -10,6 +10,7 @@ public class BuildingFade : MonoBehaviour
     private MaterialPropertyBlock block;
     private bool hovered;
     private bool selected;
+    private bool occluder;
 
     private void Awake()
     {
@@ -31,13 +32,21 @@ public class BuildingFade : MonoBehaviour
         Apply();
     }
 
+    public void SetOccluder(bool on)
+    {
+        if (occluder == on) return;
+        occluder = on;
+        Apply();
+    }
+
     private void Apply()
     {
-        float alpha = hovered || selected ? FadedAlpha : 1f;
+        bool faded = hovered || selected || occluder;
+        float alpha = faded ? FadedAlpha : 1f;
         if (sr != null)
         {
             sr.GetPropertyBlock(block);
-            block.SetColor(ColorId, hovered || selected
+            block.SetColor(ColorId, faded
                 ? new Color(1f, 1f, 1f, FadedAlpha)
                 : Color.white);
             sr.SetPropertyBlock(block);

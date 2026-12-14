@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Road_01
   m_EditorClassIdentifier: 
   buildingName: "\u8DEF"
-  prefab: {fileID: 2415753012207627251, guid: 2948f3b7946ad794483771d15f14a864, type: 3}
+  prefab: {fileID: 2469219823053539803, guid: 96337d2e29afd754fac6507a39319874, type: 3}
   cost: 10
   width: 2
   height: 2
@@ -26,3 +26,6 @@ MonoBehaviour:
   isTrueVersion: 0
   isSpecialReplacement: 0
   newGamePlusOnly: 0
+  doesNotBecomeTower: 0
+  towerRole: 0
+  windowAnchors: []

@@ -44,28 +44,15 @@ public class HudSkin19 : MonoBehaviour
 
     private IEnumerator Start()
     {
-        yield return new WaitForSeconds(0.9f);
-        Apply();
-    }
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.F7))
-        {
-            UiTheme19.Cycle();
-            Debug.Log("UI theme -> " + UiTheme19.Active.Name);
-        }
+        yield return null;
     }
 
     public static void RefreshAll()
     {
-        if (Instance != null) Instance.Apply();
     }
 
     public void ApplyObjectiveLayout()
     {
-        if (cluster == null) return;
-        LayoutObjective(UiTheme19.Active);
     }
 
     private void Apply()

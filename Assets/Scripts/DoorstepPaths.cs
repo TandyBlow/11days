@@ -112,12 +112,13 @@ public class DoorstepPaths : MonoBehaviour
         existing.gameObject.SetActive(true);
 
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
-        existing.localPosition = new Vector3(0f, 0.02f, 0f);
+        float invRootScale = 1f / Mathf.Max(0.0001f, b.transform.lossyScale.x);
+        existing.localPosition = new Vector3(0f, 0.02f * invRootScale, 0f);
         existing.localRotation = Quaternion.Euler(0f, 0f, angle);
         float width = 0.24f;
         float unitW = Mathf.Max(0.001f, pathSprite.bounds.size.x);
         float unitH = Mathf.Max(0.001f, pathSprite.bounds.size.y);
-        existing.localScale = new Vector3(width / unitW, length / unitH, 1f);
+        existing.localScale = new Vector3(width / unitW * invRootScale, length / unitH * invRootScale, 1f);
     }
 
     // 48x96 石径：长轴 y，pivot 在门端；边缘羽化

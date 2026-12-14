@@ -106,16 +106,18 @@ public class CameraController : MonoBehaviour
     private void FitPanLimitsToBuildableArea()
     {
         BuildableArea area = FindObjectOfType<BuildableArea>();
-        Collider areaCollider = area != null ? area.GetComponent<Collider>() : null;
-        if (areaCollider == null)
+        if (area == null || !area.TryGetWorldBounds(out Bounds bounds))
         {
-            Debug.LogWarning("CameraController：找不到 BuildableArea 的碰撞体，平移范围沿用 Inspector 里的值。");
+            Debug.LogWarning("CameraController：找不到 BuildableArea，平移范围沿用 Inspector 里的值。");
             return;
         }
 
-        Bounds bounds = areaCollider.bounds;
         panLimitMin = new Vector2(bounds.min.x, bounds.min.y);
         panLimitMax = new Vector2(bounds.max.x, bounds.max.y);
+        Vector3 position = transform.position;
+        position.x = Mathf.Clamp(bounds.center.x, panLimitMin.x, panLimitMax.x);
+        position.y = Mathf.Clamp(bounds.center.y, panLimitMin.y, panLimitMax.y);
+        transform.position = position;
         Debug.Log($"相机平移范围已按岛屿边界适配：{panLimitMin} ~ {panLimitMax}");
     }
 
@@ -221,7 +223,8 @@ public class CameraController : MonoBehaviour
 
         bool isTap = !isDragging
                      && totalDelta.magnitude < tapThresholdDistance
-                     && duration < tapThresholdDuration;
+                     && duration < tapThresholdDuration
+                     && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject());
 
         isDragging = false;
         if (isTap) HandleTap(screenPosition);
@@ -246,25 +249,45 @@ public class CameraController : MonoBehaviour
     
     private void HandleMouseInput()
     {
-        if (Input.mouseScrollDelta.y != 0)
+        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        BuildManager bm = BuildManager.Instance;
+        bool interactionOwnsPointer = bm != null && bm.PrimaryPointerCaptured;
+
+        if (Input.mouseScrollDelta.y != 0 && !overUi)
         {
-            if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
-            {
-                float notches = Input.mouseScrollDelta.y;
-                ZoomCamera(mainCamera.orthographicSize * (1f - notches * zoomStepPerNotch));
-            }
+            float notches = Input.mouseScrollDelta.y;
+            ZoomCamera(mainCamera.orthographicSize * (1f - notches * zoomStepPerNotch), Input.mousePosition);
         }
 
-        if (Input.GetMouseButton(1) || Input.GetMouseButton(2))
+        float panX = 0f;
+        float panY = 0f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) panX -= 1f;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) panX += 1f;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) panY -= 1f;
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) panY += 1f;
+        if (panX != 0f || panY != 0f)
         {
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            float speed = mainCamera.orthographicSize * 1.4f * Time.unscaledDeltaTime;
+            PanCameraByWorld(new Vector3(panX, panY, 0f).normalized * speed);
+        }
+
+        if (Input.GetMouseButton(2) || (Input.GetMouseButton(1) && !interactionOwnsPointer))
+        {
+            if (overUi) return;
             Vector2 mouseDelta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
             PanCamera(mouseDelta * -10f);
         }
 
+        if (interactionOwnsPointer)
+        {
+            pointerActive = false;
+            isDragging = false;
+            return;
+        }
+
         if (Input.GetMouseButtonDown(0))
         {
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+            if (overUi) return;
             BeginPointer(Input.mousePosition);
         }
         else if (pointerActive && Input.GetMouseButton(0))
@@ -289,75 +312,50 @@ public class CameraController : MonoBehaviour
 
     private void PanCameraByWorld(Vector3 move)
     {
-        transform.Translate(move, Space.Self);
-        Vector3 clampedPosition = transform.position;
-        clampedPosition.x = Mathf.Clamp(clampedPosition.x, panLimitMin.x, panLimitMax.x);
-        clampedPosition.y = Mathf.Clamp(clampedPosition.y, panLimitMin.y, panLimitMax.y);
-        transform.position = clampedPosition;
+        Vector3 position = transform.position + new Vector3(move.x, move.y, 0f);
+        position.x = Mathf.Clamp(position.x, panLimitMin.x, panLimitMax.x);
+        position.y = Mathf.Clamp(position.y, panLimitMin.y, panLimitMax.y);
+        transform.position = position;
     }
 
-    private void ZoomCamera(float targetSize)
+    private void ZoomCamera(float targetSize, Vector2? anchorScreen = null)
     {
-        mainCamera.orthographicSize = Mathf.Clamp(targetSize, minZoomSize, maxZoomSize);
+        float oldSize = mainCamera.orthographicSize;
+        float newSize = Mathf.Clamp(targetSize, minZoomSize, maxZoomSize);
+        Vector3 anchorWorld = Vector3.zero;
+        if (anchorScreen.HasValue && GroundPicker.TryScreenToGround(mainCamera, anchorScreen.Value, out anchorWorld))
+        {
+            float ratio = newSize / Mathf.Max(0.0001f, oldSize);
+            Vector3 cam = transform.position;
+            Vector3 next = anchorWorld + (cam - anchorWorld) * ratio;
+            mainCamera.orthographicSize = newSize;
+            PanCameraByWorld(new Vector3(next.x - cam.x, next.y - cam.y, 0f));
+        }
+        else
+        {
+            mainCamera.orthographicSize = newSize;
+        }
     }
 
     private void HandleTap(Vector2 screenPosition)
     {
-        Ray ray = mainCamera.ScreenPointToRay(screenPosition);
-        RaycastHit[] hits = Physics.RaycastAll(ray, 100f, groundLayerMask);
-        if (hits.Length == 0) return;
+        if (!GroundPicker.TryScreenToGround(mainCamera, screenPosition, out Vector3 mapPoint)) return;
+        BuildManager bm = BuildManager.Instance;
+        if (bm == null) return;
 
-        // 正交相机下所有命中的 x/y 相同；取最近点的 z 只是为了兼容以后的透视相机
-        float nearest = float.MaxValue;
-        Vector3 mapPoint = Vector3.zero;
-        foreach (RaycastHit h in hits)
+        GameState state = GameManager.Instance.CurrentState;
+        if (state == GameState.Building)
         {
-            if (h.distance >= nearest) continue;
-            nearest = h.distance;
-            mapPoint = h.point;
+            bm.HandleTapOnGrid(mapPoint);
         }
-
-        if (GameManager.Instance.CurrentState == GameState.Building)
+        else if (state == GameState.Normal)
         {
-            BuildManager.Instance.HandleTapOnGrid(mapPoint);
-        }
-        // 【改动】在Finale状态下，点击不再触发建筑交互，但相机仍然可以移动
-        else if (GameManager.Instance.CurrentState == GameState.Normal)
-        {
-            BuildingInstance target = PickFrontmostBuilding(hits);
-            // 拆除模式下点击是“选中 / 确认拆除”，不应触发收租、种植等交互
-            if (BuildManager.Instance != null && BuildManager.Instance.IsInDemolishMode)
-            {
-                BuildManager.Instance.HandleTapInDemolishMode(mapPoint, target);
-            }
+            BuildingInstance target = bm.PickBuildingAtScreen(screenPosition);
+            if (bm.IsInDemolishMode)
+                bm.HandleTapInDemolishMode(mapPoint, target);
             else if (target != null)
-            {
                 target.HandleInteraction();
-            }
         }
-    }
-
-    /// <summary>
-    /// 建筑碰撞盒在等距视角里必然互相重叠。只认光标落在贴图矩形内的候选，
-    /// 再取 sortingOrder 最大的（最靠前）那栋，避免点 A 选中 B。
-    /// </summary>
-    private static BuildingInstance PickFrontmostBuilding(RaycastHit[] hits)
-    {
-        BuildingInstance best = null;
-        int bestOrder = int.MinValue;
-        foreach (RaycastHit hit in hits)
-        {
-            if (!hit.collider.TryGetComponent<BuildingInstance>(out var instance)) continue;
-            SpriteRenderer renderer = instance.GetComponent<SpriteRenderer>();
-            if (renderer == null) continue;
-            Vector3 point = hit.point;
-            point.z = renderer.bounds.center.z;
-            if (!renderer.bounds.Contains(point)) continue;
-            if (renderer.sortingOrder <= bestOrder) continue;
-            best = instance;
-            bestOrder = renderer.sortingOrder;
-        }
-        return best;
     }
 
     public IEnumerator MoveToView(Vector3 targetPosition, float targetSize, float duration)

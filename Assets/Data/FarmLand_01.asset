@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FarmLand_01
   m_EditorClassIdentifier: 
   buildingName: "\u519C\u7530"
-  prefab: {fileID: 5405000633904985289, guid: 038db4ad012416a4fb80ad0cad6d44d4, type: 3}
+  prefab: {fileID: 3101179019541804366, guid: 10686269e5816ec4881528d49f5f7bd3, type: 3}
   cost: 120
   width: 4
   height: 4
@@ -26,3 +26,6 @@ MonoBehaviour:
   isTrueVersion: 0
   isSpecialReplacement: 0
   newGamePlusOnly: 0
+  doesNotBecomeTower: 0
+  towerRole: 0
+  windowAnchors: []

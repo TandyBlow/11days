@@ -8,7 +8,6 @@ public class Day1Composition : MonoBehaviour
     public static int Layout { get; private set; }
 
     private KiraController kira;
-    private FountainController fountain;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -30,12 +29,11 @@ public class Day1Composition : MonoBehaviour
     public void Apply(int index)
     {
         Layout = Mathf.Clamp(index, 0, 2);
+        if (FreeBuildMode.Active) return;
         kira = FindObjectOfType<KiraController>();
-        fountain = FindObjectOfType<FountainController>();
 
         Camera cam = Camera.main;
         if (cam == null) return;
-        if (fountain != null) fountain.transform.localScale = Vector3.one * 0.08f;
         if (kira != null)
         {
             float kiraScale = 0.56f;

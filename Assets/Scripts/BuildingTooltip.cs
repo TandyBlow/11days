@@ -51,18 +51,20 @@ public class BuildingTooltip : MonoBehaviour
             return;
         }
 
+        BuildManager builder = BuildManager.Instance;
         if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
         {
             Hide();
             return;
         }
+        if (builder != null && (builder.InBuildMode || builder.IsInDemolishMode || builder.IsInMoveMode))
+        {
+            Hide();
+            return;
+        }
 
-        Camera cam = Camera.main;
-        if (cam == null) return;
-        Ray ray = cam.ScreenPointToRay(Input.mousePosition);
-        if (!Physics.Raycast(ray, out RaycastHit hit, 100f) ||
-            !hit.collider.TryGetComponent(out BuildingInstance building) ||
-            building.GetBuildingData() == null)
+        BuildingInstance building = builder != null ? builder.PickBuildingAtScreen(Input.mousePosition) : null;
+        if (building == null || building.GetBuildingData() == null)
         {
             Hide();
             return;

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Decoration_02
   m_EditorClassIdentifier: 
   buildingName: "\u55B7\u6CC9"
-  prefab: {fileID: 2341658092037620712, guid: 5518edef704020e41a3455c2154a4650, type: 3}
+  prefab: {fileID: 1969844274995737573, guid: 44f87b43e8975954196c1205b657899c, type: 3}
   cost: 0
   width: 8
   height: 8
@@ -28,3 +28,4 @@ MonoBehaviour:
   newGamePlusOnly: 0
   doesNotBecomeTower: 1
   towerRole: 2
+  windowAnchors: []

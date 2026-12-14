@@ -644,7 +644,8 @@ public class BuildingInstance : MonoBehaviour
             timer = this.timer,
             stockCounter = this.stockCounter,
             cropType = this.cropIndex,
-            constructionStage = this.constructionStage
+            constructionStage = this.constructionStage,
+            rotation = Mathf.RoundToInt(transform.localEulerAngles.z)
         };
     }
 

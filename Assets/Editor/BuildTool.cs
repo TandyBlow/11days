@@ -86,6 +86,12 @@ public static class BuildTool
 
     public static void ScheduleBuildReleaseCheck() => Schedule(BuildWindowsReleaseCheck);
 
+    // 自由建造独立构建：启动参数 -freebuild，附带一键 bat
+    [MenuItem("游戏工具 (Game Tools)/构建自由建造 Windows 版")]
+    public static void BuildWindowsFreeBuild() => BuildWindowsTo("Builds/Windows_FreeBuild");
+
+    public static void ScheduleBuildFreeBuild() => Schedule(BuildWindowsFreeBuild);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
@@ -125,6 +131,11 @@ public static class BuildTool
         {
             File.WriteAllText(Path.Combine(outputDir, "启动美术评审.bat"),
                 "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -r44review\r\n");
+        }
+        if (outputDir.Replace('\\', '/').EndsWith("Windows_FreeBuild") && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动自由建造.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild\r\n");
         }
         WritePackedAssets(report);
     }
