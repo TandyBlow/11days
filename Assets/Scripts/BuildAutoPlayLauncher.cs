@@ -12,6 +12,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
     private static float timeScaleOverride = 1f;
     private static bool openBuildMenu;
     private static bool shotMenu;
+    private static bool hideUi;
     private static float shotOrthoSize;
     private static string shotListPath;
     private static int rtWidth;
@@ -48,6 +49,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         if (Array.IndexOf(args, "-buildmenu") >= 0) openBuildMenu = true;
         // 带 -shotmenu 时停在主菜单截图，不跳 SampleScene
         if (Array.IndexOf(args, "-shotmenu") >= 0) shotMenu = true;
+        if (Array.IndexOf(args, "-hideui") >= 0) hideUi = true;
         if (Array.IndexOf(args, "-ignorekira") >= 0) AcceptanceAutoPlayer.IgnoreKira = true;
         if (Array.IndexOf(args, "-capture") >= 0) AcceptanceAutoPlayer.CaptureFrames = true;
         string strategy = ArgStatic(args, "-autostrategy");
@@ -153,6 +155,13 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         if (UIManager.Instance != null) UIManager.Instance.onBuildButtonClicked();
     }
 
+    private static void ApplyHideUi()
+    {
+        if (!hideUi) return;
+        foreach (Canvas c in FindObjectsOfType<Canvas>(true))
+            if (c != null) c.gameObject.SetActive(false);
+    }
+
     private System.Collections.IEnumerator ShotRoutine()
     {
         BuildingTooltip.Suppressed = true;
@@ -162,6 +171,8 @@ public class BuildAutoPlayLauncher : MonoBehaviour
             if (Camera.main != null) Camera.main.orthographicSize = shotOrthoSize;
         }
         yield return new WaitForSecondsRealtime(shotDelay);
+        ApplyHideUi();
+        yield return null;
         if (rtWidth >= 640 && rtHeight >= 360) yield return CaptureHighRes(shotPath);
         else ScreenCapture.CaptureScreenshot(shotPath);
         yield return new WaitForSecondsRealtime(1.5f);
@@ -224,6 +235,7 @@ public class BuildAutoPlayLauncher : MonoBehaviour
         CameraController cc = FindObjectOfType<CameraController>();
         if (cc != null) cc.enabled = false;
         BuildingTooltip.Suppressed = true;
+        ApplyHideUi();
         string[] lines = System.IO.File.ReadAllLines(shotListPath);
         foreach (string raw in lines)
         {

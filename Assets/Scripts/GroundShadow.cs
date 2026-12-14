@@ -37,6 +37,7 @@ public class GroundShadow : MonoBehaviour
     {
         if (instance == null) return;
         if (instance.GetComponent<GroundShadow>() != null) return;
+        if (IslandStyleR52.Available) return;
 
         var renderer = instance.GetComponent<SpriteRenderer>();
         if (renderer == null) return;

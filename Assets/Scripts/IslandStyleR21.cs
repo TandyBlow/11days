@@ -16,6 +16,7 @@ public class IslandStyleR21 : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        if (IslandStyleR52.Available) return;
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name != "SampleScene") return;
