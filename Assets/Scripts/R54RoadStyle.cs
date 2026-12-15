@@ -31,7 +31,7 @@ public static class R54RoadStyle
 
     public static void SetOldRoads(bool on) { oldRoad = on ? 1 : 0; }
 
-    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled) && !UseOldRoads;
+    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && !UseOldRoads;
 
     public static int VariantFor(int x, int y)
     {
@@ -80,7 +80,8 @@ public static class R54RoadStyle
         if (sr == null) return;
         int variant = VariantFor(x, y);
         Sprite sp = LoadSprite(mask, variant);
-        Material m = GetMaterial(mask, variant);
+        Material m = R56Paving.ActiveFor(x, y) ? R56Paving.GetMaterial(mask, variant) : null;
+        if (m == null) m = GetMaterial(mask, variant);
         if (sp != null) sr.sprite = sp;
         if (m != null) sr.sharedMaterial = m;
     }
@@ -108,7 +109,7 @@ public static class R54RoadStyle
         Texture mask = m != null ? m.GetTexture("_MaskTex") : null;
         Texture surface = m != null ? m.GetTexture("_SurfaceTex") : null;
         Shader sh = Resources.Load<Shader>("Shaders/R54Road");
-        return $"active={Active} old={UseOldRoads} r54en={R54LabRuntime.IsEnabled} r55en={R55LabRuntime.IsEnabled} shader={(sh != null ? sh.name : "null")} sprite={(sp != null ? sp.name : "null")} mat={(m != null ? m.name : "null")} mask={(mask != null ? mask.name : "null")} surface={(surface != null ? surface.name : "null")}";
+        return $"active={Active} old={UseOldRoads} r54en={R54LabRuntime.IsEnabled} r55en={R55LabRuntime.IsEnabled} r56en={R56LabRuntime.IsEnabled} shader={(sh != null ? sh.name : "null")} sprite={(sp != null ? sp.name : "null")} mat={(m != null ? m.name : "null")} mask={(mask != null ? mask.name : "null")} surface={(surface != null ? surface.name : "null")} | {R56Paving.DebugInfo()}";
     }
 
     public static void RefreshAllRoads()

@@ -17,6 +17,20 @@ public static class SaveIsolationBootstrap
         SaveManager.RequireIsolation();
         if (SaveManager.IsIsolated) return;
 
+        // -savedir 复用同一隔离目录（跨进程存档/读档验证），仍禁止指向真实存档
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (!string.Equals(args[i], "-savedir", StringComparison.OrdinalIgnoreCase)) continue;
+            string full = Path.GetFullPath(args[i + 1]);
+            if (string.Equals(full, Path.GetFullPath(SaveManager.RealRoot), StringComparison.OrdinalIgnoreCase))
+            {
+                Debug.LogError("[SaveIsolation] -savedir 不能指向真实存档目录。");
+                if (!Application.isEditor) Application.Quit(1);
+                return;
+            }
+            if (SaveManager.BeginIsolation(full, true)) return;
+        }
+
         string root = Path.Combine(Application.temporaryCachePath, "SaveIsolation",
             "session_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + Guid.NewGuid().ToString("N").Substring(0, 8));
         if (SaveManager.BeginIsolation(root, true)) return;
@@ -39,7 +53,8 @@ public static class SaveIsolationBootstrap
                 arg.StartsWith("-r44", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r53", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r54", StringComparison.OrdinalIgnoreCase) ||
-                arg.StartsWith("-r55", StringComparison.OrdinalIgnoreCase)) return true;
+                arg.StartsWith("-r55", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r56", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
 

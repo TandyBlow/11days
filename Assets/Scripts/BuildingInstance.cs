@@ -102,7 +102,7 @@ public class BuildingInstance : MonoBehaviour
 
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
-        if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
+        if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
 
         // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
         if (data.buildingType == BuildingType.Road && !R54RoadStyle.Active
@@ -125,13 +125,13 @@ public class BuildingInstance : MonoBehaviour
             tree.Initialize(data);
         }
 
-        if (R55LabRuntime.IsEnabled && data.name == "Decoration_02")
+        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && data.name == "Decoration_02")
         {
             R55FountainVisual fv = GetComponent<R55FountainVisual>();
             if (fv == null) fv = gameObject.AddComponent<R55FountainVisual>();
             fv.Initialize(this, data);
         }
-        if (R55LabRuntime.IsEnabled && data.name.StartsWith("r55_lamp"))
+        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && data.name.StartsWith("r55_lamp"))
         {
             R55StreetLamp lamp = GetComponent<R55StreetLamp>();
             if (lamp == null) lamp = gameObject.AddComponent<R55StreetLamp>();
@@ -672,14 +672,20 @@ public class BuildingInstance : MonoBehaviour
         this.timer = data.timer;
         this.stockCounter = data.stockCounter;
         ApplyConstructionStage(data.constructionStage);
-        R55Orientable orient = GetComponent<R55Orientable>();
-        if (orient != null) orient.SetState(data.rotation);
+        R56Storefront store = GetComponent<R56Storefront>();
+        if (store != null) store.SetState(data.rotation);
+        else
+        {
+            R55Orientable orient = GetComponent<R55Orientable>();
+            if (orient != null) orient.SetState(data.rotation);
+        }
         restoredFromSave = true;
     }
 
     public BuildingSaveData GetSaveData(int gridX, int gridY)
     {
         if (buildingData == null) return null;
+        R56Storefront store = GetComponent<R56Storefront>();
         R55Orientable orient = GetComponent<R55Orientable>();
         return new BuildingSaveData
         {
@@ -691,7 +697,9 @@ public class BuildingInstance : MonoBehaviour
             stockCounter = this.stockCounter,
             cropType = this.cropIndex,
             constructionStage = this.constructionStage,
-            rotation = orient != null ? orient.State : Mathf.RoundToInt(transform.localEulerAngles.z)
+            rotation = store != null ? store.State
+                : orient != null ? orient.State
+                : Mathf.RoundToInt(transform.localEulerAngles.z)
         };
     }
 

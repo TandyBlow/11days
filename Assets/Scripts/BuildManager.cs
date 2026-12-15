@@ -232,10 +232,81 @@ public class BuildManager : MonoBehaviour
     private static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
     private int previewOrientation;
+    private int previewVariant;
+    private bool previewManualOrientation;
+    private Vector2Int previewAutoCell = new Vector2Int(-99999, -99999);
 
     private bool SelectedIsOrientable()
     {
-        return selectedBuilding != null && R55Orientable.Has(selectedBuilding.prefab);
+        return selectedBuilding != null && (R55Orientable.Has(selectedBuilding.prefab) || R56Storefront.Has(selectedBuilding.prefab));
+    }
+
+    private bool SelectedIsStorefront()
+    {
+        return selectedBuilding != null && R56Storefront.Has(selectedBuilding.prefab);
+    }
+
+    private R56Storefront SelectedStorefrontTemplate()
+    {
+        return selectedBuilding != null ? R56Storefront.Of(selectedBuilding.prefab) : null;
+    }
+
+    private void ResetPreviewOptions()
+    {
+        previewOrientation = 0;
+        previewVariant = 0;
+        previewManualOrientation = false;
+        previewAutoCell = new Vector2Int(-99999, -99999);
+    }
+
+    private void ApplyR56PreviewState()
+    {
+        if (previewObject == null) return;
+        R56Storefront store = previewObject.GetComponent<R56Storefront>();
+        if (store != null) store.SetState(previewOrientation + 2 * previewVariant);
+    }
+
+    private string R56PreviewHint()
+    {
+        R56Storefront tmpl = SelectedStorefrontTemplate();
+        string prefix = tmpl != null ? tmpl.spritePrefix : "";
+        string label = R56Storefront.VariantLabel(prefix, previewVariant);
+        return "R 朝向 · V 外观（" + label + "）";
+    }
+
+    private int RecommendR56Orientation(int x, int y)
+    {
+        R56Storefront tmpl = SelectedStorefrontTemplate();
+        if (tmpl == null || grid == null || selectedBuilding == null) return -1;
+        int w = selectedBuilding.width;
+        int h = selectedBuilding.height;
+        float left = FaceRoadScore(x - 1, y, 0, 1, h, -1, 0);
+        float right = FaceRoadScore(x, y - 1, 1, 0, w, 0, -1);
+        if (Mathf.Abs(left - right) < 0.25f) return -1;
+        bool wantRight = right > left;
+        return wantRight == tmpl.SourceEntranceRight ? 0 : 1;
+    }
+
+    private float FaceRoadScore(int sx, int sy, int dx, int dy, int count, int outX, int outY)
+    {
+        float score = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            int cx = sx + dx * i;
+            int cy = sy + dy * i;
+            if (IsRoadCell(cx, cy)) score += 1f;
+            if (IsRoadCell(cx + outX, cy + outY)) score += 0.35f;
+            if (IsRoadCell(cx + outX * 2, cy + outY * 2)) score += 0.12f;
+        }
+        return score;
+    }
+
+    private bool IsRoadCell(int x, int y)
+    {
+        GridObject cell = grid != null ? grid.GetGridObject(x, y) : null;
+        PlacedObject placed = cell != null ? cell.GetPlacedObject() : null;
+        BuildingData data = placed != null ? placed.GetBuildingData() : null;
+        return data != null && data.buildingType == BuildingType.Road;
     }
 
     private void UpdateBuildModeInput()
@@ -249,11 +320,20 @@ public class BuildManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R) && SelectedIsOrientable())
         {
             previewOrientation ^= 1;
+            if (SelectedIsStorefront()) previewManualOrientation = true;
             if (previewObject != null)
             {
                 R55Orientable po = previewObject.GetComponent<R55Orientable>();
                 if (po != null) po.SetState(previewOrientation);
             }
+            ApplyR56PreviewState();
+        }
+        if (Input.GetKeyDown(KeyCode.V) && SelectedIsStorefront())
+        {
+            R56Storefront tmpl = SelectedStorefrontTemplate();
+            int vc = tmpl != null ? tmpl.VariantCount : 3;
+            previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+            ApplyR56PreviewState();
         }
         if (!isDraggingRoad) UpdateBuildPreview();
         if (R53OverUi)
@@ -294,8 +374,18 @@ public class BuildManager : MonoBehaviour
         grid.GetXY(ground, out int x, out int y);
         previewPosition = new Vector2Int(x, y);
         bool inside = InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height);
+        if (inside && SelectedIsStorefront() && !previewManualOrientation && previewPosition != previewAutoCell)
+        {
+            previewAutoCell = previewPosition;
+            int rec = RecommendR56Orientation(x, y);
+            if (rec >= 0) previewOrientation = rec;
+        }
         if (previewObject == null) CreatePreview(x, y);
-        else previewObject.transform.position = grid.GetWorldPosition(x, y);
+        else
+        {
+            previewObject.transform.position = grid.GetWorldPosition(x, y);
+            ApplyR56PreviewState();
+        }
         SetPreviewVisible(inside);
 
         if (!inside)
@@ -317,7 +407,8 @@ public class BuildManager : MonoBehaviour
         UpdateOccludersAt(x, y, selectedBuilding.width, selectedBuilding.height, null);
         if (canBuild)
         {
-            if (SelectedIsOrientable()) ShowHint("按 R 切换朝向", false);
+            if (SelectedIsStorefront()) ShowHint(R56PreviewHint(), false);
+            else if (SelectedIsOrientable()) ShowHint("按 R 切换朝向", false);
             else HideHint();
         }
         else ShowHint(PreviewDenyReason, true);
@@ -615,8 +706,13 @@ public class BuildManager : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.R))
         {
-            R55Orientable co = carried.instance.GetComponent<R55Orientable>();
-            if (co != null) co.Toggle();
+            R56Storefront cs = carried.instance.GetComponent<R56Storefront>();
+            if (cs != null) cs.ToggleOrientation();
+            else
+            {
+                R55Orientable co = carried.instance.GetComponent<R55Orientable>();
+                if (co != null) co.Toggle();
+            }
         }
         UpdateCarryPreview();
         if (Input.GetMouseButtonUp(0))
@@ -756,7 +852,7 @@ public class BuildManager : MonoBehaviour
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
         NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
         NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-        if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
+        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
         EconomyMath.InvalidateLocalDemand();
         GameManager.Instance?.RecalculatePopulation();
         AudioManager.PlaySfx("build", 0.8f, 1.02f);
@@ -786,7 +882,7 @@ public class BuildManager : MonoBehaviour
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
             NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-            if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
+            if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
             EconomyMath.InvalidateLocalDemand();
             GameManager.Instance?.RecalculatePopulation();
         }
@@ -1202,6 +1298,9 @@ public class BuildManager : MonoBehaviour
         GameObject buildingGO = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
         R55Orientable placedOrient = buildingGO.GetComponent<R55Orientable>();
         if (placedOrient != null && placingBuilding == selectedBuilding) placedOrient.SetState(previewOrientation);
+        R56Storefront placedStore = buildingGO.GetComponent<R56Storefront>();
+        if (placedStore != null && placingBuilding == selectedBuilding)
+            placedStore.SetState(previewOrientation + 2 * previewVariant);
 
         BuildingInstance buildingInstance = buildingGO.GetComponent<BuildingInstance>();
         if (buildingInstance != null)
@@ -1274,6 +1373,18 @@ public class BuildManager : MonoBehaviour
 
         bool chainRoad = placingBuilding.buildingType == BuildingType.Road;
         bool stayInBuildMode = forceContinuous || freeBuild || chainRoad || ShiftHeld;
+        if (!string.IsNullOrEmpty(placingBuilding.name) && placingBuilding.name.StartsWith("r56_"))
+        {
+            R54RoadStyle.RefreshAllRoads();
+            if (stayInBuildMode && selectedBuilding == placingBuilding)
+            {
+                R56Storefront tmpl = SelectedStorefrontTemplate();
+                int vc = tmpl != null ? tmpl.VariantCount : 3;
+                previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+                previewAutoCell = new Vector2Int(-99999, -99999);
+                ApplyR56PreviewState();
+            }
+        }
         if (!stayInBuildMode)
         {
             GameManager.Instance.RequestEnterNormalMode();
@@ -1354,7 +1465,7 @@ public class BuildManager : MonoBehaviour
         this.selectedBuilding = buildingData;
         Debug.Log($"换选建筑: {selectedBuilding.name}");
 
-        previewOrientation = 0;
+        ResetPreviewOptions();
         if (isInBuildMode)
         {
             DestroyPreview();
@@ -1377,7 +1488,7 @@ public class BuildManager : MonoBehaviour
         if (state == GameState.Building)
         {
             selectedBuilding = GameManager.Instance.RequestedBuilding;
-            previewOrientation = 0;
+            ResetPreviewOptions();
             if (selectedBuilding != null)
             {
                 EnterBuildMode();
@@ -1639,7 +1750,7 @@ public class BuildManager : MonoBehaviour
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
-        if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
+        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
@@ -1833,6 +1944,8 @@ public class BuildManager : MonoBehaviour
         previewRenderer = previewObject.GetComponent<SpriteRenderer>();
         R55Orientable po = previewObject.GetComponent<R55Orientable>();
         if (po != null) po.SetState(previewOrientation);
+        R56Storefront rs = previewObject.GetComponent<R56Storefront>();
+        if (rs != null) rs.SetState(previewOrientation + 2 * previewVariant);
         if (selectedBuilding.buildingType == BuildingType.Road && R54RoadStyle.Active)
         {
             R54RoadStyle.ConfigurePreview(previewRenderer);
