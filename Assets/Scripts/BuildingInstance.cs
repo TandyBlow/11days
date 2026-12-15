@@ -102,9 +102,12 @@ public class BuildingInstance : MonoBehaviour
 
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
+        if (R54LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
 
         // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
-        if (data.buildingType == BuildingType.Road) RoadShoulder.Attach(this);
+        if (data.buildingType == BuildingType.Road && !R54RoadStyle.Active
+            && transform.Find("RoadShoulder") == null)
+            RoadShoulder.Attach(this);
 
         // 树会随风轻摆；喷泉/海洋之心不动
         if (data.buildingType == BuildingType.Decoration && data.towerRole == TowerRole.Single
@@ -112,6 +115,14 @@ public class BuildingInstance : MonoBehaviour
             && GetComponent<WindSway>() == null)
         {
             gameObject.AddComponent<WindSway>();
+        }
+
+        if (data.buildingType == BuildingType.Decoration && !string.IsNullOrEmpty(data.name)
+            && data.name.StartsWith("r54_tree"))
+        {
+            R54TreeVisual tree = GetComponent<R54TreeVisual>();
+            if (tree == null) tree = gameObject.AddComponent<R54TreeVisual>();
+            tree.Initialize(data);
         }
 
         if (buildingData.buildingType == BuildingType.Residential || buildingData.buildingType == BuildingType.Commercial)
@@ -535,6 +546,18 @@ public class BuildingInstance : MonoBehaviour
         if (HasRoadAt(grid, x - 1, y + buildingData.height / 2)) mask |= 4;
         if (HasRoadAt(grid, x + buildingData.width / 2, y - 1)) mask |= 8;
 
+        SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+        if (R54RoadStyle.Active)
+        {
+            R54RoadStyle.RemoveShoulder(transform);
+            R54RoadStyle.ApplyTo(renderer, mask, x, y);
+            return;
+        }
+
+        if (transform.Find("RoadShoulder") == null) RoadShoulder.Attach(this);
+        Material def = R54RoadStyle.DefaultSpriteMaterial;
+        if (def != null && renderer != null && renderer.sharedMaterial != def) renderer.sharedMaterial = def;
+
         if (roadSprites == null)
         {
             roadSprites = new Sprite[16];
@@ -544,7 +567,6 @@ public class BuildingInstance : MonoBehaviour
             }
         }
 
-        SpriteRenderer renderer = GetComponent<SpriteRenderer>();
         if (renderer != null && roadSprites[mask] != null) renderer.sprite = roadSprites[mask];
     }
 

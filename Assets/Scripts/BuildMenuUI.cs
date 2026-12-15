@@ -445,6 +445,7 @@ public class BuildMenuUI : MonoBehaviour
             if (BackgroundImage != null)
             {
                 BackgroundImage.color = isSelected ? SelectedColor : DeselectedColor;
+                BackgroundImage.sprite = isSelected ? TownSkin.TabOn : TownSkin.TabOff;
             }
         }
     }

@@ -11,6 +11,14 @@ public class BuildingFade : MonoBehaviour
     private bool hovered;
     private bool selected;
     private bool occluder;
+    private bool treeOccluding;
+
+    public void SetTreeOccluding(bool on)
+    {
+        if (treeOccluding == on) return;
+        treeOccluding = on;
+        Apply();
+    }
 
     private void Awake()
     {
@@ -41,13 +49,14 @@ public class BuildingFade : MonoBehaviour
 
     private void Apply()
     {
-        bool faded = hovered || selected || occluder;
-        float alpha = faded ? FadedAlpha : 1f;
+        bool strong = hovered || selected || occluder;
+        bool faded = strong || treeOccluding;
+        float alpha = strong ? FadedAlpha : treeOccluding ? 0.72f : 1f;
         if (sr != null)
         {
             sr.GetPropertyBlock(block);
             block.SetColor(ColorId, faded
-                ? new Color(1f, 1f, 1f, FadedAlpha)
+                ? new Color(1f, 1f, 1f, alpha)
                 : Color.white);
             sr.SetPropertyBlock(block);
         }

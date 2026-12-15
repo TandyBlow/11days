@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r54_blue_house_6x6
+  m_EditorClassIdentifier: 
+  buildingName: "\u84DD\u74E6\u6D77\u98CE\u4F4F\u5B85 6\xD76"
+  prefab: {fileID: 3470003480751646298, guid: f907775a9ef914d47b00bec239d9b301, type: 3}
+  cost: 0
+  width: 6
+  height: 6
+  buildingType: 0
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []

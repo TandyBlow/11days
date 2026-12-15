@@ -30,7 +30,10 @@ public class BuildingListItemUI : MonoBehaviour
         this.unlocked = isUnlocked;
 
         // 1. 优先用裁掉透明边的新图标，否则退回 Prefab 主贴图
-        Sprite townIcon = Resources.Load<Sprite>("TownIcons/" + data.name);
+        string iconPath = R54LabRuntime.IsEnabled && data.name == "Road_01"
+            ? "R54/TownIcons/Road_01"
+            : "TownIcons/" + data.name;
+        Sprite townIcon = Resources.Load<Sprite>(iconPath);
         if (townIcon != null)
         {
             iconImage.sprite = townIcon;
@@ -45,7 +48,7 @@ public class BuildingListItemUI : MonoBehaviour
         }
 
         // 住宅的人口收益不占 ROI 两行，跟在名字后面
-        nameText.text = data.buildingType == BuildingType.Residential
+        nameText.text = data.buildingType == BuildingType.Residential && data.population > 0
             ? $"{data.buildingName} 人口+{data.population}"
             : data.buildingName;
         EnsureEffectText();
@@ -120,7 +123,9 @@ public class BuildingListItemUI : MonoBehaviour
         }
         nameText.fontSize = 20f;
         nameText.font = TownSkin.HeadingFont;
-        nameText.enableAutoSizing = false;
+        nameText.enableAutoSizing = true;
+        nameText.fontSizeMin = 13f;
+        nameText.fontSizeMax = 20f;
         nameText.enableWordWrapping = false;
         nameText.color = TownSkin.Text;
         nameText.alignment = TextAlignmentOptions.Center;

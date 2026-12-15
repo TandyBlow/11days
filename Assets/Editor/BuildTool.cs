@@ -97,9 +97,21 @@ public static class BuildTool
 
     public static void ScheduleBuildR53() => Schedule(BuildWindowsR53);
 
+    // Round 54 街区构建：-freebuild -r54 启动，存档自动隔离
+    public static void BuildWindowsR54() => BuildWindowsTo("Builds/Windows_R54", false, false);
+
+    public static void ScheduleBuildR54() => Schedule(BuildWindowsR54);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
+        // 清掉试玩注入残留，避免把 R54 资产烘进正式资源
+        BuildingDatabase db = AssetDatabase.LoadAssetAtPath<BuildingDatabase>("Assets/Resources/BuildingDatabase.asset");
+        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53"))))
+        {
+            Resources.UnloadAsset(db);
+            AssetDatabase.ImportAsset("Assets/Resources/BuildingDatabase.asset", ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+        }
         var scenes = new System.Collections.Generic.List<string>();
         foreach (var scene in EditorBuildSettings.scenes)
         {
@@ -147,6 +159,11 @@ public static class BuildTool
         {
             File.WriteAllText(Path.Combine(outputDir, "启动R53实验住宅.bat"),
                 "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r53\r\n");
+        }
+        if (outputDir.Replace('\\', '/').EndsWith("Windows_R54") && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动R54街区.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r54\r\n");
         }
         WritePackedAssets(report);
     }

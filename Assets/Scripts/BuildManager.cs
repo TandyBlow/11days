@@ -800,6 +800,8 @@ public class BuildManager : MonoBehaviour
         if (!GroundPicker.TryScreenToGround(Camera.main, screenPosition, out Vector3 ground)) return null;
         BuildingInstance best = null;
         int bestOrder = int.MinValue;
+        BuildingInstance bestSolid = null;
+        int bestSolidOrder = int.MinValue;
         foreach (PlacedObject placed in grid.GetAllPlacedObjects())
         {
             BuildingInstance inst = placed != null ? placed.GetInstance() : null;
@@ -809,10 +811,24 @@ public class BuildManager : MonoBehaviour
             BoxCollider box = inst.GetComponent<BoxCollider>();
             Bounds b = box != null ? box.bounds : sr.bounds;
             if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) continue;
-            if (sr.sortingOrder <= bestOrder) continue;
+            if (sr.sortingOrder <= bestOrder && sr.sortingOrder <= bestSolidOrder) continue;
             if (!SpriteAlphaHit(sr, ground)) continue;
-            best = inst;
-            bestOrder = sr.sortingOrder;
+            if (sr.sortingOrder > bestOrder)
+            {
+                best = inst;
+                bestOrder = sr.sortingOrder;
+            }
+            if (sr.sortingOrder > bestSolidOrder && inst.GetComponent<R54TreeVisual>() == null)
+            {
+                bestSolid = inst;
+                bestSolidOrder = sr.sortingOrder;
+            }
+        }
+        if (best != null)
+        {
+            R54TreeVisual tree = best.GetComponent<R54TreeVisual>();
+            if (tree != null && tree.IsOccludingFaded && bestSolid != null && bestSolidOrder < bestOrder)
+                return bestSolid;
         }
         return best;
     }
@@ -1749,6 +1765,8 @@ public class BuildManager : MonoBehaviour
             sr.sortingOrder = 60000;
 
         previewRenderer = previewObject.GetComponent<SpriteRenderer>();
+        if (selectedBuilding.buildingType == BuildingType.Road && R54RoadStyle.Active)
+            R54RoadStyle.ConfigurePreview(previewRenderer);
         TintPreview(true);
     }
 

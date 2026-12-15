@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r54_raw_green_house_6x6
+  m_EditorClassIdentifier: 
+  buildingName: "\u539F\u56FE\u76F4\u5165\xB7\u7EFF\u74E6\u6728\u5ECA\u4F4F\u5B85
+    6\xD76"
+  prefab: {fileID: 3480053809446842337, guid: b69f245cf8e60a548afe6c76066fe3fb, type: 3}
+  cost: 0
+  width: 6
+  height: 6
+  buildingType: 0
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 10
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []
