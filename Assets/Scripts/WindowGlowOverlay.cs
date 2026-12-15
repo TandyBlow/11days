@@ -145,7 +145,7 @@ public class WindowGlowOverlay : MonoBehaviour
         // 路灯：沿道路取间距 ≥2.4 的暖光池，最多 14 处
         lampSpots.Clear();
         GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
-        if (grid != null)
+        if (grid != null && !R55LabRuntime.IsEnabled)
         {
             foreach (PlacedObject placed in grid.GetAllPlacedObjects())
             {

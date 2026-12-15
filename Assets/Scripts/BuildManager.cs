@@ -231,6 +231,13 @@ public class BuildManager : MonoBehaviour
 
     private static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
+    private int previewOrientation;
+
+    private bool SelectedIsOrientable()
+    {
+        return selectedBuilding != null && R55Orientable.Has(selectedBuilding.prefab);
+    }
+
     private void UpdateBuildModeInput()
     {
         if (selectedBuilding == null) return;
@@ -238,6 +245,15 @@ public class BuildManager : MonoBehaviour
         {
             CancelBuildInteraction();
             return;
+        }
+        if (Input.GetKeyDown(KeyCode.R) && SelectedIsOrientable())
+        {
+            previewOrientation ^= 1;
+            if (previewObject != null)
+            {
+                R55Orientable po = previewObject.GetComponent<R55Orientable>();
+                if (po != null) po.SetState(previewOrientation);
+            }
         }
         if (!isDraggingRoad) UpdateBuildPreview();
         if (R53OverUi)
@@ -299,7 +315,11 @@ public class BuildManager : MonoBehaviour
         TintPreview(canBuild);
         UpdatePlacementHighlight(x, y, selectedBuilding.width, selectedBuilding.height);
         UpdateOccludersAt(x, y, selectedBuilding.width, selectedBuilding.height, null);
-        if (canBuild) HideHint();
+        if (canBuild)
+        {
+            if (SelectedIsOrientable()) ShowHint("按 R 切换朝向", false);
+            else HideHint();
+        }
         else ShowHint(PreviewDenyReason, true);
     }
 
@@ -593,6 +613,11 @@ public class BuildManager : MonoBehaviour
             ExitMoveMode();
             return;
         }
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            R55Orientable co = carried.instance.GetComponent<R55Orientable>();
+            if (co != null) co.Toggle();
+        }
         UpdateCarryPreview();
         if (Input.GetMouseButtonUp(0))
         {
@@ -731,6 +756,7 @@ public class BuildManager : MonoBehaviour
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
         NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
         NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+        if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
         EconomyMath.InvalidateLocalDemand();
         GameManager.Instance?.RecalculatePopulation();
         AudioManager.PlaySfx("build", 0.8f, 1.02f);
@@ -760,6 +786,7 @@ public class BuildManager : MonoBehaviour
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
             NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+            if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
             EconomyMath.InvalidateLocalDemand();
             GameManager.Instance?.RecalculatePopulation();
         }
@@ -771,7 +798,7 @@ public class BuildManager : MonoBehaviour
     private static readonly Dictionary<Sprite, byte[]> alphaMasks = new Dictionary<Sprite, byte[]>();
 
     // 逐像素透明判定：避免被前排建筑贴图的透明角落挡掉点击
-    private static bool SpriteAlphaHit(SpriteRenderer sr, Vector3 world)
+    public static bool SpriteAlphaHit(SpriteRenderer sr, Vector3 world)
     {
         Sprite sp = sr.sprite;
         Texture2D tex = sp.texture;
@@ -794,10 +821,12 @@ public class BuildManager : MonoBehaviour
         return mask[pxY * tex.width + pxX] > 24;
     }
 
-    public BuildingInstance PickBuildingAtScreen(Vector2 screenPosition)
+    public void PickPointerTargets(Vector2 screenPosition, out BuildingInstance top, out BuildingInstance solid)
     {
-        if (grid == null || Camera.main == null) return null;
-        if (!GroundPicker.TryScreenToGround(Camera.main, screenPosition, out Vector3 ground)) return null;
+        top = null;
+        solid = null;
+        if (grid == null || Camera.main == null) return;
+        if (!GroundPicker.TryScreenToGround(Camera.main, screenPosition, out Vector3 ground)) return;
         BuildingInstance best = null;
         int bestOrder = int.MinValue;
         BuildingInstance bestSolid = null;
@@ -824,11 +853,27 @@ public class BuildManager : MonoBehaviour
                 bestSolidOrder = sr.sortingOrder;
             }
         }
+        top = best;
+        solid = bestSolid;
+    }
+
+    public BuildingInstance PickBuildingAtScreen(Vector2 screenPosition)
+    {
+        BuildingInstance best, bestSolid;
+        PickPointerTargets(screenPosition, out best, out bestSolid);
         if (best != null)
         {
             R54TreeVisual tree = best.GetComponent<R54TreeVisual>();
-            if (tree != null && tree.IsOccludingFaded && bestSolid != null && bestSolidOrder < bestOrder)
-                return bestSolid;
+            if (tree != null && bestSolid != null && bestSolid != best)
+            {
+                int bestOrder = best.GetComponent<SpriteRenderer>() != null ? best.GetComponent<SpriteRenderer>().sortingOrder : 0;
+                int solidOrder = bestSolid.GetComponent<SpriteRenderer>() != null ? bestSolid.GetComponent<SpriteRenderer>().sortingOrder : 0;
+                if (solidOrder < bestOrder)
+                {
+                    tree.SetOcclusionFaded(true);
+                    return bestSolid;
+                }
+            }
         }
         return best;
     }
@@ -906,13 +951,24 @@ public class BuildManager : MonoBehaviour
         return true;
     }
 
+    private void ExitInteractionModesForLoad()
+    {
+        if (carried != null) CancelCarryInternal(true);
+        ExitMoveMode();
+        ExitDemolishMode();
+        ExitBuildMode();
+        DestroyPreview();
+        if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Normal)
+            GameManager.Instance.RequestEnterNormalMode();
+    }
+
     private void ApplySnapshot(LayoutSnapshot snap)
     {
+        ExitInteractionModesForLoad();
         ClearDemolishCandidate();
         ClearOccluders();
         ClearHighlights();
         HideHint();
-        DestroyPreview();
         List<BuildingSaveData> buildings = snap.buildings != null
             ? snap.buildings.Select(CloneSaveData).ToList()
             : new List<BuildingSaveData>();
@@ -957,7 +1013,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
         PushUndoSnapshot();
-        DestroyPreview();
+        ExitInteractionModesForLoad();
+        BuildMenuUI menu = FindObjectOfType<BuildMenuUI>();
+        if (menu != null) menu.CloseMenuIfOpen();
         LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>());
         SaveCurrentStateNow();
         HudDirector.Toast("已读取保存的布局");
@@ -969,7 +1027,9 @@ public class BuildManager : MonoBehaviour
         FreeBuildLayout layout = SaveManager.LoadFreeBuildLayoutFromFile(path);
         if (layout == null) return false;
         PushUndoSnapshot();
-        DestroyPreview();
+        ExitInteractionModesForLoad();
+        BuildMenuUI menu = FindObjectOfType<BuildMenuUI>();
+        if (menu != null) menu.CloseMenuIfOpen();
         LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>());
         SaveCurrentStateNow();
         return true;
@@ -1140,6 +1200,8 @@ public class BuildManager : MonoBehaviour
 
         // 实例化建筑，它的Pivot(底部中心)会被精确地放置在 placementPosition 上
         GameObject buildingGO = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
+        R55Orientable placedOrient = buildingGO.GetComponent<R55Orientable>();
+        if (placedOrient != null && placingBuilding == selectedBuilding) placedOrient.SetState(previewOrientation);
 
         BuildingInstance buildingInstance = buildingGO.GetComponent<BuildingInstance>();
         if (buildingInstance != null)
@@ -1206,6 +1268,7 @@ public class BuildManager : MonoBehaviour
         {
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
+        if (selectedBuilding.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
         EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
@@ -1291,6 +1354,7 @@ public class BuildManager : MonoBehaviour
         this.selectedBuilding = buildingData;
         Debug.Log($"换选建筑: {selectedBuilding.name}");
 
+        previewOrientation = 0;
         if (isInBuildMode)
         {
             DestroyPreview();
@@ -1313,6 +1377,7 @@ public class BuildManager : MonoBehaviour
         if (state == GameState.Building)
         {
             selectedBuilding = GameManager.Instance.RequestedBuilding;
+            previewOrientation = 0;
             if (selectedBuilding != null)
             {
                 EnterBuildMode();
@@ -1574,6 +1639,7 @@ public class BuildManager : MonoBehaviour
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+        if (data.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
@@ -1765,8 +1831,13 @@ public class BuildManager : MonoBehaviour
             sr.sortingOrder = 60000;
 
         previewRenderer = previewObject.GetComponent<SpriteRenderer>();
+        R55Orientable po = previewObject.GetComponent<R55Orientable>();
+        if (po != null) po.SetState(previewOrientation);
         if (selectedBuilding.buildingType == BuildingType.Road && R54RoadStyle.Active)
+        {
             R54RoadStyle.ConfigurePreview(previewRenderer);
+            if (R55Boardwalk.IsBoardwalk(selectedBuilding)) R55Boardwalk.ConfigurePreview(previewRenderer);
+        }
         TintPreview(true);
     }
 

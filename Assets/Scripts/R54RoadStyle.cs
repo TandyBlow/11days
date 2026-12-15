@@ -31,7 +31,7 @@ public static class R54RoadStyle
 
     public static void SetOldRoads(bool on) { oldRoad = on ? 1 : 0; }
 
-    public static bool Active => R54LabRuntime.IsEnabled && !UseOldRoads;
+    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled) && !UseOldRoads;
 
     public static int VariantFor(int x, int y)
     {
@@ -67,7 +67,9 @@ public static class R54RoadStyle
             if (!defaultMatLoaded)
             {
                 defaultMatLoaded = true;
-                defaultSpriteMaterial = Resources.GetBuiltinResource<Material>("Sprites-Default.mat");
+                Shader spriteShader = Shader.Find("Sprites/Default");
+                if (spriteShader != null)
+                    defaultSpriteMaterial = new Material(spriteShader) { name = "R54SpriteDefault", hideFlags = HideFlags.HideAndDontSave };
             }
             return defaultSpriteMaterial;
         }
@@ -97,6 +99,16 @@ public static class R54RoadStyle
         if (root == null) return;
         Transform child = root.Find("RoadShoulder");
         if (child != null) Object.Destroy(child.gameObject);
+    }
+
+    public static string DebugInfo()
+    {
+        Sprite sp = LoadSprite(10, 0);
+        Material m = GetMaterial(10, 0);
+        Texture mask = m != null ? m.GetTexture("_MaskTex") : null;
+        Texture surface = m != null ? m.GetTexture("_SurfaceTex") : null;
+        Shader sh = Resources.Load<Shader>("Shaders/R54Road");
+        return $"active={Active} old={UseOldRoads} r54en={R54LabRuntime.IsEnabled} r55en={R55LabRuntime.IsEnabled} shader={(sh != null ? sh.name : "null")} sprite={(sp != null ? sp.name : "null")} mat={(m != null ? m.name : "null")} mask={(mask != null ? mask.name : "null")} surface={(surface != null ? surface.name : "null")}";
     }
 
     public static void RefreshAllRoads()

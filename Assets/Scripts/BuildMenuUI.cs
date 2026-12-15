@@ -139,15 +139,17 @@ public class BuildMenuUI : MonoBehaviour
                 }
             });
         }
+        // 面板关闭时本组件会随对象失活，订阅放在 Awake 才能持续同步按钮文案
+        GameManager.OnGameStateChanged -= HandleGameStateChanged;
+        GameManager.OnGameStateChanged += HandleGameStateChanged;
     }
 
     private void OnEnable()
     {
-        GameManager.OnGameStateChanged += HandleGameStateChanged;
         RefreshBuildButtonLabel(GameManager.Existing != null ? GameManager.Existing.CurrentState : GameState.Normal);
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
         GameManager.OnGameStateChanged -= HandleGameStateChanged;
     }

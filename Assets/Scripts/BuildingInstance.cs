@@ -102,7 +102,7 @@ public class BuildingInstance : MonoBehaviour
 
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
-        if (R54LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
+        if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
 
         // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
         if (data.buildingType == BuildingType.Road && !R54RoadStyle.Active
@@ -118,12 +118,27 @@ public class BuildingInstance : MonoBehaviour
         }
 
         if (data.buildingType == BuildingType.Decoration && !string.IsNullOrEmpty(data.name)
-            && data.name.StartsWith("r54_tree"))
+            && (data.name.StartsWith("r54_tree") || data.name.StartsWith("r55_tree")))
         {
             R54TreeVisual tree = GetComponent<R54TreeVisual>();
             if (tree == null) tree = gameObject.AddComponent<R54TreeVisual>();
             tree.Initialize(data);
         }
+
+        if (R55LabRuntime.IsEnabled && data.name == "Decoration_02")
+        {
+            R55FountainVisual fv = GetComponent<R55FountainVisual>();
+            if (fv == null) fv = gameObject.AddComponent<R55FountainVisual>();
+            fv.Initialize(this, data);
+        }
+        if (R55LabRuntime.IsEnabled && data.name.StartsWith("r55_lamp"))
+        {
+            R55StreetLamp lamp = GetComponent<R55StreetLamp>();
+            if (lamp == null) lamp = gameObject.AddComponent<R55StreetLamp>();
+            lamp.Initialize();
+        }
+        if (data.name.StartsWith("r55_bench") && GetComponent<R55Orientable>() == null)
+            gameObject.AddComponent<R55Orientable>();
 
         if (buildingData.buildingType == BuildingType.Residential || buildingData.buildingType == BuildingType.Commercial)
         {
@@ -541,16 +556,22 @@ public class BuildingInstance : MonoBehaviour
 
         grid.GetXY(transform.position, out int x, out int y);
         int mask = 0;
-        if (HasRoadAt(grid, x + buildingData.width, y + buildingData.height / 2)) mask |= 1;
-        if (HasRoadAt(grid, x + buildingData.width / 2, y + buildingData.height)) mask |= 2;
-        if (HasRoadAt(grid, x - 1, y + buildingData.height / 2)) mask |= 4;
-        if (HasRoadAt(grid, x + buildingData.width / 2, y - 1)) mask |= 8;
+        int nx, ny;
+        nx = x + buildingData.width; ny = y + buildingData.height / 2;
+        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 1;
+        nx = x + buildingData.width / 2; ny = y + buildingData.height;
+        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 2;
+        nx = x - 1; ny = y + buildingData.height / 2;
+        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 4;
+        nx = x + buildingData.width / 2; ny = y - 1;
+        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 8;
 
         SpriteRenderer renderer = GetComponent<SpriteRenderer>();
         if (R54RoadStyle.Active)
         {
             R54RoadStyle.RemoveShoulder(transform);
             R54RoadStyle.ApplyTo(renderer, mask, x, y);
+            if (R55Boardwalk.IsBoardwalk(buildingData)) R55Boardwalk.ApplyTo(renderer, mask, x, y);
             return;
         }
 
@@ -651,12 +672,15 @@ public class BuildingInstance : MonoBehaviour
         this.timer = data.timer;
         this.stockCounter = data.stockCounter;
         ApplyConstructionStage(data.constructionStage);
+        R55Orientable orient = GetComponent<R55Orientable>();
+        if (orient != null) orient.SetState(data.rotation);
         restoredFromSave = true;
     }
 
     public BuildingSaveData GetSaveData(int gridX, int gridY)
     {
         if (buildingData == null) return null;
+        R55Orientable orient = GetComponent<R55Orientable>();
         return new BuildingSaveData
         {
             buildingName = buildingData.name,
@@ -667,7 +691,7 @@ public class BuildingInstance : MonoBehaviour
             stockCounter = this.stockCounter,
             cropType = this.cropIndex,
             constructionStage = this.constructionStage,
-            rotation = Mathf.RoundToInt(transform.localEulerAngles.z)
+            rotation = orient != null ? orient.State : Mathf.RoundToInt(transform.localEulerAngles.z)
         };
     }
 

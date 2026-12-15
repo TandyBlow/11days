@@ -45,6 +45,9 @@ public class DayCycleVisual : MonoBehaviour
     [SerializeField] private Color dayTintMid = new Color(0.55f, 0.6f, 0.52f, 0.08f);
     [SerializeField] private Color dayTintLate = new Color(0.9f, 0.32f, 0.24f, 0.16f);
 
+    /// <summary>测试/录像用：强制时段进度 0–1；负值表示按真实时间。</summary>
+    public static float ProgressOverride = -1f;
+
     private float remaining = 1f;
     private float total = 1f;
     private bool hasTime;
@@ -103,8 +106,15 @@ public class DayCycleVisual : MonoBehaviour
     private void Start()
     {
         // 场景刚起来时事件可能还没发过，先按“满进度”画一次，避免条是空的
-        Apply(hasTime ? 1f - Mathf.Clamp01(remaining / total) : 0f);
+        Apply(ProgressOverride >= 0f ? Mathf.Clamp01(ProgressOverride) : (hasTime ? 1f - Mathf.Clamp01(remaining / total) : 0f));
     }
+
+    private void Update()
+    {
+        if (ProgressOverride >= 0f) Apply(Mathf.Clamp01(ProgressOverride));
+    }
+
+    public Color GradeColor => gradeOverlay != null ? gradeOverlay.color : new Color(1f, 1f, 1f, 0f);
 
     private void HandleTimeUpdated(float dayTimer, float dayDuration)
     {

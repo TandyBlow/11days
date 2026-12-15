@@ -12,11 +12,21 @@ public class BuildingFade : MonoBehaviour
     private bool selected;
     private bool occluder;
     private bool treeOccluding;
+    private float treeBlend;
+    private bool lastAppliedTree;
+    private bool hasApplied;
 
     public void SetTreeOccluding(bool on)
     {
-        if (treeOccluding == on) return;
         treeOccluding = on;
+    }
+
+    private void LateUpdate()
+    {
+        if (!hasApplied && !treeOccluding) return;
+        float target = treeOccluding ? 1f : 0f;
+        if (Mathf.Approximately(treeBlend, target)) return;
+        treeBlend = Mathf.MoveTowards(treeBlend, target, Time.unscaledDeltaTime / (target > treeBlend ? 0.16f : 0.24f));
         Apply();
     }
 
@@ -50,8 +60,10 @@ public class BuildingFade : MonoBehaviour
     private void Apply()
     {
         bool strong = hovered || selected || occluder;
-        bool faded = strong || treeOccluding;
-        float alpha = strong ? FadedAlpha : treeOccluding ? 0.72f : 1f;
+        float treeAlpha = Mathf.Lerp(1f, 0.72f, treeBlend);
+        float alpha = strong ? FadedAlpha : treeAlpha;
+        bool faded = strong || treeBlend > 0.001f;
+        hasApplied = true;
         if (sr != null)
         {
             sr.GetPropertyBlock(block);
