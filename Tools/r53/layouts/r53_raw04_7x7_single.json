@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "buildings": [
+  {
+   "buildingName": "r53_raw04_7x7",
+   "gridX": 35,
+   "gridY": 47,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  }
+ ]
+}

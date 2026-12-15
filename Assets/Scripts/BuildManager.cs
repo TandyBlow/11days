@@ -115,6 +115,11 @@ public class BuildManager : MonoBehaviour
 
     public bool IsInDemolishMode => isInDemolishMode;
 
+    // R53 交互录制：非空时替代鼠标位置；默认 null，与原输入一致
+    public static Vector2? r53PointerOverride;
+    private static bool R53OverUi => r53PointerOverride.HasValue ? false : GroundPicker.IsPointerOverUi();
+    private static Vector2 PointerScreen => r53PointerOverride ?? (Vector2)Input.mousePosition;
+
     private void Awake()
     {
         if (Instance != null)
@@ -235,7 +240,7 @@ public class BuildManager : MonoBehaviour
             return;
         }
         if (!isDraggingRoad) UpdateBuildPreview();
-        if (GroundPicker.IsPointerOverUi())
+        if (R53OverUi)
         {
             if (isDraggingRoad) EndRoadDrag();
             return;
@@ -263,8 +268,8 @@ public class BuildManager : MonoBehaviour
         if (selectedBuilding == null) return;
         Camera cam = Camera.main;
         Vector3 ground = Vector3.zero;
-        if (cam == null || GroundPicker.IsPointerOverUi()
-            || !GroundPicker.TryScreenToGround(cam, Input.mousePosition, out ground))
+        if (cam == null || R53OverUi
+            || !GroundPicker.TryScreenToGround(cam, PointerScreen, out ground))
         {
             HidePreviewAndHint();
             return;
@@ -494,8 +499,8 @@ public class BuildManager : MonoBehaviour
             ExitDemolishMode();
             return;
         }
-        bool overUi = GroundPicker.IsPointerOverUi();
-        BuildingInstance hover = overUi ? null : PickBuildingAtScreen(Input.mousePosition);
+        bool overUi = R53OverUi;
+        BuildingInstance hover = overUi ? null : PickBuildingAtScreen(PointerScreen);
         if (Input.GetMouseButtonDown(0) && !overUi)
         {
             demolishPointerDown = true;
@@ -570,8 +575,8 @@ public class BuildManager : MonoBehaviour
                 ExitMoveMode();
                 return;
             }
-            bool overUi = GroundPicker.IsPointerOverUi();
-            BuildingInstance hover = overUi ? null : PickBuildingAtScreen(Input.mousePosition);
+            bool overUi = R53OverUi;
+            BuildingInstance hover = overUi ? null : PickBuildingAtScreen(PointerScreen);
             if (hover != moveHover)
             {
                 if (moveHover != null && moveHover.TryGetComponent(out BuildingFade oldFade)) oldFade.SetHovered(false);
@@ -615,7 +620,7 @@ public class BuildManager : MonoBehaviour
             return;
         }
         Vector3 ground = Vector3.zero;
-        if (Camera.main == null || !GroundPicker.TryScreenToGround(Camera.main, Input.mousePosition, out ground)) return;
+        if (Camera.main == null || !GroundPicker.TryScreenToGround(Camera.main, PointerScreen, out ground)) return;
         grid.GetXY(ground, out int cx, out int cy);
         if (moveHover != null && moveHover.TryGetComponent(out BuildingFade hoverFade)) hoverFade.SetHovered(false);
         moveHover = null;
@@ -656,8 +661,8 @@ public class BuildManager : MonoBehaviour
         BuildingData data = carried.instance.GetBuildingData();
         Camera cam = Camera.main;
         Vector3 ground = Vector3.zero;
-        if (cam == null || GroundPicker.IsPointerOverUi()
-            || !GroundPicker.TryScreenToGround(cam, Input.mousePosition, out ground))
+        if (cam == null || R53OverUi
+            || !GroundPicker.TryScreenToGround(cam, PointerScreen, out ground))
         {
             PreviewCanBuild = false;
             PreviewDenyReason = "移动光标到地面";

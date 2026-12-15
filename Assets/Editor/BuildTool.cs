@@ -92,6 +92,11 @@ public static class BuildTool
 
     public static void ScheduleBuildFreeBuild() => Schedule(BuildWindowsFreeBuild);
 
+    // Round 53 实验住宅构建：-freebuild -r53 启动，存档自动隔离
+    public static void BuildWindowsR53() => BuildWindowsTo("Builds/Windows_R53", false, false);
+
+    public static void ScheduleBuildR53() => Schedule(BuildWindowsR53);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
@@ -137,6 +142,11 @@ public static class BuildTool
         {
             File.WriteAllText(Path.Combine(outputDir, "启动自由建造.bat"),
                 "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild\r\n");
+        }
+        if (outputDir.Replace('\\', '/').EndsWith("Windows_R53") && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动R53实验住宅.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r53\r\n");
         }
         WritePackedAssets(report);
     }

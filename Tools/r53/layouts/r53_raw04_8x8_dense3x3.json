@@ -1,0 +1,104 @@
+{
+ "version": 1,
+ "buildings": [
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 34,
+   "gridY": 34,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 42,
+   "gridY": 34,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 50,
+   "gridY": 34,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 34,
+   "gridY": 42,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 42,
+   "gridY": 42,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 50,
+   "gridY": 42,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 34,
+   "gridY": 50,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 42,
+   "gridY": 50,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_8x8",
+   "gridX": 50,
+   "gridY": 50,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  }
+ ]
+}

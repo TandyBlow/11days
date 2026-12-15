@@ -1,0 +1,236 @@
+{
+ "version": 1,
+ "buildings": [
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 18,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 20,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 22,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 24,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 26,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 28,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 30,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 32,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 34,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 36,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 38,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 40,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 42,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 44,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 46,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "Road_01",
+   "gridX": 40,
+   "gridY": 48,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_6x6",
+   "gridX": 42,
+   "gridY": 20,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_6x6",
+   "gridX": 42,
+   "gridY": 26,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_6x6",
+   "gridX": 42,
+   "gridY": 32,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_6x6",
+   "gridX": 42,
+   "gridY": 38,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  },
+  {
+   "buildingName": "r53_raw04_6x6",
+   "gridX": 42,
+   "gridY": 44,
+   "currentState": 3,
+   "timer": 10.0,
+   "stockCounter": 0,
+   "cropType": 1,
+   "constructionStage": -1,
+   "rotation": 0
+  }
+ ]
+}

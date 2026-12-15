@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r53_warp04_5x5
+  m_EditorClassIdentifier: 
+  buildingName: "\u5EAD\u9662\u4F4F\u5B85\xB7\u7F51\u683C\u4FEE\u6B63 5\xD75"
+  prefab: {fileID: 2364779293214206901, guid: 2f575d76e4790c24893bd3aee3cd0bac, type: 3}
+  cost: 0
+  width: 5
+  height: 5
+  buildingType: 0
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []
