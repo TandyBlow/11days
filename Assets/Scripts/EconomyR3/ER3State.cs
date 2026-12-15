@@ -25,6 +25,12 @@ namespace EconomyR3
                 foreach (var kv in di) r[kv.Key] = kv.Value;
                 return r;
             }
+            if (o is List<Dictionary<string, object>> ldict)
+            {
+                var r = new List<object>();
+                foreach (var it in ldict) r.Add(CloneObj(it));
+                return r;
+            }
             if (o is List<object> lo)
             {
                 var r = new List<object>();

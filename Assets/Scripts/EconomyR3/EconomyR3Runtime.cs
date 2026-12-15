@@ -1,0 +1,789 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace EconomyR3
+{
+    // Owns the r2_rec engine inside SampleScene and bridges it with GameManager / BuildManager /
+    // BuildingInstance. All economy results come from ER3Engine ticks; legacy timers are bypassed.
+    public class EconomyR3Runtime : MonoBehaviour
+    {
+        public static EconomyR3Runtime Instance { get; private set; }
+        public static bool Active => Instance != null && Instance.engine != null;
+
+        public ER3Engine engine;
+        public ER3Config config;
+        public ER3Map map;
+        public ER3FixedTime clock = new ER3FixedTime();
+        public EconomyR3Panel panel;
+        public string notice = "";
+        public string lastNotice = "";
+        public int lastSettledDay;
+        public int mapMismatches = -1;
+        // Test/replay hook invoked right after each engine tick; null in normal play.
+        public static Action<ER3Engine> AfterTick;
+        // Perf probes (ms), filled only with -r3perf.
+        public double lastAdvanceMs, lastFlushMs, lastVisualSyncMs, lastRoadRefreshMs;
+        private readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+        private bool perfProbe;
+
+        private readonly Dictionary<int, BuildingInstance> byUid = new Dictionary<int, BuildingInstance>();
+        private readonly Dictionary<BuildingInstance, int> uidOf = new Dictionary<BuildingInstance, int>();
+        private readonly Dictionary<int, int> prevState = new Dictionary<int, int>();
+        private bool restoringSave;
+        private double pendingRestoredElapsed = -1;
+        private float hudSyncAt;
+        private float visualSyncAt;
+        private int pendingSettleNoticeDay = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Bootstrap()
+        {
+            TryCreate();
+            SceneManager.sceneLoaded += (scene, mode) =>
+            {
+                if (scene.name == "SampleScene") TryCreate();
+            };
+        }
+
+        private static void TryCreate()
+        {
+            if (!EconomyR3Mode.Enabled) return;
+            if (SceneManager.GetActiveScene().name != "SampleScene") return;
+            if (FindObjectOfType<EconomyR3Runtime>() != null) return;
+            var go = new GameObject("[EconomyR3]");
+            go.AddComponent<EconomyR3Runtime>();
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            config = EconomyR3Mode.Config;
+            map = EconomyR3Mode.RealMap;
+            perfProbe = EconomyR3Mode.HasArg("-r3perf");
+            GameManager.OnDayStart += OnDayStart;
+            GameManager.OnDayEnd += OnDayEnd;
+        }
+
+        private void Start()
+        {
+            var bm = BuildManager.Instance;
+            if (bm != null && bm.GetGrid() != null)
+            {
+                mapMismatches = ER3RealMap.CountMismatches(map, bm.GetGrid());
+                if (mapMismatches != 0) Debug.LogError("[R3] real map vs live grid mismatch cells=" + mapMismatches);
+            }
+            if (EconomyR3Mode.HasArg("-r3dumpmap"))
+            {
+                string outDir = EconomyR3Mode.ArgValue("-r3out") ?? ".";
+                try
+                {
+                    Directory.CreateDirectory(outDir);
+                    File.WriteAllText(Path.Combine(outDir, "real_map_dump.json"), ER3Json.Write(map.ToJson(), false));
+                    Debug.Log("[R3] map dumped hash=" + map.terrainHash);
+                }
+                catch (Exception e) { Debug.LogError("[R3] dump map failed: " + e.Message); }
+            }
+            panel = gameObject.AddComponent<EconomyR3Panel>();
+            panel.Build();
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            GameManager.OnDayStart -= OnDayStart;
+            GameManager.OnDayEnd -= OnDayEnd;
+        }
+
+        private int DayTicks => config != null ? (int)config.rules.day_seconds : 120;
+
+        public float DayTimeRemaining
+        {
+            get { return GameManager.Instance != null ? GameManager.Instance.DayTimeRemaining : 0f; }
+        }
+
+        // ------------------------------------------------------------------ day lifecycle
+
+        private void OnDayStart(int day)
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm == null) return;
+            if (restoringSave)
+            {
+                restoringSave = false;
+                clock.speed = 1.0;
+                SyncHud();
+                SyncAllVisuals();
+                EconomyR3Api.RaiseStateChanged();
+                return;
+            }
+            if (engine == null)
+            {
+                engine = new ER3Engine(map, config, playthrough: gm.isNewGamePlus ? 2 : 1, init_fountain: true);
+                clock.Reset(0, 0);
+                SpawnBuilding(engine.fountain);
+                engine.EnsureComputed();
+                SyncHud();
+                SyncAllVisuals();
+                Debug.Log($"[R3] new game p{gm.isNewGamePlus} funds={engine.funds} stock={engine.stock} fountain={engine.fountain.x},{engine.fountain.y}");
+            }
+            else if (engine.day < day)
+            {
+                while (engine.day < day) { engine.Tick(); if (AfterTick != null) AfterTick(engine); }
+                clock.Reset(0, 0);
+                engine.EnsureComputed();
+                SyncHud();
+                SyncAllVisuals();
+            }
+            else
+            {
+                clock.Reset(0, 0);
+            }
+            if (panel != null)
+            {
+                panel.OnDayStarted(day);
+            }
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        private void OnDayEnd(int day)
+        {
+            if (engine == null) return;
+            int endT = day * DayTicks;
+            int guard = 0;
+            if (perfProbe) sw.Restart();
+            while (engine.t < endT && engine.day <= day && guard < 1000)
+            {
+                engine.Tick();
+                if (AfterTick != null) AfterTick(engine);
+                guard++;
+            }
+            if (perfProbe) { sw.Stop(); lastFlushMs = sw.Elapsed.TotalMilliseconds; }
+            engine.EnsureComputed();
+            SyncHud();
+            SyncAllVisuals();
+            lastSettledDay = day;
+            pendingSettleNoticeDay = day;
+            EconomyR3Api.RaiseDaySettled(day);
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        private void Update()
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm == null || engine == null) return;
+            if (Time.timeScale > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
+                && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave)
+            {
+                AdvanceRealtime(Time.deltaTime);
+            }
+            if (Time.unscaledTime >= hudSyncAt)
+            {
+                hudSyncAt = Time.unscaledTime + 0.1f;
+                SyncHud();
+            }
+            if (Time.unscaledTime >= visualSyncAt)
+            {
+                visualSyncAt = Time.unscaledTime + 0.25f;
+                SyncAllVisuals();
+            }
+            if (pendingSettleNoticeDay >= 0 && panel != null && panel.IsBuilt)
+            {
+                ShowDaySettlementToast(pendingSettleNoticeDay);
+                pendingSettleNoticeDay = -1;
+            }
+            if (panel != null && panel.IsBuilt) panel.Frame();
+            if (notice.Length > 0 && panel != null && panel.IsBuilt)
+            {
+                lastNotice = notice;
+                panel.ShowNotice(notice);
+                Debug.Log("[R3] notice: " + notice);
+                notice = "";
+            }
+        }
+
+        public void AdvanceRealtime(double dt)
+        {
+            if (engine == null || dt <= 0) return;
+            clock.totalTime += dt * clock.speed;
+            int target = (int)Math.Floor(clock.totalTime + 1e-6);
+            GameManager gm = GameManager.Instance;
+            int gameDay = gm != null ? gm.day : engine.day;
+            int maxT = gameDay * DayTicks;
+            int n = Math.Min(target - clock.ticksDone, Math.Max(0, maxT - engine.t));
+            if (n <= 0) return;
+            clock.ticksDone += n;
+            if (perfProbe) sw.Restart();
+            for (int i = 0; i < n; i++)
+            {
+                engine.Tick();
+                if (AfterTick != null) AfterTick(engine);
+            }
+            if (perfProbe) { sw.Stop(); lastAdvanceMs = sw.Elapsed.TotalMilliseconds; }
+            engine.EnsureComputed();
+            SyncHud();
+            SyncAllVisuals();
+            EconomyR3Api.RaiseTicked();
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        private void ShowDaySettlementToast(int day)
+        {
+            var rows = engine.daily;
+            if (rows == null || rows.Count == 0) return;
+            Dictionary<string, object> row = null;
+            foreach (var r in rows) if (J.Int(r, "day") == day) { row = r; break; }
+            if (row == null) return;
+            HudDirector.Toast($"第{day}天结算：收入 {J.Num(row, "gross_income"):0.0} · 支出 {J.Num(row, "spend"):0.0} · 现金 {J.Num(row, "funds"):0.00}");
+        }
+
+        // ------------------------------------------------------------------ hud sync
+
+        public static int FloorInt(double v) => (int)Math.Floor(v + 1e-6);
+
+        public void SyncHud()
+        {
+            GameManager gm = GameManager.Instance;
+            if (gm == null || engine == null) return;
+            int money = FloorInt(engine.funds);
+            int goods = FloorInt(engine.stock);
+            int pop = engine.TotalPop();
+            bool changed = gm.money != money || gm.goods != goods || gm.population != pop;
+            gm.money = money;
+            gm.goods = goods;
+            gm.population = pop;
+            if (changed && gm.uiManager != null) gm.uiManager.UpdateAllDisplays(money, goods);
+        }
+
+        // ------------------------------------------------------------------ instance bindings
+
+        public string BaseId(BuildingData data)
+        {
+            if (data == null) return null;
+            const string suffix = "_True";
+            if (data.name.EndsWith(suffix, StringComparison.Ordinal))
+                return data.name.Substring(0, data.name.Length - suffix.Length);
+            return data.name;
+        }
+
+        public BuildingData DataFor(string bid, bool isTrue)
+        {
+            var db = EconomyR3Mode.Database;
+            string name = isTrue ? bid + UnlockManager.TrueVersionSuffix : bid;
+            foreach (var d in db.allBuildings) if (d != null && d.name == name) return d;
+            if (isTrue && UnlockManager.Instance != null) return UnlockManager.Instance.GetTrueVersionByName(name);
+            return null;
+        }
+
+        public BuildingInstance InstanceForUid(int uid)
+        {
+            byUid.TryGetValue(uid, out var inst);
+            return inst;
+        }
+
+        public int UidFor(BuildingInstance inst)
+        {
+            if (inst == null) return -1;
+            return uidOf.TryGetValue(inst, out int uid) ? uid : -1;
+        }
+
+        private BuildingInstance SpawnBuilding(ER3Building b)
+        {
+            if (b == null) return null;
+            BuildingData data = DataFor(b.bid, b.is_true);
+            if (data == null)
+            {
+                Debug.LogError("[R3] no BuildingData for " + b.bid + (b.is_true ? "_True" : ""));
+                return null;
+            }
+            var bm = BuildManager.Instance;
+            var grid = bm != null ? bm.GetGrid() : null;
+            Vector3 pos = grid != null ? grid.GetWorldPosition(b.x, b.y) : Vector3.zero;
+            GameObject go = Instantiate(data.prefab, pos, Quaternion.identity, bm != null ? bm.buildingParent : null);
+            var inst = go.GetComponent<BuildingInstance>();
+            if (inst == null)
+            {
+                Debug.LogError("[R3] prefab for " + b.bid + " has no BuildingInstance");
+                Destroy(go);
+                return null;
+            }
+            BindPlaced(inst, data, b.uid);
+            if (grid != null)
+            {
+                grid.PlaceObjectOnArea(b.x, b.y, b.w, b.h, new PlacedObject(data, b.x, b.y, inst));
+            }
+            if (b.is_road) inst.RefreshRoadSprite();
+            return inst;
+        }
+
+        public void BindPlaced(BuildingInstance inst, BuildingData data, int uid)
+        {
+            inst.Er3Init(data, uid);
+            byUid[uid] = inst;
+            uidOf[inst] = uid;
+            if (engine != null && engine.by_uid.TryGetValue(uid, out var b))
+            {
+                inst.Er3SetConstructing(b.state == 0 && !b.is_road);
+                inst.Er3SetConnected(IsConnectedVisual(b));
+                prevState[uid] = b.state;
+            }
+            SyncHud();
+        }
+
+        private static bool IsConnectedVisual(ER3Building b)
+        {
+            if (b.d.cat == "residence" || b.d.cat == "commerce") return b.accessible;
+            return true;
+        }
+
+        public void ClearBindings()
+        {
+            byUid.Clear();
+            uidOf.Clear();
+            prevState.Clear();
+        }
+
+        public void SyncAllVisuals()
+        {
+            if (engine == null) return;
+            if (perfProbe) sw.Restart();
+            foreach (var b in engine.buildings)
+            {
+                if (!byUid.TryGetValue(b.uid, out var inst) || inst == null) continue;
+                bool constructing = b.state == 0 && !b.is_road;
+                if (inst.Er3Constructing != constructing)
+                {
+                    inst.Er3SetConstructing(constructing);
+                    if (!constructing && prevState.TryGetValue(b.uid, out int ps) && ps == 0 && b.state == 1)
+                    {
+                        inst.PlayPlacementPop();
+                        FeedbackFx.Crystal(inst.transform.position + Vector3.up * 0.25f,
+                            new Color(0.9f, 0.82f, 0.6f, 0.9f), 6, 0.6f);
+                    }
+                }
+                inst.Er3SetConnected(IsConnectedVisual(b));
+                prevState[b.uid] = b.state;
+            }
+            if (perfProbe) { sw.Stop(); lastVisualSyncMs = sw.Elapsed.TotalMilliseconds; }
+        }
+
+        public void RefreshRoadSprites()
+        {
+            if (perfProbe) sw.Restart();
+            foreach (var kv in byUid)
+            {
+                var inst = kv.Value;
+                if (inst != null && inst.GetBuildingData() != null && inst.GetBuildingData().buildingType == BuildingType.Road)
+                    inst.RefreshRoadSprite();
+            }
+            if (perfProbe) { sw.Stop(); lastRoadRefreshMs = sw.Elapsed.TotalMilliseconds; }
+        }
+
+        // ------------------------------------------------------------------ placement API (called by BuildManager hooks)
+
+        public bool CanPlaceBuilding(BuildingData data, int x, int y, int ignoreUid = -1)
+        {
+            if (engine == null || data == null) return false;
+            string bid = BaseId(data);
+            bool isTrue = data.isTrueVersion;
+            if (!config.byId.ContainsKey(bid)) return false;
+            if (isTrue)
+            {
+                if (!engine.TrueAllowed(bid)) return false;
+            }
+            else if (!engine.Unlocked(bid)) return false;
+            if (!engine.CanPlace(bid, x, y, ignoreUid)) return false;
+            if (ignoreUid < 0)
+            {
+                double cost = engine.UnitCost(bid, isTrue) ?? 0.0;
+                if (engine.funds + ER3Engine.EPS < cost) return false;
+            }
+            return true;
+        }
+
+        public string DenyReason(BuildingData data, int x, int y, int ignoreUid = -1)
+        {
+            if (engine == null || data == null) return "无法建造";
+            string bid = BaseId(data);
+            var def = engine.Def(bid);
+            if (def == null) return "未知建筑";
+            int bw = def.w, bh = def.h;
+            if (x < 0 || y < 0 || x + bw > engine.w || y + bh > engine.h) return "超出地图范围";
+            if (def.limit > 0)
+            {
+                int n = 0;
+                foreach (var b in engine.buildings) if (b.bid == bid && b.uid != ignoreUid) n++;
+                if (n >= def.limit) return "已达到数量上限";
+            }
+            bool shallowBlocked = false, waterOnlyIssue = false;
+            int waterN = 0, landN = 0, shallowN = 0;
+            for (int yy = y; yy < y + bh; yy++)
+                for (int xx = x; xx < x + bw; xx++)
+                {
+                    int i = yy * engine.w + xx;
+                    if (engine.occ[i] >= 0 && engine.occ[i] != ignoreUid) return "这里已经有建筑";
+                    byte c = engine.cells[i];
+                    if (c == ER3Map.ROCK) return "岩石不可建造";
+                    if (bid == "fishery")
+                    {
+                        if (c == ER3Map.SEA) waterN++;
+                        else if (c == ER3Map.SHALLOW) { shallowN++; waterN++; }
+                        else landN++;
+                    }
+                    else if (bid == "road") { if (c != ER3Map.LAND) return "道路只能建在草地"; }
+                    else if (def.shallow_ok) { if (c == ER3Map.SEA) { waterOnlyIssue = true; } }
+                    else if (c != ER3Map.LAND) { shallowBlocked = true; if (c == ER3Map.SHALLOW) waterOnlyIssue = true; }
+                }
+            if (bid == "fishery" && (waterN == 0 || (landN == 0 && shallowN == 0)))
+                return waterN == 0 ? "渔场需要临水" : "渔场需要靠岸（不能全在水里）";
+            if (waterOnlyIssue) return "深水区不可建造";
+            if (shallowBlocked) return "需要平坦草地（浅滩仅高脚屋/渔场可用）";
+            if (data.isTrueVersion)
+            {
+                if (!engine.TrueAllowed(bid)) return "仅二周目可建真建筑";
+            }
+            else if (!engine.Unlocked(bid)) return "未解锁";
+            if (ignoreUid < 0)
+            {
+                double cost = engine.UnitCost(bid, data.isTrueVersion) ?? 0.0;
+                if (engine.funds + ER3Engine.EPS < cost) return "现金不足";
+            }
+            return "无法建造";
+        }
+
+        public int EnginePlace(BuildingData data, int x, int y)
+        {
+            if (engine == null || data == null) return -1;
+            string bid = BaseId(data);
+            ER3Building b = engine.Place(bid, x, y, is_true: data.isTrueVersion);
+            if (b == null) return -1;
+            engine.EnsureComputed();
+            return b.uid;
+        }
+
+        public bool CanMoveTo(BuildingInstance inst, int x, int y)
+        {
+            int uid = UidFor(inst);
+            if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b) || b.is_gift) return false;
+            if (b.x == x && b.y == y) return true;
+            return engine.CanPlace(b.bid, x, y, uid);
+        }
+
+        public bool IsGift(BuildingInstance inst)
+        {
+            int uid = UidFor(inst);
+            return uid >= 0 && engine != null && engine.by_uid.TryGetValue(uid, out var b) && b.is_gift;
+        }
+
+        public bool EngineMove(BuildingInstance inst, int x, int y)
+        {
+            int uid = UidFor(inst);
+            if (engine == null || uid < 0) return false;
+            bool ok = engine.Move(uid, x, y);
+            if (ok)
+            {
+                engine.EnsureComputed();
+                SyncHud();
+                SyncAllVisuals();
+                EconomyR3Api.RaiseStateChanged();
+            }
+            return ok;
+        }
+
+        // Returns refund, or -1 when the building cannot be demolished.
+        public double EngineDemolish(BuildingInstance inst)
+        {
+            int uid = UidFor(inst);
+            if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b)) return -1;
+            if (b.is_gift) return -1;
+            double refund = engine.Demolish(uid);
+            byUid.Remove(uid);
+            if (inst != null) uidOf.Remove(inst);
+            prevState.Remove(uid);
+            engine.EnsureComputed();
+            SyncHud();
+            SyncAllVisuals();
+            EconomyR3Api.RaiseStateChanged();
+            return refund;
+        }
+
+        public bool SetCrop(int uid, string crop)
+        {
+            if (engine == null) return false;
+            bool ok = engine.SetCrop(uid, crop);
+            if (ok)
+            {
+                engine.EnsureComputed();
+                SyncAllVisuals();
+                EconomyR3Api.RaiseStateChanged();
+            }
+            return ok;
+        }
+
+        public void OnBuildingClicked(BuildingInstance inst)
+        {
+            int uid = UidFor(inst);
+            if (uid < 0 || engine == null || !engine.by_uid.ContainsKey(uid)) return;
+            if (panel != null) panel.ShowBuilding(uid);
+            inst.PlayPlacementPop();
+        }
+
+        // ------------------------------------------------------------------ save / restore
+
+        public void FillSaveData(SaveData data)
+        {
+            if (engine == null || data == null) return;
+            GameManager gm = GameManager.Instance;
+            var root = new Dictionary<string, object>
+            {
+                ["r3_version"] = 1,
+                ["config_version"] = config.version,
+                ["config_schema"] = config.schema,
+                ["map_kind"] = map.kind,
+                ["map_hash"] = map.terrainHash,
+                ["engine"] = engine.ExportState(),
+                ["day_timer"] = gm != null ? (double)gm.DayTimeRemaining : (double)config.rules.day_seconds,
+                ["day_duration"] = gm != null ? (double)gm.dayDuration : config.rules.day_seconds,
+                ["saved_at_utc"] = DateTime.UtcNow.ToString("o"),
+            };
+            data.economyR3State = ER3Json.Write(root, false);
+        }
+
+        // Preserve the rejected save untouched under a new name; original path is freed for the new game.
+        private string BackupFile(string suffix)
+        {
+            string path = SaveManager.GetSaveFilePath();
+            if (!File.Exists(path)) return "";
+            string dir = Path.GetDirectoryName(path);
+            string name = Path.GetFileNameWithoutExtension(path) + "." + suffix + "_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff") + ".json";
+            string backup = Path.Combine(dir, name);
+            try
+            {
+                File.Move(path, backup);
+                if (File.Exists(path + ".bak")) File.Copy(path + ".bak", backup + ".bak", true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[R3] backup save failed: " + e.Message);
+                return "";
+            }
+            return backup;
+        }
+
+        // Called from GameManager.LoadGameState before field assignment. Returns false to start a new R3 game.
+        public bool PreLoad(SaveData data, out SaveData restored)
+        {
+            restored = data;
+            if (data == null) return false;
+            if (string.IsNullOrEmpty(data.economyR3State))
+            {
+                string backup = BackupFile("legacy_v4");
+                notice = "检测到旧经营存档（v" + data.version + "，第" + data.day + "天），旧经济无法直接迁移：原始文件已备份为 " +
+                         (string.IsNullOrEmpty(backup) ? "(无)" : Path.GetFileName(backup)) + "，已改用 R3 新开局。";
+                Debug.LogWarning("[R3] " + notice);
+                return false;
+            }
+            try
+            {
+                var root = J.Obj(ER3Json.Parse(data.economyR3State));
+                if (root == null) throw new FormatException("r3 state root missing");
+                int ver = J.Int(root, "r3_version", 0);
+                if (ver != 1) throw new FormatException("unsupported r3 save version " + ver);
+                string mapHash = J.Str(root, "map_hash");
+                if (!string.IsNullOrEmpty(mapHash) && mapHash != map.terrainHash)
+                    throw new FormatException("map hash mismatch " + mapHash + " vs " + map.terrainHash);
+                var engState = J.Obj(root, "engine");
+                if (engState == null) throw new FormatException("engine state missing");
+                engine = ER3Engine.FromState(engState, config, map);
+                data.isNewGamePlus = engine.ng;
+                double dur = J.Num(root, "day_duration", config.rules.day_seconds);
+                double rem = J.Num(root, "day_timer", dur);
+                double elapsed = Math.Max(0.0, dur - rem);
+                int localTicks = engine.t - (engine.day - 1) * DayTicks;
+                if (localTicks < 0) localTicks = 0;
+                clock.Reset(elapsed, localTicks);
+                pendingRestoredElapsed = elapsed;
+                restoringSave = true;
+                Debug.Log($"[R3] restore day={engine.day} t={engine.t} funds={engine.funds:0.##} stock={engine.stock:0.##} buildings={engine.buildings.Count}");
+                return true;
+            }
+            catch (Exception e)
+            {
+                string backup = BackupFile("r3_corrupt");
+                notice = "R3 存档损坏或不兼容（" + e.Message + "），已备份为 " +
+                         (string.IsNullOrEmpty(backup) ? "(无)" : Path.GetFileName(backup)) + "，已改用 R3 新开局。";
+                Debug.LogError("[R3] " + notice);
+                engine = null;
+                restoringSave = false;
+                return false;
+            }
+        }
+
+        public void RestoreWorld()
+        {
+            if (engine == null) return;
+            ClearBindings();
+            var bm = BuildManager.Instance;
+            var grid = bm != null ? bm.GetGrid() : null;
+            if (grid == null) return;
+            foreach (var b in engine.buildings) SpawnBuilding(b);
+            RefreshRoadSprites();
+            SyncHud();
+            SyncAllVisuals();
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        // GameManager.StartNewDay hook: remaining real seconds to apply after restore.
+        public static bool ConsumeRestoredDayTimer(out float remaining, float currentDuration)
+        {
+            remaining = 0f;
+            if (Instance == null || Instance.pendingRestoredElapsed < 0) return false;
+            double elapsed = Instance.pendingRestoredElapsed;
+            Instance.pendingRestoredElapsed = -1;
+            remaining = Mathf.Clamp(currentDuration - (float)elapsed, 0.01f, currentDuration);
+            return true;
+        }
+
+        // ------------------------------------------------------------------ day-10 snapshot
+
+        public Dictionary<string, object> day10Snapshot;
+
+        public void OnFinaleStart()
+        {
+            if (engine == null) return;
+            if (day10Snapshot == null) day10Snapshot = BuildDay10Snapshot();
+            string outDir = EconomyR3Mode.ArgValue("-r3out");
+            if (!string.IsNullOrEmpty(outDir))
+            {
+                try
+                {
+                    Directory.CreateDirectory(outDir);
+                    File.WriteAllText(Path.Combine(outDir, "day10_snapshot.json"), ER3Json.Write(day10Snapshot, true));
+                }
+                catch (Exception e) { Debug.LogError("[R3] write day10 snapshot failed: " + e.Message); }
+            }
+            Debug.Log($"[R3] finale start day={engine.day} buildings={engine.buildings.Count} pop={engine.TotalPop()} funds={engine.funds:0.##} snapshotKeys={day10Snapshot.Count}");
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        public Dictionary<string, object> BuildDay10Snapshot()
+        {
+            var snap = new Dictionary<string, object>();
+            if (engine == null) return snap;
+            engine.EnsureComputed();
+            var blds = new List<object>();
+            foreach (var b in engine.buildings)
+            {
+                var bd = new Dictionary<string, object>
+                {
+                    ["uid"] = b.uid, ["bid"] = b.bid, ["name"] = b.d.name, ["is_true"] = b.is_true,
+                    ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["state"] = b.state,
+                    ["paid"] = b.paid, ["accessible"] = b.accessible,
+                    ["pop"] = b.d.cat == "residence" ? (int)b.b.pop : 0,
+                    ["income_per_min"] = Math.Round(b.b.income_ps * 60.0, 3),
+                    ["price"] = Math.Round(b.b.price, 4),
+                    ["sales_per_min"] = Math.Round(b.b.sales_ps * 60.0, 3),
+                    ["yield"] = b.b.yield, ["cycle"] = b.b.cycle, ["crop"] = b.crop,
+                    ["scenery"] = Math.Round(b.b.scenery, 3),
+                    ["effects"] = new List<string>(b.effects),
+                    ["defense"] = new Dictionary<string, object>
+                    {
+                        ["legacy_role"] = LegacyRoleName(b),
+                        ["legacy_no_tower"] = LegacyNoTower(b),
+                        ["integration"] = EconomyR3Text.DefenseIntegration(b.d),
+                        ["defense_range"] = b.d.defense_range,
+                        ["tower_dur"] = b.d.tower_dur, ["tower_dmg"] = b.d.tower_dmg,
+                        ["tower_interval"] = b.d.tower_interval, ["tower_range"] = b.d.tower_range,
+                        ["tower_text"] = b.d.tower_text,
+                    },
+                };
+                blds.Add(bd);
+            }
+            var roads = new List<object>();
+            foreach (var b in engine.buildings)
+            {
+                if (!b.is_road) continue;
+                roads.Add(new Dictionary<string, object>
+                {
+                    ["uid"] = b.uid, ["x"] = b.x, ["y"] = b.y, ["accessible"] = b.accessible,
+                });
+            }
+            snap["schema"] = "economy-r3-day10-snapshot-1";
+            snap["day"] = engine.day;
+            snap["t"] = engine.t;
+            snap["funds"] = Math.Round(engine.funds, 4);
+            snap["stock"] = Math.Round(engine.stock, 4);
+            snap["cap"] = engine.cap;
+            snap["pop"] = engine.TotalPop();
+            snap["funds_int"] = GameManager.Instance != null ? GameManager.Instance.money : FloorInt(engine.funds);
+            snap["goods_int"] = GameManager.Instance != null ? GameManager.Instance.goods : FloorInt(engine.stock);
+            snap["buildings"] = blds;
+            snap["roads"] = roads;
+            snap["fountain"] = engine.fountain != null
+                ? new Dictionary<string, object> { ["uid"] = engine.fountain.uid, ["x"] = engine.fountain.x, ["y"] = engine.fountain.y, ["w"] = engine.fountain.w, ["h"] = engine.fountain.h }
+                : null;
+            snap["heart"] = engine.first_build_day.ContainsKey("heart_of_sea")
+                ? new Dictionary<string, object> { ["built_day"] = engine.first_build_day["heart_of_sea"] }
+                : null;
+            snap["daily"] = engine.ExportState()["daily"];
+            snap["playthrough"] = engine.ng ? 2 : 1;
+            snap["is_new_game_plus"] = engine.ng;
+            snap["story"] = new Dictionary<string, object>
+            {
+                ["suggestion_count"] = SuggestionTracker.ShownCount,
+                ["misleading_count"] = SuggestionTracker.MisleadingCount,
+                ["day"] = GameManager.Instance != null ? GameManager.Instance.day : engine.day,
+                ["has_completion_flag"] = SaveManager.HasCompletionFlag(),
+            };
+            snap["defense"] = engine.DefenseSummary();
+            snap["summary"] = engine.FinalizeGame();
+            var ef = new Dictionary<string, object>
+            {
+                ["money"] = GameManager.Instance != null ? GameManager.Instance.money : 0,
+                ["goods"] = GameManager.Instance != null ? GameManager.Instance.goods : 0,
+                ["population"] = GameManager.Instance != null ? GameManager.Instance.population : 0,
+                ["isNewGamePlus"] = GameManager.Instance != null && GameManager.Instance.isNewGamePlus,
+            };
+            snap["existing_combat_entry"] = new Dictionary<string, object>
+            {
+                ["finale_manager"] = FinaleManager.Instance != null,
+                ["tower_role_enum"] = "TowerRole { Single, Aoe, Slow, Protect, Support }",
+                ["pending_r3_skills"] = PendingSkillIds(),
+                ["legacy_roles"] = ef,
+            };
+            return snap;
+        }
+
+        private List<string> PendingSkillIds()
+        {
+            var l = new List<string>();
+            foreach (var d in config.buildings)
+                if (EconomyR3Text.DefenseIntegration(d).StartsWith("pending")) l.Add(d.id);
+            return l;
+        }
+
+        private static string LegacyRoleName(ER3Building b)
+        {
+            if (b.d.cat == "road") return "none";
+            if (b.d.id == "fountain") return "Slow";
+            if (b.d.id == "heart_of_sea") return "heart_landmark";
+            if (b.d.id == "big_tree") return "Single";
+            if (b.d.id == "lookout") return "Aoe";
+            if (b.is_true) return b.d.cat == "residence" ? "Protect" : "Support";
+            if (b.d.cat == "residence" || b.d.cat == "commerce") return "body";
+            if (b.d.cat == "production") return "none";
+            return "none";
+        }
+
+        private static bool LegacyNoTower(ER3Building b)
+        {
+            if (b.d.cat == "road") return true;
+            if (b.d.id == "fountain" || b.d.id == "heart_of_sea") return true;
+            if (b.d.cat == "public" || b.d.cat == "production") return true;
+            return b.d.cat == "scenery" && b.d.id != "big_tree";
+        }
+    }
+}
