@@ -190,6 +190,7 @@ public class WaterlineEnter : MonoBehaviour
     private Action<WaterlineEnterKind> onCommit;
     private WaterlineEnterKind kind;
     private bool active;
+    private bool prologuePath;
     private bool paused;
     private float pausedT;
     private float t;
@@ -233,6 +234,12 @@ public class WaterlineEnter : MonoBehaviour
             tBurstLock = 0.14f; tDiveEnd = 0.54f; tCoverStart = 0.42f; tCoverEnd = 0.68f;
             tRevealAt = 0.95f; tLoadStart = 0.04f;
         }
+        else if (PrologueSwitch.Enabled)
+        {
+            // 序章新游戏：约 6 秒的下潜到黑场演出
+            tBurstLock = 0.25f; tDiveEnd = 3.60f; tCoverStart = 2.70f; tCoverEnd = 3.90f;
+            tRevealAt = 4.40f; tLoadStart = 0.10f;
+        }
         else
         {
             tBurstLock = 0.20f; tDiveEnd = 0.80f; tCoverStart = 0.62f; tCoverEnd = 1.02f;
@@ -257,6 +264,7 @@ public class WaterlineEnter : MonoBehaviour
         pausedT = 0f;
         enterFade = 0f;
         timeline.Clear();
+        prologuePath = k == WaterlineEnterKind.NewGame && PrologueSwitch.Enabled;
         ConfigureTimeline(k);
         cam = ctl.Cam;
         camHome = cam.transform.position;
@@ -265,7 +273,11 @@ public class WaterlineEnter : MonoBehaviour
         EnsureFx();
         source?.HoldForEnter();
         source?.PlayBurst();
-        if (!silent && audio != null) audio.CueDive(k == WaterlineEnterKind.Continue ? "continue" : "newgame");
+        if (!silent)
+        {
+            if (prologuePath) PrologueAudio.BeginDiveFromMenu();
+            else if (audio != null) audio.CueDive(k == WaterlineEnterKind.Continue ? "continue" : "newgame");
+        }
         Log($"begin kind={k} short={k == WaterlineEnterKind.Continue} silent={silent} camY={camHome.y:F2} ortho={orthoHome:F2}");
         if (pauseAtZero)
         {
@@ -288,6 +300,7 @@ public class WaterlineEnter : MonoBehaviour
     {
         if (!active && !paused) return;
         ResetVisuals();
+        if (prologuePath) PrologueHost.DestroyExisting();
         active = false;
         paused = false;
         failed = false;
@@ -334,7 +347,8 @@ public class WaterlineEnter : MonoBehaviour
         }
         try
         {
-            loadOp = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(WaterlineMenuController.GameScene);
+            loadOp = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(
+                prologuePath ? PrologueSwitch.SceneName : WaterlineMenuController.GameScene);
             if (loadOp == null) { Fail("load-op-null"); return; }
             loadOp.allowSceneActivation = false;
             Log($"load-start progress={loadOp.progress:F2}");
@@ -374,6 +388,7 @@ public class WaterlineEnter : MonoBehaviour
         loadingStarted = false;
         committingCancel();
         ResetVisuals();
+        if (prologuePath) PrologueHost.DestroyExisting();
         Log($"fail reason={reason}");
         ctl.OnEnterFailed(reason);
     }

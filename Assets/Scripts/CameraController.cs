@@ -123,6 +123,7 @@ public class CameraController : MonoBehaviour
 
     private void Update()
     {
+        if (PrologueBridge.TailActive) return;
         // 【改动】 允许在 Normal, Building 和 Finale 状态下操作相机
         GameState currentState = GameManager.Instance.CurrentState;
         if (currentState != GameState.Normal &&

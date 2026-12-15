@@ -41,6 +41,7 @@ public class BuildManager : MonoBehaviour
     public bool PrimaryPointerCaptured => InteractionActive;
     public BuildingData SelectedBuilding => selectedBuilding;
     public bool HasPreview => previewObject != null;
+    public static event System.Action RoadPlaced;
     public bool PreviewCanBuild { get; private set; }
     public string PreviewDenyReason { get; private set; }
     public Vector2Int PreviewCell => previewPosition;
@@ -1207,6 +1208,7 @@ public class BuildManager : MonoBehaviour
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
         EconomyMath.InvalidateLocalDemand();
+        if (placingBuilding.buildingType == BuildingType.Road) RoadPlaced?.Invoke();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
         bool chainRoad = placingBuilding.buildingType == BuildingType.Road;

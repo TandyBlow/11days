@@ -50,6 +50,7 @@ public class BuildingTooltip : MonoBehaviour
             return;
         }
         if (canvas == null || Time.timeScale <= 0f || gm == null
+            || PrologueBridge.SessionActive
             || (hudParent != null && !hudParent.gameObject.activeInHierarchy)
             || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building))
         {

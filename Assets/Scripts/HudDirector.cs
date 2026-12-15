@@ -32,6 +32,58 @@ public class HudDirector : MonoBehaviour
     private TextMeshProUGUI focusText;
     private float nextSupplyRefresh;
     private float nextObjectiveRefresh;
+    private bool prologueHidden;
+    private bool objectiveHidden;
+    public static bool ObjectiveCardVisible => instance != null && instance.objectiveCard != null && instance.objectiveCard.activeSelf;
+    private static string hintOverride;
+    private string lastOverrideText;
+
+    // 序章尾段/教学：隐藏或替换第一天目标卡
+    public static void SetHintOverride(string text)
+    {
+        hintOverride = text;
+        if (instance != null) instance.lastOverrideText = null;
+    }
+
+    public static void SetObjectiveHidden(bool hidden)
+    {
+        if (instance == null) return;
+        instance.objectiveHidden = hidden;
+        if (hidden && instance.objectiveCard != null && instance.objectiveCard.activeSelf)
+            instance.objectiveCard.SetActive(false);
+    }
+
+    public static void SetPrologueHidden(bool hidden)
+    {
+        if (instance == null) return;
+        instance.prologueHidden = hidden;
+        if (hidden)
+        {
+            instance.HideAllPieces();
+            return;
+        }
+        if (instance.populationChip != null) instance.populationChip.SetActive(true);
+        if (instance.objectiveCard != null) instance.objectiveCard.SetActive(!instance.objectiveHidden);
+        if (instance.supplyRoot != null) instance.supplyRoot.gameObject.SetActive(true);
+        if (instance.focusRoot != null) instance.focusRoot.gameObject.SetActive(true);
+        if (instance.harvestAllChip != null) instance.harvestAllChip.gameObject.SetActive(true);
+        if (instance.restockAllChip != null) instance.restockAllChip.gameObject.SetActive(true);
+        if (instance.tradeChip != null) instance.tradeChip.gameObject.SetActive(true);
+        instance.lastStage = -1;
+        instance.lastOverrideText = null;
+    }
+
+    private void HideAllPieces()
+    {
+        if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
+        if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
+        if (toastRoot != null && toastRoot.activeSelf) toastRoot.SetActive(false);
+        if (harvestAllChip != null && harvestAllChip.gameObject.activeSelf) harvestAllChip.gameObject.SetActive(false);
+        if (restockAllChip != null && restockAllChip.gameObject.activeSelf) restockAllChip.gameObject.SetActive(false);
+        if (tradeChip != null && tradeChip.gameObject.activeSelf) tradeChip.gameObject.SetActive(false);
+        if (supplyRoot != null && supplyRoot.gameObject.activeSelf) supplyRoot.gameObject.SetActive(false);
+        if (focusRoot != null && focusRoot.gameObject.activeSelf) focusRoot.gameObject.SetActive(false);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -267,6 +319,11 @@ public class HudDirector : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+        if (prologueHidden)
+        {
+            HideAllPieces();
+            return;
+        }
 
         if (FreeBuildMode.Active)
         {
@@ -358,6 +415,23 @@ public class HudDirector : MonoBehaviour
         if (objectiveCard == null) return;
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+        if (prologueHidden) return;
+        if (objectiveHidden)
+        {
+            if (objectiveCard.activeSelf) objectiveCard.SetActive(false);
+            return;
+        }
+        if (!string.IsNullOrEmpty(hintOverride))
+        {
+            if (!force && hintOverride == lastOverrideText && objectiveCard.activeSelf) return;
+            lastOverrideText = hintOverride;
+            objectiveCard.SetActive(true);
+            objectiveText.text = hintOverride;
+            objectiveText.color = new Color(0.32f, 0.28f, 0.22f);
+            FitObjectiveCard();
+            return;
+        }
+        lastOverrideText = null;
 
         if (gm.day > 1)
         {

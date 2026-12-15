@@ -95,6 +95,8 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void Awake()
     {
+        PrologueHost.DestroyExisting();
+        PrologueBridge.ResetAll();
         ApplyTestIsolation();
         ResolveCamera();
         backdrop = gameObject.AddComponent<WaterlineBackdrop>();
@@ -627,7 +629,7 @@ public class WaterlineMenuController : MonoBehaviour
         }
         if (newButton != null)
         {
-            newButton.SetLabel(ngplus ? "新的循环" : "新游戏");
+            newButton.SetLabel(ngplus ? "新的循环" : (PrologueSwitch.Enabled ? "新的一天" : "新游戏"));
             newButton.SetEmphasized(!saveFileExists);
         }
         ApplyLayout();
@@ -794,6 +796,7 @@ public class WaterlineMenuController : MonoBehaviour
         {
             var save = SaveManager.LoadGame();
             if (save == null || save.day <= 0) throw new Exception("save-unreadable");
+            PrologueBridge.ResetAll();
             GameManager.ShouldLoadGame = true;
             GameManager.IsNewGamePlusPending = save.isNewGamePlus;
             LogLifecycle($"commit continue day={save.day} ngplus={save.isNewGamePlus}");
@@ -807,9 +810,11 @@ public class WaterlineMenuController : MonoBehaviour
                 if (!deleted || SaveManager.HasSaveData()) throw new Exception("delete-save-failed");
                 LogLifecycle("commit newgame save-deleted");
             }
+            PrologueBridge.ResetAll();
+            PrologueBridge.MenuEnterPending = PrologueSwitch.Enabled;
             GameManager.IsNewGamePlusPending = ng;
             GameManager.ShouldLoadGame = false;
-            LogLifecycle($"commit newgame ngplus={ng}");
+            LogLifecycle($"commit newgame ngplus={ng} prologue={PrologueSwitch.Enabled}");
         }
     }
 

@@ -55,6 +55,12 @@ public class UIManager : MonoBehaviour
 
     private void Start()
     {
+        if (PrologueBridge.SessionActive)
+        {
+            // 序章云幕接管淡入，跳过黑屏开场
+            if (fadeScreen != null) { fadeScreen.color = new Color(0f, 0f, 0f, 0f); fadeScreen.raycastTarget = false; }
+            return;
+        }
         // 上一屏（主菜单）退出时已经把画面淡到全黑，这里接住这个黑，再淡入游戏画面
         if (fadeScreen == null) return;
         fadeScreen.color = Color.black;
@@ -97,6 +103,7 @@ public class UIManager : MonoBehaviour
     private void HandleDayStart(int newDay)
     {
         dayText.text = newDay.ToString();
+        if (PrologueBridge.SessionActive) return;
         if (dayPunch != null) StopCoroutine(dayPunch);
         dayPunch = StartCoroutine(ScalePulse(dayText.rectTransform, 1.18f, 0.35f));
         StartCoroutine(ShowDayBanner(newDay));
