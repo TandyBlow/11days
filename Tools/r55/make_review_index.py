@@ -59,7 +59,7 @@ footer{max-width:1380px;margin:22px auto 40px;padding:0 22px;color:var(--mut);fo
   <div class="videogrid">
     <div class="vwrap"><video controls preload="metadata" poster="01_动态录像/广场昼夜渐变_完整广场_封面.jpg" src="01_动态录像/广场昼夜渐变_完整广场.mp4"></video><div class="vcap">① 完整广场 · 昼夜渐变 26s（黄昏 0.48 → 夜 0.98，同机位）</div></div>
     <div class="vwrap"><video controls preload="metadata" poster="01_动态录像/完整广场街区_游戏视距_封面.jpg" src="01_动态录像/完整广场街区_游戏视距.mp4"></video><div class="vcap">② 完整广场街区 · 正常游玩视距 20s</div></div>
-    <div class="vwrap"><video controls preload="metadata" poster="01_动态录像/喷泉近景_动态水效_封面.jpg" src="01_动态录像/喷泉近景_动态水效.mp4"></video><div class="vcap">③ 喷泉近景动态水效 22s（600+ 帧实机水效）</div></div>
+    <div class="vwrap"><video controls preload="metadata" poster="01_动态录像/喷泉近景_动态水效_封面.jpg" src="01_动态录像/喷泉近景_动态水效.mp4"></video><div class="vcap">③ 喷泉近景动态水效 22s（528 帧实机水效）</div></div>
     <div class="vwrap"><video controls preload="metadata" poster="01_动态录像/约40栋小镇街区_游戏视距_封面.jpg" src="01_动态录像/约40栋小镇街区_游戏视距.mp4"></video><div class="vcap">④ 约 40 栋成熟小镇 · 正常游玩视距 20s</div></div>
   </div>
   <figure class="wide"><img loading="lazy" src="00_广场主图/同机位_昼_黄昏_夜.jpg" alt="同一相机昼黄昏夜" onclick="lb(this.src,this.alt)"><figcaption>同一相机 · 昼 / 黄昏 / 夜：喷泉珍珠夜光、街灯暖光池、窗户灯光与整体色调</figcaption></figure>
