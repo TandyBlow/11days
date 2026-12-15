@@ -73,6 +73,14 @@ def composite_on(im, bg=(245, 242, 233)):
     return Image.alpha_composite(b, im.convert("RGBA"))
 
 
+def crop_alpha(im, pad=26):
+    im = im.convert("RGBA")
+    bb = im.getbbox()
+    if bb:
+        im = im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
+    return im
+
+
 def load_meta(name):
     return json.loads((MET / name).read_text(encoding="utf-8"))
 
@@ -112,9 +120,9 @@ def build_compare_sheets():
             x = (i % 3) * cw
             y = 60 + (i // 3) * (ch + 8)
             if i == 0:
-                cell = fit_cell(composite_on(orig), cw - 12, ch - 34)
+                cell = fit_cell(crop_alpha(orig), cw - 12, ch - 34)
             elif i == 1:
-                cell = fit_cell(composite_on(fixed), cw - 12, ch - 34)
+                cell = fit_cell(crop_alpha(fixed), cw - 12, ch - 34)
             else:
                 cell = fit_cell(Image.open(path), cw - 12, ch - 34)
             sheet.paste(cell, (x + 6, y + 30))
@@ -125,7 +133,7 @@ def build_compare_sheets():
         vimgs = [Image.open(SPR / f"{tag}_v{v}_o0.png") for v in range(VARIANTS)]
         pw = (cw - 24) // 3
         for v, vi in enumerate(vimgs):
-            cell = fit_cell(composite_on(vi), pw - 4, ch - 36)
+            cell = fit_cell(crop_alpha(vi, 16), pw - 4, ch - 36)
             sheet.paste(cell, (x + 8 + v * pw, y + 30))
             dr.text((x + 14 + v * pw, y + 4), f"v{v} {VARIANT_NAMES[key][v]}", font=fs, fill=(214, 222, 232))
         out = REV / "buildings" / f"{key}_{tag}_compare.jpg"
