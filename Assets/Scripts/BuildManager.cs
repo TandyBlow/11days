@@ -129,7 +129,7 @@ public class BuildManager : MonoBehaviour
             return;
         }
         Instance = this;
-        buildingDatabase = Resources.Load<BuildingDatabase>("BuildingDatabase"); // <-- USE YOUR FILENAME
+        buildingDatabase = EconomyR3Mode.LoadDatabaseOrDefault();
         if (buildingDatabase == null)
         {
             Debug.LogError("!!!!!!!!!! BUILD MANAGER FIX FAILED: Cannot load BuildingDatabase from Resources! Check name/location! !!!!!!!!!!");
@@ -216,6 +216,7 @@ public class BuildManager : MonoBehaviour
 
     private void HandleUndoRedoKeys()
     {
+        if (EconomyR3Mode.Enabled) return;
         if (Time.timeScale <= 0f || GameManager.Instance == null) return;
         if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)
               || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand))) return;
@@ -296,7 +297,7 @@ public class BuildManager : MonoBehaviour
 
         bool canBuild = CanBuildSelectedAt(x, y);
         PreviewCanBuild = canBuild;
-        PreviewDenyReason = canBuild ? null : BuildDenyReasonFor(x, y, selectedBuilding.width, selectedBuilding.height);
+        PreviewDenyReason = canBuild ? null : DenyReasonForSelected(x, y);
         TintPreview(canBuild);
         UpdatePlacementHighlight(x, y, selectedBuilding.width, selectedBuilding.height);
         UpdateOccludersAt(x, y, selectedBuilding.width, selectedBuilding.height, null);
@@ -307,6 +308,8 @@ public class BuildManager : MonoBehaviour
     private bool CanBuildSelectedAt(int x, int y)
     {
         if (selectedBuilding == null || !InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+            return EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y);
         if (!grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
         if (FreeBuildMode.Active) return true;
         return GameManager.Instance != null && GameManager.Instance.money >= GameManager.Instance.GetBuildCost(selectedBuilding);
@@ -332,7 +335,7 @@ public class BuildManager : MonoBehaviour
     private void DenyAtPreview()
     {
         Vector3 at = grid != null ? grid.GetWorldPosition(previewPosition.x, previewPosition.y) : Vector3.zero;
-        string reason = string.IsNullOrEmpty(PreviewDenyReason) ? BuildDenyReasonFor(previewPosition.x, previewPosition.y, selectedBuilding != null ? selectedBuilding.width : 1, selectedBuilding != null ? selectedBuilding.height : 1) : PreviewDenyReason;
+        string reason = string.IsNullOrEmpty(PreviewDenyReason) ? DenyReasonForSelected(previewPosition.x, previewPosition.y) : PreviewDenyReason;
         FeedbackFx.Popup(at + Vector3.up * 0.35f, reason, new Color(1f, 0.62f, 0.45f));
         ShowHint(reason, true);
         DenyBuild();
@@ -465,7 +468,10 @@ public class BuildManager : MonoBehaviour
         if (selectedBuilding == null) return false;
         int w = selectedBuilding.width;
         int h = selectedBuilding.height;
-        if (!InsideGrid(x, y, w, h) || !grid.CanBuildArea(x, y, w, h)) return false;
+        bool r3 = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null;
+        bool areaOk = r3 ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y)
+                         : grid.CanBuildArea(x, y, w, h);
+        if (!InsideGrid(x, y, w, h) || !areaOk) return false;
         if (!FreeBuildMode.Active && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding)) return false;
         if (!roadDragUndoPushed)
         {
@@ -614,7 +620,8 @@ public class BuildManager : MonoBehaviour
         PlacedObject placed = ResolvePlacedObject(instance);
         if (data == null || placed == null) return;
         bool freeBuild = FreeBuildMode.Active;
-        if (!freeBuild && ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement))
+        if (!freeBuild && ((fountainBuildingData != null && data == fountainBuildingData) || data.isSpecialReplacement
+            || (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null && EconomyR3.EconomyR3Runtime.Instance.IsGift(instance))))
         {
             AudioManager.PlaySfx("error", 0.7f);
             FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.4f, "不能移动这栋建筑", new Color(1f, 0.62f, 0.5f));
@@ -679,10 +686,14 @@ public class BuildManager : MonoBehaviour
         SpriteRenderer sr = carried.instance.GetComponent<SpriteRenderer>();
         if (sr != null) sr.sortingOrder = 60000;
 
+        bool r3 = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null;
         bool valid = InsideGrid(tx, ty, data.width, data.height)
-                     && grid.CanBuildArea(tx, ty, data.width, data.height);
+                     && (r3 ? EconomyR3.EconomyR3Runtime.Instance.CanMoveTo(carried.instance, tx, ty)
+                            : grid.CanBuildArea(tx, ty, data.width, data.height));
         PreviewCanBuild = valid;
-        PreviewDenyReason = valid ? null : BuildDenyReasonFor(tx, ty, data.width, data.height);
+        PreviewDenyReason = valid ? null : (r3
+            ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, tx, ty, EconomyR3.EconomyR3Runtime.Instance.UidFor(carried.instance))
+            : BuildDenyReasonFor(tx, ty, data.width, data.height));
         ApplyCarryTint(valid);
         UpdatePlacementHighlight(tx, ty, data.width, data.height);
         UpdateOccludersAt(tx, ty, data.width, data.height, carried.instance);
@@ -722,6 +733,11 @@ public class BuildManager : MonoBehaviour
         BuildingData data = c.instance.GetBuildingData();
         carried = null;
         Vector2Int target = c.targetCell;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+        {
+            if (!EconomyR3.EconomyR3Runtime.Instance.EngineMove(c.instance, target.x, target.y))
+                Debug.LogWarning("[R3] move rejected by engine: " + data.name + " -> " + target);
+        }
         PushExistingUndoSnapshot(c.before);
         c.instance.transform.position = grid.GetWorldPosition(target.x, target.y);
         c.instance.transform.rotation = Quaternion.identity;
@@ -881,6 +897,7 @@ public class BuildManager : MonoBehaviour
 
     public bool Undo()
     {
+        if (EconomyR3Mode.Enabled) return false;
         if (undoStack.Count == 0 || GameManager.Instance == null) return false;
         if (isDraggingRoad) EndRoadDrag();
         LayoutSnapshot current = CaptureSnapshot();
@@ -895,6 +912,7 @@ public class BuildManager : MonoBehaviour
 
     public bool Redo()
     {
+        if (EconomyR3Mode.Enabled) return false;
         if (redoStack.Count == 0 || GameManager.Instance == null) return false;
         if (isDraggingRoad) EndRoadDrag();
         LayoutSnapshot current = CaptureSnapshot();
@@ -1075,7 +1093,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
+        bool canBuild = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+            ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y)
+            : grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
         if (!canBuild)
         {
             // 只闪红不够：告诉玩家是越界还是已经占了
@@ -1127,8 +1147,10 @@ public class BuildManager : MonoBehaviour
         Vector3 placementPosition = grid.GetWorldPosition(startX, startY);
 
         bool freeBuild = FreeBuildMode.Active;
+        bool r3 = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null;
         int buildCost = GameManager.Instance.GetBuildCost(selectedBuilding);
-        if (!freeBuild && GameManager.Instance.money < buildCost)
+        // R3 模式由引擎校验余额，HUD 现金可能滞后一个同步周期
+        if (!freeBuild && !r3 && GameManager.Instance.money < buildCost)
         {
             Debug.LogWarning($"金钱不足，无法建造 {selectedBuilding.name}：需要 {buildCost}，当前 {GameManager.Instance.money}。");
             AudioManager.PlaySfx("error", 0.8f);
@@ -1136,6 +1158,21 @@ public class BuildManager : MonoBehaviour
             ExitBuildMode();
             GameManager.Instance.RequestEnterNormalMode();
             return;
+        }
+        int r3Uid = -1;
+        if (r3)
+        {
+            r3Uid = EconomyR3.EconomyR3Runtime.Instance.EnginePlace(placingBuilding, startX, startY);
+            if (r3Uid < 0)
+            {
+                AudioManager.PlaySfx("error", 0.8f);
+                FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f,
+                    EconomyR3.EconomyR3Runtime.Instance.DenyReason(placingBuilding, startX, startY),
+                    new Color(1f, 0.55f, 0.45f));
+                ExitBuildMode();
+                GameManager.Instance.RequestEnterNormalMode();
+                return;
+            }
         }
         if (pushUndo) PushUndoSnapshot();
 
@@ -1145,17 +1182,25 @@ public class BuildManager : MonoBehaviour
         BuildingInstance buildingInstance = buildingGO.GetComponent<BuildingInstance>();
         if (buildingInstance != null)
         {
-            buildingInstance.Initialize(selectedBuilding);
-            // 自由建造时间暂停，跳过工地直接成景
-            if (freeBuild) buildingInstance.ApplyConstructionStage(-1);
-            else buildingInstance.BeginConstruction();
-            buildingInstance.PlayPlacementPop();
+            if (r3)
+            {
+                EconomyR3.EconomyR3Runtime.Instance.BindPlaced(buildingInstance, placingBuilding, r3Uid);
+                buildingInstance.PlayPlacementPop();
+            }
+            else
+            {
+                buildingInstance.Initialize(selectedBuilding);
+                // 自由建造时间暂停，跳过工地直接成景
+                if (freeBuild) buildingInstance.ApplyConstructionStage(-1);
+                else buildingInstance.BeginConstruction();
+                buildingInstance.PlayPlacementPop();
+            }
         }
         else
         {
             Debug.LogError($"放置的建筑 {selectedBuilding.name} 的Prefab上没有找到 BuildingInstance 脚本！");
         }
-        if (!freeBuild)
+        if (!freeBuild && !r3)
         {
             GameManager.Instance.AddMoney(-buildCost);
             GameManager.Instance.totalBuildSpend += buildCost;
@@ -1170,7 +1215,7 @@ public class BuildManager : MonoBehaviour
             buildingInstance.UpdateRoadConnectionStatus();
             if (selectedBuilding.buildingType == BuildingType.Road) buildingInstance.RefreshRoadSprite();
             // 住宅/商铺离路太远不会营业，落地就说明，别让玩家等半天
-            if (!buildingInstance.IsConnectedToRoad
+            if (!r3 && !buildingInstance.IsConnectedToRoad
                 && (selectedBuilding.buildingType == BuildingType.Residential
                     || selectedBuilding.buildingType == BuildingType.Commercial))
             {
@@ -1178,7 +1223,7 @@ public class BuildManager : MonoBehaviour
                     new Color(1f, 0.62f, 0.45f));
                 AudioManager.PlaySfx("error", 0.7f);
             }
-            if (selectedBuilding.buildingType == BuildingType.Commercial
+            if (!r3 && selectedBuilding.buildingType == BuildingType.Commercial
                 && buildingInstance.IsConnectedToRoad)
             {
                 EconomyMath.InvalidateLocalDemand();
@@ -1472,6 +1517,7 @@ public class BuildManager : MonoBehaviour
     /// <summary>原地升级：换 Prefab、保留地块，重置状态。</summary>
     public bool TryUpgrade(BuildingInstance instance)
     {
+        if (EconomyR3Mode.Enabled) return false;
         if (instance == null || grid == null) return false;
         if (GameManager.Instance == null || GameManager.Instance.CurrentState != GameState.Normal) return false;
         BuildingData data = instance.GetBuildingData();
@@ -1534,6 +1580,39 @@ public class BuildManager : MonoBehaviour
         int originY = placedObject.GetOriginY();
         BuildingInstance instance = placedObject.GetInstance();
         Vector3 popupPosition = instance != null ? instance.transform.position + Vector3.up * 0.45f : Vector3.zero;
+
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+        {
+            double r3Refund = EconomyR3.EconomyR3Runtime.Instance.EngineDemolish(instance);
+            if (r3Refund < 0)
+            {
+                AudioManager.PlaySfx("error", 0.7f);
+                FeedbackFx.Popup(popupPosition, "无法拆除（喷泉/赠送建筑）", new Color(1f, 0.62f, 0.5f));
+                ClearDemolishCandidate();
+                return;
+            }
+            PushUndoSnapshot();
+            ClearDemolishCandidate();
+            grid.ClearObjectArea(originX, originY, data.width, data.height);
+            if (instance != null) Destroy(instance.gameObject);
+            AudioManager.PlaySfx("building_destroy", 0.7f);
+            FeedbackFx.Crystal(popupPosition, new Color(0.72f, 0.66f, 0.55f, 0.9f), 10, 0.8f);
+            FeedbackFx.Shake(0.04f, 0.2f);
+            GameManager.Instance.RecalculatePopulation();
+            bool r3Free = FreeBuildMode.Active;
+            bool r3Mood = !r3Free && KiraMood.NotifyDemolished(data);
+            if (!r3Free && KiraController.Instance != null)
+            {
+                if (data.buildingType == BuildingType.Residential) KiraController.Instance.ShowLine(KiraLineEvent.HouseDemolished);
+                else if (r3Mood) KiraController.Instance.ShowLine(KiraLineEvent.TreeCut);
+            }
+            NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+            EconomyR3.EconomyR3Runtime.Instance.SyncAllVisuals();
+            EconomyR3.EconomyR3Runtime.Instance.RefreshRoadSprites();
+            Debug.Log($"拆除了 {data.buildingName}，返还 {r3Refund:0.##}。");
+            SaveCurrentStateNow();
+            return;
+        }
 
         // 正式游戏中喷泉是“海洋之心”的替换锚点；自由建造允许清空一切
         bool freeBuild = FreeBuildMode.Active;
@@ -1603,6 +1682,17 @@ public class BuildManager : MonoBehaviour
         }
 
         BuildingData data = placedObject.GetBuildingData();
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+        {
+            if (EconomyR3.EconomyR3Runtime.Instance.IsGift(instance))
+            {
+                HudDirector.Toast("喷泉无法拆除");
+                return;
+            }
+            double rr = data.buildingType == BuildingType.Road ? 1.0 : 0.7;
+            HudDirector.Toast($"再点一次确认拆除 · 返还 {Mathf.RoundToInt((float)(data.cost * rr))} 金");
+            return;
+        }
         if (data != null && data != fountainBuildingData && !data.isSpecialReplacement)
         {
             float ratio = GameManager.Instance.day == 1 ? 1f : demolishRefundRatio;
@@ -1722,10 +1812,21 @@ public class BuildManager : MonoBehaviour
         return x >= 0 && y >= 0 && x < gridWidth && y < gridHeight;
     }
 
+    private string DenyReasonForSelected(int x, int y)
+    {
+        BuildingData data = selectedBuilding;
+        if (data == null) return "无法建造";
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+            return EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, x, y);
+        return BuildDenyReasonFor(x, y, data.width, data.height);
+    }
+
     private string BuildDenyReason(int x, int y)
     {
         BuildingData data = selectedBuilding;
         if (data == null) return "无法建造";
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+            return EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, x, y);
         return BuildDenyReasonFor(x, y, data.width, data.height);
     }
 

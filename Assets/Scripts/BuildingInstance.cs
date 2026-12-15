@@ -55,6 +55,44 @@ public class BuildingInstance : MonoBehaviour
     // 道路 16 种邻接贴图，按需加载
     private static Sprite[] roadSprites;
 
+    // R3 经营：实例由 EconomyR3Runtime 驱动，跳过旧经济计时与点击逻辑
+    private bool er3Owned;
+    private int er3Uid = -1;
+    private bool er3Constructing;
+    public bool Er3Owned => er3Owned;
+    public int Er3Uid => er3Uid;
+    public bool Er3Constructing => er3Constructing;
+
+    public void Er3Init(BuildingData data, int uid)
+    {
+        er3Owned = true;
+        er3Uid = uid;
+        er3Constructing = false;
+        Initialize(data);
+    }
+
+    public void Er3SetConstructing(bool on)
+    {
+        if (!er3Owned || on == er3Constructing) return;
+        er3Constructing = on;
+        if (on)
+        {
+            constructionStage = 0;
+            requiredStages = 2;
+            ShowConstructionVisuals();
+        }
+        else
+        {
+            constructionStage = -1;
+            HideConstructionVisuals();
+        }
+    }
+
+    public void Er3SetConnected(bool connected)
+    {
+        isConnectedToRoad = connected;
+    }
+
     public void Initialize(BuildingData data)
     {
         this.buildingData = data;
@@ -125,16 +163,26 @@ public class BuildingInstance : MonoBehaviour
             tree.Initialize(data);
         }
 
+        if (buildingData.buildingType == BuildingType.Road) RefreshRoadSprite();
+
+        if (er3Owned)
+        {
+            // R3：状态全部由引擎驱动，不进入旧经营状态机
+            currentState = BuildingState.waiting;
+            isConnectedToRoad = buildingData.buildingType != BuildingType.Residential
+                                && buildingData.buildingType != BuildingType.Commercial;
+            if (interactionBubble != null) interactionBubble.SetActive(false);
+            return;
+        }
+
         if (buildingData.buildingType == BuildingType.Residential || buildingData.buildingType == BuildingType.Commercial)
         {
-            SetRoadConnection(false); 
+            SetRoadConnection(false);
         }
         else
         {
             SetRoadConnection(true);
         }
-
-        if (buildingData.buildingType == BuildingType.Road) RefreshRoadSprite();
 
         switch (buildingData.buildingType)
         {
@@ -166,6 +214,7 @@ public class BuildingInstance : MonoBehaviour
     {
         // 没被 Initialize 过的实例（例如只作为标记的喷泉对象）不执行任何逻辑
         if (buildingData == null) return;
+        if (er3Owned) return;
         // 只有 Normal 且晨卡已结束才跑经济；换日/建造/终局期间停止售卖、生长与施工
         GameManager gm = GameManager.Instance;
         if (gm != null && (gm.CurrentState != GameState.Normal || gm.DawnChoicePending)) return;
@@ -339,6 +388,12 @@ public class BuildingInstance : MonoBehaviour
     {
         if (buildingData == null) return;
         if (GameManager.Instance != null && GameManager.Instance.CurrentState != GameState.Normal) return;
+        if (er3Owned)
+        {
+            var rt = EconomyR3.EconomyR3Runtime.Instance;
+            if (rt != null) rt.OnBuildingClicked(this);
+            return;
+        }
 
         if (IsUnderConstruction)
         {
@@ -580,6 +635,7 @@ public class BuildingInstance : MonoBehaviour
 
     public void UpdateRoadConnectionStatus()
     {
+        if (er3Owned) return;
         if (buildingData.buildingType != BuildingType.Residential && buildingData.buildingType != BuildingType.Commercial)
         {
             if (!isConnectedToRoad) SetRoadConnection(true);

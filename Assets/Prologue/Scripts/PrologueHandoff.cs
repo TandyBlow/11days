@@ -697,6 +697,27 @@ public class PrologueHandoff : MonoBehaviour
     private void UpdatePostRoad(float dt)
     {
         postRoadTime += dt;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+        {
+            var eng = EconomyR3.EconomyR3Api.Engine;
+            bool earned = eng != null && (EconomyR3.J.Num(eng.day_stats, "gross_res") + EconomyR3.J.Num(eng.day_stats, "gross_shop")) > 0.0;
+            if (earned || postRoadTime > 60f) { FinishTutorial(); return; }
+            if (Time.unscaledTime < nextPostRoadRefresh) return;
+            nextPostRoadRefresh = Time.unscaledTime + 0.2f;
+            if (host != null) host.HideGlow();
+            bool hasRes = false, hasShop = false;
+            if (eng != null)
+                foreach (var b in eng.buildings)
+                {
+                    if (b.state != 1 || b.bid == "road") continue;
+                    if (b.d.cat == "residence") hasRes = true;
+                    if (b.d.cat == "commerce") hasShop = true;
+                }
+            if (!hasRes) SetObjective("路铺好了！点右下角建造，在路边建一座住宅（港口小屋）");
+            else if (!hasShop) SetObjective("有住宅了！再建一间商铺（路边摊），把货物变成现金");
+            else SetObjective("路铺好了！住宅和商铺会自动产生收入，稍等片刻");
+            return;
+        }
         if (gm.totalMoneyCollected > 0)
         {
             FinishTutorial();
