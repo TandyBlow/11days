@@ -394,6 +394,14 @@ public class HudDirector : MonoBehaviour
         if (!visible || Time.unscaledTime < nextSupplyRefresh) return;
 
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Api.Available)
+        {
+            var snap = EconomyR3.EconomyR3Api.Snapshot();
+            supplyText.text = $"生产 +{EconomyR3.J.Num(snap, "prod_per_min"):0.0}/分 · 消耗 {EconomyR3.J.Num(snap, "consume_per_min"):0.0}/分 · 销售 {EconomyR3.J.Num(snap, "sales_per_min"):0.0}/分 · 库存 {EconomyR3.J.Num(snap, "stock"):0.0}/{EconomyR3.J.Num(snap, "cap"):0}";
+            supplyText.color = TownSkin.Muted;
+            if (focusText != null) focusText.text = "";
+            return;
+        }
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Signed(flow.DemandPerMinute)}/分";
@@ -435,6 +443,17 @@ public class HudDirector : MonoBehaviour
             return;
         }
         lastOverrideText = null;
+
+        if (EconomyR3Mode.Enabled)
+        {
+            if (Time.unscaledTime < nextObjectiveRefresh) return;
+            nextObjectiveRefresh = Time.unscaledTime + 1.5f;
+            objectiveCard.SetActive(true);
+            objectiveText.text = R3ObjectiveHint(gm);
+            objectiveText.color = TownSkin.Text;
+            FitObjectiveCard();
+            return;
+        }
 
         if (gm.day > 1)
         {
@@ -489,6 +508,35 @@ public class HudDirector : MonoBehaviour
             Invoke(nameof(HideObjective), 5f);
             objectiveText.color = TownSkin.Good;
         }
+    }
+
+    private static string R3ObjectiveHint(GameManager gm)
+    {
+        var e = EconomyR3.EconomyR3Api.Engine;
+        if (e == null) return "";
+        var snaps = EconomyR3.EconomyR3Api.Snapshot();
+        foreach (var o in EconomyR3.J.Arr(snaps, "warnings"))
+        {
+            var w = EconomyR3.J.Obj(o);
+            string kind = EconomyR3.J.Str(w, "kind");
+            if (kind == "food_shortage") return "缺粮：检查农田产量与作物，别让住宅断粮减收";
+            if (kind == "stockout") return "商铺缺货：靠农田/果园/渔场/牧场生产入库";
+            if (kind == "no_road") return "住宅/商铺未连通喷泉路网：从喷泉铺路接到门口";
+        }
+        int res = 0, shop = 0, road = 0, total = 0;
+        foreach (var b in e.buildings)
+        {
+            if (b.bid == "road") { road++; continue; }
+            if (b.is_gift) continue;
+            total++;
+            if (b.d.cat == "residence") res++;
+            if (b.d.cat == "commerce") shop++;
+        }
+        if (total == 0) return "先建第一栋建筑：右下角“建造”，从喷泉旁开始铺路";
+        if (shop == 0) return "没有商铺：在住宅附近建一间，把货物变成现金";
+        if (res == 0) return "没有住宅：建住宅并接到喷泉路网，人口带来收入";
+        if (e.day >= 8) return "第十日将近：留意防御角色与路网连通，点击建筑查看明细";
+        return "点击建筑查看收支明细 · 库存、缺货与道路连通实时结算";
     }
 
     // 宽度随 Canvas 宽度自适应；超过上限换行并加高

@@ -46,7 +46,7 @@ public class BuildMenuUI : MonoBehaviour
 
     private void Awake()
     {
-        buildingDatabase = Resources.Load<BuildingDatabase>("BuildingDatabase");
+        buildingDatabase = EconomyR3Mode.LoadDatabaseOrDefault();
         if (buildingDatabase == null)
         {
             Debug.LogError("!!!!!!!!!! BUILD MENU UI 修复失败: 无法从 Resources 加载 BuildingDatabase! !!!!!!!!!!");

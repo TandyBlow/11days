@@ -74,7 +74,7 @@ public class BuildingListItemUI : MonoBehaviour
         if (effectText != null)
         {
             effectText.gameObject.SetActive(true);
-            effectText.text = EconomyMath.ListEffectText(data, GameManager.Instance.population, buildCost);
+            effectText.text = R3EffectText(data) ?? EconomyMath.ListEffectText(data, GameManager.Instance.population, buildCost);
         }
         bool affordable = GameManager.Instance.money >= buildCost;
         button.interactable = affordable;
@@ -204,11 +204,19 @@ public class BuildingListItemUI : MonoBehaviour
             int buildCost = GameManager.Instance.GetBuildCost(buildingData);
             costText.text = CostLine(buildingData, buildCost, shownFocus == DailyFocus.Build);
             if (effectText != null)
-                effectText.text = EconomyMath.ListEffectText(buildingData, GameManager.Instance.population, buildCost);
+                effectText.text = R3EffectText(buildingData) ?? EconomyMath.ListEffectText(buildingData, GameManager.Instance.population, buildCost);
         }
         bool canAfford = GameManager.Instance.money >= GameManager.Instance.GetBuildCost(buildingData);
         if (button.interactable != canAfford) button.interactable = canAfford;
         costText.color = canAfford ? costBaseColor : TownSkin.Bad;
+    }
+
+    private static string R3EffectText(BuildingData data)
+    {
+        if (!EconomyR3Mode.Enabled || data == null) return null;
+        string id = data.name.EndsWith("_True") ? data.name.Substring(0, data.name.Length - 5) : data.name;
+        if (!EconomyR3Mode.Config.byId.TryGetValue(id, out var def)) return null;
+        return (data.isTrueVersion ? "真·" : "") + EconomyR3Text.ListEffect(def);
     }
 
     private void CreateRecommendBadge()

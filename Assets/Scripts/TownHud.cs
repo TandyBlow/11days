@@ -460,8 +460,8 @@ public class TownHud : MonoBehaviour
                 lastDemolishMode = bm.IsInDemolishMode;
                 TownSkin.SetButtonSprite(demolishButton, lastDemolishMode ? TownSkin.DangerSprite : TownSkin.ButtonSprite);
             }
-            if (undoButton != null) undoButton.interactable = bm.CanUndo;
-            if (redoButton != null) redoButton.interactable = bm.CanRedo;
+            if (undoButton != null) undoButton.interactable = !EconomyR3Mode.Enabled && bm.CanUndo;
+            if (redoButton != null) redoButton.interactable = !EconomyR3Mode.Enabled && bm.CanRedo;
             if (clearButton != null) clearButton.interactable = bm.CanClearIsland;
         }
         if (buildButton != null)

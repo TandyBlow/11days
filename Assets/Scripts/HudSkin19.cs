@@ -573,6 +573,13 @@ public class HudSkin19 : MonoBehaviour
         StyleChipButton(harvest, new Vector2(-110f, 60f), t);
         StyleChipButton(restock, new Vector2(104f, 60f), t);
         StyleChipButton(trade, new Vector2(310f, 60f), t);
+        // R3 经济没有手动收获/补货/外销按钮
+        if (EconomyR3Mode.Enabled)
+        {
+            if (harvest != null) harvest.gameObject.SetActive(false);
+            if (restock != null) restock.gameObject.SetActive(false);
+            if (trade != null) trade.gameObject.SetActive(false);
+        }
     }
 
     private void StyleChipButton(Button b, Vector2 pos, UiTheme19.Theme19 t)

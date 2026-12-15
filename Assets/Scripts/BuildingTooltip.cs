@@ -49,6 +49,11 @@ public class BuildingTooltip : MonoBehaviour
             Hide();
             return;
         }
+        if (EconomyR3Mode.Enabled)
+        {
+            Hide();
+            return;
+        }
         if (canvas == null || Time.timeScale <= 0f || gm == null
             || PrologueBridge.SessionActive
             || (hudParent != null && !hudParent.gameObject.activeInHierarchy)
