@@ -1,0 +1,654 @@
+{
+ "schema": "economy-r3-csharp-report-1",
+ "configVersion": "r2_rec",
+ "total": 44,
+ "passed": 44,
+ "failed": 0,
+ "validateErrors": [],
+ "cases": [
+  {
+   "name": "b_apartment",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1972,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_bakery",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1885,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_bench",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1614,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_big_tree",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1609,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_cafe",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1800,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_clinic",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1789,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_clock_tower",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1699,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_coastal_restaurant",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2073,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_courtyard_house",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1615,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_farm",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2152,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_fish_shop",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1975,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_fishery",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1603,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_flower_shop",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1701,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_flowerbed",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1884,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_fountain",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1239,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_garden_cabin",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1426,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_grocery",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1615,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_harbor_hut",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1426,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_heart_of_sea",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1974,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_lamp",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1884,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_lookout",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1794,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_market",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1794,
+     "maxAbsDiff": 0.0009999999999976694
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_orchard",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 3036,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_pottery_shop",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1797,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_ranch",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2404,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_road",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1317,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_row_house",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1606,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_stall",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1341,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_stilt_house",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1426,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_stone_house",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1426,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_villa",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1978,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "b_well",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1519,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "build_move_demolish",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1709,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "coastal_shallow_fishery",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2538,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "crops_4",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 4010,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "full_9day_p1",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "fps30_speed1",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "fps60_speed1",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "fps120_speed2",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "fps60_speed2",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "fps30_speed4",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "full_9day_p2",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    },
+    {
+     "name": "fps30_speed1",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    },
+    {
+     "name": "fps60_speed1",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    },
+    {
+     "name": "fps120_speed2",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    },
+    {
+     "name": "fps60_speed2",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    },
+    {
+     "name": "fps30_speed4",
+     "errors": [],
+     "compared": 10665,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "opening_sample",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2294,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "road_disconnect_recover",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1521,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "save_restore",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "restore_self_roundtrip",
+     "errors": [],
+     "compared": 10922,
+     "maxAbsDiff": 0.0009999999999976694
+    },
+    {
+     "name": "restore_python_state",
+     "errors": [],
+     "compared": 7322,
+     "maxAbsDiff": 0.0009999999999976694
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "scenery_stack",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 2082,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "shop_competition",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1706,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "shortage_recover",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1520,
+     "maxAbsDiff": 0.0010000000038417056
+    }
+   ],
+   "actionErrors": []
+  },
+  {
+   "name": "stockout_restock",
+   "pass": true,
+   "subchecks": [
+    {
+     "name": "replay",
+     "errors": [],
+     "compared": 1348,
+     "maxAbsDiff": 0
+    }
+   ],
+   "actionErrors": []
+  }
+ ]
+}

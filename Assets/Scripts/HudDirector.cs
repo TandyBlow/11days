@@ -26,6 +26,9 @@ public class HudDirector : MonoBehaviour
     private float stagePulse;
     private float moneyPulse;
     private float goodsPulse;
+    private Button harvestAllChip;
+    private Button restockAllChip;
+    private Button tradeChip;
     private RectTransform supplyRoot;
     private TextMeshProUGUI supplyText;
     private RectTransform focusRoot;
