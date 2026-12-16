@@ -26,12 +26,67 @@ public class HudDirector : MonoBehaviour
     private float stagePulse;
     private float moneyPulse;
     private float goodsPulse;
+    private Button harvestAllChip;
+    private Button restockAllChip;
+    private Button tradeChip;
     private RectTransform supplyRoot;
     private TextMeshProUGUI supplyText;
     private RectTransform focusRoot;
     private TextMeshProUGUI focusText;
     private float nextSupplyRefresh;
     private float nextObjectiveRefresh;
+    private bool prologueHidden;
+    private bool objectiveHidden;
+    public static bool ObjectiveCardVisible => instance != null && instance.objectiveCard != null && instance.objectiveCard.activeSelf;
+    private static string hintOverride;
+    private string lastOverrideText;
+
+    // 序章尾段/教学：隐藏或替换第一天目标卡
+    public static void SetHintOverride(string text)
+    {
+        hintOverride = text;
+        if (instance != null) instance.lastOverrideText = null;
+    }
+
+    public static void SetObjectiveHidden(bool hidden)
+    {
+        if (instance == null) return;
+        instance.objectiveHidden = hidden;
+        if (hidden && instance.objectiveCard != null && instance.objectiveCard.activeSelf)
+            instance.objectiveCard.SetActive(false);
+    }
+
+    public static void SetPrologueHidden(bool hidden)
+    {
+        if (instance == null) return;
+        instance.prologueHidden = hidden;
+        if (hidden)
+        {
+            instance.HideAllPieces();
+            return;
+        }
+        if (instance.populationChip != null) instance.populationChip.SetActive(true);
+        if (instance.objectiveCard != null) instance.objectiveCard.SetActive(!instance.objectiveHidden);
+        if (instance.supplyRoot != null) instance.supplyRoot.gameObject.SetActive(true);
+        if (instance.focusRoot != null) instance.focusRoot.gameObject.SetActive(true);
+        if (instance.harvestAllChip != null) instance.harvestAllChip.gameObject.SetActive(true);
+        if (instance.restockAllChip != null) instance.restockAllChip.gameObject.SetActive(true);
+        if (instance.tradeChip != null) instance.tradeChip.gameObject.SetActive(true);
+        instance.lastStage = -1;
+        instance.lastOverrideText = null;
+    }
+
+    private void HideAllPieces()
+    {
+        if (populationChip != null && populationChip.activeSelf) populationChip.SetActive(false);
+        if (objectiveCard != null && objectiveCard.activeSelf) objectiveCard.SetActive(false);
+        if (toastRoot != null && toastRoot.activeSelf) toastRoot.SetActive(false);
+        if (harvestAllChip != null && harvestAllChip.gameObject.activeSelf) harvestAllChip.gameObject.SetActive(false);
+        if (restockAllChip != null && restockAllChip.gameObject.activeSelf) restockAllChip.gameObject.SetActive(false);
+        if (tradeChip != null && tradeChip.gameObject.activeSelf) tradeChip.gameObject.SetActive(false);
+        if (supplyRoot != null && supplyRoot.gameObject.activeSelf) supplyRoot.gameObject.SetActive(false);
+        if (focusRoot != null && focusRoot.gameObject.activeSelf) focusRoot.gameObject.SetActive(false);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -267,6 +322,11 @@ public class HudDirector : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+        if (prologueHidden)
+        {
+            HideAllPieces();
+            return;
+        }
 
         if (FreeBuildMode.Active)
         {
@@ -334,6 +394,14 @@ public class HudDirector : MonoBehaviour
         if (!visible || Time.unscaledTime < nextSupplyRefresh) return;
 
         nextSupplyRefresh = Time.unscaledTime + 0.5f;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Api.Available)
+        {
+            var snap = EconomyR3.EconomyR3Api.Snapshot();
+            supplyText.text = $"生产 +{EconomyR3.J.Num(snap, "prod_per_min"):0.0}/分 · 消耗 {EconomyR3.J.Num(snap, "consume_per_min"):0.0}/分 · 销售 {EconomyR3.J.Num(snap, "sales_per_min"):0.0}/分 · 库存 {EconomyR3.J.Num(snap, "stock"):0.0}/{EconomyR3.J.Num(snap, "cap"):0}";
+            supplyText.color = TownSkin.Muted;
+            if (focusText != null) focusText.text = "";
+            return;
+        }
         EconomyMath.TownFlow flow = EconomyMath.MeasureTown(gm.population,
             gm.FarmSpeedMultiplier, gm.ShopSpeedMultiplier);
         supplyText.text = $"货物 +{flow.GoodsPerMinute:0}/分 · 商铺需求 {Signed(flow.DemandPerMinute)}/分";
@@ -358,6 +426,34 @@ public class HudDirector : MonoBehaviour
         if (objectiveCard == null) return;
         GameManager gm = GameManager.Instance;
         if (gm == null) return;
+        if (prologueHidden) return;
+        if (objectiveHidden)
+        {
+            if (objectiveCard.activeSelf) objectiveCard.SetActive(false);
+            return;
+        }
+        if (!string.IsNullOrEmpty(hintOverride))
+        {
+            if (!force && hintOverride == lastOverrideText && objectiveCard.activeSelf) return;
+            lastOverrideText = hintOverride;
+            objectiveCard.SetActive(true);
+            objectiveText.text = hintOverride;
+            objectiveText.color = new Color(0.32f, 0.28f, 0.22f);
+            FitObjectiveCard();
+            return;
+        }
+        lastOverrideText = null;
+
+        if (EconomyR3Mode.Enabled)
+        {
+            if (Time.unscaledTime < nextObjectiveRefresh) return;
+            nextObjectiveRefresh = Time.unscaledTime + 1.5f;
+            objectiveCard.SetActive(true);
+            objectiveText.text = R3ObjectiveHint(gm);
+            objectiveText.color = TownSkin.Text;
+            FitObjectiveCard();
+            return;
+        }
 
         if (gm.day > 1)
         {
@@ -412,6 +508,35 @@ public class HudDirector : MonoBehaviour
             Invoke(nameof(HideObjective), 5f);
             objectiveText.color = TownSkin.Good;
         }
+    }
+
+    private static string R3ObjectiveHint(GameManager gm)
+    {
+        var e = EconomyR3.EconomyR3Api.Engine;
+        if (e == null) return "";
+        var snaps = EconomyR3.EconomyR3Api.Snapshot();
+        foreach (var o in EconomyR3.J.Arr(snaps, "warnings"))
+        {
+            var w = EconomyR3.J.Obj(o);
+            string kind = EconomyR3.J.Str(w, "kind");
+            if (kind == "food_shortage") return "缺粮：检查农田产量与作物，别让住宅断粮减收";
+            if (kind == "stockout") return "商铺缺货：靠农田/果园/渔场/牧场生产入库";
+            if (kind == "no_road") return "住宅/商铺未连通喷泉路网：从喷泉铺路接到门口";
+        }
+        int res = 0, shop = 0, road = 0, total = 0;
+        foreach (var b in e.buildings)
+        {
+            if (b.bid == "road") { road++; continue; }
+            if (b.is_gift) continue;
+            total++;
+            if (b.d.cat == "residence") res++;
+            if (b.d.cat == "commerce") shop++;
+        }
+        if (total == 0) return "先建第一栋建筑：右下角“建造”，从喷泉旁开始铺路";
+        if (shop == 0) return "没有商铺：在住宅附近建一间，把货物变成现金";
+        if (res == 0) return "没有住宅：建住宅并接到喷泉路网，人口带来收入";
+        if (e.day >= 8) return "第十日将近：留意防御角色与路网连通，点击建筑查看明细";
+        return "点击建筑查看收支明细 · 库存、缺货与道路连通实时结算";
     }
 
     // 宽度随 Canvas 宽度自适应；超过上限换行并加高

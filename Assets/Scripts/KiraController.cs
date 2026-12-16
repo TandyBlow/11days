@@ -152,6 +152,8 @@ public class KiraController : MonoBehaviour
     private void HandleDayStart(int newDay)
     {
         ApplyDayTint(newDay);
+        // 序章已演过苏醒与初见，第一天不再重复晨间台词
+        if (PrologueBridge.SessionActive) return;
         // 第 4 天和第 8 天的关键句必现，且各只出现一次
         if (newDay == 4)
         {
@@ -346,7 +348,8 @@ public class KiraController : MonoBehaviour
         }
 
         // 如果正在显示建议或游戏不处于Normal状态，则不进行新的建议检查
-        if (gm == null || isShowingSuggestion || gm.CurrentState != GameState.Normal)
+        if (gm == null || isShowingSuggestion || gm.CurrentState != GameState.Normal
+            || PrologueBridge.TutorialActive || PrologueBridge.SessionActive)
         {
             return;
         }
@@ -379,6 +382,7 @@ public class KiraController : MonoBehaviour
     /// 尝试用指定触发器弹一条建议。返回是否真的弹了（调用方靠它决定还要不要试下一个触发器）。
     public bool TryShowSuggestion(SuggestionTrigger triggerType)
     {
+        if (PrologueBridge.TutorialActive) return false;
         if (!CanShowSuggestion) return false;
         if (suggestionDatabase == null) return false;
 
@@ -469,7 +473,7 @@ public class KiraController : MonoBehaviour
     /// <summary>不记账的随口台词（每日问候、放置建筑时的点评），走奶油气泡和 Kira_01。</summary>
     public void ShowComment(string text, float duration = 4f)
     {
-        if (FreeBuildMode.Active || string.IsNullOrEmpty(text)) return;
+        if (FreeBuildMode.Active || PrologueBridge.TutorialActive || string.IsNullOrEmpty(text)) return;
         if (isShowingSuggestion)
         {
             // 正在说话时先排队，尤其是真建筑那句“这是什么？”不能丢
@@ -499,6 +503,7 @@ public class KiraController : MonoBehaviour
 
     private void PlayLine(KiraLine line)
     {
+        if (PrologueBridge.TutorialActive) return;
         if (line == null) return;
         if (line.Once) playedLines.Add(line.Evt);
         LastLineEvent = line.Evt;

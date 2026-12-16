@@ -113,6 +113,8 @@ public class FinaleManager : MonoBehaviour
         }
         hasStarted = true;
         finaleStartTime = Time.time;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+            EconomyR3.EconomyR3Runtime.Instance.OnFinaleStart();
         CurrentWave = 0;
         TotalSpawned = 0;
         CameraWidened = false;
@@ -198,7 +200,7 @@ public class FinaleManager : MonoBehaviour
             BuildingData data = placedObject.GetBuildingData();
             Health health;
 
-            if (data.isSpecialReplacement)
+            if (data.isSpecialReplacement || (EconomyR3Mode.Enabled && data.name == "heart_of_sea"))
             {
                 health = buildingInstance.gameObject.AddComponent<Health>();
                 health.Initialize(towerHealth * 5, ruinPrefab);

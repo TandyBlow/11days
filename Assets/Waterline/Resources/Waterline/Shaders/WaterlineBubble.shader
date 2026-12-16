@@ -268,9 +268,9 @@ Shader "Waterline/Bubble"
                 rgb *= i.color.rgb * i.color.a;
 
                 #ifdef UNITY_UI_CLIP_RECT
-                float clip = UnityGet2DClipping(i.worldPosition.xy, _ClipRect);
-                alpha *= clip;
-                rgb *= clip;
+                float clipRectMask = UnityGet2DClipping(i.worldPosition.xy, _ClipRect);
+                alpha *= clipRectMask;
+                rgb *= clipRectMask;
                 #endif
 
                 #ifdef UNITY_UI_ALPHACLIP

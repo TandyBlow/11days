@@ -34,11 +34,9 @@ public class UnlockManager : MonoBehaviour
         }
         _instance = this;
 
-        // 场景里没指定时兜底，避免解锁判定与“真建筑”解析静默失效
-        if (buildingDatabase == null)
-        {
-            buildingDatabase = Resources.Load<BuildingDatabase>("BuildingDatabase");
-        }
+        // R3 模式固定使用 R3 建筑表；旧流程仍在场景未指定时兜底
+        if (EconomyR3Mode.Enabled) buildingDatabase = EconomyR3Mode.Database;
+        else if (buildingDatabase == null) buildingDatabase = EconomyR3Mode.LoadDatabaseOrDefault();
     }
 
     private void OnEnable()
@@ -113,6 +111,9 @@ public class UnlockManager : MonoBehaviour
         trueVersion.isTrueVersion = true;
         // 防御溢价：真建筑第十日会变成炮塔，造价提高 25%，不是免费的纯升级
         trueVersion.cost = Mathf.RoundToInt(original.cost * 1.25f);
+        // R3：二周目真建筑造价按 r2_rec 规则（×1.15）
+        if (EconomyR3Mode.Enabled && EconomyR3Mode.Config.byId.ContainsKey(original.name))
+            trueVersion.cost = (int)System.Math.Floor(EconomyR3Mode.Config.byId[original.name].cost * EconomyR3Mode.Config.rules.ng_mult + 0.5);
         // 真住宅护住周围建筑，真商铺强化周围火力；普通建筑不转化
         trueVersion.towerRole = original.buildingType == BuildingType.Residential
             ? TowerRole.Protect

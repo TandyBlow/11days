@@ -34,6 +34,7 @@ public class BuildMenuUI : MonoBehaviour
     public static bool IsAnyMenuOpen { get; private set; }
 
     public RectTransform PanelRect => buildMenuPanelRect;
+    public RectTransform BuildButtonRect => buildButtonRect;
     public ScrollRect ListScroll => buildingListScrollRect;
     public Transform ContentParent => contentParent;
     public List<TabButton> Tabs => tabs;
@@ -45,7 +46,7 @@ public class BuildMenuUI : MonoBehaviour
 
     private void Awake()
     {
-        buildingDatabase = Resources.Load<BuildingDatabase>("BuildingDatabase");
+        buildingDatabase = EconomyR3Mode.LoadDatabaseOrDefault();
         if (buildingDatabase == null)
         {
             Debug.LogError("!!!!!!!!!! BUILD MENU UI 修复失败: 无法从 Resources 加载 BuildingDatabase! !!!!!!!!!!");
@@ -168,6 +169,7 @@ public class BuildMenuUI : MonoBehaviour
     // 主建设按钮调用的方法
     public void ToggleMenu()
     {
+        // 建造模式下点右下角“取消”直接退出，不再叠开菜单
         if (GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Building)
         {
             CloseMenuIfOpen();
@@ -194,7 +196,14 @@ public class BuildMenuUI : MonoBehaviour
 
         if (tabs.Count > 0)
         {
-            int defaultTab = !FreeBuildMode.Active && GameManager.Instance != null
+            int defaultTab;
+            if (PrologueBridge.TutorialRoadTab)
+            {
+                defaultTab = 0;
+                for (int i = 0; i < tabs.Count; i++)
+                    if (tabs[i].Category == BuildingType.Road) { defaultTab = i; break; }
+            }
+            else defaultTab = !FreeBuildMode.Active && GameManager.Instance != null
                              && GameManager.Instance.day == 1
                              && GameManager.Instance.commercialBuiltCount == 0 && tabs.Count > 2
                 ? 2

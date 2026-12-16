@@ -41,6 +41,7 @@ public class GameManager : MonoBehaviour
     public float transDuration = 15f;
     public float flashDuration = 3f;
     private float dayTimer;
+    public float DayTimeRemaining => dayTimer;
 
     // 晨间焦点只在本日有效，读档回 None
     public DailyFocus CurrentFocus { get; private set; }
@@ -209,7 +210,8 @@ public class GameManager : MonoBehaviour
         totalTradeIncome = 0;
         totalBuildSpend = 0;
         foodShortageCount = 0;
-        if (initialLayout != null)
+        // R3 经营：新开局由引擎只放喷泉，不加载旧初始布局
+        if (!EconomyR3Mode.Enabled && initialLayout != null)
         {
             BuildManager.Instance.LoadLayout(initialLayout);
             // 初始布局是“已经建好的镇子”，不能变成一堆工地
@@ -223,6 +225,8 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         if (FreeBuildMode.Active) return;
+        // 序章云层揭示与标题期间不计时
+        if (PrologueBridge.TailActive) return;
         // 晨卡按真实时间倒数；暂停时停表，避免选卡被悄悄跳过
         if (DawnChoicePending)
         {
@@ -329,6 +333,12 @@ public class GameManager : MonoBehaviour
             uiManager.UpdateAllDisplays(money, goods);
         }
         dayTimer = dayDuration;
+        if (EconomyR3Mode.Enabled)
+        {
+            float r3Remaining;
+            if (EconomyR3.EconomyR3Runtime.ConsumeRestoredDayTimer(out r3Remaining, dayDuration))
+                dayTimer = r3Remaining;
+        }
         CurrentFocus = DailyFocus.None;
         RecommendedFocus = PickRecommendedFocus();
         DawnChoicePending = false;
@@ -436,6 +446,8 @@ public class GameManager : MonoBehaviour
         data.suggestionCount = SuggestionTracker.ShownCount;
         data.misleadingSuggestionCount = SuggestionTracker.MisleadingCount;
         SuggestionTracker.CopyTextsTo(data.misleadingSuggestionTexts);
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+            EconomyR3.EconomyR3Runtime.Instance.FillSaveData(data);
         SaveManager.SaveGame(data);
     }
     public void LoadGameState()
@@ -448,6 +460,16 @@ public class GameManager : MonoBehaviour
             Debug.LogError("加载失败: 找不到或无法解析存档文件，改为开新游戏。");
             StartNewGame();
             return;
+        }
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+        {
+            SaveData r3Data;
+            if (!EconomyR3.EconomyR3Runtime.Instance.PreLoad(data, out r3Data))
+            {
+                StartNewGame();
+                return;
+            }
+            data = r3Data;
         }
         this.day = data.day;
         this.money = data.money;
@@ -480,7 +502,10 @@ public class GameManager : MonoBehaviour
         }
         SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);
-        BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+            EconomyR3.EconomyR3Runtime.Instance.RestoreWorld();
+        else
+            BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
         RecalculateKiraMood();
         StartNewDay();
     }
@@ -577,6 +602,11 @@ public class GameManager : MonoBehaviour
     // 否则每次读档都会把住宅人口重新加一遍（存档里已经有一份），人口会不断翻倍。
     public void RecalculatePopulation()
     {
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+        {
+            population = EconomyR3.EconomyR3Runtime.Instance.engine.TotalPop();
+            return;
+        }
         int total = 0;
         GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
         if (grid != null)

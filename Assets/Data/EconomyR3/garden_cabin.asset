@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: garden_cabin
+  m_EditorClassIdentifier: 
+  buildingName: "\u82B1\u56ED\u6728\u5C4B"
+  prefab: {fileID: 2349395203355274723, guid: abbd388a8733e9f49b31c140ab8bdddc, type: 3}
+  cost: 250
+  width: 6
+  height: 6
+  buildingType: 0
+  rewards: 56
+  rewardsTime: 0
+  population: 10
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 0
+  towerRole: 0
+  windowAnchors: []

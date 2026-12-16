@@ -1,0 +1,401 @@
+{
+ "schema": "economy-r3-fixture-index-1",
+ "cases": [
+  {
+   "name": "b_harbor_hut",
+   "desc": "single building mechanics: harbor_hut",
+   "ticks": 150,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_garden_cabin",
+   "desc": "single building mechanics: garden_cabin",
+   "ticks": 150,
+   "actions": 2,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_stone_house",
+   "desc": "single building mechanics: stone_house",
+   "ticks": 150,
+   "actions": 2,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_stilt_house",
+   "desc": "single building mechanics: stilt_house",
+   "ticks": 150,
+   "actions": 16,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_courtyard_house",
+   "desc": "single building mechanics: courtyard_house",
+   "ticks": 170,
+   "actions": 5,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_row_house",
+   "desc": "single building mechanics: row_house",
+   "ticks": 170,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_villa",
+   "desc": "single building mechanics: villa",
+   "ticks": 210,
+   "actions": 15,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_apartment",
+   "desc": "single building mechanics: apartment",
+   "ticks": 210,
+   "actions": 17,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_stall",
+   "desc": "single building mechanics: stall",
+   "ticks": 140,
+   "actions": 14,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_bakery",
+   "desc": "single building mechanics: bakery",
+   "ticks": 200,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_grocery",
+   "desc": "single building mechanics: grocery",
+   "ticks": 170,
+   "actions": 14,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_fish_shop",
+   "desc": "single building mechanics: fish_shop",
+   "ticks": 210,
+   "actions": 15,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_flower_shop",
+   "desc": "single building mechanics: flower_shop",
+   "ticks": 180,
+   "actions": 11,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_cafe",
+   "desc": "single building mechanics: cafe",
+   "ticks": 190,
+   "actions": 10,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_pottery_shop",
+   "desc": "single building mechanics: pottery_shop",
+   "ticks": 190,
+   "actions": 15,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_coastal_restaurant",
+   "desc": "single building mechanics: coastal_restaurant",
+   "ticks": 220,
+   "actions": 19,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_farm",
+   "desc": "single building mechanics: farm",
+   "ticks": 230,
+   "actions": 4,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_orchard",
+   "desc": "single building mechanics: orchard",
+   "ticks": 320,
+   "actions": 4,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_fishery",
+   "desc": "single building mechanics: fishery",
+   "ticks": 170,
+   "actions": 1,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_ranch",
+   "desc": "single building mechanics: ranch",
+   "ticks": 250,
+   "actions": 20,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_well",
+   "desc": "single building mechanics: well",
+   "ticks": 160,
+   "actions": 3,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_clinic",
+   "desc": "single building mechanics: clinic",
+   "ticks": 190,
+   "actions": 3,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_market",
+   "desc": "single building mechanics: market",
+   "ticks": 190,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_clock_tower",
+   "desc": "single building mechanics: clock_tower",
+   "ticks": 180,
+   "actions": 3,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_lookout",
+   "desc": "single building mechanics: lookout",
+   "ticks": 190,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_big_tree",
+   "desc": "single building mechanics: big_tree",
+   "ticks": 170,
+   "actions": 3,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_flowerbed",
+   "desc": "single building mechanics: flowerbed",
+   "ticks": 200,
+   "actions": 17,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_bench",
+   "desc": "single building mechanics: bench",
+   "ticks": 170,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_lamp",
+   "desc": "single building mechanics: lamp",
+   "ticks": 200,
+   "actions": 13,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_fountain",
+   "desc": "single building mechanics: fountain",
+   "ticks": 130,
+   "actions": 0,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_heart_of_sea",
+   "desc": "single building mechanics: heart_of_sea",
+   "ticks": 210,
+   "actions": 13,
+   "playthrough": 2,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "b_road",
+   "desc": "road case: road blocks, connectivity and daily settlement",
+   "ticks": 140,
+   "actions": 12,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "opening_sample",
+   "desc": "opening: one coast hut, farm, stall, scenery tree, two-day trace",
+   "ticks": 240,
+   "actions": 24,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "crops_4",
+   "desc": "four crops with mid-cycle switching, well and clock tower",
+   "ticks": 420,
+   "actions": 24,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "road_disconnect_recover",
+   "desc": "road demolished disconnects shops then rebuilt",
+   "ticks": 160,
+   "actions": 15,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "shortage_recover",
+   "desc": "stock runs out, shortage after 20s, farm restores supply",
+   "ticks": 160,
+   "actions": 17,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "stockout_restock",
+   "desc": "shop stockout, restock wait and restock_no_wait grocery",
+   "ticks": 140,
+   "actions": 15,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "build_move_demolish",
+   "desc": "same-tick build, move, demolish, road_path sequence",
+   "ticks": 180,
+   "actions": 31,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "scenery_stack",
+   "desc": "scenery decay curve, diversity, courtyard and cafe scenery bonus",
+   "ticks": 220,
+   "actions": 27,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "shop_competition",
+   "desc": "three shops compete for two residences via nearest-route ordering",
+   "ticks": 180,
+   "actions": 14,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "coastal_shallow_fishery",
+   "desc": "coastal, shallow-water and fishery buildings together",
+   "ticks": 260,
+   "actions": 42,
+   "playthrough": 1,
+   "restore": null,
+   "fps": false
+  },
+  {
+   "name": "full_9day_p1",
+   "desc": "scripted 9-day first playthrough, fixed action queue, 30/60/120 FPS checked",
+   "ticks": 1080,
+   "actions": 108,
+   "playthrough": 1,
+   "restore": null,
+   "fps": true
+  },
+  {
+   "name": "full_9day_p2",
+   "desc": "scripted 9-day NG+ with mixed normal/true buildings and heart_of_sea",
+   "ticks": 1080,
+   "actions": 99,
+   "playthrough": 2,
+   "restore": null,
+   "fps": true
+  },
+  {
+   "name": "save_restore",
+   "desc": "mid-game export/import roundtrip at t=400 in a full 9-day game",
+   "ticks": 1080,
+   "actions": 108,
+   "playthrough": 1,
+   "restore": 400,
+   "fps": false
+  }
+ ]
+}

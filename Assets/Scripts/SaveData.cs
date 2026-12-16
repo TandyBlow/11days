@@ -28,6 +28,9 @@ public class SaveData
     public int misleadingSuggestionCount;
     public List<string> misleadingSuggestionTexts;
 
+    // R3 经营存档（JSON：引擎状态 + 当日剩余时间）；旧存档为空表示旧经营系统
+    public string economyR3State;
+
     public SaveData()
     {
         placedBuildings = new List<BuildingSaveData>();
