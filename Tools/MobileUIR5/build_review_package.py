@@ -242,7 +242,7 @@ a{color:var(--accent)} code{background:#eee8dc;padding:1px 4px;border-radius:4px
 <p><b>完整九天（r5_full9，正常倍率、无调试面板）：</b>结局 __ENDING__；战斗：总建筑 __TB__ / 生成 __SP__ / 峰值同屏 __MM__ / 最低建筑 __MB__；结束引擎快照见 10 目录报告。</p>
 <p><b>自动化测试（本轮 R5 工作树）：</b></p>
 <table><thead><tr><th>套件</th><th>程序集</th><th>总数</th><th>通过</th><th>失败</th></tr></thead><tbody>__TESTS__</tbody></table>
-<p>基线 R4 对照：EditMode 456 中 1 个基线失败（<code>EveryBuildingWithPrefab_FollowsTheBuildSpec</code>）；PlayMode 364 中 11 个基线失败（清单见 12 目录 tests_baseline_compare.md）。</p>
+<p>R5 本轮：EditMode 全量 460 总数 / 459 通过 / 1 失败；PlayMode 全量 367 / 356 / 11；R3 EditMode 9/9、R3 PlayMode 5/5。1 项 EditMode 与 11 项 PlayMode 失败均为 R4 基线同名失败（R4：EditMode 456/1、PlayMode 364/11），新增非基线失败 0；逐项对照见 12 目录 <code>tests_baseline_compare.md</code>。</p>
 </div>
 
 <h2>目录</h2>
