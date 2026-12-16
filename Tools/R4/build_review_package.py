@@ -134,8 +134,9 @@ def main():
             d = json.load(open(p, encoding='utf-8'))
             pf = d.get('extra', {}).get('r4_perf')
             if pf:
-                req = os.path.basename(p)[:-5].split('_')[-1].replace('x', '×')
-                pf['resolution_label'] = req if req == pf.get('window') else '%s请求(实际%s)' % (req, pf.get('window'))
+                raw = os.path.basename(p)[:-5].split('_')[-1]
+                win = pf.get('window') or ''
+                pf['resolution_label'] = raw.replace('x', '×') if raw == win else '%s请求(实际%s)' % (raw.replace('x', '×'), win.replace('x', '×'))
                 perf_rows.append((os.path.basename(p), pf))
         except Exception:
             pass
