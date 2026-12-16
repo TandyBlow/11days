@@ -87,6 +87,12 @@ public static class EconomyR3Text
         if (d.id == "heart_of_sea") return "legacy_heart_landmark";
         if (d.id == "big_tree") return "legacy_tree_single_tower";
         if (d.id == "lookout") return "legacy_lookout_aoe_tower";
+        if (d.id == "well" || d.id == "clinic") return "compat_" + d.id + "_protect_heal";
+        if (d.id == "bench") return "compat_bench_protect_ward";
+        if (d.id == "market") return "compat_market_support";
+        if (d.id == "flowerbed") return "compat_flowerbed_support";
+        if (d.id == "lamp") return "compat_lamp_support";
+        if (d.id == "clock_tower") return "compat_clock_slow";
         if (d.cat == "residence" || d.cat == "commerce") return "legacy_residence_commerce_body; true_version_=legacy_protect_support";
         return "pending_r3_skill";
     }

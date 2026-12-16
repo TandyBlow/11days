@@ -33,6 +33,7 @@ namespace EconomyR3
         private readonly Dictionary<BuildingInstance, int> uidOf = new Dictionary<BuildingInstance, int>();
         private readonly Dictionary<int, int> prevState = new Dictionary<int, int>();
         private bool restoringSave;
+        private List<BuildingSaveData> pendingVisualStates;
         private double pendingRestoredElapsed = -1;
         private float hudSyncAt;
         private float visualSyncAt;
@@ -86,6 +87,7 @@ namespace EconomyR3
                 }
                 catch (Exception e) { Debug.LogError("[R3] dump map failed: " + e.Message); }
             }
+            if (WatercolorBuildingMap.Formal) R55TreeOcclusionDirector.EnsureExists();
             panel = gameObject.AddComponent<EconomyR3Panel>();
             panel.Build();
             EconomyR3Api.RaiseStateChanged();
@@ -311,12 +313,31 @@ namespace EconomyR3
                 return null;
             }
             BindPlaced(inst, data, b.uid);
+            ApplyPendingVisualState(inst, data, b.x, b.y);
             if (grid != null)
             {
                 grid.PlaceObjectOnArea(b.x, b.y, b.w, b.h, new PlacedObject(data, b.x, b.y, inst));
             }
             if (b.is_road) inst.RefreshRoadSprite();
             return inst;
+        }
+
+        private void ApplyPendingVisualState(BuildingInstance inst, BuildingData data, int x, int y)
+        {
+            if (pendingVisualStates == null || inst == null || data == null) return;
+            for (int i = 0; i < pendingVisualStates.Count; i++)
+            {
+                BuildingSaveData s = pendingVisualStates[i];
+                if (s == null || s.gridX != x || s.gridY != y || s.buildingName != data.name) continue;
+                R56Storefront store = inst.GetComponent<R56Storefront>();
+                if (store != null) store.SetState(s.rotation);
+                else
+                {
+                    R55Orientable orient = inst.GetComponent<R55Orientable>();
+                    if (orient != null) orient.SetState(s.rotation);
+                }
+                return;
+            }
         }
 
         public void BindPlaced(BuildingInstance inst, BuildingData data, int uid)
@@ -606,6 +627,7 @@ namespace EconomyR3
                 if (localTicks < 0) localTicks = 0;
                 clock.Reset(elapsed, localTicks);
                 pendingRestoredElapsed = elapsed;
+                pendingVisualStates = data.placedBuildings;
                 restoringSave = true;
                 Debug.Log($"[R3] restore day={engine.day} t={engine.t} funds={engine.funds:0.##} stock={engine.stock:0.##} buildings={engine.buildings.Count}");
                 return true;
@@ -630,6 +652,7 @@ namespace EconomyR3
             var grid = bm != null ? bm.GetGrid() : null;
             if (grid == null) return;
             foreach (var b in engine.buildings) SpawnBuilding(b);
+            pendingVisualStates = null;
             RefreshRoadSprites();
             SyncHud();
             SyncAllVisuals();
@@ -772,6 +795,9 @@ namespace EconomyR3
             if (b.d.id == "heart_of_sea") return "heart_landmark";
             if (b.d.id == "big_tree") return "Single";
             if (b.d.id == "lookout") return "Aoe";
+            if (b.d.id == "well" || b.d.id == "clinic" || b.d.id == "bench") return "Protect";
+            if (b.d.id == "market" || b.d.id == "flowerbed" || b.d.id == "lamp") return "Support";
+            if (b.d.id == "clock_tower") return "Slow";
             if (b.is_true) return b.d.cat == "residence" ? "Protect" : "Support";
             if (b.d.cat == "residence" || b.d.cat == "commerce") return "body";
             if (b.d.cat == "production") return "none";
@@ -782,8 +808,10 @@ namespace EconomyR3
         {
             if (b.d.cat == "road") return true;
             if (b.d.id == "fountain" || b.d.id == "heart_of_sea") return true;
+            if (b.d.id == "well" || b.d.id == "clinic" || b.d.id == "bench"
+                || b.d.id == "market" || b.d.id == "flowerbed" || b.d.id == "lamp" || b.d.id == "clock_tower") return false;
             if (b.d.cat == "public" || b.d.cat == "production") return true;
-            return b.d.cat == "scenery" && b.d.id != "big_tree";
+            return b.d.cat == "scenery" && b.d.id != "big_tree" && b.d.id != "lookout";
         }
     }
 }

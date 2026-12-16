@@ -57,6 +57,7 @@ public static class EconomyR3Mode
         config = null;
         database = null;
         realMap = null;
+        WatercolorBuildingMap.ResetCache();
     }
 
     public static EconomyR3.ER3Config Config
@@ -78,8 +79,9 @@ public static class EconomyR3Mode
         get
         {
             if (database != null) return database;
-            database = Resources.Load<BuildingDatabase>("EconomyR3/BuildingDatabaseR3");
-            if (database == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/BuildingDatabaseR3.asset");
+            BuildingDatabase source = Resources.Load<BuildingDatabase>("EconomyR3/BuildingDatabaseR3");
+            if (source == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/BuildingDatabaseR3.asset");
+            database = WatercolorBuildingMap.ApplyDatabase(source);
             return database;
         }
     }
