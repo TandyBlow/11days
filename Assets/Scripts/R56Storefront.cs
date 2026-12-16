@@ -9,11 +9,23 @@ public class R56Storefront : MonoBehaviour
     public int variantCount = 3;
     private SpriteRenderer sr;
 
+    [Header("R60 单图商铺/摊位")]
+    public bool r60Mode;
+    public bool r60Stall;
+    public Vector3 colliderCenter0 = Vector3.zero;
+    public Vector3 colliderSize0 = new Vector3(1f, 1f, 0.2f);
+    public Vector3 colliderCenter1 = Vector3.zero;
+    public Vector3 colliderSize1 = new Vector3(1f, 1f, 0.2f);
+    public float bubbleY0 = 1f;
+    public float bubbleY1 = 1f;
+
     public int State { get; private set; }
     public int Orientation => State & 1;
     public int Variant => State >> 1;
     public int VariantCount => Mathf.Max(1, variantCount);
     public bool SourceEntranceRight => sourceEntranceRight;
+    public bool R60Mode => r60Mode;
+    public bool R60Stall => r60Stall;
 
     public static bool Has(GameObject go)
     {
@@ -58,6 +70,12 @@ public class R56Storefront : MonoBehaviour
         SetVariant((Variant + 1) % VariantCount);
     }
 
+    public void RefreshSprite()
+    {
+        sr = GetComponent<SpriteRenderer>();
+        Apply();
+    }
+
     public static string VariantLabel(string prefix, int variant)
     {
         switch (prefix)
@@ -76,9 +94,32 @@ public class R56Storefront : MonoBehaviour
     {
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         if (sr == null) return;
+        if (r60Mode)
+        {
+            bool np = r60Stall && R60LabRuntime.StallNoPad;
+            string basePath = $"R60/Sprites/{spritePrefix}_o{Orientation}";
+            Sprite sp = Resources.Load<Sprite>(np ? basePath + "_np" : basePath);
+            if (sp == null && np) sp = Resources.Load<Sprite>(basePath);
+            if (sp != null) sr.sprite = sp;
+            sr.flipX = false;
+            BoxCollider box = GetComponent<BoxCollider>();
+            if (box != null)
+            {
+                box.center = Orientation == 0 ? colliderCenter0 : colliderCenter1;
+                box.size = Orientation == 0 ? colliderSize0 : colliderSize1;
+            }
+            Transform bubble = transform.Find("InteractionBubble");
+            if (bubble != null)
+            {
+                Vector3 lp = bubble.localPosition;
+                lp.y = Orientation == 0 ? bubbleY0 : bubbleY1;
+                bubble.localPosition = lp;
+            }
+            return;
+        }
         // 直接换预生成精灵，不翻转二维平面
-        Sprite sp = Resources.Load<Sprite>($"R56/Sprites/{spritePrefix}_v{Variant}_o{Orientation}");
-        if (sp != null) sr.sprite = sp;
+        Sprite sp2 = Resources.Load<Sprite>($"R56/Sprites/{spritePrefix}_v{Variant}_o{Orientation}");
+        if (sp2 != null) sr.sprite = sp2;
         sr.flipX = false;
     }
 }

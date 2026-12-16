@@ -285,6 +285,12 @@ public class BuildManager : MonoBehaviour
     private string R56PreviewHint()
     {
         R56Storefront tmpl = SelectedStorefrontTemplate();
+        if (tmpl != null && tmpl.R60Mode)
+        {
+            bool right = previewOrientation == 0 ? tmpl.SourceEntranceRight : !tmpl.SourceEntranceRight;
+            string side = right ? "右" : "左";
+            return tmpl.R60Stall ? "R 朝向 · 服务面：" + side : "R 朝向 · 入口：" + side;
+        }
         string prefix = tmpl != null ? tmpl.spritePrefix : "";
         string label = R56Storefront.VariantLabel(prefix, previewVariant);
         return "R 朝向 · V 外观（" + label + "）";
@@ -353,9 +359,12 @@ public class BuildManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.V) && SelectedIsStorefront())
         {
             R56Storefront tmpl = SelectedStorefrontTemplate();
-            int vc = tmpl != null ? tmpl.VariantCount : 3;
-            previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
-            ApplyR56PreviewState();
+            if (tmpl == null || !tmpl.R60Mode)
+            {
+                int vc = tmpl != null ? tmpl.VariantCount : 3;
+                previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+                ApplyR56PreviewState();
+            }
         }
         if (!isDraggingRoad) UpdateBuildPreview();
         if (R53OverUi)
