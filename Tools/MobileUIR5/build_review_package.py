@@ -209,7 +209,7 @@ def build_index(a, out, F):
         "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (esc(t.get("case")), esc(t.get("asm")), esc(t.get("total")), esc(t.get("passed")), esc(t.get("failed")))
         for t in tests)
     cmp_cards = "".join(
-        '<figure><a href="%s/cmp_%s.jpg"><img src="%s/cmp_%s.jpg" alt="%s"></a><figcaption>%s · <a href="%s/03_日常经营界面">查看该组目录</a></figcaption></figure>'
+        '<figure><a href="%s/cmp_%s.jpg"><img src="%s/cmp_%s.jpg" alt="%s"></a><figcaption>%s · <a href="%s">查看该组目录</a></figcaption></figure>'
         % (esc(F[num]), key, esc(F[num]), key, esc(title), esc(title), esc(F[num]))
         for num, key, title in (("03", "A_daily", "A 日常经营"), ("04", "B_catalog", "B 建造菜单"), ("05", "C_detail", "C 咖啡馆详情"), ("06", "D_placement", "D 庭院住宅放置"))
     )
