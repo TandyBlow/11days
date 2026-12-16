@@ -62,11 +62,12 @@ public static class R4BuildTool
             "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\nstart \"\" \"%~dp0" + ExeName + "\"\r\n");
         File.WriteAllText(Path.Combine(dir, "启动自由建造R4.bat"),
             "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r56\r\n");
+        string debugExe = "..\\Windows_Integration_R4_Debug\\" + DebugExeName;
         File.WriteAllText(Path.Combine(dir, "启动调试R4.bat"),
             "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n" +
-            "if not exist \"..\\Windows_Integration_R4_Debug\\" + DebugExeName + "\" (\r\n" +
+            "if not exist \"" + debugExe + "\" (\r\n" +
             "  echo Debug player missing: build with -executeMethod R4BuildTool.BuildDebugBatch\r\n  pause\r\n  exit /b 1\r\n)\r\n" +
-            "start \"\" \"..\\Windows_Integration_R4_Debug\\" + DebugExeName + "\" -savedir \"%~dp0debug_save\"\r\n");
+            "start \"\" \"" + debugExe + "\" -savedir \"%~dp0debug_save\"\r\n");
         File.WriteAllText(Path.Combine(dir, "快速流程验证R4.bat"),
             "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n" +
             "if not exist \"verify_out\" mkdir \"verify_out\"\r\n" +
