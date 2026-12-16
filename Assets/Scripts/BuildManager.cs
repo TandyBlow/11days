@@ -583,7 +583,7 @@ public class BuildManager : MonoBehaviour
         bool areaOk = r3 ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y)
                          : grid.CanBuildArea(x, y, w, h);
         if (!InsideGrid(x, y, w, h) || !areaOk) return false;
-        if (!FreeBuildMode.Active && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding)) return false;
+        if (!FreeBuildMode.Active && !r3 && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding)) return false;
         if (!roadDragUndoPushed)
         {
             PushUndoSnapshot();
@@ -869,7 +869,7 @@ public class BuildManager : MonoBehaviour
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
         NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
         NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+        RefreshRoadStyleFor(data);
         EconomyMath.InvalidateLocalDemand();
         GameManager.Instance?.RecalculatePopulation();
         AudioManager.PlaySfx("build", 0.8f, 1.02f);
@@ -899,7 +899,7 @@ public class BuildManager : MonoBehaviour
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
             NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-            if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+            RefreshRoadStyleFor(data);
             EconomyMath.InvalidateLocalDemand();
             GameManager.Instance?.RecalculatePopulation();
         }
@@ -1413,7 +1413,7 @@ public class BuildManager : MonoBehaviour
         {
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
-        if (selectedBuilding.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
+        RefreshRoadStyleFor(placingBuilding);
         EconomyMath.InvalidateLocalDemand();
         if (placingBuilding.buildingType == BuildingType.Road) RoadPlaced?.Invoke();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
@@ -1487,6 +1487,11 @@ public class BuildManager : MonoBehaviour
         }
     }
     
+    private static void RefreshRoadStyleFor(BuildingData data)
+    {
+        if (WatercolorBuildingMap.NeedsRoadRefresh(data)) R54RoadStyle.RefreshAllRoads();
+    }
+
     private void NotifyNeighborsOfRoadPlacement(int roadX, int roadY, int roadWidth, int roadHeight)
     {
         var neighbors = grid.GetNeighborsOfArea(roadX, roadY, roadWidth, roadHeight);
@@ -1831,7 +1836,7 @@ public class BuildManager : MonoBehaviour
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
-        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+        RefreshRoadStyleFor(data);
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");

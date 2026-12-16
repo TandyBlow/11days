@@ -23,7 +23,9 @@ public class R54SoftShadow : MonoBehaviour
     {
         ownerRenderer = owner;
         bool tree = data.buildingType == BuildingType.Decoration;
-        float fp = (data.width + data.height) * 0.70710678f;
+        int vw = data.width, vh = data.height;
+        if (WatercolorBuildingMap.TryVisualFootprint(data.name, out int mw, out int mh)) { vw = mw; vh = mh; }
+        float fp = (vw + vh) * 0.70710678f;
         float width, height, ox, oy, alpha;
         if (tree)
         {

@@ -1,0 +1,155 @@
+{
+  "schema": "r4-watercolor-map-1",
+  "entries": [
+    {
+      "id": "harbor_hut",
+      "prefab": "R54/Prefabs/r54_blue_house_6x6",
+      "icon": "TownIcons/r54_blue_house_6x6",
+      "source": "R54",
+      "visualName": "蓝瓦海风住宅 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑4×4 / 视觉6×6 兼容映射"
+    },
+    {
+      "id": "garden_cabin",
+      "prefab": "R54/Prefabs/r54_green_house_6x6",
+      "icon": "TownIcons/r54_green_house_6x6",
+      "source": "R54",
+      "visualName": "绿瓦木廊住宅 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑6×6 与视觉6×6 一致"
+    },
+    {
+      "id": "villa",
+      "prefab": "R54/Prefabs/r54_garden_house_8x8",
+      "icon": "TownIcons/r54_garden_house_8x8",
+      "source": "R54",
+      "visualName": "双山墙花园洋房 8×8",
+      "visualWidth": 8,
+      "visualHeight": 8,
+      "note": "逻辑8×8 与视觉8×8 一致"
+    },
+    {
+      "id": "bakery",
+      "prefab": "R54/Prefabs/r54_bakery_6x6",
+      "icon": "TownIcons/r54_bakery_6x6",
+      "source": "R54",
+      "visualName": "街角面包店 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑6×6 与视觉6×6 一致"
+    },
+    {
+      "id": "courtyard_house",
+      "prefab": "R53/Prefabs/r53_warp04_8x8",
+      "icon": "TownIcons/r53_warp04_8x8",
+      "source": "R53",
+      "visualName": "庭院住宅·网格修正 8×8",
+      "visualWidth": 8,
+      "visualHeight": 8,
+      "note": "逻辑8×8 与视觉8×8 一致"
+    },
+    {
+      "id": "grocery",
+      "prefab": "R56/Prefabs/r56_grocery",
+      "icon": "TownIcons/r56_grocery",
+      "source": "R56",
+      "visualName": "杂货铺 4×4",
+      "visualWidth": 4,
+      "visualHeight": 4,
+      "note": "逻辑4×4 与视觉4×4 一致"
+    },
+    {
+      "id": "fish_shop",
+      "prefab": "R56/Prefabs/r56_fish_shop",
+      "icon": "TownIcons/r56_fish_shop",
+      "source": "R56",
+      "visualName": "鱼店 4×4",
+      "visualWidth": 4,
+      "visualHeight": 4,
+      "note": "逻辑4×6 / 视觉4×4 兼容映射"
+    },
+    {
+      "id": "flower_shop",
+      "prefab": "R56/Prefabs/r56_flower_shop",
+      "icon": "TownIcons/r56_flower_shop",
+      "source": "R56",
+      "visualName": "花店 5×5",
+      "visualWidth": 5,
+      "visualHeight": 5,
+      "note": "逻辑4×4 / 视觉5×5 兼容映射"
+    },
+    {
+      "id": "cafe",
+      "prefab": "R56/Prefabs/r56_cafe",
+      "icon": "TownIcons/r56_cafe",
+      "source": "R56",
+      "visualName": "咖啡馆 4×4",
+      "visualWidth": 4,
+      "visualHeight": 4,
+      "note": "逻辑6×6 / 视觉4×4 兼容映射"
+    },
+    {
+      "id": "big_tree",
+      "prefab": "R55/Prefabs/r55_tree_broadleaf_2x2",
+      "icon": "TownIcons/r55_tree_broadleaf_2x2",
+      "source": "R55",
+      "visualName": "海岛阔叶树·中 2×2",
+      "visualWidth": 2,
+      "visualHeight": 2,
+      "note": "逻辑2×2 与视觉2×2 一致"
+    },
+    {
+      "id": "flowerbed",
+      "prefab": "R55/Prefabs/r55_flowerbed_daisy_2x2",
+      "icon": "TownIcons/r55_flowerbed_daisy_2x2",
+      "source": "R55",
+      "visualName": "雏菊花坛 2×2",
+      "visualWidth": 2,
+      "visualHeight": 2,
+      "note": "逻辑2×2 与视觉2×2 一致"
+    },
+    {
+      "id": "bench",
+      "prefab": "R55/Prefabs/r55_bench_2x1",
+      "icon": "TownIcons/r55_bench_2x1",
+      "source": "R55",
+      "visualName": "长椅 2×1",
+      "visualWidth": 2,
+      "visualHeight": 1,
+      "note": "逻辑2×1 与视觉2×1 一致"
+    },
+    {
+      "id": "lamp",
+      "prefab": "R55/Prefabs/r55_lamp_1x1",
+      "icon": "TownIcons/r55_lamp_1x1",
+      "source": "R55",
+      "visualName": "街灯 1×1",
+      "visualWidth": 1,
+      "visualHeight": 1,
+      "note": "逻辑1×1 与视觉1×1 一致"
+    },
+    {
+      "id": "fountain",
+      "prefab": "R55/Prefabs/r55_fountain_8x8",
+      "icon": "R55/TownIcons/Decoration_02",
+      "source": "R55",
+      "visualName": "水彩喷泉 8×8",
+      "visualWidth": 8,
+      "visualHeight": 8,
+      "note": "逻辑8×8 与视觉8×8 一致"
+    },
+    {
+      "id": "road",
+      "prefab": "",
+      "icon": "R54/TownIcons/Road_01",
+      "source": "R54",
+      "visualName": "石板道路（R54/R56着色器）",
+      "visualWidth": 2,
+      "visualHeight": 2,
+      "note": "保留R3道路预制体；表面与16态边缘由R54/R56道路着色器接管"
+    }
+  ]
+}

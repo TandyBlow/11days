@@ -31,7 +31,7 @@ public static class R54RoadStyle
 
     public static void SetOldRoads(bool on) { oldRoad = on ? 1 : 0; }
 
-    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && !UseOldRoads;
+    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || WatercolorBuildingMap.Formal) && !UseOldRoads;
 
     public static int VariantFor(int x, int y)
     {

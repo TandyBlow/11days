@@ -32,7 +32,9 @@ public class BuildingListItemUI : MonoBehaviour
         this.unlocked = isUnlocked;
 
         // 1. 优先用裁掉透明边的新图标，否则退回 Prefab 主贴图
-        string iconPath = R55LabRuntime.IsEnabled && data.name == "Decoration_02"
+        string mappedIcon = WatercolorBuildingMap.IconFor(data.name);
+        string iconPath = !string.IsNullOrEmpty(mappedIcon) ? mappedIcon
+            : R55LabRuntime.IsEnabled && data.name == "Decoration_02"
             ? "R55/TownIcons/Decoration_02"
             : R54LabRuntime.IsEnabled && data.name == "Road_01"
                 ? "R54/TownIcons/Road_01"

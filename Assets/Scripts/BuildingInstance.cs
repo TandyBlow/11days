@@ -140,7 +140,8 @@ public class BuildingInstance : MonoBehaviour
 
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
-        if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) R54SoftShadow.Attach(this, data);
+        if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || WatercolorBuildingMap.Formal)
+            R54SoftShadow.Attach(this, data);
 
         // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
         if (data.buildingType == BuildingType.Road && !R54RoadStyle.Active
@@ -155,27 +156,27 @@ public class BuildingInstance : MonoBehaviour
             gameObject.AddComponent<WindSway>();
         }
 
-        if (data.buildingType == BuildingType.Decoration && !string.IsNullOrEmpty(data.name)
-            && (data.name.StartsWith("r54_tree") || data.name.StartsWith("r55_tree")))
+        if (data.buildingType == BuildingType.Decoration && WatercolorBuildingMap.IsTree(data.name))
         {
             R54TreeVisual tree = GetComponent<R54TreeVisual>();
             if (tree == null) tree = gameObject.AddComponent<R54TreeVisual>();
             tree.Initialize(data);
         }
 
-        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && data.name == "Decoration_02")
+        bool formalWatercolor = WatercolorBuildingMap.Formal;
+        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || formalWatercolor) && WatercolorBuildingMap.IsFountain(data.name))
         {
             R55FountainVisual fv = GetComponent<R55FountainVisual>();
             if (fv == null) fv = gameObject.AddComponent<R55FountainVisual>();
             fv.Initialize(this, data);
         }
-        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && data.name.StartsWith("r55_lamp"))
+        if ((R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || formalWatercolor) && WatercolorBuildingMap.IsLamp(data.name))
         {
             R55StreetLamp lamp = GetComponent<R55StreetLamp>();
             if (lamp == null) lamp = gameObject.AddComponent<R55StreetLamp>();
             lamp.Initialize();
         }
-        if (data.name.StartsWith("r55_bench") && GetComponent<R55Orientable>() == null)
+        if (WatercolorBuildingMap.IsBench(data.name) && GetComponent<R55Orientable>() == null)
             gameObject.AddComponent<R55Orientable>();
 
         if (buildingData.buildingType == BuildingType.Road) RefreshRoadSprite();
@@ -613,14 +614,15 @@ public class BuildingInstance : MonoBehaviour
         grid.GetXY(transform.position, out int x, out int y);
         int mask = 0;
         int nx, ny;
+        bool plazaEnabled = R55LabRuntime.IsEnabled || WatercolorBuildingMap.Formal;
         nx = x + buildingData.width; ny = y + buildingData.height / 2;
-        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 1;
+        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 1;
         nx = x + buildingData.width / 2; ny = y + buildingData.height;
-        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 2;
+        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 2;
         nx = x - 1; ny = y + buildingData.height / 2;
-        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 4;
+        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 4;
         nx = x + buildingData.width / 2; ny = y - 1;
-        if (HasRoadAt(grid, nx, ny) || (R55LabRuntime.IsEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 8;
+        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 8;
 
         SpriteRenderer renderer = GetComponent<SpriteRenderer>();
         if (R54RoadStyle.Active)
@@ -854,6 +856,7 @@ public class BuildingInstance : MonoBehaviour
             scaffoldObject = null;
         }
         if (buildingRenderer != null) buildingRenderer.color = Color.white;
+        if (interactionBubble != null) interactionBubble.SetActive(false);
     }
 
     private void AdvanceConstruction()

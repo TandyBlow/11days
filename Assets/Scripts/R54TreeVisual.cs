@@ -19,7 +19,7 @@ public class R54TreeVisual : MonoBehaviour
         owner = GetComponent<BuildingInstance>();
         sr = GetComponent<SpriteRenderer>();
         fade = GetComponent<BuildingFade>();
-        string n = data != null ? data.name : "";
+        string n = data != null ? WatercolorBuildingMap.TreeVisualName(data.name) : "";
 
         GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
         int x = 501, y = 337;

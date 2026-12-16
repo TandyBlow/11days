@@ -28,7 +28,7 @@ public static class R56Paving
 
     public static bool ActiveFor(int x, int y)
     {
-        if (!Enabled || !R56LabRuntime.IsEnabled) return false;
+        if (!Enabled || !(R56LabRuntime.IsEnabled || WatercolorBuildingMap.Formal)) return false;
         BuildManager bm = BuildManager.Instance;
         GridSystem grid = bm != null ? bm.GetGrid() : null;
         if (grid == null) return false;
@@ -39,8 +39,11 @@ public static class R56Paving
             {
                 GridObject cell = grid.GetGridObject(x + dx, y + dy);
                 PlacedObject placed = cell != null ? cell.GetPlacedObject() : null;
-                BuildingData data = placed != null ? placed.GetBuildingData() : null;
-                if (data != null && !string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_")) return true;
+                if (placed == null) continue;
+                BuildingInstance inst = placed.GetInstance();
+                if (inst != null && inst.GetComponent<R56Storefront>() != null) return true;
+                BuildingData data = placed.GetBuildingData();
+                if (WatercolorBuildingMap.IsR56Shop(data != null ? data.name : null)) return true;
             }
         }
         return false;
