@@ -624,7 +624,8 @@ public class BuildingInstance : MonoBehaviour
         var placedObject = gridObject.GetPlacedObject();
         if (placedObject == null) return;
 
-        var neighbors = grid.GetNeighborsOfArea(placedObject.GetOriginX(), placedObject.GetOriginY(), buildingData.width, buildingData.height);
+        Vector2Int fp = R56Storefront.FootprintOfInstance(this, buildingData);
+        var neighbors = grid.GetNeighborsOfArea(placedObject.GetOriginX(), placedObject.GetOriginY(), fp.x, fp.y);
         
         bool isNowConnected = neighbors.Any(neighbor => neighbor.GetBuildingData().buildingType == BuildingType.Road);
         

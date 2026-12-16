@@ -172,8 +172,9 @@ public class BuildAuditOverlay : MonoBehaviour
             if (data == null) continue;
             int ox = placed.GetOriginX();
             int oy = placed.GetOriginY();
-            int w = data.width;
-            int h = data.height;
+            Vector2Int fp = R56Storefront.FootprintOfInstance(placed.GetInstance(), data);
+            int w = fp.x;
+            int h = fp.y;
             Vector3 p0 = grid.GetWorldPosition(ox, oy);
             Vector3 p1 = grid.GetWorldPosition(ox + w, oy);
             Vector3 p2 = grid.GetWorldPosition(ox + w, oy + h);

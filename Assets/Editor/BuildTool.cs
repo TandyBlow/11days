@@ -127,12 +127,17 @@ public static class BuildTool
 
     public static void ScheduleBuildR60() => Schedule(BuildWindowsR60);
 
+    // Round 59 住宅扩充构建：-freebuild -r59 启动，存档自动隔离，带 F6 网格审计叠加
+    public static void BuildWindowsR59() => BuildWindowsTo("Builds/Windows_R59", false, false, new[] { "TOWN_AUDIT_OVERLAY" });
+
+    public static void ScheduleBuildR59() => Schedule(BuildWindowsR59);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         // 清掉试玩注入残留，避免把 R54 资产烘进正式资源
         BuildingDatabase db = AssetDatabase.LoadAssetAtPath<BuildingDatabase>("Assets/Resources/BuildingDatabase.asset");
-        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56") || b.name.StartsWith("r57") || b.name.StartsWith("r58") || b.name.StartsWith("r60"))))
+        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56") || b.name.StartsWith("r57") || b.name.StartsWith("r58") || b.name.StartsWith("r59") || b.name.StartsWith("r60"))))
         {
             Resources.UnloadAsset(db);
             AssetDatabase.ImportAsset("Assets/Resources/BuildingDatabase.asset", ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
@@ -214,6 +219,11 @@ public static class BuildTool
         {
             File.WriteAllText(Path.Combine(outputDir, "启动R60商铺与集市.bat"),
                 "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r60\r\n");
+        }
+        if (outputDir.Replace('\\', '/').EndsWith("Windows_R59") && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动R59住宅扩充.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r59\r\n");
         }
         WritePackedAssets(report);
     }

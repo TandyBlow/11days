@@ -82,6 +82,9 @@ public class BuildManager : MonoBehaviour
         public LayoutSnapshot before;
         public Color rendererColor;
         public int sortingOrder;
+        public int originState;
+        public int originW;
+        public int originH;
         public Collider[] colliders;
         public bool[] colliderEnabled;
         public BuildingBurnFlicker flicker;
@@ -291,6 +294,11 @@ public class BuildManager : MonoBehaviour
             string side = right ? "右" : "左";
             return tmpl.R60Stall ? "R 朝向 · 服务面：" + side : "R 朝向 · 入口：" + side;
         }
+        if (tmpl != null && tmpl.R59Mode)
+        {
+            bool right = previewOrientation == 0 ? tmpl.SourceEntranceRight : !tmpl.SourceEntranceRight;
+            return "R 朝向 · 入口：" + (right ? "右" : "左");
+        }
         string prefix = tmpl != null ? tmpl.spritePrefix : "";
         string label = R56Storefront.VariantLabel(prefix, previewVariant);
         return "R 朝向 · V 外观（" + label + "）";
@@ -404,12 +412,15 @@ public class BuildManager : MonoBehaviour
 
         grid.GetXY(ground, out int x, out int y);
         previewPosition = new Vector2Int(x, y);
-        bool inside = InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height);
+        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        bool inside = InsideGrid(x, y, fp.x, fp.y);
         if (inside && SelectedIsStorefront() && !previewManualOrientation && previewPosition != previewAutoCell)
         {
             previewAutoCell = previewPosition;
             int rec = RecommendR56Orientation(x, y);
             if (rec >= 0) previewOrientation = rec;
+            fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+            inside = InsideGrid(x, y, fp.x, fp.y);
         }
         if (previewObject == null) CreatePreview(x, y);
         else
@@ -432,10 +443,10 @@ public class BuildManager : MonoBehaviour
 
         bool canBuild = CanBuildSelectedAt(x, y);
         PreviewCanBuild = canBuild;
-        PreviewDenyReason = canBuild ? null : BuildDenyReasonFor(x, y, selectedBuilding.width, selectedBuilding.height);
+        PreviewDenyReason = canBuild ? null : BuildDenyReasonFor(x, y, fp.x, fp.y);
         TintPreview(canBuild);
-        UpdatePlacementHighlight(x, y, selectedBuilding.width, selectedBuilding.height);
-        UpdateOccludersAt(x, y, selectedBuilding.width, selectedBuilding.height, null);
+        UpdatePlacementHighlight(x, y, fp.x, fp.y);
+        UpdateOccludersAt(x, y, fp.x, fp.y, null);
         if (canBuild)
         {
             if (SelectedIsStorefront()) ShowHint(R56PreviewHint(), false);
@@ -448,8 +459,9 @@ public class BuildManager : MonoBehaviour
 
     private bool CanBuildSelectedAt(int x, int y)
     {
-        if (selectedBuilding == null || !InsideGrid(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
-        if (!grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height)) return false;
+        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        if (selectedBuilding == null || !InsideGrid(x, y, fp.x, fp.y)) return false;
+        if (!grid.CanBuildArea(x, y, fp.x, fp.y)) return false;
         if (FreeBuildMode.Active) return true;
         return GameManager.Instance != null && GameManager.Instance.money >= GameManager.Instance.GetBuildCost(selectedBuilding);
     }
@@ -474,7 +486,8 @@ public class BuildManager : MonoBehaviour
     private void DenyAtPreview()
     {
         Vector3 at = grid != null ? grid.GetWorldPosition(previewPosition.x, previewPosition.y) : Vector3.zero;
-        string reason = string.IsNullOrEmpty(PreviewDenyReason) ? BuildDenyReasonFor(previewPosition.x, previewPosition.y, selectedBuilding != null ? selectedBuilding.width : 1, selectedBuilding != null ? selectedBuilding.height : 1) : PreviewDenyReason;
+        Vector2Int fp = selectedBuilding != null ? R56Storefront.Footprint(selectedBuilding, previewOrientation) : Vector2Int.one;
+        string reason = string.IsNullOrEmpty(PreviewDenyReason) ? BuildDenyReasonFor(previewPosition.x, previewPosition.y, fp.x, fp.y) : PreviewDenyReason;
         FeedbackFx.Popup(at + Vector3.up * 0.35f, reason, new Color(1f, 0.62f, 0.45f));
         ShowHint(reason, true);
         DenyBuild();
@@ -778,12 +791,17 @@ public class BuildManager : MonoBehaviour
         if (moveHover != null && moveHover.TryGetComponent(out BuildingFade hoverFade)) hoverFade.SetHovered(false);
         moveHover = null;
 
+        R56Storefront carryStore = instance.GetComponent<R56Storefront>();
+        Vector2Int originFp = R56Storefront.FootprintOfInstance(instance, data);
         CarriedBuilding c = new CarriedBuilding
         {
             instance = instance,
             placed = placed,
             originX = placed.GetOriginX(),
             originY = placed.GetOriginY(),
+            originState = carryStore != null ? carryStore.State : 0,
+            originW = originFp.x,
+            originH = originFp.y,
             grabCell = new Vector2Int(cx, cy),
             targetCell = new Vector2Int(placed.GetOriginX(), placed.GetOriginY()),
             before = CaptureSnapshot()
@@ -803,7 +821,7 @@ public class BuildManager : MonoBehaviour
         }
         c.flicker = instance.GetComponent<BuildingBurnFlicker>();
         if (c.flicker != null) c.flicker.enabled = false;
-        grid.ClearObjectArea(c.originX, c.originY, data.width, data.height);
+        grid.ClearObjectArea(c.originX, c.originY, c.originW, c.originH);
         carried = c;
         UpdateCarryPreview();
     }
@@ -831,13 +849,14 @@ public class BuildManager : MonoBehaviour
         SpriteRenderer sr = carried.instance.GetComponent<SpriteRenderer>();
         if (sr != null) sr.sortingOrder = 60000;
 
-        bool valid = InsideGrid(tx, ty, data.width, data.height)
-                     && grid.CanBuildArea(tx, ty, data.width, data.height);
+        Vector2Int fp = R56Storefront.FootprintOfInstance(carried.instance, data);
+        bool valid = InsideGrid(tx, ty, fp.x, fp.y)
+                     && grid.CanBuildArea(tx, ty, fp.x, fp.y);
         PreviewCanBuild = valid;
-        PreviewDenyReason = valid ? null : BuildDenyReasonFor(tx, ty, data.width, data.height);
+        PreviewDenyReason = valid ? null : BuildDenyReasonFor(tx, ty, fp.x, fp.y);
         ApplyCarryTint(valid);
-        UpdatePlacementHighlight(tx, ty, data.width, data.height);
-        UpdateOccludersAt(tx, ty, data.width, data.height, carried.instance);
+        UpdatePlacementHighlight(tx, ty, fp.x, fp.y);
+        UpdateOccludersAt(tx, ty, fp.x, fp.y, carried.instance);
         if (valid) HideHint();
         else ShowHint(PreviewDenyReason, true);
     }
@@ -875,18 +894,19 @@ public class BuildManager : MonoBehaviour
         carried = null;
         Vector2Int target = c.targetCell;
         PushExistingUndoSnapshot(c.before);
+        Vector2Int fp = R56Storefront.FootprintOfInstance(c.instance, data);
         c.instance.transform.position = grid.GetWorldPosition(target.x, target.y);
         c.instance.transform.rotation = Quaternion.identity;
-        grid.PlaceObjectOnArea(target.x, target.y, data.width, data.height,
+        grid.PlaceObjectOnArea(target.x, target.y, fp.x, fp.y,
             new PlacedObject(data, target.x, target.y, c.instance));
         RestoreCarriedVisual(c);
         c.instance.UpdateRoadConnectionStatus();
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
-        NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
-        NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+        NotifyNeighborsOfRoadPlacement(target.x, target.y, fp.x, fp.y);
+        NotifyNeighborsOfRoadPlacement(c.originX, c.originY, c.originW, c.originH);
         if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
-        R57RoadStyle.RefreshAroundRect(grid, target.x, target.y, data.width, data.height);
-        R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, data.width, data.height);
+        R57RoadStyle.RefreshAroundRect(grid, target.x, target.y, fp.x, fp.y);
+        R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, c.originW, c.originH);
         EconomyMath.InvalidateLocalDemand();
         GameManager.Instance?.RecalculatePopulation();
         AudioManager.PlaySfx("build", 0.8f, 1.02f);
@@ -908,16 +928,18 @@ public class BuildManager : MonoBehaviour
         carried = null;
         if (restore && data != null && grid != null)
         {
+            R56Storefront store = c.instance.GetComponent<R56Storefront>();
+            if (store != null) store.SetState(c.originState);
             c.instance.transform.position = grid.GetWorldPosition(c.originX, c.originY);
             c.instance.transform.rotation = Quaternion.identity;
-            grid.PlaceObjectOnArea(c.originX, c.originY, data.width, data.height,
+            grid.PlaceObjectOnArea(c.originX, c.originY, c.originW, c.originH,
                 new PlacedObject(data, c.originX, c.originY, c.instance));
             RestoreCarriedVisual(c);
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
-            NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
+            NotifyNeighborsOfRoadPlacement(c.originX, c.originY, c.originW, c.originH);
             if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
-            R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, data.width, data.height);
+            R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, c.originW, c.originH);
             EconomyMath.InvalidateLocalDemand();
             GameManager.Instance?.RecalculatePopulation();
         }
@@ -1279,7 +1301,8 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        bool canBuild = grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height);
+        Vector2Int tapFp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        bool canBuild = grid.CanBuildArea(x, y, tapFp.x, tapFp.y);
         if (!canBuild)
         {
             // 只闪红不够：告诉玩家是越界还是已经占了
@@ -1298,8 +1321,8 @@ public class BuildManager : MonoBehaviour
         }
 
         // 已经有虚影：点在虚影范围内就是确认建造，点别处只是把它挪过去
-        bool insidePreview = x >= previewPosition.x && x < previewPosition.x + selectedBuilding.width &&
-                             y >= previewPosition.y && y < previewPosition.y + selectedBuilding.height;
+        bool insidePreview = x >= previewPosition.x && x < previewPosition.x + tapFp.x &&
+                             y >= previewPosition.y && y < previewPosition.y + tapFp.y;
 
         if (insidePreview)
         {
@@ -1372,7 +1395,8 @@ public class BuildManager : MonoBehaviour
         AudioManager.PlaySfx("build", 0.9f);
         FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
         FeedbackFx.Shake(0.022f, 0.12f);
-        grid.PlaceObjectOnArea(startX, startY, selectedBuilding.width, selectedBuilding.height,
+        Vector2Int placeFp = R56Storefront.Footprint(placingBuilding, previewOrientation + 2 * previewVariant);
+        grid.PlaceObjectOnArea(startX, startY, placeFp.x, placeFp.y,
                 new PlacedObject(selectedBuilding, startX, startY, buildingInstance));
         if (buildingInstance != null)
         {
@@ -1414,10 +1438,10 @@ public class BuildManager : MonoBehaviour
         // 2. 如果新放置的是道路，则通知其所有邻居更新状态
         if (selectedBuilding.buildingType == BuildingType.Road)
         {
-            NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
+            NotifyNeighborsOfRoadPlacement(startX, startY, placeFp.x, placeFp.y);
         }
         if (selectedBuilding.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
-        R57RoadStyle.RefreshAroundRect(grid, startX, startY, selectedBuilding.width, selectedBuilding.height);
+        R57RoadStyle.RefreshAroundRect(grid, startX, startY, placeFp.x, placeFp.y);
         EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
@@ -1678,8 +1702,10 @@ public class BuildManager : MonoBehaviour
     {
         if (data == null || buildingDatabase == null) return null;
         if (data.buildingType != BuildingType.Residential && data.buildingType != BuildingType.Commercial) return null;
+        if (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r59_")) return null;
         return buildingDatabase.allBuildings
             .Where(b => b != null && b.buildingType == data.buildingType
+                        && (string.IsNullOrEmpty(b.name) || !b.name.StartsWith("r59_"))
                         && b.cost > data.cost && b.width == data.width && b.height == data.height
                         && UnlockManager.Instance.IsUnlocked(b.name))
             .OrderBy(b => b.cost)
@@ -1758,6 +1784,9 @@ public class BuildManager : MonoBehaviour
         int originX = placedObject.GetOriginX();
         int originY = placedObject.GetOriginY();
         BuildingInstance instance = placedObject.GetInstance();
+        Vector2Int demolishFp = instance != null
+            ? R56Storefront.FootprintOfInstance(instance, data)
+            : new Vector2Int(data.width, data.height);
         Vector3 popupPosition = instance != null ? instance.transform.position + Vector3.up * 0.45f : Vector3.zero;
 
         // 正式游戏中喷泉是“海洋之心”的替换锚点；自由建造允许清空一切
@@ -1777,7 +1806,7 @@ public class BuildManager : MonoBehaviour
         PushUndoSnapshot();
         ClearDemolishCandidate();
 
-        grid.ClearObjectArea(originX, originY, data.width, data.height);
+        grid.ClearObjectArea(originX, originY, demolishFp.x, demolishFp.y);
         if (instance != null) Destroy(instance.gameObject);
 
         if (refund > 0) GameManager.Instance.AddMoney(refund);
@@ -1800,9 +1829,9 @@ public class BuildManager : MonoBehaviour
         }
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
-        NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+        NotifyNeighborsOfRoadPlacement(originX, originY, demolishFp.x, demolishFp.y);
         if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
-        R57RoadStyle.RefreshAroundRect(grid, originX, originY, data.width, data.height);
+        R57RoadStyle.RefreshAroundRect(grid, originX, originY, demolishFp.x, demolishFp.y);
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
@@ -1953,7 +1982,8 @@ public class BuildManager : MonoBehaviour
     {
         BuildingData data = selectedBuilding;
         if (data == null) return "无法建造";
-        return BuildDenyReasonFor(x, y, data.width, data.height);
+        Vector2Int fp = R56Storefront.Footprint(data, previewOrientation);
+        return BuildDenyReasonFor(x, y, fp.x, fp.y);
     }
 
     private string BuildDenyReasonFor(int x, int y, int width, int height)
@@ -2023,9 +2053,10 @@ public class BuildManager : MonoBehaviour
     {
         if (selectedBuilding == null) return;
 
+        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
         if (Camera.main != null &&
             TryGetTargetCell(Camera.main.transform.position, out int cameraX, out int cameraY) &&
-            grid.CanBuildArea(cameraX, cameraY, selectedBuilding.width, selectedBuilding.height))
+            grid.CanBuildArea(cameraX, cameraY, fp.x, fp.y))
         {
             CreatePreview(cameraX, cameraY);
             return;
@@ -2036,7 +2067,7 @@ public class BuildManager : MonoBehaviour
         {
             for (int x = 0; x < gridWidth; x++)
             {
-                if (!grid.CanBuildArea(x, y, selectedBuilding.width, selectedBuilding.height)) continue;
+                if (!grid.CanBuildArea(x, y, fp.x, fp.y)) continue;
                 CreatePreview(x, y);
                 return;
             }
@@ -2123,10 +2154,11 @@ public class BuildManager : MonoBehaviour
                 continue;
             }
 
+            Vector2Int loadFp = R56Storefront.Footprint(buildingData, data.rotation);
             // 越界坐标以前会被静默忽略：对象实例化了却没登记到网格上，于是看不见、不能修路，
             // 下次存档还会被丢掉。这里直接跳过并报警，避免出现“幽灵建筑”。
             if (data.gridX < 0 || data.gridY < 0 ||
-                data.gridX + buildingData.width > gridWidth || data.gridY + buildingData.height > gridHeight)
+                data.gridX + loadFp.x > gridWidth || data.gridY + loadFp.y > gridHeight)
             {
                 Debug.LogWarning($"存档中的建筑 '{data.buildingName}' 坐标 ({data.gridX},{data.gridY}) " +
                                  $"超出 {gridWidth}x{gridHeight} 网格范围，已跳过。");
@@ -2135,10 +2167,10 @@ public class BuildManager : MonoBehaviour
 
             if (r58Check)
             {
-                bool terrainOk = R58Zoning.FootprintOk(grid, data.gridX, data.gridY, buildingData.width, buildingData.height);
+                bool terrainOk = R58Zoning.FootprintOk(grid, data.gridX, data.gridY, loadFp.x, loadFp.y);
                 bool overlap = false;
-                for (int ox = 0; ox < buildingData.width && !overlap; ox++)
-                    for (int oy = 0; oy < buildingData.height && !overlap; oy++)
+                for (int ox = 0; ox < loadFp.x && !overlap; ox++)
+                    for (int oy = 0; oy < loadFp.y && !overlap; oy++)
                     {
                         GridObject cell = grid.GetGridObject(data.gridX + ox, data.gridY + oy);
                         if (cell != null && cell.GetPlacedObject() != null) overlap = true;
@@ -2176,7 +2208,7 @@ public class BuildManager : MonoBehaviour
                 }
             }
 
-            grid.PlaceObjectOnArea(data.gridX, data.gridY, buildingData.width, buildingData.height,
+            grid.PlaceObjectOnArea(data.gridX, data.gridY, loadFp.x, loadFp.y,
                 new PlacedObject(buildingData, data.gridX, data.gridY, buildingInstance));
         }
         // 先按网格上的住宅重算人口，再更新道路连接

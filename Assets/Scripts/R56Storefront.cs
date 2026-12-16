@@ -19,6 +19,10 @@ public class R56Storefront : MonoBehaviour
     public float bubbleY0 = 1f;
     public float bubbleY1 = 1f;
 
+    [Header("R59 住宅")]
+    public bool r59Mode;
+    public bool r59SwapFootprint;
+
     public int State { get; private set; }
     public int Orientation => State & 1;
     public int Variant => State >> 1;
@@ -26,6 +30,23 @@ public class R56Storefront : MonoBehaviour
     public bool SourceEntranceRight => sourceEntranceRight;
     public bool R60Mode => r60Mode;
     public bool R60Stall => r60Stall;
+    public bool R59Mode => r59Mode;
+    public bool R59SwapFootprint => r59SwapFootprint;
+
+    public static Vector2Int Footprint(BuildingData data, int state)
+    {
+        if (data == null) return Vector2Int.one;
+        R56Storefront tmpl = Of(data.prefab);
+        if (tmpl != null && tmpl.r59Mode && tmpl.r59SwapFootprint && (state & 1) == 1)
+            return new Vector2Int(data.height, data.width);
+        return new Vector2Int(data.width, data.height);
+    }
+
+    public static Vector2Int FootprintOfInstance(BuildingInstance inst, BuildingData data)
+    {
+        R56Storefront store = inst != null ? inst.GetComponent<R56Storefront>() : null;
+        return Footprint(data, store != null ? store.State : 0);
+    }
 
     public static bool Has(GameObject go)
     {
@@ -94,10 +115,12 @@ public class R56Storefront : MonoBehaviour
     {
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         if (sr == null) return;
-        if (r60Mode)
+        if (r60Mode || r59Mode)
         {
-            bool np = r60Stall && R60LabRuntime.StallNoPad;
-            string basePath = $"R60/Sprites/{spritePrefix}_o{Orientation}";
+            bool np = r60Mode && r60Stall && R60LabRuntime.StallNoPad;
+            string basePath = r60Mode
+                ? $"R60/Sprites/{spritePrefix}_o{Orientation}"
+                : $"R59/Sprites/{spritePrefix}_o{Orientation}";
             Sprite sp = Resources.Load<Sprite>(np ? basePath + "_np" : basePath);
             if (sp == null && np) sp = Resources.Load<Sprite>(basePath);
             if (sp != null) sr.sprite = sp;
@@ -114,6 +137,11 @@ public class R56Storefront : MonoBehaviour
                 Vector3 lp = bubble.localPosition;
                 lp.y = Orientation == 0 ? bubbleY0 : bubbleY1;
                 bubble.localPosition = lp;
+            }
+            if (r59Mode)
+            {
+                IsometricSorter sorter = GetComponent<IsometricSorter>();
+                if (sorter != null) sorter.UpdateSortOrder();
             }
             return;
         }
