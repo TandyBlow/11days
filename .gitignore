@@ -64,6 +64,7 @@ CLAUDE.md
 
 # --- Local run artifacts ---
 _simshots/
+_r4verify/
 _unity_window.png
 Tools/__pycache__/
 

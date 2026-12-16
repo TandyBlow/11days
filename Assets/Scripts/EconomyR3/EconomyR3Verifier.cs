@@ -204,6 +204,7 @@ namespace EconomyR3
         void Start()
         {
             InitScenarioFlags();
+            if (scenario.StartsWith("r4_")) { StartCoroutine(RunR4Flow()); return; }
             if (ScenarioNeedsSampleScene() && SceneManager.GetActiveScene().name != "SampleScene")
                 SceneManager.LoadScene("SampleScene");
             if (scenario == "prologue") { StartCoroutine(RunPrologue()); return; }
@@ -217,12 +218,13 @@ namespace EconomyR3
 
         internal bool ScenarioNeedsSampleScene()
         {
-            return scenario != "prologue";
+            return scenario != "prologue" && !(scenario ?? "").StartsWith("r4_");
         }
 
         void HandleDayStart(int day)
         {
             if (finished) return;
+            if ((scenario ?? "").StartsWith("r4_")) return;
             pendingDay = day;
             dayStartPending = true;
             // Hold the clock until day-start setup/actions run in our Update (order 30000).
@@ -624,7 +626,17 @@ namespace EconomyR3
             if (File.Exists(path)) File.Delete(path);
             ScreenCapture.CaptureScreenshot(path);
             float t0 = Time.unscaledTime;
-            while (!File.Exists(path) && Time.unscaledTime - t0 < 3f) yield return null;
+            long lastLen = -1;
+            while (Time.unscaledTime - t0 < 4f)
+            {
+                if (File.Exists(path))
+                {
+                    long len = new FileInfo(path).Length;
+                    if (len > 2000 && len == lastLen) break;
+                    lastLen = len;
+                }
+                yield return null;
+            }
             yield return null;
             bool ok = File.Exists(path) && new FileInfo(path).Length > 2000;
             shotsTaken++;

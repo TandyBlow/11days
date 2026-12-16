@@ -115,7 +115,7 @@ namespace EconomyR3
             Check("config_32_crops_4", cfg.buildings.Count == 32 && cfg.crops.Count == 4, $"{cfg.buildings.Count}/{cfg.crops.Count}");
 
             // --- database mapping & prefab completeness
-            int existing = 0, placeholder = 0, prefabBad = 0;
+            int existing = 0, placeholder = 0, prefabBad = 0, mappedPrefabs = 0;
             foreach (var d in cfg.buildings)
             {
                 var bd = FindR3Data(d.id, false);
@@ -123,9 +123,16 @@ namespace EconomyR3
                 var go = bd.prefab;
                 if (go.GetComponent<BuildingInstance>() == null || go.GetComponent<SpriteRenderer>() == null || go.GetComponent<BoxCollider>() == null) prefabBad++;
                 if (go.GetComponent<EconomyR3PlaceholderMarker>() != null) placeholder++; else existing++;
+                var entry = WatercolorBuildingMap.EntryFor(d.id);
+                if (entry != null && !string.IsNullOrEmpty(entry.prefab))
+                {
+                    GameObject expected = Resources.Load<GameObject>(entry.prefab);
+                    if (expected != null && go == expected) mappedPrefabs++;
+                }
             }
             Check("mapping_32_prefabs", prefabBad == 0 && existing + placeholder == 32, $"existing={existing} placeholder={placeholder} bad={prefabBad}");
-            Check("mapping_18_existing_14_placeholder", existing == 18 && placeholder == 14, $"{existing}/{placeholder}");
+            Check("mapping_24_existing_8_placeholder", existing == 24 && placeholder == 8, $"{existing}/{placeholder}");
+            Check("mapping_r4_watercolor_14", mappedPrefabs == 14, "mapped=" + mappedPrefabs);
             var r3db = EconomyR3Mode.Database;
             var r3List = r3db.allBuildings.Where(x => x != null).ToList();
             Check("database_r3_32", r3List.Count == 32 && r3List.All(x => x.buildingName != null && x.buildingName.Length > 0), "n=" + r3List.Count);
@@ -676,21 +683,43 @@ namespace EconomyR3
 
         IEnumerator RunPrologueImpl()
         {
+            yield return DrivePrologueAndTutorial();
+            FinishAndQuit();
+        }
+
+        IEnumerator DrivePrologueAndTutorial()
+        {
             // 1) MainMenu_Waterline: click the real New Game button
             yield return WaitFor(() => PrologueRefl.FindComponent("WaterlineMenuController") != null, 25);
             yield return WaitRealtime(1.2f);
             var ctrl = PrologueRefl.FindComponent("WaterlineMenuController");
             Check("menu_controller", ctrl != null, "");
-            if (ctrl == null) { FinishAndQuit(); yield break; }
+            if (ctrl == null) yield break;
             var wb = PrologueRefl.ButtonRef(ctrl, 1);
             var btn = PrologueRefl.ButtonOf(wb);
             Check("menu_new_button", wb != null && btn != null, "");
-            if (btn == null) { FinishAndQuit(); yield break; }
+            if (btn == null) yield break;
+            if (scenario != null && scenario.StartsWith("r4_"))
+                r4HadCompletionAtMenu = SaveManager.HasCompletionFlag();
             btn.onClick.Invoke();
+            if (scenario != null && scenario.StartsWith("r4_"))
+            {
+                yield return WaitRealtime(0.25f);
+                object ctrl2 = PrologueRefl.FindComponent("WaterlineMenuController");
+                if (ctrl2 != null && SceneManager.GetActiveScene().name == "MainMenu_Waterline")
+                {
+                    var pOpen = ctrl2.GetType().GetProperty("PanelOpen", BindingFlags.Instance | BindingFlags.Public);
+                    if (pOpen != null && (bool)pOpen.GetValue(ctrl2, null))
+                    {
+                        var m = ctrl2.GetType().GetMethod("ConfirmNewGame", BindingFlags.Instance | BindingFlags.Public);
+                        if (m != null) { m.Invoke(ctrl2, null); r4NewGameConfirmClicked = true; }
+                    }
+                }
+            }
             yield return WaitFor(() => SceneManager.GetActiveScene().name == "Prologue" && PrologueRefl.Dir != null, 30);
             Check("menu_to_prologue", SceneManager.GetActiveScene().name == "Prologue" && PrologueRefl.Dir != null, "scene=" + SceneManager.GetActiveScene().name);
             object dir = PrologueRefl.Dir;
-            if (dir == null) { FinishAndQuit(); yield break; }
+            if (dir == null) yield break;
             PrologueRefl.SetBlink(dir, 1.0f);
             yield return WaitFor(() => PrologueRefl.Line(dir) == "call", 12);
             yield return AdvanceOutOfLine(dir);
@@ -737,7 +766,7 @@ namespace EconomyR3
             yield return WaitRealtime(0.6f);
             var menu = FindObjectOfType<BuildMenuUI>();
             Check("tutorial_r3_menu", menu != null && rt.engine != null && rt.config.buildings.Count == 32, "");
-            if (handoff == null) { FinishAndQuit(); yield break; }
+            if (handoff == null) yield break;
             if (menu != null) menu.ToggleMenu();
             yield return WaitFor(() => PrologueRefl.HStep(handoff) == 1, 4);
             Check("tutorial_step1_menu", PrologueRefl.HStep(handoff) == 1, "step=" + PrologueRefl.HStep(handoff) + " obj=" + PrologueRefl.HObjective(handoff));
@@ -811,7 +840,6 @@ namespace EconomyR3
                 ["road"] = roadB != null ? new Dictionary<string, object> { ["x"] = roadB.x, ["y"] = roadB.y } : null,
                 ["res_uid"] = rUid, ["shop_uid"] = sUid,
             };
-            FinishAndQuit();
         }
     }
 }
