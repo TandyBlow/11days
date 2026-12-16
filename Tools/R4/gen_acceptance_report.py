@@ -223,6 +223,7 @@ def main():
     lines.append('- 临时占位 8 项与 R3 既有未替换 9 项见 `mapping_r4.md`；生产/公共建筑专属 R3 第 10 日技能仍 pending（兼容角色已覆盖 7 个公共/景观项）。')
     lines.append('- 真结局按原设计清除 `ngplus.unlocked` 与存档（“打破循环”），与“NG+ 结局不得破坏原通关记录”的需求存在设计张力；R4 保留原剧情、既有代码与 `GameplayTests.cs:359` 断言，未擅自改规则，需产品/策划确认是否要调整原设计。')
     lines.append('- 未录制连续全流程视频；评审包内提供正常倍率关键节点实拍截图、结果 JSON 与日志。')
+    lines.append('- 结局面板第二栏（累计收入/商铺收入/外销收入/建设支出/缺粮）仍读取旧 `GameManager` 计数器，R3 正式模式下显示 0；第一栏第 10 日/建筑/居民/道路/农田/金币为真实城镇数据（如好结局 `24/28、16 居民、27 道路、2 农田、金币 8`）。属非阻塞显示兼容缺口，未改原结局面板布局。')
     lines.append('- 失败尝试日志保留：`_r4verify/failed_r4_accept_p1_normal_stall/` 为首次正常倍率 P1 因 `MonsterAI` 攻击计时器重置导致第 10 日多怪僵局的失败记录（pass=35 fail=3，未到达结局）；分类=应用逻辑缺陷（已修复并完整复测通过），保留原结果 JSON/player.log/截图供复核。加速战斗回归另见 `_r4verify/r4_battle_ts1`（PASS 44/0）。')
     lines.append('- 与建筑 agent 后续 R57/R58 分支的共享文件冲突风险见 `building-branch-advice-r4.md`。\n')
     lines.append('## 7. 提交记录\n')

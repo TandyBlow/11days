@@ -297,6 +297,7 @@ ul.dirs{{columns:2;}} .warn{{border-left:4px solid #c98b3c;padding-left:12px}}
 <li>正式水彩 24 项（14 个水彩 prefab + 1 条道路着色器 + 9 个 R3 既有/未替换资源）；仍为临时占位 8 项：<code>apartment</code>、<code>orchard</code>、<code>fishery</code>、<code>ranch</code>、<code>well</code>、<code>clinic</code>、<code>market</code>、<code>clock_tower</code>。</li>
 <li>生产/公共建筑的 R3 专属第 10 日技能仍为 <code>pending_r3_skill</code>（<code>well/clinic/bench/market/flowerbed/lamp/clock_tower</code> 已用兼容角色覆盖；<code>lookout Aoe</code>、<code>big_tree Single</code>、<code>heart_of_sea</code> 原有角色保留）。</li>
 <li>真结局按原项目设计与测试（<code>GameplayTests.cs:359</code>）会清除 <code>ngplus.unlocked</code> 与存档（“打破循环”）；好/坏结局保留通关标记与第 9 日有效存档。详见 <code>00_验收摘要/验收报告.md</code>。</li>
+<li>结局面板第二栏（累计收入/商铺收入/外销收入/建设支出/缺粮）仍读取旧 <code>GameManager</code> 计数器，R3 正式模式下显示 0；第一栏建筑/居民/道路/农田/金币为真实城镇数据。属非阻塞显示兼容缺口。</li>
 <li>未录到连续全流程视频；本包提供正式流程关键节点实拍截图与日志。完整运行数据与失败日志见各 JSON/日志。</li>
 </ul></div>
 </main></body></html>'''
