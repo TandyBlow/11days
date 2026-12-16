@@ -80,7 +80,8 @@ namespace MobileUIR5
         private IEnumerator RunAll()
         {
             int code = 0;
-            bool keepEntryScene = scenario == "r5_full9" || scenario == "r5_entry" || scenario == "r5_tail";
+            bool keepEntryScene = scenario == "r5_full9" || scenario == "r5_entry" || scenario == "r5_tail"
+                || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -98,6 +99,18 @@ namespace MobileUIR5
                 case "r5_full9": body = RunFull9(); break;
                 case "r5_entry": body = RunEntryOnly(); break;
                 case "r5_tail": body = RunTailOnly(); break;
+                case "r6_catalog": body = RunR6Catalog(); break;
+                case "r6_skin_save": body = RunR6SkinSave(); break;
+                case "r6_skin_load": body = RunR6SkinLoad(); break;
+                case "r6_skin_restart": body = RunR6SkinRestart(); break;
+                case "r6_load_check": body = RunR6LoadCheck(); break;
+                case "r6_badsave": body = RunR6BadSave(); break;
+                case "r6_ending": body = RunR6Ending(); break;
+                case "r6_freebuild_probe": body = RunR6FreeBuildProbe(); break;
+                case "r6_freebuild_check": body = RunR6FreeBuildCheck(); break;
+                case "r6_skin_sweep": body = RunR6SkinSweep(); break;
+                case "r6_perf": body = RunR6Perf(); break;
+                case "r6_daycycle": body = RunR6DayCycle(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
