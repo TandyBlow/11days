@@ -49,6 +49,16 @@ public static class R6SkinCatalog
     };
 
     private static Dictionary<string, string> baseById;
+    private static BuildingDatabase runtimeBase;
+    private static Dictionary<string, BuildingData> skins;
+    private static Dictionary<string, BuildingData> trueSkins;
+
+    public static void ResetStatics()
+    {
+        runtimeBase = null;
+        skins = null;
+        trueSkins = null;
+    }
 
     private static void EnsureTable()
     {
@@ -88,22 +98,25 @@ public static class R6SkinCatalog
         return string.IsNullOrEmpty(s) ? fallback : s;
     }
 
-    public static void AppendToDatabase(BuildingDatabase runtime)
+    private static void EnsureRuntime(BuildingDatabase db)
     {
-        if (runtime == null) return;
-        if (runtime.allBuildings == null) runtime.allBuildings = new List<BuildingData>();
+        if (db == null) return;
+        if (runtimeBase == db && skins != null) return;
+        ResetStatics();
+        runtimeBase = db;
+        skins = new Dictionary<string, BuildingData>();
+        trueSkins = new Dictionary<string, BuildingData>();
+        EnsureTable();
         foreach (Def def in Defs)
         {
-            bool exists = false;
-            for (int i = 0; i < runtime.allBuildings.Count; i++)
-                if (runtime.allBuildings[i] != null && runtime.allBuildings[i].name == def.id) { exists = true; break; }
-            if (exists) continue;
-
             BuildingData baseData = null;
-            for (int i = 0; i < runtime.allBuildings.Count; i++)
+            if (db.allBuildings != null)
             {
-                BuildingData b = runtime.allBuildings[i];
-                if (b != null && b.name == def.baseId) { baseData = b; break; }
+                for (int i = 0; i < db.allBuildings.Count; i++)
+                {
+                    BuildingData b = db.allBuildings[i];
+                    if (b != null && b.name == def.baseId) { baseData = b; break; }
+                }
             }
             if (baseData == null)
             {
@@ -124,7 +137,43 @@ public static class R6SkinCatalog
             clone.isTrueVersion = false;
             clone.isSpecialReplacement = false;
             clone.hideFlags = HideFlags.HideAndDontSave;
-            runtime.allBuildings.Add(clone);
+            skins[def.id] = clone;
         }
+    }
+
+    private static int TrueCost(string skinId, BuildingData baseSkin)
+    {
+        string baseId;
+        if (EconomyR3Mode.Enabled && TryBaseId(skinId, out baseId))
+        {
+            EconomyR3.ER3Config cfg = EconomyR3Mode.Config;
+            EconomyR3.ER3BuildingDef def;
+            if (cfg != null && cfg.byId.TryGetValue(baseId, out def))
+                return (int)Math.Floor(def.cost * cfg.rules.ng_mult + 0.5);
+        }
+        return Mathf.RoundToInt(baseSkin.cost * 1.25f);
+    }
+
+    public static BuildingData DataFor(string id, bool isTrue, BuildingDatabase db)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+        string raw = id.EndsWith(UnlockManager.TrueVersionSuffix, StringComparison.Ordinal)
+            ? id.Substring(0, id.Length - UnlockManager.TrueVersionSuffix.Length)
+            : id;
+        EnsureRuntime(db);
+        if (skins == null) return null;
+        BuildingData baseSkin;
+        if (!skins.TryGetValue(raw, out baseSkin) || baseSkin == null) return null;
+        if (!isTrue) return baseSkin;
+        BuildingData trueSkin;
+        if (trueSkins.TryGetValue(raw, out trueSkin) && trueSkin != null) return trueSkin;
+        trueSkin = UnityEngine.Object.Instantiate(baseSkin);
+        trueSkin.name = raw + UnlockManager.TrueVersionSuffix;
+        trueSkin.isTrueVersion = true;
+        trueSkin.cost = TrueCost(raw, baseSkin);
+        trueSkin.towerRole = baseSkin.buildingType == BuildingType.Residential ? TowerRole.Protect : TowerRole.Support;
+        trueSkin.hideFlags = HideFlags.HideAndDontSave;
+        trueSkins[raw] = trueSkin;
+        return trueSkin;
     }
 }

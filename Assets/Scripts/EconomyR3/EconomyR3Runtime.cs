@@ -284,6 +284,8 @@ namespace EconomyR3
             var db = EconomyR3Mode.Database;
             string name = isTrue ? bid + UnlockManager.TrueVersionSuffix : bid;
             foreach (var d in db.allBuildings) if (d != null && d.name == name) return d;
+            BuildingData skin = R6SkinCatalog.DataFor(bid, isTrue, db);
+            if (skin != null) return skin;
             if (isTrue && UnlockManager.Instance != null) return UnlockManager.Instance.GetTrueVersionByName(name);
             return null;
         }
@@ -292,6 +294,12 @@ namespace EconomyR3
         {
             byUid.TryGetValue(uid, out var inst);
             return inst;
+        }
+
+        public string SkinIdForUid(int uid)
+        {
+            string skinId;
+            return skinByUid.TryGetValue(uid, out skinId) ? skinId : null;
         }
 
         public int UidFor(BuildingInstance inst)

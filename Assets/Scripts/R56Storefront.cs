@@ -97,6 +97,16 @@ public class R56Storefront : MonoBehaviour
         Apply();
     }
 
+    private static bool R60StallNoPad
+    {
+        get
+        {
+            if (R59LabRuntime.IsEnabled && !R60LabRuntime.IsEnabled) return R59LabRuntime.StallNoPad;
+            if (R60LabRuntime.IsEnabled) return R60LabRuntime.StallNoPad;
+            return true;
+        }
+    }
+
     public static string VariantLabel(string prefix, int variant)
     {
         switch (prefix)
@@ -117,7 +127,7 @@ public class R56Storefront : MonoBehaviour
         if (sr == null) return;
         if (r60Mode || r59Mode)
         {
-            bool np = r60Mode && r60Stall && R60LabRuntime.StallNoPad;
+            bool np = r60Mode && r60Stall && R60StallNoPad;
             string basePath = r60Mode
                 ? $"R60/Sprites/{spritePrefix}_o{Orientation}"
                 : $"R59/Sprites/{spritePrefix}_o{Orientation}";

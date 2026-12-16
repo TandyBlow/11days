@@ -61,8 +61,9 @@ namespace MobileUIR5
         public bool Visible { get { return wantVisible; } }
         public RectTransform Root { get { return card != null ? card.root : null; } }
 
-        public void Build(RectTransform parent, float u)
+        public void Build(RectTransform parent, float u, R5MobileUI owner = null)
         {
+            ui = owner;
             card = R5Card.Build(parent, "R5Popover", 28f, u);
             card.root.anchorMin = card.root.anchorMax = R5UiKit.BottomLeft;
             card.root.pivot = R5UiKit.TopLeft;
@@ -300,7 +301,7 @@ namespace MobileUIR5
 
             // ---- popover
             popover = new R5Popover();
-            popover.Build(root, u);
+            popover.Build(root, u, ui);
 
             lastDayLabel = null;
             lastTimeLabel = null;

@@ -98,6 +98,7 @@ namespace MobileUIR5
         public bool IsOpen { get { return uid >= 0 || legacyTarget != null; } }
         public bool IsLegacy { get { return legacyTarget != null; } }
         public int Uid { get { return uid; } }
+        public string TitleText { get { return title != null ? title.text : ""; } }
         public float PanelAnim { get { return anim; } }
         public Dictionary<string, object> LastDetail { get { return lastDetail; } }
         public RectTransform Panel { get { return panel; } }
@@ -727,6 +728,13 @@ namespace MobileUIR5
             string name = d != null ? J.Str(d, "name", bid) : R5Data.UnlockName(bid);
             if (string.IsNullOrEmpty(name) || name == bid)
                 name = legacyBd != null && !string.IsNullOrEmpty(legacyBd.buildingName) ? legacyBd.buildingName : R5Data.UnlockName(bid);
+            string skinId = d != null && uid >= 0 && R5Data.R3 && EconomyR3Runtime.Instance != null
+                ? EconomyR3Runtime.Instance.SkinIdForUid(uid) : null;
+            if (!string.IsNullOrEmpty(skinId))
+            {
+                string skinName = R5Data.UnlockName(skinId);
+                if (!string.IsNullOrEmpty(skinName)) name = skinName;
+            }
             Sprite thumbSp = R5Data.Thumbnail(bid);
             if (title != null)
             {
