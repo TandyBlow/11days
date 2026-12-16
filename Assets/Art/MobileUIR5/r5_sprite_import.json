@@ -1,0 +1,398 @@
+{
+ "build": {
+  "file": "Assets/Art/MobileUIR5/Sprites/build.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cancel": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cancel.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_garden": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_garden.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_home": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_home.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_production": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_production.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_public": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_public.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_road": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_road.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "cat_shop": {
+  "file": "Assets/Art/MobileUIR5/Sprites/cat_shop.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "clock": {
+  "file": "Assets/Art/MobileUIR5/Sprites/clock.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "close": {
+  "file": "Assets/Art/MobileUIR5/Sprites/close.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "coins": {
+  "file": "Assets/Art/MobileUIR5/Sprites/coins.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "confirm": {
+  "file": "Assets/Art/MobileUIR5/Sprites/confirm.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "date": {
+  "file": "Assets/Art/MobileUIR5/Sprites/date.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "demolish": {
+  "file": "Assets/Art/MobileUIR5/Sprites/demolish.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "detail": {
+  "file": "Assets/Art/MobileUIR5/Sprites/detail.png",
+  "border": [
+   112,
+   177,
+   112,
+   122
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "drawer": {
+  "file": "Assets/Art/MobileUIR5/Sprites/drawer.png",
+  "border": [
+   167,
+   142,
+   167,
+   117
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "entrance": {
+  "file": "Assets/Art/MobileUIR5/Sprites/entrance.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "goods": {
+  "file": "Assets/Art/MobileUIR5/Sprites/goods.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "kira": {
+  "file": "Assets/Art/MobileUIR5/Sprites/kira.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "lock": {
+  "file": "Assets/Art/MobileUIR5/Sprites/lock.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "move": {
+  "file": "Assets/Art/MobileUIR5/Sprites/move.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "pause": {
+  "file": "Assets/Art/MobileUIR5/Sprites/pause.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "people": {
+  "file": "Assets/Art/MobileUIR5/Sprites/people.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "placement": {
+  "file": "Assets/Art/MobileUIR5/Sprites/placement.png",
+  "border": [
+   87,
+   47,
+   87,
+   27
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "primary": {
+  "file": "Assets/Art/MobileUIR5/Sprites/primary.png",
+  "border": [
+   72,
+   22,
+   72,
+   22
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "resource": {
+  "file": "Assets/Art/MobileUIR5/Sprites/resource.png",
+  "border": [
+   87,
+   57,
+   87,
+   42
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "settings": {
+  "file": "Assets/Art/MobileUIR5/Sprites/settings.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "speech": {
+  "file": "Assets/Art/MobileUIR5/Sprites/speech.png",
+  "border": [
+   87,
+   47,
+   87,
+   27
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "speed": {
+  "file": "Assets/Art/MobileUIR5/Sprites/speed.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "tab_off": {
+  "file": "Assets/Art/MobileUIR5/Sprites/tab_off.png",
+  "border": [
+   127,
+   52,
+   127,
+   30
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "tab_on": {
+  "file": "Assets/Art/MobileUIR5/Sprites/tab_on.png",
+  "border": [
+   127,
+   52,
+   127,
+   30
+  ],
+  "sliced": true,
+  "meshType": "FullRect"
+ },
+ "pearl_resource": {
+  "file": "Assets/Art/MobileUIR5/Sprites/pearl_resource.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "pearl_drawer": {
+  "file": "Assets/Art/MobileUIR5/Sprites/pearl_drawer.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "pearl_detail": {
+  "file": "Assets/Art/MobileUIR5/Sprites/pearl_detail.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "speech_tail": {
+  "file": "Assets/Art/MobileUIR5/Sprites/speech_tail.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ },
+ "placement_tail": {
+  "file": "Assets/Art/MobileUIR5/Sprites/placement_tail.png",
+  "border": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "sliced": false,
+  "meshType": "FullRect"
+ }
+}
