@@ -124,7 +124,7 @@ namespace EconomyR3
             e.min_entry = e.MinEntryCost();
             yield return WaitRealtime(0.35f);
             long memStart = GC.GetTotalMemory(false);
-            long wsStart = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+            long wsStart = Environment.WorkingSet;
             int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2);
             string[] cycle = { "harbor_hut", "stall", "farm", "garden_cabin", "bench", "lamp", "big_tree", "road", "stone_house", "flowerbed", "well", "bakery" };
             var cells = BuildScanCells();
@@ -215,7 +215,7 @@ namespace EconomyR3
             Check("r4_perf_transition", gm.day == 2 && gm.CurrentState == GameState.Normal, $"day={gm.day} state={gm.CurrentState} real={transMs:0}ms");
 
             long memEnd = GC.GetTotalMemory(false);
-            long wsEnd = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+            long wsEnd = Environment.WorkingSet;
             double placeAvg = placeMs.Count > 0 ? placeMs.Average() : 0;
             var placeSorted = new List<double>(placeMs); placeSorted.Sort();
             double placeP95 = placeSorted.Count > 0 ? placeSorted[Mathf.Min(placeSorted.Count - 1, (int)(placeSorted.Count * 0.95))] : 0;
@@ -255,7 +255,7 @@ namespace EconomyR3
         {
             if (scenario == "r4_save") { yield return RunR4SaveFlow(); yield break; }
             if (scenario == "r4_perf") { yield return RunR4PerfFlow(); yield break; }
-            string mode = scenario == "r4_full_p1" ? "p1"
+            string mode = scenario == "r4_full_p1" || scenario == "r4_battle_ts1" ? "p1"
                 : scenario == "r4_fail" ? "fail"
                 : scenario == "r4_full_ngplus" ? "ngplus" : "smoke";
             extra["r4_mode"] = mode;
@@ -301,7 +301,7 @@ namespace EconomyR3
             var shotDone = new HashSet<int>();
             r4NextAutoAt = 0f;
             r4FlowMem0 = GC.GetTotalMemory(false);
-            r4FlowWs0 = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
+            r4FlowWs0 = Environment.WorkingSet;
             r4FlowGc0 = GC.CollectionCount(0); r4FlowGc1 = GC.CollectionCount(1); r4FlowGc2 = GC.CollectionCount(2);
             while (Time.unscaledTime < deadline)
             {
@@ -327,7 +327,11 @@ namespace EconomyR3
                     dayChangedAt = Time.unscaledTime;
                     r4DayLog.Add($"day={lastDay} real={Time.unscaledTime - startRealtime:0.0} engineDay={rt.engine.day} t={rt.engine.t} buildings={rt.engine.buildings.Count} pop={rt.engine.TotalPop()} funds={rt.engine.funds:0.0}");
                 }
-                if (gm.day >= 10 || gm.CurrentState == GameState.Finale) break;
+                if (gm.day >= 10 || gm.CurrentState == GameState.Finale)
+                {
+                    if (scenario == "r4_battle_ts1") { targetScale = 1f; Time.timeScale = 1f; }
+                    break;
+                }
                 if (gm.CurrentState == GameState.Normal && Time.timeScale > 0f && rt.engine != null)
                 {
                     if (shotDays.Contains(gm.day) && !shotDone.Contains(gm.day) && Time.unscaledTime - dayChangedAt > 2.0f)
@@ -393,7 +397,7 @@ namespace EconomyR3
                 ["managed_mem_start_kb"] = r4FlowMem0 / 1024,
                 ["managed_mem_end_kb"] = GC.GetTotalMemory(false) / 1024,
                 ["working_set_start_mb"] = r4FlowWs0 / 1048576.0,
-                ["working_set_end_mb"] = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576.0,
+                ["working_set_end_mb"] = Environment.WorkingSet / 1048576.0,
             };
             FinishAndQuit();
         }
@@ -816,7 +820,7 @@ namespace EconomyR3
         {
             float battleStart = Time.unscaledTime;
             bool sawFinale = false;
-            float deadline = Time.unscaledTime + ((hasScale && scaleArg > 1.01f) ? 130f : 420f);
+            float deadline = Time.unscaledTime + (scenario == "r4_battle_ts1" ? 420f : ((hasScale && scaleArg > 1.01f) ? 130f : 420f));
             while (Time.unscaledTime < deadline)
             {
                 yield return null;
@@ -860,7 +864,19 @@ namespace EconomyR3
                             string tg = "null";
                             var target = tgF != null ? tgF.GetValue(m) as Health : null;
                             if (target != null) tg = target.name + ":" + target.CurrentHealth.ToString("0");
-                            mon = $"state={(stF != null ? stF.GetValue(m) : "?")} exec={(exF != null ? exF.GetValue(m) : "?")} target={tg} pos={m.transform.position}";
+                            var atkF = typeof(MonsterAI).GetField("attackTimer", BindingFlags.Instance | BindingFlags.NonPublic);
+                            float atk = atkF != null ? Convert.ToSingle(atkF.GetValue(m)) : -1f;
+                            float nearT = 999f; int inRange = 0;
+                            if (fm.activeBuildings != null)
+                                foreach (var bh in fm.activeBuildings)
+                                {
+                                    var ta = bh != null ? bh.GetComponent<TowerAI>() : null;
+                                    if (ta == null || !ta.IsAttackTower) continue;
+                                    float d = Vector3.Distance(ta.transform.position, m.transform.position);
+                                    if (d < nearT) nearT = d;
+                                    if (d <= ta.AttackRange) inRange++;
+                                }
+                            mon = $"state={(stF != null ? stF.GetValue(m) : "?")} exec={(exF != null ? exF.GetValue(m) : "?")} atk={atk:0.00} nearT={nearT:0.00} inRange={inRange} target={tg} pos={m.transform.position}";
                         }
                         r4BattleDiag.Add($"u={Time.unscaledTime - battleStart:0.0} ts={Time.timeScale:0.##} run={(isRunF != null ? isRunF.GetValue(fm) : "?")} allSpawned={(allSpawnF != null ? allSpawnF.GetValue(fm) : "?")} wave={fm.CurrentWave}/{fm.TotalWaves} spawned={spawned} monsters={monsters} blds={blds} mon0=[{mon}]");
                     }

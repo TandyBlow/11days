@@ -204,6 +204,7 @@ public class MonsterAI : MonoBehaviour
     {
         targetBuilding = target;
         currentState = target != null ? State.Moving : State.Seeking;
+        if (FinaleManager.Instance != null) attackTimer = FinaleManager.Instance.monsterAttackSpeed;
 
         // 站位贴着建筑底座的 2:1 菱形，而不是围着锚点画大圈。
         var sr = target != null ? target.GetComponent<SpriteRenderer>() : null;
@@ -321,6 +322,7 @@ public class MonsterAI : MonoBehaviour
         {
             targetBuilding = closest;
             currentState = State.Moving;
+            attackTimer = FinaleManager.Instance.monsterAttackSpeed;
         }
     }
 
@@ -351,8 +353,8 @@ public class MonsterAI : MonoBehaviour
         }
         else
         {
+            // 保留计时器，避免互斥抖动反复重置
             currentState = State.Attacking;
-            attackTimer = FinaleManager.Instance.monsterAttackSpeed; // 准备第一次攻击
         }
     }
 
