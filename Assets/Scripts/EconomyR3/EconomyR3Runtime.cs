@@ -38,6 +38,7 @@ namespace EconomyR3
         private float hudSyncAt;
         private float visualSyncAt;
         private int pendingSettleNoticeDay = -1;
+        private int skipAdvanceFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -144,6 +145,7 @@ namespace EconomyR3
             {
                 clock.Reset(0, 0);
             }
+            skipAdvanceFrame = Time.frameCount + 1; // 新一天先完整呈现一帧
             if (panel != null)
             {
                 panel.OnDayStarted(day);
@@ -178,7 +180,8 @@ namespace EconomyR3
             GameManager gm = GameManager.Instance;
             if (gm == null || engine == null) return;
             if (Time.timeScale > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
-                && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave)
+                && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave
+                && Time.frameCount != skipAdvanceFrame)
             {
                 AdvanceRealtime(Time.deltaTime);
             }
