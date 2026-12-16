@@ -82,6 +82,7 @@ public static class EconomyR3Mode
             BuildingDatabase source = Resources.Load<BuildingDatabase>("EconomyR3/BuildingDatabaseR3");
             if (source == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/BuildingDatabaseR3.asset");
             database = WatercolorBuildingMap.ApplyDatabase(source);
+            if (Enabled) R6SkinCatalog.AppendToDatabase(database);
             return database;
         }
     }

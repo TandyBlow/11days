@@ -1504,7 +1504,7 @@ public class BuildManager : MonoBehaviour
         bool stayInBuildMode = forceContinuous || freeBuild || chainRoad || ShiftHeld;
         if (!string.IsNullOrEmpty(placingBuilding.name) && placingBuilding.name.StartsWith("r56_"))
         {
-            if (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A") R54RoadStyle.RefreshAllRoads();
+            if (!R57RoadStyle.RuntimeActive || R57RoadStyle.Scheme == "A") R54RoadStyle.RefreshAllRoads();
             if (stayInBuildMode && selectedBuilding == placingBuilding)
             {
                 R56Storefront tmpl = SelectedStorefrontTemplate();
@@ -1578,7 +1578,7 @@ public class BuildManager : MonoBehaviour
             return;
         }
         if (WatercolorBuildingMap.NeedsRoadRefresh(data)
-            && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))
+            && (!R57RoadStyle.RuntimeActive || R57RoadStyle.Scheme == "A"))
             R54RoadStyle.RefreshAllRoads();
     }
 
@@ -1870,7 +1870,7 @@ public class BuildManager : MonoBehaviour
             }
             PushUndoSnapshot();
             ClearDemolishCandidate();
-            grid.ClearObjectArea(originX, originY, data.width, data.height);
+            grid.ClearObjectArea(originX, originY, demolishFp.x, demolishFp.y);
             if (instance != null) Destroy(instance.gameObject);
             AudioManager.PlaySfx("building_destroy", 0.7f);
             FeedbackFx.Crystal(popupPosition, new Color(0.72f, 0.66f, 0.55f, 0.9f), 10, 0.8f);
@@ -1883,7 +1883,9 @@ public class BuildManager : MonoBehaviour
                 if (data.buildingType == BuildingType.Residential) KiraController.Instance.ShowLine(KiraLineEvent.HouseDemolished);
                 else if (r3Mood) KiraController.Instance.ShowLine(KiraLineEvent.TreeCut);
             }
-            NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
+            NotifyNeighborsOfRoadPlacement(originX, originY, demolishFp.x, demolishFp.y);
+            RefreshRoadStyleFor(data);
+            R57RoadStyle.RefreshAroundRect(grid, originX, originY, demolishFp.x, demolishFp.y);
             EconomyR3.EconomyR3Runtime.Instance.SyncAllVisuals();
             EconomyR3.EconomyR3Runtime.Instance.RefreshRoadSprites();
             Debug.Log($"拆除了 {data.buildingName}，返还 {r3Refund:0.##}。");

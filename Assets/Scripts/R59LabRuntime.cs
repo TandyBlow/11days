@@ -102,9 +102,13 @@ public static class R59LabRuntime
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void InjectBuildings()
+    private static void AutoInjectBuildings()
     {
-        if (!IsEnabled) return;
+        if (IsEnabled) InjectBuildings();
+    }
+
+    public static void InjectBuildings()
+    {
         BuildingDatabase db = Resources.Load<BuildingDatabase>("BuildingDatabase");
         if (db == null) { Debug.LogWarning("[R59] BuildingDatabase missing"); return; }
         int added = 0;

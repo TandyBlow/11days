@@ -47,9 +47,11 @@ public static class R57RoadStyle
         if (changed) RefreshAllRoads();
     }
 
+    public static bool RuntimeActive => R57LabRuntime.IsEnabled || R6Integration.TownActive;
+
     public static void RefreshAllRoads()
     {
-        if (!R57LabRuntime.IsEnabled) return;
+        if (!RuntimeActive) return;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         int n = 0;
         BuildManager bm = BuildManager.Instance;
@@ -74,7 +76,7 @@ public static class R57RoadStyle
     /// <summary>仅刷新改动足迹附近的路块（含 2 格邻接缓冲，覆盖拼接与路沿衔接）。</summary>
     public static void RefreshAroundRect(GridSystem grid, int x, int y, int w, int h)
     {
-        if (!R57LabRuntime.IsEnabled || grid == null) return;
+        if (!RuntimeActive || grid == null) return;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         const int margin = 4;
         var seen = new HashSet<BuildingInstance>();

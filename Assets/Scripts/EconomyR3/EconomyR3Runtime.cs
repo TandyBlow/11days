@@ -30,6 +30,7 @@ namespace EconomyR3
         private bool perfProbe;
 
         private readonly Dictionary<int, BuildingInstance> byUid = new Dictionary<int, BuildingInstance>();
+        private readonly Dictionary<int, string> skinByUid = new Dictionary<int, string>();
         private readonly Dictionary<BuildingInstance, int> uidOf = new Dictionary<BuildingInstance, int>();
         private readonly Dictionary<int, int> prevState = new Dictionary<int, int>();
         private bool restoringSave;
@@ -125,6 +126,7 @@ namespace EconomyR3
             }
             if (engine == null)
             {
+                skinByUid.Clear();
                 engine = new ER3Engine(map, config, playthrough: gm.isNewGamePlus ? 2 : 1, init_fountain: true);
                 clock.Reset(0, 0);
                 SpawnBuilding(engine.fountain);
@@ -269,9 +271,12 @@ namespace EconomyR3
         {
             if (data == null) return null;
             const string suffix = "_True";
-            if (data.name.EndsWith(suffix, StringComparison.Ordinal))
-                return data.name.Substring(0, data.name.Length - suffix.Length);
-            return data.name;
+            string name = data.name.EndsWith(suffix, StringComparison.Ordinal)
+                ? data.name.Substring(0, data.name.Length - suffix.Length)
+                : data.name;
+            string skinBase;
+            if (R6SkinCatalog.TryBaseId(name, out skinBase)) return skinBase;
+            return name;
         }
 
         public BuildingData DataFor(string bid, bool isTrue)
@@ -298,7 +303,14 @@ namespace EconomyR3
         private BuildingInstance SpawnBuilding(ER3Building b)
         {
             if (b == null) return null;
-            BuildingData data = DataFor(b.bid, b.is_true);
+            BuildingData data = null;
+            string skinId;
+            if (skinByUid.TryGetValue(b.uid, out skinId) && !string.IsNullOrEmpty(skinId))
+            {
+                data = DataFor(skinId, b.is_true);
+                if (data == null) Debug.LogWarning("[R3] skin data missing for " + skinId + ", fallback " + b.bid);
+            }
+            if (data == null) data = DataFor(b.bid, b.is_true);
             if (data == null)
             {
                 Debug.LogError("[R3] no BuildingData for " + b.bid + (b.is_true ? "_True" : ""));
@@ -348,6 +360,8 @@ namespace EconomyR3
             inst.Er3Init(data, uid);
             byUid[uid] = inst;
             uidOf[inst] = uid;
+            string skinId = R6SkinCatalog.SkinIdOf(data != null ? data.name : null);
+            if (skinId != null) skinByUid[uid] = skinId;
             if (engine != null && engine.by_uid.TryGetValue(uid, out var b))
             {
                 inst.Er3SetConstructing(b.state == 0 && !b.is_road);
@@ -525,6 +539,7 @@ namespace EconomyR3
             if (b.is_gift) return -1;
             double refund = engine.Demolish(uid);
             byUid.Remove(uid);
+            skinByUid.Remove(uid);
             if (inst != null) uidOf.Remove(inst);
             prevState.Remove(uid);
             engine.EnsureComputed();
@@ -573,6 +588,12 @@ namespace EconomyR3
                 ["day_duration"] = gm != null ? (double)gm.dayDuration : config.rules.day_seconds,
                 ["saved_at_utc"] = DateTime.UtcNow.ToString("o"),
             };
+            if (skinByUid.Count > 0)
+            {
+                var skins = new Dictionary<string, object>();
+                foreach (var kv in skinByUid) skins[kv.Key.ToString()] = kv.Value;
+                root["r6_skins"] = skins;
+            }
             data.economyR3State = ER3Json.Write(root, false);
         }
 
@@ -601,6 +622,7 @@ namespace EconomyR3
         public bool PreLoad(SaveData data, out SaveData restored)
         {
             restored = data;
+            skinByUid.Clear();
             if (data == null) return false;
             if (string.IsNullOrEmpty(data.economyR3State))
             {
@@ -623,6 +645,25 @@ namespace EconomyR3
                 if (engState == null) throw new FormatException("engine state missing");
                 engine = ER3Engine.FromState(engState, config, map);
                 data.isNewGamePlus = engine.ng;
+                var skinObj = J.Obj(root, "r6_skins");
+                if (skinObj != null)
+                {
+                    foreach (var kv in skinObj)
+                    {
+                        int suid;
+                        string sid = kv.Value as string;
+                        ER3Building eb;
+                        string skinBase;
+                        if (!int.TryParse(kv.Key, out suid) || string.IsNullOrEmpty(sid)
+                            || !engine.by_uid.TryGetValue(suid, out eb)
+                            || !R6SkinCatalog.TryBaseId(sid, out skinBase) || skinBase != eb.bid)
+                        {
+                            Debug.LogWarning("[R3] ignored invalid r6 skin entry " + kv.Key + "=" + kv.Value);
+                            continue;
+                        }
+                        skinByUid[suid] = sid;
+                    }
+                }
                 double dur = J.Num(root, "day_duration", config.rules.day_seconds);
                 double rem = J.Num(root, "day_timer", dur);
                 double elapsed = Math.Max(0.0, dur - rem);
@@ -642,6 +683,7 @@ namespace EconomyR3
                          (string.IsNullOrEmpty(backup) ? "(无)" : Path.GetFileName(backup)) + "，已改用 R3 新开局。";
                 Debug.LogError("[R3] " + notice);
                 engine = null;
+                skinByUid.Clear();
                 restoringSave = false;
                 return false;
             }

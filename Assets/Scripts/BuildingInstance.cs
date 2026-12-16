@@ -141,7 +141,7 @@ public class BuildingInstance : MonoBehaviour
         // 落地阴影：按数据里的足迹格数放置，而不是按贴图宽度
         GroundShadow.Attach(this, data.buildingType, data.width, data.height);
         if (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled
-            || R57LabRuntime.IsEnabled || WatercolorBuildingMap.Formal)
+            || R57LabRuntime.IsEnabled || R6Integration.TownActive)
             R54SoftShadow.Attach(this, data);
 
         // 路砖下铺一条 4×4 土床，避免路缘直接切在草地上
@@ -164,7 +164,7 @@ public class BuildingInstance : MonoBehaviour
             tree.Initialize(data);
         }
 
-        bool formalWatercolor = WatercolorBuildingMap.Formal;
+        bool formalWatercolor = R6Integration.TownActive;
         bool watercolorFx = R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || formalWatercolor;
         if (watercolorFx && WatercolorBuildingMap.IsFountain(data.name))
         {
@@ -181,7 +181,7 @@ public class BuildingInstance : MonoBehaviour
         if ((WatercolorBuildingMap.IsBench(data.name) || data.name == "r57_hedge_corner_2x2" || data.name == "r57_planter_1x1")
             && GetComponent<R55Orientable>() == null)
             gameObject.AddComponent<R55Orientable>();
-        if (R57LabRuntime.IsEnabled && !string.IsNullOrEmpty(data.name) && data.name.StartsWith("r57r2_") && buildingRenderer != null)
+        if ((R57LabRuntime.IsEnabled || R6Integration.TownActive) && !string.IsNullOrEmpty(data.name) && data.name.StartsWith("r57r2_") && buildingRenderer != null)
         {
             Transform g = transform.Find("R57Ground");
             if (g != null && g.GetComponent<R57GroundFollower>() == null)
@@ -627,7 +627,7 @@ public class BuildingInstance : MonoBehaviour
         grid.GetXY(transform.position, out int x, out int y);
         int mask = 0;
         int nx, ny;
-        bool plazaEnabled = R55LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || WatercolorBuildingMap.Formal;
+        bool plazaEnabled = R55LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || R6Integration.TownActive;
         nx = x + buildingData.width; ny = y + buildingData.height / 2;
         if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 1;
         nx = x + buildingData.width / 2; ny = y + buildingData.height;

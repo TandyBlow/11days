@@ -172,6 +172,11 @@ namespace MobileUIR5
 
         public static string UnlockName(string id)
         {
+            if (R3 && R6SkinCatalog.IsSkin(id))
+            {
+                BuildingData skin = DataFor(id, false);
+                if (skin != null && !string.IsNullOrEmpty(skin.buildingName)) return skin.buildingName;
+            }
             if (R3 && EconomyR3Api.Config != null && EconomyR3Api.Config.byId.ContainsKey(id))
                 return EconomyR3Api.Config.byId[id].name;
             ER3BuildingDef def = R3 ? Engine.Def(id) : null;
@@ -183,6 +188,7 @@ namespace MobileUIR5
             var list = new List<R5CatalogItem>();
             if (r3)
             {
+                var baseItems = new Dictionary<string, R5CatalogItem>();
                 List<object> src = EconomyR3Api.BuildableList();
                 foreach (object o in src)
                 {
@@ -212,6 +218,34 @@ namespace MobileUIR5
                         it.trueAffordable = J.Bool(d, "true_affordable");
                     }
                     list.Add(it);
+                    baseItems[it.id] = it;
+                }
+                foreach (R6SkinCatalog.Def def in R6SkinCatalog.Defs)
+                {
+                    R5CatalogItem srcItem;
+                    if (!baseItems.TryGetValue(def.baseId, out srcItem)) continue;
+                    BuildingData skin = DataFor(def.id, false);
+                    string displayName = skin != null && !string.IsNullOrEmpty(skin.buildingName) ? skin.buildingName : def.id;
+                    string variantNote = "外观变体 · 沿用「" + srcItem.name + "」经营规则";
+                    list.Add(new R5CatalogItem
+                    {
+                        id = def.id,
+                        name = displayName,
+                        cat = cat,
+                        w = srcItem.w,
+                        h = srcItem.h,
+                        cost = srcItem.cost,
+                        costTrue = srcItem.costTrue,
+                        unlockDay = srcItem.unlockDay,
+                        ngOnly = srcItem.ngOnly,
+                        unlocked = srcItem.unlocked,
+                        lockReason = srcItem.lockReason,
+                        affordable = srcItem.affordable,
+                        hasTrue = srcItem.hasTrue,
+                        trueEligible = srcItem.trueEligible,
+                        trueAffordable = srcItem.trueAffordable,
+                        effectText = string.IsNullOrEmpty(srcItem.effectText) ? variantNote : variantNote + "；" + srcItem.effectText,
+                    });
                 }
                 return list;
             }

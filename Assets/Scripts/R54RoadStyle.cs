@@ -31,7 +31,7 @@ public static class R54RoadStyle
 
     public static void SetOldRoads(bool on) { oldRoad = on ? 1 : 0; }
 
-    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || WatercolorBuildingMap.Formal) && !UseOldRoads;
+    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || R6Integration.TownActive) && !UseOldRoads;
 
     public static int VariantFor(int x, int y)
     {
@@ -78,7 +78,7 @@ public static class R54RoadStyle
     public static void ApplyTo(SpriteRenderer sr, int mask, int x, int y)
     {
         if (sr == null) return;
-        if (R57LabRuntime.IsEnabled) { R57RoadStyle.ApplyTo(sr, mask, x, y); return; }
+        if (R57RoadStyle.RuntimeActive) { R57RoadStyle.ApplyTo(sr, mask, x, y); return; }
         int variant = VariantFor(x, y);
         Sprite sp = LoadSprite(mask, variant);
         Material m = R56Paving.ActiveFor(x, y) ? R56Paving.GetMaterial(mask, variant) : null;
@@ -90,7 +90,7 @@ public static class R54RoadStyle
     public static void ConfigurePreview(SpriteRenderer sr)
     {
         if (!Active || sr == null) return;
-        if (R57LabRuntime.IsEnabled && R57RoadStyle.ConfigurePreview(sr)) return;
+        if (R57RoadStyle.RuntimeActive && R57RoadStyle.ConfigurePreview(sr)) return;
         Sprite sp = LoadSprite(0, 0);
         Material m = GetMaterial(0, 0);
         if (sp != null) sr.sprite = sp;

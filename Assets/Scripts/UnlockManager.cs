@@ -67,7 +67,7 @@ public class UnlockManager : MonoBehaviour
             {
                 UnlockBuilding(building.name);
                 anyNewUnlock = true;
-                unlockedNames.Add(building.buildingName);
+                if (!R6SkinCatalog.IsSkin(building.name)) unlockedNames.Add(building.buildingName);
 
                 // 【修改】 增加建筑类型判断：只为住宅和商业建筑生成真建筑
                 if (GameManager.Instance.isNewGamePlus && !building.isTrueVersion && !building.isSpecialReplacement)
