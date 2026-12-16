@@ -73,7 +73,7 @@ public static class R57LabRuntime
         {
             if (enabled) return true;
             foreach (string a in Environment.GetCommandLineArgs())
-                if (a.StartsWith("-r57", StringComparison.OrdinalIgnoreCase)) { enabled = true; return true; }
+                if (a.StartsWith("-r57", StringComparison.OrdinalIgnoreCase) || a.StartsWith("-r58", StringComparison.OrdinalIgnoreCase)) { enabled = true; return true; }
 #if UNITY_EDITOR
             if (UnityEditor.SessionState.GetBool(SessionKey, false)) enabled = true;
 #endif
@@ -87,7 +87,7 @@ public static class R57LabRuntime
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void InjectBuildings()
     {
-        if (!IsEnabled) return;
+        if (!IsEnabled || R58LabRuntime.IsEnabled) return;
         BuildingDatabase db = Resources.Load<BuildingDatabase>("BuildingDatabase");
         if (db == null) { Debug.LogWarning("[R57] BuildingDatabase missing"); return; }
         int added = 0;
@@ -153,7 +153,7 @@ public static class R57LabRuntime
 
     private static void TryStart()
     {
-        if (!IsEnabled || started) return;
+        if (!IsEnabled || R58LabRuntime.IsEnabled || started) return;
         if (SceneManager.GetActiveScene().name != "SampleScene") return;
         started = true;
         var go = new GameObject("[R57LabRunner]");

@@ -118,7 +118,7 @@ public class BuildingInstance : MonoBehaviour
         }
 
         if (data.buildingType == BuildingType.Decoration && !string.IsNullOrEmpty(data.name)
-            && (data.name.StartsWith("r54_tree") || data.name.StartsWith("r55_tree")))
+            && (data.name.StartsWith("r54_tree") || data.name.StartsWith("r55_tree") || data.name.StartsWith("r58_tree")))
         {
             R54TreeVisual tree = GetComponent<R54TreeVisual>();
             if (tree == null) tree = gameObject.AddComponent<R54TreeVisual>();

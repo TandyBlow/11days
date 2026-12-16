@@ -1152,10 +1152,16 @@ public class BuildManager : MonoBehaviour
         ExitInteractionModesForLoad();
         BuildMenuUI menu = FindObjectOfType<BuildMenuUI>();
         if (menu != null) menu.CloseMenuIfOpen();
-        LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>());
+        // R58：测试布局/导入沿用同一地形判定，非法条目拒绝而不是绕过
+        r58StrictLoad = true;
+        try { LoadBuildingsFromSave(layout.buildings ?? new List<BuildingSaveData>()); }
+        finally { r58StrictLoad = false; }
         SaveCurrentStateNow();
         return true;
     }
+
+    public int R58LastRejected { get; private set; }
+    private bool r58StrictLoad;
 
     private void SaveCurrentStateNow()
     {
@@ -1230,15 +1236,23 @@ public class BuildManager : MonoBehaviour
     {
         bool[,] buildableMap = new bool[gridWidth, gridHeight];
         var tempGrid = new GridSystem(gridWidth, gridHeight, cellSize, gridOrigin, transform, null);
-        // 格子中心要走完整变换（45°旋转 + 2:1 的 Y 向压缩），不能只乘旋转
+        // R58：按完整占地菱形落在 flat_grass 内判定；其余模式保持旧的中心点判定
+        bool r58 = R58LabRuntime.IsEnabled;
+        if (r58) R58Zoning.EnsureLoaded();
         Vector3 halfCell = transform.TransformVector(new Vector3(cellSize, cellSize, 0)) * 0.5f;
         for (int x = 0; x < gridWidth; x++)
         {
             for (int y = 0; y < gridHeight; y++)
             {
-                Vector3 cellCenter = tempGrid.GetWorldPosition(x, y) + halfCell;
-                // 判断该点是否在边界内
-                buildableMap[x, y] = buildableArea.IsWorldPointInside(cellCenter);
+                if (r58)
+                {
+                    buildableMap[x, y] = R58Zoning.CellOk(tempGrid, x, y);
+                }
+                else
+                {
+                    Vector3 cellCenter = tempGrid.GetWorldPosition(x, y) + halfCell;
+                    buildableMap[x, y] = buildableArea.IsWorldPointInside(cellCenter);
+                }
             }
         }
         grid = new GridSystem(gridWidth, gridHeight, cellSize, gridOrigin, transform, buildableMap);
@@ -2070,7 +2084,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
         // 调用现有的加载逻辑，传入布局中的建筑列表
-        LoadBuildingsFromSave(layoutData.GetBuildingSaveData());
+        r58StrictLoad = true;
+        try { LoadBuildingsFromSave(layoutData.GetBuildingSaveData()); }
+        finally { r58StrictLoad = false; }
         Debug.Log($"成功从 LayoutData '{layoutData.name}' 获取到 {layoutData.GetBuildingSaveData().Count} 个建筑数据并开始加载。");
     }
 
@@ -2085,6 +2101,9 @@ public class BuildManager : MonoBehaviour
         }
 
         ClearAllBuildings();
+        bool r58Check = R58LabRuntime.IsEnabled && R58Zoning.Loaded;
+        bool r58Strict = r58Check && r58StrictLoad;
+        if (r58Strict) R58LastRejected = 0;
         List<BuildingInstance> allLoadedInstances = new List<BuildingInstance>();
         foreach (var data in buildingsData)
         {
@@ -2103,6 +2122,29 @@ public class BuildManager : MonoBehaviour
                 Debug.LogWarning($"存档中的建筑 '{data.buildingName}' 坐标 ({data.gridX},{data.gridY}) " +
                                  $"超出 {gridWidth}x{gridHeight} 网格范围，已跳过。");
                 continue;
+            }
+
+            if (r58Check)
+            {
+                bool terrainOk = R58Zoning.FootprintOk(grid, data.gridX, data.gridY, buildingData.width, buildingData.height);
+                bool overlap = false;
+                for (int ox = 0; ox < buildingData.width && !overlap; ox++)
+                    for (int oy = 0; oy < buildingData.height && !overlap; oy++)
+                    {
+                        GridObject cell = grid.GetGridObject(data.gridX + ox, data.gridY + oy);
+                        if (cell != null && cell.GetPlacedObject() != null) overlap = true;
+                    }
+                if (!terrainOk || overlap)
+                {
+                    if (r58Strict)
+                    {
+                        R58LastRejected++;
+                        Debug.LogError($"[R58] 拒绝导入非法条目 '{data.buildingName}' ({data.gridX},{data.gridY}) terrainOk={terrainOk} overlap={overlap}");
+                        continue;
+                    }
+                    // 旧存档保留原位，不静默搬移或删除
+                    Debug.LogWarning($"[R58] 旧存档保留越界/重叠条目 '{data.buildingName}' ({data.gridX},{data.gridY}) terrainOk={terrainOk} overlap={overlap}");
+                }
             }
 
             // Vector3 localCenterOffset = new Vector3(buildingData.width * cellSize * 0.5f, buildingData.height * cellSize * 0.5f, 0f);
@@ -2143,6 +2185,12 @@ public class BuildManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(buildingName)) return null;
 
+        // R58 旧 ID 兼容：r55_tree_pine_2x2 按原位置与原 2×2 占地显示圆冠阔叶树
+        if (R58LabRuntime.IsEnabled && buildingName == R58LabRuntime.PineCompatId && buildingDatabase != null)
+        {
+            BuildingData repl = buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.name == R58LabRuntime.PineCompatReplacement);
+            if (repl != null) return repl;
+        }
         if (buildingDatabase != null)
         {
             BuildingData direct = buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.name == buildingName);
