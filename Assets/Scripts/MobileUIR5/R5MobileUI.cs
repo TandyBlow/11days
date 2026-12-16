@@ -11,6 +11,8 @@ namespace MobileUIR5
     public class R5MobileUI : MonoBehaviour
     {
         public static R5MobileUI Instance;
+        public static bool ForceOn;
+        private static int argsForce = -1;
 
         public RectTransform root;
         public RectTransform safeRoot;
@@ -84,8 +86,44 @@ namespace MobileUIR5
             if (scene.name == "SampleScene") Ensure();
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+            ForceOn = false;
+            argsForce = -1;
+        }
+
+        private static bool ArgsForceOn()
+        {
+            if (argsForce >= 0) return argsForce == 1;
+            bool on = false;
+            try
+            {
+                string[] args = System.Environment.GetCommandLineArgs();
+                for (int i = 0; i < args.Length; i++)
+                {
+                    string a = args[i];
+                    if (a == "-r5scenario" || a == "-r5debug" || a == "-r5frames" || a == "-r5bounds"
+                        || a == "-noPrologue" || a == FreeBuildMode.Flag) { on = true; break; }
+                }
+            }
+            catch { }
+            argsForce = on ? 1 : 0;
+            return on;
+        }
+
+        private static bool EngageFlow()
+        {
+            // R5 只接管正式流程进入的游戏场景；直接加载 SampleScene 保留旧 UI
+            return ForceOn || ArgsForceOn() || FreeBuildMode.Wanted
+                || PrologueBridge.SessionActive || PrologueBridge.TailActive || PrologueBridge.TutorialActive
+                || PrologueBridge.MenuEnterPending || GameManager.ShouldLoadGame;
+        }
+
         private static void Ensure()
         {
+            if (!EngageFlow()) return;
             if (FindObjectOfType<R5MobileUI>() != null) return;
             var go = new GameObject("[R5MobileUI]");
             go.AddComponent<R5MobileUI>();

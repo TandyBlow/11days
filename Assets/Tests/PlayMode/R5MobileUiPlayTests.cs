@@ -24,12 +24,14 @@ public class R5MobileUiPlayTests
     public void TearDown()
     {
         Time.timeScale = 1f;
+        R5MobileUI.ForceOn = false;
         OverlayPanels.HideAll();
         TestSaveIsolation.EndCase(caseDir);
     }
 
     private IEnumerator LoadR5()
     {
+        R5MobileUI.ForceOn = true;
         SceneManager.LoadScene("SampleScene");
         yield return null;
         float t = 15f;
@@ -46,6 +48,9 @@ public class R5MobileUiPlayTests
         Assert.IsTrue(ui.Active, "R5 未接管 HUD");
         Assert.IsTrue(ui.HudVisible, "R5 HUD 不可见");
         if (ui.dayIntro.Visible) ui.dayIntro.HideImmediate();
+        // 直接加载场景时旧流程的过场黑幕不会被收起，测试里手动移除以避免挡住射线
+        GameObject fade = GameObject.Find("FadeScreen");
+        if (fade != null) fade.SetActive(false);
         yield return null;
         yield return null;
     }
