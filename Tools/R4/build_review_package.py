@@ -95,6 +95,8 @@ def main():
                 '第 11 日好结局（正常通关）', '正式玩家流程 / 正常倍率 / 自动合法操作')
         add_img(shot('r4_accept_p1', 'continue_after_ending_day9'), '06_第十日战斗与结局/03_通关后继续_第9日有效存档.png',
                 '好结局返回菜单后点“继续”载入第 9 日有效存档', '正式玩家流程 / 正常倍率 / 自动合法操作')
+    add_img(shot('smoke_final', 'r4_smoke_tutorial_town'), '04_序章与教程/02_正式入口冒烟_教程完成水彩城镇.png',
+            '正式入口冒烟：序章/教程完成后的水彩城镇（r4_smoke，隔离存档）', '正式入口 / 自动合法操作 / 冒烟场景')
     if fail:
         add_img(shot('dev_fail_final', 'ending_bad'), '06_第十日战斗与结局/04_坏结局_失败路线.png',
                 '失败路线坏结局（加速开发跑，单独统计）', '自动合法操作 / 加速开发跑（-r3timescale）')
@@ -108,8 +110,11 @@ def main():
                 '真结局（二周目心之海 + 居民存活）', '自动合法操作 / 加速开发跑 / 使用正常通关解锁')
     for nm, label in [('harbor_hut', '住宅详情_海滨渔屋'), ('stall', '商铺详情_路边摊'), ('farm', '农田详情_四作物'),
                       ('well', '公共_水井'), ('big_tree', '景观_大树'), ('heart_of_sea', '海洋之心')]:
+        prov = '调试注入（UI 检查场景 free_mode/资金注入，非正常经营流程）'
+        if nm == 'well':
+            prov += ' / 临时占位建筑'
         add_img(shot('ui_check', 'ui_detail_' + nm), '10_经营界面与详情/' + label + '.png',
-                label + '（详情面板）', '调试注入（UI 检查场景 free_mode/资金注入，非正常经营流程）')
+                label + '（详情面板）', prov)
     add_img(shot('ui_check', 'ui_detail_farm_carrot'), '10_经营界面与详情/农田_切换胡萝卜.png',
             '农田详情切换胡萝卜', '调试注入（UI 检查场景）')
 
@@ -129,6 +134,8 @@ def main():
             d = json.load(open(p, encoding='utf-8'))
             pf = d.get('extra', {}).get('r4_perf')
             if pf:
+                req = os.path.basename(p)[:-5].split('_')[-1].replace('x', '×')
+                pf['resolution_label'] = req if req == pf.get('window') else '%s请求(实际%s)' % (req, pf.get('window'))
                 perf_rows.append((os.path.basename(p), pf))
         except Exception:
             pass
@@ -140,17 +147,17 @@ def main():
             c = pf.get('camera', {})
             tr = pf.get('transition', {})
             rows.append([
-                pf.get('requested_n'), pf.get('window'), pf.get('target_fps'),
+                pf.get('requested_n'), pf.get('resolution_label') or pf.get('window'), pf.get('target_fps'),
                 fmt(e.get('avg_ms')), fmt(e.get('p95_ms')), fmt(e.get('p99_ms')), fmt(e.get('fps_avg'), 1),
                 fmt(c.get('avg_ms')), fmt(c.get('p95_ms')), fmt(c.get('p99_ms')),
                 fmt(pf.get('place_avg_ms')), fmt(pf.get('transition_real_ms'), 0),
                 fmt(pf.get('save_load', {}).get('save_ms')), fmt(pf.get('save_load', {}).get('restore_engine_ms')),
                 fmt(e.get('stutters')), fmt(pf.get('economy_gc', {}).get('gen0')),
-                fmt(pf.get('working_set_start_mb'), 1), fmt(pf.get('working_set_end_mb'), 1),
+                fmt(pf.get('economy_gc', {}).get('mem_start_kb')), fmt(pf.get('economy_gc', {}).get('mem_end_kb')),
             ])
         return table(['N', '分辨率', '目标FPS', '经营avg ms', '经营p95', '经营p99', '经营FPS', '相机avg ms',
                       '相机p95', '相机p99', '建造avg ms/栋', '换日真实ms', '存盘ms', '恢复引擎ms',
-                      '经营卡顿', '经营GC0', '工作集起MB', '工作集止MB'], rows)
+                      '经营卡顿', '经营GC0', '托管内存起KB', '托管内存止KB'], rows)
 
     def result_line(label, d):
         if d is None:
@@ -162,10 +169,9 @@ def main():
             html.escape('；'.join(fails)))
 
     # copy docs
-    for fn in ['mapping_r4.md', 'day-transition-r4.md']:
+    for fn in ['mapping_r4.md', 'day-transition-r4.md', 'conflict-resolution-r4.md',
+               'save-tests-r4.md', 'building-branch-advice-r4.md', 'acceptance_r4.md', 'performance_r4.md']:
         copy(os.path.join(ROOT, 'docs', fn), '00_验收摘要/' + fn)
-    for fn in ['冲突解决记录.md', '验收报告.md', '性能测试_r4.md', '存档测试_r4.md', '后续建筑分支接入指南.md']:
-        copy(os.path.join(ROOT, 'docs', fn), os.path.join('00_验收摘要', fn))
 
     # copy result json / logs
     for folder, sub in [('r4_accept_p1', '03_正式流程截图'), ('dev_fail_final', '06_第十日战斗与结局'),
@@ -202,19 +208,23 @@ def main():
     copy(os.path.join(VERIFY, 'mapping_r4.json'), '02_32建筑映射与配置/mapping_r4.json')
 
     # copy conflict / task docs if exist
-    for fn in ['conflict-resolution-r4.md', 'performance_r4.md', 'save-tests-r4.md', 'building-branch-advice-r4.md', 'acceptance_r4.md']:
-        for sub in ('00_验收摘要', '11_冲突解决记录', '09_性能测试', '07_存档兼容测试', '14_后续建筑分支接入指南'):
-            dst_name = fn
-            if fn == 'conflict-resolution-r4.md' and sub == '11_冲突解决记录':
-                copy(os.path.join(ROOT, 'docs', fn), os.path.join(sub, dst_name))
-            if fn == 'performance_r4.md' and sub == '09_性能测试':
-                copy(os.path.join(ROOT, 'docs', fn), os.path.join(sub, '性能测试_r4.md'))
-            if fn == 'save-tests-r4.md' and sub == '07_存档兼容测试':
-                copy(os.path.join(ROOT, 'docs', fn), os.path.join(sub, '存档测试_r4.md'))
-            if fn == 'building-branch-advice-r4.md' and sub == '14_后续建筑分支接入指南':
-                copy(os.path.join(ROOT, 'docs', fn), os.path.join(sub, '后续建筑分支接入指南.md'))
-            if fn == 'acceptance_r4.md' and sub == '00_验收摘要':
-                copy(os.path.join(ROOT, 'docs', fn), os.path.join(sub, '验收报告.md'))
+    copy(os.path.join(ROOT, 'docs', 'conflict-resolution-r4.md'), '11_冲突解决记录/冲突解决记录.md')
+    copy(os.path.join(ROOT, 'docs', 'performance_r4.md'), '09_性能测试/性能测试_r4.md')
+    copy(os.path.join(ROOT, 'docs', 'save-tests-r4.md'), '07_存档兼容测试/存档测试_r4.md')
+    copy(os.path.join(ROOT, 'docs', 'building-branch-advice-r4.md'), '14_后续建筑分支接入指南/后续建筑分支接入指南.md')
+    copy(os.path.join(ROOT, 'docs', 'acceptance_r4.md'), '00_验收摘要/验收报告.md')
+    copy(os.path.join(ROOT, 'docs', 'mapping_r4.md'), '02_32建筑映射与配置/mapping_r4.md')
+    copy(os.path.join(ROOT, 'docs', 'mapping_r4.md'), '13_已知问题与临时美术/32建筑映射与占位清单.md')
+    copy(os.path.join(VERIFY, 'failed_r4_accept_p1_normal_stall', 'result_r4_full_p1.json'),
+         '13_已知问题与临时美术/失败尝试_首次正常倍率P1_结果.json')
+    copy(os.path.join(VERIFY, 'r4_battle_ts1', 'result_r4_battle_ts1.json'),
+         '08_回归测试/r4_battle_ts1_result.json')
+    open(os.path.join(CLOUD_ROOT_PKG, '01_实际运行与入口', '入口说明.txt'), 'w', encoding='utf-8').write(
+        '正常游玩：Builds\\Windows_Integration_R4\\第十一日.exe（无参数）\n'
+        '启动完整游戏R4.bat：无参数启动正式游戏\n'
+        '启动自由建造R4.bat：-freebuild -r56 自由建造\n'
+        '启动调试R4.bat：Builds\\Windows_Integration_R4_Debug\\第十一日_debug.exe（独立 Debug 构建，隔离存档）\n'
+        '快速流程验证R4.bat：r4_smoke 冒烟验证（隔离存档）\n')
 
     # ---------- index html ----------
     gallery = []
@@ -251,6 +261,8 @@ def main():
     status_html += '<h2>二周目真结局（使用正常通关解锁）</h2>' + result_line('dev_p2', ng)
     status_html += '<h2>快速冒烟</h2>' + result_line('smoke', smoke)
     status_html += '<h2>性能矩阵（20/50/80/120 栋 × 三档分辨率）</h2>' + perf_table()
+    status_html += '<p class="warn">分辨率备注：2560×1080 请求在本机隐藏最小化窗口下 Unity 实际报告窗口为 1920×1080（含额外 -popupwindow 测试），该行是 2560 请求替代测量，非真实 2560 像素渲染；1280×720 / 1920×1080 为实际对应窗口。</p>'
+    status_html += '<h2>测试与回归</h2><p>全量 EditMode 455/456（唯一失败 <code>FarmLand_01</code> 规格为 R3 基线已知）；R3 定向 EditMode 9/9、PlayMode 5/5；全量 PlayMode 353/364，11 个失败均为基线/批处理测试环境问题（详见 <a href="00_验收摘要/验收报告.md">验收报告</a> 第 4 节）。</p><p><a href="00_验收摘要/验收报告.md">验收报告</a> · <a href="00_验收摘要/mapping_r4.md">32 建筑映射</a> · <a href="00_验收摘要/day-transition-r4.md">逐日换日表</a> · <a href="00_验收摘要/conflict-resolution-r4.md">冲突解决</a> · <a href="00_验收摘要/save-tests-r4.md">存档测试</a> · <a href="00_验收摘要/performance_r4.md">性能报告</a> · <a href="14_后续建筑分支接入指南/后续建筑分支接入指南.md">后续接入指南</a></p>'
 
     files_html = ''.join('<li><a href="%s">%s</a></li>' % (html.escape(d), html.escape(d)) for d in sorted(os.listdir(CLOUD_ROOT_PKG)) if os.path.isdir(os.path.join(CLOUD_ROOT_PKG, d)))
 
