@@ -25,7 +25,8 @@ public static class EndingTour
         TryBounds(d => d.buildingType != BuildingType.Road, out Bounds town, out bool hasTown);
         TryBounds(d => d.buildingType == BuildingType.Residential, out Bounds homes, out bool hasHomes);
         TryBounds(isTrue
-            ? (System.Func<BuildingData, bool>)(d => d.isSpecialReplacement || d.name == "Decoration_03")
+            ? (System.Func<BuildingData, bool>)(d => d.isSpecialReplacement || d.name == "Decoration_03"
+                || (EconomyR3Mode.Enabled && d.name == "heart_of_sea"))
             : d => d.name == "Decoration_02", out Bounds landmark, out bool hasLandmark);
 
         if (bad)

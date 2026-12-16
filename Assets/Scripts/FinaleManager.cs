@@ -859,7 +859,14 @@ public class FinaleManager : MonoBehaviour
         yield return presentation.ShowEnding("good", narrative);
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        SceneManager.LoadScene(ResolveMenuScene());
+    }
+
+    private string ResolveMenuScene()
+    {
+        if (!string.IsNullOrEmpty(mainMenuSceneName) && Application.CanStreamedLevelBeLoaded(mainMenuSceneName)) return mainMenuSceneName;
+        if (Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene)) return PrologueSwitch.MenuScene;
+        return mainMenuSceneName;
     }
 
     private IEnumerator ShowBadEnd()
@@ -882,7 +889,7 @@ public class FinaleManager : MonoBehaviour
         yield return presentation.ShowEnding("bad", "一切归于沉寂。\n沉寂。");
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        SceneManager.LoadScene(ResolveMenuScene());
     }
 
     private IEnumerator ShowTrueEnd()
@@ -900,7 +907,7 @@ public class FinaleManager : MonoBehaviour
         yield return presentation.ShowEnding("true", "你记起来了。\n火焰散尽，她终于得到解脱。\n岛屿迎来了真正的黎明。");
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName);
+        SceneManager.LoadScene(ResolveMenuScene());
     }
     #endregion
 }

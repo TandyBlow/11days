@@ -516,6 +516,14 @@ public class GameManager : MonoBehaviour
         int trees = BuildManager.Instance != null
             ? BuildManager.Instance.CountBuildings(BuildingType.Decoration, "Decoration_01")
             : 0;
+        if (EconomyR3Mode.Enabled && BuildManager.Instance != null && BuildManager.Instance.GetGrid() != null)
+        {
+            foreach (PlacedObject placed in BuildManager.Instance.GetGrid().GetAllPlacedObjects())
+            {
+                BuildingData d = placed != null ? placed.GetBuildingData() : null;
+                if (d != null && d.buildingType == BuildingType.Decoration && WatercolorBuildingMap.IsTree(d.name)) trees++;
+            }
+        }
         KiraMood.RecalculateFromWorld(day, population, trees, money,
             SuggestionTracker.ShownCount, SuggestionTracker.MisleadingCount);
     }

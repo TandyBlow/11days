@@ -186,6 +186,6 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         if (!FreeBuildMode.Active) GameManager.Instance?.SaveGameState();
         AudioManager.PlaySfx("ui_click", 0.9f);
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene) ? PrologueSwitch.MenuScene : "MainMenu");
     }
 }

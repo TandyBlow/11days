@@ -139,7 +139,7 @@ public static class KiraMood
             Notify(KiraSignal.HouseDemolished);
             return true;
         }
-        if (data.buildingType == BuildingType.Decoration && data.name == "Decoration_01")
+        if (data.buildingType == BuildingType.Decoration && (data.name == "Decoration_01" || WatercolorBuildingMap.IsTree(data.name)))
         {
             Notify(KiraSignal.TreeCut);
             return true;
@@ -166,13 +166,15 @@ public static class KiraMood
         Reset();
         for (int i = 1; i < day; i++) Notify(KiraSignal.DayPassed);
 
-        int housesBuilt = Mathf.Max(0, population - InitialPopulation) / 5;
+        int basePop = EconomyR3Mode.Enabled ? 0 : InitialPopulation;
+        int baseTrees = EconomyR3Mode.Enabled ? 0 : InitialTrees;
+        int housesBuilt = Mathf.Max(0, population - basePop) / 5;
         for (int i = 0; i < housesBuilt; i++) Notify(KiraSignal.HousingBuilt);
 
-        int housesLost = Mathf.Max(0, InitialPopulation - population) / 5;
+        int housesLost = Mathf.Max(0, basePop - population) / 5;
         for (int i = 0; i < housesLost; i++) Notify(KiraSignal.HouseDemolished);
 
-        int treesCut = Mathf.Max(0, InitialTrees - treeCount);
+        int treesCut = Mathf.Max(0, baseTrees - treeCount);
         for (int i = 0; i < treesCut; i++) Notify(KiraSignal.TreeCut);
 
         if (money >= 800) Notify(KiraSignal.CashHoarded);
