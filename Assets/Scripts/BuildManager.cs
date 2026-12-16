@@ -246,6 +246,22 @@ public class BuildManager : MonoBehaviour
         return selectedBuilding != null && R56Storefront.Has(selectedBuilding.prefab);
     }
 
+    private static bool IsR57Hedge(BuildingData d)
+    {
+        return d != null && (d.name == "r57_hedge_x_4x1" || d.name == "r57_hedge_y_1x4");
+    }
+
+    private bool SwitchR57HedgeAxis()
+    {
+        if (!IsR57Hedge(selectedBuilding) || buildingDatabase == null) return false;
+        string other = selectedBuilding.name == "r57_hedge_x_4x1" ? "r57_hedge_y_1x4" : "r57_hedge_x_4x1";
+        BuildingData od = buildingDatabase.allBuildings.FirstOrDefault(b => b != null && b.name == other);
+        if (od == null) return false;
+        SetSelectedBuilding(od);
+        HudDirector.Toast("矮篱方向：" + od.buildingName);
+        return true;
+    }
+
     private R56Storefront SelectedStorefrontTemplate()
     {
         return selectedBuilding != null ? R56Storefront.Of(selectedBuilding.prefab) : null;
@@ -317,16 +333,22 @@ public class BuildManager : MonoBehaviour
             CancelBuildInteraction();
             return;
         }
-        if (Input.GetKeyDown(KeyCode.R) && SelectedIsOrientable())
+        if (Input.GetKeyDown(KeyCode.R))
         {
-            previewOrientation ^= 1;
-            if (SelectedIsStorefront()) previewManualOrientation = true;
-            if (previewObject != null)
+            if (SwitchR57HedgeAxis())
             {
-                R55Orientable po = previewObject.GetComponent<R55Orientable>();
-                if (po != null) po.SetState(previewOrientation);
             }
-            ApplyR56PreviewState();
+            else if (SelectedIsOrientable())
+            {
+                previewOrientation ^= 1;
+                if (SelectedIsStorefront()) previewManualOrientation = true;
+                if (previewObject != null)
+                {
+                    R55Orientable po = previewObject.GetComponent<R55Orientable>();
+                    if (po != null) po.SetState(previewOrientation);
+                }
+                ApplyR56PreviewState();
+            }
         }
         if (Input.GetKeyDown(KeyCode.V) && SelectedIsStorefront())
         {
@@ -408,6 +430,7 @@ public class BuildManager : MonoBehaviour
         if (canBuild)
         {
             if (SelectedIsStorefront()) ShowHint(R56PreviewHint(), false);
+            else if (IsR57Hedge(selectedBuilding)) ShowHint("按 R 切换横/纵", false);
             else if (SelectedIsOrientable()) ShowHint("按 R 切换朝向", false);
             else HideHint();
         }
@@ -852,7 +875,9 @@ public class BuildManager : MonoBehaviour
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
         NotifyNeighborsOfRoadPlacement(target.x, target.y, data.width, data.height);
         NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
+        R57RoadStyle.RefreshAroundRect(grid, target.x, target.y, data.width, data.height);
+        R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, data.width, data.height);
         EconomyMath.InvalidateLocalDemand();
         GameManager.Instance?.RecalculatePopulation();
         AudioManager.PlaySfx("build", 0.8f, 1.02f);
@@ -882,7 +907,8 @@ public class BuildManager : MonoBehaviour
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
             NotifyNeighborsOfRoadPlacement(c.originX, c.originY, data.width, data.height);
-            if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+            if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
+            R57RoadStyle.RefreshAroundRect(grid, c.originX, c.originY, data.width, data.height);
             EconomyMath.InvalidateLocalDemand();
             GameManager.Instance?.RecalculatePopulation();
         }
@@ -1368,6 +1394,7 @@ public class BuildManager : MonoBehaviour
             NotifyNeighborsOfRoadPlacement(startX, startY, selectedBuilding.width, selectedBuilding.height);
         }
         if (selectedBuilding.name == "Decoration_02") R54RoadStyle.RefreshAllRoads();
+        R57RoadStyle.RefreshAroundRect(grid, startX, startY, selectedBuilding.width, selectedBuilding.height);
         EconomyMath.InvalidateLocalDemand();
         Debug.Log($"在 ({startX},{startY}) 放置了建筑 {selectedBuilding.name}。");
 
@@ -1375,7 +1402,7 @@ public class BuildManager : MonoBehaviour
         bool stayInBuildMode = forceContinuous || freeBuild || chainRoad || ShiftHeld;
         if (!string.IsNullOrEmpty(placingBuilding.name) && placingBuilding.name.StartsWith("r56_"))
         {
-            R54RoadStyle.RefreshAllRoads();
+            if (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A") R54RoadStyle.RefreshAllRoads();
             if (stayInBuildMode && selectedBuilding == placingBuilding)
             {
                 R56Storefront tmpl = SelectedStorefrontTemplate();
@@ -1684,6 +1711,7 @@ public class BuildManager : MonoBehaviour
         grid.PlaceObjectOnArea(originX, originY, next.width, next.height,
             new PlacedObject(next, originX, originY, upgraded));
         upgraded.UpdateRoadConnectionStatus();
+        R57RoadStyle.RefreshAroundRect(grid, originX, originY, next.width, next.height);
         EconomyMath.InvalidateLocalDemand();
 
         GameManager.Instance.AddMoney(-cost);
@@ -1750,7 +1778,8 @@ public class BuildManager : MonoBehaviour
 
         // 拆掉的可能是一条路，相邻建筑的道路连接要重新判定
         NotifyNeighborsOfRoadPlacement(originX, originY, data.width, data.height);
-        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_"))) R54RoadStyle.RefreshAllRoads();
+        if (data.name == "Decoration_02" || (!string.IsNullOrEmpty(data.name) && data.name.StartsWith("r56_") && (!R57LabRuntime.IsEnabled || R57RoadStyle.Scheme == "A"))) R54RoadStyle.RefreshAllRoads();
+        R57RoadStyle.RefreshAroundRect(grid, originX, originY, data.width, data.height);
         EconomyMath.InvalidateLocalDemand();
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
@@ -2300,5 +2329,6 @@ public class BuildManager : MonoBehaviour
                 instance.RefreshRoadSprite();
             }
         }
+        R57RoadStyle.RefreshAllRoads();
     }
 }

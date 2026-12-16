@@ -112,12 +112,17 @@ public static class BuildTool
 
     public static void ScheduleBuildR56() => Schedule(BuildWindowsR56);
 
+    // Round 57 道路街景构建：-freebuild -r57 启动，存档自动隔离，带 F6 网格审计叠加
+    public static void BuildWindowsR57() => BuildWindowsTo("Builds/Windows_R57", false, false, new[] { "TOWN_AUDIT_OVERLAY" });
+
+    public static void ScheduleBuildR57() => Schedule(BuildWindowsR57);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         // 清掉试玩注入残留，避免把 R54 资产烘进正式资源
         BuildingDatabase db = AssetDatabase.LoadAssetAtPath<BuildingDatabase>("Assets/Resources/BuildingDatabase.asset");
-        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56"))))
+        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56") || b.name.StartsWith("r57"))))
         {
             Resources.UnloadAsset(db);
             AssetDatabase.ImportAsset("Assets/Resources/BuildingDatabase.asset", ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
@@ -184,6 +189,11 @@ public static class BuildTool
         {
             File.WriteAllText(Path.Combine(outputDir, "启动R56商业街.bat"),
                 "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r56\r\n");
+        }
+        if (outputDir.Replace('\\', '/').EndsWith("Windows_R57") && summary.result == BuildResult.Succeeded)
+        {
+            File.WriteAllText(Path.Combine(outputDir, "启动R57道路街景.bat"),
+                "@echo off\r\nchcp 65001 >nul\r\nstart \"\" \"%~dp0" + ExeName + "\" -freebuild -r57\r\n");
         }
         WritePackedAssets(report);
     }

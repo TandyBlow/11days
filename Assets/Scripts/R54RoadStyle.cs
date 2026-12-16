@@ -31,7 +31,7 @@ public static class R54RoadStyle
 
     public static void SetOldRoads(bool on) { oldRoad = on ? 1 : 0; }
 
-    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled) && !UseOldRoads;
+    public static bool Active => (R54LabRuntime.IsEnabled || R55LabRuntime.IsEnabled || R56LabRuntime.IsEnabled || R57LabRuntime.IsEnabled) && !UseOldRoads;
 
     public static int VariantFor(int x, int y)
     {
@@ -78,6 +78,7 @@ public static class R54RoadStyle
     public static void ApplyTo(SpriteRenderer sr, int mask, int x, int y)
     {
         if (sr == null) return;
+        if (R57LabRuntime.IsEnabled) { R57RoadStyle.ApplyTo(sr, mask, x, y); return; }
         int variant = VariantFor(x, y);
         Sprite sp = LoadSprite(mask, variant);
         Material m = R56Paving.ActiveFor(x, y) ? R56Paving.GetMaterial(mask, variant) : null;
@@ -89,6 +90,7 @@ public static class R54RoadStyle
     public static void ConfigurePreview(SpriteRenderer sr)
     {
         if (!Active || sr == null) return;
+        if (R57LabRuntime.IsEnabled && R57RoadStyle.ConfigurePreview(sr)) return;
         Sprite sp = LoadSprite(0, 0);
         Material m = GetMaterial(0, 0);
         if (sp != null) sr.sprite = sp;
@@ -109,7 +111,7 @@ public static class R54RoadStyle
         Texture mask = m != null ? m.GetTexture("_MaskTex") : null;
         Texture surface = m != null ? m.GetTexture("_SurfaceTex") : null;
         Shader sh = Resources.Load<Shader>("Shaders/R54Road");
-        return $"active={Active} old={UseOldRoads} r54en={R54LabRuntime.IsEnabled} r55en={R55LabRuntime.IsEnabled} r56en={R56LabRuntime.IsEnabled} shader={(sh != null ? sh.name : "null")} sprite={(sp != null ? sp.name : "null")} mat={(m != null ? m.name : "null")} mask={(mask != null ? mask.name : "null")} surface={(surface != null ? surface.name : "null")} | {R56Paving.DebugInfo()}";
+        return $"active={Active} old={UseOldRoads} r54en={R54LabRuntime.IsEnabled} r55en={R55LabRuntime.IsEnabled} r56en={R56LabRuntime.IsEnabled} r57en={R57LabRuntime.IsEnabled} shader={(sh != null ? sh.name : "null")} sprite={(sp != null ? sp.name : "null")} mat={(m != null ? m.name : "null")} mask={(mask != null ? mask.name : "null")} surface={(surface != null ? surface.name : "null")} | {R56Paving.DebugInfo()}" + (R57LabRuntime.IsEnabled ? " | " + R57RoadStyle.DebugInfo() : "");
     }
 
     public static void RefreshAllRoads()
