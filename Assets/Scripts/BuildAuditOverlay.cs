@@ -131,14 +131,27 @@ public class BuildAuditOverlay : MonoBehaviour
         GridSystem grid = bm != null ? bm.GetGrid() : null;
         if (grid == null) return;
 
-        BuildableArea area = FindObjectOfType<BuildableArea>();
-        if (area != null && area.points != null && area.points.Count > 1)
+        if (R58LabRuntime.IsEnabled && R58Zoning.Loaded && R58Zoning.Flat != null)
         {
-            for (int i = 0; i < area.points.Count; i++)
+            Vector2[] fp = R58Zoning.Flat;
+            for (int i = 0; i < fp.Length; i++)
             {
-                Vector3 a = area.transform.TransformPoint(area.points[i]);
-                Vector3 b = area.transform.TransformPoint(area.points[(i + 1) % area.points.Count]);
-                Line(a, b, new Color(1f, 0.92f, 0.35f, 0.95f), 0.012f, OverlayOrder);
+                Vector3 a = new Vector3(fp[i].x, fp[i].y, 0f);
+                Vector3 b = new Vector3(fp[(i + 1) % fp.Length].x, fp[(i + 1) % fp.Length].y, 0f);
+                Line(a, b, new Color(0.15f, 1f, 0.45f, 0.95f), 0.016f, OverlayOrder);
+            }
+        }
+        else
+        {
+            BuildableArea area = FindObjectOfType<BuildableArea>();
+            if (area != null && area.points != null && area.points.Count > 1)
+            {
+                for (int i = 0; i < area.points.Count; i++)
+                {
+                    Vector3 a = area.transform.TransformPoint(area.points[i]);
+                    Vector3 b = area.transform.TransformPoint(area.points[(i + 1) % area.points.Count]);
+                    Line(a, b, new Color(1f, 0.92f, 0.35f, 0.95f), 0.012f, OverlayOrder);
+                }
             }
         }
 
@@ -159,8 +172,9 @@ public class BuildAuditOverlay : MonoBehaviour
             if (data == null) continue;
             int ox = placed.GetOriginX();
             int oy = placed.GetOriginY();
-            int w = data.width;
-            int h = data.height;
+            Vector2Int fp = R56Storefront.FootprintOfInstance(placed.GetInstance(), data);
+            int w = fp.x;
+            int h = fp.y;
             Vector3 p0 = grid.GetWorldPosition(ox, oy);
             Vector3 p1 = grid.GetWorldPosition(ox + w, oy);
             Vector3 p2 = grid.GetWorldPosition(ox + w, oy + h);

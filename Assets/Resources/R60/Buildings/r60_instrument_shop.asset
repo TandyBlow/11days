@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r60_instrument_shop
+  m_EditorClassIdentifier: 
+  buildingName: "\u4E50\u5668\u5E97 4\xD74"
+  prefab: {fileID: 5496351156927470948, guid: 3fa4fd4afe78d4345a944148789c55b2, type: 3}
+  cost: 0
+  width: 4
+  height: 4
+  buildingType: 2
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r58_tree_cypress_1x1
+  m_EditorClassIdentifier: 
+  buildingName: "\u610F\u5927\u5229\u67CF\u6811 1\xD71"
+  prefab: {fileID: 6688461547890722647, guid: 74f7e58bd9553034791f8e68cffcfe7c, type: 3}
+  cost: 0
+  width: 1
+  height: 1
+  buildingType: 3
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []

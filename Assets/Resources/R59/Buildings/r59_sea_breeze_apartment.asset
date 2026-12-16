@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: add7d11474ef3e240861a722ee82429f, type: 3}
+  m_Name: r59_sea_breeze_apartment
+  m_EditorClassIdentifier: 
+  buildingName: "\u6D77\u98CE\u516C\u5BD3 5\xD75"
+  prefab: {fileID: 699626480793217110, guid: 41862a696620f2043898b0caa26921b5, type: 3}
+  cost: 0
+  width: 5
+  height: 5
+  buildingType: 0
+  rewards: 0
+  rewardsTime: 25
+  population: 0
+  goodsNeeded: 0
+  unlockDay: 1
+  isTrueVersion: 0
+  isSpecialReplacement: 0
+  newGamePlusOnly: 0
+  doesNotBecomeTower: 1
+  towerRole: 0
+  windowAnchors: []

@@ -150,7 +150,7 @@ public static class WatercolorBuildingMap
     public static bool IsTree(string name)
     {
         if (string.IsNullOrEmpty(name)) return false;
-        return name.StartsWith("r54_tree") || name.StartsWith("r55_tree") || BaseId(name) == "big_tree";
+        return name.StartsWith("r54_tree") || name.StartsWith("r55_tree") || name.StartsWith("r58_tree") || BaseId(name) == "big_tree";
     }
 
     public static string TreeVisualName(string name)

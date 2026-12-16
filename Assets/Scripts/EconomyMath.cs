@@ -214,16 +214,17 @@ public static class EconomyMath
         var cells = new List<Vector2Int>();
         int ox = placed.GetOriginX();
         int oy = placed.GetOriginY();
+        Vector2Int fp = R56Storefront.FootprintOfInstance(placed.GetInstance(), data);
         // 只认边相邻；四角斜接不算连通
-        for (int x = ox; x < ox + data.width; x++)
+        for (int x = ox; x < ox + fp.x; x++)
         {
             AddRoadCell(cells, roadCells, x, oy - 1);
-            AddRoadCell(cells, roadCells, x, oy + data.height);
+            AddRoadCell(cells, roadCells, x, oy + fp.y);
         }
-        for (int y = oy; y < oy + data.height; y++)
+        for (int y = oy; y < oy + fp.y; y++)
         {
             AddRoadCell(cells, roadCells, ox - 1, y);
-            AddRoadCell(cells, roadCells, ox + data.width, y);
+            AddRoadCell(cells, roadCells, ox + fp.x, y);
         }
         return cells.ToArray();
     }

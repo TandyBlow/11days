@@ -57,7 +57,11 @@ public static class SaveIsolationBootstrap
                 arg.StartsWith("-r56", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r3", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-r4", StringComparison.OrdinalIgnoreCase) ||
-                arg.StartsWith("-r5", StringComparison.OrdinalIgnoreCase)) return true;
+                arg.StartsWith("-r5", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r57", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r58", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r59", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-r60", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
 

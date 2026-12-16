@@ -42,6 +42,8 @@ public class R54TreeVisual : MonoBehaviour
 
     private Sprite LoadSprite(string n)
     {
+        if (n.StartsWith("r58_tree"))
+            return Resources.Load<Sprite>("R58/TreeSprites/" + n);
         if (n.StartsWith("r55_tree"))
         {
             if (n.Contains("pine")) return Resources.Load<Sprite>("R55/TreeSprites/r55_tree_pine_2x2");

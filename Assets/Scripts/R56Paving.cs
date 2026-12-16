@@ -28,7 +28,9 @@ public static class R56Paving
 
     public static bool ActiveFor(int x, int y)
     {
-        if (!Enabled || !(R56LabRuntime.IsEnabled || WatercolorBuildingMap.Formal)) return false;
+        if (!Enabled) return false;
+        if (!(R56LabRuntime.IsEnabled || WatercolorBuildingMap.Formal
+              || (R57LabRuntime.IsEnabled && R57RoadStyle.Enabled && R57RoadStyle.Scheme == "A"))) return false;
         BuildManager bm = BuildManager.Instance;
         GridSystem grid = bm != null ? bm.GetGrid() : null;
         if (grid == null) return false;
