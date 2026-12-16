@@ -962,12 +962,12 @@ public class FinalePresentation : MonoBehaviour
         endingRecap = UiKit.CreateText(root, "EndRecap", "", 23f, new Vector2(300f, -130f),
             new Vector2(960f, 120f), new Color(0.68f, 0.62f, 0.54f), TextAlignmentOptions.Left);
         endingRecap.lineSpacing = 6f;
-        endingStats = UiKit.CreateText(root, "Stats", "", 24f, new Vector2(60f, -272f),
-            new Vector2(470f, 190f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
-        endingStats.lineSpacing = 7f;
-        endingStats2 = UiKit.CreateText(root, "Stats2", "", 24f, new Vector2(540f, -272f),
-            new Vector2(470f, 190f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
-        endingStats2.lineSpacing = 7f;
+        endingStats = UiKit.CreateText(root, "Stats", "", 21f, new Vector2(60f, -270f),
+            new Vector2(470f, 204f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
+        endingStats.lineSpacing = 3f;
+        endingStats2 = UiKit.CreateText(root, "Stats2", "", 21f, new Vector2(540f, -270f),
+            new Vector2(470f, 204f), new Color(0.55f, 0.5f, 0.44f), TextAlignmentOptions.TopLeft);
+        endingStats2.lineSpacing = 3f;
 
         var button = UiKit.CreateButton(root, "回到主菜单", new Vector2(300f, 76f), new Vector2(300f, -430f), () =>
         {
@@ -1489,11 +1489,6 @@ public class FinalePresentation : MonoBehaviour
         int day = gm != null ? gm.day : 10;
         int population = gm != null ? gm.population : 0;
         int money = gm != null ? gm.money : 0;
-        int collected = gm != null ? gm.totalMoneyCollected : 0;
-        int shopIncome = gm != null ? gm.totalShopIncome : 0;
-        int tradeIncome = gm != null ? gm.totalTradeIncome : 0;
-        int buildSpend = gm != null ? gm.totalBuildSpend : 0;
-        int shortage = gm != null ? gm.foodShortageCount : 0;
         int alive = FinaleManager.Instance != null ? FinaleManager.Instance.activeBuildings.Count : buildingCount;
         int spawned = FinaleManager.Instance != null ? FinaleManager.Instance.TotalSpawned : 0;
         int killed = FinaleManager.Instance != null
@@ -1501,10 +1496,11 @@ public class FinalePresentation : MonoBehaviour
         // 结束时建筑已被销毁，基数要用开战时的总数
         int battleBuildings = FinaleManager.Instance != null
             ? Mathf.Max(FinaleManager.Instance.TotalBuildings, buildingCount) : buildingCount;
-        endingStats.text =
-            $"第 {day} 日\n建筑 {alive}/{battleBuildings}\n居民 {population}\n道路 {roads}\n农田 {farms}\n金币 {money}";
-        endingStats2.text =
-            $"累计收入 {collected}\n商铺收入 {shopIncome}\n外销收入 {tradeIncome}\n建设支出 {buildSpend}\n缺粮 {shortage} 次\n影子 {killed}/{spawned}";
+        string statsLeft, statsRight;
+        MobileUIR5.R5EndingStats.Fill(day, population, money, buildingCount, roads, farms,
+            alive, spawned, killed, battleBuildings, out statsLeft, out statsRight);
+        endingStats.text = statsLeft;
+        endingStats2.text = statsRight;
 
         SetupEndingMotes(isBad, isTrue);
 
