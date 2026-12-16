@@ -1,0 +1,525 @@
+using System.Collections.Generic;
+using EconomyR3;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MobileUIR5
+{
+    public class R5Card
+    {
+        public RectTransform root;
+        public Image fill;
+        public Image outline;
+        public Image shadow;
+        public Image shadow2;
+
+        public static R5Card Build(Transform parent, string name, float radiusDesign, float u)
+        {
+            var c = new R5Card();
+            c.root = R5UiKit.Rect(parent, name);
+            RectTransform shadowRt = R5UiKit.Rect(c.root, "Shadow");
+            shadowRt.anchorMin = Vector2.zero; shadowRt.anchorMax = Vector2.one;
+            shadowRt.offsetMin = new Vector2(-6f * u, -9f * u);
+            shadowRt.offsetMax = new Vector2(6f * u, 5f * u);
+            Sprite soft = R5Glyphs.SoftRect(0.2f);
+            Image si = shadowRt.gameObject.AddComponent<Image>();
+            si.sprite = soft; si.type = Image.Type.Sliced; si.pixelsPerUnitMultiplier = 1f / (0.6f * u);
+            si.color = R5Colors.Shadow; si.raycastTarget = false;
+            c.shadow = si;
+            c.fill = R5UiKit.Rect(c.root, "Fill").gameObject.AddComponent<Image>();
+            var fr = (RectTransform)c.fill.transform;
+            fr.anchorMin = Vector2.zero; fr.anchorMax = Vector2.one;
+            fr.offsetMin = Vector2.zero; fr.offsetMax = Vector2.zero;
+            c.fill.sprite = R5UiKit.SolidRounded;
+            c.fill.type = Image.Type.Sliced;
+            c.fill.pixelsPerUnitMultiplier = 1f / (Mathf.Max(0.1f, radiusDesign / 16f) * u);
+            c.fill.color = R5Colors.Paper;
+            c.fill.raycastTarget = true;
+            c.outline = R5UiKit.Rect(c.root, "Outline").gameObject.AddComponent<Image>();
+            var or = (RectTransform)c.outline.transform;
+            or.anchorMin = Vector2.zero; or.anchorMax = Vector2.one;
+            or.offsetMin = Vector2.zero; or.offsetMax = Vector2.zero;
+            c.outline.sprite = R5UiKit.OutlineRounded;
+            c.outline.type = Image.Type.Sliced;
+            c.outline.pixelsPerUnitMultiplier = 1f / (Mathf.Max(0.1f, radiusDesign / 16f) * u);
+            c.outline.color = R5Colors.A(R5Colors.PaperShade, 0.9f);
+            c.outline.raycastTarget = false;
+            return c;
+        }
+    }
+
+    public class R5Popover
+    {
+        private R5MobileUI ui;
+        private R5Card card;
+        private TextMeshProUGUI titleText, bodyText;
+        private CanvasGroup group;
+        private float anim;
+        private bool wantVisible;
+
+        public bool Visible { get { return wantVisible; } }
+        public RectTransform Root { get { return card != null ? card.root : null; } }
+
+        public void Build(RectTransform parent, float u)
+        {
+            card = R5Card.Build(parent, "R5Popover", 28f, u);
+            card.root.anchorMin = card.root.anchorMax = R5UiKit.BottomLeft;
+            card.root.pivot = R5UiKit.TopLeft;
+            group = R5UiKit.Group(card.root);
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            titleText = R5UiKit.Text(card.root, "Title", "", 30f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
+            bodyText = R5UiKit.Text(card.root, "Body", "", 26f * u, R5Colors.DeepInk, TextAlignmentOptions.TopLeft, false, false, true);
+            bodyText.lineSpacing = 8f;
+            card.root.gameObject.SetActive(false);
+        }
+
+        public void Show(string title, string body, Vector2 topLeftBL, float width, float u)
+        {
+            if (card == null) return;
+            card.root.gameObject.SetActive(true);
+            wantVisible = true;
+            titleText.text = title;
+            bodyText.text = body;
+            float pad = 30f * u;
+            float titleH = 44f * u;
+            float bodyH = Mathf.Max(60f * u, bodyText.GetPreferredValues(body, width - pad * 2f, 1000f).y);
+            float h = pad + titleH + 6f * u + bodyH + pad;
+            card.root.sizeDelta = new Vector2(width, h);
+            float x = Mathf.Clamp(topLeftBL.x, 12f * u, ui.Meta.W - width - 12f * u);
+            card.root.anchoredPosition = new Vector2(x, topLeftBL.y - 10f * u);
+            R5UiKit.Place(titleText.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, pad, -pad, width - pad * 2f, titleH);
+            R5UiKit.Place(bodyText.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, pad, -(pad + titleH + 4f * u), width - pad * 2f, bodyH);
+            group.blocksRaycasts = true;
+            anim = Mathf.Min(anim, 0.5f);
+        }
+
+        public void Hide()
+        {
+            if (!wantVisible) return;
+            wantVisible = false;
+            if (group != null) group.blocksRaycasts = false;
+            anim = Mathf.Min(anim, 1f);
+        }
+
+        public void Tick(float dt)
+        {
+            if (card == null) return;
+            if (wantVisible) anim = Mathf.MoveTowards(anim, 1f, dt / 0.14f);
+            else anim = Mathf.MoveTowards(anim, 0f, dt / 0.12f);
+            group.alpha = anim;
+            if (!wantVisible && anim <= 0f && card.root.gameObject.activeSelf) card.root.gameObject.SetActive(false);
+        }
+
+        public void Destroy()
+        {
+            if (card != null && card.root != null) Object.Destroy(card.root.gameObject);
+            card = null;
+            wantVisible = false;
+            anim = 0f;
+        }
+    }
+
+    public class R5TopBar
+    {
+        private class ResBar
+        {
+            public string kind;
+            public RectTransform root;
+            public RectTransform visual;
+            public TextMeshProUGUI value;
+            public string lastText;
+            public float pulse;
+            public bool pulseGain;
+            public Button button;
+        }
+
+        private R5MobileUI ui;
+        private RectTransform root;
+        private RectTransform dateRoot;
+        private RectTransform clockHand;
+        private Image clockTip;
+        private TextMeshProUGUI dayText, timeText;
+        private RectTransform resRoot;
+        private readonly List<ResBar> bars = new List<ResBar>();
+        private RectTransform rightRoot;
+        private Button pauseBtn, speedBtn, settingsBtn;
+        private RectTransform speedVisual;
+        private TextMeshProUGUI speedBadge;
+        private Image speedBadgeBg;
+        private R5Popover popover;
+        private int openPopover = -1;
+        private string lastDayLabel, lastTimeLabel;
+        private float refreshTimer;
+        private int popoverBarIndex = -1;
+        private float popoverRefreshTimer;
+
+        public R5TopBar(R5MobileUI owner)
+        {
+            ui = owner;
+        }
+
+        public void Layout(R5Metrics m)
+        {
+            if (root == null)
+            {
+                root = R5UiKit.Stretch(ui.hudLayer, "R5TopBar");
+                root.SetAsFirstSibling();
+            }
+            for (int i = root.childCount - 1; i >= 0; i--) Object.Destroy(root.GetChild(i).gameObject);
+            bars.Clear();
+            popover = null;
+            openPopover = -1;
+            popoverBarIndex = -1;
+            float u = m.u;
+
+            // ---- date + clock (top-left)
+            dateRoot = R5UiKit.Rect(root, "DateRoot");
+            Sprite dateSp = R5Sprites.Get("date");
+            float dateAspect = dateSp != null && dateSp.rect.height > 0 ? dateSp.rect.width / dateSp.rect.height : 1.956f;
+            float dateH = 200f * u;
+            float dateW = dateH * dateAspect;
+            float leftX = Mathf.Max(0.028f * m.W, 40f * u);
+            float topY = Mathf.Max(0.014f * m.H, 12f * u);
+            R5UiKit.Place(dateRoot, R5UiKit.TopLeft, R5UiKit.TopLeft, leftX, -topY, dateW, dateH);
+            RectTransform dateImgRt = R5UiKit.Rect(dateRoot, "DateImage");
+            dateImgRt.anchorMin = Vector2.zero; dateImgRt.anchorMax = Vector2.one;
+            dateImgRt.offsetMin = Vector2.zero; dateImgRt.offsetMax = Vector2.zero;
+            R5UiKit.AddImage(dateImgRt, dateSp, Color.white, false);
+
+            RectTransform clockRt = R5UiKit.Rect(dateRoot, "Clock");
+            Sprite clockSp = R5Sprites.Get("clock");
+            float clockH = 0.43f * dateW;
+            float clockAspect = clockSp != null && clockSp.rect.height > 0 ? clockSp.rect.width / clockSp.rect.height : 1.01f;
+            R5UiKit.Place(clockRt, R5UiKit.TopLeft, R5UiKit.Center, 0.247f * dateW, -0.492f * dateH, clockH * clockAspect, clockH);
+            R5UiKit.AddImage(clockRt, clockSp, Color.white, false);
+            clockHand = R5UiKit.Rect(clockRt, "Hand");
+            clockHand.pivot = new Vector2(0.5f, 0.12f);
+            clockHand.sizeDelta = new Vector2(4f * u, clockH * 0.40f);
+            Image handImg = clockHand.gameObject.AddComponent<Image>();
+            handImg.sprite = R5Glyphs.SoftRect(1f);
+            handImg.type = Image.Type.Sliced;
+            handImg.pixelsPerUnitMultiplier = 1f / (1.4f * u);
+            handImg.color = R5Colors.DeepInk;
+            handImg.raycastTarget = false;
+            RectTransform tipRt = R5UiKit.Rect(clockHand, "Tip");
+            tipRt.anchorMin = tipRt.anchorMax = new Vector2(0.5f, 1f);
+            tipRt.anchoredPosition = Vector2.zero;
+            tipRt.sizeDelta = new Vector2(14f * u, 14f * u);
+            clockTip = R5UiKit.AddImage(tipRt, R5Glyphs.Dot(), R5Colors.Amber, false);
+
+            dayText = R5UiKit.Text(dateRoot, "Day", "", 42f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
+            R5UiKit.Place(dayText.rectTransform, R5UiKit.TopLeft, R5UiKit.Center, 0.72f * dateW, -0.33f * dateH, 0.52f * dateW, 60f * u);
+            dayText.enableAutoSizing = true;
+            dayText.fontSizeMin = 26f * u;
+            dayText.fontSizeMax = 42f * u;
+            dayText.enableWordWrapping = false;
+            timeText = R5UiKit.Text(dateRoot, "Time", "", 40f * u, R5Colors.InkSoft, TextAlignmentOptions.Center, true, false);
+            R5UiKit.Place(timeText.rectTransform, R5UiKit.TopLeft, R5UiKit.Center, 0.72f * dateW, -0.66f * dateH, 0.52f * dateW, 54f * u);
+            timeText.enableAutoSizing = true;
+            timeText.fontSizeMin = 24f * u;
+            timeText.fontSizeMax = 40f * u;
+            timeText.enableWordWrapping = false;
+
+            // ---- resource bars (top-center)
+            float gap = 16f * u;
+            float groupW = Mathf.Min(1020f * u, 0.52f * m.W);
+            float pillW = (groupW - gap * 2f) / 3f;
+            float pillH = 108f * u;
+            resRoot = R5UiKit.Rect(root, "Resources");
+            R5UiKit.Place(resRoot, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -topY, groupW, pillH);
+            string[] kinds = { "coins", "people", "goods" };
+            for (int i = 0; i < 3; i++)
+            {
+                var bar = new ResBar { kind = kinds[i] };
+                RectTransform pr = R5UiKit.Rect(resRoot, "Pill_" + kinds[i]);
+                R5UiKit.Place(pr, R5UiKit.TopLeft, R5UiKit.TopLeft, i * (pillW + gap), 0f, pillW, pillH);
+                bar.root = pr;
+                int idx = i;
+                bar.button = R5UiKit.MakeButton(pr, () => TogglePopover(idx), null);
+                RectTransform visual = R5UiKit.Stretch(pr, "Visual");
+                bar.visual = visual;
+                RectTransform bg = R5UiKit.Rect(visual, "Bg");
+                bg.anchorMin = Vector2.zero; bg.anchorMax = Vector2.one;
+                bg.offsetMin = Vector2.zero; bg.offsetMax = Vector2.zero;
+                R5UiKit.Sliced(bg, "resource", 0.766f * u, Color.white, false);
+                Sprite pearl = R5Sprites.Get("pearl_resource");
+                if (pearl != null)
+                {
+                    RectTransform prt = R5UiKit.Rect(visual, "Pearl");
+                    float ph = 43f * 0.766f * u;
+                    float pw = 60f * 0.766f * u;
+                    R5UiKit.Place(prt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, 2f * u, pw, ph);
+                    R5UiKit.AddImage(prt, pearl, Color.white, false);
+                }
+                string iconName = kinds[i];
+                RectTransform iconRt = R5UiKit.Rect(visual, "Icon");
+                float iconH = 56f * u;
+                Image iconImg = R5UiKit.IconNamed(iconRt, iconName, iconH, null);
+                R5UiKit.Place(iconRt, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 28f * u, 2f * u, iconRt.sizeDelta.x, iconH);
+                bar.value = R5UiKit.Text(visual, "Value", "", 42f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
+                float vx = 28f * u + iconRt.sizeDelta.x + 8f * u;
+                R5UiKit.Place(bar.value.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, vx, 2f * u, pillW - vx - 14f * u, 58f * u);
+                bar.value.enableAutoSizing = true;
+                bar.value.fontSizeMin = 24f * u;
+                bar.value.fontSizeMax = 42f * u;
+                bar.value.enableWordWrapping = false;
+                bar.value.overflowMode = TextOverflowModes.Ellipsis;
+                bars.Add(bar);
+            }
+
+            // ---- right buttons (pause / speed / settings)
+            rightRoot = R5UiKit.Rect(root, "RightButtons");
+            float visPx = 94f * u;
+            float hitPx = 124f * u;
+            float step = 126f * u;
+            float rightW = step * 2f + hitPx;
+            float rightX = Mathf.Max(0.040f * m.W, 56f * u);
+            R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -(rightX - (hitPx - visPx) * 0.5f), -(topY - (hitPx - visPx) * 0.5f), rightW, hitPx);
+            pauseBtn = R5UiKit.IconButton(rightRoot, "Pause", "pause", visPx / u, hitPx / u, () => ui.TogglePause(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)pauseBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
+            speedBtn = R5UiKit.IconButton(rightRoot, "Speed", "speed", visPx / u, hitPx / u, () => ui.CycleSpeed(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
+            settingsBtn = R5UiKit.IconButton(rightRoot, "Settings", "settings", visPx / u, hitPx / u, () => ui.OpenSettings(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)settingsBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step * 2f, 0f, hitPx, hitPx);
+
+            speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
+            RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");
+            float badgeD = 46f * u;
+            R5UiKit.Place(badge, R5UiKit.TopRight, R5UiKit.TopRight, 14f * u, 12f * u, badgeD, badgeD);
+            speedBadgeBg = R5UiKit.AddImage(badge, R5Glyphs.Circle(), R5Colors.PaperShade, false);
+            R5UiKit.AddImage(R5UiKit.Rect(badge, "Ring"), R5Glyphs.Ring(), R5Colors.DeepInk, false);
+            RectTransform ringRt = (RectTransform)badge.Find("Ring");
+            ringRt.anchorMin = Vector2.zero; ringRt.anchorMax = Vector2.one; ringRt.offsetMin = Vector2.zero; ringRt.offsetMax = Vector2.zero;
+            speedBadge = R5UiKit.Text(badge, "Text", "1×", 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            speedBadge.rectTransform.anchorMin = Vector2.zero;
+            speedBadge.rectTransform.anchorMax = Vector2.one;
+            speedBadge.rectTransform.offsetMin = Vector2.zero;
+            speedBadge.rectTransform.offsetMax = Vector2.zero;
+
+            // ---- popover
+            popover = new R5Popover();
+            popover.Build(root, u);
+
+            lastDayLabel = null;
+            lastTimeLabel = null;
+            refreshTimer = 0f;
+            foreach (ResBar b in bars) b.lastText = null;
+            RefreshSpeedBadge();
+            Refresh(true);
+        }
+
+        public RectTransform GetBarRect(int index)
+        {
+            return index >= 0 && index < bars.Count ? bars[index].root : null;
+        }
+
+        public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
+        {
+            if (root == null || !root.gameObject.activeInHierarchy) return;
+            if (dateRoot != null) R5Catalog.AddBounds(outList, "topbar.date", dateRoot, space);
+            if (resRoot != null) R5Catalog.AddBounds(outList, "topbar.resources", resRoot, space);
+            for (int i = 0; i < bars.Count; i++) R5Catalog.AddBounds(outList, "topbar.bar" + i, bars[i].root, space);
+            if (rightRoot != null) R5Catalog.AddBounds(outList, "topbar.buttons", rightRoot, space);
+            if (popover != null && popover.Visible && popover.Root != null) R5Catalog.AddBounds(outList, "topbar.popover", popover.Root, space);
+        }
+
+        private void TogglePopover(int index)
+        {
+            if (openPopover == index)
+            {
+                ClosePopover();
+                return;
+            }
+            openPopover = index;
+            popoverBarIndex = index;
+            RefreshPopover(true);
+        }
+
+        public void ClosePopover()
+        {
+            if (openPopover < 0) return;
+            openPopover = -1;
+            popoverBarIndex = -1;
+            if (popover != null) popover.Hide();
+        }
+
+        public bool PopoverVisible { get { return openPopover >= 0; } }
+
+        private void RefreshPopover(bool force)
+        {
+            if (openPopover < 0 || popover == null) return;
+            RectTransform barRt = GetBarRect(openPopover);
+            if (barRt == null) return;
+            float u = ui.Meta.u;
+            Vector2 anchorBL = R5UiKit.SafeLocal(barRt, ui.safeRoot, new Vector2(0.5f, 0f));
+            float width = 470f * u;
+            string title, body;
+            BuildPopoverText(openPopover, out title, out body);
+            popover.Show(title, body, new Vector2(anchorBL.x - width * 0.5f, anchorBL.y), width, u);
+        }
+
+        private void BuildPopoverText(int index, out string title, out string body)
+        {
+            var snap = R5Data.Snapshot();
+            if (snap != null)
+            {
+                if (index == 0)
+                {
+                    double grossRes = J.Num(snap, "today_gross_res");
+                    double grossShop = J.Num(snap, "today_gross_shop");
+                    double spend = J.Num(snap, "today_spend");
+                    double funds = J.Num(snap, "funds");
+                    double incMin = J.Num(snap, "income_per_min") + J.Num(snap, "shop_income_per_min");
+                    title = "资金明细";
+                    body = "当前资金  " + R5Fmt.Int(funds) + " 金\n" +
+                           "今日收入  +" + R5Fmt.Num2(grossRes + grossShop) + "\n" +
+                           "　住宅 +" + R5Fmt.Num2(grossRes) + "　商业 +" + R5Fmt.Num2(grossShop) + "\n" +
+                           "今日支出  -" + R5Fmt.Num2(spend) + "\n" +
+                           "每分钟收入  +" + R5Fmt.Num2(incMin);
+                }
+                else if (index == 1)
+                {
+                    ER3Engine e = R5Data.Engine;
+                    int res = e != null && e.active_res != null ? e.active_res.Count : 0;
+                    title = "人口明细";
+                    body = "总人口  " + R5Fmt.Int(J.Num(snap, "pop")) + "\n" +
+                           "营业住宅  " + res + " 栋\n" +
+                           "生活消耗  " + R5Fmt.Num2(J.Num(snap, "consume_per_min")) + " 货/分\n" +
+                           "购物需求  " + R5Fmt.Num2(J.Num(snap, "demand_per_min")) + " 货/分";
+                }
+                else
+                {
+                    title = "库存明细";
+                    body = "库存  " + R5Fmt.Num2(J.Num(snap, "stock")) + " / " + R5Fmt.Int(J.Num(snap, "cap")) + "\n" +
+                           "商品生产  +" + R5Fmt.Num2(J.Num(snap, "prod_per_min")) + " /分\n" +
+                           "生活消耗  -" + R5Fmt.Num2(J.Num(snap, "consume_per_min")) + " /分\n" +
+                           "商业销售  -" + R5Fmt.Num2(J.Num(snap, "sales_per_min")) + " /分\n" +
+                           "购物需求  " + R5Fmt.Num2(J.Num(snap, "demand_per_min")) + " /分";
+                }
+                return;
+            }
+            GameManager gm = GameManager.Instance;
+            title = index == 0 ? "资金明细" : index == 1 ? "人口明细" : "库存明细";
+            body = index == 0 ? "当前资金  " + (gm != null ? gm.money : 0) + " 金"
+                 : index == 1 ? "总人口  " + (gm != null ? gm.population : 0)
+                 : "当前库存  " + (gm != null ? gm.goods : 0) + " 货";
+        }
+
+        public void Tick(float dt)
+        {
+            if (root == null || ui == null) return;
+            Refresh(false);
+            if (popover != null)
+            {
+                popover.Tick(dt);
+                if (openPopover >= 0)
+                {
+                    popoverRefreshTimer -= dt;
+                    if (popoverRefreshTimer <= 0f)
+                    {
+                        popoverRefreshTimer = 0.25f;
+                        RefreshPopover(false);
+                    }
+                }
+            }
+            for (int i = 0; i < bars.Count; i++)
+            {
+                ResBar b = bars[i];
+                if (b.pulse > 0f)
+                {
+                    b.pulse -= dt;
+                    float k = Mathf.Clamp01(1f - b.pulse / 0.22f);
+                    float s = 1f + 0.09f * Mathf.Sin(k * Mathf.PI);
+                    b.visual.localScale = new Vector3(s, s, 1f);
+                    Color flash = b.pulseGain ? R5Colors.TealDark : R5Colors.CoralDark;
+                    b.value.color = Color.Lerp(flash, R5Colors.DeepInk, k);
+                    if (b.pulse <= 0f)
+                    {
+                        b.visual.localScale = Vector3.one;
+                        b.value.color = R5Colors.DeepInk;
+                    }
+                }
+            }
+            RefreshSpeedBadge();
+        }
+
+        private void RefreshSpeedBadge()
+        {
+            if (speedBadge == null) return;
+            int idx = ui.SpeedIndex;
+            string txt = (idx + 1) + "×";
+            if (speedBadge.text != txt) speedBadge.text = txt;
+            Color bg = idx > 0 ? R5Colors.Teal : R5Colors.Paper;
+            if (speedBadgeBg.color != bg) speedBadgeBg.color = bg;
+            speedBadge.color = idx > 0 ? Color.white : R5Colors.DeepInk;
+        }
+
+        private void Refresh(bool force)
+        {
+            refreshTimer -= Time.unscaledDeltaTime;
+            if (!force && refreshTimer > 0f) return;
+            refreshTimer = 0.1f;
+
+            int day = R5Data.CurrentDay();
+            string dayLabel = R5Clock.DayName(day);
+            if (dayLabel != lastDayLabel)
+            {
+                lastDayLabel = dayLabel;
+                if (dayText != null) dayText.text = dayLabel;
+            }
+            int hour, minute;
+            bool night;
+            R5Clock.Map(R5Data.DayElapsed(), R5Data.DaySeconds(), R5Data.NightSeconds(), out hour, out minute, out night);
+            if (clockHand != null)
+            {
+                // 12:00 at top (sun), 00:00 at bottom (moon), clockwise
+                float frac = ((hour * 60f + minute) / 1440f);
+                clockHand.localRotation = Quaternion.Euler(0f, 0f, (frac - 0.5f) * 360f);
+            }
+            if (clockTip != null) clockTip.color = night ? R5Colors.Hex("A9D4FF") : R5Colors.Amber;
+            string timeLabel = R5Clock.Format(hour, minute);
+            if (timeLabel != lastTimeLabel)
+            {
+                lastTimeLabel = timeLabel;
+                if (timeText != null) timeText.text = timeLabel;
+            }
+
+            var snap = R5Data.Snapshot();
+            string coinsTxt, peopleTxt, goodsTxt;
+            if (snap != null)
+            {
+                coinsTxt = R5Fmt.Int(J.Num(snap, "funds"));
+                peopleTxt = R5Fmt.Int(J.Num(snap, "pop"));
+                goodsTxt = R5Fmt.Int(J.Num(snap, "stock")) + "/" + R5Fmt.Int(J.Num(snap, "cap"));
+            }
+            else
+            {
+                GameManager gm = GameManager.Instance;
+                coinsTxt = gm != null ? gm.money.ToString() : "0";
+                peopleTxt = gm != null ? gm.population.ToString() : "0";
+                goodsTxt = gm != null ? gm.goods.ToString() : "0";
+            }
+            SetBar(0, coinsTxt);
+            SetBar(1, peopleTxt);
+            SetBar(2, goodsTxt);
+        }
+
+        private void SetBar(int i, string text)
+        {
+            if (i >= bars.Count) return;
+            ResBar b = bars[i];
+            if (b.value == null || b.lastText == text) return;
+            if (b.lastText != null && !string.IsNullOrEmpty(b.lastText))
+            {
+                double a, c;
+                double.TryParse(b.lastText.Replace("/", " ").Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out a);
+                b.pulse = 0.22f;
+                b.pulseGain = true;
+            }
+            b.lastText = text;
+            b.value.text = text;
+        }
+    }
+}
