@@ -34,9 +34,13 @@ def pick_spread(cands, k, min_dist=0.6):
 
 
 points = []
+seen = set()
 
 
 def add_point(name, kind, x, y, note=""):
+    if (x, y) in seen:
+        return
+    seen.add((x, y))
     wx, wy = cell_center(x, y)
     sx, sy = w2s(wx, wy)
     zone = z.zone_at(wx, wy)
@@ -95,6 +99,17 @@ for (wx, wy), x, y in edge:
         sectors[sec] = (d, x, y)
 for sec in sorted(sectors):
     _, x, y = sectors[sec]
+    if (x, y) in seen:
+        # pick next-nearest unseen edge cell in the same sector
+        cand = []
+        for (wx, wy), ex, ey in edge:
+            ang = math.degrees(math.atan2(wy - cy, wx - cx))
+            if int(((ang + 180 + 22.5) % 360) // 45) == sec and (ex, ey) not in seen:
+                cand.append((math.hypot(wx - cx, wy - cy), ex, ey))
+        cand.sort(reverse=True)
+        if not cand:
+            continue
+        x, y = cand[0][1], cand[0][2]
     add_point("草地边缘·方位%d" % sec, "positive_edge_cell", x, y, "四角均在草地内，紧贴岩边/岸边可用")
 
 # exception cells (re-added by repair)
