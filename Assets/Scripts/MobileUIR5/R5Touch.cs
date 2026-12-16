@@ -1,0 +1,285 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace MobileUIR5
+{
+    // Unified pointer state: map pan / pinch / tap / placement drag / edge cases.
+    public class R5Touch
+    {
+        private class Ptr
+        {
+            public int id;
+            public Vector2 pos, downPos, lastPos;
+            public float downTime;
+            public bool overUi;
+            public bool isMap;
+            public bool dragging;
+            public bool inert;
+        }
+
+        private R5MobileUI ui;
+        private readonly Dictionary<int, Ptr> ptrs = new Dictionary<int, Ptr>();
+        private bool multiUsed;
+        private bool pinchActive;
+        private float lastPinchDist;
+        private Vector2 lastPinchMid;
+        private readonly List<RaycastResult> rayHits = new List<RaycastResult>();
+
+        public bool InjectMode;
+        public int TapCount;
+        public int DragCount;
+        public int PinchCount;
+        public int PointerCount { get { return ptrs.Count; } }
+        public bool PointerTracking { get { return ptrs.Count > 0; } }
+
+        public R5Touch(R5MobileUI owner)
+        {
+            ui = owner;
+        }
+
+        public bool IsOverUi(Vector2 screenPos)
+        {
+            if (EventSystem.current == null) return false;
+            var ped = new PointerEventData(EventSystem.current) { position = screenPos };
+            rayHits.Clear();
+            EventSystem.current.RaycastAll(ped, rayHits);
+            return rayHits.Count > 0;
+        }
+
+        public void ResetAll()
+        {
+            foreach (var kv in ptrs)
+            {
+                Ptr p = kv.Value;
+                if (p.isMap && !p.inert && p.dragging) ui.OnMapPointerUp(p.pos, true);
+            }
+            ptrs.Clear();
+            multiUsed = false;
+            pinchActive = false;
+        }
+
+        private void CancelSingleForMulti()
+        {
+            foreach (var kv in ptrs)
+            {
+                Ptr p = kv.Value;
+                if (!p.isMap || p.inert) continue;
+                if (p.dragging) ui.OnMapPointerUp(p.pos, true);
+                p.dragging = false;
+                p.inert = true;
+            }
+        }
+
+        private bool AnyMapDragging()
+        {
+            foreach (var kv in ptrs) if (kv.Value.isMap && kv.Value.dragging) return true;
+            return false;
+        }
+
+        private int MapCount()
+        {
+            int n = 0;
+            foreach (var kv in ptrs) if (kv.Value.isMap) n++;
+            return n;
+        }
+
+        // ===== event entry points (real input and injection share these)
+
+        public void Down(int id, Vector2 pos)
+        {
+            bool overUi = IsOverUi(pos);
+            var p = new Ptr { id = id, pos = pos, downPos = pos, lastPos = pos, downTime = Time.unscaledTime, overUi = overUi };
+            ptrs[id] = p;
+            if (!ui.Active || overUi) { p.isMap = false; return; }
+            int others = 0;
+            foreach (var kv in ptrs) if (kv.Key != id && kv.Value.isMap) others++;
+            if (others > 0 || multiUsed)
+            {
+                p.isMap = true;
+                p.inert = true;
+                if (!multiUsed)
+                {
+                    multiUsed = true;
+                    CancelSingleForMulti();
+                }
+                return;
+            }
+            p.isMap = true;
+            if (!ui.OnMapPointerDown(pos))
+            {
+                p.isMap = false;
+            }
+        }
+
+        public void Move(int id, Vector2 pos)
+        {
+            Ptr p;
+            if (!ptrs.TryGetValue(id, out p)) return;
+            p.pos = pos;
+            if (!ui.Active || p.inert || !p.isMap || multiUsed)
+            {
+                p.lastPos = pos;
+                return;
+            }
+            if (!p.dragging)
+            {
+                float dz = 12f * (Screen.height / 1080f);
+                if (dz < 8f) dz = 8f;
+                if ((pos - p.downPos).sqrMagnitude < dz * dz)
+                {
+                    p.lastPos = pos;
+                    return;
+                }
+                p.dragging = true;
+                DragCount++;
+            }
+            Vector2 delta = pos - p.lastPos;
+            p.lastPos = pos;
+            ui.OnMapPointerDrag(pos, delta);
+        }
+
+        public void Up(int id, Vector2 pos, bool canceled)
+        {
+            Ptr p;
+            if (!ptrs.TryGetValue(id, out p)) return;
+            ptrs.Remove(id);
+            if (ui.Active && p.isMap)
+            {
+                if (p.inert)
+                {
+                    ui.OnMapPointerUp(pos, true);
+                }
+                else if (p.dragging || canceled)
+                {
+                    ui.OnMapPointerUp(pos, true);
+                }
+                else
+                {
+                    float dur = Time.unscaledTime - p.downTime;
+                    Vector2 d = pos - p.downPos;
+                    float tapDist = 18f * Mathf.Max(0.6f, Screen.height / 1080f);
+                    if (dur < 0.6f && d.sqrMagnitude <= tapDist * tapDist && !IsOverUi(pos))
+                    {
+                        TapCount++;
+                        ui.OnMapTap(pos);
+                    }
+                    else
+                    {
+                        ui.OnMapPointerUp(pos, true);
+                    }
+                }
+            }
+            if (MapCount() == 0)
+            {
+                multiUsed = false;
+                pinchActive = false;
+            }
+        }
+
+        public void InjectDown(int id, Vector2 pos) { Down(id, pos); }
+        public void InjectMove(int id, Vector2 pos) { Move(id, pos); }
+        public void InjectUp(int id, Vector2 pos) { Up(id, pos, false); }
+        public void InjectCancel(int id, Vector2 pos) { Up(id, pos, true); }
+
+        // ===== per-frame
+
+        public void Tick()
+        {
+            if (InjectMode)
+            {
+                UpdatePinch();
+                return;
+            }
+            if (!ui.Active)
+            {
+                if (ptrs.Count > 0) ResetAll();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                ui.HandleBack();
+            }
+            if (Input.touchCount > 0)
+            {
+                for (int i = 0; i < Input.touchCount; i++)
+                {
+                    Touch t = Input.GetTouch(i);
+                    switch (t.phase)
+                    {
+                        case TouchPhase.Began: Down(t.fingerId, t.position); break;
+                        case TouchPhase.Moved:
+                        case TouchPhase.Stationary: Move(t.fingerId, t.position); break;
+                        case TouchPhase.Ended: Up(t.fingerId, t.position, false); break;
+                        case TouchPhase.Canceled: Up(t.fingerId, t.position, true); break;
+                    }
+                }
+            }
+            else
+            {
+                Vector2 mp = Input.mousePosition;
+                if (Input.GetMouseButtonDown(0)) Down(-1, mp);
+                else if (Input.GetMouseButton(0)) Move(-1, mp);
+                else if (Input.GetMouseButtonUp(0)) Up(-1, mp, false);
+                if (Input.GetMouseButtonDown(1)) ui.HandleRightClick();
+                float wheel = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(mp) && !AnyMapDragging())
+                {
+                    CameraController cc = ui.CameraCtrl;
+                    if (cc != null) cc.ExternalZoom(cc.ExternalOrthoSize * (1f - wheel * 0.15f), mp);
+                }
+            }
+            UpdatePinch();
+        }
+
+        private void UpdatePinch()
+        {
+            if (!ui.Active)
+            {
+                pinchActive = false;
+                return;
+            }
+            Ptr a = null, b = null;
+            foreach (var kv in ptrs)
+            {
+                Ptr p = kv.Value;
+                if (!p.isMap || p.overUi) continue;
+                if (a == null) a = p;
+                else if (b == null) { b = p; break; }
+            }
+            if (a == null || b == null)
+            {
+                pinchActive = false;
+                return;
+            }
+            if (!multiUsed)
+            {
+                multiUsed = true;
+                CancelSingleForMulti();
+            }
+            float dist = Vector2.Distance(a.pos, b.pos);
+            Vector2 mid = (a.pos + b.pos) * 0.5f;
+            if (!pinchActive)
+            {
+                pinchActive = true;
+                PinchCount++;
+                lastPinchDist = dist;
+                lastPinchMid = mid;
+                return;
+            }
+            if (dist > 10f && lastPinchDist > 10f)
+            {
+                float ratio = dist / lastPinchDist;
+                CameraController cc = ui.CameraCtrl;
+                if (cc != null)
+                {
+                    cc.ExternalZoom(cc.ExternalOrthoSize / ratio, mid);
+                    Vector2 midDelta = mid - lastPinchMid;
+                    if (midDelta.sqrMagnitude > 0.01f) cc.ExternalPan(midDelta);
+                }
+            }
+            lastPinchDist = dist;
+            lastPinchMid = mid;
+        }
+    }
+}

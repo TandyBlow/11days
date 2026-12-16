@@ -49,6 +49,21 @@ public class CameraController : MonoBehaviour
 
     public bool CinematicLocked => cinematicLocked;
 
+    // R5 统一触控：外部手势接管平移/缩放，内部鼠标触摸读取停用
+    public static bool ExternalGestureActive;
+    public float ExternalOrthoSize => mainCamera != null ? mainCamera.orthographicSize : 0f;
+    public Vector2 ExternalPosition => transform.position;
+    public void ExternalPan(Vector2 screenDelta)
+    {
+        if (mainCamera == null) return;
+        PanCamera(screenDelta);
+    }
+    public void ExternalZoom(float targetSize, Vector2? anchorScreen = null)
+    {
+        if (mainCamera == null) return;
+        ZoomCamera(targetSize, anchorScreen);
+    }
+
     /// <summary>脚本运镜期间忽略拖拽/缩放。</summary>
     public void SetCinematic(bool locked)
     {
@@ -134,6 +149,7 @@ public class CameraController : MonoBehaviour
         }
 
         if (cinematicLocked) return;
+        if (ExternalGestureActive) return;
 
         if (Input.touchCount > 0)
         {

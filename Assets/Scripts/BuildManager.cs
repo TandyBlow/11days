@@ -118,8 +118,11 @@ public class BuildManager : MonoBehaviour
 
     // R53 交互录制：非空时替代鼠标位置；默认 null，与原输入一致
     public static Vector2? r53PointerOverride;
-    private static bool R53OverUi => r53PointerOverride.HasValue ? false : GroundPicker.IsPointerOverUi();
-    private static Vector2 PointerScreen => r53PointerOverride ?? (Vector2)Input.mousePosition;
+    // R5 触控驱动：外部控制器写入指针并调用 External* 接口；规则不变，仅绕过旧键鼠读取
+    public static bool ExternalInputActive;
+    public static Vector2 ExternalPointerScreen;
+    private static bool R53OverUi => r53PointerOverride.HasValue ? false : (ExternalInputActive ? false : GroundPicker.IsPointerOverUi());
+    private static Vector2 PointerScreen => r53PointerOverride ?? (ExternalInputActive ? ExternalPointerScreen : (Vector2)Input.mousePosition);
 
     private void Awake()
     {
@@ -203,6 +206,11 @@ public class BuildManager : MonoBehaviour
     private void Update()
     {
         if (denyFlash > 0f) denyFlash -= Time.deltaTime;
+        if (ExternalInputActive)
+        {
+            UpdateHintFollow();
+            return;
+        }
         HandleUndoRedoKeys();
         if (!InteractionActive && GameManager.Instance != null
             && GameManager.Instance.CurrentState == GameState.Normal
@@ -2409,4 +2417,141 @@ public class BuildManager : MonoBehaviour
             }
         }
     }
+
+    #region R5 外部触控驱动（复用既有放置/移动/拆除逻辑）
+
+    public void ExternalSetPreviewAt(Vector2 screenPos)
+    {
+        ExternalPointerScreen = screenPos;
+        if (isInBuildMode && !isDraggingRoad) UpdateBuildPreview();
+    }
+
+    public void ExternalRotatePreview()
+    {
+        if (selectedBuilding == null) return;
+        if (!SelectedIsOrientable() && !SelectedIsStorefront()) return;
+        previewOrientation ^= 1;
+        if (SelectedIsStorefront()) previewManualOrientation = true;
+        if (previewObject != null)
+        {
+            R55Orientable po = previewObject.GetComponent<R55Orientable>();
+            if (po != null) po.SetState(previewOrientation);
+        }
+        ApplyR56PreviewState();
+    }
+
+    public void ExternalVariantPreview()
+    {
+        if (selectedBuilding == null || !SelectedIsStorefront()) return;
+        R56Storefront tmpl = SelectedStorefrontTemplate();
+        int vc = tmpl != null ? tmpl.VariantCount : 3;
+        previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+        ApplyR56PreviewState();
+    }
+
+    public bool ExternalConfirmPlacement(bool continuous)
+    {
+        if (selectedBuilding == null || !isInBuildMode) return false;
+        if (!PreviewCanBuild || previewObject == null)
+        {
+            DenyAtPreview();
+            return false;
+        }
+        Vector2Int at = previewPosition;
+        PlaceBuildingInternal(at.x, at.y, continuous, true, true);
+        return true;
+    }
+
+    public void ExternalCancelBuild()
+    {
+        if (isDraggingRoad) EndRoadDrag();
+        if (GameManager.Instance != null) GameManager.Instance.RequestEnterNormalMode();
+    }
+
+    // 整段道路一次结算：去重、逐格复用 TryPlaceRoadAt、只存档一次
+    public int ExternalCommitRoadPath(IReadOnlyList<Vector2Int> cells, out string denyReason, out int failedIndex)
+    {
+        denyReason = null;
+        failedIndex = -1;
+        if (selectedBuilding == null || !isInBuildMode || cells == null) return 0;
+        var seen = new HashSet<Vector2Int>();
+        var unique = new List<Vector2Int>();
+        foreach (Vector2Int c in cells) if (seen.Add(c)) unique.Add(c);
+        int placed = 0;
+        bool oldDrag = isDraggingRoad;
+        isDraggingRoad = false;
+        roadDragUndoPushed = false;
+        roadDragChanged = false;
+        for (int i = 0; i < unique.Count; i++)
+        {
+            Vector2Int c = unique[i];
+            if (TryPlaceRoadAt(c.x, c.y)) { placed++; continue; }
+            failedIndex = i;
+            denyReason = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+                ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(selectedBuilding, c.x, c.y)
+                : "无法铺路";
+            break;
+        }
+        if (roadDragChanged) SaveCurrentStateNow();
+        roadDragChanged = false;
+        roadDragUndoPushed = false;
+        isDraggingRoad = oldDrag;
+        if (isInBuildMode && selectedBuilding != null && previewObject != null) UpdateBuildPreview();
+        return placed;
+    }
+
+    public bool IsCarryingMoved => carried != null && (carried.targetCell.x != carried.originX || carried.targetCell.y != carried.originY);
+    public BuildingData CarriedData => carried != null && carried.instance != null ? carried.instance.GetBuildingData() : null;
+    public Vector2Int CarriedTarget => carried != null ? carried.targetCell : Vector2Int.zero;
+    public Vector2Int CarriedOrigin => carried != null ? new Vector2Int(carried.originX, carried.originY) : Vector2Int.zero;
+
+    public bool ExternalBeginCarry(BuildingInstance instance, Vector2 grabScreenPos)
+    {
+        if (!isInMoveMode || instance == null) return false;
+        if (moveHover != null && moveHover.TryGetComponent(out BuildingFade hoverFade)) hoverFade.SetHovered(false);
+        moveHover = null;
+        ExternalPointerScreen = grabScreenPos;
+        BeginCarry(instance);
+        return carried != null;
+    }
+
+    public void ExternalUpdateCarry(Vector2 screenPos)
+    {
+        ExternalPointerScreen = screenPos;
+        if (carried != null) UpdateCarryPreview();
+    }
+
+    public bool ExternalCommitCarry()
+    {
+        if (carried == null) return false;
+        CarriedBuilding c = carried;
+        bool moved = c.targetCell.x != c.originX || c.targetCell.y != c.originY;
+        if (!moved || !PreviewCanBuild) return false;
+        CommitCarry();
+        return true;
+    }
+
+    public void ExternalCancelCarry()
+    {
+        if (carried != null) CancelCarryInternal(true);
+        ExitMoveMode();
+    }
+
+    public bool ExternalDemolishBuilding(BuildingInstance instance)
+    {
+        if (instance == null || grid == null) return false;
+        PlacedObject po = ResolvePlacedObject(instance);
+        if (po == null) return false;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+            && EconomyR3.EconomyR3Runtime.Instance.IsGift(instance))
+        {
+            AudioManager.PlaySfx("error", 0.6f);
+            FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.45f, "喷泉无法拆除", new Color(1f, 0.62f, 0.5f));
+            return false;
+        }
+        Demolish(po);
+        return true;
+    }
+
+    #endregion
 }

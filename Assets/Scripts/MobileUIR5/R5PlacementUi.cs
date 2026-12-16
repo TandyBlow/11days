@@ -1,0 +1,1387 @@
+using System.Collections.Generic;
+using EconomyR3;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MobileUIR5
+{
+    public class R5PlacementUi
+    {
+        public enum Mode { None, Place, Road, Move, Demolish }
+
+        private class Chip
+        {
+            public RectTransform root;
+            public Image bg;
+            public TextMeshProUGUI label;
+            public Button btn;
+            public bool active;
+            public float width;
+        }
+
+        private R5MobileUI ui;
+        private RectTransform root;
+        private float u;
+        private float lastU = -1f;
+
+        // label bubble
+        private RectTransform labelRt;
+        private Image labelBg, labelTail;
+        private TextMeshProUGUI labelName, labelCost, labelSize;
+        private Image labelCoin, labelGrid;
+        private RectTransform reasonRt;
+        private Image reasonBg;
+        private TextMeshProUGUI reasonText;
+        private float reasonPulse;
+
+        // chips
+        private RectTransform chipsRt;
+        private readonly List<Chip> chips = new List<Chip>();
+        private Chip chipContinuous, chipExit, chipRotate, chipVariant, chipHint;
+
+        // cancel/confirm
+        private RectTransform cancelRt, confirmRt;
+        private CanvasGroup cancelGroup, confirmGroup;
+        private Button cancelBtn, confirmBtn;
+        private bool confirmInteractable;
+
+        // modal
+        private RectTransform modalRt;
+        private CanvasGroup modalGroup;
+        private TextMeshProUGUI modalTitle, modalBody;
+        private Button modalCancelBtn, modalOkBtn;
+        private float modalAnim;
+
+        // state
+        private Mode mode = Mode.None;
+        private Mode lastMode = Mode.None;
+        private bool draggingFinger;
+        private Vector2 lastPointer;
+        private bool continuousOn;
+        private float continuousPulse;
+        private string lastLabelKey = "";
+        private string labelTextCache = "";
+        private string reasonCache = "";
+        private bool roadMode;
+        private bool roadHasStart;
+        private bool roadDragging;
+        private Vector2Int roadStart;
+        private readonly List<Vector2Int> roadPath = new List<Vector2Int>();
+        private readonly List<Vector2Int> roadInvalid = new List<Vector2Int>();
+        private string roadReason = "";
+        private double roadUnitCost;
+        private int roadAffordable;
+        private bool roadAllValid;
+        private bool modalOpen;
+        private BuildingInstance demolishTarget;
+        private int demolishUid = -1;
+        private int demolishRefund;
+        private string selectedKey = "";
+        private bool prevPreviewValid;
+        private Vector2Int prevPreviewCell;
+        private string prevOverlayKey = "";
+        private bool carrying;
+        private bool overlayDirty = true;
+        private int lastDemolishCount;
+        private BuildingInstance lastCarryInstance;
+
+        public const float FingerOffsetRatio = 0.085f;
+
+        public Mode CurrentMode { get { return mode; } }
+        public bool ModalOpen { get { return modalOpen; } }
+        public bool Continuous { get { return continuousOn; } }
+        public bool Dragging { get { return draggingFinger; } }
+        public string LabelText { get { return labelTextCache; } }
+        public string ReasonText { get { return reasonCache; } }
+        public bool ConfirmInteractable { get { return confirmInteractable; } }
+        public bool ConfirmVisible { get { return confirmRt != null && confirmRt.gameObject.activeSelf; } }
+        public bool CancelVisible { get { return cancelRt != null && cancelRt.gameObject.activeSelf; } }
+        public int RoadPathCount { get { return roadPath.Count; } }
+        public double RoadPrice { get; private set; }
+        public int RemainingAffordable { get; private set; }
+        public bool IsVisible { get { return root != null && root.gameObject.activeInHierarchy; } }
+        public int DemolishUid { get { return demolishUid; } }
+        public int DemolishRefund { get { return demolishRefund; } }
+
+        public R5PlacementUi(R5MobileUI owner)
+        {
+            ui = owner;
+        }
+
+        private void EnsureRoot()
+        {
+            if (root != null) return;
+            root = R5UiKit.Stretch(ui.hudLayer, "R5Placement");
+            root.gameObject.SetActive(false);
+        }
+
+        public void Layout(R5Metrics m)
+        {
+            EnsureRoot();
+            u = m.u;
+            lastU = u;
+            for (int i = root.childCount - 1; i >= 0; i--) Object.Destroy(root.GetChild(i).gameObject);
+            chips.Clear();
+            prevOverlayKey = "";
+
+            // chips row under top HUD
+            chipsRt = R5UiKit.Rect(root, "Chips");
+            R5UiKit.Place(chipsRt, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -(Mathf.Max(0.014f * m.H, 12f * u) + 108f * u + 20f * u), 900f * u, 60f * u);
+            chipHint = MakeChip("hint", R5Colors.Paper, null, null);
+            chipContinuous = MakeChip("continuous", R5Colors.Teal, () => { continuousOn = !continuousOn; AudioManager.PlaySfx("ui_click", 0.55f); }, "ui_click");
+            chipExit = MakeChip("exit", R5Colors.Coral, () => CancelToCatalog(), "ui_click", 0.6f);
+            chipRotate = MakeChip("rotate", R5Colors.Paper, () => { if (ui.bm != null) ui.bm.ExternalRotatePreview(); AudioManager.PlaySfx("ui_click", 0.55f); }, null);
+            chipVariant = MakeChip("variant", R5Colors.Paper, () => { if (ui.bm != null) ui.bm.ExternalVariantPreview(); AudioManager.PlaySfx("ui_click", 0.55f); }, null);
+
+            // label bubble
+            labelRt = R5UiKit.Rect(root, "PlaceLabel");
+            R5UiKit.Place(labelRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, 440f * u, 104f * u);
+            labelBg = R5UiKit.Sliced(labelRt, "placement", 0.8f * u, Color.white, false);
+            Sprite tailSp = R5Sprites.Get("placement_tail");
+            if (tailSp != null)
+            {
+                RectTransform trt = R5UiKit.Rect(labelRt, "Tail");
+                R5UiKit.Place(trt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, 2f * u, 60f * 0.8f * u, 51f * 0.8f * u);
+                labelTail = R5UiKit.AddImage(trt, tailSp, Color.white, false);
+            }
+            labelName = R5UiKit.Text(labelRt, "Name", "", 34f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
+            labelName.enableWordWrapping = false;
+            labelName.enableAutoSizing = true;
+            labelName.fontSizeMin = 22f * u;
+            labelName.fontSizeMax = 34f * u;
+            labelCoin = R5UiKit.IconNamed(R5UiKit.Rect(labelRt, "Coin"), "coins", 30f * u, null);
+            labelCost = R5UiKit.Text(labelRt, "Cost", "", 34f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
+            labelCost.enableWordWrapping = false;
+            labelCost.enableAutoSizing = true;
+            labelCost.fontSizeMin = 22f * u;
+            labelCost.fontSizeMax = 34f * u;
+            labelGrid = R5UiKit.AddImage(R5UiKit.Rect(labelRt, "GridGlyph"), R5Glyphs.DiamondGrid(), R5Colors.DeepInk, false);
+            labelSize = R5UiKit.Text(labelRt, "Size", "", 28f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            labelSize.enableWordWrapping = false;
+            labelRt.gameObject.SetActive(false);
+
+            // reason chip
+            reasonRt = R5UiKit.Rect(root, "ReasonChip");
+            R5UiKit.Place(reasonRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, 240f * u, 52f * u);
+            reasonBg = R5UiKit.AddImage(reasonRt, R5Glyphs.SoftRect(1f), R5Colors.Coral, false);
+            reasonBg.type = Image.Type.Sliced;
+            reasonBg.pixelsPerUnitMultiplier = 1f / (0.9f * u);
+            reasonText = R5UiKit.Text(reasonRt, "Text", "", 26f * u, Color.white, TextAlignmentOptions.Center, false, true);
+            reasonText.rectTransform.anchorMin = Vector2.zero; reasonText.rectTransform.anchorMax = Vector2.one;
+            reasonText.rectTransform.offsetMin = new Vector2(14f * u, 0f); reasonText.rectTransform.offsetMax = new Vector2(-14f * u, 0f);
+            reasonText.enableWordWrapping = false;
+            reasonText.enableAutoSizing = true;
+            reasonText.fontSizeMin = 18f * u;
+            reasonText.fontSizeMax = 26f * u;
+            reasonRt.gameObject.SetActive(false);
+
+            // cancel / confirm circles
+            cancelRt = MakeActionCircle("Cancel", "cancel", 150f, () => OnCancelClick());
+            cancelGroup = cancelRt.GetComponent<CanvasGroup>();
+            cancelBtn = cancelRt.GetComponent<Button>();
+            confirmRt = MakeActionCircle("Confirm", "confirm", 150f, () => OnConfirmClick());
+            confirmGroup = confirmRt.GetComponent<CanvasGroup>();
+            confirmBtn = confirmRt.GetComponent<Button>();
+
+            // demolish modal
+            modalRt = R5UiKit.Stretch(root, "DemolishModal");
+            Image dim = modalRt.gameObject.AddComponent<Image>();
+            dim.color = new Color(0.04f, 0.08f, 0.2f, 0.5f);
+            dim.raycastTarget = true;
+            modalGroup = R5UiKit.Group(modalRt);
+            modalGroup.alpha = 0f;
+            modalGroup.blocksRaycasts = false;
+            modalRt.gameObject.SetActive(false);
+            // modal card is rebuilt per layout
+            modalRt.gameObject.SetActive(false);
+
+            prevOverlayKey = "";
+            selectedKey = "";
+            lastLabelKey = "";
+            RefreshChips();
+        }
+
+        private Chip MakeChip(string name, Color bgColor, System.Action onClick, string sfx, float sfxVol = 0.7f, bool interactive = true)
+        {
+            var c = new Chip();
+            c.root = R5UiKit.Rect(chipsRt, "Chip_" + name);
+            R5UiKit.Place(c.root, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 0f, 0f, 120f * u, 56f * u);
+            c.bg = R5UiKit.AddImage(c.root, R5Glyphs.SoftRect(1f), bgColor, false);
+            c.bg.type = Image.Type.Sliced;
+            c.bg.pixelsPerUnitMultiplier = 1f / (0.85f * u);
+            c.label = R5UiKit.Text(c.root, "Label", "", 25f * u, bgColor == R5Colors.Coral ? Color.white : R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            c.label.rectTransform.anchorMin = Vector2.zero; c.label.rectTransform.anchorMax = Vector2.one;
+            c.label.rectTransform.offsetMin = new Vector2(16f * u, 0f); c.label.rectTransform.offsetMax = new Vector2(-16f * u, 0f);
+            c.label.enableWordWrapping = false;
+            if (onClick != null)
+            {
+                c.btn = R5UiKit.MakeButton(c.root, onClick, sfx, sfxVol);
+                c.btn.targetGraphic = c.bg;
+            }
+            c.root.gameObject.SetActive(false);
+            chips.Add(c);
+            return c;
+        }
+
+        private RectTransform MakeActionCircle(string name, string spriteName, float visualPx, System.Action onClick)
+        {
+            RectTransform hitRt = R5UiKit.Rect(root, name);
+            float hit = (visualPx + 34f) * u;
+            hitRt.sizeDelta = new Vector2(hit, hit);
+            Button b = R5UiKit.MakeButton(hitRt, onClick, "ui_click", 0.6f);
+            RectTransform vis = R5UiKit.Stretch(hitRt, "Visual");
+            RectTransform imgRt = R5UiKit.Rect(vis, "Image");
+            imgRt.sizeDelta = new Vector2(visualPx * u, visualPx * u);
+            Image img = R5UiKit.AddImage(imgRt, R5Sprites.Get(spriteName), Color.white, false);
+            img.preserveAspect = true;
+            R5PressFx fx = hitRt.gameObject.AddComponent<R5PressFx>();
+            fx.visual = vis;
+            fx.button = b;
+            fx.pressScale = 0.94f;
+            R5UiKit.Group(hitRt).blocksRaycasts = true;
+            hitRt.gameObject.SetActive(false);
+            return hitRt;
+        }
+
+        // ============ router entry points
+
+        public bool AcceptsMapPointer()
+        {
+            return mode != Mode.None && !modalOpen;
+        }
+
+        public void OnMapDown(Vector2 screenPos)
+        {
+            lastPointer = screenPos;
+            if (mode == Mode.Place && !roadMode)
+            {
+                draggingFinger = true;
+                UpdatePlacePreview(screenPos, true);
+            }
+            else if (mode == Mode.Road)
+            {
+                draggingFinger = true;
+                roadDragging = true;
+                Vector2Int cell;
+                if (GroundCell(screenPos, out cell))
+                {
+                    roadStart = cell;
+                    roadHasStart = true;
+                    roadPath.Clear();
+                    roadPath.Add(cell);
+                    RecomputeRoadPath();
+                    overlayDirty = true;
+                }
+            }
+            else if (mode == Mode.Move)
+            {
+                draggingFinger = true;
+                if (!carrying)
+                {
+                    if (ui.bm != null)
+                    {
+                        BuildingInstance hit = ui.bm.PickBuildingAtScreen(screenPos);
+                        if (hit != null)
+                        {
+                            if (ui.bm.ExternalBeginCarry(hit, screenPos))
+                            {
+                                carrying = true;
+                                lastCarryInstance = hit;
+                                UpdateMovePreview(screenPos);
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    UpdateMovePreview(screenPos);
+                }
+            }
+        }
+
+        public void OnMapDrag(Vector2 screenPos, Vector2 delta)
+        {
+            lastPointer = screenPos;
+            if (mode == Mode.Place && !roadMode && draggingFinger)
+            {
+                UpdatePlacePreview(screenPos, true);
+            }
+            else if (mode == Mode.Road && roadDragging)
+            {
+                Vector2Int cell;
+                if (GroundCell(screenPos, out cell))
+                {
+                    ExtendRoadPath(cell);
+                    overlayDirty = true;
+                }
+            }
+            else if (mode == Mode.Move && carrying)
+            {
+                UpdateMovePreview(screenPos);
+            }
+        }
+
+        public void OnMapUp(Vector2 screenPos)
+        {
+            lastPointer = screenPos;
+            draggingFinger = false;
+            if (mode == Mode.Place && !roadMode)
+            {
+                UpdatePlacePreview(screenPos, false);
+            }
+            else if (mode == Mode.Road)
+            {
+                roadDragging = false;
+                if (roadHasStart) RecomputeRoadPath();
+                overlayDirty = true;
+            }
+            else if (mode == Mode.Move && carrying)
+            {
+                UpdateMovePreview(screenPos);
+            }
+        }
+
+        public void OnMapTap(Vector2 screenPos)
+        {
+            lastPointer = screenPos;
+            if (mode == Mode.Place && !roadMode)
+            {
+                draggingFinger = false;
+                UpdatePlacePreview(screenPos, false);
+            }
+            else if (mode == Mode.Road)
+            {
+                draggingFinger = false;
+                roadDragging = false;
+                if (roadHasStart)
+                {
+                    RecomputeRoadPath();
+                    overlayDirty = true;
+                }
+                else
+                {
+                    Vector2Int cell;
+                    if (GroundCell(screenPos, out cell))
+                    {
+                        roadStart = cell;
+                        roadHasStart = true;
+                        roadPath.Clear();
+                        roadPath.Add(cell);
+                        RecomputeRoadPath();
+                        overlayDirty = true;
+                    }
+                }
+            }
+            else if (mode == Mode.Move)
+            {
+                draggingFinger = false;
+                if (!carrying && ui.bm != null)
+                {
+                    BuildingInstance hit = ui.bm.PickBuildingAtScreen(screenPos);
+                    if (hit != null && ui.bm.ExternalBeginCarry(hit, screenPos))
+                    {
+                        carrying = true;
+                        lastCarryInstance = hit;
+                        UpdateMovePreview(screenPos);
+                    }
+                }
+            }
+            else if (mode == Mode.Demolish)
+            {
+                HandleDemolishTap(screenPos);
+            }
+        }
+
+        // ============ helpers
+
+        private bool GroundCell(Vector2 screenPos, out Vector2Int cell)
+        {
+            cell = Vector2Int.zero;
+            GridSystem grid = ui.Grid;
+            Camera cam = Camera.main;
+            if (grid == null || cam == null) return false;
+            Vector3 ground;
+            if (!GroundPicker.TryScreenToGround(cam, screenPos, out ground)) return false;
+            grid.GetXY(ground, out int x, out int y);
+            cell = new Vector2Int(x, y);
+            return true;
+        }
+
+        private Vector2 PlacePointer(Vector2 finger)
+        {
+            return new Vector2(finger.x, finger.y + FingerOffsetRatio * Screen.height);
+        }
+
+        private void UpdatePlacePreview(Vector2 fingerScreen, bool dragging)
+        {
+            if (ui.bm == null) return;
+            ui.bm.ExternalSetPreviewAt(PlacePointer(fingerScreen));
+            overlayDirty = true;
+        }
+
+        private void ExtendRoadPath(Vector2Int cell)
+        {
+            BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
+            if (data == null) return;
+            int w = Mathf.Max(1, data.width), h = Mathf.Max(1, data.height);
+            int dx = cell.x - roadStart.x, dy = cell.y - roadStart.y;
+            int nx = Mathf.RoundToInt(dx / (float)w);
+            int ny = Mathf.RoundToInt(dy / (float)h);
+            if (Mathf.Abs(nx) >= Mathf.Abs(ny)) ny = 0;
+            else nx = 0;
+            int steps = Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny));
+            roadPath.Clear();
+            roadPath.Add(roadStart);
+            for (int i = 1; i <= steps; i++)
+            {
+                int tx = roadStart.x + Mathf.RoundToInt(nx * i / (float)steps) * w;
+                int ty = roadStart.y + Mathf.RoundToInt(ny * i / (float)steps) * h;
+                var c = new Vector2Int(tx, ty);
+                if (!roadPath.Contains(c)) roadPath.Add(c);
+            }
+            RecomputeRoadPath();
+        }
+
+        private void RecomputeRoadPath()
+        {
+            roadInvalid.Clear();
+            roadReason = "";
+            roadAllValid = true;
+            RoadPrice = 0;
+            roadAffordable = 0;
+            BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
+            if (data == null || roadPath.Count == 0) return;
+            double cost = R5Data.UnitCost(data);
+            roadUnitCost = cost;
+            double funds = R5Data.Funds();
+            EconomyR3Runtime rt = EconomyR3Runtime.Instance;
+            bool r3 = R5Data.R3 && rt != null;
+            string bid = r3 ? rt.BaseId(data) : null;
+            double running = 0;
+            for (int i = 0; i < roadPath.Count; i++)
+            {
+                Vector2Int c = roadPath[i];
+                bool ok = true;
+                string why = null;
+                if (r3)
+                {
+                    if (!rt.engine.CanPlace(bid, c.x, c.y)) { ok = false; why = rt.DenyReason(data, c.x, c.y); }
+                    else if (!FreeBuildMode.Active && funds + 1e-6 < running + cost) { ok = false; why = "现金不足"; }
+                }
+                else
+                {
+                    GridSystem g = ui.Grid;
+                    if (g == null || c.x < 0 || c.y < 0 || c.x + data.width > g.width || c.y + data.height > g.height || !g.CanBuildArea(c.x, c.y, data.width, data.height))
+                    { ok = false; why = "这里无法铺路"; }
+                    else if (!FreeBuildMode.Active && GameManager.Instance != null && GameManager.Instance.money < running + cost)
+                    { ok = false; why = "现金不足"; }
+                }
+                if (ok)
+                {
+                    running += cost;
+                    roadAffordable++;
+                    RoadPrice += cost;
+                }
+                else
+                {
+                    roadAllValid = false;
+                    roadInvalid.Add(c);
+                    if (string.IsNullOrEmpty(roadReason)) roadReason = why ?? "无法铺路";
+                }
+            }
+            // 整段价格：包含非法格（按整段计），便于玩家看到总额
+            RoadPrice = roadPath.Count * cost;
+        }
+
+        private void UpdateMovePreview(Vector2 fingerScreen)
+        {
+            if (ui.bm == null) return;
+            ui.bm.ExternalUpdateCarry(fingerScreen);
+            overlayDirty = true;
+        }
+
+        private void HandleDemolishTap(Vector2 screenPos)
+        {
+            if (ui.bm == null) return;
+            BuildingInstance hit = ui.bm.PickBuildingAtScreen(screenPos);
+            if (hit == null) return;
+            int refund = R5Data.RefundFor(hit);
+            if (refund < 0)
+            {
+                AudioManager.PlaySfx("error", 0.6f);
+                ui.Toast("喷泉无法拆除");
+                return;
+            }
+            int uid = R5Data.R3 && EconomyR3Runtime.Instance != null ? EconomyR3Runtime.Instance.UidFor(hit) : -1;
+            OpenDemolishModal(hit, uid, refund);
+        }
+
+        public void OpenDemolishModal(BuildingInstance target, int uid, int refund)
+        {
+            demolishTarget = target;
+            demolishUid = uid;
+            demolishRefund = refund;
+            modalOpen = true;
+            modalAnim = 0f;
+            if (modalRt == null) return;
+            for (int i = modalRt.childCount - 1; i >= 0; i--) Object.Destroy(modalRt.GetChild(i).gameObject);
+            modalRt.gameObject.SetActive(true);
+            modalRt.SetAsLastSibling();
+            float cardW = 560f * u, cardH = 300f * u;
+            R5Card card = R5Card.Build(modalRt, "Card", 30f, u);
+            R5UiKit.Place(card.root, R5UiKit.Center, R5UiKit.Center, 0f, 0f, cardW, cardH);
+            string nm = "-";
+            if (ui.bm != null && target != null && target.GetBuildingData() != null) nm = target.GetBuildingData().buildingName;
+            else if (refund == 0 && target == null) nm = "";
+            modalTitle = R5UiKit.Text(card.root, "Title", "拆除 " + nm + "？", 38f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
+            R5UiKit.Place(modalTitle.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -44f * u, cardW - 60f * u, 56f * u);
+            modalTitle.enableWordWrapping = false;
+            modalTitle.enableAutoSizing = true; modalTitle.fontSizeMin = 24f * u; modalTitle.fontSizeMax = 38f * u;
+            modalBody = R5UiKit.Text(card.root, "Body", "预计返还 " + refund + " 金", 30f * u, R5Colors.InkSoft, TextAlignmentOptions.Center, false, false);
+            R5UiKit.Place(modalBody.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -116f * u, cardW - 60f * u, 44f * u);
+            modalBody.enableWordWrapping = false;
+
+            float bw = 200f * u, bh = 80f * u, gap = 28f * u;
+            float totalW = bw * 2f + gap;
+            RectTransform noRt = R5UiKit.Rect(card.root, "Cancel");
+            R5UiKit.Place(noRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, -(bw + gap) * 0.5f, 42f * u, bw, bh);
+            modalCancelBtn = R5UiKit.MakeButton(noRt, CloseDemolishModal, "ui_click", 0.6f);
+            Image noBg = R5UiKit.AddImage(noRt, R5Glyphs.SoftRect(1f), R5Colors.PaperShade, true);
+            noBg.type = Image.Type.Sliced; noBg.pixelsPerUnitMultiplier = 1f / (1.0f * u);
+            TextMeshProUGUI noT = R5UiKit.Text(noRt, "T", "取消", 30f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            noT.rectTransform.anchorMin = Vector2.zero; noT.rectTransform.anchorMax = Vector2.one; noT.rectTransform.offsetMin = Vector2.zero; noT.rectTransform.offsetMax = Vector2.zero;
+
+            RectTransform okRt = R5UiKit.Rect(card.root, "Confirm");
+            R5UiKit.Place(okRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, (bw + gap) * 0.5f, 42f * u, bw, bh);
+            modalOkBtn = R5UiKit.MakeButton(okRt, ConfirmDemolish, "ui_click", 0.6f);
+            Image okBg = R5UiKit.AddImage(okRt, R5Glyphs.SoftRect(1f), R5Colors.Coral, true);
+            okBg.type = Image.Type.Sliced; okBg.pixelsPerUnitMultiplier = 1f / (1.0f * u);
+            TextMeshProUGUI okT = R5UiKit.Text(okRt, "T", "确认拆除", 30f * u, Color.white, TextAlignmentOptions.Center, false, true);
+            okT.rectTransform.anchorMin = Vector2.zero; okT.rectTransform.anchorMax = Vector2.one; okT.rectTransform.offsetMin = Vector2.zero; okT.rectTransform.offsetMax = Vector2.zero;
+
+            if (uid >= 0 && ui.Grid != null) ui.overlay.ShowDemolishTarget(ui.Grid, uid);
+            AudioManager.PlaySfx("ui_click", 0.5f);
+        }
+
+        public void CloseDemolishModal()
+        {
+            if (!modalOpen) return;
+            modalOpen = false;
+            demolishTarget = null;
+            demolishUid = -1;
+            if (ui != null && ui.overlay != null && !ui.detail.IsOpen) ui.overlay.ClearPulse();
+        }
+
+        private void ConfirmDemolish()
+        {
+            if (!modalOpen) return;
+            BuildingInstance target = demolishTarget;
+            int refund = demolishRefund;
+            string nm = target != null && target.GetBuildingData() != null ? target.GetBuildingData().buildingName : "";
+            bool ok = ui.bm != null && target != null && ui.bm.ExternalDemolishBuilding(target);
+            modalOpen = false;
+            demolishTarget = null;
+            demolishUid = -1;
+            if (ui.overlay != null) ui.overlay.ClearPulse();
+            if (ok)
+            {
+                ui.Toast("已拆除 " + nm + "，返还 " + refund + " 金");
+                overlayDirty = true;
+            }
+            else
+            {
+                AudioManager.PlaySfx("error", 0.6f);
+                ui.Toast("无法拆除");
+            }
+        }
+
+        // ============ mode transitions
+
+        private void ResetRoad()
+        {
+            roadHasStart = false;
+            roadDragging = false;
+            roadPath.Clear();
+            roadInvalid.Clear();
+            roadReason = "";
+            roadAllValid = true;
+            RoadPrice = 0;
+            roadAffordable = 0;
+            prevOverlayKey = "";
+            overlayDirty = true;
+        }
+
+        private void CancelToCatalog()
+        {
+            if (modalOpen) { CloseDemolishModal(); return; }
+            if (mode == Mode.Move)
+            {
+                if (ui.bm != null) ui.bm.ExternalCancelCarry();
+                carrying = false;
+                return;
+            }
+            if (mode == Mode.Demolish)
+            {
+                if (ui.bm != null) ui.bm.ExitDemolishMode();
+                if (ui.overlay != null) ui.overlay.ClearPulse();
+                return;
+            }
+            if (mode == Mode.Place || mode == Mode.Road)
+            {
+                ResetRoad();
+                ui.CancelPlacement();
+            }
+        }
+
+        private void OnCancelClick()
+        {
+            if (modalOpen) { CloseDemolishModal(); return; }
+            if (mode == Mode.Move)
+            {
+                if (ui.bm != null) ui.bm.ExternalCancelCarry();
+                carrying = false;
+                return;
+            }
+            if (mode == Mode.Demolish)
+            {
+                if (ui.bm != null) ui.bm.ExitDemolishMode();
+                if (ui.overlay != null) ui.overlay.ClearPulse();
+                return;
+            }
+            ResetRoad();
+            ui.CancelPlacement();
+        }
+
+        private void OnConfirmClick()
+        {
+            if (modalOpen) return;
+            if (ui.bm == null) return;
+            if (mode == Mode.Place)
+            {
+                bool ok = ui.bm.ExternalConfirmPlacement(continuousOn);
+                if (!ok)
+                {
+                    reasonPulse = 0.3f;
+                    AudioManager.PlaySfx("error", 0.5f);
+                }
+                overlayDirty = true;
+            }
+            else if (mode == Mode.Road)
+            {
+                if (!roadHasStart || roadPath.Count == 0)
+                {
+                    AudioManager.PlaySfx("error", 0.4f);
+                    return;
+                }
+                if (!roadAllValid && roadAffordable == 0)
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    reasonPulse = 0.3f;
+                    return;
+                }
+                string deny; int failed;
+                var cells = new List<Vector2Int>(roadPath);
+                int placed = ui.bm.ExternalCommitRoadPath(cells, out deny, out failed);
+                if (placed > 0)
+                {
+                    AudioManager.PlaySfx("build", 0.85f);
+                    ui.Toast("已铺 " + placed + " 格道路" + (placed < cells.Count && !string.IsNullOrEmpty(deny) ? "（" + deny + "）" : ""));
+                }
+                else
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    reasonPulse = 0.3f;
+                    if (!string.IsNullOrEmpty(deny)) ui.Toast(deny);
+                }
+                ResetRoad();
+                continuousOn = true;
+            }
+            else if (mode == Mode.Move)
+            {
+                if (!carrying) return;
+                if (!ui.bm.IsCarryingMoved)
+                {
+                    ui.Toast("拖动建筑到新位置");
+                    return;
+                }
+                if (!ui.bm.PreviewCanBuild)
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    reasonPulse = 0.3f;
+                    return;
+                }
+                bool ok = ui.bm.ExternalCommitCarry();
+                if (ok)
+                {
+                    ui.Toast("已移动");
+                    lastCarryInstance = null;
+                }
+                else
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                }
+                carrying = false;
+                overlayDirty = true;
+            }
+        }
+
+        public bool HandleBack()
+        {
+            if (modalOpen) { CloseDemolishModal(); return true; }
+            if (mode == Mode.None) return false;
+            if (mode == Mode.Move && carrying)
+            {
+                if (ui.bm != null) ui.bm.ExternalCancelCarry();
+                carrying = false;
+                return true;
+            }
+            CancelToCatalog();
+            return true;
+        }
+
+        // ============ frame update
+
+        public void Tick(float dt)
+        {
+            if (root == null) return;
+            if (Mathf.Abs(lastU - ui.Meta.u) > 0.0001f) Layout(ui.Meta);
+            GameManager gm = GameManager.Instance;
+            BuildManager bm = ui.bm;
+            Mode want = Mode.None;
+            if (gm != null && bm != null && ui.Active)
+            {
+                if (gm.CurrentState == GameState.Building && bm.InBuildMode && bm.SelectedBuilding != null)
+                {
+                    bool isRoad = bm.SelectedBuilding.buildingType == BuildingType.Road;
+                    want = isRoad ? Mode.Road : Mode.Place;
+                }
+                else if (gm.CurrentState == GameState.Normal && bm.IsInMoveMode)
+                {
+                    want = Mode.Move;
+                }
+                else if (gm.CurrentState == GameState.Normal && bm.IsInDemolishMode)
+                {
+                    want = Mode.Demolish;
+                }
+            }
+            if (want != mode)
+            {
+                mode = want;
+                draggingFinger = false;
+                carrying = false;
+                roadMode = want == Mode.Road;
+                if (want != Mode.Place && want != Mode.Road) ResetRoad();
+                if (want == Mode.Place)
+                {
+                    // entering a fresh placement: keep previous continuous toggle off
+                    if (lastMode != Mode.Place) continuousOn = false;
+                }
+                if (want == Mode.None)
+                {
+                    if (bm != null && !bm.InBuildMode && ui.overlay != null) ui.overlay.ClearStatic();
+                }
+                overlayDirty = true;
+                prevOverlayKey = "";
+                lastLabelKey = "";
+                lastMode = want;
+            }
+            if (mode == Mode.Road && roadPath.Count > 0) roadMode = true;
+            bool show = (mode != Mode.None || modalOpen) && ui.HudVisible && !ui.dayIntro.Visible;
+            if (root.gameObject.activeSelf != show)
+            {
+                root.gameObject.SetActive(show);
+                if (!show) return;
+            }
+            if (!show) return;
+
+            // dragging flags from bm for move (detail-triggered move starts carrying externally)
+            if (mode == Mode.Move && bm != null) carrying = bm.IsCarrying;
+            if (mode == Mode.Place && !bm.HasPreview && draggingFinger) { }
+
+            RefreshChips();
+            RefreshActionButtons(dt);
+            RefreshLabelAndReasons(dt);
+            UpdateOverlayIfNeeded();
+            if (draggingFinger) AutoPan(dt);
+            if (modalOpen)
+            {
+                modalAnim = Mathf.MoveTowards(modalAnim, 1f, dt / 0.16f);
+                modalGroup.alpha = modalAnim;
+                modalGroup.blocksRaycasts = true;
+            }
+            else if (modalRt != null && modalRt.gameObject.activeSelf)
+            {
+                modalAnim = Mathf.MoveTowards(modalAnim, 0f, dt / 0.12f);
+                modalGroup.alpha = modalAnim;
+                if (modalAnim <= 0f)
+                {
+                    modalGroup.blocksRaycasts = false;
+                    modalRt.gameObject.SetActive(false);
+                    for (int i = modalRt.childCount - 1; i >= 0; i--) Object.Destroy(modalRt.GetChild(i).gameObject);
+                }
+            }
+            if (reasonPulse > 0f) reasonPulse -= dt;
+        }
+
+        private void AutoPan(float dt)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            var cc = cam.GetComponent<CameraController>();
+            if (cc == null) return;
+            float W = Screen.width, H = Screen.height;
+            float edgeX = 0.055f * W, edgeY = 0.055f * H;
+            Vector2 p = lastPointer;
+            float vx = 0f, vy = 0f;
+            if (p.x < edgeX) vx = 1f - Mathf.Clamp01(p.x / edgeX);
+            else if (p.x > W - edgeX) vx = -(1f - Mathf.Clamp01((W - p.x) / edgeX));
+            if (p.y < edgeY) vy = 1f - Mathf.Clamp01(p.y / edgeY);
+            else if (p.y > H - edgeY) vy = -(1f - Mathf.Clamp01((H - p.y) / edgeY));
+            if (vx == 0f && vy == 0f) return;
+            float speed = 16f * (H / 1080f) * Mathf.Clamp01(dt * 60f);
+            cc.ExternalPan(new Vector2(vx * speed, vy * speed));
+            if (mode == Mode.Place && !roadMode) UpdatePlacePreview(lastPointer, true);
+            else if (mode == Mode.Road && roadDragging)
+            {
+                Vector2Int cell;
+                if (GroundCell(lastPointer, out cell)) { ExtendRoadPath(cell); overlayDirty = true; }
+            }
+            else if (mode == Mode.Move && carrying) UpdateMovePreview(lastPointer);
+        }
+
+        private void RefreshChips()
+        {
+            if (chipsRt == null) return;
+            foreach (Chip c in chips) { c.active = false; c.root.gameObject.SetActive(false); }
+            BuildManager bm = ui.bm;
+            if (mode == Mode.Place && bm != null && bm.SelectedBuilding != null)
+            {
+                BuildingData data = bm.SelectedBuilding;
+                bool ng = R5Data.IsNgPlus();
+                int unit = Mathf.RoundToInt((float)R5Data.UnitCost(data));
+                double funds = R5Data.Funds();
+                int remain = unit > 0 ? Mathf.FloorToInt((float)((funds + 1e-6) / unit)) : 0;
+                RemainingAffordable = remain;
+                chipContinuous.active = true;
+                chipContinuous.label.text = continuousOn ? ("连续建造 · 剩余 " + remain + " 栋") : "连续建造：关";
+                chipContinuous.bg.color = continuousOn ? R5Colors.Teal : R5Colors.Paper;
+                chipContinuous.label.color = continuousOn ? Color.white : R5Colors.DeepInk;
+                chipExit.active = continuousOn;
+                chipExit.label.text = "退出";
+                bool orientable = data.prefab != null && (R55Orientable.Has(data.prefab) || R56Storefront.Has(data.prefab));
+                bool storefront = data.prefab != null && R56Storefront.Has(data.prefab);
+                chipRotate.active = orientable;
+                chipRotate.label.text = "朝向";
+                chipVariant.active = storefront;
+                chipVariant.label.text = "外观";
+            }
+            else if (mode == Mode.Road && bm != null)
+            {
+                RemainingAffordable = 0;
+                chipContinuous.active = true;
+                chipContinuous.label.text = "连续铺路 · 拖动成段";
+                chipContinuous.bg.color = R5Colors.Teal;
+                chipContinuous.label.color = Color.white;
+                chipExit.active = false;
+                chipRotate.active = false;
+                chipVariant.active = false;
+            }
+            else if (mode == Mode.Move)
+            {
+                chipHint.active = true;
+                chipHint.label.text = carrying ? "拖动到新位置，松手后确认" : "移动模式：点击建筑";
+                chipHint.bg.color = R5Colors.Paper;
+                chipHint.label.color = R5Colors.DeepInk;
+                chipExit.active = true;
+                chipExit.label.text = "退出";
+                chipContinuous.active = false; chipRotate.active = false; chipVariant.active = false;
+            }
+            else if (mode == Mode.Demolish)
+            {
+                chipHint.active = true;
+                chipHint.label.text = modalOpen ? "确认拆除？" : "拆除模式：点击建筑";
+                chipHint.bg.color = R5Colors.Paper;
+                chipHint.label.color = R5Colors.DeepInk;
+                chipExit.active = true;
+                chipExit.label.text = "退出";
+                chipContinuous.active = false; chipRotate.active = false; chipVariant.active = false;
+            }
+
+            float gap = 12f * u;
+            float total = 0f;
+            var active = new List<Chip>();
+            foreach (Chip c in chips)
+            {
+                if (!c.active) continue;
+                c.label.text = c.label.text ?? "";
+                float prefW = c.label.GetPreferredValues(c.label.text).x + 40f * u;
+                c.width = Mathf.Max(90f * u, prefW);
+                active.Add(c);
+                total += c.width;
+            }
+            if (active.Count > 1) total += gap * (active.Count - 1);
+            float x = -total * 0.5f;
+            foreach (Chip c in active)
+            {
+                if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
+                R5UiKit.Place(c.root, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, c.width, 56f * u);
+                x += c.width + gap;
+            }
+            if (chipExit.active)
+            {
+                // exit button is on the same chip (click handled by the shared handler)
+            }
+            // route click for chipExit: the chip click currently calls CancelToCatalog via MakeChip; for move/demolish exit use mode-aware exit
+        }
+
+        private void RefreshActionButtons(float dt)
+        {
+            bool showButtons = false;
+            Vector2 anchorLocal = Vector2.zero;
+            bool hasAnchor = false;
+            bool showConfirm = true;
+            confirmInteractable = false;
+
+            if (mode == Mode.Place || mode == Mode.Road)
+            {
+                GridSystem grid = ui.Grid;
+                BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
+                if (grid != null && data != null && ui.bm.HasPreview)
+                {
+                    Vector2Int cell = mode == Mode.Road && roadHasStart ? roadStart : ui.bm.PreviewCell;
+                    if (mode == Mode.Road && roadPath.Count > 0)
+                    {
+                        // bottom anchor across whole preview path? use first cell for buttons
+                    }
+                    if (FootprintAnchor(grid, cell.x, cell.y, data.width, data.height, false, out anchorLocal))
+                    {
+                        hasAnchor = true;
+                        showButtons = true;
+                    }
+                }
+                if (mode == Mode.Place)
+                {
+                    showConfirm = !draggingFinger;
+                    confirmInteractable = ui.bm != null && ui.bm.PreviewCanBuild;
+                }
+                else
+                {
+                    showConfirm = !roadDragging && roadHasStart && roadPath.Count > 0;
+                    confirmInteractable = roadHasStart && roadAllValid;
+                }
+            }
+            else if (mode == Mode.Move)
+            {
+                if (carrying)
+                {
+                    GridSystem grid = ui.Grid;
+                    BuildingData data = ui.bm.CarriedData;
+                    Vector2Int target = ui.bm.CarriedTarget;
+                    if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, data.width, data.height, false, out anchorLocal))
+                    {
+                        hasAnchor = true;
+                        showButtons = true;
+                    }
+                    showConfirm = !draggingFinger;
+                    confirmInteractable = ui.bm.IsCarryingMoved && ui.bm.PreviewCanBuild;
+                }
+            }
+
+            if (!showButtons || !hasAnchor)
+            {
+                if (cancelRt.gameObject.activeSelf) cancelRt.gameObject.SetActive(false);
+                if (confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(false);
+                return;
+            }
+            float hit = 184f * u;
+            float offset = 90f * u;
+            CancelFollow(cancelRt, cancelGroup, anchorLocal + new Vector2(-offset, -offset * 0.72f), hit, true, true);
+            if (showConfirm)
+            {
+                bool on = confirmInteractable;
+                ConfirmFollow(confirmRt, confirmGroup, anchorLocal + new Vector2(offset, -offset * 0.72f), hit, on);
+                if (!confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(true);
+            }
+            else if (confirmRt.gameObject.activeSelf)
+            {
+                confirmRt.gameObject.SetActive(false);
+            }
+        }
+
+        private void CancelFollow(RectTransform rt, CanvasGroup cg, Vector2 local, float hit, bool visible, bool interactable)
+        {
+            if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
+            Vector2 p = ClampToBounds(local, hit);
+            R5UiKit.Place(rt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, p.x - hit * 0.5f, p.y - hit * 0.5f, hit, hit);
+            cg.alpha = 1f;
+            cg.blocksRaycasts = true;
+        }
+
+        private void ConfirmFollow(RectTransform rt, CanvasGroup cg, Vector2 local, float hit, bool valid)
+        {
+            Vector2 p = ClampToBounds(local, hit);
+            R5UiKit.Place(rt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, p.x - hit * 0.5f, p.y - hit * 0.5f, hit, hit);
+            cg.alpha = valid ? 1f : 0.5f;
+            cg.blocksRaycasts = true;
+        }
+
+        private Vector2 ClampToBounds(Vector2 p, float hit)
+        {
+            float half = hit * 0.5f;
+            float minX = half + 6f * u, maxX = ui.Meta.W - half - 6f * u;
+            float minY = half + 6f * u, maxY = ui.Meta.H - half - 6f * u;
+            return new Vector2(Mathf.Clamp(p.x, minX, maxX), Mathf.Clamp(p.y, minY, maxY));
+        }
+
+        // anchor: footprint top-center (top=true) or bottom-center (top=false) in safeRoot bottom-left coords
+        private bool FootprintAnchor(GridSystem grid, int x, int y, int w, int h, bool top, out Vector2 local)
+        {
+            local = Vector2.zero;
+            Vector3 p0 = grid.GetWorldPosition(x, y);
+            Vector3 ex = grid.GetWorldPosition(x + 1, y) - p0;
+            Vector3 ey = grid.GetWorldPosition(x, y + 1) - p0;
+            Vector3 c0 = p0;
+            Vector3 c1 = p0 + ex * w;
+            Vector3 c2 = p0 + ex * w + ey * h;
+            Vector3 c3 = p0 + ey * h;
+            Vector2 l0, l1, l2, l3;
+            if (!WorldToSafe(c0, out l0) || !WorldToSafe(c1, out l1) || !WorldToSafe(c2, out l2) || !WorldToSafe(c3, out l3)) return false;
+            float meanX = (l0.x + l1.x + l2.x + l3.x) * 0.25f;
+            float minY = Mathf.Min(Mathf.Min(l0.y, l1.y), Mathf.Min(l2.y, l3.y));
+            float maxY = Mathf.Max(Mathf.Max(l0.y, l1.y), Mathf.Max(l2.y, l3.y));
+            local = new Vector2(meanX, top ? maxY : minY);
+            return true;
+        }
+
+        private bool WorldToSafe(Vector3 world, out Vector2 local)
+        {
+            local = Vector2.zero;
+            Camera cam = Camera.main;
+            if (cam == null) return false;
+            Vector3 sp = cam.WorldToScreenPoint(world);
+            if (sp.z < -1f) return false;
+            return ui.ScreenToSafe(sp, out local);
+        }
+
+        private void RefreshLabelAndReasons(float dt)
+        {
+            bool showLabel = false;
+            string name = "", cost = "", size = "";
+            bool invalid = false;
+            string reason = "";
+            Vector2 anchorTop = Vector2.zero;
+            bool hasTop = false;
+            Color costColor = R5Colors.DeepInk;
+
+            if (mode == Mode.Place && ui.bm != null && ui.bm.SelectedBuilding != null)
+            {
+                BuildingData data = ui.bm.SelectedBuilding;
+                var grid = ui.Grid;
+                if (grid != null && ui.bm.HasPreview)
+                {
+                    Vector2Int cell = ui.bm.PreviewCell;
+                    if (FootprintAnchor(grid, cell.x, cell.y, data.width, data.height, true, out anchorTop))
+                    {
+                        hasTop = true;
+                        showLabel = true;
+                        name = data.buildingName;
+                        int unit = Mathf.RoundToInt((float)R5Data.UnitCost(data));
+                        cost = unit.ToString();
+                        size = data.width + "×" + data.height;
+                        invalid = !ui.bm.PreviewCanBuild;
+                        reason = invalid ? (ui.bm.PreviewDenyReason ?? "无法建造") : "";
+                        if (continuousOn && !invalid) reason = "";
+                        if (!invalid && (data.buildingType == BuildingType.Residential || data.buildingType == BuildingType.Commercial))
+                        {
+                            string warn = RoadAccessWarning(cell, data);
+                            if (!string.IsNullOrEmpty(warn)) { reason = warn; }
+                        }
+                        if (invalid) costColor = R5Colors.Coral;
+                    }
+                }
+            }
+            else if (mode == Mode.Road && ui.bm != null && ui.bm.SelectedBuilding != null)
+            {
+                BuildingData data = ui.bm.SelectedBuilding;
+                var grid = ui.Grid;
+                if (grid != null && roadHasStart && roadPath.Count > 0)
+                {
+                    Vector2Int c0 = roadPath[0];
+                    Vector2Int c1 = roadPath[roadPath.Count - 1];
+                    Vector2 a, b;
+                    if (FootprintAnchor(grid, c0.x, c0.y, data.width, data.height, true, out a) && FootprintAnchor(grid, c1.x, c1.y, data.width, data.height, true, out b))
+                    {
+                        anchorTop = new Vector2((a.x + b.x) * 0.5f, Mathf.Max(a.y, b.y));
+                        hasTop = true;
+                        showLabel = true;
+                        name = "道路";
+                        cost = R5Fmt.Num(RoadPrice);
+                        size = roadPath.Count + " 格";
+                        invalid = !roadAllValid;
+                        reason = invalid ? roadReason : "";
+                        if (invalid) costColor = R5Colors.Coral;
+                    }
+                }
+                else if (grid != null && ui.bm.HasPreview)
+                {
+                    Vector2Int cell = ui.bm.PreviewCell;
+                    if (FootprintAnchor(grid, cell.x, cell.y, data.width, data.height, true, out anchorTop))
+                    {
+                        hasTop = true;
+                        showLabel = RoadHasPreview() || draggingFinger;
+                        name = "道路";
+                        cost = R5Fmt.Num(R5Data.UnitCost(data));
+                        size = data.width + "×" + data.height;
+                        invalid = !ui.bm.PreviewCanBuild;
+                        reason = invalid ? (ui.bm.PreviewDenyReason ?? "无法铺设") : "";
+                        if (invalid) costColor = R5Colors.Coral;
+                    }
+                }
+            }
+            else if (mode == Mode.Move && carrying && ui.bm != null)
+            {
+                BuildingData data = ui.bm.CarriedData;
+                var grid = ui.Grid;
+                Vector2Int target = ui.bm.CarriedTarget;
+                if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, data.width, data.height, true, out anchorTop))
+                {
+                    hasTop = true;
+                    showLabel = true;
+                    name = data.buildingName;
+                    cost = "";
+                    size = data.width + "×" + data.height;
+                    invalid = !ui.bm.PreviewCanBuild;
+                    reason = invalid ? (ui.bm.PreviewDenyReason ?? "无法移动") : "";
+                    if (invalid) costColor = R5Colors.Coral;
+                }
+            }
+
+            if (!showLabel || !hasTop)
+            {
+                if (labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(false);
+                if (reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(false);
+                return;
+            }
+            if (!labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(true);
+
+            float padL = 40f * u, padR = 36f * u;
+            float contentH = 104f * u;
+            float nameMaxW = 220f * u;
+            if (labelName.text != name) labelName.text = name;
+            Vector2 namePref = labelName.GetPreferredValues(name);
+            float nameW = Mathf.Min(nameMaxW, Mathf.Max(40f * u, namePref.x + 4f * u));
+            labelName.rectTransform.sizeDelta = new Vector2(nameW, 48f * u);
+            bool showCost = !string.IsNullOrEmpty(cost);
+            float x = padL;
+            R5UiKit.Place(labelName.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, nameW, 48f * u);
+            x += nameW + 12f * u;
+            if (showCost)
+            {
+                if (!labelCoin.gameObject.activeSelf) labelCoin.gameObject.SetActive(true);
+                float coinH = 30f * u;
+                float coinW = labelCoin.rectTransform.sizeDelta.x;
+                R5UiKit.Place(labelCoin.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, coinW, coinH);
+                x += coinW + 2f * u;
+                if (labelCost.text != cost) labelCost.text = cost;
+                labelCost.color = costColor;
+                float costW = Mathf.Max(30f * u, labelCost.GetPreferredValues(cost).x + 6f * u);
+                R5UiKit.Place(labelCost.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, costW, 48f * u);
+                x += costW + 14f * u;
+            }
+            else
+            {
+                if (labelCoin.gameObject.activeSelf) labelCoin.gameObject.SetActive(false);
+                if (labelCost.gameObject.activeSelf) labelCost.gameObject.SetActive(false);
+            }
+            // grid glyph + size
+            float glyphW = 26f * u;
+            if (!string.IsNullOrEmpty(size))
+            {
+                if (!labelGrid.gameObject.activeSelf) labelGrid.gameObject.SetActive(true);
+                R5UiKit.Place((RectTransform)labelGrid.transform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, glyphW, glyphW);
+                x += glyphW + 4f * u;
+                if (labelSize.text != size) labelSize.text = size;
+                float sizeW = Mathf.Max(30f * u, labelSize.GetPreferredValues(size).x + 6f * u);
+                R5UiKit.Place(labelSize.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, sizeW, 40f * u);
+                x += sizeW;
+            }
+            else
+            {
+                if (labelGrid.gameObject.activeSelf) labelGrid.gameObject.SetActive(false);
+                if (labelSize.gameObject.activeSelf) labelSize.gameObject.SetActive(false);
+            }
+            float labelW = Mathf.Clamp(x + padR, 300f * u, ui.Meta.W - 24f * u);
+            labelTextCache = name + " " + cost + " " + size;
+            labelRt.sizeDelta = new Vector2(labelW, contentH);
+            float lx = Mathf.Clamp(anchorTop.x - labelW * 0.5f, 10f * u, ui.Meta.W - labelW - 10f * u);
+            float ly = Mathf.Clamp(anchorTop.y + 18f * u, 10f * u, ui.Meta.H - contentH - 10f * u);
+            labelRt.anchoredPosition = new Vector2(lx, ly);
+
+            // reason chip
+            reasonCache = reason;
+            if (!string.IsNullOrEmpty(reason))
+            {
+                if (!reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(true);
+                if (reasonText.text != reason) reasonText.text = reason;
+                float rw = Mathf.Min(ui.Meta.W - 40f * u, reasonText.GetPreferredValues(reason).x + 56f * u);
+                reasonRt.sizeDelta = new Vector2(rw, 52f * u);
+                float rx = Mathf.Clamp(anchorTop.x - rw * 0.5f, 10f * u, ui.Meta.W - rw - 10f * u);
+                float ry = Mathf.Clamp(anchorTop.y - 54f * u, 10f * u, ui.Meta.H - 60f * u);
+                reasonRt.anchoredPosition = new Vector2(rx, ry);
+                float pulse = reasonPulse > 0f ? 1f + 0.06f * Mathf.Sin((0.3f - reasonPulse) / 0.3f * Mathf.PI * 3f) : 1f;
+                reasonRt.localScale = new Vector3(pulse, pulse, 1f);
+                bool warnOnly = !invalid;
+                reasonBg.color = warnOnly ? R5Colors.Amber : R5Colors.Coral;
+                reasonText.color = warnOnly ? R5Colors.DeepInk : Color.white;
+            }
+            else if (reasonRt.gameObject.activeSelf)
+            {
+                reasonRt.gameObject.SetActive(false);
+            }
+        }
+
+        private bool RoadHasPreview()
+        {
+            return roadHasStart;
+        }
+
+        private string RoadAccessWarning(Vector2Int cell, BuildingData data)
+        {
+            if (!R5Data.R3) return "";
+            ER3Engine e = R5Data.Engine;
+            if (e == null) return "";
+            int w = data.width, h = data.height;
+            // 沿占地外缘检查是否有连通喷泉根节点的道路格
+            for (int x = cell.x - 1; x <= cell.x + w; x++)
+            {
+                for (int y = cell.y - 1; y <= cell.y + h; y++)
+                {
+                    bool edge = x == cell.x - 1 || x == cell.x + w || y == cell.y - 1 || y == cell.y + h;
+                    if (!edge) continue;
+                    if (x < 0 || y < 0 || x >= e.w || y >= e.h) continue;
+                    int i = y * e.w + x;
+                    if (e.inRoot != null && i < e.inRoot.Length && e.inRoot[i]) return "";
+                }
+            }
+            return "未接路网：建成后不会营业（仍可放置）";
+        }
+
+        private void UpdateOverlayIfNeeded()
+        {
+            if (ui.overlay == null) return;
+            GridSystem grid = ui.Grid;
+            if (mode == Mode.Place && ui.bm != null && ui.bm.SelectedBuilding != null && grid != null)
+            {
+                Vector2Int cell = ui.bm.PreviewCell;
+                bool valid = ui.bm.PreviewCanBuild;
+                bool has = ui.bm.HasPreview;
+                string key = "p" + cell.x + "," + cell.y + "|" + valid + "|" + has;
+                if (key != prevOverlayKey)
+                {
+                    prevOverlayKey = key;
+                    if (has) ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, false, null, null, true);
+                    else ui.overlay.ClearStatic();
+                }
+            }
+            else if (mode == Mode.Road && ui.bm != null && ui.bm.SelectedBuilding != null && grid != null)
+            {
+                if (roadHasStart && roadPath.Count > 0)
+                {
+                    string key = "r" + roadPath.Count + "|" + roadPath[roadPath.Count - 1].x + "," + roadPath[roadPath.Count - 1].y + "|" + roadAllValid + "|" + roadInvalid.Count;
+                    if (key != prevOverlayKey)
+                    {
+                        prevOverlayKey = key;
+                        ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, roadStart, roadAllValid, true, roadPath, roadInvalid, false);
+                    }
+                }
+                else if (ui.bm.HasPreview)
+                {
+                    Vector2Int cell = ui.bm.PreviewCell;
+                    bool valid = ui.bm.PreviewCanBuild;
+                    string key = "rp" + cell.x + "," + cell.y + "|" + valid;
+                    if (key != prevOverlayKey)
+                    {
+                        prevOverlayKey = key;
+                        ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, true, null, null, false);
+                    }
+                }
+                else if (prevOverlayKey != "clear")
+                {
+                    prevOverlayKey = "clear";
+                    ui.overlay.ClearStatic();
+                }
+            }
+            else if (mode == Mode.Move && carrying && ui.bm != null && grid != null)
+            {
+                BuildingData data = ui.bm.CarriedData;
+                if (data == null) return;
+                Vector2Int t = ui.bm.CarriedTarget;
+                bool valid = ui.bm.PreviewCanBuild;
+                string key = "m" + t.x + "," + t.y + "|" + valid;
+                if (key != prevOverlayKey)
+                {
+                    prevOverlayKey = key;
+                    ui.overlay.ShowMoveTarget(grid, t.x, t.y, data.width, data.height, valid);
+                }
+            }
+            else if (mode == Mode.Move && !carrying && prevOverlayKey != "clear")
+            {
+                prevOverlayKey = "clear";
+                ui.overlay.ClearStatic();
+            }
+            else if (mode == Mode.Demolish)
+            {
+                if (!modalOpen && prevOverlayKey != "clear") { prevOverlayKey = "clear"; ui.overlay.ClearStatic(); }
+            }
+            else if (mode == Mode.None && prevOverlayKey != "" && prevOverlayKey != "clear")
+            {
+                prevOverlayKey = "clear";
+                ui.overlay.ClearStatic();
+            }
+        }
+
+        // automation accessors (safe-local coordinates)
+        public bool TryGetActionCenterSafe(string which, out Vector2 c)
+        {
+            RectTransform rt = which == "confirm" ? confirmRt : (which == "cancel" ? cancelRt : null);
+            return ui.RectCenterSafe(rt, out c);
+        }
+
+        public bool TryGetChipCenterSafe(string name, out Vector2 c)
+        {
+            c = Vector2.zero;
+            for (int i = 0; i < chips.Count; i++)
+            {
+                if (chips[i].root != null && chips[i].root.name == "Chip_" + name && chips[i].root.gameObject.activeSelf)
+                    return ui.RectCenterSafe(chips[i].root, out c);
+            }
+            return false;
+        }
+
+        public bool TryGetModalCenterSafe(bool confirm, out Vector2 c)
+        {
+            c = Vector2.zero;
+            if (modalRt == null) return false;
+            Transform card = modalRt.Find("Card");
+            if (card == null) return false;
+            Transform t = card.Find(confirm ? "Confirm" : "Cancel");
+            return t != null && ui.RectCenterSafe(t as RectTransform, out c);
+        }
+
+        public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
+        {
+            if (root == null || !root.gameObject.activeInHierarchy) return;
+            if (labelRt != null && labelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.label", labelRt, space);
+            if (reasonRt != null && reasonRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.reason", reasonRt, space);
+            if (cancelRt != null && cancelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.cancel", cancelRt, space);
+            if (confirmRt != null && confirmRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.confirm", confirmRt, space);
+            foreach (Chip c in chips) if (c.active && c.root.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.chip." + c.root.name, c.root, space);
+            if (modalRt != null && modalRt.gameObject.activeSelf)
+            {
+                Transform card = modalRt.Find("Card");
+                if (card != null) R5Catalog.AddBounds(outList, "placement.modal", (RectTransform)card, space);
+            }
+        }
+    }
+}
