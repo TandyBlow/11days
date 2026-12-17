@@ -230,7 +230,9 @@ def main():
     dc_files = []
     dc_src = V / "daycycle" / "daycycle"
     if dc_src.exists():
-        for f in sorted(dc_src.glob("*.jpg")):
+        for f in sorted(dc_src.iterdir()):
+            if f.suffix.lower() not in (".jpg", ".png"):
+                continue
             shutil.copy2(f, dirs["05_真实触发与日推进"] / f.name)
             dc_files.append(f.name)
 
@@ -384,7 +386,7 @@ video{width:100%;border-radius:8px;background:#000}
     # 1 videos
     h.append('<section id="videos"><h2>1. 三段成片（1080p / 30fps / 真实游戏混音 AAC 48kHz）</h2>')
     h.append('<p>录制方式：正式 Windows Player 内 <code>FlashbackR6Harness</code> 场景，<code>AudioListener</code> 的 <code>OnAudioFilterRead</code> 采集最终混音（含被压低的原游戏音乐/环境声），'
-             '相机渲染到 1920×1080 RT 逐帧采 30fps，按时间戳与音轨对齐封装。<span class="tag">调试参数直达</span>（<code>-fbR6scenario video</code>，走同一 <code>FlashbackR6Runtime.TryShow → FlashbackR6Player</code> 路径）。</p><div class="g3">')
+             '相机渲染到 1920×1080 RT 逐帧采集（实机约 22fps，按时间戳补帧到 30fps CFR），再与音轨对齐封装。<span class="tag">调试参数直达</span>（<code>-fbR6scenario video</code>，走同一 <code>FlashbackR6Runtime.TryShow → FlashbackR6Player</code> 路径）。</p><div class="g3">')
     poster_map = {"video_d4": "poster_d4.jpg", "video_d6": "poster_d6.jpg", "video_d8": "poster_d8.jpg"}
     for info in vids:
         mp4 = Path(info["out"]).name
@@ -454,7 +456,7 @@ video{width:100%;border-radius:8px;background:#000}
     h.append('<section id="trigger"><h2>5. 真实换日触发（SampleScene，<code>GameManager.SkipCurrentDay → DayTransitionCoroutine</code>）</h2>')
     h.append('<p><span class="tag">桌面模拟</span>在 SampleScene 中由 <code>daycycle</code> 场景调用 <code>GameManager.SkipCurrentDay()</code> 触发真实换日协程：镜头移动 1.5s + 黑幕 1.0s → 新闪回 → '
              '结算日推进 + 存盘。逐日核对：进行中 <code>CurrentState=Transitioning</code>、<code>Time.timeScale=0</code>、<code>AudioManager.FlashbackDuckFactor</code> 压低、<code>day</code> 未提前 +1、世界隐藏、重复触发被忽略；'
-             '结束后 <code>day+1</code>、资金/货物不变、时间倍率与音量复原、存档写入新日期。</p><div class="g3">')
+             '结束后 <code>day+1</code>、资金/货物不变、时间倍率与音量复原、存档写入新日期；并核对叠加相机 <code>enabled</code> 及 <code>ScreenCapture</code> 实屏抓帧（非 RT）。</p><div class="g3">')
     for fn in dc_files:
         h.append('<figure><a href="05_真实触发与日推进/%s"><img src="05_真实触发与日推进/%s"></a><figcaption>%s</figcaption></figure>' % (esc(fn), esc(fn), esc(fn)))
     h.append('</div>')
