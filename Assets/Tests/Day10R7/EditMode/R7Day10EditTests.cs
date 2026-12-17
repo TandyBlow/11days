@@ -99,6 +99,46 @@ public class R7Day10EditTests
     }
 
     [Test]
+    public void EdgeTestSnapshotsClassifyOutcomesAndEndings()
+    {
+        var empty = new Simulation(Load("test_empty_zero_pop"), Cfg(1000));
+        empty.Run(); empty.FinalizeResult();
+        Assert.AreEqual("empty", empty.result.summary.outcome);
+        Assert.AreEqual("none", empty.result.summary.ending);
+
+        var noRoad = new Simulation(Load("test_blocked_no_road"), Cfg(1000));
+        noRoad.Run(); noRoad.FinalizeResult();
+        Assert.AreEqual("blocked", noRoad.result.summary.outcome);
+        Assert.AreEqual("none", noRoad.result.summary.ending);
+
+        var entry = new Simulation(Load("test_entry_blocked"), Cfg(1000));
+        entry.Run(); entry.FinalizeResult();
+        Assert.AreEqual("blocked", entry.result.summary.outcome);
+        Assert.AreEqual("none", entry.result.summary.ending);
+        Assert.GreaterOrEqual(entry.result.summary.blockedHouses, 1);
+
+        var zero = new Simulation(Load("test_zero_defense"), Cfg(1000));
+        zero.Run(); zero.FinalizeResult();
+        Assert.AreEqual("defeat", zero.result.summary.outcome);
+        Assert.AreEqual("bad", zero.result.summary.ending);
+        Assert.AreEqual("bad", zero.result.summary.r6LegacyEnding);
+
+        var heart = new Simulation(Load("test_ngplus_heart_management"), Cfg(1000, true, "r6"));
+        heart.Run(); heart.FinalizeResult();
+        Assert.AreEqual("victory", heart.result.summary.outcome);
+        Assert.AreEqual("true", heart.result.summary.ending);
+        Assert.AreEqual("true", heart.result.summary.r6LegacyEnding);
+
+        Day10Config shortCfg = Cfg(1000);
+        shortCfg.maxDurationSeconds = 5.0;
+        var to = new Simulation(Load("formal_natural_full9"), shortCfg);
+        to.Run(); to.FinalizeResult();
+        Assert.AreEqual("timeout", to.result.summary.outcome);
+        Assert.AreEqual("none", to.result.summary.ending);
+        Assert.AreEqual(5.0, to.result.summary.durationSeconds, 1e-6);
+    }
+
+    [Test]
     public void R6SchemeEndingMatchesLegacyOnAllFormalFixtures()
     {
         foreach (string name in FormalFixtures)
