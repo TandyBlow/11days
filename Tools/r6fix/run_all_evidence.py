@@ -120,7 +120,13 @@ def tutorial_stage(args):
 
 def regression_stage(args):
     scen("reg_r5_touch", "r5_touch", fresh=True, timeout=420, width=1920, height=1080)
-    scen("reg_r6_freebuild_check", "r6_freebuild_check", fresh=True, extra=["-freebuild"], timeout=300)
+    save_fb = os.path.join(SAVES, "save_freebuild_check")
+    if os.path.isdir(save_fb):
+        shutil.rmtree(save_fb)
+    os.makedirs(save_fb)
+    shutil.copyfile(os.path.join(ROOT, "_r6verify", "fixtures", "r59_save", "freebuild_layout.json"),
+                    os.path.join(save_fb, "freebuild_layout.json"))
+    scen("reg_r6_freebuild_check", "r6_freebuild_check", save=save_fb, extra=["-freebuild"], timeout=300)
     scen("reg_r6_freebuild_probe", "r6_freebuild_probe", fresh=True, extra=["-freebuild"], timeout=300)
     save_skin = os.path.join(SAVES, "save_skin")
     scen("reg_r6_skin_save", "r6_skin_save", fresh=True, save=save_skin, timeout=360)
@@ -138,9 +144,9 @@ def regression_stage(args):
 def tests_stage(args):
     t = os.path.join(HERE, "run_unity_tests.py")
     run([t, "--no-mutex", "--platform", "EditMode", "--name", "r6fix_editmode"], "tests EditMode all", allow_fail=True)
-    run([t, "--no-mutex", "--platform", "EditMode", "--asm", "Tests.EditMode.EconomyR3", "--name", "r6fix_editmode_er3"], "tests EditMode EconomyR3", allow_fail=True)
+    run([t, "--no-mutex", "--platform", "EditMode", "--asm", "Tests.EconomyR3.EditMode", "--name", "r6fix_editmode_er3"], "tests EditMode EconomyR3", allow_fail=True)
     run([t, "--no-mutex", "--platform", "PlayMode", "--name", "r6fix_playmode"], "tests PlayMode all", allow_fail=True)
-    run([t, "--no-mutex", "--platform", "PlayMode", "--asm", "Tests.PlayMode.EconomyR3", "--name", "r6fix_playmode_er3"], "tests PlayMode EconomyR3", allow_fail=True)
+    run([t, "--no-mutex", "--platform", "PlayMode", "--asm", "Tests.EconomyR3.PlayMode", "--name", "r6fix_playmode_er3"], "tests PlayMode EconomyR3", allow_fail=True)
 
 
 def main():

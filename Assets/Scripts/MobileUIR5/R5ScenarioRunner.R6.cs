@@ -290,8 +290,9 @@ namespace MobileUIR5
                     yield return WaitReal(0.3f);
                 }
             }
-            // invalid preview over the fountain
-            Vector2 fcell = CellPx(fountain.x + fountain.w / 2, fountain.y + fountain.h / 2);
+            // invalid preview over the fountain interior
+            Vector2Int interior = FountainZone.InteriorCells[0];
+            Vector2 fcell = CellPx(interior.x, interior.y);
             ui.bm.ExternalSetPreviewAt(fcell);
             yield return WaitReal(0.35f);
             Check("r6 invalid preview denied " + skinId, !ui.bm.PreviewCanBuild && !string.IsNullOrEmpty(ui.bm.PreviewDenyReason),
@@ -1071,7 +1072,8 @@ namespace MobileUIR5
                 Vector2 rc;
                 if (ui.placement.TryGetChipCenterSafe("rotate", out rc)) { ClickSafe("sweep-rotate-" + skinId, rc); yield return WaitReal(0.3f); }
             }
-            Vector2 fcell = CellPx(f.x + f.w / 2, f.y + f.h / 2);
+            Vector2Int interior = FountainZone.InteriorCells[0];
+            Vector2 fcell = CellPx(interior.x, interior.y);
             yield return R6TouchTap(pointerId, fcell - fingerOff);
             bool inv = ui.bm.HasPreview && !ui.bm.PreviewCanBuild && !string.IsNullOrEmpty(ui.placement.ReasonText)
                 && !ui.placement.ConfirmInteractable;

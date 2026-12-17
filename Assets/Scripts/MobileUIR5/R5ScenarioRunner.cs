@@ -1430,7 +1430,8 @@ namespace MobileUIR5
                 ClickSafe("card2-" + selId, cardC);
                 yield return WaitReal(0.5f);
                 Check("second placement entered", ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
-                Vector2 fcell = CellPx(f.x + f.w / 2, f.y + f.h / 2);
+                Vector2Int interior = FountainZone.InteriorCells[0];
+                Vector2 fcell = CellPx(interior.x, interior.y);
                 ui.touch.InjectDown(12, fcell - new Vector2(0f, fingerOff)); yield return null;
                 ui.touch.InjectUp(12, fcell - new Vector2(0f, fingerOff));
                 yield return WaitReal(0.4f);
