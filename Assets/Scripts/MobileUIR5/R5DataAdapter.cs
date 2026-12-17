@@ -259,6 +259,13 @@ namespace MobileUIR5
                 if (d.name == "fountain" || d.name == "Decoration_02" || d.name == "heart_of_sea") continue;
                 string c = LegacyCat(d.buildingType);
                 if (c != cat) continue;
+                string effect = "";
+                if (d.name.StartsWith("r61_") && d.prefab != null)
+                {
+                    R61Decoration dec = d.prefab.GetComponent<R61Decoration>();
+                    if (dec != null)
+                        effect = "装饰 · " + dec.groupCn + (dec.autotile ? " · 相邻同类自动拼接" : dec.swapFootprint ? " · R 切轴" : " · 自由摆放");
+                }
                 bool unlocked = free || (UnlockManager.Instance != null && UnlockManager.Instance.IsUnlocked(d.name));
                 var it = new R5CatalogItem
                 {
@@ -274,7 +281,7 @@ namespace MobileUIR5
                     lockReason = unlocked ? null : (d.newGamePlusOnly ? "二周目解锁" : "第 " + d.unlockDay + " 日解锁"),
                     affordable = unlocked && (free || GameManager.Instance == null || GameManager.Instance.money >= d.cost),
                     trueEligible = false,
-                    effectText = "",
+                    effectText = effect,
                 };
                 list.Add(it);
             }

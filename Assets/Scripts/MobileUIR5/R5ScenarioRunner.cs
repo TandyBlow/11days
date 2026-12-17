@@ -115,6 +115,8 @@ namespace MobileUIR5
                 case "r6_skin_sweep": body = RunR6SkinSweep(); break;
                 case "r6_perf": body = RunR6Perf(); break;
                 case "r6_daycycle": body = RunR6DayCycle(); break;
+                case "r61_check": body = RunR61Check(); break;
+                case "r61_place": body = RunR61Place(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

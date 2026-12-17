@@ -309,6 +309,8 @@ public class BuildManager : MonoBehaviour
             bool right = previewOrientation == 0 ? tmpl.SourceEntranceRight : !tmpl.SourceEntranceRight;
             return "R 朝向 · 入口：" + (right ? "右" : "左");
         }
+        if (tmpl != null && tmpl.r61Mode)
+            return tmpl.r61Autotile ? "R 切换孤立段方向（横/纵）" : "R 切换朝向/切轴";
         string prefix = tmpl != null ? tmpl.spritePrefix : "";
         string label = R56Storefront.VariantLabel(prefix, previewVariant);
         return "R 朝向 · V 外观（" + label + "）";
@@ -2574,6 +2576,7 @@ public class BuildManager : MonoBehaviour
             if (po != null) po.SetState(previewOrientation);
         }
         ApplyR56PreviewState();
+        UpdateBuildPreview();
     }
 
     public void ExternalVariantPreview()

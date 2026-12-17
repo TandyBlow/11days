@@ -132,12 +132,17 @@ public static class BuildTool
 
     public static void ScheduleBuildR59() => Schedule(BuildWindowsR59);
 
+    // Round 61 装饰扩充构建：-freebuild -r61 启动，存档自动隔离，带 F6 网格审计叠加
+    public static void BuildWindowsR61() => BuildWindowsTo("Builds/Windows_R61", false, false, new[] { "TOWN_AUDIT_OVERLAY" });
+
+    public static void ScheduleBuildR61() => Schedule(BuildWindowsR61);
+
     private static void BuildWindowsTo(string outputDir, bool development = false, bool includeGallery = false, string[] extraDefines = null)
     {
         System.IO.File.WriteAllText(ReportPath, "started " + System.DateTime.Now + "\n");
         // 清掉试玩注入残留，避免把 R54 资产烘进正式资源
         BuildingDatabase db = AssetDatabase.LoadAssetAtPath<BuildingDatabase>("Assets/Resources/BuildingDatabase.asset");
-        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56") || b.name.StartsWith("r57") || b.name.StartsWith("r58") || b.name.StartsWith("r59") || b.name.StartsWith("r60"))))
+        if (db != null && db.allBuildings.Exists(b => b != null && (b.name.StartsWith("r54") || b.name.StartsWith("r53") || b.name.StartsWith("r55") || b.name.StartsWith("r56") || b.name.StartsWith("r57") || b.name.StartsWith("r58") || b.name.StartsWith("r59") || b.name.StartsWith("r60") || b.name.StartsWith("r61"))))
         {
             Resources.UnloadAsset(db);
             AssetDatabase.ImportAsset("Assets/Resources/BuildingDatabase.asset", ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
