@@ -14,7 +14,7 @@ namespace MobileUIR5
     // r5_full9: release-build normal-speed nine-day run driven through the real R5 UI.
     public partial class R5ScenarioRunner
     {
-        private const string Full9Plan = "0,garden_cabin,24,44,0;0,road,24,50,0;0,road,22,50,0;0,road,30,50,0;0,road,32,50,0;0,road,34,50,0;0,road,36,50,0;0,road,38,50,0;0,road,38,48,0;0,road,38,46,0;0,road,38,44,0;0,road,38,42,0;0,road,38,40,0;0,road,38,38,0;0,road,38,36,0;0,road,38,34,0;0,road,38,32,0;0,road,38,30,0;0,road,38,28,0;0,road,38,26,0;0,road,38,24,0;0,road,38,52,0;0,road,38,54,0;0,road,38,56,0;0,road,38,58,0;0,road,38,60,0;0,road,38,62,0;0,farm,40,46,0;0,farm,18,52,0;0,stall,40,25,0;120,flowerbed,44,46,0;120,bench,30,47,0;120,lamp,30,46,0;120,bakery,32,60,0;120,grocery,40,36,0;360,fish_shop,34,24,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;1060,flower_shop,40,27,0";
+        private const string Full9Plan = "0,garden_cabin,18,44,0;0,road,24,50,0;0,road,22,50,0;0,road,32,50,0;0,road,34,50,0;0,road,36,50,0;0,road,38,50,0;0,road,38,48,0;0,road,38,46,0;0,road,38,44,0;0,road,38,42,0;0,road,38,40,0;0,road,38,38,0;0,road,38,36,0;0,road,38,34,0;0,road,38,32,0;0,road,38,30,0;0,road,38,28,0;0,road,38,26,0;0,road,38,24,0;0,road,38,52,0;0,road,38,54,0;0,road,38,56,0;0,road,38,58,0;0,road,38,60,0;0,road,38,62,0;0,farm,40,46,0;0,farm,18,52,0;0,stall,40,25,0;120,flowerbed,44,46,0;120,bench,30,45,0;120,lamp,30,46,0;120,bakery,32,60,0;120,grocery,40,36,0;360,fish_shop,34,24,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;1060,flower_shop,40,27,0";
 
         private class F9Item
         {
@@ -1250,6 +1250,7 @@ namespace MobileUIR5
         private IEnumerator RunFull9()
         {
             Application.runInBackground = true;
+            FlashbackR6.FlashbackR6Player.BackgroundPauseEnabled = false;
             float t0 = Time.realtimeSinceStartup;
             f9Report.Clear(); f9Shots.Clear(); f9StepLog.Clear(); f9DayLog.Clear(); f9TransLog.Clear();
             f9CropDone = false;
@@ -1387,7 +1388,8 @@ namespace MobileUIR5
                 if (Time.unscaledTime >= nextLogAt)
                 {
                     nextLogAt = Time.unscaledTime + 20f;
-                    Debug.Log("[R5Full9] day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count + " funds=" + e.funds.ToString("0") + " pop=" + e.TotalPop() + " pending=" + (pending != null));
+                    string fbDbg = fb && FlashbackR6.FlashbackR6Runtime.Player != null ? " fb=" + FlashbackR6.FlashbackR6Runtime.Player.DebugState() : "";
+                    Debug.Log("[R5Full9] day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count + " funds=" + e.funds.ToString("0") + " pop=" + e.TotalPop() + " pending=" + (pending != null) + fbDbg);
                 }
                 if (gm.day >= 10 || gm.CurrentState == GameState.Finale) break;
                 if (ui != null && ui.dayIntro.Visible)
