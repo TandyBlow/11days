@@ -43,7 +43,7 @@ namespace Day10R7
         }
 
         public R7Art02Library art;
-        static readonly int WorldLayer = SortingLayer.NameToID("Building");
+        int WorldLayer;
         public R55FountainVisual fountainVisual;
         public int ActiveResidentViews => activeResCount;
         public int ActiveFxCount => fxActive;
@@ -87,6 +87,7 @@ namespace Day10R7
         public void Initialize(R7BattleController c, D10.Snapshot s, D10.Simulation m, D10.Day10Config k)
         {
             ctrl = c; snap = s; sim = m; cfg = k;
+            WorldLayer = SortingLayer.NameToID("Building");
             art = new R7Art02Library();
             if (!art.Loaded) Debug.LogWarning("[R7] Art02 manifest not loaded: " + art.LoadError);
             InitGrid();
