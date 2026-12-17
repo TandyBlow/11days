@@ -28,6 +28,7 @@ namespace Day10R7
         public bool suspendPerf;
         public bool finished;
         public bool initialized;
+        public float initMs;
         public double endSimTime;
         public float battleRealSeconds;
         public int eventsSeen;
@@ -63,6 +64,7 @@ namespace Day10R7
         public void Initialize(D10.Snapshot snapshot, D10.Day10Config config, string descriptor,
             Dictionary<string, object> stats, bool autoPause)
         {
+            var swInit = System.Diagnostics.Stopwatch.StartNew();
             snap = snapshot;
             cfg = config;
             snapshotDescriptor = descriptor ?? "";
@@ -85,7 +87,9 @@ namespace Day10R7
                 debug.Initialize(this, snap, sim);
             }
             DrainEvents();
+            initMs = (float)swInit.Elapsed.TotalMilliseconds;
             initialized = true;
+            Debug.Log("[R7] battle init ms=" + Math.Round(initMs, 1));
         }
 
         public void SetPaused(bool p)
@@ -123,6 +127,11 @@ namespace Day10R7
             {
                 if (!suspendPerf)
                 {
+                    if (udt * 1000f > 150f)
+                    {
+                        Debug.Log("[R7Perf] spike ms=" + Math.Round(udt * 1000.0, 1) + " sim=" + Math.Round(sim != null ? sim.now : 0, 2)
+                            + " views=" + (world != null ? world.ActiveResidentViews : 0) + " fx=" + (world != null ? world.ActiveFxCount : 0));
+                    }
                     frameMs.Add(Mathf.Min(udt * 1000f, 500f));
                     if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
                     frameAccum += udt; frameCount++;
@@ -273,7 +282,8 @@ namespace Day10R7
                     ["gc1"] = GC.CollectionCount(1) - gc1,
                     ["gc2"] = GC.CollectionCount(2) - gc2,
                     ["managed_delta_kb"] = (GC.GetTotalMemory(false) - memStart) / 1024,
-                    ["ws_mb"] = WorkingSetMb(),
+                    ["init_ms"] = Math.Round(initMs, 1),
+                    ["ws_mb"] = MemoryMb(),
                     ["sprites_loaded"] = world != null && world.art != null ? world.art.LoadedSprites : 0,
                     ["textures_loaded"] = world != null && world.art != null ? world.art.LoadedTextures : 0,
                     ["texture_est_mb"] = world != null && world.art != null ? Math.Round(world.art.LoadedTextureBytes / 1048576.0, 1) : 0,
@@ -282,10 +292,15 @@ namespace Day10R7
             };
         }
 
-        static double WorkingSetMb()
+        static double MemoryMb()
         {
-            try { return Math.Round(System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576.0, 1); }
-            catch { return 0; }
+            try
+            {
+                double ws = System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576.0;
+                if (ws > 1.0) return Math.Round(ws, 1);
+            }
+            catch { }
+            return Math.Round(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576.0, 1);
         }
 
         static Dictionary<string, object> DictToObj(Dictionary<string, int> d)

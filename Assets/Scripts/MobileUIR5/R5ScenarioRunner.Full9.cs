@@ -1380,7 +1380,7 @@ namespace MobileUIR5
                     memSamples.Add(new Dictionary<string, object>
                     {
                         ["real_s"] = Math.Round(Time.unscaledTime - t0, 1), ["day"] = gm.day, ["t"] = e.t,
-                        ["managed_kb"] = GC.GetTotalMemory(false) / 1024, ["ws_mb"] = Math.Round(Environment.WorkingSet / 1048576.0, 1),
+                        ["managed_kb"] = GC.GetTotalMemory(false) / 1024, ["ws_mb"] = Math.Round((Environment.WorkingSet > 0 ? Environment.WorkingSet : UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()) / 1048576.0, 1),
                         ["gc0"] = GC.CollectionCount(0), ["gc1"] = GC.CollectionCount(1), ["gc2"] = GC.CollectionCount(2),
                         ["buildings"] = e.buildings.Count,
                     });
