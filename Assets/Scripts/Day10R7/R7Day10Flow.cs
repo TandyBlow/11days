@@ -85,6 +85,8 @@ namespace Day10R7
                 UIManager.Instance.HideGameUIForFinale();
             }
             if (KiraController.Instance != null) KiraController.Instance.gameObject.SetActive(false);
+            FinaleManager legacyFinale = FindObjectOfType<FinaleManager>();
+            if (legacyFinale != null && legacyFinale.gameObject.activeInHierarchy) legacyFinale.gameObject.SetActive(false);
             BuildManager bm = BuildManager.Instance;
             GridSystem grid = bm != null ? bm.GetGrid() : null;
             if (grid != null)

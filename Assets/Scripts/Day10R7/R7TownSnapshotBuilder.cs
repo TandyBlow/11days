@@ -73,7 +73,9 @@ namespace Day10R7
 
         public static D10.Snapshot LoadFixture(string name)
         {
-            TextAsset ta = Resources.Load<TextAsset>(R7Day10Mode.SnapshotResourceDir + name);
+            string dir = !string.IsNullOrEmpty(name) && name.StartsWith("test_", StringComparison.Ordinal)
+                ? R7Day10Mode.TestSnapshotResourceDir : R7Day10Mode.SnapshotResourceDir;
+            TextAsset ta = Resources.Load<TextAsset>(dir + name);
             if (ta == null) return null;
             return D10.Snapshot.Load(ta.text);
         }
@@ -99,7 +101,8 @@ namespace Day10R7
             var list = (List<object>)root["buildings"];
             int pop = engine.TotalPop();
             root["populationTotal"] = pop;
-            root["hasHeartOfSea"] = engine.first_build_day != null && engine.first_build_day.ContainsKey("heart_of_sea");
+            bool heartAlive = false;
+            root["hasHeartOfSea"] = false;
             root["playthrough"] = engine.ng ? 2 : 1;
             int fountainUid = -1;
             foreach (EconomyR3.ER3Building b in engine.buildings)
@@ -125,7 +128,7 @@ namespace Day10R7
                 {
                     if (b.bid == "heart_of_sea")
                     {
-                        root["hasHeartOfSea"] = true;
+                        if (b.state == 1) heartAlive = true;
                         kind = "other";
                     }
                     else kind = "decoration";
@@ -152,6 +155,7 @@ namespace Day10R7
                 }
                 list.Add(d);
             }
+            root["hasHeartOfSea"] = heartAlive;
             stats["source"] = "live_er3_engine";
             stats["buildings"] = list.Count;
             stats["population"] = pop;
@@ -180,7 +184,6 @@ namespace Day10R7
                 string rawName = data.name ?? "";
                 const string suffix = "_True";
                 if (rawName.EndsWith(suffix, StringComparison.Ordinal)) rawName = rawName.Substring(0, rawName.Length - suffix.Length);
-                string skin;
                 string defId = R6SkinCatalog.SkinIdOf(rawName);
                 if (string.IsNullOrEmpty(defId)) defId = rawName;
                 int x = po.GetOriginX(), y = po.GetOriginY(), w = data.width, h = data.height;

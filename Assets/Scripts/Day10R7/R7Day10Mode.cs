@@ -9,6 +9,7 @@ namespace Day10R7
     {
         public const string ConfigResource = "Day10R7/day10_r7_config";
         public const string SnapshotResourceDir = "Day10R7/snapshots/";
+        public const string TestSnapshotResourceDir = "Day10R7/testsnaps/";
         public static readonly float[] Speeds = { 1f, 2f, 3f };
 
         private static int cachedUseR7 = -1;
