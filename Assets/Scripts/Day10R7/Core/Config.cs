@@ -137,6 +137,10 @@ namespace Day10
         public int endingMinRescued = 0;
         public bool endingNgPlus = false;
 
+        // A.4 destruction battle
+        public string battleMode = "fountain";
+        public DestructionConfig destruction = new DestructionConfig();
+
         public Dictionary<string, object> raw = new Dictionary<string, object>();
 
         public static Day10Config Default()
@@ -388,6 +392,11 @@ namespace Day10
                 endingMinRescued = Json.Int(ending, "minRescued", endingMinRescued);
                 endingNgPlus = Json.Bool(ending, "ngPlus", endingNgPlus);
             }
+            var battle = Sub(raw, "battle");
+            if (battle != null) battleMode = Json.Str(battle, "mode", battleMode);
+            if (raw.ContainsKey("mode") && raw["mode"] is string modeStr) battleMode = modeStr;
+            var destroy = Sub(raw, "destruction");
+            if (destroy != null) destruction.Apply(destroy);
         }
 
         static void ApplyRule(Dictionary<string, object> d, DefenseRule r)

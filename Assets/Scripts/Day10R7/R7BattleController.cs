@@ -14,7 +14,7 @@ namespace Day10R7
         public static R7BattleController Instance { get; private set; }
         public static Action<R7BattleController> Finished;
 
-        public D10.Simulation sim;
+        public D10.DestroySimulation sim;
         public D10.Snapshot snap;
         public D10.Day10Config cfg;
         public string snapshotDescriptor = "";
@@ -33,7 +33,7 @@ namespace Day10R7
         public double endSimTime;
         public float battleRealSeconds;
         public int eventsSeen;
-        public D10.SimSummary summary;
+        public R7BattleSummary summary;
         public Dictionary<string, object> report = new Dictionary<string, object>();
 
         private int eventCursor;
@@ -77,7 +77,7 @@ namespace Day10R7
             snapshotSourceId = snap != null ? snap.id : "";
             autoPauseEnabled = autoPause;
             speed = R7Day10Mode.InitialSpeed;
-            sim = new D10.Simulation(snap, cfg);
+            sim = new D10.DestroySimulation(snap, cfg);
             eventCursor = 0;
             accum = 0;
             gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
@@ -186,12 +186,12 @@ namespace Day10R7
                 {
                     accum -= steps * sim.dt;
                     if (accum < 0) accum = 0;
-                    sim.AdvanceToTick(sim.tick + steps);
+                    for (long si = 0; si < steps && !sim.ended; si++) sim.AdvanceOneTick();
                     DrainEvents();
                 }
                 viewTime = sim.now;
-                if (sim.ended && !finalizing) BeginFinalize();
             }
+            if (sim.ended && !finalizing) BeginFinalize();
             world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed, eventsSeen);
             hud.Tick();
             if (debug != null) debug.Tick();
@@ -224,8 +224,8 @@ namespace Day10R7
             endSimTime = sim.now;
             try
             {
-                if (sim.result == null || sim.result.endTick < 0) sim.FinalizeResult();
-                summary = sim.result != null ? sim.result.summary : null;
+                if (!sim.finalized) sim.FinalizeResult();
+                summary = sim.summary != null ? new R7BattleSummary(sim.summary) : null;
             }
             catch (Exception ex) { Debug.LogError("[R7] finalize failed: " + ex); }
             BuildReport();
@@ -255,38 +255,56 @@ namespace Day10R7
         {
             report = new Dictionary<string, object>
             {
-                ["schema"] = "r7-unity-battle-report-1",
+                ["schema"] = "r7-unity-battle-report-2",
+                ["battleMode"] = "destroy",
                 ["snapshot_id"] = snapshotSourceId,
                 ["snapshot_descriptor"] = snapshotDescriptor,
                 ["seed"] = cfg.seed,
-                ["ending_scheme"] = cfg.endingScheme,
+                ["ending_scheme"] = "a4_destroy",
                 ["ending_ngplus"] = cfg.endingNgPlus,
-                ["outcome"] = summary != null ? summary.outcome : sim.outcome,
-                ["ending"] = summary != null ? summary.ending : sim.outcome,
-                ["r6LegacyEnding"] = summary != null ? summary.r6LegacyEnding : "",
+                ["outcome"] = summary != null ? summary.outcome : "none",
+                ["ending"] = summary != null ? summary.ending : "none",
+                ["rawOutcome"] = summary != null ? summary.rawOutcome : sim.outcome,
+                ["rawEnding"] = summary != null ? summary.rawEnding : sim.ending,
                 ["outcomeReason"] = summary != null ? summary.outcomeReason : sim.outcomeReason,
                 ["durationSeconds"] = summary != null ? summary.durationSeconds : sim.now,
-                ["fountainDurability"] = sim.fountain,
-                ["fountainTier"] = sim.tier,
+                ["invalid"] = sim.invalidLayout,
+                ["invalidReasons"] = new List<object>(sim.invalidReasons.ConvertAll(x => (object)x)),
                 ["populationTotal"] = sim.populationRequested,
                 ["populationAllocated"] = sim.populationAllocated,
                 ["populationUnassigned"] = sim.populationUnassigned,
                 ["populationBasis"] = sim.populationBasis,
-                ["residentsTotal"] = sim.residents.Count,
+                ["residentsTotal"] = summary != null ? summary.residentsTotal : sim.monsters.Count,
                 ["reachableResidents"] = summary != null ? summary.reachableResidents : 0,
                 ["strandedResidents"] = summary != null ? summary.strandedResidents : 0,
+                ["strandedDuringBattle"] = summary != null ? summary.strandedDuringBattle : 0,
                 ["rescued"] = summary != null ? summary.rescued : 0,
                 ["dissipated"] = summary != null ? summary.dissipated : 0,
                 ["attacksLanded"] = summary != null ? summary.attacksLanded : 0,
-                ["damageToFountain"] = summary != null ? summary.damageToFountain : 0,
-                ["fountainHealed"] = summary != null ? summary.fountainHealed : 0,
-                ["waveCount"] = sim.waves != null ? sim.waves.Length : 0,
+                ["damageDealt"] = summary != null ? summary.damageDealt : 0,
+                ["buildingsTotal"] = summary != null ? summary.buildingsTotal : 0,
+                ["buildingsDestroyed"] = summary != null ? summary.buildingsDestroyed : 0,
+                ["buildingsSurvived"] = summary != null ? summary.buildingsSurvived : 0,
+                ["residencesTotal"] = summary != null ? summary.residencesTotal : 0,
+                ["residencesDestroyed"] = summary != null ? summary.residencesDestroyed : 0,
+                ["shopsTotal"] = summary != null ? summary.shopsTotal : 0,
+                ["shopsDestroyed"] = summary != null ? summary.shopsDestroyed : 0,
+                ["heartBuilt"] = summary != null && summary.heartBuilt,
+                ["heartAlive"] = summary != null && summary.heartAlive,
+                ["heartDestroyed"] = summary != null && summary.heartDestroyed,
+                ["heartHp"] = summary != null && summary.data.ContainsKey("heartHp") ? summary.data["heartHp"] : null,
+                ["waveCount"] = summary != null ? summary.waveCount : (sim.waves != null ? sim.waves.Length : 0),
                 ["kiraCasts"] = sim.kiraCasts,
                 ["kiraRescued"] = sim.kiraRescued,
                 ["events"] = sim.events.Count,
                 ["warnings"] = new List<object>(sim.warnings.ConvertAll(x => (object)x)),
+                ["layoutWarnings"] = new List<object>(sim.L != null ? sim.L.warnings.ConvertAll(x => (object)x) : new List<object>()),
                 ["blockedHouses"] = new List<object>(sim.blockedHousesInfo.ConvertAll(x => (object)x)),
                 ["stallCounts"] = DictToObj(sim.stallCounts),
+                ["anomalies"] = summary != null ? new List<object>(summary.anomalies.ConvertAll(x => (object)x)) : new List<object>(),
+                ["perCategory"] = summary != null && summary.data.ContainsKey("perCategory") ? summary.data["perCategory"] : null,
+                ["perDecoShop"] = summary != null && summary.data.ContainsKey("perDecoShop") ? summary.data["perDecoShop"] : null,
+                ["art01"] = world != null ? world.Art01Report() : null,
                 ["realSeconds"] = Math.Round(battleRealSeconds, 2),
                 ["speed_at_end"] = speed,
                 ["perf"] = new Dictionary<string, object>
@@ -316,6 +334,9 @@ namespace Day10R7
                     ["sprites_loaded"] = world != null && world.art != null ? world.art.LoadedSprites : 0,
                     ["textures_loaded"] = world != null && world.art != null ? world.art.LoadedTextures : 0,
                     ["texture_est_mb"] = world != null && world.art != null ? Math.Round(world.art.LoadedTextureBytes / 1048576.0, 1) : 0,
+                    ["art01_sprites_loaded"] = world != null ? world.Art01LoadedSprites : 0,
+                    ["art01_textures_loaded"] = world != null ? world.Art01LoadedTextures : 0,
+                    ["art01_texture_est_mb"] = world != null ? Math.Round(world.Art01TextureBytes / 1048576.0, 1) : 0,
                 },
                 ["snapshot_stats"] = snapshotStats
             };

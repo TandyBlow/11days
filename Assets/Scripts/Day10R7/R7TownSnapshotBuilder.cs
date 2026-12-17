@@ -128,8 +128,8 @@ namespace Day10R7
                 {
                     if (b.bid == "heart_of_sea")
                     {
-                        if (b.state == 1) heartAlive = true;
-                        kind = "other";
+                        if (b.state == 1) { heartAlive = true; kind = "ocean_heart"; }
+                        else kind = "other";
                     }
                     else kind = "decoration";
                 }
@@ -199,7 +199,7 @@ namespace Day10R7
                 else if (data.buildingType == BuildingType.Commercial) kind = "shop";
                 else if (data.buildingType == BuildingType.Decoration)
                 {
-                    kind = defId == "heart_of_sea" ? "other" : "decoration";
+                    kind = defId == "heart_of_sea" ? "ocean_heart" : "decoration";
                     if (defId == "heart_of_sea") hasHeart = true;
                 }
                 else kind = "other";

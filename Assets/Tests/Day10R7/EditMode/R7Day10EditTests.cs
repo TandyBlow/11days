@@ -25,25 +25,34 @@ public class R7Day10EditTests
         return s;
     }
 
-    static Day10Config Cfg(int seed, bool ngPlus = false, string scheme = null)
+    static Day10Config Cfg(int seed, bool ngPlus = false)
     {
         Day10Config c = R7Day10Mode.BuildConfig(ngPlus);
         c.seed = seed;
-        if (!string.IsNullOrEmpty(scheme)) c.endingScheme = scheme;
         return c;
     }
 
+    static R7BattleSummary Run(string name, Day10Config cfg, out DestroySimulation sim)
+    {
+        sim = new DestroySimulation(Load(name), cfg);
+        sim.Run();
+        sim.FinalizeResult();
+        return new R7BattleSummary(sim.summary);
+    }
+
     [Test]
-    public void ConfigDefaultsToR6SchemeAndPlaythroughFlag()
+    public void ConfigDefaultsToA4DestroyAndPlaythroughFlag()
     {
         Day10Config c1 = R7Day10Mode.BuildConfig(false);
         Day10Config c2 = R7Day10Mode.BuildConfig(true);
-        Assert.AreEqual("r6", c1.endingScheme);
+        Assert.AreEqual("a4_destroy", c1.endingScheme);
+        Assert.AreEqual("destroy", c1.battleMode);
+        Assert.IsNotNull(c1.destruction);
+        Assert.AreEqual("B", c1.destruction.StrategyChar.ToString());
+        Assert.AreEqual(600.0, c1.maxDurationSeconds, 1e-9);
         Assert.IsFalse(c1.endingNgPlus);
         Assert.IsTrue(c2.endingNgPlus);
         Assert.AreEqual(20261217, c1.seed);
-        Assert.Greater(c1.fountainMaxDurability, 0.0);
-        Assert.Greater(c1.openingSeconds, 0.0);
     }
 
     [Test]
@@ -99,86 +108,153 @@ public class R7Day10EditTests
     }
 
     [Test]
-    public void EdgeTestSnapshotsClassifyOutcomesAndEndings()
+    public void FormalFull9SplitRoadLayoutIsAcceptedAndReachesOutcome()
     {
-        var empty = new Simulation(Load("test_empty_zero_pop"), Cfg(1000));
-        empty.Run(); empty.FinalizeResult();
-        Assert.AreEqual("empty", empty.result.summary.outcome);
-        Assert.AreEqual("none", empty.result.summary.ending);
+        Snapshot snap = Load("formal_natural_full9");
+        Day10Config cfg = Cfg(1000, false);
+        DestroyLayout L = DestroyLayout.Build(snap, cfg);
+        Assert.AreEqual(2, L.compCount, "full9 must keep its two walkable road components");
+        Assert.IsTrue(L.IsValid, "split road network must not invalidate a legal free-layout town");
+        Assert.AreEqual(-1, L.sharedComp);
+        Assert.IsTrue(L.warnings.Contains("split_road_network:stall,harbor_hut,garden_cabin,stall,bakery,grocery,fish_shop"));
+        Assert.AreEqual(7, L.attackable.Count);
+        int roadCells = 0;
+        foreach (SnapshotBuilding b in snap.buildings) if (b.kind == BuildingKind.Road) roadCells += b.w * b.h;
+        Assert.AreEqual(104, roadCells, "player town road cells must stay untouched");
 
-        var noRoad = new Simulation(Load("test_blocked_no_road"), Cfg(1000));
-        noRoad.Run(); noRoad.FinalizeResult();
-        Assert.AreEqual("blocked", noRoad.result.summary.outcome);
-        Assert.AreEqual("none", noRoad.result.summary.ending);
-
-        var entry = new Simulation(Load("test_entry_blocked"), Cfg(1000));
-        entry.Run(); entry.FinalizeResult();
-        Assert.AreEqual("blocked", entry.result.summary.outcome);
-        Assert.AreEqual("none", entry.result.summary.ending);
-        Assert.GreaterOrEqual(entry.blockedHousesInfo.Count, 1);
-
-        var zero = new Simulation(Load("test_zero_defense"), Cfg(1000));
-        zero.Run(); zero.FinalizeResult();
-        Assert.AreEqual("defeat", zero.result.summary.outcome);
-        Assert.AreEqual("bad", zero.result.summary.ending);
-        Assert.AreEqual("bad", zero.result.summary.r6LegacyEnding);
-
-        var heart = new Simulation(Load("test_ngplus_heart_management"), Cfg(1000, true, "r6"));
-        heart.Run(); heart.FinalizeResult();
-        Assert.AreEqual("victory", heart.result.summary.outcome);
-        Assert.AreEqual("true", heart.result.summary.ending);
-        Assert.AreEqual("true", heart.result.summary.r6LegacyEnding);
-
-        Day10Config shortCfg = Cfg(1000);
-        shortCfg.maxDurationSeconds = 5.0;
-        var to = new Simulation(Load("formal_natural_full9"), shortCfg);
-        to.Run(); to.FinalizeResult();
-        Assert.AreEqual("timeout", to.result.summary.outcome);
-        Assert.AreEqual("none", to.result.summary.ending);
-        Assert.AreEqual(5.0, to.result.summary.durationSeconds, 1e-6);
+        R7BattleSummary s = Run("formal_natural_full9", cfg, out DestroySimulation sim);
+        Assert.IsFalse(sim.invalidLayout);
+        Assert.IsFalse(s.invalid);
+        Assert.AreEqual("normal", s.rawOutcome);
+        Assert.AreEqual("good", s.ending);
+        Assert.AreEqual("victory", s.outcome);
+        Assert.AreEqual("all_residents_resolved", s.outcomeReason);
+        Assert.AreEqual(7, s.buildingsTotal);
+        Assert.AreEqual(3, s.buildingsDestroyed);
+        Assert.AreEqual(4, s.buildingsSurvived);
+        Assert.AreEqual(16, s.residentsTotal);
+        Assert.AreEqual(0, s.rescued);
+        Assert.IsTrue(s.conservationOk, "resolved + stranded must equal total residents");
+        Assert.AreEqual(16, s.dissipated + s.strandedResidents);
+        Assert.Greater(s.strandedResidents, 0);
+        Assert.Greater(s.strandedDuringBattle, 0);
+        Assert.AreEqual(0, s.stuck);
+        Assert.AreEqual(0, Json.Int(sim.summary, "wallClipViolations", -1));
+        Assert.AreEqual(0, Json.Int(sim.summary, "reservationLeaks", -1));
+        Assert.Greater(s.attacksLanded, 0);
+        Assert.Less(s.durationSeconds, cfg.maxDurationSeconds);
+        int hits = 0, stages = 0, destroyed = 0, strandedEvents = 0;
+        foreach (var e in sim.events)
+        {
+            string ty = Json.Str(e, "type", "");
+            if (ty == "building_hit") hits++;
+            else if (ty == "building_damage_stage") stages++;
+            else if (ty == "building_destroyed") destroyed++;
+            else if (ty == "stranded") strandedEvents++;
+        }
+        Assert.Greater(hits, 0);
+        Assert.Greater(stages, 0);
+        Assert.AreEqual(3, destroyed);
+        Assert.Greater(strandedEvents, 0);
     }
 
     [Test]
-    public void R6SchemeEndingMatchesLegacyOnAllFormalFixtures()
+    public void FormalFixturesRunValidDestroyBattlesWithConservation()
     {
         foreach (string name in FormalFixtures)
         {
-            foreach (bool ng in new[] { false, true })
-            {
-                var sim = new Simulation(Load(name), Cfg(1000, ng, "r6"));
-                sim.Run();
-                sim.FinalizeResult();
-                SimSummary s = sim.result.summary;
-                Assert.IsTrue(sim.ended, name);
-                Assert.IsFalse(string.IsNullOrEmpty(s.outcome), name);
-                Assert.AreEqual(s.ending, s.r6LegacyEnding, name + " ng=" + ng + " outcome=" + s.outcome + " ending=" + s.ending);
-                Assert.AreEqual("r6", s.endingScheme);
-            }
+            R7BattleSummary s = Run(name, Cfg(1000, false), out DestroySimulation sim);
+            Assert.IsTrue(sim.ended, name);
+            Assert.IsFalse(sim.invalidLayout, name + " invalid=" + string.Join(";", sim.invalidReasons.ToArray()));
+            Assert.IsFalse(s.invalid, name);
+            Assert.IsTrue(s.rawOutcome == "bad" || s.rawOutcome == "normal" || s.rawOutcome == "true",
+                name + " rawOutcome=" + s.rawOutcome + " reason=" + s.outcomeReason);
+            Assert.IsTrue(s.ending == "bad" || s.ending == "good" || s.ending == "true", name + " ending=" + s.ending);
+            Assert.IsTrue(s.outcome == "defeat" || s.outcome == "victory", name + " outcome=" + s.outcome);
+            Assert.IsTrue(s.conservationOk, name + " conservation failed");
+            Assert.AreEqual(0, s.stuck, name + " stuck=" + s.stuck);
+            Assert.AreEqual(0, Json.Int(sim.summary, "wallClipViolations", -1), name);
+            Assert.AreEqual(0, Json.Int(sim.summary, "reservationLeaks", -1), name);
+            Assert.LessOrEqual(s.durationSeconds, sim.cfg.maxDurationSeconds + 1e-6, name);
+            Assert.IsTrue(s.rescued + s.dissipated + s.strandedResidents <= s.residentsTotal, name);
         }
+        R7BattleSummary full = Run("formal_natural_full9", Cfg(1000, false), out _);
+        Assert.AreEqual("normal", full.rawOutcome);
+        Assert.AreEqual(3, full.buildingsDestroyed);
+    }
+
+    [Test]
+    public void EdgeTestSnapshotsClassifyOutcomesAndEndings()
+    {
+        R7BattleSummary empty = Run("test_empty_zero_pop", Cfg(1000), out DestroySimulation eSim);
+        Assert.AreEqual("invalid", eSim.outcome);
+        Assert.IsTrue(eSim.invalidReasons.Contains("no_residents"));
+        Assert.AreEqual("empty", empty.outcome);
+        Assert.AreEqual("none", empty.ending);
+
+        R7BattleSummary noRoad = Run("test_blocked_no_road", Cfg(1000), out DestroySimulation nSim);
+        Assert.AreEqual("invalid", nSim.outcome);
+        Assert.IsTrue(nSim.invalidReasons.Contains("no_reachable_residents"), string.Join(";", nSim.invalidReasons.ToArray()));
+        Assert.AreEqual("no_reachable_residents", nSim.outcomeReason);
+        Assert.AreEqual("blocked", noRoad.outcome);
+        Assert.AreEqual("none", noRoad.ending);
+
+        R7BattleSummary entry = Run("test_entry_blocked", Cfg(1000), out DestroySimulation enSim);
+        Assert.IsFalse(enSim.invalidLayout);
+        Assert.AreEqual("normal", entry.rawOutcome);
+        Assert.AreEqual("victory", entry.outcome);
+        Assert.AreEqual("good", entry.ending);
+        Assert.GreaterOrEqual(enSim.blockedHousesInfo.Count, 1, "blocked house residents must be stranded, not invalidate the town");
+        Assert.Greater(entry.strandedResidents, 0);
+
+        R7BattleSummary zero = Run("test_zero_defense", Cfg(1000), out _);
+        Assert.AreEqual("bad", zero.rawOutcome);
+        Assert.AreEqual("defeat", zero.outcome);
+        Assert.AreEqual("bad", zero.ending);
+
+        R7BattleSummary heartNg = Run("test_ngplus_heart_management", Cfg(1000, true), out DestroySimulation hSim);
+        Assert.AreEqual("true", heartNg.rawOutcome);
+        Assert.AreEqual("true", heartNg.rawEnding);
+        Assert.AreEqual("victory", heartNg.outcome);
+        Assert.AreEqual("true", heartNg.ending);
+        Assert.IsTrue(hSim.heartBuilt && !hSim.heartDestroyed);
+        R7BattleSummary heartP1 = Run("test_ngplus_heart_management", Cfg(1000, false), out DestroySimulation hSim1);
+        Assert.AreEqual("normal", heartP1.rawOutcome);
+        Assert.AreEqual("good", heartP1.ending);
+        Assert.AreEqual(heartNg.buildingsDestroyed, heartP1.buildingsDestroyed);
+        Assert.AreEqual(heartNg.durationSeconds, heartP1.durationSeconds, 1e-9);
+
+        Day10Config shortCfg = Cfg(1000);
+        shortCfg.maxDurationSeconds = 5.0;
+        R7BattleSummary to = Run("formal_natural_full9", shortCfg, out DestroySimulation tSim);
+        Assert.AreEqual("timeout", to.rawOutcome);
+        Assert.AreEqual("timeout", to.outcome);
+        Assert.AreEqual("none", to.ending);
+        Assert.AreEqual(5.0, to.durationSeconds, 1e-6);
     }
 
     [Test]
     public void ChunkedAdvanceMatchesSingleRunOnFull9()
     {
         const int seed = 1000;
-        var a = new Simulation(Load("formal_natural_full9"), Cfg(seed, false, "r6"));
+        DestroySimulation a = new DestroySimulation(Load("formal_natural_full9"), Cfg(seed, false));
         a.Run();
         a.FinalizeResult();
         string ha = a.ResultJsonString(false);
-        SimSummary sa = a.result.summary;
-        Assert.AreEqual("victory", sa.outcome);
-        Assert.AreEqual("good", sa.ending);
-        Assert.Greater(sa.durationSeconds, 30.0);
-        Assert.Greater(sa.rescued, 0);
-        Assert.Greater(sa.attacksLanded, 0);
+        R7BattleSummary sa = new R7BattleSummary(a.summary);
+        Assert.AreEqual("normal", sa.rawOutcome);
+        Assert.AreEqual(3, sa.buildingsDestroyed);
+        Assert.AreEqual(4, sa.buildingsSurvived);
         Assert.AreEqual(16, sa.residentsTotal);
+        Assert.Greater(sa.strandedResidents, 0);
 
-        var b = new Simulation(Load("formal_natural_full9"), Cfg(seed, false, "r6"));
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), Cfg(seed, false));
         int[] chunks = { 1, 2, 7, 3, 50, 1, 777, 13 };
         int ci = 0;
-        while (!b.ended && ci < 100000)
+        while (!b.ended && ci < 200000)
         {
-            b.AdvanceToTick(b.tick + chunks[ci % chunks.Length]);
+            int n = chunks[ci % chunks.Length];
+            for (int i = 0; i < n && !b.ended; i++) b.AdvanceOneTick();
             ci++;
         }
         b.FinalizeResult();
@@ -191,38 +267,15 @@ public class R7Day10EditTests
     [Test]
     public void SameSeedIsReproducible()
     {
-        var a1 = new Simulation(Load("formal_natural_full9"), Cfg(4242));
+        DestroySimulation a1 = new DestroySimulation(Load("formal_natural_full9"), Cfg(4242));
         a1.Run(); a1.FinalizeResult();
-        var a2 = new Simulation(Load("formal_natural_full9"), Cfg(4242));
+        DestroySimulation a2 = new DestroySimulation(Load("formal_natural_full9"), Cfg(4242));
         a2.Run(); a2.FinalizeResult();
-        var b = new Simulation(Load("formal_natural_full9"), Cfg(4243));
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), Cfg(4243));
         b.Run(); b.FinalizeResult();
         Assert.AreEqual(a1.ResultJsonString(false), a2.ResultJsonString(false));
-        Assert.AreEqual(a1.result.summary.outcome, b.result.summary.outcome);
-        Assert.AreEqual(a1.result.summary.durationSeconds, b.result.summary.durationSeconds, 1e-9);
-    }
-
-    [Test]
-    public void ExperimentalEndingSchemesAreSelectableWithoutChangingBattle()
-    {
-        var r6 = new Simulation(Load("formal_natural_full9"), Cfg(1000, false, "r6"));
-        r6.Run(); r6.FinalizeResult();
-        Assert.AreEqual("victory", r6.result.summary.outcome);
-        Assert.AreEqual("good", r6.result.summary.ending);
-        Assert.AreEqual("r6", r6.result.summary.endingScheme);
-
-        string[] schemes = { "a", "b", "c", "d" };
-        foreach (string scheme in schemes)
-        {
-            var sim = new Simulation(Load("formal_natural_full9"), Cfg(1000, true, scheme));
-            sim.Run(); sim.FinalizeResult();
-            SimSummary s = sim.result.summary;
-            Assert.AreEqual(r6.result.summary.outcome, s.outcome, scheme);
-            Assert.AreEqual(r6.result.summary.durationSeconds, s.durationSeconds, 1e-9, scheme);
-            Assert.AreEqual(r6.result.summary.fountainDurability, s.fountainDurability, 1e-9, scheme);
-            Assert.AreEqual(scheme, s.endingScheme);
-            Assert.IsTrue(s.ending == "good" || s.ending == "true" || s.ending == "bad", scheme + " ending=" + s.ending);
-        }
+        Assert.AreEqual(Json.Str(a1.summary, "outcome", ""), Json.Str(b.summary, "outcome", ""));
+        Assert.AreEqual(Json.Num(a1.summary, "durationSeconds", 0), Json.Num(b.summary, "durationSeconds", 0), 1e-9);
     }
 
     [Test]
@@ -256,39 +309,56 @@ public class R7Day10EditTests
     public void Art01ManifestBindingsAndCoverage()
     {
         var lib = new R7BuildingArtLibrary();
-        Assert.IsTrue(lib.ManifestLoaded, lib.Note);
-        Assert.AreEqual(51, lib.Buildings.Count);
-        Assert.AreEqual(57, lib.StateMap.Count);
-        Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0));
-        Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 1));
-        Assert.AreEqual("r56_cafe_v2", lib.ResolveRid("r56_cafe", 2));
-        Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 3));
-        Assert.AreEqual("heart_of_sea", lib.ResolveRid("heart_of_sea", 7));
-        Assert.IsNull(lib.ResolveRid("no_such_style", 0));
-        Assert.IsTrue(R7BuildingArtLibrary.IsContractEvent("building_destroyed"));
-        Assert.IsTrue(R7BuildingArtLibrary.IsContractEvent("building_collapse_end"));
-        Assert.IsFalse(R7BuildingArtLibrary.IsContractEvent("attack"));
-        var cafe = lib.Buildings["r56_cafe_v0"];
-        Assert.AreEqual(0.92f, cafe.collapseDuration, 0.01f);
-        Assert.AreEqual(0.041667f, cafe.pivotY, 0.0001f);
-        Assert.AreEqual(4, cafe.sizeW);
-        Assert.AreEqual(4, cafe.sizeH);
-        string stableStall = R7BuildingArtLibrary.StableSkinForBase("stall", 0);
-        Assert.IsTrue(stableStall == "r60_fish_stall" || stableStall == "r60_flower_cart" || stableStall == "r60_lemonade_cart" || stableStall == "r60_vegetable_stall", stableStall);
-        Assert.IsNull(R7BuildingArtLibrary.StableSkinForBase("no_base", 0));
-        Assert.IsNotNull(lib.ResolveRid("stall", 0, "stall"));
-        Assert.IsNotNull(lib.ResolveRid(null, 3, "harbor_hut"));
+        try
+        {
+            Assert.IsTrue(lib.ManifestLoaded, lib.Note);
+            Assert.IsTrue(lib.AssetsPresent, lib.Note);
+            Assert.AreEqual(51, lib.Buildings.Count);
+            Assert.AreEqual(57, lib.StateMap.Count);
+            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0));
+            Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 1));
+            Assert.AreEqual("r56_cafe_v2", lib.ResolveRid("r56_cafe", 2));
+            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 3));
+            Assert.AreEqual("heart_of_sea", lib.ResolveRid("heart_of_sea", 7));
+            Assert.IsNull(lib.ResolveRid("no_such_style", 0));
+            Assert.IsTrue(R7BuildingArtLibrary.IsContractEvent("building_destroyed"));
+            Assert.IsTrue(R7BuildingArtLibrary.IsContractEvent("building_collapse_end"));
+            Assert.IsFalse(R7BuildingArtLibrary.IsContractEvent("attack"));
+            var cafe = lib.Buildings["r56_cafe_v0"];
+            Assert.AreEqual(0.92f, cafe.collapseDuration, 0.01f);
+            Assert.AreEqual(0.041667f, cafe.pivotY, 0.0001f);
+            Assert.AreEqual(4, cafe.sizeW);
+            Assert.AreEqual(4, cafe.sizeH);
+            string stableStall = R7BuildingArtLibrary.StableSkinForBase("stall", 0);
+            Assert.IsTrue(stableStall == "r60_fish_stall" || stableStall == "r60_flower_cart" || stableStall == "r60_lemonade_cart" || stableStall == "r60_vegetable_stall", stableStall);
+            Assert.IsNull(R7BuildingArtLibrary.StableSkinForBase("no_base", 0));
+            Assert.IsNotNull(lib.ResolveRid("stall", 0, "stall"));
+            Assert.IsNotNull(lib.ResolveRid(null, 3, "harbor_hut"));
 
-        var cov = lib.Coverage(Load("formal_natural_full9"));
-        Assert.AreEqual(true, cov["manifestLoaded"]);
-        Assert.AreEqual(7, cov["targets"]);
-        Assert.AreEqual(6, cov["bound"]);
-        Assert.AreEqual(1, cov["unbound"]);
-        var cov60 = lib.Coverage(Load("debug_Town60"));
-        Assert.AreEqual(60, cov60["targets"]);
-        Assert.AreEqual(60, cov60["bound"]);
-        var covBeauty = lib.Coverage(Load("formal_decoration_beautify"));
-        Assert.AreEqual(17, covBeauty["targets"]);
-        Assert.AreEqual(17, covBeauty["bound"]);
+            Assert.IsTrue(lib.HasSprite("r56_cafe_v0", "damaged", "SE"));
+            Sprite sp = lib.Sprite("r56_cafe_v0", "damaged", "SE");
+            Assert.IsNotNull(sp);
+            Assert.AreSame(sp, lib.Sprite("r56_cafe_v0", "damaged", "SE"));
+            Assert.IsNotNull(lib.Sprite("r56_cafe_v0", "ruin", "SE"));
+            Assert.IsNotNull(lib.Sprite("heart_of_sea", "wreckage", "NA"));
+            Assert.GreaterOrEqual(lib.LoadedSprites, 3);
+            Assert.Greater(lib.LoadedTextureBytes, 0);
+            Assert.IsNull(lib.Sprite("r56_cafe_v0", "no_such_state", "SE"));
+
+            var cov = lib.Coverage(Load("formal_natural_full9"));
+            Assert.AreEqual(true, cov["manifestLoaded"]);
+            Assert.AreEqual(true, cov["assetsPresent"]);
+            Assert.AreEqual(7, cov["targets"]);
+            Assert.AreEqual(6, cov["bound"]);
+            Assert.AreEqual(1, cov["unbound"]);
+            Assert.Greater((int)cov["spritesFound"], 0);
+            var cov60 = lib.Coverage(Load("debug_Town60"));
+            Assert.AreEqual(60, cov60["targets"]);
+            Assert.AreEqual(60, cov60["bound"]);
+            var covBeauty = lib.Coverage(Load("formal_decoration_beautify"));
+            Assert.AreEqual(17, covBeauty["targets"]);
+            Assert.AreEqual(17, covBeauty["bound"]);
+        }
+        finally { lib.Dispose(); }
     }
 }

@@ -12,7 +12,7 @@ namespace Day10R7
     {
         public static R7Day10Flow Instance { get; private set; }
         public static R7BattleController LastController;
-        public static D10.SimSummary LastSummary;
+        public static R7BattleSummary LastSummary;
         public static string EndingKind = "";
         public static bool StoryEndingStarted;
         public static bool NeutralShown;
@@ -190,7 +190,7 @@ namespace Day10R7
             {
                 EndingKind = ending;
                 StoryEndingStarted = true;
-                Debug.Log("[R7] battle finished outcome=" + res + " ending=" + ending + " r6Legacy=" + (c != null && c.summary != null ? c.summary.r6LegacyEnding : ""));
+                Debug.Log("[R7] battle finished outcome=" + res + " ending=" + ending + " rawOutcome=" + (c != null && c.summary != null ? c.summary.rawOutcome : "?") + " rawEnding=" + (c != null && c.summary != null ? c.summary.rawEnding : "?"));
                 StartCoroutine(StoryEndingRoutine(c, ending));
                 return;
             }
@@ -209,36 +209,37 @@ namespace Day10R7
 
         void BuildNeutral(R7BattleController c, string res, out string title, out string body)
         {
-            D10.Simulation sim = c.sim;
-            int total = sim.residents.Count;
+            D10.DestroySimulation sim = c.sim;
+            R7BattleSummary s = c.summary;
+            int total = sim.monsters.Count;
             int stranded = sim.strandedList.Count;
             int blocked = sim.blockedHousesInfo.Count;
-            float maxDur = c.cfg != null && c.cfg.fountainMaxDurability > 0 ? (float)c.cfg.fountainMaxDurability : 100f;
-            int fountain = Mathf.CeilToInt((float)sim.fountain);
-            int dissipatedCount = 0;
-            foreach (D10.Resident r in sim.residents) if (r.resolved && r.finalState == "dissipated") dissipatedCount++;
+            int reachable = s != null ? s.reachableResidents : Mathf.Max(0, total - stranded);
+            int destroyed = s != null ? s.buildingsDestroyed : sim.buildingsDestroyed;
+            int bTotal = s != null ? s.buildingsTotal : sim.AttackableTotal;
+            int rescued = s != null ? s.rescued : sim.rescuedCount;
+            int dissipated = s != null ? s.dissipated : sim.dissipatedCount;
             if (res == "empty")
             {
-                title = D10.Json.Int(sim.events != null && sim.events.Count > 0 ? sim.events[0] : null, "residentTotal", 0) > 0
-                    ? "第十日 · 无人抵达喷泉" : "第十日 · 无人出发";
-                body = "可抵达喷泉的居民 " + (total - stranded) + " / 总人口 " + total
+                title = total > 0 ? "第十日 · 无人抵达喷泉" : "第十日 · 无人出发";
+                body = "可抵达喷泉的居民 " + reachable + " / 总人口 " + total
                     + "\n无法到达 " + stranded + " · 被阻断住宅 " + blocked
-                    + "\n喷泉耐久 " + fountain + "/" + Mathf.RoundToInt(maxDur)
+                    + "\n可攻击建筑 " + Mathf.Max(0, bTotal - destroyed) + "/" + bTotal
                     + "\n原因：" + sim.outcomeReason;
             }
             else if (res == "blocked")
             {
                 title = "第十日 · 道路不通";
                 body = "被阻断住宅 " + blocked + " 栋\n总人口 " + total + " · 无法到达 " + stranded
-                    + "\n喷泉耐久 " + fountain + "/" + Mathf.RoundToInt(maxDur)
+                    + "\n可攻击建筑 " + Mathf.Max(0, bTotal - destroyed) + "/" + bTotal
                     + "\n原因：" + sim.outcomeReason;
             }
             else
             {
                 title = "第十日 · 审判停滞";
                 body = "战斗时长 " + sim.now.ToString("0.0") + " 秒"
-                    + "\n喷泉耐久 " + fountain + "/" + Mathf.RoundToInt(maxDur)
-                    + "\n获救 " + sim.RescueCount() + " · 消散 " + dissipatedCount
+                    + "\n可攻击建筑 " + Mathf.Max(0, bTotal - destroyed) + "/" + bTotal
+                    + "\n获救 " + rescued + " · 消散 " + dissipated
                     + "\n原因：" + sim.outcomeReason;
             }
         }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using D10 = Day10;
 
 namespace Day10R7
 {
@@ -24,9 +23,7 @@ namespace Day10R7
         {
             left = null; right = null;
             if (Current == null || Current.summary == null) return false;
-            D10.SimSummary s = Current.summary;
-            int alive = buildingCount;
-            int battleBuildings = buildingCount;
+            R7BattleSummary s = Current.summary;
             int spawned = s.reachableResidents;
             int killed = s.dissipated;
             EconomyR3.EconomyR3Runtime rt = EconomyR3.EconomyR3Runtime.Instance;
@@ -34,14 +31,15 @@ namespace Day10R7
             if (hasR3)
             {
                 MobileUIR5.R5EndingStats.Fill(day, population, money, buildingCount, roads, farms,
-                    alive, spawned, killed, battleBuildings, out left, out right);
+                    buildingCount, spawned, killed, buildingCount, out left, out right);
                 return left != null;
             }
-            float maxDur = Current.cfg != null && Current.cfg.fountainMaxDurability > 0 ? (float)Current.cfg.fountainMaxDurability : 100f;
+            int alive = s.buildingsTotal > 0 ? s.buildingsSurvived : buildingCount;
+            int battleBuildings = s.buildingsTotal > 0 ? s.buildingsTotal : buildingCount;
             left = "第 " + day + " 日\n剩余建筑 " + alive + "/" + battleBuildings + "\n居民 " + s.populationTotal
                 + "\n道路 " + roads + " · 农田 " + farms
                 + "\n获救 " + s.rescued + "\n消散 " + s.dissipated
-                + "\n喷泉 " + Mathf.CeilToInt((float)s.fountainDurability) + "/" + Mathf.RoundToInt(maxDur);
+                + "\n滞留 " + s.strandedResidents;
             right = "战斗时长 " + s.durationSeconds.ToString("0.0") + " 秒\n波次 " + s.waveCount
                 + "\n琪拉施放 " + s.kiraCasts + "\n抵达居民 " + s.reachableResidents
                 + "\n无法到达 " + s.strandedResidents + "\n金币 " + money + " · 影子 " + killed + "/" + spawned;

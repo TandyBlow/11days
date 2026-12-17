@@ -153,14 +153,17 @@ public class R7Day10PlayTests
         // snapshot parses and drives the fixed-step simulation deterministically
         Day10Config cfgA = R7Day10Mode.BuildConfig(false);
         cfgA.seed = 1000;
-        var simA = new Simulation(snap, cfgA);
+        var simA = new DestroySimulation(snap, cfgA);
         simA.Run(); simA.FinalizeResult();
         Day10Config cfgB = R7Day10Mode.BuildConfig(false);
         cfgB.seed = 1000;
-        var simB = new Simulation(snap.Clone(), cfgB);
+        var simB = new DestroySimulation(snap.Clone(), cfgB);
         simB.Run(); simB.FinalizeResult();
         Assert.AreEqual(simA.ResultJsonString(false), simB.ResultJsonString(false));
-        Assert.IsFalse(string.IsNullOrEmpty(simA.result.summary.outcome));
+        Assert.IsFalse(string.IsNullOrEmpty(Json.Str(simA.summary, "outcome", "")));
+        Assert.IsTrue(Json.Bool(simA.summary, "conservationOk", false));
+        var liveSummary = new R7BattleSummary(simA.summary);
+        Assert.IsFalse(string.IsNullOrEmpty(liveSummary.rawOutcome));
     }
 
     [UnityTest]
@@ -177,11 +180,17 @@ public class R7Day10PlayTests
         }
         finally { art02.Dispose(); }
         var art01 = new R7BuildingArtLibrary();
-        Assert.IsTrue(art01.ManifestLoaded, art01.Note);
-        Assert.AreEqual(51, art01.Buildings.Count);
-        var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9"));
-        Assert.AreEqual(7, cov["targets"]);
-        Assert.AreEqual(6, cov["bound"]);
+        try
+        {
+            Assert.IsTrue(art01.ManifestLoaded, art01.Note);
+            Assert.IsTrue(art01.AssetsPresent, art01.Note);
+            Assert.AreEqual(51, art01.Buildings.Count);
+            Assert.IsNotNull(art01.Sprite("r56_cafe_v0", "critical", "SE"));
+            var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9"));
+            Assert.AreEqual(7, cov["targets"]);
+            Assert.AreEqual(6, cov["bound"]);
+        }
+        finally { art01.Dispose(); }
     }
 
     [UnityTest]
@@ -212,19 +221,23 @@ public class R7Day10PlayTests
     public IEnumerator FocusLossAutoPausesWhenEnabled()
     {
         yield return LoadSampleWithR3();
-        R7Day10Flow.StartLive();
+        Snapshot snap = R7TownSnapshotBuilder.LoadFixture("formal_natural_full9");
+        var flowGo = new GameObject("[R7Day10FlowTest]");
+        R7Day10Flow flow = flowGo.AddComponent<R7Day10Flow>();
+        flow.BeginWithSnapshot(snap, "fixture_test", new Dictionary<string, object>(), false);
         yield return null;
-        R7Day10Flow flow = R7Day10Flow.Instance;
+        yield return null;
         R7BattleController ctl = R7BattleController.Instance;
         Assert.IsNotNull(flow, "flow missing");
         Assert.IsNotNull(ctl, "controller missing");
+        Assert.IsFalse(ctl.finished || ctl.sim.ended, "battle must be active for focus pause");
         Assert.IsTrue(ctl.autoPauseEnabled, "normal entry must enable auto-pause");
         ctl.SetPaused(false);
         ctl.SendMessage("OnApplicationFocus", false);
         Assert.IsTrue(ctl.paused, "focus loss must pause");
         Assert.IsTrue(ctl.hud.PausedOverlayVisible, "pause overlay must show");
         ctl.SetPaused(false);
-        UnityEngine.Object.Destroy(flow.gameObject);
+        UnityEngine.Object.Destroy(flowGo.gameObject);
         UnityEngine.Object.Destroy(ctl.gameObject);
         yield return null;
     }

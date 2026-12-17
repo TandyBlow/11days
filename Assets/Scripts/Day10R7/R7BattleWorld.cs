@@ -42,11 +42,38 @@ namespace Day10R7
             public int dbgKind;
         }
 
+        class BuildingView
+        {
+            public int index;
+            public D10.SnapshotBuilding b;
+            public BuildingInstance inst;
+            public string rid = "";
+            public string dir = "SE";
+            public bool heart;
+            public GameObject overlayGo;
+            public SpriteRenderer overlaySr;
+            public SpriteRenderer[] renderers;
+            public Color[] baseColors;
+            public bool[] baseEnabled;
+            public bool originalsHidden;
+            public bool missingArt, fallbackDot;
+            public string artState = "intact";
+            public float flashUntil = -1f;
+            public double collapseStart = -1, collapseEnd = -1;
+            public bool collapseDone, destroyed;
+            public float collapseTilt;
+        }
+
         public R7Art02Library art;
+        public R7BuildingArtLibrary buildingArt;
         int WorldLayer;
         public R55FountainVisual fountainVisual;
         public int ActiveResidentViews => activeResCount;
         public int ActiveFxCount => fxActive;
+        public int Art01LoadedSprites => buildingArt != null ? buildingArt.LoadedSprites : 0;
+        public int Art01LoadedTextures => buildingArt != null ? buildingArt.LoadedTextures : 0;
+        public long Art01TextureBytes => buildingArt != null ? buildingArt.LoadedTextureBytes : 0;
+        public int Art01MissingCount => buildingArt != null ? buildingArt.MissingCount : 0;
         public Dictionary<int, Vector2> decoPos = new Dictionary<int, Vector2>();
         public Dictionary<int, Vector2> shopPos = new Dictionary<int, Vector2>();
         public Dictionary<int, string> decoFamily = new Dictionary<int, string>();
@@ -55,10 +82,12 @@ namespace Day10R7
 
         R7BattleController ctrl;
         D10.Snapshot snap;
-        D10.Simulation sim;
+        D10.DestroySimulation sim;
         D10.Day10Config cfg;
         Vector3 p0, ex, ey;
-        Transform rootRes, rootFx, rootMarks, rootKira;
+        Transform rootRes, rootFx, rootMarks, rootKira, rootBuildings;
+        readonly Dictionary<int, BuildingView> buildingViews = new Dictionary<int, BuildingView>();
+        bool droppedOriginalsInBuild;
         readonly Dictionary<int, ResView> resViews = new Dictionary<int, ResView>();
         readonly Stack<ResView> resPool = new Stack<ResView>();
         readonly List<ResView> allRes = new List<ResView>();
@@ -84,14 +113,17 @@ namespace Day10R7
         Color baseCamBg;
         bool baseCamBgSet;
 
-        public void Initialize(R7BattleController c, D10.Snapshot s, D10.Simulation m, D10.Day10Config k)
+        public void Initialize(R7BattleController c, D10.Snapshot s, D10.DestroySimulation m, D10.Day10Config k)
         {
             ctrl = c; snap = s; sim = m; cfg = k;
             WorldLayer = SortingLayer.NameToID("Building");
             art = new R7Art02Library();
             if (!art.Loaded) Debug.LogWarning("[R7] Art02 manifest not loaded: " + art.LoadError);
+            buildingArt = new R7BuildingArtLibrary();
+            if (!buildingArt.ManifestLoaded) Debug.LogWarning("[R7] Art01 manifest not loaded: " + buildingArt.Note);
             InitGrid();
             BuildSprites();
+            rootBuildings = new GameObject("R7_Buildings").transform; rootBuildings.SetParent(transform, false);
             rootRes = new GameObject("R7_Residents").transform; rootRes.SetParent(transform, false);
             rootFx = new GameObject("R7_Fx").transform; rootFx.SetParent(transform, false);
             rootMarks = new GameObject("R7_Marks").transform; rootMarks.SetParent(transform, false);
@@ -105,6 +137,10 @@ namespace Day10R7
             }
             if (AudioManager.Instance != null) AudioManager.Instance.BeginFinale();
             EnsureFountainVisual();
+            if (fountainVisual != null) { fountainVisual.SetFlow(1f); fountainVisual.SetPearlLight(1f); }
+            BuildBuildingViews();
+            var cov = buildingArt.Coverage(snap);
+            Debug.Log("[R7] art01 manifest=" + buildingArt.ManifestLoaded + " assets=" + buildingArt.AssetsPresent + " targets=" + cov["targets"] + " bound=" + cov["bound"] + " unbound=" + cov["unbound"] + " views=" + buildingViews.Count);
         }
 
         void InitGrid()
@@ -151,6 +187,166 @@ namespace Day10R7
             Vector3 c = CellToWorld(snap.fx + snap.fw * 0.5, snap.fy + snap.fh * 0.5);
             Vector3 p = CellToWorld(snap.fx + snap.fw * 0.5 + cells, snap.fy + snap.fh * 0.5);
             return (p - c).magnitude;
+        }
+
+        void BuildBuildingViews()
+        {
+            buildingViews.Clear();
+            var placed = new List<PlacedObject>();
+            BuildManager bm = BuildManager.Instance;
+            GridSystem grid = bm != null ? bm.GetGrid() : null;
+            if (grid != null)
+            {
+                foreach (PlacedObject po in grid.GetAllPlacedObjects()) if (po != null && po.GetInstance() != null) placed.Add(po);
+            }
+            if (sim.L == null) return;
+            var used = new HashSet<BuildingInstance>();
+            foreach (int bi in sim.L.attackable)
+            {
+                if (bi < 0 || bi >= snap.buildings.Count) continue;
+                D10.SnapshotBuilding b = snap.buildings[bi];
+                var v = new BuildingView { index = bi, b = b };
+                v.heart = b.kind == D10.BuildingKind.OceanHeart;
+                v.rid = buildingArt.ResolveRid(b.styleId, b.uid, b.baseId);
+                v.dir = R7BuildingArtLibrary.DirectionFor(b);
+                BuildingInstance best = null;
+                Vector3 anchor = CellToWorld(b.x, b.y);
+                foreach (PlacedObject po in placed)
+                {
+                    BuildingInstance inst = po.GetInstance();
+                    if (inst == null || used.Contains(inst)) continue;
+                    if (b.uid > 0 && inst.Er3Uid == b.uid) { best = inst; break; }
+                    if (best == null && po.GetOriginX() == b.x && po.GetOriginY() == b.y) best = inst;
+                }
+                if (best == null)
+                {
+                    float bestD = 0.04f;
+                    foreach (PlacedObject po in placed)
+                    {
+                        BuildingInstance inst = po.GetInstance();
+                        if (inst == null || used.Contains(inst)) continue;
+                        float d = (inst.transform.position - anchor).sqrMagnitude;
+                        if (d < bestD) { bestD = d; best = inst; }
+                    }
+                }
+                if (best != null) used.Add(best);
+                v.inst = best;
+                if (best != null)
+                {
+                    SpriteRenderer[] all = best.GetComponentsInChildren<SpriteRenderer>(true);
+                    v.renderers = all;
+                    v.baseColors = new Color[all.Length];
+                    v.baseEnabled = new bool[all.Length];
+                    for (int i = 0; i < all.Length; i++) { v.baseColors[i] = all[i].color; v.baseEnabled[i] = all[i].enabled; }
+                }
+                var go = new GameObject("Art01_b" + bi);
+                go.transform.SetParent(rootBuildings, false);
+                go.transform.position = CellToWorld(b.x, b.y);
+                go.transform.localRotation = Quaternion.identity;
+                go.transform.localScale = Vector3.one;
+                v.overlaySr = go.AddComponent<SpriteRenderer>();
+                v.overlaySr.sortingLayerID = WorldLayer;
+                v.overlaySr.sortingOrder = OverlayOrder(b);
+                v.overlaySr.color = Color.white;
+                v.overlayGo = go;
+                go.SetActive(false);
+                if (string.IsNullOrEmpty(v.rid)) buildingArt.ReportMissing(string.IsNullOrEmpty(b.styleId) ? b.defId : b.styleId, "bind", v.dir);
+                buildingViews[bi] = v;
+            }
+        }
+
+        int OverlayOrder(D10.SnapshotBuilding b)
+        {
+            Vector3 anchor = CellToWorld(b.x, b.y);
+            return -(int)(anchor.y * 100f) + 4;
+        }
+
+        public Dictionary<string, object> Art01Report()
+        {
+            if (buildingArt == null) return null;
+            var rep = buildingArt.Coverage(snap);
+            rep["loadedSprites"] = buildingArt.LoadedSprites;
+            rep["loadedTextures"] = buildingArt.LoadedTextures;
+            rep["textureEstMb"] = Math.Round(buildingArt.LoadedTextureBytes / 1048576.0, 2);
+            rep["runtimeMissingKeys"] = new List<object>(new List<string>(buildingArt.MissingKeys).ConvertAll(x => (object)x));
+            rep["runtimeMissingCount"] = buildingArt.MissingCount;
+            rep["buildingViews"] = buildingViews.Count;
+            return rep;
+        }
+
+        public string BuildingDebugInfo(int bi)
+        {
+            BuildingView v;
+            if (!buildingViews.TryGetValue(bi, out v)) return "";
+            string s = "rid=" + (string.IsNullOrEmpty(v.rid) ? "-" : v.rid) + " " + v.dir + " art=" + v.artState;
+            if (v.destroyed) s += v.collapseDone ? " ruin" : " collapsing";
+            if (v.missingArt) s += " missingArt";
+            if (v.fallbackDot) s += " fallback";
+            if (v.inst == null) s += " noSceneInst";
+            return s;
+        }
+
+        void HideOriginals(BuildingView v)
+        {
+            if (v.renderers == null || v.originalsHidden) return;
+            for (int i = 0; i < v.renderers.Length; i++)
+            {
+                if (v.renderers[i] == null) continue;
+                v.renderers[i].enabled = false;
+                v.renderers[i].color = v.baseColors[i];
+            }
+            v.originalsHidden = true;
+        }
+
+        void ShowOriginals(BuildingView v)
+        {
+            if (v.renderers == null || !v.originalsHidden) return;
+            for (int i = 0; i < v.renderers.Length; i++)
+            {
+                if (v.renderers[i] == null) continue;
+                v.renderers[i].enabled = v.baseEnabled[i];
+                v.renderers[i].color = v.baseColors[i];
+            }
+            v.originalsHidden = false;
+        }
+
+        bool SetOverlaySprite(BuildingView v, string state)
+        {
+            if (buildingArt == null || string.IsNullOrEmpty(v.rid)) return false;
+            Sprite sp = buildingArt.Sprite(v.rid, state, v.dir);
+            if (sp == null)
+            {
+                buildingArt.ReportMissing(v.rid, state, v.dir);
+                return false;
+            }
+            v.overlaySr.sprite = sp;
+            v.overlaySr.sortingLayerID = WorldLayer;
+            v.overlaySr.sortingOrder = OverlayOrder(v.b);
+            v.overlaySr.color = Color.white;
+            v.overlayGo.transform.position = CellToWorld(v.b.x, v.b.y);
+            v.overlayGo.transform.localRotation = Quaternion.identity;
+            v.overlayGo.transform.localScale = Vector3.one;
+            v.overlayGo.SetActive(true);
+            v.fallbackDot = false;
+            return true;
+        }
+
+        void SetFallbackRuin(BuildingView v, float alpha)
+        {
+            v.overlaySr.sprite = dotSprite;
+            v.overlaySr.sortingLayerID = WorldLayer;
+            v.overlaySr.sortingOrder = OverlayOrder(v.b) + 1;
+            v.overlaySr.color = new Color(0.32f, 0.27f, 0.24f, alpha);
+            Vector3 c = CellToWorld(v.b.x + v.b.w * 0.5f, v.b.y + v.b.h * 0.5f);
+            v.overlayGo.transform.position = c;
+            Vector3 px = CellToWorld(v.b.x + v.b.w, v.b.y + v.b.h * 0.5f) - c;
+            Vector3 py = CellToWorld(v.b.x + v.b.w * 0.5f, v.b.y + v.b.h) - c;
+            Vector3 ex = CellToWorld(v.b.x + v.b.w, v.b.y) - c;
+            float rx = Mathf.Max(px.magnitude, ex.magnitude), ry = Mathf.Max(py.magnitude, ex.magnitude);
+            v.overlayGo.transform.localRotation = Quaternion.identity;
+            v.overlayGo.transform.localScale = new Vector3(rx * 1.8f, ry * 1.5f, 1f);
+            v.overlayGo.SetActive(true);
+            v.fallbackDot = true;
         }
 
         void BuildSprites()
@@ -242,7 +438,11 @@ namespace Day10R7
                 case "spawn": OnSpawn(e, t); break;
                 case "move": OnMove(e, t); break;
                 case "windup": OnWindup(e, t); break;
-                case "attack": OnAttack(e, t); break;
+                case "building_hit": OnBuildingHit(e, t); break;
+                case "building_damage_stage": OnBuildingStage(e, t); break;
+                case "building_destroyed": OnBuildingDestroyed(e, t); break;
+                case "ocean_heart_destroyed": OnHeartDestroyed(e, t); break;
+                case "stranded": OnStranded(e, t); break;
                 case "cancel": OnCancel(e, t); break;
                 case "impact": OnImpact(e, t); break;
                 case "dissipate": OnDissipate(e, t); break;
@@ -345,7 +545,7 @@ namespace Day10R7
                 allRes.Add(rv);
             }
             rv.id = id; rv.house = house; rv.active = true; rv.ghost = true;
-            rv.charIdx = 1 + (int)(D10.Simulation.HashU((uint)(id * 2654435761u + 17), 7) % 8u);
+            rv.charIdx = 1 + (int)(D10.DestroySimulation.HashU((uint)(id * 2654435761u + 17), 7) % 8u);
             rv.frameSeed = (id * 0.137f) % 1f;
             rv.mode = "onset"; rv.dir = (id & 1) == 0 ? "SE" : "SW";
             rv.modeStart = -1; rv.modeEnd = -1;
@@ -365,7 +565,7 @@ namespace Day10R7
                 case "钟表匠": return 7;
                 case "裁缝": return 6;
                 case "旅人": return 8;
-                default: return 1 + (int)(D10.Simulation.HashU((uint)(id * 7919 + 3), 11) % 8u);
+                default: return 1 + (int)(D10.DestroySimulation.HashU((uint)(id * 7919 + 3), 11) % 8u);
             }
         }
 
@@ -442,30 +642,138 @@ namespace Day10R7
             var slot = D10.Json.Arr(e.ContainsKey("slot") ? e["slot"] : null);
             if (slot != null && slot.Count >= 2)
             {
-                double sx = Convert.ToDouble(slot[0]) + 0.5;
-                rv.dir = sx >= snap.fx + snap.fw * 0.5 ? "SE" : "SW";
+                int bi = D10.Json.Int(e, "building", -1);
+                if (bi >= 0 && bi < snap.buildings.Count)
+                {
+                    D10.SnapshotBuilding tb = snap.buildings[bi];
+                    double sx = Convert.ToDouble(slot[0]) + 0.5, sy = Convert.ToDouble(slot[1]) + 0.5;
+                    rv.dir = DirFromDelta(tb.x + tb.w * 0.5 - sx, tb.y + tb.h * 0.5 - sy);
+                }
             }
             Sfx("monster_attack", 0.35f, 0.35f, 0.8f);
         }
 
-        void OnAttack(Dictionary<string, object> e, double t)
+        void OnBuildingHit(Dictionary<string, object> e, double t)
+        {
+            int bi = D10.Json.Int(e, "building", -1);
+            if (bi < 0 || bi >= snap.buildings.Count) return;
+            D10.SnapshotBuilding tb = snap.buildings[bi];
+            int id = D10.Json.Int(e, "attackerUid", 0);
+            var ac = D10.Json.Arr(e.ContainsKey("attackCell") ? e["attackCell"] : null);
+            Vector2 sc = ac != null && ac.Count >= 2
+                ? new Vector2((float)Convert.ToDouble(ac[0]) + 0.5f, (float)Convert.ToDouble(ac[1]) + 0.5f)
+                : new Vector2(tb.x + tb.w * 0.5f, tb.y - 0.5f);
+            Vector2 bc = new Vector2(tb.x + tb.w * 0.5f, tb.y + tb.h * 0.5f);
+            Vector2 dir = bc - sc; float len = dir.magnitude; if (len > 0.01f) dir /= len;
+            Vector2 hitCell = new Vector2(sc.x + dir.x * Mathf.Min(1.2f, len), sc.y + dir.y * Mathf.Min(1.2f, len));
+            ResView rv;
+            if (id > 0 && resViews.TryGetValue(id, out rv))
+            {
+                rv.mode = "strike"; rv.modeStart = t; rv.modeEnd = t + 0.22;
+                rv.dir = DirFromDelta(bc.x - sc.x, bc.y - sc.y);
+            }
+            BuildingView v;
+            if (buildingViews.TryGetValue(bi, out v)) v.flashUntil = (float)t + 0.14f;
+            var flash = SpawnFx(0, C2W(hitCell), C2W(hitCell), t, t + 0.3f);
+            flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.5f;
+            var ring = SpawnFx(6, C2W(hitCell), C2W(hitCell), t, t + 0.45f);
+            ring.color = new Color(1f, 0.42f, 0.25f, 0.65f); ring.radius = 0.2f;
+            AddDebugLine(sc, bc, new Color(1f, 0.3f, 0.2f, 0.8f), t + 1.2);
+            Sfx("monster_attack", 0.12f, 0.75f, 0.9f + (id % 3) * 0.06f);
+        }
+
+        void OnBuildingStage(Dictionary<string, object> e, double t)
+        {
+            int bi = D10.Json.Int(e, "building", -1);
+            string stage = D10.Json.Str(e, "damageStage", "");
+            string cause = D10.Json.Str(e, "cause", "");
+            BuildingView v;
+            if (bi < 0 || !buildingViews.TryGetValue(bi, out v) || v.destroyed) return;
+            v.artState = stage;
+            if (stage == "intact")
+            {
+                if (v.originalsHidden) ShowOriginals(v);
+                v.overlayGo.SetActive(false);
+                v.overlaySr.sprite = null;
+                return;
+            }
+            string artState = v.heart ? (stage == "damaged" ? "cracked" : "critical") : stage;
+            if (SetOverlaySprite(v, artState))
+            {
+                HideOriginals(v);
+                v.missingArt = false;
+            }
+            else
+            {
+                v.missingArt = true;
+                if (v.originalsHidden) ShowOriginals(v);
+            }
+            v.flashUntil = (float)t + 0.1f;
+            if (!string.IsNullOrEmpty(cause) && cause == "repair") Sfx("hit", 0.2f, 0.25f, 1.35f);
+        }
+
+        void OnBuildingDestroyed(Dictionary<string, object> e, double t)
+        {
+            int bi = D10.Json.Int(e, "building", -1);
+            BuildingView v;
+            if (bi < 0 || !buildingViews.TryGetValue(bi, out v) || v.destroyed) return;
+            double evDur = D10.Json.Num(e, "collapseSeconds", 0.6);
+            float artDur = buildingArt != null && !string.IsNullOrEmpty(v.rid) ? buildingArt.CollapseDuration(v.rid) : 0f;
+            float dur = Mathf.Clamp(artDur > 0.05f ? artDur : (float)evDur, 0.35f, 2.6f);
+            v.destroyed = true;
+            v.collapseStart = t;
+            v.collapseEnd = t + dur;
+            v.collapseDone = false;
+            v.collapseTilt = (bi % 2 == 0 ? 1f : -1f) * (v.heart ? 4f : 11f);
+            v.artState = "ruin";
+            HideOriginals(v);
+            if (v.overlaySr.sprite == null)
+            {
+                string pre = v.heart ? "critical" : "critical";
+                if (!SetOverlaySprite(v, pre))
+                {
+                    SetFallbackRuin(v, 1f);
+                    v.missingArt = true;
+                }
+            }
+            Vector3 c = CellToWorld(v.b.x + v.b.w * 0.5f, v.b.y + v.b.h * 0.5f);
+            var dust = SpawnFx(0, c, c, t + 0.1, t + 0.1 + Mathf.Min(1.5f, dur + 0.5f));
+            dust.clipA = R7Art02Library.FxId("dust_dissolve"); dust.scale = v.heart ? 2.6f : Mathf.Clamp(v.b.w * 0.55f, 0.9f, 1.8f);
+            dust.color = new Color(0.78f, 0.74f, 0.68f, 0.9f);
+            var ring = SpawnFx(6, c, c, t, t + 0.7f);
+            ring.color = v.heart ? new Color(0.55f, 0.8f, 1f, 0.75f) : new Color(1f, 0.55f, 0.3f, 0.55f);
+            ring.radius = Mathf.Clamp(v.b.w * 0.22f, 0.35f, 1.6f);
+            if (!v.heart)
+            {
+                var ember = SpawnFx(3, c, c, t + 0.2, t + dur + 1.4f);
+                ember.clipA = R7Art02Library.FxId("ember_loop"); ember.scale = 0.7f; ember.dbgKind = 9;
+                SetFxSprite(ember, ember.clipA, 0, new Color(1f, 0.65f, 0.35f, 0.8f));
+            }
+            Sfx("hit", 0.15f, 0.85f, v.heart ? 0.45f : 0.6f);
+            Sfx("monster_die", 0.15f, 0.35f, 0.6f);
+        }
+
+        void OnHeartDestroyed(Dictionary<string, object> e, double t)
+        {
+            int bi = D10.Json.Int(e, "building", -1);
+            Vector3 c = bi >= 0 && bi < snap.buildings.Count
+                ? CellToWorld(snap.buildings[bi].x + snap.buildings[bi].w * 0.5f, snap.buildings[bi].y + snap.buildings[bi].h * 0.5f)
+                : C2W(FountainCenterCell());
+            var ring = SpawnFx(6, c, c, t, t + 1.6f);
+            ring.color = new Color(0.6f, 0.82f, 1f, 0.8f);
+            ring.radius = 2.4f;
+            var mist = SpawnFx(0, c, c, t, t + 2.0f);
+            mist.clipA = R7Art02Library.FxId("dust_dissolve"); mist.scale = 3.0f;
+            mist.color = new Color(0.72f, 0.84f, 0.95f, 0.85f);
+            Sfx("finale_start", 1f, 0.7f, 0.7f);
+        }
+
+        void OnStranded(Dictionary<string, object> e, double t)
         {
             int id = D10.Json.Int(e, "id", -1);
             ResView rv;
-            if (id >= 0 && resViews.TryGetValue(id, out rv)) { rv.mode = "strike"; rv.modeStart = t; rv.modeEnd = t + 0.22; }
-            var slot = D10.Json.Arr(e.ContainsKey("slot") ? e["slot"] : null);
-            Vector2 sc = slot != null && slot.Count >= 2
-                ? new Vector2((float)Convert.ToDouble(slot[0]) + 0.5f, (float)Convert.ToDouble(slot[1]) + 0.5f)
-                : FountainCenterCell();
-            Vector2 fc = FountainCenterCell();
-            Vector2 dir = (fc - sc); float len = dir.magnitude; if (len > 0.01f) dir /= len;
-            Vector3 hitCell = new Vector3(sc.x + dir.x * Mathf.Min(1.5f, len), sc.y + dir.y * Mathf.Min(1.5f, len), 0f);
-            var flash = SpawnFx(0, C2W(hitCell), C2W(hitCell), t, t + 0.3f);
-            flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.6f;
-            var ring = SpawnFx(6, C2W(hitCell), C2W(hitCell), t, t + 0.45f);
-            ring.color = new Color(1f, 0.42f, 0.25f, 0.65f); ring.radius = 0.22f;
-            AddDebugLine(sc, fc, new Color(1f, 0.3f, 0.2f, 0.8f), t + 1.2);
-            Sfx("monster_attack", 0.12f, 0.8f, 0.95f + (id % 3) * 0.06f);
+            if (id < 0 || !resViews.TryGetValue(id, out rv)) return;
+            rv.mode = "strand"; rv.modeStart = t; rv.modeEnd = t + 0.6;
         }
 
         void OnCancel(Dictionary<string, object> e, double t)
@@ -635,7 +943,11 @@ namespace Day10R7
             Vector3 fw = C2W(fp);
             if (support == "supply")
             {
-                Vector3 target = C2W(FountainCenterCell());
+                int tbi = D10.Json.Int(e, "target", -1);
+                Vector2 tc = tbi >= 0 && tbi < snap.buildings.Count
+                    ? new Vector2(snap.buildings[tbi].x + snap.buildings[tbi].w * 0.5f, snap.buildings[tbi].y + snap.buildings[tbi].h * 0.5f)
+                    : FountainCenterCell();
+                Vector3 target = C2W(tc);
                 var beam = SpawnFx(2, fw, target, t, t1);
                 beam.color = new Color(1f, 0.9f, 0.55f, 0.55f); beam.thickness = 0.07f;
                 var ring = SpawnFx(6, target, target, t, t1 + 0.3);
@@ -643,18 +955,36 @@ namespace Day10R7
                 var petal = SpawnFx(0, target, target, t, t + 0.7);
                 petal.clipA = R7Art02Library.FxId("petal_loop"); petal.scale = 0.9f;
                 petal.color = new Color(1f, 0.94f, 0.8f, 0.85f);
-                AddDebugLine(fp, FountainCenterCell(), new Color(1f, 0.85f, 0.4f, 0.5f), t1);
+                AddDebugLine(fp, tc, new Color(1f, 0.85f, 0.4f, 0.5f), t1);
                 Sfx("hit", 0.25f, 0.3f, 1.3f);
             }
             else if (support == "purify" || support == "haste" || support == "slow")
             {
-                var tos = D10.Json.Arr(e.ContainsKey("to") ? e["to"] : null);
-                if (tos == null) return;
-                foreach (object o in tos)
+                var cells = new List<Vector2>();
+                if (support == "haste")
                 {
-                    var ta = D10.Json.Arr(o);
-                    if (ta == null || ta.Count < 2) continue;
-                    Vector2 tp = new Vector2((float)Convert.ToDouble(ta[0]), (float)Convert.ToDouble(ta[1]));
+                    var tids = D10.Json.Arr(e.ContainsKey("targets") ? e["targets"] : null);
+                    if (tids != null)
+                        foreach (object o in tids)
+                        {
+                            int di = Convert.ToInt32(o);
+                            if (di >= 0 && di < snap.buildings.Count)
+                                cells.Add(new Vector2(snap.buildings[di].x + snap.buildings[di].w * 0.5f, snap.buildings[di].y + snap.buildings[di].h * 0.5f));
+                        }
+                }
+                if (cells.Count == 0)
+                {
+                    var tos = D10.Json.Arr(e.ContainsKey("to") ? e["to"] : null);
+                    if (tos != null)
+                        foreach (object o in tos)
+                        {
+                            var ta = D10.Json.Arr(o);
+                            if (ta != null && ta.Count >= 2) cells.Add(new Vector2((float)Convert.ToDouble(ta[0]), (float)Convert.ToDouble(ta[1])));
+                        }
+                }
+                if (cells.Count == 0) return;
+                foreach (Vector2 tp in cells)
+                {
                     Vector3 tw = C2W(tp);
                     if (support == "purify")
                     {
@@ -707,7 +1037,7 @@ namespace Day10R7
                 string variant = D10.Json.Str(e, "variant", "hat");
                 string clip;
                 if (variant == "handkerchief") clip = R7Art02Library.RelicId("handkerchief01");
-                else clip = R7Art02Library.RelicId("hat0" + (1 + (int)(D10.Simulation.HashU((uint)(id * 97 + 5), 3) % 4)));
+                else clip = R7Art02Library.RelicId("hat0" + (1 + (int)(D10.DestroySimulation.HashU((uint)(id * 97 + 5), 3) % 4)));
                 Sprite sp = art.Sprite(clip, 0);
                 if (sp == null) return;
                 go = new GameObject("Mark_relic"); go.transform.SetParent(rootMarks, false);
@@ -745,6 +1075,7 @@ namespace Day10R7
         public void Tick(double viewTime, double simNow, bool running, float speed, int events)
         {
             EnsureFountainVisual();
+            TickBuildingViews(viewTime);
             TickResidents(viewTime, simNow, running);
             TickKira(viewTime);
             TickFx(viewTime);
@@ -813,13 +1144,24 @@ namespace Day10R7
                     continue;
                 }
                 int idx = rv.id - 1;
-                if (idx < 0 || idx >= sim.residents.Count) { HideRes(rv); continue; }
-                D10.Resident r = sim.residents[idx];
+                if (idx < 0 || idx >= sim.monsters.Count) { HideRes(rv); continue; }
+                D10.Monster r = sim.monsters[idx];
+                string side = (rv.dir == "SE" || rv.dir == "NE") ? "SE" : "SW";
+                if (r.state == "stranded")
+                {
+                    if (rv.mode != "strand") { HideRes(rv); continue; }
+                    if (viewTime >= rv.modeEnd) { HideRes(rv); continue; }
+                    int ns = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "ash", side)));
+                    int fs = (int)((viewTime + rv.frameSeed) * 12.0) % ns;
+                    ApplyResSprite(rv, "ash", side, fs);
+                    float fade = Mathf.Clamp01(1f - (float)((viewTime - rv.modeStart) / Math.Max(0.05, rv.modeEnd - rv.modeStart)));
+                    SetResTint(rv, new Color(1f, 1f, 1f, fade * 0.9f));
+                    continue;
+                }
                 double px, py;
                 sim.PosOf(r, simNow, out px, out py);
                 Vector3 w = CellToWorld(px, py);
                 PositionRes(rv, w);
-                string side = (rv.dir == "SE" || rv.dir == "NE") ? "SE" : "SW";
                 if (rv.mode == "death" || rv.mode == "purify" || rv.mode == "hit" || rv.mode == "strike")
                 {
                     string st = rv.mode == "death" ? "death" : rv.mode == "purify" ? "purify" : rv.mode == "hit" ? "hit" : "attack";
@@ -1152,28 +1494,73 @@ namespace Day10R7
                 if (fxList[fi].dead) ReleaseFx(fxList[fi]);
         }
 
-        // ============================================================ fountain + env
+        // ============================================================ buildings + fountain + env
+
+        void TickBuildingViews(double viewTime)
+        {
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                bool flash = viewTime < v.flashUntil;
+                if (v.destroyed)
+                {
+                    if (!v.collapseDone)
+                    {
+                        float dur = Mathf.Max(0.05f, (float)(v.collapseEnd - v.collapseStart));
+                        float p = Mathf.Clamp01((float)((viewTime - v.collapseStart) / dur));
+                        if (!v.overlayGo.activeSelf) v.overlayGo.SetActive(true);
+                        if (v.overlaySr.sprite == null && !v.fallbackDot) SetFallbackRuin(v, 0.9f);
+                        if (v.fallbackDot)
+                        {
+                            v.overlaySr.color = new Color(0.32f, 0.27f, 0.24f, Mathf.Lerp(1f, 0.55f, p));
+                        }
+                        else
+                        {
+                            float e = p * p;
+                            v.overlayGo.transform.position = CellToWorld(v.b.x, v.b.y);
+                            v.overlayGo.transform.localRotation = Quaternion.Euler(0f, 0f, v.collapseTilt * e);
+                            v.overlayGo.transform.localScale = new Vector3(1f + 0.04f * e, Mathf.Max(0.12f, 1f - 0.82f * e), 1f);
+                            v.overlaySr.color = new Color(1f, 0.85f, 0.78f, 1f - 0.55f * p);
+                        }
+                        if (p >= 1f)
+                        {
+                            v.collapseDone = true;
+                            string finalState = v.heart ? "wreckage" : "ruin";
+                            v.artState = finalState;
+                            if (!SetOverlaySprite(v, finalState)) SetFallbackRuin(v, 0.95f);
+                        }
+                    }
+                    else if (flash && v.overlaySr.sprite != null)
+                    {
+                        v.overlaySr.color = new Color(1f, 0.72f, 0.62f, v.overlaySr.color.a);
+                    }
+                    continue;
+                }
+                bool overlayVisible = v.overlayGo.activeSelf && v.overlaySr.sprite != null && !v.fallbackDot;
+                if (overlayVisible)
+                {
+                    v.overlaySr.color = flash ? new Color(1f, 0.72f, 0.62f, 1f) : Color.white;
+                }
+                else if (!v.originalsHidden && v.renderers != null)
+                {
+                    for (int i = 0; i < v.renderers.Length; i++)
+                    {
+                        if (v.renderers[i] == null) continue;
+                        v.renderers[i].color = flash ? new Color(1f, 0.72f, 0.62f, v.baseColors[i].a) : v.baseColors[i];
+                    }
+                }
+            }
+        }
 
         void UpdateFountain(double viewTime)
         {
             if (fountainVisual == null) return;
-            float max = cfg.fountainMaxDurability > 0 ? (float)cfg.fountainMaxDurability : 100f;
-            float ratio = Mathf.Clamp01((float)sim.fountain / max);
-            int tier = sim.tier;
-            if (Mathf.Abs(ratio - lastFlow) > 0.004f)
+            if (lastFlow < 0f)
             {
-                lastFlow = ratio;
-                fountainVisual.SetFlow(Mathf.Lerp(0.18f, 1f, ratio));
-                fountainVisual.SetPearlLight(Mathf.Lerp(0.15f, 1f, ratio));
-            }
-            if (tier != lastTier)
-            {
-                lastTier = tier;
-                Color c = tier == 0 ? new Color(1f, 0.96f, 0.86f)
-                    : tier == 1 ? new Color(1f, 0.82f, 0.55f)
-                    : tier == 2 ? new Color(1f, 0.58f, 0.32f)
-                    : new Color(0.9f, 0.3f, 0.24f);
-                fountainVisual.SetPearlColor(c);
+                lastFlow = 1f;
+                fountainVisual.SetFlow(1f);
+                fountainVisual.SetPearlLight(1f);
+                lastTier = 0;
             }
         }
 
@@ -1219,6 +1606,7 @@ namespace Day10R7
         void OnDestroy()
         {
             if (art != null) art.Dispose();
+            if (buildingArt != null) buildingArt.Dispose();
             if (dotTex != null) Destroy(dotTex);
             if (ringTex != null) Destroy(ringTex);
             if (whiteTex != null) Destroy(whiteTex);

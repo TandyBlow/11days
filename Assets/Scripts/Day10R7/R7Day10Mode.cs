@@ -99,7 +99,7 @@ namespace Day10R7
             TextAsset ta = Resources.Load<TextAsset>(ConfigResource);
             var cfg = global::Day10.Day10Config.Load(ta != null ? ta.text : null);
             string scheme = EndingSchemeOverride;
-            cfg.endingScheme = string.IsNullOrEmpty(scheme) ? "r6" : scheme;
+            cfg.endingScheme = string.IsNullOrEmpty(scheme) ? "a4_destroy" : scheme;
             cfg.endingNgPlus = ngPlus;
             int seed = Seed;
             if (seed >= 0) cfg.seed = seed;

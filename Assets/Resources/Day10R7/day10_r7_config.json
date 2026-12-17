@@ -3,20 +3,20 @@
  "sim": {
   "fixedRate": 60,
   "seed": 20261217,
-  "maxDurationSeconds": 900,
-  "openingSeconds": 6,
+  "maxDurationSeconds": 600,
+  "openingSeconds": 4,
   "sampleInterval": 0.5,
   "openingInfectSpread": 2.4,
   "onsetJitter": 0
  },
  "waves": {
-  "gapSeconds": 48,
+  "gapSeconds": 45,
   "min3": 8,
   "min2": 3,
   "weights3": [
    0.4,
-   0.32,
-   0.28
+   0.35,
+   0.25
   ],
   "weights2": [
    0.55,
@@ -33,14 +33,14 @@
   "plazaSpeed": 2.4,
   "ashSeconds": 0.6,
   "onsetSeconds": 0.5,
-  "exitInterval": 2.2,
-  "staggerSeconds": 0.12,
-  "windupSeconds": 0.9,
-  "attackInterval": 3.0,
-  "attackDamage": 1,
-  "baseHp": 3,
+  "exitInterval": 0.4,
+  "staggerSeconds": 0.06,
+  "windupSeconds": 0.5,
+  "attackInterval": 1.0,
+  "attackDamage": 1.0,
+  "baseHp": 6.0,
   "stallRecomputeSeconds": 0.1,
-  "cellCapacity": 1,
+  "cellCapacity": 1.0,
   "stunImmunitySeconds": 1.2,
   "exitResetPerWave": true,
   "exitBatchSize": 4
@@ -88,7 +88,7 @@
    "enabled": true,
    "range": 8.0,
    "damage": 1,
-   "interval": 3.0,
+   "interval": 4.0,
    "stunSeconds": 0,
    "maxTargets": 1,
    "rescueCount": 1,
@@ -122,7 +122,7 @@
    "maxHealsPerSecond": 1,
    "maxShieldStack": 1,
    "sameFamilyHitCooldown": 0.35,
-   "maxRescuesPerSecond": 0.5,
+   "maxRescuesPerSecond": 0.4,
    "shieldReapplySeconds": 2.0,
    "maxActivePerFamily": 4
   }
@@ -148,7 +148,7 @@
    "enabled": true,
    "range": 10.0,
    "damage": 1,
-   "interval": 3.0,
+   "interval": 4.0,
    "stunSeconds": 0,
    "maxTargets": 1,
    "rescueCount": 1,
@@ -265,11 +265,43 @@
   "tempPathCostPerCell": 1
  },
  "ending": {
-  "requireHeartForTrue": true,
-  "trueRescueSource": "any",
-  "scheme": "d",
-  "rescueRatio": 0.2,
-  "minRescued": 8,
-  "ngPlus": true
+  "ngPlus": true,
+  "scheme": "a4_destroy"
+ },
+ "mode": "destroy",
+ "battle": {
+  "mode": "destroy"
+ },
+ "destruction": {
+  "strategy": "B",
+  "skipOwnHouse": false,
+  "maxAttackersResidence": 3,
+  "maxAttackersShop": 4,
+  "maxAttackersHeart": 6,
+  "queuePatienceSeconds": 1.5,
+  "retargetSeconds": 0.6,
+  "heartDiscoveryRadius": 12.0,
+  "heartThreatWeight": 1.8,
+  "supportShopThreatWeight": 1.5,
+  "passiveShopThreatWeight": 1.1,
+  "homeThreatWeight": 0.9,
+  "maxRepairPerBuilding": 1.0,
+  "stageDamaged": 0.66,
+  "stageCritical": 0.33,
+  "hpResidenceSmall": 3,
+  "hpResidenceMedium": 3,
+  "hpResidenceLarge": 3,
+  "hpResidenceHuge": 4,
+  "hpShopSmall": 4,
+  "hpShopMedium": 4,
+  "hpShopLarge": 5,
+  "hpOceanHeart": 12,
+  "plazaWalkable": true,
+  "deadlockSeconds": 4.0,
+  "stallSeconds": 1.5,
+  "endgameDetect": true,
+  "endgameAutoSpeed": 8.0,
+  "endgameCompressGap": 0.25,
+  "emitPaths": true
  }
 }

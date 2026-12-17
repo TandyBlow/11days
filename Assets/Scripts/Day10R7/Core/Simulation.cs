@@ -13,7 +13,7 @@ namespace Day10
         public bool started;
         public double startAt = -1;
         public double endAt = -1;
-        public int spawned, dissipated, rescued, attacks, startedHouses;
+        public int spawned, dissipated, rescued, attacks, startedHouses, stranded;
         public double damage, minDurability = double.MaxValue;
     }
 

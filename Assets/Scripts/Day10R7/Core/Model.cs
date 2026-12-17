@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Day10
 {
-    public enum BuildingKind { Residence, Shop, Decoration, Road, Other }
+    public enum BuildingKind { Residence, Shop, Decoration, Road, Other, OceanHeart }
 
     public class GridInfo
     {
@@ -297,13 +297,14 @@ namespace Day10
         static BuildingKind ParseKind(string raw, string defId, string baseId)
         {
             string k = (raw ?? "").ToLowerInvariant();
+            string d = (defId ?? "").ToLowerInvariant();
+            string b = (baseId ?? "").ToLowerInvariant();
+            if (d == "heart_of_sea" || b == "heart_of_sea" || k == "ocean_heart" || k == "oceanheart" || k == "heart" || k == "heart_of_sea" || k == "海洋之心") return BuildingKind.OceanHeart;
             if (k == "residence" || k == "house" || k == "住宅") return BuildingKind.Residence;
             if (k == "shop" || k == "commerce" || k == "商店" || k == "商业") return BuildingKind.Shop;
             if (k == "decoration" || k == "decor" || k == "装饰") return BuildingKind.Decoration;
             if (k == "road" || k == "道路") return BuildingKind.Road;
             if (k == "other" || k == "farm" || k == "public" || k == "production" || k == "scenery") return BuildingKind.Other;
-            string d = (defId ?? "").ToLowerInvariant();
-            string b = (baseId ?? "").ToLowerInvariant();
             if (d == "road" || b == "road" || d.StartsWith("road")) return BuildingKind.Road;
             if (DefCatalog.ResidenceBaseIds.Contains(b) || DefCatalog.ResidenceBaseIds.Contains(d)) return BuildingKind.Residence;
             if (DefCatalog.ShopBaseIds.Contains(b) || DefCatalog.ShopBaseIds.Contains(d)) return BuildingKind.Shop;

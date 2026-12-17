@@ -17,7 +17,7 @@ namespace Day10R7
 
         R7BattleController ctrl;
         D10.Snapshot snap;
-        D10.Simulation sim;
+        D10.DestroySimulation sim;
         Canvas canvas;
         GameObject panel;
         TextMeshProUGUI text;
@@ -25,10 +25,10 @@ namespace Day10R7
         public bool visible;
         bool showRoads = true, showHouses = true, showDefense = true, showFountain = true, showBuildings = true, showPerf = true;
         float nextTextAt;
-        int rescues, dissipates, attacks, spawns, eventsSeen, lastEventCount;
+        int rescues, dissipates, strandedInBattle, attacks, spawns, eventsSeen;
         readonly Dictionary<string, int> eventCounts = new Dictionary<string, int>();
 
-        public void Initialize(R7BattleController c, D10.Snapshot s, D10.Simulation m)
+        public void Initialize(R7BattleController c, D10.Snapshot s, D10.DestroySimulation m)
         {
             ctrl = c; snap = s; sim = m;
             visible = R7Day10Mode.HasArg("-r7debug");
@@ -45,12 +45,12 @@ namespace Day10R7
             sc.matchWidthOrHeight = 0.5f;
             var p = UiKit.CreateRect("Panel", go.transform);
             p.anchorMin = new Vector2(0f, 1f); p.anchorMax = new Vector2(0f, 1f); p.pivot = new Vector2(0f, 1f);
-            p.anchoredPosition = new Vector2(16f, -260f);
-            p.sizeDelta = new Vector2(620f, 700f);
+            p.anchoredPosition = new Vector2(16f, -250f);
+            p.sizeDelta = new Vector2(680f, 760f);
             UiKit.AddImage(p, UiKit.PanelSprite, new Color(0.06f, 0.07f, 0.09f, 0.82f));
-            text = UiKit.CreateText(p, "Text", "", 17f, Vector2.zero, new Vector2(600f, 680f), new Color(0.9f, 0.95f, 0.9f), TextAlignmentOptions.TopLeft);
+            text = UiKit.CreateText(p, "Text", "", 16f, Vector2.zero, new Vector2(660f, 740f), new Color(0.9f, 0.95f, 0.9f), TextAlignmentOptions.TopLeft);
             text.enableWordWrapping = false;
-            text.lineSpacing = 2f;
+            text.lineSpacing = 1.5f;
             panel = p.gameObject;
             panel.SetActive(visible);
         }
@@ -64,7 +64,8 @@ namespace Day10R7
             eventsSeen++;
             if (t == "rescue") rescues++;
             else if (t == "dissipate") dissipates++;
-            else if (t == "attack") attacks++;
+            else if (t == "stranded") strandedInBattle++;
+            else if (t == "building_hit") attacks++;
             else if (t == "spawn") spawns++;
         }
 
@@ -83,33 +84,50 @@ namespace Day10R7
             RefreshText();
         }
 
+        int AliveCount()
+        {
+            int n = 0;
+            if (sim.L != null) foreach (int bi in sim.L.attackable) if (bi >= 0 && bi < sim.bAlive.Length && sim.bAlive[bi]) n++;
+            return n;
+        }
+
         void RefreshText()
         {
             if (text == null || ctrl == null || sim == null) return;
-            var sb = new StringBuilder(1400);
-            sb.AppendLine("[R7 调试审计] F10 关闭 · F1 道路 F2 住宅 F3 防御 F4 喷泉 F5 建筑 F6 性能");
+            var sb = new StringBuilder(1800);
+            sb.AppendLine("[R7 调试审计] F10 关闭 · F1 道路 F2 住宅 F3 防御 F4 喷泉/心 F5 建筑 F6 性能");
             sb.AppendLine("snapshot: " + ctrl.snapshotSourceId + " (" + ctrl.snapshotDescriptor + ")");
-            sb.AppendLine("seed=" + ctrl.cfg.seed + " speed=" + ctrl.speed.ToString("0.0") + " paused=" + ctrl.paused + " scheme=" + ctrl.cfg.endingScheme);
+            sb.AppendLine("seed=" + ctrl.cfg.seed + " speed=" + ctrl.speed.ToString("0.0") + " paused=" + ctrl.paused + " mode=" + ctrl.cfg.battleMode + " scheme=" + ctrl.cfg.endingScheme);
             sb.AppendLine("sim t=" + sim.now.ToString("0.00") + "s tick=" + sim.tick + " dt=" + sim.dt.ToString("0.0000") + " events=" + eventsSeen + " ended=" + sim.ended);
-            sb.AppendLine("fountain " + sim.fountain.ToString("0.0") + "/" + ctrl.cfg.fountainMaxDurability.ToString("0") + " tier=" + sim.tier + " attacks=" + attacks + " kiraCasts=" + sim.kiraCasts);
-            int reach = 0, stranded = 0, spawned = 0, waiting = 0, moving = 0, atk = 0;
-            foreach (D10.Resident r in sim.residents)
+            int total = sim.L != null ? sim.L.attackable.Count : 0;
+            int alive = AliveCount();
+            string heart = sim.heartBuilt
+                ? " heart=" + (sim.heartDestroyed ? "destroyed" : Mathf.CeilToInt((float)sim.bHp[sim.heartBuildingIndex]) + "/" + Mathf.RoundToInt((float)sim.bMaxHp[sim.heartBuildingIndex]))
+                : " heart=none";
+            sb.AppendLine("buildings alive=" + alive + "/" + total + " destroyed=" + sim.buildingsDestroyed + heart + " hits=" + attacks + " kira=" + sim.kiraState + " casts=" + sim.kiraCasts + " rescuedByKira=" + sim.kiraRescued);
+            int moving = 0, waiting = 0, atk = 0, windup = 0, stuck = 0, strandedFlow = 0;
+            foreach (D10.Monster m in sim.monsters)
             {
-                if (r.state == "stranded") { stranded++; continue; }
-                reach++;
-                if (r.spawned) spawned++;
-                if (r.moving) moving++;
-                if (!r.moving && r.spawned && !r.resolved) waiting++;
-                if (r.windingUp) atk++;
+                if (m.state == "stranded") { strandedFlow++; continue; }
+                if (m.resolved) continue;
+                if (m.moving) moving++;
+                if (m.state == "waiting") waiting++;
+                if (m.state == "attacking") atk++;
+                if (m.windingUp) windup++;
+                if (m.state == "stuck") stuck++;
             }
             sb.AppendLine("pop=" + sim.populationRequested + " alloc=" + sim.populationAllocated + " unassigned=" + sim.populationUnassigned + " basis=" + sim.populationBasis);
-            sb.AppendLine("residents total=" + sim.residents.Count + " reach=" + reach + " stranded=" + stranded + " spawned=" + spawns + " rescued=" + rescues + " dissipated=" + dissipates);
-            sb.AppendLine("state moving=" + moving + " waiting=" + waiting + " windup=" + atk + " views=" + (ctrl.world != null ? ctrl.world.ActiveResidentViews : 0) + " fx=" + (ctrl.world != null ? ctrl.world.ActiveFxCount : 0));
+            sb.AppendLine("residents total=" + sim.residentsTotal + " reach=" + sim.reachableResidents + " stranded=" + sim.strandedResidents + " (inBattle=" + strandedInBattle + ") spawned=" + spawns + "/" + sim.totalSpawned + " rescued=" + rescues + " dissipated=" + dissipates);
+            sb.AppendLine("state moving=" + moving + " waiting=" + waiting + " attacking=" + atk + " windup=" + windup + " stuck=" + stuck + " strandedState=" + strandedFlow + " views=" + (ctrl.world != null ? ctrl.world.ActiveResidentViews : 0) + " fx=" + (ctrl.world != null ? ctrl.world.ActiveFxCount : 0));
             if (showRoads)
             {
                 int roads = 0, cells = 0;
                 foreach (D10.SnapshotBuilding b in snap.buildings) if (b.kind == D10.BuildingKind.Road) { roads++; cells += b.w * b.h; }
-                sb.AppendLine("[F1 道路] road buildings=" + roads + " cells=" + cells + " warnings=" + sim.warnings.Count);
+                sb.AppendLine("[F1 道路] road buildings=" + roads + " cells=" + cells + " comps=" + sim.L.compCount + " sharedComp=" + sim.L.sharedComp + " warn=" + (sim.warnings.Count + sim.L.warnings.Count));
+                int shownW = 0;
+                foreach (string w in sim.L.warnings) { if (shownW++ >= 2) break; sb.AppendLine("  L:" + w); }
+                int shownW2 = 0;
+                foreach (string w in sim.warnings) { if (shownW2++ >= 2) break; sb.AppendLine("  W:" + w); }
             }
             if (showHouses)
             {
@@ -117,47 +135,50 @@ namespace Day10R7
                 int shown = 0;
                 foreach (var h in sim.houseAllocInfo)
                 {
-                    if (shown++ >= 6) break;
+                    if (shown++ >= 5) break;
                     var ent = h.ContainsKey("entrance") ? h["entrance"] as List<object> : null;
                     string es = ent != null && ent.Count >= 2 ? Convert.ToInt32(ent[0]) + "," + Convert.ToInt32(ent[1]) : "-";
                     sb.AppendLine("  " + D10.Json.Str(h, "id", "") + " uid=" + D10.Json.Int(h, "uid", 0) + " pop=" + D10.Json.Int(h, "pop", 0) + "/" + D10.Json.Num(h, "capacity", 0).ToString("0") + " ent=" + es + " route=" + D10.Json.Num(h, "routeDistance", 0).ToString("0.0") + " " + D10.Json.Str(h, "blocked", ""));
                 }
-                foreach (var bh in sim.blockedHousesInfo) sb.AppendLine("  BLOCKED " + D10.Json.Str(bh, "id", "") + " " + D10.Json.Str(bh, "reason", ""));
+                int shownB = 0;
+                foreach (var bh in sim.blockedHousesInfo) { if (shownB++ >= 3) break; sb.AppendLine("  BLOCKED " + D10.Json.Str(bh, "id", "") + " " + D10.Json.Str(bh, "reason", "")); }
             }
             if (showDefense && ctrl.world != null)
             {
-                sb.AppendLine("[F3 防御] deco=" + ctrl.world.decoPos.Count + " shop=" + ctrl.world.shopPos.Count + " (range circles on map)");
-                var fams = new Dictionary<string, int>();
-                foreach (var kv in ctrl.world.decoFamily) { int c; fams.TryGetValue(kv.Value, out c); fams[kv.Value] = c + 1; }
-                foreach (var kv in ctrl.world.shopFamily) { string k = "shop_" + kv.Value; int c; fams.TryGetValue(k, out c); fams[k] = c + 1; }
-                foreach (var kv in fams) sb.Append(kv.Key + "=" + kv.Value + " ");
-                sb.AppendLine();
+                int decoActive = 0, shopActive = 0, decoTr = 0;
+                foreach (var ds in sim.decos) { if (ds.active) decoActive++; if (ds.lastTriggerAt >= 0) decoTr++; }
+                foreach (var sh in sim.shops) if (sh.active && !sh.destroyed) shopActive++;
+                sb.AppendLine("[F3 防御] deco=" + sim.decos.Count + " active=" + decoActive + " triggered=" + decoTr + " shop=" + sim.shops.Count + " active=" + shopActive + " (range circles on map)");
             }
-            if (showBuildings && sim.houseAllocInfo.Count >= 0)
+            if (showBuildings)
             {
-                var counts = new Dictionary<string, int>();
-                foreach (D10.SnapshotBuilding b in snap.buildings)
+                sb.Append("[F5 建筑] total=" + snap.buildings.Count + " targets=" + total + "\n");
+                int shown = 0;
+                if (sim.L != null)
                 {
-                    string k = b.kind + ":" + (string.IsNullOrEmpty(b.defId) ? b.baseId : b.defId);
-                    if (b.kind == D10.BuildingKind.Road) k = "road";
-                    int c; counts.TryGetValue(k, out c); counts[k] = c + 1;
+                    foreach (int bi in sim.L.attackable)
+                    {
+                        if (shown++ >= 8) break;
+                        D10.SnapshotBuilding b = snap.buildings[bi];
+                        string info = ctrl.world != null ? ctrl.world.BuildingDebugInfo(bi) : "";
+                        sb.AppendLine("  b" + bi + " " + b.id + " " + (sim.bAlive[bi] ? sim.bHp[bi].ToString("0.#") + "/" + sim.bMaxHp[bi].ToString("0.#") + " " + sim.bStage[bi] : "RUIN") + " " + info);
+                    }
                 }
-                sb.Append("[F5 建筑] total=" + snap.buildings.Count + " ");
-                int n = 0;
-                foreach (var kv in counts) { if (n++ >= 7) break; sb.Append(kv.Key + "×" + kv.Value + " "); }
-                sb.AppendLine();
             }
             if (showPerf)
             {
                 sb.AppendLine("[F6 性能] fps=" + ctrl.fpsCurrent.ToString("0.0") + " frame=" + ctrl.frameMsCurrent.ToString("0.0") + "ms gc=" + System.GC.CollectionCount(0) + "/" + System.GC.CollectionCount(1) + "/" + System.GC.CollectionCount(2) + " ws=" + WorkingSetMb().ToString("0") + "MB");
-                sb.AppendLine("art sprites=" + (ctrl.world != null && ctrl.world.art != null ? ctrl.world.art.LoadedSprites : 0) + " tex=" + (ctrl.world != null && ctrl.world.art != null ? ctrl.world.art.LoadedTextures : 0));
+                sb.AppendLine("art02 sprites=" + (ctrl.world != null && ctrl.world.art != null ? ctrl.world.art.LoadedSprites : 0) + " art01 sprites=" + (ctrl.world != null ? ctrl.world.Art01LoadedSprites : 0) + " missing=" + (ctrl.world != null ? ctrl.world.Art01MissingCount : 0));
             }
             sb.Append("events: ");
             int ec = 0;
             foreach (var kv in eventCounts) { if (ec++ >= 14) break; sb.Append(kv.Key + "=" + kv.Value + " "); }
             sb.AppendLine();
             if (sim.ended)
-                sb.AppendLine("END outcome=" + sim.outcome + " reason=" + sim.outcomeReason + " ending=" + (ctrl.summary != null ? ctrl.summary.ending : "-") + " r6=" + (ctrl.summary != null ? ctrl.summary.r6LegacyEnding : "-"));
+            {
+                string mapped = ctrl.summary != null ? ctrl.summary.outcome + "/" + ctrl.summary.ending : "-";
+                sb.AppendLine("END rawOutcome=" + sim.outcome + " rawEnding=" + sim.ending + " mapped=" + mapped + " reason=" + sim.outcomeReason + " invalid=" + sim.invalidLayout);
+            }
             text.text = sb.ToString();
         }
 
@@ -181,9 +202,6 @@ namespace Day10R7
                     if (b.kind != D10.BuildingKind.Road) continue;
                     DrawCellRect(cam, b.x, b.y, b.w, b.h, new Color(0.2f, 0.95f, 0.85f, 0.7f));
                 }
-                if (sim.L != null && sim.L.isolatedRoadCells != null)
-                    foreach (int f in sim.L.isolatedRoadCells)
-                        DrawCellRect(cam, sim.L.X(f), sim.L.Y(f), 1, 1, new Color(1f, 0.25f, 0.2f, 0.9f));
             }
             if (showHouses)
             {
@@ -196,29 +214,29 @@ namespace Day10R7
                     Color col = blocked ? new Color(1f, 0.25f, 0.2f, 0.9f) : new Color(1f, 0.78f, 0.25f, 0.8f);
                     DrawCellRect(cam, b.x, b.y, b.w, b.h, col);
                     var ent = h.ContainsKey("entrance") ? h["entrance"] as List<object> : null;
+                    Vector2 hc = new Vector2(b.x + b.w * 0.5f, b.y + b.h * 0.5f);
                     if (ent != null && ent.Count >= 2)
                     {
                         Vector2 ec = new Vector2(Convert.ToSingle(ent[0]) + 0.5f, Convert.ToSingle(ent[1]) + 0.5f);
-                        Vector2 hc = new Vector2(b.x + b.w * 0.5f, b.y + b.h * 0.5f);
                         DrawCellLine(cam, hc, ec, col, 2f);
-                        DrawCellLine(cam, ec, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f), new Color(1f, 0.78f, 0.25f, 0.35f), 1.5f);
-                        DrawCellLabel(cam, hc, "h" + bi + " p" + D10.Json.Int(h, "pop", 0), col);
                     }
+                    DrawCellLabel(cam, hc, "h" + bi + " p" + D10.Json.Int(h, "pop", 0), col);
                 }
-            }
-            if (showHouses && sim != null && ctrl.world != null)
-            {
-                foreach (D10.Resident r in sim.residents)
+                foreach (D10.Monster r in sim.monsters)
                 {
-                    if (!r.spawned || r.resolved) continue;
+                    if (!r.spawned || r.resolved || r.state == "stranded") continue;
                     double px, py;
                     sim.PosOf(r, now, out px, out py);
                     Vector2 pc = new Vector2((float)px, (float)py);
-                    Color rc = r.moving ? new Color(0.4f, 0.95f, 1f, 0.95f) : r.windingUp ? new Color(1f, 0.5f, 0.25f, 0.95f) : new Color(1f, 0.9f, 0.35f, 0.95f);
+                    Color rc = r.moving ? new Color(0.4f, 0.95f, 1f, 0.95f) : r.windingUp ? new Color(1f, 0.5f, 0.25f, 0.95f) : r.state == "attacking" ? new Color(1f, 0.35f, 0.25f, 0.95f) : new Color(1f, 0.9f, 0.35f, 0.95f);
                     if (r.moving && r.fromCell >= 0 && r.toCell >= 0)
-                        DrawCellLine(cam, new Vector2((float)sim.CellX(r.fromCell) + 0.5f, (float)sim.CellY(r.fromCell) + 0.5f),
-                            new Vector2((float)sim.CellX(r.toCell) + 0.5f, (float)sim.CellY(r.toCell) + 0.5f), rc, 2f);
-                    DrawCellLine(cam, pc, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f), new Color(0.6f, 0.9f, 0.5f, 0.3f), 1.5f);
+                        DrawCellLine(cam, new Vector2((float)sim.CellX(r.fromCell), (float)sim.CellY(r.fromCell)),
+                            new Vector2((float)sim.CellX(r.toCell), (float)sim.CellY(r.toCell)), rc, 2f);
+                    if (r.targetBuilding >= 0 && r.targetBuilding < snap.buildings.Count)
+                    {
+                        D10.SnapshotBuilding tb = snap.buildings[r.targetBuilding];
+                        DrawCellLine(cam, pc, new Vector2(tb.x + tb.w * 0.5f, tb.y + tb.h * 0.5f), new Color(0.9f, 0.4f, 0.3f, 0.45f), 1.5f);
+                    }
                     DrawCellCircle(cam, pc, 0.32f, rc, 8);
                     DrawCellLabel(cam, pc, "r" + r.id, rc);
                 }
@@ -253,9 +271,21 @@ namespace Day10R7
             }
             if (showFountain)
             {
-                DrawCellRect(cam, snap.fx, snap.fy, snap.fw, snap.fh, new Color(1f, 0.5f, 0.3f, 0.8f));
-                DrawCellLabel(cam, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f),
-                    "fountain " + sim.fountain.ToString("0") + " t" + sim.tier, new Color(1f, 0.7f, 0.4f, 1f));
+                DrawCellRect(cam, snap.fx, snap.fy, snap.fw, snap.fh, new Color(1f, 0.75f, 0.35f, 0.7f));
+                DrawCellLabel(cam, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f), "fountain (non-target)", new Color(1f, 0.8f, 0.45f, 1f));
+            }
+            if (showBuildings && sim.L != null)
+            {
+                foreach (int bi in sim.L.attackable)
+                {
+                    D10.SnapshotBuilding b = snap.buildings[bi];
+                    bool alive = sim.bAlive[bi];
+                    Color col = !alive ? new Color(1f, 0.25f, 0.2f, 0.9f) : sim.bStage[bi] == "critical" ? new Color(1f, 0.45f, 0.2f, 0.9f)
+                        : sim.bStage[bi] == "damaged" ? new Color(1f, 0.8f, 0.25f, 0.85f) : new Color(0.45f, 0.95f, 0.6f, 0.8f);
+                    DrawCellRect(cam, b.x, b.y, b.w, b.h, col);
+                    DrawCellLabel(cam, new Vector2(b.x + b.w * 0.5f, b.y + b.h * 0.5f),
+                        "b" + bi + " " + (alive ? sim.bHp[bi].ToString("0.#") + "/" + sim.bMaxHp[bi].ToString("0.#") : "ruin"), col);
+                }
             }
         }
 
@@ -303,7 +333,7 @@ namespace Day10R7
             Vector2 g = GuiPoint(cam, cell);
             Color old = GUI.color;
             GUI.color = c;
-            GUI.Label(new Rect(g.x + 4f, g.y - 16f, 180f, 18f), label, labelStyle);
+            GUI.Label(new Rect(g.x + 4f, g.y - 16f, 240f, 18f), label, labelStyle);
             GUI.color = old;
         }
         GUIStyle labelStyle;

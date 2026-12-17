@@ -116,6 +116,7 @@ namespace Day10
         public double nextFireAt = -1;
         public double lastTriggerAt = -1;
         public double awakenAt = -1;
+        public bool destroyed = false;
     }
 
     public class Mark

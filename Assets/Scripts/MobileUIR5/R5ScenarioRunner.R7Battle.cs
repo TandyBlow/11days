@@ -45,24 +45,33 @@ namespace MobileUIR5
             {
                 ["outcome"] = c.summary != null ? c.summary.outcome : c.sim.outcome,
                 ["ending"] = c.summary != null ? c.summary.ending : "none",
-                ["r6LegacyEnding"] = c.summary != null ? c.summary.r6LegacyEnding : "",
+                ["rawOutcome"] = c.summary != null ? c.summary.rawOutcome : c.sim.outcome,
+                ["rawEnding"] = c.summary != null ? c.summary.rawEnding : c.sim.ending,
                 ["outcomeReason"] = c.summary != null ? c.summary.outcomeReason : c.sim.outcomeReason,
                 ["durationSeconds"] = c.summary != null ? c.summary.durationSeconds : c.sim.now,
-                ["fountainDurability"] = c.sim.fountain, ["fountainTier"] = c.sim.tier,
                 ["populationRequested"] = c.sim.populationRequested, ["populationAllocated"] = c.sim.populationAllocated,
                 ["populationBasis"] = c.sim.populationBasis,
-                ["residentsTotal"] = c.summary != null ? c.summary.residentsTotal : c.sim.residents.Count,
+                ["residentsTotal"] = c.summary != null ? c.summary.residentsTotal : c.sim.monsters.Count,
                 ["reachableResidents"] = c.summary != null ? c.summary.reachableResidents : 0,
                 ["strandedResidents"] = c.summary != null ? c.summary.strandedResidents : 0,
+                ["strandedDuringBattle"] = c.summary != null ? c.summary.strandedDuringBattle : 0,
                 ["rescued"] = c.summary != null ? c.summary.rescued : 0,
                 ["dissipated"] = c.summary != null ? c.summary.dissipated : 0,
                 ["attacksLanded"] = c.summary != null ? c.summary.attacksLanded : 0,
+                ["buildingsTotal"] = c.summary != null ? c.summary.buildingsTotal : c.sim.AttackableTotal,
+                ["buildingsDestroyed"] = c.summary != null ? c.summary.buildingsDestroyed : c.sim.buildingsDestroyed,
+                ["buildingsSurvived"] = c.summary != null ? c.summary.buildingsSurvived : 0,
+                ["heartBuilt"] = c.summary != null && c.summary.heartBuilt,
+                ["heartAlive"] = c.summary != null && c.summary.heartAlive,
                 ["kiraCasts"] = c.sim.kiraCasts, ["kiraRescued"] = c.sim.kiraRescued,
-                ["waveCount"] = c.sim.waves != null ? c.sim.waves.Length : 0,
+                ["waveCount"] = c.summary != null ? c.summary.waveCount : (c.sim.waves != null ? c.sim.waves.Length : 0),
                 ["events"] = c.sim.events.Count, ["seed"] = c.cfg.seed,
                 ["snapshot_id"] = c.snapshotSourceId, ["snapshot_descriptor"] = c.snapshotDescriptor,
                 ["max_resident_views"] = maxViews, ["max_fx"] = maxFx,
-                ["warnings"] = c.sim.warnings.Count, ["blockedHouses"] = c.sim.blockedHousesInfo.Count,
+                ["warnings"] = c.sim.warnings.Count + (c.sim.L != null ? c.sim.L.warnings.Count : 0), ["blockedHouses"] = c.sim.blockedHousesInfo.Count,
+                ["invalidReasons"] = c.summary != null ? new List<object>(c.summary.invalidReasons.ConvertAll(x => (object)x)) : new List<object>(),
+                ["anomalies"] = c.summary != null ? new List<object>(c.summary.anomalies.ConvertAll(x => (object)x)) : new List<object>(),
+                ["art01"] = c.world != null ? c.world.Art01Report() : null,
                 ["realSeconds"] = Math.Round(c.battleRealSeconds, 2),
                 ["perf"] = c.report.ContainsKey("perf") ? c.report["perf"] : null,
                 ["snapshot_stats"] = c.snapshotStats,
@@ -142,8 +151,8 @@ namespace MobileUIR5
             }
             string expKind = outcome == "victory" ? ending : "bad";
             F9Check("f9 r7 ending title matches summary", title == R7EndingTitle(expKind), "title=" + title + " expect=" + R7EndingTitle(expKind) + " outcome=" + outcome + " ending=" + ending);
-            if (ctl.cfg.endingScheme == "r6")
-                F9Check("f9 r7 r6 scheme ending equals legacy", ending == ctl.summary.r6LegacyEnding, "ending=" + ending + " legacy=" + ctl.summary.r6LegacyEnding);
+            F9Check("f9 r7 destroy outcome valid", ctl.summary != null && !ctl.summary.invalid && ctl.summary.rawOutcome != "invalid" && ctl.summary.rawOutcome != "stalled",
+                "rawOutcome=" + (ctl.summary != null ? ctl.summary.rawOutcome : "null") + " invalid=" + (ctl.summary != null && ctl.summary.invalid) + " reasons=" + (ctl.summary != null ? string.Join(";", ctl.summary.invalidReasons.ToArray()) : ""));
             int buildingCount, roads, farms;
             R7GridCounts(out buildingCount, out roads, out farms);
             Dictionary<string, object> sum = null;
@@ -192,7 +201,10 @@ namespace MobileUIR5
             {
                 ["title"] = title, ["kind"] = expKind, ["body"] = body, ["stats_left"] = stats, ["stats_right"] = stats2,
                 ["expected_left"] = expLeft, ["expected_right"] = expRight, ["summary_from_day10_snapshot"] = sumFromSnap,
-                ["r7_outcome"] = outcome, ["r7_ending"] = ending, ["r6LegacyEnding"] = ctl.summary.r6LegacyEnding,
+                ["r7_outcome"] = outcome, ["r7_ending"] = ending,
+                ["r7_rawOutcome"] = ctl.summary.rawOutcome, ["r7_rawEnding"] = ctl.summary.rawEnding,
+                ["r7_buildings_destroyed"] = ctl.summary.buildingsDestroyed, ["r7_buildings_total"] = ctl.summary.buildingsTotal,
+                ["r7_stranded"] = ctl.summary.strandedResidents, ["r7_stranded_in_battle"] = ctl.summary.strandedDuringBattle,
                 ["summary"] = new Dictionary<string, object>
                 {
                     ["total_income"] = totalIncome, ["income_res"] = resIncome, ["income_shop"] = shopIncome,

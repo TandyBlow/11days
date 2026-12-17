@@ -246,7 +246,7 @@ def main():
             "bundled_assets": os.path.isdir(os.path.join(ROOT, "Assets", "StreamingAssets", "Day10R7", "Art01", "assets_destruction")),
             "expected_asset_root": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction",
             "counts": report["counts"],
-            "integration_note": "Fixed Phase A3 core emits no building damage or destruction events; adapter validates Art01.1 bindings and is ready for a day10-destruction-v1 producer (Phase A4) or Art01.2 via the same root.",
+            "integration_note": "A.4 destroy battle emits day10-destruction-v1 building events; R7BattleWorld swaps intact prefabs to Art01.1 damaged/critical/ruin (heart cracked/critical/wreckage) sprites with procedural collapse fallback and lists unbound rids (fish_shop).",
             "upgrade": "python Tools/r7/sync_art01.py --assets",
         }
         json.dump(prov, open(os.path.join(ROOT, "Assets", "Resources", "Day10R7", "art01_source.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

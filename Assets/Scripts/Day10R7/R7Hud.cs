@@ -20,7 +20,7 @@ namespace Day10R7
         float bannerUntil, toastUntil;
         float tintPulse;
         float nextSlowTick;
-        int rescued, dissipated, totalReachable, currentWave, waveTotal;
+        int rescued, dissipated, stranded, totalResidents, totalReachable, currentWave, waveTotal;
         float introUntil;
         Button pauseBtn, speed1, speed2, speed3;
         TextMeshProUGUI pauseLabel;
@@ -67,8 +67,8 @@ namespace Day10R7
 
             // top-left fountain panel
             RectTransform fp = Panel(safe, "FountainPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(430f, 132f));
-            Text(fp, "Title", "珍珠喷泉", 28f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f + 100f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(200f, 36f), TextAlignmentOptions.Left, UiKit.Ink);
-            fountainState = Text(fp, "State", "完好 · 100/100", 22f, new Vector2(fp.sizeDelta.x * 0.5f - 16f - 110f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(220f, 32f), TextAlignmentOptions.Right, new Color(0.36f, 0.3f, 0.24f));
+            Text(fp, "Title", "城镇建筑", 28f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f + 100f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(200f, 36f), TextAlignmentOptions.Left, UiKit.Ink);
+            fountainState = Text(fp, "State", "存活 0/0", 22f, new Vector2(fp.sizeDelta.x * 0.5f - 16f - 110f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(220f, 32f), TextAlignmentOptions.Right, new Color(0.36f, 0.3f, 0.24f));
             var bgRt = UiKit.CreateRect("BarBg", fp);
             bgRt.anchoredPosition = new Vector2(0f, 2f);
             bgRt.sizeDelta = new Vector2(fp.sizeDelta.x - 44f, 18f);
@@ -86,7 +86,7 @@ namespace Day10R7
             // top-right residents panel
             RectTransform rp = Panel(safe, "ResidentPanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(360f, 106f));
             resTitle = Text(rp, "ResTitle", "居民 0", 26f, new Vector2(-rp.sizeDelta.x * 0.5f + 20f + 160f, rp.sizeDelta.y * 0.5f - 14f - 17f), new Vector2(320f, 34f), TextAlignmentOptions.Left, UiKit.Ink);
-            resDetail = Text(rp, "ResDetail", "获救 0 · 消散 0", 21f, new Vector2(-rp.sizeDelta.x * 0.5f + 20f + 160f, -18f), new Vector2(320f, 30f), TextAlignmentOptions.Left, new Color(0.4f, 0.34f, 0.28f));
+            resDetail = Text(rp, "ResDetail", "获救 0 · 消散 0 · 滞留 0", 20f, new Vector2(-rp.sizeDelta.x * 0.5f + 20f + 160f, -18f), new Vector2(330f, 30f), TextAlignmentOptions.Left, new Color(0.4f, 0.34f, 0.28f));
 
             // bottom control bar
             RectTransform bar = Panel(safe, "ControlBar", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(520f, 92f));
@@ -243,7 +243,9 @@ namespace Day10R7
             if (type == "start")
             {
                 totalReachable = D10.Json.Int(e, "reachableResidents", 0);
+                totalResidents = D10.Json.Int(e, "residentTotal", totalReachable);
                 waveTotal = D10.Json.Int(e, "waveCount", 0);
+                stranded = D10.Json.Int(e, "strandedResidents", 0);
             }
             else if (type == "wave")
             {
@@ -253,14 +255,31 @@ namespace Day10R7
             }
             else if (type == "rescue") rescued++;
             else if (type == "dissipate") dissipated++;
-            else if (type == "tier")
+            else if (type == "stranded") stranded++;
+            else if (type == "building_hit")
             {
-                int tier = D10.Json.Int(e, "tier", 0);
-                string msg = tier == 1 ? "喷泉受损" : tier == 2 ? "喷泉严重受损" : tier == 3 ? "喷泉濒临熄灭" : tier == 4 ? "喷泉熄灭" : "";
-                if (!string.IsNullOrEmpty(msg)) ShowToast(msg, 2.4f);
-                tintPulse = 0.16f;
+                tintPulse = Mathf.Max(tintPulse, 0.07f);
             }
-            else if (type == "attack") tintPulse = Mathf.Max(tintPulse, 0.07f);
+            else if (type == "building_damage_stage")
+            {
+                string stage = D10.Json.Str(e, "damageStage", "");
+                string prev = D10.Json.Str(e, "prevStage", "");
+                string cause = D10.Json.Str(e, "cause", "");
+                bool heart = D10.Json.Str(e, "buildingKind", "") == "ocean_heart";
+                string msg = "";
+                if (stage == "critical") msg = heart ? "海洋之心濒临破碎" : "建筑濒临倒塌";
+                else if (stage == "damaged") msg = heart ? "海洋之心出现裂痕" : "建筑受损";
+                else if (stage == "intact" && cause == "repair" && (prev == "damaged" || prev == "critical")) msg = "建筑被修复";
+                if (!string.IsNullOrEmpty(msg)) ShowToast(msg, 2.2f);
+                tintPulse = Mathf.Max(tintPulse, stage == "critical" ? 0.16f : 0.08f);
+            }
+            else if (type == "building_destroyed")
+            {
+                bool heart = D10.Json.Str(e, "buildingKind", "") == "ocean_heart";
+                if (heart) ShowToast("海洋之心破碎", 2.8f); else ShowToast("建筑倒塌", 2.0f);
+                tintPulse = 0.18f;
+            }
+            else if (type == "ocean_heart_destroyed") tintPulse = 0.26f;
         }
 
         public void OnSimulationEnded()
@@ -316,18 +335,23 @@ namespace Day10R7
             }
             if (uTime < nextSlowTick) return;
             nextSlowTick = uTime + 0.08f;
-            D10.Simulation sim = ctrl.sim;
+            D10.DestroySimulation sim = ctrl.sim;
             if (sim == null) return;
-            float max = ctrl.cfg != null && ctrl.cfg.fountainMaxDurability > 0 ? (float)ctrl.cfg.fountainMaxDurability : 100f;
-            float ratio = Mathf.Clamp01((float)sim.fountain / max);
-            int tier = sim.tier;
-            string state = tier == 0 ? "完好" : tier == 1 ? "受损" : tier == 2 ? "危急" : tier == 3 ? "濒临熄灭" : "熄灭";
-            if (fountainState != null) fountainState.text = state + " · " + Mathf.CeilToInt((float)sim.fountain) + "/" + Mathf.RoundToInt(max);
+            int alive = 0, total = 0;
+            if (sim.L != null && sim.L.attackable != null)
+            {
+                total = sim.L.attackable.Count;
+                foreach (int bi in sim.L.attackable) if (bi >= 0 && bi < sim.bAlive.Length && sim.bAlive[bi]) alive++;
+            }
+            float ratio = total > 0 ? Mathf.Clamp01(alive / (float)total) : 1f;
+            string state = "存活 " + alive + "/" + total;
+            if (sim.heartBuilt) state += sim.heartDestroyed ? " · 心碎" : " · 心 " + Mathf.CeilToInt((float)(sim.heartBuildingIndex >= 0 ? sim.bHp[sim.heartBuildingIndex] : 0));
+            if (fountainState != null) fountainState.text = state;
             if (barFill != null)
             {
                 float w = Mathf.Max(0f, barBg.rectTransform.rect.width - 4f);
                 barFill.rectTransform.sizeDelta = new Vector2(w * ratio, barFill.rectTransform.sizeDelta.y);
-                barFill.color = tier == 0 ? UiKit.Teal : tier == 1 ? new Color(1f, 0.75f, 0.35f) : new Color(0.95f, 0.45f, 0.28f);
+                barFill.color = ratio > 0.66f ? UiKit.Teal : ratio > 0.33f ? new Color(1f, 0.75f, 0.35f) : new Color(0.95f, 0.45f, 0.28f);
             }
             int dispWave = 0, started = 0;
             if (sim.waves != null)
@@ -336,8 +360,8 @@ namespace Day10R7
                 dispWave = started;
             }
             if (waveText != null) waveText.text = dispWave > 0 ? "第 " + dispWave + " / " + (sim.waves != null ? sim.waves.Length : 0) + " 波" : "准备中";
-            if (resTitle != null) resTitle.text = "居民 " + totalReachable;
-            if (resDetail != null) resDetail.text = "获救 " + rescued + " · 消散 " + dissipated;
+            if (resTitle != null) resTitle.text = "居民 " + (totalResidents > 0 ? totalResidents : sim.monsters.Count);
+            if (resDetail != null) resDetail.text = "获救 " + rescued + " · 消散 " + dissipated + " · 滞留 " + stranded;
             if (sim.ended && !resultShown && pauseRoot != null && pauseRoot.activeSelf) pauseRoot.SetActive(false);
         }
 

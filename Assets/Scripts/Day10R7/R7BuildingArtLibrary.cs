@@ -36,6 +36,19 @@ namespace Day10R7
         public readonly Dictionary<string, object> StateMap = new Dictionary<string, object>();
         public readonly HashSet<string> MissingKeys = new HashSet<string>();
         public int MissingCount { get; private set; }
+        readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+        readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
+        public int LoadedSprites => sprites.Count;
+        public int LoadedTextures => textures.Count;
+        public long LoadedTextureBytes
+        {
+            get
+            {
+                long n = 0;
+                foreach (var kv in textures) if (kv.Value != null) n += (long)kv.Value.width * kv.Value.height * 4L;
+                return n;
+            }
+        }
 
         public R7BuildingArtLibrary(string manifestResource = ManifestResource, string assetSubdir = DefaultAssetSubdir)
         {
@@ -95,8 +108,8 @@ namespace Day10R7
             string eval = Path.Combine(AssetRoot, "assets_destruction");
             AssetsPresent = Directory.Exists(eval);
             Note = AssetsPresent
-                ? "art01 sprites present; await day10-destruction-v1 events"
-                : "art01 manifest bound; sprites not bundled (fixed Phase A3 core has no building damage events)";
+                ? "art01 sprites present (fixed Art01.1 package)"
+                : "art01 manifest bound; sprites not bundled";
         }
 
         public static bool IsContractEvent(string type)
@@ -185,6 +198,63 @@ namespace Day10R7
         {
             string p = FullPath(rid, state, dir);
             return !string.IsNullOrEmpty(p) && File.Exists(p);
+        }
+
+        public float CollapseDuration(string rid)
+        {
+            BuildingArt art;
+            if (!string.IsNullOrEmpty(rid) && Buildings.TryGetValue(rid, out art) && art.collapseDuration > 0f) return art.collapseDuration;
+            return 0.6f;
+        }
+
+        public string CnName(string rid)
+        {
+            BuildingArt art;
+            return !string.IsNullOrEmpty(rid) && Buildings.TryGetValue(rid, out art) ? art.cn : (rid ?? "");
+        }
+
+        public Sprite Sprite(string rid, string state, string dir)
+        {
+            string rel = SpritePath(rid, state, dir);
+            if (string.IsNullOrEmpty(rel)) return null;
+            string key = rid + "#" + state + "#" + dir;
+            Sprite sp;
+            if (sprites.TryGetValue(key, out sp)) return sp;
+            string path = FullPath(rid, state, dir);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+            Texture2D tex;
+            if (!textures.TryGetValue(path, out tex))
+            {
+                try
+                {
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    tex.LoadImage(File.ReadAllBytes(path), false);
+                    sw.Stop();
+                    if (sw.ElapsedMilliseconds > 25) Debug.Log("[R7Art01] load ms=" + sw.ElapsedMilliseconds + " " + Path.GetFileName(path));
+                    tex.wrapMode = TextureWrapMode.Clamp;
+                    tex.filterMode = FilterMode.Bilinear;
+                    tex.name = Path.GetFileNameWithoutExtension(path);
+                    textures[path] = tex;
+                }
+                catch (Exception e) { Debug.LogWarning("[R7Art01] load failed " + path + ": " + e.Message); return null; }
+            }
+            BuildingArt art;
+            float px = 0.5f, py = 0.041667f;
+            if (Buildings.TryGetValue(rid, out art)) { px = art.pivotX; py = art.pivotY; }
+            sp = UnityEngine.Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(px, py), 500f, 0, SpriteMeshType.FullRect);
+            sp.name = key;
+            sprites[key] = sp;
+            return sp;
+        }
+
+        public void Dispose()
+        {
+            bool play = Application.isPlaying;
+            foreach (var kv in sprites) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }
+            foreach (var kv in textures) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }
+            sprites.Clear();
+            textures.Clear();
         }
 
         // Coverage of snapshot attackable-looking buildings against the Art01 manifest (no events needed).
