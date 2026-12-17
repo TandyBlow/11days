@@ -1497,8 +1497,9 @@ public class FinalePresentation : MonoBehaviour
         int battleBuildings = FinaleManager.Instance != null
             ? Mathf.Max(FinaleManager.Instance.TotalBuildings, buildingCount) : buildingCount;
         string statsLeft, statsRight;
-        MobileUIR5.R5EndingStats.Fill(day, population, money, buildingCount, roads, farms,
-            alive, spawned, killed, battleBuildings, out statsLeft, out statsRight);
+        if (!Day10R7.R7FinaleStats.TryFill(day, population, money, buildingCount, roads, farms, out statsLeft, out statsRight))
+            MobileUIR5.R5EndingStats.Fill(day, population, money, buildingCount, roads, farms,
+                alive, spawned, killed, battleBuildings, out statsLeft, out statsRight);
         endingStats.text = statsLeft;
         endingStats2.text = statsRight;
 

@@ -1,0 +1,312 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using D10 = Day10;
+
+namespace Day10R7
+{
+    // Owns the fixed-step Day10 simulation for one battle. The view layer never computes damage or outcomes.
+    public class R7BattleController : MonoBehaviour
+    {
+        public static R7BattleController Instance { get; private set; }
+        public static Action<R7BattleController> Finished;
+
+        public D10.Simulation sim;
+        public D10.Snapshot snap;
+        public D10.Day10Config cfg;
+        public string snapshotDescriptor = "";
+        public string snapshotSourceId = "";
+        public Dictionary<string, object> snapshotStats;
+        public R7BattleWorld world;
+        public R7Hud hud;
+        public R7DebugOverlay debug;
+        public bool paused;
+        public float speed = 1f;
+        public bool autoPauseEnabled = true;
+        public bool finished;
+        public bool initialized;
+        public double endSimTime;
+        public float battleRealSeconds;
+        public int eventsSeen;
+        public D10.SimSummary summary;
+        public Dictionary<string, object> report = new Dictionary<string, object>();
+
+        private int eventCursor;
+        private double accum;
+        private bool finalizing;
+        private float endingDelay;
+        private double endViewTime;
+        private float frameAccum;
+        private int frameCount;
+        private float maxFrameMs;
+        private readonly List<float> frameMs = new List<float>();
+        private int gc0, gc1, gc2;
+        private long memStart;
+        private float fpsWindowTime;
+        private int fpsWindowFrames;
+        public float fpsCurrent;
+        public float frameMsCurrent;
+
+        void Awake()
+        {
+            Instance = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        public void Initialize(D10.Snapshot snapshot, D10.Day10Config config, string descriptor,
+            Dictionary<string, object> stats, bool autoPause)
+        {
+            snap = snapshot;
+            cfg = config;
+            snapshotDescriptor = descriptor ?? "";
+            snapshotStats = stats ?? new Dictionary<string, object>();
+            snapshotSourceId = snap != null ? snap.id : "";
+            autoPauseEnabled = autoPause;
+            speed = R7Day10Mode.InitialSpeed;
+            sim = new D10.Simulation(snap, cfg);
+            eventCursor = 0;
+            accum = 0;
+            gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
+            memStart = GC.GetTotalMemory(false);
+            world = gameObject.AddComponent<R7BattleWorld>();
+            world.Initialize(this, snap, sim, cfg);
+            hud = gameObject.AddComponent<R7Hud>();
+            hud.Initialize(this);
+            if (R7DebugOverlay.ShouldCreate())
+            {
+                debug = gameObject.AddComponent<R7DebugOverlay>();
+                debug.Initialize(this, snap, sim);
+            }
+            DrainEvents();
+            initialized = true;
+        }
+
+        public void SetPaused(bool p)
+        {
+            if (finished) return;
+            paused = p;
+            if (hud != null) hud.OnPauseChanged(p);
+        }
+
+        public void TogglePause() { SetPaused(!paused); }
+
+        public void SetSpeed(float s)
+        {
+            speed = Mathf.Clamp(s, 0.25f, 4f);
+            if (hud != null) hud.OnSpeedChanged(speed);
+        }
+
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && autoPauseEnabled && initialized && !finished && !finalizing && !paused) SetPaused(true);
+        }
+
+        void Update()
+        {
+            float udt = Time.unscaledDeltaTime;
+            frameMsCurrent = udt * 1000f;
+            fpsWindowTime += udt; fpsWindowFrames++;
+            if (fpsWindowTime >= 0.5f)
+            {
+                fpsCurrent = fpsWindowFrames / fpsWindowTime;
+                fpsWindowTime = 0f; fpsWindowFrames = 0;
+            }
+            if (!initialized) return;
+            if (!finished && !finalizing)
+            {
+                frameMs.Add(Mathf.Min(udt * 1000f, 500f));
+                if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
+                frameAccum += udt; frameCount++;
+                battleRealSeconds += udt;
+            }
+            if (autoPauseEnabled && !finished && !finalizing && !paused && !Application.isFocused)
+                SetPaused(true);
+            if (!finished && !finalizing && !paused)
+            {
+                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.P)) TogglePause();
+                else if (Input.GetKeyDown(KeyCode.Alpha1)) SetSpeed(1f);
+                else if (Input.GetKeyDown(KeyCode.Alpha2)) SetSpeed(2f);
+                else if (Input.GetKeyDown(KeyCode.Alpha3)) SetSpeed(3f);
+            }
+            if (finalizing && !finished)
+            {
+                endingDelay -= udt;
+                endViewTime += udt * speed;
+                world.Tick(endViewTime, sim.now, true, speed, eventsSeen);
+                hud.Tick();
+                if (debug != null) debug.Tick();
+                if (endingDelay <= 0f) CompleteFinish();
+                return;
+            }
+            if (finished) return;
+            double viewTime = sim.now;
+            if (!paused && !sim.ended)
+            {
+                accum += udt * speed;
+                long steps = (long)Math.Floor(accum / sim.dt + 1e-9);
+                if (steps > 0)
+                {
+                    accum -= steps * sim.dt;
+                    if (accum < 0) accum = 0;
+                    sim.AdvanceToTick(sim.tick + steps);
+                    DrainEvents();
+                }
+                viewTime = sim.now;
+                if (sim.ended && !finalizing) BeginFinalize();
+            }
+            world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed, eventsSeen);
+            hud.Tick();
+            if (debug != null) debug.Tick();
+        }
+
+        void DrainEvents()
+        {
+            while (eventCursor < sim.events.Count)
+            {
+                Dictionary<string, object> e = sim.events[eventCursor++];
+                eventsSeen++;
+                try
+                {
+                    world.HandleEvent(e);
+                    hud.HandleEvent(e);
+                    if (debug != null) debug.HandleEvent(e);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError("[R7] event handler error type=" + (e.ContainsKey("type") ? e["type"] : "?") + " " + ex);
+                }
+            }
+        }
+
+        void BeginFinalize()
+        {
+            finalizing = true;
+            endingDelay = 1.0f;
+            endViewTime = sim.now;
+            endSimTime = sim.now;
+            try
+            {
+                if (sim.result == null || sim.result.endTick < 0) sim.FinalizeResult();
+                summary = sim.result != null ? sim.result.summary : null;
+            }
+            catch (Exception ex) { Debug.LogError("[R7] finalize failed: " + ex); }
+            BuildReport();
+            if (AudioManager.Instance != null) { AudioManager.StopHeartbeat(); AudioManager.SetHeartbeatIntensity(0f); }
+            if (world != null) world.OnSimulationEnded();
+            if (hud != null) hud.OnSimulationEnded();
+            WriteOutputs();
+        }
+
+        void CompleteFinish()
+        {
+            if (finished) return;
+            finished = true;
+            try { Finished?.Invoke(this); } catch (Exception ex) { Debug.LogError("[R7] finish callback error: " + ex); }
+        }
+
+        public float Percentile(List<float> src, float q)
+        {
+            if (src == null || src.Count == 0) return 0f;
+            var copy = new List<float>(src);
+            copy.Sort();
+            int idx = Mathf.Clamp((int)(copy.Count * q), 0, copy.Count - 1);
+            return copy[idx];
+        }
+
+        void BuildReport()
+        {
+            report = new Dictionary<string, object>
+            {
+                ["schema"] = "r7-unity-battle-report-1",
+                ["snapshot_id"] = snapshotSourceId,
+                ["snapshot_descriptor"] = snapshotDescriptor,
+                ["seed"] = cfg.seed,
+                ["ending_scheme"] = cfg.endingScheme,
+                ["ending_ngplus"] = cfg.endingNgPlus,
+                ["outcome"] = summary != null ? summary.outcome : sim.outcome,
+                ["ending"] = summary != null ? summary.ending : sim.outcome,
+                ["r6LegacyEnding"] = summary != null ? summary.r6LegacyEnding : "",
+                ["outcomeReason"] = summary != null ? summary.outcomeReason : sim.outcomeReason,
+                ["durationSeconds"] = summary != null ? summary.durationSeconds : sim.now,
+                ["fountainDurability"] = sim.fountain,
+                ["fountainTier"] = sim.tier,
+                ["populationTotal"] = sim.populationRequested,
+                ["populationAllocated"] = sim.populationAllocated,
+                ["populationUnassigned"] = sim.populationUnassigned,
+                ["populationBasis"] = sim.populationBasis,
+                ["residentsTotal"] = sim.residents.Count,
+                ["reachableResidents"] = summary != null ? summary.reachableResidents : 0,
+                ["strandedResidents"] = summary != null ? summary.strandedResidents : 0,
+                ["rescued"] = summary != null ? summary.rescued : 0,
+                ["dissipated"] = summary != null ? summary.dissipated : 0,
+                ["attacksLanded"] = summary != null ? summary.attacksLanded : 0,
+                ["damageToFountain"] = summary != null ? summary.damageToFountain : 0,
+                ["fountainHealed"] = summary != null ? summary.fountainHealed : 0,
+                ["waveCount"] = sim.waves != null ? sim.waves.Length : 0,
+                ["kiraCasts"] = sim.kiraCasts,
+                ["kiraRescued"] = sim.kiraRescued,
+                ["events"] = sim.events.Count,
+                ["warnings"] = new List<object>(sim.warnings.ConvertAll(x => (object)x)),
+                ["blockedHouses"] = new List<object>(sim.blockedHousesInfo.ConvertAll(x => (object)x)),
+                ["stallCounts"] = DictToObj(sim.stallCounts),
+                ["realSeconds"] = Math.Round(battleRealSeconds, 2),
+                ["speed_at_end"] = speed,
+                ["perf"] = new Dictionary<string, object>
+                {
+                    ["frames"] = frameMs.Count,
+                    ["avg_ms"] = frameCount > 0 ? Math.Round(frameAccum / frameCount * 1000.0, 2) : 0,
+                    ["p95_ms"] = Math.Round(Percentile(frameMs, 0.95f), 2),
+                    ["p99_ms"] = Math.Round(Percentile(frameMs, 0.99f), 2),
+                    ["max_ms"] = Math.Round(maxFrameMs, 2),
+                    ["over_33ms"] = CountOver(frameMs, 33f),
+                    ["gc0"] = GC.CollectionCount(0) - gc0,
+                    ["gc1"] = GC.CollectionCount(1) - gc1,
+                    ["gc2"] = GC.CollectionCount(2) - gc2,
+                    ["managed_delta_kb"] = (GC.GetTotalMemory(false) - memStart) / 1024,
+                    ["ws_mb"] = Math.Round(Environment.WorkingSet / 1048576.0, 1),
+                    ["sprites_loaded"] = world != null && world.art != null ? world.art.LoadedSprites : 0,
+                    ["textures_loaded"] = world != null && world.art != null ? world.art.LoadedTextures : 0,
+                },
+                ["snapshot_stats"] = snapshotStats
+            };
+        }
+
+        static Dictionary<string, object> DictToObj(Dictionary<string, int> d)
+        {
+            var o = new Dictionary<string, object>();
+            if (d != null) foreach (var kv in d) o[kv.Key] = kv.Value;
+            return o;
+        }
+
+        static int CountOver(List<float> list, float limit)
+        {
+            int n = 0;
+            foreach (float f in list) if (f > limit) n++;
+            return n;
+        }
+
+        void WriteOutputs()
+        {
+            string dir = R7Day10Mode.DebugOutDir;
+            if (string.IsNullOrEmpty(dir)) return;
+            try
+            {
+                Directory.CreateDirectory(dir);
+                File.WriteAllText(Path.Combine(dir, "r7_battle_report.json"),
+                    D10.Json.Write(report, true), new UTF8Encoding(false));
+                if (sim != null)
+                {
+                    File.WriteAllText(Path.Combine(dir, "r7_result.json"), sim.ResultJsonString(false), new UTF8Encoding(false));
+                    File.WriteAllText(Path.Combine(dir, "r7_snapshot.json"), D10.Json.Write(sim.SnapshotJson(), false), new UTF8Encoding(false));
+                }
+            }
+            catch (Exception e) { Debug.LogError("[R7] write outputs failed: " + e); }
+        }
+    }
+}

@@ -131,6 +131,11 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (Day10R7.R7Day10Mode.UseR7 && Day10R7.R7Day10Mode.QuickFixture)
+        {
+            StartCoroutine(Day10R7.R7FixtureTown.QuickRoutine(this));
+            return;
+        }
         if (FreeBuildMode.Wanted)
         {
             EnterFreeBuild();
@@ -317,7 +322,11 @@ public class GameManager : MonoBehaviour
             worldRoot.gameObject.SetActive(true);
             uiManager.ShowInGameUI();
             UpdateGameState(GameState.Finale);
-            if (FinaleManager.Instance != null) FinaleManager.Instance.StartFinale();
+            if (Day10R7.R7Day10Mode.UseR7)
+            {
+                Day10R7.R7Day10Flow.StartLive();
+            }
+            else if (FinaleManager.Instance != null) FinaleManager.Instance.StartFinale();
             else Debug.LogError("场景中找不到 FinaleManager!");
             yield break;
         }
@@ -657,7 +666,7 @@ public class GameManager : MonoBehaviour
         population = total;
     }
 
-    private void UpdateGameState(GameState newState)
+    public void UpdateGameState(GameState newState)
     {
         if (CurrentState == newState) return;
         CurrentState = newState;
