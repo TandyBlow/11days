@@ -157,3 +157,10 @@ _r5verify/
 
 # Flashback R6 local verification outputs (frames, saves, logs)
 _fbverify/
+
+# R7 local verification outputs + batch runner build cache
+_r7verify/
+_r7record/
+Tools/r7/batch_runner/bin/
+Tools/r7/batch_runner/obj/
+!Tools/r7/batch_runner/BatchRunner.csproj
