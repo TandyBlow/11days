@@ -37,14 +37,24 @@ def ensure_fg(hwnd):
     u, k = m.user32, m.k32
     fg = u.GetForegroundWindow()
     if fg != hwnd:
-        fg_tid = u.GetWindowThreadProcessId(fg, ctypes.byref(wt.DWORD()))
+        fg_tid = u.GetWindowThreadProcessId(fg, None) if fg else 0
+        gt = u.GetWindowThreadProcessId(hwnd, None)
         cur_tid = k.GetCurrentThreadId()
-        u.AttachThreadInput(cur_tid, fg_tid, True)
+        if fg_tid:
+            u.AttachThreadInput(cur_tid, fg_tid, True)
+        if gt:
+            u.AttachThreadInput(cur_tid, gt, True)
+        u.keybd_event(0x12, 0, 0, 0)
+        time.sleep(0.05)
+        u.keybd_event(0x12, 0, 2, 0)
         u.ShowWindow(hwnd, 9)
         u.BringWindowToTop(hwnd)
         u.SetForegroundWindow(hwnd)
         u.SetFocus(hwnd)
-        u.AttachThreadInput(cur_tid, fg_tid, False)
+        if gt:
+            u.AttachThreadInput(cur_tid, gt, False)
+        if fg_tid:
+            u.AttachThreadInput(cur_tid, fg_tid, False)
         time.sleep(0.5)
     return u.GetForegroundWindow() == hwnd
 

@@ -42,6 +42,11 @@ R61 = {
     "r61_angel_statue": (2, 2), "r61_sundial": (1, 1), "r61_windmill": (2, 2),
     "r61_birdbath": (1, 1), "r61_koi_pool": (3, 2),
 }
+# 焦点测试用 R58 树木尺寸（校验器只读尺寸）
+R61.update({"r58_tree_cypress_1x1": (1, 1), "r58_tree_maple_1x1": (1, 1),
+            "r58_tree_jacaranda_2x2": (2, 2), "r58_tree_lemon_2x2": (2, 2),
+            "r58_tree_palm_2x2": (2, 2), "r58_tree_pink_2x2": (2, 2),
+            "r58_tree_round_2x2": (2, 2), "r58_tree_oak_3x3": (3, 3)})
 R59_SWAP = {"r59_color_terrace"}
 TILE_TAGS = {"r61_fence_white", "r61_stone_wall"}
 

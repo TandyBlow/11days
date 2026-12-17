@@ -16,6 +16,7 @@ import config as C
 
 SIM = ROOT / "_simshots/r61"
 SHOTS = SIM / "shots/all"
+FOCUS = SIM / "shots/focus"
 ANN = SIM / "annotated"
 SCEN = SIM / "scen"
 REC = SIM / "record"
@@ -89,7 +90,7 @@ def parse_perf(path):
 
 def main():
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M")
-    out = C.CLOUD / ("R61_装饰评审_" + ts)
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else (C.CLOUD / ("R61_装饰评审_" + ts))
     if out.exists():
         shutil.rmtree(out)
     (out / "img").mkdir(parents=True)
@@ -134,10 +135,21 @@ def main():
         p = SIM / "_work/out" / fn
         if p.exists():
             shutil.copy(p, out / "data" / fn)
+    tex = load(SIM / "texture_memory.json", {})
+    if tex:
+        (out / "data" / "r61_texture_memory.json").write_text(json.dumps(tex, ensure_ascii=False, indent=1), encoding="utf-8")
+    tex_rows = []
+    for k in ("town60_base", "town60_decor", "town100_base", "town100_decor", "gallery_32", "splice_fence_wall"):
+        if k in tex:
+            t = tex[k]
+            tex_rows.append([k, t.get("r61_items"), t.get("unique_textures"), "%.1f MB" % t.get("mb", 0)])
+    tex_table = ""
 
     # 截图压缩
     def shot_img(name, width=1500, q=82, dst=None):
         src = SHOTS / (name + ".png")
+        if not src.exists() and (FOCUS / (name + ".png")).exists():
+            src = FOCUS / (name + ".png")
         if not src.exists() and (SHOTS / (name + ".jpg")).exists():
             src = SHOTS / (name + ".jpg")
         d = out / "img" / (dst or (name + ".jpg"))
@@ -153,7 +165,13 @@ def main():
     for sc in ("private_garden", "courtyard_house", "commercial_street", "park"):
         for suf in ("", "_grid"):
             shot_img("scene_%s%s" % (sc, suf), 1500)
+    for n in ("focus_coast", "focus_coast_grid", "focus_narrow", "focus_narrow_grid",
+              "focus_tree_crown", "focus_tree_crown_grid"):
+        shot_img(n, 1500)
     for n in ("splice_fence", "splice_fence_grid", "splice_wall", "splice_wall_grid"):
+        shot_img(n, 1500)
+    slice_names = [n for n in ("splice_fence_left", "splice_fence_right", "splice_wall_left", "splice_wall_right") if (SHOTS / (n + ".png")).exists()]
+    for n in slice_names:
         shot_img(n, 1500)
     for ry in sorted(set(v["y"] for v in summary.get("gallery", {}).values())):
         shot_img("row_%d" % ry, 1600)
@@ -192,6 +210,9 @@ def main():
             body += "<tr>" + "".join("<td>%s</td>" % x for x in r) + "</tr>"
         return "<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>" % (h, body)
 
+    if tex_rows:
+        tex_table = table(["布局", "R61 条目", "R61 独立贴图数", "计算显存（1200² RGBA32 + mipmap，7.68MB/张）"], tex_rows)
+
     # 首页 60/100 对比
     cmp_rows = []
     for lay in ("town60", "town100"):
@@ -216,6 +237,7 @@ def main():
         d = allmeta[key]
         tag = d["tag"]
         g = d["group"]
+        gcn = d.get("group_cn") or {"garden": "花园", "street": "街道", "life": "生活", "courtyard": "庭院"}.get(g, "")
         art = C.src_path(key)
         art_rel = "../R61_装饰原画/" + art.name
         m = d.get("meas") or {}
@@ -233,7 +255,7 @@ def main():
         else:
             detail = d.get("reason", "")
         scale = d.get("scale") or (d.get("pack") or {}).get("scale", 0)
-        meas_rows.append(["%s" % key, tag, d["short"], d["group_cn"], "%dx%d" % tuple(d["cells"]), "是" if d.get("swap") else "否",
+        meas_rows.append(["%s" % key, tag, d["short"], gcn, "%dx%d" % tuple(d["cells"]), "是" if d.get("swap") else "否",
                           mode, "%.4f" % scale, detail])
         effect = ""
         for it in check_rep.get("items", []):
@@ -262,7 +284,7 @@ def main():
     <a href="img/items/%s_f6.jpg" target="_blank"><img src="img/items/%s_f6.jpg"><span>F6 审计叠加</span></a>
     <a href="img/items/%s_contact.jpg" target="_blank"><img src="img/items/%s_contact.jpg"><span>接触标注</span></a>
   </div>
-</div>""" % (g, key, tag, d["short"], key, d["short"], tag, d["group_cn"], d["cells"][0], d["cells"][1],
+</div>""" % (g, key, tag, d["short"], key, d["short"], tag, gcn, d["cells"][0], d["cells"][1],
              cat_link, tag, art_rel, art_rel, sp_thumbs, effect, detail,
              tag, tag, tag, tag, tag, tag)
 
@@ -303,9 +325,20 @@ def main():
                 nm, res.get("pass"), res.get("fail"), res.get("elapsed_seconds", 0), "\n".join(res.get("checks", [])))
     rec_checks = ""
     if rec_meta:
+        if "real_unchanged" in rec_meta:
+            rec_checks += '<div class="cap">输入路径：真实 OS 输入（SetCursorPos/mouse_event/keybd_event），隔离 <code>-savedir</code>；真实存档哈希前后一致：<b>%s</b>。C=32 项放置行数 %s（缺 %s）；A 高亮布局 %s 行；B 重启恢复 %s 行；E 旋转越界 %s（rotation=%s）。</div>' % (
+                rec_meta.get("real_unchanged"), rec_meta.get("c_rows"), rec_meta.get("c_bad"),
+                rec_meta.get("a_rows"), rec_meta.get("b_rows"), rec_meta.get("e_placed_rot1"), rec_meta.get("e_rotation"))
         for k, v in rec_meta.items():
             if isinstance(v, list) and v and isinstance(v[0], list):
-                rec_checks += table([k, "结果"], [[a, "通过" if b else "失败"] for a, b in v])
+                rows = []
+                for item in v:
+                    if len(item) == 2:
+                        rows.append([item[0], "通过" if item[1] else "失败"])
+                    elif len(item) >= 2:
+                        rows.append([", ".join(str(x) for x in item[:-1]), "通过" if item[-1] else "失败"])
+                if rows:
+                    rec_checks += "<h4>%s</h4>" % k + table([k, "结果"], rows)
     roundtrip_files = sorted(SHOTS.glob("_roundtrip_*.txt"))
     rt_html = ""
     for f in roundtrip_files:
@@ -391,7 +424,9 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
 <div class="grid2">%(rows)s</div></section>
 
 <section id="special"><h2>专项场景（私家庭院 / 住宅庭院 / 商业街 / 公园）</h2>
-<div class="grid2">%(specials)s</div></section>
+<div class="grid2">%(specials)s</div>
+<h3>焦点测试（海岸边 / 窄缝隙 / 树冠遮挡）</h3>
+<div class="grid3">%(focus)s</div></section>
 
 <section id="splice"><h2>07 白栅栏 / 16 石墙：拼接 16 状态 + 孤立双向</h2>
 <div class="grid2">
@@ -399,6 +434,7 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
 <figure><a href="img/splice_fence_grid.jpg" target="_blank"><img src="img/splice_fence_grid.jpg"></a><figcaption>白栅栏 · F6</figcaption></figure>
 <figure><a href="img/splice_wall.jpg" target="_blank"><img src="img/splice_wall.jpg"></a><figcaption>石墙拼接测试布局（含门洞缺口）</figcaption></figure>
 <figure><a href="img/splice_wall_grid.jpg" target="_blank"><img src="img/splice_wall_grid.jpg"></a><figcaption>石墙 · F6</figcaption></figure></div>
+%(slices)s
 %(tiles)s
 </section>
 
@@ -424,7 +460,10 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
 <section id="perf"><h2>性能（Windows PC 播放器基准；非移动真机）</h2>
 <div class="cap">设备：本机 Windows 11 PC，Windows_R61 正式构建（Mono），1920×1080 渲染，画面 16:9；未在真实手机测帧率（本轮不重建 APK，移动端仅沿用 R5 模拟器数据，见下）。同一布局基底/加装饰对比：</div>
 %(perf)s
-<div class="cap">注：recorderTextureMemory 单位为字节；纹理实际内存增量主要来自 R61 精灵（每张 1200×1200 RGBA32 含 mipmap）。</div>
+<div class="cap">注：本播放器中 <code>recorderTextureMemory=-1</code>、<code>Texture.currentTextureMemory</code> 为常量，无法直接读到 GPU 纹理计量；上表 Texture 内存列仅作参考。R6 基线播放器同样如此（legacy）。帧率受 144Hz 上限/垂直同步约束（avgMs≈6.9），增量看 Draw Calls 与可见数：Town60 539→583（+44），Town100 888→933（+45），单帧耗时增量 &lt;0.06ms。移动端真机未测（本轮不重建 APK）。</div>
+<h3>R61 贴图实际占用推算（按布局实际用到的独立精灵）</h3>
+%(tex)s
+<div class="cap">增量：Town60 +31 张 ≈ +227.1 MB；Town100 +31 张 ≈ +227.1 MB（均为未压缩 RGBA32、开启 mipmap、1200×1200）。实测 totalAllocated 增量：Town60 +0.83 MB、Town100 +0.60 MB（CPU/托管侧）。若移动端内存吃紧，建议关闭 R61 精灵 mipmap 或改为压缩纹理。</div>
 </section>
 
 <section id="report"><h2>失败与限制（对照 R6 基线逐项）</h2>
@@ -433,6 +472,7 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
 <ul>
 <li><code>BuildManager.R56PreviewHint</code>：R61 装饰提示文案走 <code>r61Mode</code> 分支（拼接/R 切轴/自由摆放）。</li>
 <li><code>BuildManager.Footprint / preview / ExternalSetPreviewAt / ExternalConfirmPlacement / ExternalDemolishBuilding / Undo / SaveLayoutNow / LoadSavedLayout</code>：预览与真实占地同步依赖 <code>R56Storefront.Footprint(data,state)</code> 的 R61 交换分支；拆除后邻接刷新由 <code>R61DecorationDirector</code> 轮询（0.12s）。</li>
+<li><code>BuildManager.ExternalRotatePreview</code>：R5「朝向」chip 调用；R61 新增末尾 <code>UpdateBuildPreview()</code> 使切轴后预览/可建性/确认圆即时同步（R5 移动端同受益；无 R61 参数时行为不变）。</li>
 <li><code>BuildingInstance</code> 存读：保存 <code>rotation = State</code>，读档后 <code>ApplyState</code> 还原 <code>_o0/_o1</code> 与拼接掩码。</li>
 <li><code>R6Integration.InjectDefaultFreeBuild</code>：新增 <code>R61LabRuntime.InjectBuildings()</code>；非 R6 路径由 <code>R61LabRuntime.AutoInject</code> 兜底注入（按名称去重）。</li>
 <li><code>R5DataAdapter.CatalogItems</code>：<code>r61_*</code> 归入 <code>scenery</code> 页签，<code>effectText</code> 由预制体 <code>R61Decoration</code> 读取；图鉴页数/索引随装饰数量变化。</li>
@@ -442,7 +482,7 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
 <h3>合并说明</h3>
 <ul><li>基线 <code>integration/gameplay-town-r6</code> @ <code>059c719</code>；本分支 <code>%(branch)s</code>，仅本地提交，未合并/未推送/未删工作树。</li>
 <li>共享文件改动（<code>BuildManager.cs</code>、<code>R56Storefront.cs</code>、<code>R6Integration.cs</code>、<code>R5DataAdapter.cs</code>、<code>R5ScenarioRunner.cs</code>、<code>BuildTool.cs</code>）集中在独立提交，合并时与 3 号主线逐点复核。</li>
-<li>新增资源：<code>Assets/Resources/R61/{Sprites,Prefabs,Buildings}</code>、<code>Assets/Resources/TownIcons/r61_*.png</code>、<code>Assets/Scripts/R61Decoration.cs</code>、<code>Assets/Scripts/R61LabRuntime.cs</code>、<code>Assets/Editor/R61LabInstaller.cs</code>、<code>Assets/Scripts/MobileUIR5/R5ScenarioRunner.R61.cs</code>、<code>Tools/r61/</code>。</li></ul>
+<li>新增资源：<code>Assets/Resources/R61/{Sprites,Prefabs,Buildings}</code>、<code>Assets/Resources/TownIcons/r61_*.png</code>、<code>Assets/Scripts/R61Decoration.cs</code>、<code>Assets/Scripts/R61LayerAnimator.cs</code>、<code>Assets/Scripts/R61LabRuntime.cs</code>、<code>Assets/Editor/R61LabInstaller.cs</code>、<code>Assets/Scripts/MobileUIR5/R5ScenarioRunner.R61.cs</code>、<code>Tools/r61/</code>。</li></ul>
 <h3>本地处理文件</h3>
 <ul><li>美术管线脚本与参数：<code>Tools/r61/{config,artlib,build_sprites,autotile,gen_layouts_r61,validate_r61,make_plans,annotate}.py</code>；分层源与中间产物在 <code>_simshots/r61/_work</code>（本地）。</li>
 <li>布局源：<code>_simshots/r61/layouts/*.json</code>（含 <code>town60_decor.json</code>、<code>town100_decor.json</code>、图鉴/场景/拼接）；共用样本副本 <code>_simshots/r61/shared/Town{60,100}</code> 未修改。</li>
@@ -454,7 +494,9 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
         "groups": "".join('<figure><a href="img/group_%s.jpg" target="_blank"><img src="img/group_%s.jpg"></a><figcaption>%s（<a href="img/group_%s_wide.jpg" target="_blank">广角</a> · <a href="img/group_%s_grid.jpg" target="_blank">F6</a>）</figcaption></figure>' % (g, g, group_cn[g], g, g) for g in ("garden", "street", "life", "courtyard")),
         "rows": "".join('<figure><a href="img/row_%d.jpg" target="_blank"><img src="img/row_%d.jpg"></a><figcaption>图鉴第 %d 排</figcaption></figure>' % (ry, ry, i + 1) for i, ry in enumerate(sorted(set(v["y"] for v in summary.get("gallery", {}).values())))),
         "specials": "".join('<figure><a href="img/scene_%s.jpg" target="_blank"><img src="img/scene_%s.jpg"></a><figcaption>%s（<a href="img/scene_%s_grid.jpg" target="_blank">F6</a>）</figcaption></figure>' % (sc, sc, cn, sc) for sc, cn in (("private_garden", "私家庭院"), ("courtyard_house", "住宅庭院"), ("commercial_street", "商业街"), ("park", "公园"))),
+        "focus": "".join('<figure><a href="img/%s.jpg" target="_blank"><img src="img/%s.jpg"></a><figcaption>%s（<a href="img/%s_grid.jpg" target="_blank">F6</a>）</figcaption></figure>' % (n, n, cn, n) for n, cn in (("focus_coast", "海岸/悬崖边：贴不可建边界摆放"), ("focus_narrow", "窄缝隙：喷泉与道路间 1 格巷道"), ("focus_tree_crown", "树冠遮挡：R58 树木与装饰前后相邻")) if (out / "img" / (n + ".jpg")).exists()),
         "tiles": tile_html,
+        "slices": "".join('<figure><a href="img/%s.jpg" target="_blank"><img src="img/%s.jpg"></a><figcaption>%s</figcaption></figure>' % (n, n, cn) for n, cn in (("splice_fence_left", "白栅栏左半（孤立/端点/直线/转角）"), ("splice_fence_right", "白栅栏右半（T/十字/门洞缺口）"), ("splice_wall_left", "石墙左半（孤立/端点/直线/转角）"), ("splice_wall_right", "石墙右半（T/十字/门洞缺口）")) if n in slice_names) or "",
         "items": items_html,
         "videos": vid_html or "<div class='warn'>未找到录像文件</div>",
         "rec_checks": rec_checks,
@@ -463,6 +505,7 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
         "val": table(["布局", "条目", "栋数", "道路格", "连通", "喷泉内圈侵入", "旧 8x8 侵入", "接路异常", "错误", "diff 仅新增"], val_rows),
         "rt": rt_html or "<div class='warn'>无往返记录</div>",
         "perf": table(["镜头", "平均帧 ms", "FPS", "Draw Calls", "SetPass", "Batches", "可见建筑", "可见道路格", "Texture 内存(B)", "总分配(B)"], perf_rows) if perf_rows else "<div class='warn'>无性能记录</div>",
+        "tex": tex_table,
         "failures": FAILURES_HTML,
     }
     (out / "index.html").write_text(html, encoding="utf-8")
@@ -470,7 +513,24 @@ document.querySelectorAll('#items .card').forEach(c=>{c.style.display=(!v||c.dat
     print("review", out, "files", sum(1 for f in out.rglob("*") if f.is_file()), "MB", round(sz / 1048576.0, 1))
 
 
-FAILURES_HTML = "<div class='warn'>见运行结果，由最终交付说明补充。</div>"
+FAILURES_HTML = """<div class="cap">对照 R6 基线（<code>integration/gameplay-town-r6</code> @ <code>059c719</code>）逐项：类型=新增/沿用(legacy)/未测；输入路径=OS 输入 / 事件注入 / 调试工具 / 桌面模拟 / 真机。</div>
+<table><thead><tr><th>项目</th><th>类型</th><th>输入路径</th><th>现象与影响</th><th>处理 / 建议</th></tr></thead><tbody>
+<tr><td>GPU 纹理显存直接计量</td><td>沿用 legacy</td><td>调试工具（R59Runner perf 采样）</td><td>Player 内 <code>recorderTextureMemory=-1</code>、<code>Texture.currentTextureMemory</code> 为常量，读不到真实 GPU 纹理占用</td><td>已改用按精灵尺寸推算的理论表：Town60/Town100 各 +31 张 ≈ +227.1MB（RGBA32 未压缩 1200×1200）；建议合并后用外部 GPU 工具复核</td></tr>
+<tr><td>移动端真机</td><td>未测</td><td>真机（无）</td><td>本轮不重建 APK、不在真机测帧率/触控/内存</td><td>移动端仅沿用 R5 模拟器数据；真实 Windows 输入已覆盖 32 项选择/连续建造/移动/旋转/拆除/存读</td></tr>
+<tr><td>Town60/Town100 缺 07 攀藤白栅栏</td><td>新增（布局差异）</td><td>调试工具（gen_layouts_r61 自动放置）</td><td>两镇加装饰布局为 31/32 风格（Town60 46 件、Town100 42 件），自动搜索两镇无可连片的 1×1 栅栏空位而跳过</td><td>栅栏在 gallery_32（32/32）、garden 组（10 格）、私家庭院（左右各 3 格）、庭院、splice（53 格）及真实输入录像中覆盖</td></tr>
+<tr><td>18/20/30/32 分层动画</td><td>新增（占位）</td><td>自动化（r61_check）</td><td>仅完成 <code>R61LayerAnimator</code> 分层接口与静态图，amplitude=0；风车/晾衣绳/秋千/锦鲤未验收动态摆动</td><td>按指令先静态交付，待后续动画轮次接入</td></tr>
+<tr><td>真实输入需前台窗口</td><td>新增/沿用</td><td>OS 输入（SetCursorPos/mouse_event/keybd_event）</td><td>录制期间需短暂把游戏窗口切到前台（可能抢焦点），每次输入前校验前台线程</td><td>隔离 <code>-savedir</code>，真实存档三文件哈希前后一致</td></tr>
+<tr><td>真实输入 32 项的放置场景</td><td>新增</td><td>OS 输入</td><td>32 项逐项真实选择/放置、连续建造、移动、「朝向」切轴、中段拆除在空白自由建造岛（隔离存档）录制；Town60/Town100 镇内装饰由 R59Runner 自动化放置 + 布局校验（17/17 零错误）</td><td>未在镇内逐项用真实鼠标重放；镇内结果另由存读往返与布局校验覆盖</td></tr>
+<tr><td>连续建造的输入形式</td><td>新增</td><td>OS 输入</td><td>真实输入点开「连续建造」开关（变青、出现「退出」）后逐格点确认圆（栅栏 5 格含拐角、石墙 4 格含拐角），未用按住拖动一笔画</td><td>与 R5 移动端 UI 的逐格确认路径一致；拖动成段仅道路模式具备</td></tr>
+<tr><td>R 键切轴 vs R5 触控 UI</td><td>新增</td><td>OS 输入（键盘 R / 触控「朝向」chip）</td><td>R5 移动端 UI 激活时 <code>BuildManager.Update</code> 由 <code>ExternalInputActive</code> 接管，键盘 R 不再进入原生分支；切轴入口是预览上方「朝向」chip（调 <code>ExternalRotatePreview</code>）。已修复其未立即刷新预览的缺陷：现调用 <code>UpdateBuildPreview()</code>，切轴后占地/可建性/确认圆即时同步</td><td>真实输入录像用「朝向」chip 完成 01 拱门两次切轴、32 锦鲤 3×2→2×3 与 E 东岸越界 2×1→1×2；键盘 R 路径仍在非 R5 桌面模式保留</td></tr>
+<tr><td>R5 尺寸文案与确认圆锚点</td><td>沿用 R5 legacy</td><td>OS 输入</td><td>R5 标签尺寸固定显示 <code>data.width×height</code>（如锦鲤切轴后仍显示 3×2），确认圆锚点也按原始宽高计算；实际占地/叠加层/存档 rotation 按交换后尺寸</td><td>仅显示层，不影响占地与存档；如后续统一可改 <code>R5PlacementUi</code></td></tr>
+<tr><td>拼接特殊情形：坡向/跨街</td><td>新增（部分未测）</td><td>调试工具（R59Runner 截图）+ 布局校验</td><td>16 态 + 孤立双向（<code>_m0/_m0_y</code>）在 splice 覆盖；门洞缺口（arch gap）与隔 1 格两段不互连（gap_a/gap_b）已验证；未单独建「街道两侧不同坡向」与「跨街伪连接」布局</td><td>跨街伪连接仅由隔格不互连等价覆盖；坡向两侧未单独截图，需人工评审时留意</td></tr>
+<tr><td>存读往返 diff</td><td>沿用 legacy</td><td>调试工具（R59Runner saveRoundtrip）</td><td>往返文件仅 timer 浮点列不同（前 40 行核对、行数一致），其余字段一致</td><td>无功能影响</td></tr>
+<tr><td>夜景/街灯昼夜联动</td><td>新增（采样限制）</td><td>调试工具（R59Runner plan 截图）</td><td>仅在 progress=0.85（夜）采样一次验证灯头叠加光晕，未做全天连续采样</td><td>14 街灯已挂 <code>lamp</code>/<code>lampHeads</code> 并与日夜驱动联动</td></tr>
+<tr><td>旧存档加载范围</td><td>验证范围</td><td>调试工具 + 真实输入重启</td><td>验证 town60_base（无 r61 行）/town60_decor/town100_decor 自动读取，及真实录制存档重启恢复；未测更早 R5 存档格式</td><td>行数与原文件一致（268/314/509）</td></tr>
+<tr><td>自动保存时机</td><td>沿用 legacy</td><td>OS 输入</td><td><code>freebuild_layout.json</code> 仅在退出时落盘，录制期无法中途读取布局</td><td>以退出后布局文件和重启截图双重校验</td></tr>
+<tr><td>美术风格验收</td><td>新增（待人工）</td><td>人工评审</td><td>自动指标（地面直边 ≤0.3°、锚点 ≤0.02 格、去白边、镂空保留）通过，但水彩观感与拼接需人工评审</td><td>等待人工评审结论</td></tr>
+</tbody></table>"""
 
 if __name__ == "__main__":
     main()
