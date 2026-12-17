@@ -18,6 +18,10 @@ from post_recorder import PostRecorder
 
 REAL_DIR = Path(os.path.expanduser(r"~\AppData\LocalLow\玉振翼工作室\第十一日"))
 user32 = ctypes.windll.user32
+try:
+    user32.SetProcessDPIAware()
+except Exception:
+    pass
 
 
 def sha(p):
@@ -76,6 +80,8 @@ def main():
     ap.add_argument("--fps", type=float, default=20)
     ap.add_argument("--click-demo", action="store_true")
     ap.add_argument("--timeout", type=int, default=400)
+    ap.add_argument("--audio-device", default="")
+    ap.add_argument("--ffmpeg", default="")
     ap.add_argument("extra", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     extra = list(a.extra)
@@ -97,15 +103,25 @@ def main():
         proc.kill()
         sys.exit(1)
     t0 = time.time()
-    while time.time() - t0 < 15:
+    client = None
+    while time.time() - t0 < 6:
         cw, ch = client_size(hwnd)
+        client = [cw, ch]
         if cw == a.width and ch == a.height:
             break
-        time.sleep(0.3)
+        time.sleep(0.2)
     class DummyDriver:
         cursor = [0, 0]
 
     dd = DummyDriver()
+    audio_proc = None
+    audio_wav = out / "audio.wav"
+    if a.audio_device and a.ffmpeg:
+        audio_proc = subprocess.Popen(
+            [a.ffmpeg, "-hide_banner", "-loglevel", "error", "-f", "dshow", "-i", "audio=" + a.audio_device,
+             "-ac", "2", "-ar", "48000", "-y", str(audio_wav)],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.6)
     rec = PostRecorder(hwnd, dd, str(out / "video"), fps=a.fps)
     rec.set_caption("R7 第十日喷泉保卫战 · 实机运行")
     rec.start()
@@ -147,6 +163,16 @@ def main():
             time.sleep(0.5)
     finally:
         n, elapsed = rec.stop()
+        if audio_proc is not None:
+            try:
+                audio_proc.stdin.write(b"q\n")
+                audio_proc.stdin.flush()
+                audio_proc.wait(15)
+            except Exception:
+                try:
+                    audio_proc.kill()
+                except Exception:
+                    pass
         if proc.poll() is None:
             proc.kill()
             try:
@@ -156,8 +182,10 @@ def main():
     real_after = real_snapshot()
     meta = {"cmd": cmd, "fps_target": a.fps, "frames": n, "record_seconds": round(elapsed, 2),
             "actual_fps": round(n / elapsed, 2) if elapsed else 0,
-            "width": a.width, "height": a.height, "real_before": real_before, "real_after": real_after,
-            "real_unchanged": real_before == real_after, "demo_log": demo_log}
+            "width": a.width, "height": a.height, "client_size": client,
+            "real_before": real_before, "real_after": real_after,
+            "real_unchanged": real_before == real_after, "demo_log": demo_log,
+            "audio_device": a.audio_device, "audio_bytes": audio_wav.stat().st_size if audio_wav.exists() else 0}
     json.dump(meta, open(out / "record_meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(meta, ensure_ascii=False))
 

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -47,7 +48,7 @@ LEGACY = [
 ]
 
 REGRESS = [
-    ("r61_place", "r61_place", 1920, 1080, 900, []),
+    ("r61_place", "r61_place", 1920, 1080, 600, ["-freebuild", "-r61"]),
     ("r6_badsave", "r6_badsave", 1920, 1080, 300, []),
     ("r6_ending_good", "r6_ending", 1920, 1080, 300, ["-r6ending", "good"]),
     ("r7_day9_export", "r7_day9_export", 1920, 1080, 420, []),
@@ -57,8 +58,18 @@ REGRESS = [
 def run_one(name, scenario, w, h, timeout, extra, exe):
     out = os.path.join(OUT, name)
     save = os.path.join(ROOT, "_r7verify", "final_saves", name)
+    fresh = True
+    if scenario == "r6_badsave":
+        src = os.path.join(ROOT, "_r6verify", "save_badsave")
+        save = os.path.join(ROOT, "_r7verify", "final_saves", "_seed_r6_badsave")
+        if os.path.isdir(save):
+            shutil.rmtree(save)
+        shutil.copytree(src, save)
+        fresh = False
     cmd = [sys.executable, RUNNER, scenario, "--exe", exe, "--out", out, "--save", save,
-           "--fresh-save", "--width", str(w), "--height", str(h), "--timeout", str(timeout)]
+           "--width", str(w), "--height", str(h), "--timeout", str(timeout)]
+    if fresh:
+        cmd.append("--fresh-save")
     if NO_MUTEX:
         cmd.append("--no-mutex")
     cmd += ["--"] + extra
