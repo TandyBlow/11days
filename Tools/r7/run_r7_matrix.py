@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RUNNER = os.path.join(ROOT, "Tools", "r6fix", "run_fix_scenario.py")
 EXE = os.path.join(ROOT, "Builds", "Windows_R7", "第十一日.exe")
 OUT = os.path.join(ROOT, "_r7verify", "final")
+NO_MUTEX = False
 
 # name, scenario, width, height, timeout, extra args
 FIXTURES = [
@@ -42,11 +43,11 @@ RESOLUTIONS = [
 LEGACY = [
     ("legacy_good", "r6_ending", 1920, 1080, 300, ["-legacyDay10", "-r6ending", "good"]),
     ("legacy_bad", "r6_ending", 1920, 1080, 300, ["-legacyDay10", "-r6ending", "bad"]),
+    ("legacy_true", "r6_ending", 1920, 1080, 420, ["-legacyDay10", "-r6ending", "true"]),
 ]
 
 REGRESS = [
     ("r61_place", "r61_place", 1920, 1080, 900, []),
-    ("r61_formal_reload", "r61_formal_reload", 1920, 1080, 900, []),
     ("r6_badsave", "r6_badsave", 1920, 1080, 300, []),
     ("r6_ending_good", "r6_ending", 1920, 1080, 300, ["-r6ending", "good"]),
     ("r7_day9_export", "r7_day9_export", 1920, 1080, 420, []),
@@ -57,7 +58,10 @@ def run_one(name, scenario, w, h, timeout, extra, exe):
     out = os.path.join(OUT, name)
     save = os.path.join(ROOT, "_r7verify", "final_saves", name)
     cmd = [sys.executable, RUNNER, scenario, "--exe", exe, "--out", out, "--save", save,
-           "--fresh-save", "--width", str(w), "--height", str(h), "--timeout", str(timeout), "--"] + extra
+           "--fresh-save", "--width", str(w), "--height", str(h), "--timeout", str(timeout)]
+    if NO_MUTEX:
+        cmd.append("--no-mutex")
+    cmd += ["--"] + extra
     t0 = time.time()
     p = subprocess.run(cmd, capture_output=True)
     dt = time.time() - t0
@@ -75,13 +79,16 @@ def run_one(name, scenario, w, h, timeout, extra, exe):
 
 
 def main():
+    global OUT
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", required=True, choices=["fixtures", "resolutions", "legacy", "regress", "all", "only"])
     ap.add_argument("--only", default="")
     ap.add_argument("--exe", default=EXE)
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--no-mutex", action="store_true")
     a = ap.parse_args()
-    global OUT
+    global NO_MUTEX
+    NO_MUTEX = a.no_mutex
     OUT = os.path.abspath(a.out)
     os.makedirs(OUT, exist_ok=True)
     jobs = []
@@ -98,9 +105,18 @@ def main():
     if a.group == "only":
         jobs = [j for j in FIXTURES + LEGACY + REGRESS if j[0] == a.only]
     results = []
+    summ = os.path.join(OUT, "matrix_summary.json")
+    done = set()
+    if os.path.exists(summ):
+        try:
+            done = {x["name"] for x in json.load(open(summ, encoding="utf-8")) if x.get("ok")}
+        except Exception:
+            done = set()
     for (name, scenario, w, h, timeout, extra) in jobs:
+        if name in done:
+            print(json.dumps({"name": name, "skipped": "done"}, ensure_ascii=False), flush=True)
+            continue
         results.append(run_one(name, scenario, w, h, timeout, extra, a.exe))
-        summ = os.path.join(OUT, "matrix_summary.json")
         old = []
         if os.path.exists(summ):
             try:

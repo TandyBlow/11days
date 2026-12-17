@@ -207,4 +207,25 @@ public class R7Day10PlayTests
         UnityEngine.Object.Destroy(ctl.gameObject);
         yield return null;
     }
+
+    [UnityTest]
+    public IEnumerator FocusLossAutoPausesWhenEnabled()
+    {
+        yield return LoadSampleWithR3();
+        R7Day10Flow.StartLive();
+        yield return null;
+        R7Day10Flow flow = R7Day10Flow.Instance;
+        R7BattleController ctl = R7BattleController.Instance;
+        Assert.IsNotNull(flow, "flow missing");
+        Assert.IsNotNull(ctl, "controller missing");
+        Assert.IsTrue(ctl.autoPauseEnabled, "normal entry must enable auto-pause");
+        ctl.SetPaused(false);
+        ctl.SendMessage("OnApplicationFocus", false);
+        Assert.IsTrue(ctl.paused, "focus loss must pause");
+        Assert.IsTrue(ctl.hud.PausedOverlayVisible, "pause overlay must show");
+        ctl.SetPaused(false);
+        UnityEngine.Object.Destroy(flow.gameObject);
+        UnityEngine.Object.Destroy(ctl.gameObject);
+        yield return null;
+    }
 }

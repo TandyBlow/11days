@@ -260,7 +260,7 @@ namespace MobileUIR5
                     c.SetPaused(false);
                     c.SendMessage("OnApplicationFocus", false, SendMessageOptions.DontRequireReceiver);
                     yield return WaitReal(0.15f);
-                    Check("r7 focus loss auto pauses", c.paused && c.hud.PausedOverlayVisible, "paused=" + c.paused + " overlay=" + c.hud.PausedOverlayVisible);
+                    Check("r7 focus loss ignored with autopause off (scenario)", !c.paused && !c.autoPauseEnabled, "paused=" + c.paused + " autoPause=" + c.autoPauseEnabled);
                     c.SetPaused(false);
                     c.SetSpeed(2f);
                     yield return WaitReal(0.4f);
