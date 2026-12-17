@@ -207,7 +207,7 @@ def main():
         if d.is_dir():
             cp(d / "r6_perf_report.json", out / F["10"], "r6_default_freebuild_%03d.json" % n)
             jpg(d / ("perf_layout_perf_%03d.png" % n), out / F["10"], "r6_perf_layout_%03d" % n)
-    r5doc = Path(r"D:/others/TapTapGameJam/11days_mobile_ui_r5/docs/MobileUIR5/perf_r5.md")
+    r5doc = DOCS / "baselines_r5_r59" / "r5" / "docs" / "MobileUIR5" / "perf_r5.md"
     cp(r5doc, out / F["10"], "R5基线_perf_r5.md")
 
     # 11 android

@@ -7,8 +7,9 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "_r6verify" / "compare_r6"
 OUT.mkdir(parents=True, exist_ok=True)
-R5 = Path(r"D:/others/TapTapGameJam/11days_mobile_ui_r5/_r5verify")
-R59 = Path(r"D:/others/TapTapGameJam/11days_r59/_simshots/r59/shots/core")
+BASE = ROOT / "docs" / "r6" / "baselines_r5_r59"
+R5 = BASE / "r5"
+R59 = BASE / "r59" / "shots" / "core"
 V = ROOT / "_r6verify"
 FONT = "C:/Windows/Fonts/msyhbd.ttc"
 
