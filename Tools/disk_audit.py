@@ -139,7 +139,8 @@ def main():
     if parent.is_dir():
         for p in sorted(parent.iterdir()):
             if p.is_dir() and p.resolve() != root and not _skip(p):
-                siblings[p.name] = dir_size(p)
+                is_wt = (p / ".git").is_file()
+                siblings[p.name] = (*dir_size(p), is_wt)
 
     gradle = Path(os.environ.get("USERPROFILE", str(Path.home()))) / ".gradle" / "caches"
     gradle_size = dir_size(gradle) if gradle.is_dir() else None
@@ -177,8 +178,8 @@ def main():
         out.append(f"  {k:<28} {fmt(v)}")
     out.append("")
     out.append("[同级目录]")
-    for k, (b, f) in sorted(siblings.items(), key=lambda kv: -kv[1][0])[: args.top]:
-        flag = "旧工作树（待退役）" if k.startswith("11days_") else ""
+    for k, (b, f, is_wt) in sorted(siblings.items(), key=lambda kv: -kv[1][0])[: args.top]:
+        flag = "旧工作树" if is_wt else ("旧工程" if k.startswith("11days_") else "")
         out.append(f"  {k:<28} {fmt(b)}  files={f}  {flag}")
     if not siblings:
         out.append("  （无）")
@@ -206,7 +207,7 @@ def main():
             "r6verify": verify,
             "git": git,
             "r6_reclaimable_bytes": r6_reclaim,
-            "siblings": {k: {"bytes": v[0], "files": v[1]} for k, v in siblings.items()},
+            "siblings": {k: {"bytes": v[0], "files": v[1], "is_worktree": v[2]} for k, v in siblings.items()},
             "gradle_cache_bytes": gradle_size[0] if gradle_size else None,
         }
         Path(args.json).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
