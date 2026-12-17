@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Unity.Profiling;
 using UnityEngine;
 using D10 = Day10;
 
@@ -46,6 +47,9 @@ namespace Day10R7
         private readonly List<float> frameMs = new List<float>();
         private int gc0, gc1, gc2;
         private long memStart;
+        private ProfilerRecorder drawRec, batchRec, setpassRec, triRec;
+        private int renderFrames;
+        private long drawSum, drawMax, batchSum, batchMax, setpassSum, setpassMax, triSum, triMax;
         private float fpsWindowTime;
         private int fpsWindowFrames;
         public float fpsCurrent;
@@ -58,6 +62,7 @@ namespace Day10R7
 
         void OnDestroy()
         {
+            drawRec.Dispose(); batchRec.Dispose(); setpassRec.Dispose(); triRec.Dispose();
             if (Instance == this) Instance = null;
         }
 
@@ -77,6 +82,10 @@ namespace Day10R7
             accum = 0;
             gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
             memStart = GC.GetTotalMemory(false);
+            drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+            setpassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            triRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
             world = gameObject.AddComponent<R7BattleWorld>();
             world.Initialize(this, snap, sim, cfg);
             hud = gameObject.AddComponent<R7Hud>();
@@ -135,6 +144,16 @@ namespace Day10R7
                     frameMs.Add(Mathf.Min(udt * 1000f, 500f));
                     if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
                     frameAccum += udt; frameCount++;
+                    if (drawRec.Valid)
+                    {
+                        long dv = drawRec.LastValue, bv = batchRec.Valid ? batchRec.LastValue : 0;
+                        long pv = setpassRec.Valid ? setpassRec.LastValue : 0, tv = triRec.Valid ? triRec.LastValue : 0;
+                        renderFrames++;
+                        drawSum += dv; if (dv > drawMax) drawMax = dv;
+                        batchSum += bv; if (bv > batchMax) batchMax = bv;
+                        setpassSum += pv; if (pv > setpassMax) setpassMax = pv;
+                        triSum += tv; if (tv > triMax) triMax = tv;
+                    }
                 }
                 battleRealSeconds += udt;
             }
@@ -284,6 +303,16 @@ namespace Day10R7
                     ["managed_delta_kb"] = (GC.GetTotalMemory(false) - memStart) / 1024,
                     ["init_ms"] = Math.Round(initMs, 1),
                     ["ws_mb"] = MemoryMb(),
+                    ["render_profiler_valid"] = drawRec.Valid,
+                    ["render_frames"] = renderFrames,
+                    ["draw_calls_avg"] = renderFrames > 0 ? Math.Round((double)drawSum / renderFrames, 1) : null,
+                    ["draw_calls_max"] = renderFrames > 0 ? drawMax : (long?)null,
+                    ["batches_avg"] = renderFrames > 0 ? Math.Round((double)batchSum / renderFrames, 1) : null,
+                    ["batches_max"] = renderFrames > 0 ? batchMax : (long?)null,
+                    ["setpass_avg"] = renderFrames > 0 ? Math.Round((double)setpassSum / renderFrames, 1) : null,
+                    ["setpass_max"] = renderFrames > 0 ? setpassMax : (long?)null,
+                    ["triangles_avg"] = renderFrames > 0 ? Math.Round((double)triSum / renderFrames, 1) : null,
+                    ["triangles_max"] = renderFrames > 0 ? triMax : (long?)null,
                     ["sprites_loaded"] = world != null && world.art != null ? world.art.LoadedSprites : 0,
                     ["textures_loaded"] = world != null && world.art != null ? world.art.LoadedTextures : 0,
                     ["texture_est_mb"] = world != null && world.art != null ? Math.Round(world.art.LoadedTextureBytes / 1048576.0, 1) : 0,

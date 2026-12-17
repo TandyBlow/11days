@@ -111,8 +111,11 @@ namespace Day10R7
                 try
                 {
                     if (!File.Exists(path)) return null;
+                    var swLoad = System.Diagnostics.Stopwatch.StartNew();
                     tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                     tex.LoadImage(File.ReadAllBytes(path), false);
+                    swLoad.Stop();
+                    if (swLoad.ElapsedMilliseconds > 25) Debug.Log("[R7Art] load ms=" + swLoad.ElapsedMilliseconds + " " + Path.GetFileName(c.file));
                     tex.wrapMode = TextureWrapMode.Clamp;
                     tex.filterMode = FilterMode.Bilinear;
                     tex.name = Path.GetFileNameWithoutExtension(c.file);
