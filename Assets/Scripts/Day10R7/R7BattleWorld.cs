@@ -43,6 +43,7 @@ namespace Day10R7
         }
 
         public R7Art02Library art;
+        static readonly int WorldLayer = SortingLayer.NameToID("Building");
         public R55FountainVisual fountainVisual;
         public int ActiveResidentViews => activeResCount;
         public int ActiveFxCount => fxActive;
@@ -339,6 +340,7 @@ namespace Day10R7
                 rv = new ResView();
                 rv.go = new GameObject("Res"); rv.go.transform.SetParent(rootRes, false);
                 rv.sr = rv.go.AddComponent<SpriteRenderer>();
+                rv.sr.sortingLayerID = WorldLayer;
                 allRes.Add(rv);
             }
             rv.id = id; rv.house = house; rv.active = true; rv.ghost = true;
@@ -709,16 +711,18 @@ namespace Day10R7
                 if (sp == null) return;
                 go = new GameObject("Mark_relic"); go.transform.SetParent(rootMarks, false);
                 sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sp;
-                sr.sortingOrder = -(int)(w.y * 100f) - 35;
+                sr.sortingLayerID = WorldLayer;
+                sr.sortingOrder = -(int)(w.y * 100f) + 8;
             }
             else
             {
                 go = new GameObject("Mark_" + kind); go.transform.SetParent(rootMarks, false);
                 sr = go.AddComponent<SpriteRenderer>(); sr.sprite = dotSprite;
+                sr.sortingLayerID = WorldLayer;
                 if (kind == "foot") { sr.color = new Color(0.25f, 0.24f, 0.24f, 0.32f); go.transform.localScale = new Vector3(0.07f, 0.11f, 1f); }
                 else if (kind == "blood") { sr.color = new Color(0.45f, 0.12f, 0.1f, 0.45f); go.transform.localScale = new Vector3(0.2f, 0.14f, 1f); }
                 else { sr.color = new Color(0.55f, 0.54f, 0.53f, 0.35f); go.transform.localScale = new Vector3(0.18f, 0.14f, 1f); }
-                sr.sortingOrder = -(int)(w.y * 100f) - 40 + (kind == "relic" ? 0 : 0);
+                sr.sortingOrder = -(int)(w.y * 100f) + 8;
             }
             go.transform.position = w + new Vector3(0f, 0f, 0f);
             marks[id] = go; markSr[id] = sr;
@@ -902,6 +906,7 @@ namespace Day10R7
             {
                 kiraGo = new GameObject("Kira"); kiraGo.transform.SetParent(rootKira, false);
                 kiraSr = kiraGo.AddComponent<SpriteRenderer>();
+                kiraSr.sortingLayerID = WorldLayer;
                 kiraGo.transform.position = C2W(FountainCenterCell()) + new Vector3(0f, 0.12f, 0f);
             }
             string clip = R7Art02Library.KiraId(kiraClip);
@@ -925,6 +930,7 @@ namespace Day10R7
                 fx = new FxView();
                 fx.go = new GameObject("Fx"); fx.go.transform.SetParent(rootFx, false);
                 fx.sr = fx.go.AddComponent<SpriteRenderer>();
+                fx.sr.sortingLayerID = WorldLayer;
                 fxList.Add(fx);
             }
             fx.go.SetActive(true);
