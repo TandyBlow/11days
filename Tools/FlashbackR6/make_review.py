@@ -236,12 +236,20 @@ def main():
 
     # reports
     reports = {}
-    report_names = ["smoke", "segments", "daycycle", "stills", "perf", "exitreload_a", "exitreload_b",
+    report_names = ["smoke", "segments", "daycycle", "stills", "perf",
+                    "exitreload_d4_a", "exitreload_d4_b", "exitreload_a", "exitreload_b",
+                    "exitreload_d8_a", "exitreload_d8_b",
                     "video_d4", "video_d6", "video_d8"]
     for rn in report_names:
         rdir = V / rn
-        rj = load_json(rdir / ("result_%s.json" % ("video" if rn.startswith("video_") else rn)))
-        if rj is None:
+        if rn.startswith("video_"):
+            res_name = "result_video.json"
+        elif rn.startswith("exitreload_") and rn[-2] == "_":
+            res_name = "result_exitreload_" + rn[-1] + ".json"
+        else:
+            res_name = "result_%s.json" % rn
+        rj = load_json(rdir / res_name)
+        if rj is None and rn.startswith("video_"):
             rj = load_json(rdir / "result_video.json")
         rsc = load_json(rdir / "real_save_check.json")
         entry = {"result": rj, "real_save": rsc}

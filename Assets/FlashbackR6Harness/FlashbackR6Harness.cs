@@ -1255,19 +1255,21 @@ public class FlashbackR6Harness : MonoBehaviour
         if (gm == null) yield break;
         Check("exit_a_isolated", SaveManager.IsIsolated, SaveManager.GetSaveFilePath());
         Check("exit_a_no_save_initial", !SaveManager.HasSaveData());
+        int day = ExitDay();
+        info.Add("exit_day=" + day);
         yield return WaitReal(0.6f);
-        gm.day = 6;
+        gm.day = day;
         gm.SkipCurrentDay();
         yield return WaitUntil(() => FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player != null
-            && FlashbackR6Runtime.Player.Plan != null && FlashbackR6Runtime.Player.Plan.day == 6, 12f);
-        bool showing = FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player.Plan.day == 6;
+            && FlashbackR6Runtime.Player.Plan != null && FlashbackR6Runtime.Player.Plan.day == day, 12f);
+        bool showing = FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player.Plan.day == day;
         Check("exit_a_show_started", showing, "day=" + gm.day + " state=" + gm.CurrentState);
         if (!showing) yield break;
         FlashbackR6Player p = FlashbackR6Runtime.Player;
         yield return WaitReal(1.6f);
-        Check("exit_a_mid_show", p.Showing && p.Session.elapsed > 0.9f && gm.day == 6 && gm.CurrentState == GameState.Transitioning,
+        Check("exit_a_mid_show", p.Showing && p.Session.elapsed > 0.9f && gm.day == day && gm.CurrentState == GameState.Transitioning,
             "elapsed=" + p.Session.elapsed.ToString("0.00", Inv) + " day=" + gm.day + " state=" + gm.CurrentState);
-        Check("exit_a_not_marked_seen", !SaveManager.HasSaveData() && !PlayerPrefs.HasKey("fb_seen_6"));
+        Check("exit_a_not_marked_seen", !SaveManager.HasSaveData() && !PlayerPrefs.HasKey("fb_seen_" + day) && !PlayerPrefs.HasKey("fbR6_seen_" + day));
         Check("exit_a_timescale_zero", Mathf.Approximately(Time.timeScale, 0f));
         WriteReport();
         yield return WaitReal(0.25f);
@@ -1282,13 +1284,15 @@ public class FlashbackR6Harness : MonoBehaviour
         if (gm == null) yield break;
         Check("exit_b_day1_after_abort", gm.day == 1, "day=" + gm.day);
         Check("exit_b_no_save_from_abort", !SaveManager.HasSaveData(), SaveManager.GetSaveFilePath());
-        Check("exit_b_no_seen_flag", !PlayerPrefs.HasKey("fb_seen_6") && !PlayerPrefs.HasKey("fbR6_seen_6"));
+        int day = ExitDay();
+        info.Add("exit_day=" + day);
+        Check("exit_b_no_seen_flag", !PlayerPrefs.HasKey("fb_seen_" + day) && !PlayerPrefs.HasKey("fbR6_seen_" + day));
         yield return WaitReal(0.6f);
-        gm.day = 6;
+        gm.day = day;
         gm.SkipCurrentDay();
         yield return WaitUntil(() => FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player != null
-            && FlashbackR6Runtime.Player.Plan != null && FlashbackR6Runtime.Player.Plan.day == 6, 12f);
-        bool showing = FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player.Plan.day == 6;
+            && FlashbackR6Runtime.Player.Plan != null && FlashbackR6Runtime.Player.Plan.day == day, 12f);
+        bool showing = FlashbackR6Runtime.IsShowing && FlashbackR6Runtime.Player.Plan.day == day;
         Check("exit_b_restart_show", showing, "day=" + gm.day + " state=" + gm.CurrentState);
         if (!showing) yield break;
         FlashbackR6Player p = FlashbackR6Runtime.Player;
@@ -1298,11 +1302,18 @@ public class FlashbackR6Harness : MonoBehaviour
         p.DebugRequestSkip();
         yield return WaitShowEnd(3f);
         Check("exit_b_skip", p.LastFinishReason == FlashbackFinishReason.Skipped && p.Session.finishCount == 1, "reason=" + p.LastFinishReason);
-        yield return WaitUntil(() => gm.day == 7 && gm.CurrentState == GameState.Normal, 10f);
-        Check("exit_b_day7_after", gm.day == 7 && gm.CurrentState == GameState.Normal, "day=" + gm.day + " state=" + gm.CurrentState);
+        int nextDay = day + 1;
+        yield return WaitUntil(() => gm.day == nextDay && gm.CurrentState == GameState.Normal, 10f);
+        Check("exit_b_day_after", gm.day == nextDay && gm.CurrentState == GameState.Normal, "day=" + gm.day + " state=" + gm.CurrentState);
         yield return WaitReal(0.6f);
         string saveText = "";
         try { if (File.Exists(SaveManager.GetSaveFilePath())) saveText = File.ReadAllText(SaveManager.GetSaveFilePath()); } catch { }
-        Check("exit_b_saved_day7", saveText.Contains("\"day\": 7") || saveText.Contains("\"day\":7"), "len=" + saveText.Length);
+        Check("exit_b_saved_day", saveText.Contains("\"day\": " + nextDay) || saveText.Contains("\"day\":" + nextDay), "day=" + nextDay + " len=" + saveText.Length);
+    }
+
+    private static int ExitDay()
+    {
+        int d = FlashbackR6Options.FromCommandLine().debugDay;
+        return (d == 4 || d == 6 || d == 8) ? d : 6;
     }
 }
