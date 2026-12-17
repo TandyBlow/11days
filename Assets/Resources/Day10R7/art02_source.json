@@ -1,0 +1,13 @@
+{
+ "schema": "r7-art02-source-1",
+ "source": "fixed delivery package (read-only)",
+ "drive_package": "R7_第十日喷泉保卫战_20261217/Art02.1_角色动画精修_20261217_1745",
+ "source_files": 1201,
+ "bytes": 21757772,
+ "manifest_sha256": "07e1a98b4b01fbc5f00a56ee3c00c69bad83a2b5af0202f4f3f1c98c8733fc27",
+ "unity_path": "Assets/StreamingAssets/Day10R7/Art02",
+ "files_sha256_head": {
+  "manifest.json": "07e1a98b4b01fbc5f00a56ee3c00c69bad83a2b5af0202f4f3f1c98c8733fc27"
+ },
+ "note": "raw PNGs copied unchanged; runtime loads frames lazily on demand (no Unity texture import/compression)"
+}
