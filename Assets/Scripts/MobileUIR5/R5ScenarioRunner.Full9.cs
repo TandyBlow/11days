@@ -1455,6 +1455,7 @@ namespace MobileUIR5
             }
             int day9End = e.buildings.Count;
             if (gm.day < 10 && gm.CurrentState != GameState.Finale && e.day >= 9) day9EndBuildings = day9End;
+            R7ExportFull9(e);
             F9Check("f9 reached day10 finale", gm.day >= 10 && gm.CurrentState == GameState.Finale,
                 "day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count);
 

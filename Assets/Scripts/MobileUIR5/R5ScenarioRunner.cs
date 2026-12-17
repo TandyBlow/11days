@@ -120,6 +120,9 @@ namespace MobileUIR5
                 case "r61_place": body = RunR61Place(); break;
                 case "r61_formal": body = RunR61Formal(); break;
                 case "r61_formal_reload": body = RunR61FormalReload(); break;
+                case "r7_day9_export": body = RunR7Day9Export(); break;
+                case "r61_visual": body = RunR61Visual(); break;
+                case "r61_perf": body = RunR61Perf(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
