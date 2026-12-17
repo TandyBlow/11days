@@ -150,6 +150,7 @@ namespace MobileUIR5
 
         private static bool F9FlashbackShowing()
         {
+            if (FlashbackR6.FlashbackR6Runtime.IsShowing) return true;
             var fm = FlashbackManager.Instance;
             if (fm == null) return false;
             var f = typeof(FlashbackManager).GetField("showing", BindingFlags.Instance | BindingFlags.NonPublic);

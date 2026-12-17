@@ -32,6 +32,7 @@ public class AudioManager : MonoBehaviour
     private float heartbeatPitchTarget = 1f;
     private bool heartbeatWanted;
     private float musicDuck = 1f;
+    private float flashbackDuck = 1f;
     private AudioLowPassFilter musicLowA;
     private AudioLowPassFilter musicLowB;
     private float panelDuckK;
@@ -185,7 +186,26 @@ public class AudioManager : MonoBehaviour
     }
 
     private float MusicTargetVolume =>
-        MusicGain * MasterVolume * MusicVolume * musicDuck * Mathf.Pow(PanelDuckFactor, panelDuckK);
+        MusicGain * MasterVolume * MusicVolume * musicDuck * Mathf.Pow(PanelDuckFactor, panelDuckK) * flashbackDuck;
+
+    public float FlashbackDuckFactor => flashbackDuck;
+
+    // 闪回 R6 演出期间压低菜单音乐与环境声，结束后传 1 复原
+    public static void SetFlashbackDuck(float factor)
+    {
+        if (Instance != null) Instance.SetFlashbackDuckInternal(factor);
+    }
+
+    private void SetFlashbackDuckInternal(float factor)
+    {
+        flashbackDuck = Mathf.Clamp01(factor);
+        ApplyMusicVolume();
+        if (prologueMute) return;
+        float m = MasterVolume * AmbienceGain * flashbackDuck;
+        if (ambienceSource != null) ambienceSource.volume = seaLevel * m;
+        if (ambienceBirds != null) ambienceBirds.volume = birdLevel * m;
+        if (ambienceWind != null) ambienceWind.volume = windLevel * m;
+    }
 
     public bool HeartbeatPlaying => heartbeatSource != null && heartbeatSource.isPlaying;
     public float HeartbeatVolume => heartbeatSource != null ? heartbeatSource.volume : 0f;
@@ -417,7 +437,7 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyAmbienceLevels()
     {
-        float m = MasterVolume * AmbienceGain;
+        float m = MasterVolume * AmbienceGain * flashbackDuck;
         ambienceSource.volume = seaLevel * m;
         ambienceBirds.volume = birdLevel * m;
         ambienceWind.volume = windLevel * m;

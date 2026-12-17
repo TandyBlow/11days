@@ -260,29 +260,44 @@ public class GameManager : MonoBehaviour
 
         // 2. 屏幕沉入夜色；有闪回的日子用纯黑，普通日子用暖褐色，像黄昏而不是黑屏
         var flashbackEntry = FlashbackManager.Instance.GetFlashbackForDay(day);
-        Color transitionColor = flashbackEntry != null
+        bool r6Flashback = FlashbackR6.FlashbackR6Runtime.IsAvailableFor(day);
+        Color transitionColor = flashbackEntry != null || r6Flashback
             ? Color.black
             : new Color(0.16f, 0.09f, 0.07f, 1f);
         yield return StartCoroutine(uiManager.FadeScreenTo(transitionColor, 1.0f));
 
-        if (flashbackEntry != null)
+        if (flashbackEntry != null || r6Flashback)
         {
             // 在黑屏时，隐藏主游戏世界，并准备好闪回画面
             worldRoot.gameObject.SetActive(false);
             uiManager.HideInGameUI();
-            FlashbackManager.Instance.ShowFlashback(flashbackEntry);
-            
-            // 从黑屏慢慢浮出闪回，再慢慢沉回黑屏
-            uiManager.fadeScreen.color = Color.black;
-            yield return StartCoroutine(uiManager.FadeScreen(false, 0.5f));
 
-            // 等待
-            yield return new WaitForSeconds(flashDuration);
-
-            yield return StartCoroutine(uiManager.FadeScreen(true, 0.45f));
-            
-            // 在黑屏时，清理闪回画面
-            FlashbackManager.Instance.HideFlashback();
+            bool r6Done = false;
+            FlashbackR6.FlashbackFinishReason r6Reason = FlashbackR6.FlashbackFinishReason.None;
+            bool r6Started = FlashbackR6.FlashbackR6Runtime.TryShow(day, reason =>
+            {
+                if (uiManager != null && uiManager.fadeScreen != null)
+                {
+                    uiManager.fadeScreen.color = Color.black;
+                    uiManager.fadeScreen.raycastTarget = true;
+                }
+                r6Reason = reason;
+                r6Done = true;
+            });
+            if (r6Started)
+            {
+                // 新闪回自带黑场与淡入，撤掉旧黑幕
+                yield return StartCoroutine(uiManager.FadeScreen(false, 0.02f));
+                yield return new WaitUntil(() => r6Done);
+                if (r6Reason == FlashbackR6.FlashbackFinishReason.Fallback && flashbackEntry != null)
+                {
+                    yield return PlayLegacyFlashback(flashbackEntry);
+                }
+            }
+            else if (flashbackEntry != null)
+            {
+                yield return PlayLegacyFlashback(flashbackEntry);
+            }
         }
         else
         {
@@ -324,6 +339,16 @@ public class GameManager : MonoBehaviour
 
         // 11. 存档必须放在解锁之后，否则新解锁的建筑名字不会写进存档，重进游戏就丢了
         SaveGameState();
+    }
+
+    private IEnumerator PlayLegacyFlashback(FlashbackManager.FlashbackEntry legacyEntry)
+    {
+        FlashbackManager.Instance.ShowFlashback(legacyEntry);
+        uiManager.fadeScreen.color = Color.black;
+        yield return StartCoroutine(uiManager.FadeScreen(false, 0.5f));
+        yield return new WaitForSeconds(flashDuration);
+        yield return StartCoroutine(uiManager.FadeScreen(true, 0.45f));
+        FlashbackManager.Instance.HideFlashback();
     }
 
     private void StartNewDay()
