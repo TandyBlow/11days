@@ -154,3 +154,6 @@ ArtReview_R47/
 
 # R5 local verification outputs (scenario logs, screenshots, saves)
 _r5verify/
+
+# Flashback R6 local verification outputs (frames, saves, logs)
+_fbverify/
