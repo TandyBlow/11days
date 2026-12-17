@@ -149,7 +149,7 @@ namespace Day10R7
             }
             if (showPerf)
             {
-                sb.AppendLine("[F6 性能] fps=" + ctrl.fpsCurrent.ToString("0.0") + " frame=" + ctrl.frameMsCurrent.ToString("0.0") + "ms gc=" + System.GC.CollectionCount(0) + "/" + System.GC.CollectionCount(1) + "/" + System.GC.CollectionCount(2) + " ws=" + (System.Environment.WorkingSet / 1048576.0).ToString("0") + "MB");
+                sb.AppendLine("[F6 性能] fps=" + ctrl.fpsCurrent.ToString("0.0") + " frame=" + ctrl.frameMsCurrent.ToString("0.0") + "ms gc=" + System.GC.CollectionCount(0) + "/" + System.GC.CollectionCount(1) + "/" + System.GC.CollectionCount(2) + " ws=" + WorkingSetMb().ToString("0") + "MB");
                 sb.AppendLine("art sprites=" + (ctrl.world != null && ctrl.world.art != null ? ctrl.world.art.LoadedSprites : 0) + " tex=" + (ctrl.world != null && ctrl.world.art != null ? ctrl.world.art.LoadedTextures : 0));
             }
             sb.Append("events: ");
@@ -159,6 +159,12 @@ namespace Day10R7
             if (sim.ended)
                 sb.AppendLine("END outcome=" + sim.outcome + " reason=" + sim.outcomeReason + " ending=" + (ctrl.summary != null ? ctrl.summary.ending : "-") + " r6=" + (ctrl.summary != null ? ctrl.summary.r6LegacyEnding : "-"));
             text.text = sb.ToString();
+        }
+
+        static double WorkingSetMb()
+        {
+            try { return System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576.0; }
+            catch { return 0; }
         }
 
         void OnGUI()
@@ -198,6 +204,23 @@ namespace Day10R7
                         DrawCellLine(cam, ec, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f), new Color(1f, 0.78f, 0.25f, 0.35f), 1.5f);
                         DrawCellLabel(cam, hc, "h" + bi + " p" + D10.Json.Int(h, "pop", 0), col);
                     }
+                }
+            }
+            if (showHouses && sim != null && ctrl.world != null)
+            {
+                foreach (D10.Resident r in sim.residents)
+                {
+                    if (!r.spawned || r.resolved) continue;
+                    double px, py;
+                    sim.PosOf(r, now, out px, out py);
+                    Vector2 pc = new Vector2((float)px, (float)py);
+                    Color rc = r.moving ? new Color(0.4f, 0.95f, 1f, 0.95f) : r.windingUp ? new Color(1f, 0.5f, 0.25f, 0.95f) : new Color(1f, 0.9f, 0.35f, 0.95f);
+                    if (r.moving && r.fromCell >= 0 && r.toCell >= 0)
+                        DrawCellLine(cam, new Vector2((float)sim.CellX(r.fromCell) + 0.5f, (float)sim.CellY(r.fromCell) + 0.5f),
+                            new Vector2((float)sim.CellX(r.toCell) + 0.5f, (float)sim.CellY(r.toCell) + 0.5f), rc, 2f);
+                    DrawCellLine(cam, pc, new Vector2(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f), new Color(0.6f, 0.9f, 0.5f, 0.3f), 1.5f);
+                    DrawCellCircle(cam, pc, 0.32f, rc, 8);
+                    DrawCellLabel(cam, pc, "r" + r.id, rc);
                 }
             }
             if (showDefense && ctrl.world != null)

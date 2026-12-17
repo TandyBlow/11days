@@ -43,6 +43,26 @@ namespace Day10R7
             BuildingDatabase db = EconomyR3Mode.Database;
             int spawned = 0, missing = 0, road = 0;
             var missingIds = new List<string>();
+            BuildingData fountainData = db != null ? FindFountainData(db) : null;
+            if (fountainData != null && fountainData.prefab != null)
+            {
+                Vector3 fpos = grid.GetWorldPosition(snap.fx, snap.fy);
+                GameObject fgo = UnityEngine.Object.Instantiate(fountainData.prefab, fpos, Quaternion.identity, bm.buildingParent);
+                var finst = fgo.GetComponent<BuildingInstance>();
+                if (finst != null)
+                {
+                    finst.Er3Init(fountainData, 1);
+                    finst.Er3SetConstructing(false);
+                    finst.Er3SetConnected(true);
+                    FountainZone.RegisterOnGrid(grid, fountainData, snap.fx, snap.fy, snap.fw, snap.fh, finst);
+                    R55FountainVisual fv = finst.GetComponent<R55FountainVisual>();
+                    if (fv == null) fv = finst.gameObject.AddComponent<R55FountainVisual>();
+                    fv.Initialize(finst, fountainData);
+                    spawned++;
+                    stats["fixture_fountain"] = true;
+                }
+                else UnityEngine.Object.Destroy(fgo);
+            }
             foreach (D10.SnapshotBuilding sb in snap.buildings)
             {
                 BuildingData data = Resolve(db, sb);
@@ -86,6 +106,14 @@ namespace Day10R7
             return spawned;
         }
 
+        static BuildingData FindFountainData(BuildingDatabase db)
+        {
+            if (db == null || db.allBuildings == null) return null;
+            foreach (BuildingData b in db.allBuildings)
+                if (b != null && b.prefab != null && (b.name == "fountain" || b.name == "fountain_True" || WatercolorBuildingMap.IsFountain(b.name))) return b;
+            return null;
+        }
+
         static BuildingData Resolve(BuildingDatabase db, D10.SnapshotBuilding sb)
         {
             if (db == null || db.allBuildings == null) return null;
@@ -93,6 +121,12 @@ namespace Day10R7
             if (sb.kind == D10.BuildingKind.Road) id = "road";
             BuildingData skin = R6SkinCatalog.DataFor(id, sb.isTrue, db);
             if (skin != null) return skin;
+            string stableSkin = R7BuildingArtLibrary.StableSkinForBase(sb.baseId, sb.uid);
+            if (!string.IsNullOrEmpty(stableSkin))
+            {
+                skin = R6SkinCatalog.DataFor(stableSkin, sb.isTrue, db);
+                if (skin != null) return skin;
+            }
             if (sb.isTrue && !id.EndsWith(UnlockManager.TrueVersionSuffix, StringComparison.Ordinal))
             {
                 BuildingData ts = R6SkinCatalog.DataFor(id + UnlockManager.TrueVersionSuffix, true, db);

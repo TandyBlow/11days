@@ -24,6 +24,15 @@ namespace Day10R7
         public string LoadError = "";
         public int LoadedSprites => sprites.Count;
         public int LoadedTextures => textures.Count;
+        public long LoadedTextureBytes
+        {
+            get
+            {
+                long n = 0;
+                foreach (var kv in textures) if (kv.Value != null) n += (long)kv.Value.width * kv.Value.height * 4L;
+                return n;
+            }
+        }
         public bool Loaded { get; private set; }
 
         public R7Art02Library()

@@ -158,6 +158,16 @@ namespace Day10R7
                     minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y);
                 }
             }
+            Vector3[] fpts = new Vector3[]
+            {
+                w.CellToWorld(snap.fx, snap.fy), w.CellToWorld(snap.fx + snap.fw, snap.fy),
+                w.CellToWorld(snap.fx, snap.fy + snap.fh), w.CellToWorld(snap.fx + snap.fw, snap.fy + snap.fh)
+            };
+            foreach (Vector3 p in fpts)
+            {
+                minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                minY = Mathf.Min(minY, p.y); maxY = Mathf.Max(maxY, p.y);
+            }
             if (minX > maxX) return new Bounds(new Vector3(1.1f, 0.2f, 0f), new Vector3(8f, 4f, 0f));
             var bounds = new Bounds();
             bounds.SetMinMax(new Vector3(minX, minY, -1f), new Vector3(maxX, maxY, 1f));

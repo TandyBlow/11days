@@ -12,6 +12,13 @@ namespace MobileUIR5
 {
     public partial class R5ScenarioRunner
     {
+        private IEnumerator R7Shot(R7BattleController c, string file)
+        {
+            if (c != null) c.suspendPerf = true;
+            yield return ShotWin(file);
+            if (c != null) c.suspendPerf = false;
+        }
+
         private static string R7EndingTitle(string ending)
         {
             return ending == "true" ? "真结局" : ending == "bad" ? "坏结局" : ending == "good" ? "好结局" : "";
@@ -111,8 +118,8 @@ namespace MobileUIR5
                     maxViews = Math.Max(maxViews, ctl.world.ActiveResidentViews);
                     maxFx = Math.Max(maxFx, ctl.world.ActiveFxCount);
                 }
-                if (!shotA && ctl.sim != null && ctl.sim.now >= 8.0) { shotA = true; yield return ShotWin("full9_day10_r7_battle_a.png"); }
-                if (!shotB && ctl.sim != null && ctl.sim.now >= 45.0) { shotB = true; yield return ShotWin("full9_day10_r7_battle_b.png"); }
+                if (!shotA && ctl.sim != null && ctl.sim.now >= 8.0) { shotA = true; yield return R7Shot(ctl, "full9_day10_r7_battle_a.png"); }
+                if (!shotB && ctl.sim != null && ctl.sim.now >= 45.0) { shotB = true; yield return R7Shot(ctl, "full9_day10_r7_battle_b.png"); }
                 if (ctl.finished) break;
             }
             F9Check("f9 r7 battle controller ran", ctl != null && sawFinale, "ctl=" + (ctl != null) + " sawFinale=" + sawFinale);
@@ -128,7 +135,7 @@ namespace MobileUIR5
             if (neutral)
             {
                 F9Check("f9 r7 neutral outcome", outcome == "empty" || outcome == "blocked" || outcome == "timeout", "outcome=" + outcome);
-                yield return ShotWin("full9_ending_r7_" + outcome + ".png");
+                yield return R7Shot(ctl, "full9_ending_r7_" + outcome + ".png");
                 f9Report["ending"] = new Dictionary<string, object> { ["kind"] = "none", ["title"] = title, ["body"] = body, ["outcome"] = outcome };
                 if (retBtn != null) { F9ClickButton(retBtn, "r7-neutral-return"); yield return WaitReal(0.5f); }
                 yield break;
@@ -195,7 +202,7 @@ namespace MobileUIR5
                 },
             };
             yield return WaitReal(0.5f);
-            yield return ShotWin("full9_ending_r7_" + expKind + ".png");
+            yield return R7Shot(ctl, "full9_ending_r7_" + expKind + ".png");
             float e0 = Time.unscaledTime;
             while (Time.unscaledTime - e0 < 0.4f) { endingDts.Add(Time.unscaledDeltaTime); yield return null; }
             bool clicked = retBtn != null && F9ClickButton(retBtn, "ending-return");
@@ -240,8 +247,8 @@ namespace MobileUIR5
                     maxFx = Math.Max(maxFx, c.world.ActiveFxCount);
                 }
                 double now = c.sim != null ? c.sim.now : 0;
-                if (!shotA && now >= 7.5) { shotA = true; yield return ShotWin("r7_battle_a.png"); }
-                if (!shotB && now >= 20.0) { shotB = true; yield return ShotWin("r7_battle_b.png"); }
+                if (!shotA && now >= 7.5) { shotA = true; yield return R7Shot(c, "r7_battle_a.png"); }
+                if (!shotB && now >= 20.0) { shotB = true; yield return R7Shot(c, "r7_battle_b.png"); }
                 if (inputTest && !pauseTested && now >= 7.0)
                 {
                     pauseTested = true;
@@ -279,7 +286,7 @@ namespace MobileUIR5
             {
                 Check("r7 neutral outcome kind", outcome == "empty" || outcome == "blocked" || outcome == "timeout", "outcome=" + outcome);
                 Debug.Log("[R7Scenario] neutral title=" + title + " body=" + body.Replace("\n", "/"));
-                yield return ShotWin("r7_result_" + outcome + ".png");
+                yield return R7Shot(c, "r7_result_" + outcome + ".png");
             }
             else
             {
@@ -287,7 +294,7 @@ namespace MobileUIR5
                 Check("r7 story ending title matches", title == expKindTitle, "got=" + title + " want=" + expKindTitle + " outcome=" + outcome + " ending=" + ending);
                 Check("r7 ending stats shown", !string.IsNullOrEmpty(stats) && stats.Contains("第 10 日") && !string.IsNullOrEmpty(stats2),
                     "left=[" + (stats ?? "").Replace("\n", "/") + "]");
-                yield return ShotWin("r7_ending_" + (outcome == "victory" ? ending : "bad") + ".png");
+                yield return R7Shot(c, "r7_ending_" + (outcome == "victory" ? ending : "bad") + ".png");
             }
             var report = R7BattleReportSummary(c, maxViews, maxFx);
             report["title"] = title; report["body"] = body; report["stats_left"] = stats; report["stats_right"] = stats2;

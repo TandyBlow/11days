@@ -67,8 +67,8 @@ namespace Day10R7
 
             // top-left fountain panel
             RectTransform fp = Panel(safe, "FountainPanel", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(430f, 132f));
-            Text(fp, "Title", "珍珠喷泉", 28f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f, fp.sizeDelta.y * 0.5f - 30f), new Vector2(200f, 36f), TextAlignmentOptions.Left, UiKit.Ink);
-            fountainState = Text(fp, "State", "完好 · 100/100", 22f, new Vector2(fp.sizeDelta.x * 0.5f - 118f, fp.sizeDelta.y * 0.5f - 30f), new Vector2(220f, 32f), TextAlignmentOptions.Right, new Color(0.36f, 0.3f, 0.24f));
+            Text(fp, "Title", "珍珠喷泉", 28f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f + 100f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(200f, 36f), TextAlignmentOptions.Left, UiKit.Ink);
+            fountainState = Text(fp, "State", "完好 · 100/100", 22f, new Vector2(fp.sizeDelta.x * 0.5f - 16f - 110f, fp.sizeDelta.y * 0.5f - 20f - 18f), new Vector2(220f, 32f), TextAlignmentOptions.Right, new Color(0.36f, 0.3f, 0.24f));
             var bgRt = UiKit.CreateRect("BarBg", fp);
             bgRt.anchoredPosition = new Vector2(0f, 2f);
             bgRt.sizeDelta = new Vector2(fp.sizeDelta.x - 44f, 18f);
@@ -81,12 +81,12 @@ namespace Day10R7
             fillRt.sizeDelta = new Vector2(bgRt.sizeDelta.x - 4f, -4f);
             barFill = UiKit.AddImage(fillRt, UiKit.InsetSprite, UiKit.Teal);
             barFill.type = Image.Type.Sliced;
-            waveText = Text(fp, "Wave", "准备中", 20f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f, -fp.sizeDelta.y * 0.5f + 26f), new Vector2(380f, 28f), TextAlignmentOptions.Left, new Color(0.42f, 0.36f, 0.3f));
+            waveText = Text(fp, "Wave", "准备中", 20f, new Vector2(-fp.sizeDelta.x * 0.5f + 22f + 193f, -fp.sizeDelta.y * 0.5f + 14f + 14f), new Vector2(386f, 28f), TextAlignmentOptions.Left, new Color(0.42f, 0.36f, 0.3f));
 
             // top-right residents panel
             RectTransform rp = Panel(safe, "ResidentPanel", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(360f, 106f));
-            resTitle = Text(rp, "ResTitle", "居民 0", 26f, new Vector2(-rp.sizeDelta.x * 0.5f + 22f, 22f), new Vector2(320f, 34f), TextAlignmentOptions.Left, UiKit.Ink);
-            resDetail = Text(rp, "ResDetail", "获救 0 · 消散 0", 21f, new Vector2(-rp.sizeDelta.x * 0.5f + 22f, -18f), new Vector2(320f, 30f), TextAlignmentOptions.Left, new Color(0.4f, 0.34f, 0.28f));
+            resTitle = Text(rp, "ResTitle", "居民 0", 26f, new Vector2(-rp.sizeDelta.x * 0.5f + 20f + 160f, rp.sizeDelta.y * 0.5f - 14f - 17f), new Vector2(320f, 34f), TextAlignmentOptions.Left, UiKit.Ink);
+            resDetail = Text(rp, "ResDetail", "获救 0 · 消散 0", 21f, new Vector2(-rp.sizeDelta.x * 0.5f + 20f + 160f, -18f), new Vector2(320f, 30f), TextAlignmentOptions.Left, new Color(0.4f, 0.34f, 0.28f));
 
             // bottom control bar
             RectTransform bar = Panel(safe, "ControlBar", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 26f), new Vector2(520f, 92f));

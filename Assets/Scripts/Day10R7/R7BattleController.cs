@@ -25,6 +25,7 @@ namespace Day10R7
         public bool paused;
         public float speed = 1f;
         public bool autoPauseEnabled = true;
+        public bool suspendPerf;
         public bool finished;
         public bool initialized;
         public double endSimTime;
@@ -120,9 +121,12 @@ namespace Day10R7
             if (!initialized) return;
             if (!finished && !finalizing)
             {
-                frameMs.Add(Mathf.Min(udt * 1000f, 500f));
-                if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
-                frameAccum += udt; frameCount++;
+                if (!suspendPerf)
+                {
+                    frameMs.Add(Mathf.Min(udt * 1000f, 500f));
+                    if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
+                    frameAccum += udt; frameCount++;
+                }
                 battleRealSeconds += udt;
             }
             if (autoPauseEnabled && !finished && !finalizing && !paused && !Application.isFocused)
@@ -269,12 +273,19 @@ namespace Day10R7
                     ["gc1"] = GC.CollectionCount(1) - gc1,
                     ["gc2"] = GC.CollectionCount(2) - gc2,
                     ["managed_delta_kb"] = (GC.GetTotalMemory(false) - memStart) / 1024,
-                    ["ws_mb"] = Math.Round(Environment.WorkingSet / 1048576.0, 1),
+                    ["ws_mb"] = WorkingSetMb(),
                     ["sprites_loaded"] = world != null && world.art != null ? world.art.LoadedSprites : 0,
                     ["textures_loaded"] = world != null && world.art != null ? world.art.LoadedTextures : 0,
+                    ["texture_est_mb"] = world != null && world.art != null ? Math.Round(world.art.LoadedTextureBytes / 1048576.0, 1) : 0,
                 },
                 ["snapshot_stats"] = snapshotStats
             };
+        }
+
+        static double WorkingSetMb()
+        {
+            try { return Math.Round(System.Diagnostics.Process.GetCurrentProcess().WorkingSet64 / 1048576.0, 1); }
+            catch { return 0; }
         }
 
         static Dictionary<string, object> DictToObj(Dictionary<string, int> d)
