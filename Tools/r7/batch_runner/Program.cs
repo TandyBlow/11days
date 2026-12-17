@@ -229,13 +229,21 @@ namespace R7Batch
                     if (cat != "装饰" && cat != "商店") continue;
                     foreach (var kv in c)
                     {
-                        if (!(kv.Value is Dictionary<string, object>)) continue;
-                        var src = (Dictionary<string, object>)kv.Value;
-                        foreach (var e in src)
+                        if (kv.Value is Dictionary<string, object>)
                         {
-                            if (!perFamily.ContainsKey(cat + "." + kv.Key)) perFamily[cat + "." + kv.Key] = new Dictionary<string, double>();
-                            if (!perFamily[cat + "." + kv.Key].ContainsKey(e.Key)) perFamily[cat + "." + kv.Key][e.Key] = 0;
-                            perFamily[cat + "." + kv.Key][e.Key] += Num(src, e.Key);
+                            var src = (Dictionary<string, object>)kv.Value;
+                            foreach (var e in src)
+                            {
+                                string k = cat + "." + kv.Key + "." + e.Key;
+                                if (!perFamily.ContainsKey(k)) perFamily[k] = new Dictionary<string, double> { ["value"] = 0 };
+                                perFamily[k]["value"] += Num(src, e.Key);
+                            }
+                        }
+                        else if (kv.Value is double || kv.Value is int || kv.Value is long)
+                        {
+                            string k = cat + "." + kv.Key;
+                            if (!perFamily.ContainsKey(k)) perFamily[k] = new Dictionary<string, double> { ["value"] = 0 };
+                            perFamily[k]["value"] += Num(c, kv.Key);
                         }
                     }
                 }
