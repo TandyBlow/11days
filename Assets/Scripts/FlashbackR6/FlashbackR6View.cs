@@ -364,6 +364,7 @@ namespace FlashbackR6
 
         public void SetActive(bool on)
         {
+            if (Cam != null) Cam.enabled = on;
             if (camGo != null) camGo.SetActive(on);
             if (Canvas != null) Canvas.gameObject.SetActive(on);
         }

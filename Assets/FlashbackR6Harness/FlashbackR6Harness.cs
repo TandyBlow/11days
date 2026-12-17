@@ -400,6 +400,18 @@ public class FlashbackR6Harness : MonoBehaviour
         v.RefreshLayout(1846f / 852f, look.slot, true);
     }
 
+    private IEnumerator ScreenShot(string relPath)
+    {
+        string full = Path.Combine(outDir, relPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(full));
+        if (File.Exists(full)) File.Delete(full);
+        ScreenCapture.CaptureScreenshot(full);
+        yield return new WaitForEndOfFrame();
+        float sw = Time.realtimeSinceStartup;
+        while (!File.Exists(full) && Time.realtimeSinceStartup - sw < 2.5f) yield return null;
+        if (File.Exists(full) && !captured.Contains(relPath)) captured.Add(relPath);
+    }
+
     private void CaptureShot(int w, int h, string relPath, int quality = 92)
     {
         string full = Path.Combine(outDir, relPath);
@@ -851,7 +863,10 @@ public class FlashbackR6Harness : MonoBehaviour
             bool dup = FlashbackR6Runtime.TryShow(target, null);
             Check("daycycle_d" + target + "_duplicate_ignored", !dup && FlashbackR6Runtime.DuplicateIgnored == dup0 + 1 && p.Session.finishCount == 0);
             yield return WaitReal(1.15f);
+            Check("daycycle_d" + target + "_camera_enabled", p.View != null && p.View.Cam != null && p.View.Cam.enabled);
             CaptureShot(1920, 1080, "daycycle/day" + target + "_trigger_t" + p.Session.elapsed.ToString("0.0", Inv) + "s.jpg", 92);
+            yield return ScreenShot("daycycle/day" + target + "_screen.png");
+            Check("daycycle_d" + target + "_screen_captured", File.Exists(Path.Combine(outDir, "daycycle/day" + target + "_screen.png")));
             yield return WaitUntil(() => !FlashbackR6Runtime.IsShowing, timeouts[di]);
             Check("daycycle_d" + target + "_completed", !FlashbackR6Runtime.IsShowing && p.LastFinishReason == FlashbackFinishReason.Completed && p.Session.finishCount == 1,
                 "reason=" + p.LastFinishReason + " elapsed=" + p.Session.elapsed.ToString("0.00", Inv));
