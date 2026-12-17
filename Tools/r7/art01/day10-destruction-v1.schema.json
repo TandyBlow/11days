@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "day10-destruction-v1",
+  "title": "第十日建筑摧毁事件契约 v1",
+  "description": "建筑受击/损毁/倒塌/废墟与海之心五阶段事件；时间为秒（与帧率无关），伤害数值由战斗层决定，视觉层只读事件。",
+  "type": "object",
+  "required": ["schema", "thresholds", "sequences"],
+  "properties": {
+    "schema": {"const": "day10-destruction-v1"},
+    "thresholds": {
+      "type": "object",
+      "required": ["intactAbove", "damagedAbove"],
+      "properties": {
+        "intactAbove": {"type": "number", "description": "hp/hpMax > 该值为 intact；默认 0.66"},
+        "damagedAbove": {"type": "number", "description": "hp/hpMax > 该值为 damaged/cracked；否则 critical；0 为 destroyed/wreckage；默认 0.33"}
+      }
+    },
+    "sequences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "events"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "note": {"type": "string"},
+          "events": {"type": "array", "items": {"$ref": "#/$defs/event"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "required": [
+        "eventId", "type", "time", "buildingUid", "buildingTypeId", "styleId", "rotation",
+        "gridX", "gridY", "hpBefore", "hpAfter", "hpMax", "damageStage", "attackerUid",
+        "attackDir", "seed"
+      ],
+      "properties": {
+        "eventId": {"type": "string", "minLength": 1},
+        "type": {
+          "enum": [
+            "building_hit", "building_damage_stage", "building_destroyed",
+            "building_collapse_end", "ocean_heart_destroyed", "battle_end"
+          ]
+        },
+        "time": {"type": "number", "minimum": 0, "description": "秒；动画按事件时刻起算，与 fps 无关"},
+        "buildingUid": {"type": ["integer", "null"]},
+        "buildingTypeId": {"type": ["string", "null"], "description": "建筑定义 ID，例如 r59_hydrangea_house / heart_of_sea"},
+        "styleId": {"type": ["string", "null"], "description": "美术风格资源键，与 manifest_destruction.json stateMap 对应"},
+        "rotation": {"type": ["integer", "null"], "enum": [0, 1, null], "description": "0=SE(o0)，1=SW(镜像 o1)；海之心固定 0"},
+        "gridX": {"type": ["integer", "null"]},
+        "gridY": {"type": ["integer", "null"]},
+        "hpBefore": {"type": ["number", "null"]},
+        "hpAfter": {"type": ["number", "null"]},
+        "hpMax": {"type": ["number", "null"]},
+        "damageStage": {
+          "type": ["string", "null"],
+          "enum": ["intact", "damaged", "cracked", "critical", "destroyed", "wreckage", null],
+          "description": "逻辑阶段：住宅/商店 intact/damaged/critical/destroyed；海之心 intact/cracked/critical/wreckage"
+        },
+        "attackerUid": {"type": ["integer", "null"], "description": "攻击者实体 uid（怪物/居民），与具体战斗层一致即可"},
+        "attackDir": {"type": ["string", "null"], "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW", "NA", null]},
+        "seed": {"type": ["integer", "null"], "description": "同一建筑的确定性特效种子"},
+        "outcome": {"enum": ["bad", "normal", "true"]},
+        "reason": {"type": "string"},
+        "ngPlus": {"type": "boolean"},
+        "heartAlive": {"type": "boolean"},
+        "attackableTotal": {"type": "integer"},
+        "attackableDestroyed": {"type": "integer"},
+        "survivingUids": {"type": "array", "items": {"type": "integer"}},
+        "producer": {"type": "string"}
+      }
+    }
+  }
+}

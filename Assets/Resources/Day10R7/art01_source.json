@@ -1,0 +1,34 @@
+{
+ "schema": "r7-art01-source-1",
+ "source": {
+  "package": "G:\\我的云端硬盘\\11days-review\\Day10_R7_Art01.1_建筑摧毁_20261217_1905",
+  "lab": "D:/others/11days-day10-art-world",
+  "branch": "experiment/art01-destruction",
+  "commit": "82ab7d6776b1853a1640f9cd968bfdbdb8078e7a",
+  "baseline": "521a394924140a2448f83f4471d4704c2f0eee11",
+  "manifest_path": "manifest/manifest_destruction.json",
+  "manifest_sha256": "52744ebf559ac1d3ee21e8c993e1cfeb58c78819789122dae0624e1e2fc9b349",
+  "schema_sha256": "b6e5faa49d47ea56d08710915468c6a3b447f4ac667e5d406ceacc5d2c72320b",
+  "mock_sha256": "eb9342f16cab5044882dd3e68e81770ab8d367fdc3071fa8a2ac2338c3e95aa4"
+ },
+ "manifest_resource": "Assets/Resources/Day10R7/art01_manifest.json",
+ "bundled_assets": false,
+ "expected_asset_root": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction",
+ "counts": {
+  "buildings": 51,
+  "houses": 16,
+  "shops": 34,
+  "heart": 1,
+  "variants": 101,
+  "stateImages": 404,
+  "collapsePieces": 259,
+  "fxFrames": 59,
+  "envFrames": 15,
+  "files": 737,
+  "bytes": 357329446,
+  "fxClips": 12,
+  "envClips": 6
+ },
+ "integration_note": "Fixed Phase A3 core emits no building damage or destruction events; adapter validates Art01.1 bindings and is ready for a day10-destruction-v1 producer (Phase A4) or Art01.2 via the same root.",
+ "upgrade": "python Tools/r7/sync_art01.py --assets"
+}

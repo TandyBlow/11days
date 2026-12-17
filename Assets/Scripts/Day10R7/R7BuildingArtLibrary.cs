@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using D10 = Day10;
+
+namespace Day10R7
+{
+    // Stable entry for Art01 building damage/collapse sprites (fixed Art01.1 manifest; Art01.2 reuses the same root).
+    // Phase A3 core emits no building damage events, so this validates bindings and reports coverage only.
+    public class R7BuildingArtLibrary
+    {
+        public const string ManifestResource = "Day10R7/art01_manifest";
+        public const string DefaultAssetSubdir = "Day10R7/Art01";
+        public const string SourceCommit = "82ab7d6776b1853a1640f9cd968bfdbdb8078e7a";
+        public static readonly string[] ContractEventTypes =
+        {
+            "building_hit", "building_damage_stage", "building_destroyed",
+            "building_collapse_end", "ocean_heart_destroyed", "battle_end",
+        };
+
+        public class BuildingArt
+        {
+            public string rid, kind, cn;
+            public float pivotX = 0.5f, pivotY = 0.041667f;
+            public float collapseDuration;
+            public int sizeW, sizeH;
+            public readonly Dictionary<string, Dictionary<string, object>> states = new Dictionary<string, Dictionary<string, object>>();
+        }
+
+        public bool ManifestLoaded { get; private set; }
+        public bool AssetsPresent { get; private set; }
+        public string Note { get; private set; }
+        public string AssetRoot { get; private set; }
+        public readonly Dictionary<string, BuildingArt> Buildings = new Dictionary<string, BuildingArt>();
+        public readonly Dictionary<string, object> StateMap = new Dictionary<string, object>();
+        public readonly HashSet<string> MissingKeys = new HashSet<string>();
+        public int MissingCount { get; private set; }
+
+        public R7BuildingArtLibrary(string manifestResource = ManifestResource, string assetSubdir = DefaultAssetSubdir)
+        {
+            AssetRoot = Path.Combine(Application.streamingAssetsPath, assetSubdir);
+            TextAsset ta = Resources.Load<TextAsset>(manifestResource);
+            if (ta == null)
+            {
+                Note = "art01 manifest resource missing: " + manifestResource;
+                return;
+            }
+            Dictionary<string, object> root;
+            try { root = D10.Json.Parse(ta.text) as Dictionary<string, object>; }
+            catch (Exception e) { Note = "art01 manifest parse failed: " + e.Message; return; }
+            if (root == null) { Note = "art01 manifest empty"; return; }
+            var sm = root.ContainsKey("stateMap") ? root["stateMap"] as Dictionary<string, object> : null;
+            if (sm != null) foreach (var kv in sm) StateMap[kv.Key] = kv.Value;
+            var bs = root.ContainsKey("buildings") ? root["buildings"] as Dictionary<string, object> : null;
+            if (bs != null)
+            {
+                foreach (var kv in bs)
+                {
+                    var bd = kv.Value as Dictionary<string, object>;
+                    if (bd == null) continue;
+                    var art = new BuildingArt
+                    {
+                        rid = kv.Key, kind = D10.Json.Str(bd, "kind", ""), cn = D10.Json.Str(bd, "cn", ""),
+                    };
+                    var anchors = bd.ContainsKey("anchors") ? bd["anchors"] as Dictionary<string, object> : null;
+                    if (anchors != null)
+                    {
+                        var gp = anchors.ContainsKey("ground") ? anchors["ground"] as List<object> : null;
+                        if (gp != null && gp.Count >= 2)
+                        {
+                            art.pivotX = Convert.ToSingle(gp[0]); art.pivotY = Convert.ToSingle(gp[1]);
+                        }
+                        var fc = anchors.ContainsKey("footprintCells") ? anchors["footprintCells"] as List<object> : null;
+                        if (fc != null && fc.Count >= 2)
+                        {
+                            art.sizeW = Convert.ToInt32(fc[0]); art.sizeH = Convert.ToInt32(fc[1]);
+                        }
+                    }
+                    var col = bd.ContainsKey("collapse") ? bd["collapse"] as Dictionary<string, object> : null;
+                    if (col != null) art.collapseDuration = (float)D10.Json.Num(col, "duration", 0);
+                    var states = bd.ContainsKey("states") ? bd["states"] as Dictionary<string, object> : null;
+                    if (states != null)
+                    {
+                        foreach (var dkv in states)
+                        {
+                            var dirStates = dkv.Value as Dictionary<string, object>;
+                            if (dirStates != null) art.states[dkv.Key] = dirStates;
+                        }
+                    }
+                    Buildings[kv.Key] = art;
+                }
+            }
+            ManifestLoaded = Buildings.Count > 0;
+            string eval = Path.Combine(AssetRoot, "assets_destruction");
+            AssetsPresent = Directory.Exists(eval);
+            Note = AssetsPresent
+                ? "art01 sprites present; await day10-destruction-v1 events"
+                : "art01 manifest bound; sprites not bundled (fixed Phase A3 core has no building damage events)";
+        }
+
+        public static bool IsContractEvent(string type)
+        {
+            return Array.IndexOf(ContractEventTypes, type) >= 0;
+        }
+
+        public static string StableSkinForBase(string baseId, long uid)
+        {
+            if (string.IsNullOrEmpty(baseId)) return null;
+            int count = 0;
+            foreach (R6SkinCatalog.Def d in R6SkinCatalog.Defs)
+                if (d.baseId == baseId) count++;
+            if (count == 0) return null;
+            long idx = uid % count;
+            if (idx < 0) idx += count;
+            int seen = 0;
+            foreach (R6SkinCatalog.Def d in R6SkinCatalog.Defs)
+            {
+                if (d.baseId != baseId) continue;
+                if (seen == idx) return d.id;
+                seen++;
+            }
+            return null;
+        }
+
+        public string ResolveRid(string styleId, long uid = 0, string baseId = null)
+        {
+            string rid = ResolveSkin(styleId, uid);
+            if (!string.IsNullOrEmpty(rid)) return rid;
+            string skin = StableSkinForBase(baseId, uid);
+            if (!string.IsNullOrEmpty(skin)) return ResolveSkin(skin, uid);
+            return null;
+        }
+
+        string ResolveSkin(string styleId, long uid)
+        {
+            if (string.IsNullOrEmpty(styleId)) return null;
+            object v;
+            if (!StateMap.TryGetValue(styleId, out v)) return null;
+            string s = v as string;
+            if (s != null) return s;
+            var list = v as List<object>;
+            if (list != null && list.Count > 0)
+            {
+                long idx = uid % list.Count;
+                if (idx < 0) idx += list.Count;
+                return list[(int)idx] as string;
+            }
+            return null;
+        }
+
+        public static string DirectionFor(D10.SnapshotBuilding b)
+        {
+            if (b == null) return "SE";
+            string id = !string.IsNullOrEmpty(b.baseId) ? b.baseId : b.defId;
+            if (b.defId == "heart_of_sea" || id == "heart_of_sea") return "NA";
+            return (b.rot & 1) == 0 ? "SE" : "SW";
+        }
+
+        // Returns the manifest-relative file for a state, or null for intact (existing building sprite) / unknown.
+        public string SpritePath(string rid, string state, string dir)
+        {
+            BuildingArt art;
+            if (string.IsNullOrEmpty(rid) || !Buildings.TryGetValue(rid, out art)) return null;
+            if (string.IsNullOrEmpty(state) || state == "intact") return null;
+            Dictionary<string, object> dirStates;
+            if (!art.states.TryGetValue(dir ?? "SE", out dirStates)) return null;
+            object refObj;
+            if (!dirStates.TryGetValue(state, out refObj)) return null;
+            string rel = refObj as string;
+            if (string.IsNullOrEmpty(rel)) return null;
+            return rel;
+        }
+
+        public string FullPath(string rid, string state, string dir)
+        {
+            string rel = SpritePath(rid, state, dir);
+            if (string.IsNullOrEmpty(rel)) return null;
+            string sub = rel.StartsWith("assets_destruction/", StringComparison.Ordinal)
+                ? rel.Substring("assets_destruction/".Length) : rel;
+            return Path.Combine(AssetRoot, "assets_destruction", sub.Replace('/', Path.DirectorySeparatorChar));
+        }
+
+        public bool HasSprite(string rid, string state, string dir)
+        {
+            string p = FullPath(rid, state, dir);
+            return !string.IsNullOrEmpty(p) && File.Exists(p);
+        }
+
+        // Coverage of snapshot attackable-looking buildings against the Art01 manifest (no events needed).
+        public Dictionary<string, object> Coverage(D10.Snapshot snap)
+        {
+            int targets = 0, bound = 0, unbound = 0, sprites = 0, missing = 0;
+            var unboundIds = new List<object>();
+            if (snap != null && snap.buildings != null)
+            {
+                foreach (D10.SnapshotBuilding b in snap.buildings)
+                {
+                    bool isTarget = b.kind == D10.BuildingKind.Residence || b.kind == D10.BuildingKind.Shop
+                        || b.baseId == "heart_of_sea" || b.defId == "heart_of_sea";
+                    if (!isTarget) continue;
+                    targets++;
+                    string rid = ResolveRid(b.styleId, b.uid, b.baseId);
+                    if (string.IsNullOrEmpty(rid))
+                    {
+                        unbound++;
+                        string key = string.IsNullOrEmpty(b.styleId) ? b.defId : b.styleId;
+                        if (!unboundIds.Contains(key)) unboundIds.Add(key);
+                        continue;
+                    }
+                    bound++;
+                    string dir = DirectionFor(b);
+                    string[] states = b.baseId == "heart_of_sea" || b.defId == "heart_of_sea"
+                        ? new[] { "cracked", "critical", "wreckage" } : new[] { "damaged", "critical", "ruin", "ruin_smolder" };
+                    foreach (string st in states)
+                    {
+                        string rel = SpritePath(rid, st, dir);
+                        if (string.IsNullOrEmpty(rel)) { missing++; continue; }
+                        string p = FullPath(rid, st, dir);
+                        if (!string.IsNullOrEmpty(p) && File.Exists(p)) sprites++;
+                        else if (!AssetsPresent) missing++;
+                    }
+                }
+            }
+            var d = new Dictionary<string, object>
+            {
+                ["manifestLoaded"] = ManifestLoaded, ["assetsPresent"] = AssetsPresent,
+                ["manifestBuildings"] = Buildings.Count, ["targets"] = targets,
+                ["bound"] = bound, ["unbound"] = unbound, ["unboundIds"] = unboundIds,
+                ["spritesFound"] = sprites, ["missingSpriteRefs"] = missing,
+                ["sourceCommit"] = SourceCommit, ["note"] = Note,
+            };
+            return d;
+        }
+
+        public void ReportMissing(string rid, string state, string dir)
+        {
+            string key = (rid ?? "?") + ":" + (state ?? "?") + ":" + (dir ?? "?");
+            if (MissingKeys.Add(key)) MissingCount++;
+        }
+    }
+}
