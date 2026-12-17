@@ -666,7 +666,7 @@ public class GameManager : MonoBehaviour
         population = total;
     }
 
-    public void UpdateGameState(GameState newState)
+    internal void UpdateGameState(GameState newState)
     {
         if (CurrentState == newState) return;
         CurrentState = newState;

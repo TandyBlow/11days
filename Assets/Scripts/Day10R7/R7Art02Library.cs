@@ -128,8 +128,9 @@ namespace Day10R7
 
         public void Dispose()
         {
-            foreach (var kv in sprites) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
-            foreach (var kv in textures) if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
+            bool play = Application.isPlaying;
+            foreach (var kv in sprites) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }
+            foreach (var kv in textures) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }
             sprites.Clear();
             textures.Clear();
         }
