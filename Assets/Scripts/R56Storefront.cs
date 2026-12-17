@@ -23,6 +23,10 @@ public class R56Storefront : MonoBehaviour
     public bool r59Mode;
     public bool r59SwapFootprint;
 
+    [Header("R61 装饰")]
+    public bool r61Mode;
+    public bool r61Autotile;
+
     public int State { get; private set; }
     public int Orientation => State & 1;
     public int Variant => State >> 1;
@@ -37,7 +41,7 @@ public class R56Storefront : MonoBehaviour
     {
         if (data == null) return Vector2Int.one;
         R56Storefront tmpl = Of(data.prefab);
-        if (tmpl != null && tmpl.r59Mode && tmpl.r59SwapFootprint && (state & 1) == 1)
+        if (tmpl != null && (tmpl.r59Mode || tmpl.r61Mode) && tmpl.r59SwapFootprint && (state & 1) == 1)
             return new Vector2Int(data.height, data.width);
         return new Vector2Int(data.width, data.height);
     }
@@ -125,6 +129,19 @@ public class R56Storefront : MonoBehaviour
     {
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         if (sr == null) return;
+        if (r61Mode)
+        {
+            R61Decoration dec = GetComponent<R61Decoration>();
+            if (dec != null) dec.ApplyState(Orientation);
+            sr.flipX = false;
+            BoxCollider box = GetComponent<BoxCollider>();
+            if (box != null)
+            {
+                box.center = Orientation == 0 ? colliderCenter0 : colliderCenter1;
+                box.size = Orientation == 0 ? colliderSize0 : colliderSize1;
+            }
+            return;
+        }
         if (r60Mode || r59Mode)
         {
             bool np = r60Mode && r60Stall && R60StallNoPad;

@@ -18,7 +18,11 @@ public static class R6Integration
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void InjectDefaultFreeBuild()
     {
-        if (DefaultFreeBuild) R59LabRuntime.InjectBuildings();
+        if (DefaultFreeBuild)
+        {
+            R59LabRuntime.InjectBuildings();
+            R61LabRuntime.InjectBuildings();
+        }
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
