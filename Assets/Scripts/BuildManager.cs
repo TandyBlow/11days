@@ -2570,6 +2570,7 @@ public class BuildManager : MonoBehaviour
             if (po != null) po.SetState(previewOrientation);
         }
         ApplyR56PreviewState();
+        UpdateBuildPreview();
     }
 
     public void ExternalVariantPreview()
