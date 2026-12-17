@@ -339,7 +339,7 @@ namespace EconomyR3
             ApplyPendingVisualState(inst, data, b.x, b.y);
             if (grid != null)
             {
-                grid.PlaceObjectOnArea(b.x, b.y, b.w, b.h, new PlacedObject(data, b.x, b.y, inst));
+                FountainZone.RegisterOnGrid(grid, data, b.x, b.y, b.w, b.h, inst);
             }
             if (b.is_road) inst.RefreshRoadSprite();
             return inst;
@@ -458,6 +458,7 @@ namespace EconomyR3
             if (def == null) return "未知建筑";
             int bw = def.w, bh = def.h;
             if (x < 0 || y < 0 || x + bw > engine.w || y + bh > engine.h) return "超出地图范围";
+            if (bid != "fountain" && FountainZone.HitsInterior(x, y, bw, bh)) return FountainZone.DenyReason;
             if (def.limit > 0)
             {
                 int n = 0;

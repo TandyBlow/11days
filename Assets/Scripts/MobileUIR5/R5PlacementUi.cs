@@ -103,6 +103,8 @@ namespace MobileUIR5
         public bool IsVisible { get { return root != null && root.gameObject.activeInHierarchy; } }
         public int DemolishUid { get { return demolishUid; } }
         public int DemolishRefund { get { return demolishRefund; } }
+        public RectTransform CancelRect { get { return cancelRt; } }
+        public RectTransform ConfirmRect { get { return confirmRt; } }
 
         public R5PlacementUi(R5MobileUI owner)
         {
@@ -472,7 +474,11 @@ namespace MobileUIR5
                 else
                 {
                     GridSystem g = ui.Grid;
-                    if (g == null || c.x < 0 || c.y < 0 || c.x + data.width > g.width || c.y + data.height > g.height || !g.CanBuildArea(c.x, c.y, data.width, data.height))
+                    if (g == null || c.x < 0 || c.y < 0 || c.x + data.width > g.width || c.y + data.height > g.height)
+                    { ok = false; why = "这里无法铺路"; }
+                    else if (FountainZone.HitsInterior(c.x, c.y, data.width, data.height))
+                    { ok = false; why = FountainZone.DenyReason; }
+                    else if (!g.CanBuildArea(c.x, c.y, data.width, data.height))
                     { ok = false; why = "这里无法铺路"; }
                     else if (!FreeBuildMode.Active && GameManager.Instance != null && GameManager.Instance.money < running + cost)
                     { ok = false; why = "现金不足"; }

@@ -29,6 +29,37 @@ public static class R6BuildTool
     public static void BuildReleaseBatch() { BuildWindows(false, false); }
     public static void BuildDebugBatch() { BuildWindows(true, false); }
 
+    // 教程/喷泉修正试用构建：与 R6 发行版同场景列表，带 F6 网格审计叠加
+    public const string FixDir = "Builds/Windows_R6Fix";
+    public static void BuildFixBatch() { BuildWindowsFix(false); }
+
+    static void BuildWindowsFix(bool debug)
+    {
+        int code = 0;
+        try
+        {
+            Directory.CreateDirectory(FixDir);
+            var opts = new BuildPlayerOptions
+            {
+                scenes = Scenes,
+                locationPathName = Path.GetFullPath(Path.Combine(FixDir, ExeName)),
+                target = BuildTarget.StandaloneWindows64,
+                options = debug ? (BuildOptions.Development | BuildOptions.AllowDebugging) : BuildOptions.None,
+                extraScriptingDefines = new[] { "TOWN_AUDIT_OVERLAY" }
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            var s = report.summary;
+            Debug.Log($"[R6Build] windows fix debug={debug} result={s.result} size={s.totalSize} errors={s.totalErrors} output={opts.locationPathName}");
+            if (s.result != BuildResult.Succeeded) { code = 1; Debug.LogError("[R6Build] windows fix build failed"); }
+        }
+        catch (Exception e)
+        {
+            code = 1;
+            Debug.LogError("[R6Build] " + e);
+        }
+        if (Application.isBatchMode) EditorApplication.Exit(code);
+    }
+
     static void BuildWindows(bool debug, bool fromMenu)
     {
         int code = 0;

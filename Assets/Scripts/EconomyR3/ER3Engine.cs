@@ -359,6 +359,7 @@ namespace EconomyR3
                 foreach (var b in buildings) if (b.bid == bid && b.uid != ignore_uid) n++;
                 if (n >= d.limit) return false;
             }
+            if (bid != "fountain" && FountainZone.HitsInterior(x, y, bw, bh)) return false;
             int water_n = 0, land_n = 0, shallow_n = 0;
             for (int yy = y; yy < y + bh; yy++)
             {
@@ -530,6 +531,7 @@ namespace EconomyR3
 
         void SetCells(ER3Building b, int uid)
         {
+            if (b.bid == "fountain") { FountainZone.SetEngineOcc(occ, w, b.x, b.y, b.w, b.h, uid); return; }
             for (int yy = b.y; yy < b.y + b.h; yy++)
             {
                 int bas = yy * w;
@@ -539,6 +541,7 @@ namespace EconomyR3
 
         void ClearCells(ER3Building b)
         {
+            if (b.bid == "fountain") { FountainZone.ClearEngineOcc(occ, w, b.x, b.y, b.w, b.h, b.uid); return; }
             for (int yy = b.y; yy < b.y + b.h; yy++)
             {
                 int bas = yy * w;

@@ -19,7 +19,7 @@ WAIT_TIMEOUT = 0x102
 
 
 class NamedMutex:
-    def __init__(self, name=MUTEX_NAME, timeout_s=1800, quiet=False):
+    def __init__(self, name=MUTEX_NAME, timeout_s=7200, quiet=False):
         self.name = name
         self.timeout_s = timeout_s
         self.quiet = quiet
@@ -35,12 +35,17 @@ class NamedMutex:
             if not self.quiet:
                 print("[mutex] waiting for", self.name, flush=True)
             while True:
-                r = _k32.WaitForSingleObject(h, 1000)
-                if r in (WAIT_OBJECT_0, WAIT_ABANDONED):
-                    break
-                if time.time() - t0 > self.timeout_s:
+                left = self.timeout_s - (time.time() - t0)
+                if left <= 0:
                     _k32.CloseHandle(h)
                     raise TimeoutError("mutex timeout: " + self.name)
+                r = _k32.WaitForSingleObject(h, max(1, int(left * 1000)))
+                if r in (WAIT_OBJECT_0, WAIT_ABANDONED):
+                    break
+                if r == WAIT_TIMEOUT:
+                    continue
+                _k32.CloseHandle(h)
+                raise OSError("WaitForSingleObject failed: %d" % ctypes.get_last_error())
         self.handle = h
         if not self.quiet:
             print("[mutex] acquired", self.name, flush=True)
