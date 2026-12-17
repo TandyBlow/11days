@@ -60,6 +60,15 @@ namespace MobileUIR5
         public string BubbleText { get { return bubbleFullText; } }
         public bool PanelOpen { get { return panelOpen; } }
         public int HistoryCount { get { return history.Count; } }
+        public bool Visible { get { return root != null && root.gameObject.activeSelf && (rootGroup == null || rootGroup.alpha > 0.01f); } }
+
+        public void SetHidden(bool hidden)
+        {
+            if (root == null) return;
+            if (hidden && panelOpen) ClosePanel();
+            if (root.gameObject.activeSelf == !hidden) return;
+            root.gameObject.SetActive(!hidden);
+        }
 
         public R5KiraWidget(R5MobileUI owner)
         {

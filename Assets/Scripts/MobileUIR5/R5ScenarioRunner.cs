@@ -38,6 +38,8 @@ namespace MobileUIR5
         private int frameIdx;
         private RenderTexture frameRt;
         private Texture2D frameTex;
+        private string frameLogPath;
+        private StreamWriter frameLog;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -58,6 +60,7 @@ namespace MobileUIR5
             if (w != null && int.TryParse(w, out v)) r.rtW = v;
             if (h != null && int.TryParse(h, out v)) r.rtH = v;
             r.frameDir = ArgOf(args, "-r5frames");
+            r.frameLogPath = ArgOf(args, "-r5framelog");
             string fr = ArgOf(args, "-r5fps");
             if (fr != null && float.TryParse(fr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float fv) && fv > 0f) r.frameInterval = 1f / fv;
         }
@@ -80,7 +83,7 @@ namespace MobileUIR5
         private IEnumerator RunAll()
         {
             int code = 0;
-            bool keepEntryScene = scenario == "r5_full9" || scenario == "r5_entry" || scenario == "r5_tail"
+            bool keepEntryScene = scenario == "r5_full9" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
                 || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
@@ -99,6 +102,7 @@ namespace MobileUIR5
                 case "r5_full9": body = RunFull9(); break;
                 case "r5_entry": body = RunEntryOnly(); break;
                 case "r5_tail": body = RunTailOnly(); break;
+                case "r6_tutorial": body = RunR6Tutorial(ArgOf(Environment.GetCommandLineArgs(), "-r6tutmode") ?? "cold"); break;
                 case "r6_catalog": body = RunR6Catalog(); break;
                 case "r6_skin_save": body = RunR6SkinSave(); break;
                 case "r6_skin_load": body = RunR6SkinLoad(); break;
@@ -141,14 +145,68 @@ namespace MobileUIR5
                 }
             }
             frameDir = null;
+            if (frameLog != null) { try { frameLog.Flush(); frameLog.Dispose(); } catch { } frameLog = null; }
+            frameLogPath = null;
             if (fail > 0) code = 1;
             WriteResult();
             yield return null;
             Application.Quit(code);
         }
 
+        private static string CsvField(string s)
+        {
+            if (s == null) return "";
+            if (s.IndexOf(',') < 0 && s.IndexOf('"') < 0 && s.IndexOf('\n') < 0) return s;
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
+
+        private void LogFrame()
+        {
+            if (frameLog == null)
+            {
+                string dir = Path.GetDirectoryName(frameLogPath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                frameLog = new StreamWriter(frameLogPath, false, new UTF8Encoding(false)) { AutoFlush = true };
+                frameLog.WriteLine("frame,time,dt,scene,state,day,handoff,step,obj,reveal,title,dialogue,board,kiraPose,oldKira,oldHud,inGameUiOn,r5,r5Built,r5Owning,r5Active,r5Hud,hudAlpha,catalog,placement,kiraVisible,tutObj,legacyN,legacyNames");
+            }
+            GameManager gm = GameManager.Instance;
+            object h = F9Handoff();
+            bool hStarted = F9HStarted(h);
+            bool hEnabled = F9BoolProp(h, "enabled");
+            object stepObj = F9Prop(h, "TutorialStep");
+            object revealObj = F9Prop(h, "RevealProgress");
+            object titleObj = F9Prop(h, "TitleAlpha");
+            R5MobileUI r = R5MobileUI.Instance;
+            UIManager mgr = UIManager.Instance;
+            string names = "";
+            int legacyN = CountLegacyVisible(out names);
+            string handoffState = h != null && hEnabled ? (hStarted ? "Tutorial" : "Tail") : (h != null ? "Done" : "none");
+            frameLog.WriteLine(string.Join(",", new[]
+            {
+                Time.frameCount.ToString(), Time.unscaledTime.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture),
+                Time.unscaledDeltaTime.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture),
+                CsvField(SceneManager.GetActiveScene().name),
+                gm != null ? gm.CurrentState.ToString() : "-", gm != null ? gm.day.ToString() : "-",
+                handoffState, stepObj != null ? stepObj.ToString() : "-", CsvField(F9Prop(h, "ObjectiveText") as string ?? ""),
+                revealObj is float rv ? rv.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0",
+                titleObj is float ta ? ta.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0",
+                F9BoolProp(h, "DialogueVisible") ? "1" : "0", F9BoolProp(h, "BoardVisible") ? "1" : "0",
+                F9Prop(h, "KiraPose") as string ?? "-", F9BoolProp(h, "OldKiraShown") ? "1" : "0", F9BoolProp(h, "HudShown") ? "1" : "0",
+                mgr != null && mgr.InGameUIParent != null && mgr.InGameUIParent.gameObject.activeInHierarchy ? "1" : "0",
+                r != null ? "1" : "0", r != null && r.Built ? "1" : "0", r != null && r.Owning ? "1" : "0",
+                r != null && r.Active ? "1" : "0", r != null && r.HudVisible ? "1" : "0",
+                r != null ? r.HudAlpha.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "0",
+                r != null && r.catalog != null && r.catalog.IsOpen ? "1" : "0",
+                r != null && r.placement != null ? r.placement.CurrentMode.ToString() : "-",
+                r != null && r.kira != null && r.kira.Visible ? "1" : "0",
+                r != null && r.TutorialObjectiveVisible ? "1" : "0",
+                legacyN.ToString(), CsvField(names),
+            }));
+        }
+
         private void Update()
         {
+            if (!string.IsNullOrEmpty(frameLogPath)) LogFrame();
             if (string.IsNullOrEmpty(frameDir)) return;
             if (frameNextAt <= 0f) { Directory.CreateDirectory(frameDir); frameNextAt = Time.unscaledTime + 0.15f; return; }
             if (Time.unscaledTime < frameNextAt) return;
@@ -626,13 +684,13 @@ namespace MobileUIR5
             yield return null;
         }
 
-        private void CheckLegacyHidden()
+        private int CountLegacyVisible(out string names)
         {
+            names = "";
             UIManager mgr = UIManager.Instance;
-            if (mgr == null || ui == null) { Check("legacy hidden: no manager", false); return; }
+            if (mgr == null || ui == null) return -1;
             Transform mama = mgr.InGameUIParent;
             int visible = 0;
-            string names = "";
             for (int i = 0; i < mama.childCount; i++)
             {
                 Transform c = mama.GetChild(i);
@@ -643,6 +701,15 @@ namespace MobileUIR5
                 visible++;
                 names += c.name + ",";
             }
+            return visible;
+        }
+
+        private void CheckLegacyHidden()
+        {
+            UIManager mgr = UIManager.Instance;
+            if (mgr == null || ui == null) { Check("legacy hidden: no manager", false); return; }
+            string names;
+            int visible = CountLegacyVisible(out names);
             Check("legacy roots hidden (" + names + ")", visible == 0);
         }
 
@@ -1297,7 +1364,7 @@ namespace MobileUIR5
             Check("catalog collapsed on select", !ui.catalog.IsOpen);
             ER3Building f = e.fountain;
             int px, py;
-            FindValidCell(selId, f.x, f.y, true, out px, out py);
+            FindValidCellUiFree(selId, f.x, f.y, true, new Vector2(0f, fingerOff), out px, out py);
             Check("valid unconnected cell for " + selId + " -> " + px + "," + py, px >= 0);
             double fundsBefore = R5Data.Funds();
             float fundsT = Time.unscaledTime;
@@ -1306,6 +1373,11 @@ namespace MobileUIR5
             {
                 Vector2 target = CellPx(px, py);
                 Vector2 finger = target - new Vector2(0f, fingerOff);
+                Debug.Log("[R5Touch] place pre finger=" + finger.ToString("0") + " target=" + target.ToString("0") + " hit=" + UiHitName(finger)
+                    + " overUi=" + ui.touch.IsOverUi(finger) + " preview=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y
+                    + " has=" + ui.bm.HasPreview + " confirm=" + ui.placement.ConfirmVisible + " cancel=" + ui.placement.CancelVisible
+                    + " cam=" + cam.transform.position.ToString("0.000") + " ortho=" + cc.ExternalOrthoSize.ToString("0.000")
+                    + " screen=" + Screen.width + "x" + Screen.height);
                 ui.touch.InjectDown(11, finger);
                 yield return WaitFrames(2);
                 for (int i = 1; i <= 4; i++) { ui.touch.InjectMove(11, finger + new Vector2(6f * i, -3f * i)); yield return null; }

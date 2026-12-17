@@ -19,6 +19,8 @@ namespace MobileUIR5
             ui = owner;
         }
 
+        public RectTransform BuildButtonRect { get { return buildRt; } }
+
         private void EnsureRoot()
         {
             if (root != null) return;

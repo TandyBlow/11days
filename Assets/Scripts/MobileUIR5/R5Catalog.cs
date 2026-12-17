@@ -728,6 +728,26 @@ namespace MobileUIR5
 
         public int PageCountForCurrentCat { get { return pages; } }
 
+        public RectTransform RoadTabRect()
+        {
+            for (int i = 0; i < tabs.Count; i++)
+                if (tabs[i] != null && tabs[i].cat == "road") return tabs[i].root;
+            return null;
+        }
+
+        public RectTransform RoadCardRect()
+        {
+            for (int i = 0; i < cards.Count; i++)
+                if (cards[i] != null && cards[i].item != null && cards[i].item.id == "road") return cards[i].root;
+            return null;
+        }
+
+        public void ResetToDefaultCategory()
+        {
+            SelectedCat = 0;
+            pagesByCat[0] = 0;
+        }
+
         public void ForceCloseImmediate()
         {
             IsOpen = false;

@@ -1,5 +1,6 @@
 // PrologueHandoff.cs
 using System.Collections;
+using MobileUIR5;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -501,11 +502,16 @@ public class PrologueHandoff : MonoBehaviour
             camController.enabled = true;
             camController.SetCinematic(false);
         }
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null) r5.BeginTutorial();
         if (ui != null) ui.ShowInGameUI();
         HudDirector.SetPrologueHidden(false);
         HudDirector.SetObjectiveHidden(true);
-        if (hudPanel != null) hudPanel.SetActive(true);
-        if (demolishBtn != null) demolishBtn.SetActive(true);
+        if (r5 == null)
+        {
+            if (hudPanel != null) hudPanel.SetActive(true);
+            if (demolishBtn != null) demolishBtn.SetActive(true);
+        }
         if (kiraRootObj != null) kiraRootObj.SetActive(false);
         if (rig != null)
         {
@@ -543,10 +549,14 @@ public class PrologueHandoff : MonoBehaviour
                     if (failRetry) rig.SetBoardLines("还没铺路呢", "再点一次右下角的建造吧");
                     else rig.SetBoardLines("先点右下角的建造", "选道路，铺一段路吧");
                 }
-                if (buildBtnRect != null && host != null)
                 {
-                    host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
-                    glowOnBuild = true; glowOnTab = false; glowOnCard = false;
+                    RectTransform buildTarget = TutorialBuildRect();
+                    if (buildTarget != null && host != null)
+                    {
+                        host.ShowGlow(buildTarget, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
+                        glowOnBuild = true; glowOnTab = false; glowOnCard = false;
+                    }
+                    else { glowOnBuild = false; glowOnTab = false; glowOnCard = false; }
                 }
                 failRetry = false;
                 break;
@@ -573,7 +583,8 @@ public class PrologueHandoff : MonoBehaviour
                 }
                 break;
             case 2:
-                SetObjective("在地面上点一下放下路，再点一下确认（绿色格子可铺）");
+                if (R5MobileUI.Instance != null) SetObjective("在地面上点一下选出起点，再点确认按钮铺路（绿色格子可铺）");
+                else SetObjective("在地面上点一下放下路，再点一下确认（绿色格子可铺）");
                 HudDirector.SetObjectiveHidden(false);
                 if (rig != null)
                 {
@@ -584,17 +595,34 @@ public class PrologueHandoff : MonoBehaviour
                 glowOnBuild = false; glowOnTab = false; glowOnCard = false;
                 break;
             case 3:
-                SetObjective("路铺好了！再点右下角的取消按钮结束连续铺路");
                 HudDirector.SetObjectiveHidden(false);
                 if (rig != null)
                 {
                     rig.SetRetract(true);
                     rig.SetBoard(false);
                 }
-                if (buildBtnRect != null && host != null)
                 {
-                    host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
-                    glowOnBuild = true; glowOnTab = false; glowOnCard = false;
+                    R5MobileUI r5 = R5MobileUI.Instance;
+                    if (r5 != null)
+                    {
+                        SetObjective("路铺好了！点地图上的取消按钮结束连续铺路");
+                        RectTransform cancel = r5.placement != null ? r5.placement.CancelRect : null;
+                        if (cancel != null && host != null)
+                        {
+                            host.ShowGlow(cancel, new Vector2(14f, 14f), new Color(1f, 0.84f, 0.5f, 0.95f), 40f);
+                            glowOnBuild = true; glowOnTab = false; glowOnCard = false;
+                        }
+                        else { glowOnBuild = false; glowOnTab = false; glowOnCard = false; }
+                    }
+                    else
+                    {
+                        SetObjective("路铺好了！再点右下角的取消按钮结束连续铺路");
+                        if (buildBtnRect != null && host != null)
+                        {
+                            host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
+                            glowOnBuild = true; glowOnTab = false; glowOnCard = false;
+                        }
+                    }
                 }
                 break;
             case 4:
@@ -605,11 +633,35 @@ public class PrologueHandoff : MonoBehaviour
                 RestoreBuildButtonLabel();
                 break;
         }
+        PushR5Objective();
         Debug.Log($"[PrologueHandoff] step={step} obj={currentObjective}");
+    }
+
+    private RectTransform TutorialBuildRect()
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null && r5.actionBar != null && r5.actionBar.BuildButtonRect != null) return r5.actionBar.BuildButtonRect;
+        return buildBtnRect;
+    }
+
+    private bool TutorialMenuOpen()
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null && r5.catalog != null) return r5.catalog.IsOpen;
+        return BuildMenuUI.IsAnyMenuOpen;
+    }
+
+    private void PushR5Objective()
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 == null) return;
+        r5.SetTutorialObjective(step >= 2 ? currentObjective : "");
     }
 
     private RectTransform FindRoadTabRect()
     {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null && r5.catalog != null) return r5.catalog.RoadTabRect();
         if (buildMenu == null) buildMenu = FindObjectOfType<BuildMenuUI>();
         if (buildMenu != null && buildMenu.Tabs != null)
         {
@@ -625,6 +677,8 @@ public class PrologueHandoff : MonoBehaviour
 
     private RectTransform FindRoadCardRect()
     {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null && r5.catalog != null) return r5.catalog.RoadCardRect();
         if (buildMenu == null) buildMenu = FindObjectOfType<BuildMenuUI>();
         if (buildMenu == null || buildMenu.ContentParent == null) return null;
         Transform content = buildMenu.ContentParent;
@@ -644,6 +698,7 @@ public class PrologueHandoff : MonoBehaviour
         if (text == currentObjective) return;
         currentObjective = text;
         HudDirector.SetHintOverride(text);
+        PushR5Objective();
     }
 
     private void UpdateTutorial(float dt)
@@ -652,12 +707,12 @@ public class PrologueHandoff : MonoBehaviour
         HudDirector.SetObjectiveHidden(step <= 1);
         if (step == 0)
         {
-            if (BuildMenuUI.IsAnyMenuOpen && Time.unscaledTime >= inputLockUntil)
+            if (TutorialMenuOpen() && Time.unscaledTime >= inputLockUntil)
                 EnterStep(1);
         }
         else if (step == 1)
         {
-            if (!BuildMenuUI.IsAnyMenuOpen && gm.CurrentState != GameState.Building)
+            if (!TutorialMenuOpen() && gm.CurrentState != GameState.Building)
             {
                 EnterStep(0);
             }
@@ -677,10 +732,21 @@ public class PrologueHandoff : MonoBehaviour
             }
             else if (gm.CurrentState == GameState.Building && buildManager != null)
             {
-                string txt = buildManager.HasPreview
-                    ? "再点一下相同位置确认铺路（可连续铺路）"
-                    : "在地面上点一下放下路，再点一下确认（绿色格子可铺）";
-                SetObjective(txt);
+                R5MobileUI r5 = R5MobileUI.Instance;
+                if (r5 != null)
+                {
+                    bool hasStart = r5.placement != null && r5.placement.RoadPathCount > 0;
+                    SetObjective(hasStart
+                        ? "点地图上的确认按钮铺路（可连续铺路）"
+                        : "在地面上点一下选出起点，再点确认按钮铺路（绿色格子可铺）");
+                }
+                else
+                {
+                    string txt = buildManager.HasPreview
+                        ? "再点一下相同位置确认铺路（可连续铺路）"
+                        : "在地面上点一下放下路，再点一下确认（绿色格子可铺）";
+                    SetObjective(txt);
+                }
             }
         }
         else if (step == 3)
@@ -795,7 +861,13 @@ public class PrologueHandoff : MonoBehaviour
         HudDirector.SetHintOverride(null);
         HudDirector.SetObjectiveHidden(false);
         RestoreBuildButtonLabel();
-        if (kiraRootObj != null) kiraRootObj.SetActive(true);
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 != null)
+        {
+            r5.SetTutorialObjective("");
+            if (r5.catalog != null) { r5.catalog.ForceCloseImmediate(); r5.catalog.ResetToDefaultCategory(); }
+        }
+        if (kiraRootObj != null && r5 == null) kiraRootObj.SetActive(true);
         KiraController kc = KiraController.Instance;
         if (kc != null)
         {

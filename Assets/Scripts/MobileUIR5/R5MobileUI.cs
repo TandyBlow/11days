@@ -52,6 +52,10 @@ namespace MobileUIR5
         private bool settingsFromTopBar;
         private int pendingDayStart = -1;
         private string pendingSettleText;
+        private RectTransform tutorialObjRt;
+        private Image tutorialObjBg;
+        private TextMeshProUGUI tutorialObjText;
+        private string tutorialObjective = "";
         private Vector2 nudgeRemaining;
         private Rect lastRootRect;
         private Rect lastSafeNorm;
@@ -212,6 +216,7 @@ namespace MobileUIR5
             touch = new R5Touch(this);
             debug = new R5DebugOverlay(this);
             boundsOverlay = new R5BoundsOverlay(this);
+            BuildTutorialObjective();
 
             built = true;
             RecomputeMetrics(true);
@@ -276,11 +281,60 @@ namespace MobileUIR5
             catalog.Layout(meta);
             dayIntro.Layout(meta);
             BuildToast();
+            LayoutTutorialObjective();
             if (debug != null) debug.Layout(meta);
             if (boundsOverlay != null) boundsOverlay.Build();
             if (debug != null && debug.Enabled && boundsOverlay != null && boundsOverlay.Visible)
                 boundsOverlay.Refresh(CollectLayoutBounds());
         }
+
+        private void BuildTutorialObjective()
+        {
+            tutorialObjRt = R5UiKit.Rect(hudLayer, "R5TutorialObjective");
+            tutorialObjRt.anchorMin = tutorialObjRt.anchorMax = R5UiKit.TopCenter;
+            tutorialObjRt.pivot = R5UiKit.TopCenter;
+            tutorialObjBg = R5UiKit.AddImage(tutorialObjRt, R5Glyphs.SoftRect(1f), new Color(0.055f, 0.184f, 0.486f, 0.92f), false);
+            tutorialObjBg.type = Image.Type.Sliced;
+            tutorialObjText = R5UiKit.Text(tutorialObjRt, "Text", "", 28f, R5Colors.Paper, TextAlignmentOptions.Center, false, true);
+            tutorialObjText.rectTransform.anchorMin = Vector2.zero;
+            tutorialObjText.rectTransform.anchorMax = Vector2.one;
+            tutorialObjText.rectTransform.offsetMin = new Vector2(24f, 0f);
+            tutorialObjText.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            tutorialObjText.enableWordWrapping = false;
+            tutorialObjText.enableAutoSizing = true;
+            tutorialObjText.fontSizeMin = 18f;
+            tutorialObjText.fontSizeMax = 28f;
+            tutorialObjRt.gameObject.SetActive(false);
+        }
+
+        private void LayoutTutorialObjective()
+        {
+            if (tutorialObjRt == null) return;
+            float u = meta.u;
+            float topY = Mathf.Max(0.014f * meta.H, 12f * u);
+            tutorialObjRt.anchoredPosition = new Vector2(0f, -(topY + 108f * u + 26f * u + 70f * u));
+            tutorialObjRt.sizeDelta = new Vector2(Mathf.Min(meta.W - 80f * u, 900f * u), 64f * u);
+            tutorialObjBg.pixelsPerUnitMultiplier = 1f / (1f * u);
+            tutorialObjText.fontSizeMin = 18f * u;
+            tutorialObjText.fontSizeMax = 28f * u;
+            tutorialObjText.text = tutorialObjective;
+            tutorialObjRt.gameObject.SetActive(!string.IsNullOrEmpty(tutorialObjective));
+        }
+
+        public void SetTutorialObjective(string text)
+        {
+            tutorialObjective = text ?? "";
+            if (tutorialObjText == null) return;
+            tutorialObjText.text = tutorialObjective;
+            bool show = !string.IsNullOrEmpty(tutorialObjective);
+            if (tutorialObjRt.gameObject.activeSelf != show) tutorialObjRt.gameObject.SetActive(show);
+        }
+
+        public string TutorialObjectiveText { get { return tutorialObjective; } }
+        public bool TutorialObjectiveVisible { get { return tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf; } }
+        public bool Owning { get { return owning; } }
+        public bool Built { get { return built; } }
+        public float HudAlpha { get { return hudGroup != null ? hudGroup.alpha : 0f; } }
 
         private void BuildToast()
         {
@@ -381,6 +435,7 @@ namespace MobileUIR5
 
             BuildManager.ExternalInputActive = Active;
             CameraController.ExternalGestureActive = Active;
+            if (kira != null) kira.SetHidden(PrologueBridge.TutorialActive);
 
             touch.Tick();
             dayIntro.Tick(dt);
@@ -413,7 +468,7 @@ namespace MobileUIR5
             GameManager gm = GameManager.Instance;
             bool gate = gm != null
                 && (gm.CurrentState == GameState.Normal || gm.CurrentState == GameState.Building)
-                && !PrologueBridge.SessionActive && !PrologueBridge.TailActive && !PrologueBridge.TutorialActive;
+                && !PrologueBridge.TailActive && (!PrologueBridge.SessionActive || PrologueBridge.TutorialActive);
             if (gate && !owning)
             {
                 owning = true;
@@ -427,6 +482,16 @@ namespace MobileUIR5
                 Active = active;
                 if (!active) touch.ResetAll();
             }
+        }
+
+        public void BeginTutorial()
+        {
+            if (!built) EnsureBuilt();
+            if (!built || owning) return;
+            owning = true;
+            suppressor.Apply();
+            pausedByR5 = false;
+            settingsFromTopBar = false;
         }
 
         private void ComputeHudVisible()
@@ -692,7 +757,7 @@ namespace MobileUIR5
             topBar.ClosePopover();
             kira.ClosePanel();
             if (catalog.IsOpen) catalog.Close();
-            else catalog.Open();
+            else catalog.Open(PrologueBridge.TutorialRoadTab ? 5 : -1);
         }
 
         public void OnMoveButton()
@@ -810,7 +875,7 @@ namespace MobileUIR5
             GameManager gm = GameManager.Instance;
             if (gm != null && gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
             if (overlay != null) overlay.ClearStatic();
-            ReopenCatalog();
+            if (!PrologueBridge.TutorialActive) ReopenCatalog();
         }
 
         private void ReopenCatalog()

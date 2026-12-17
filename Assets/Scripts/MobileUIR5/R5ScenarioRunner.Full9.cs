@@ -330,7 +330,7 @@ namespace MobileUIR5
             return touchX || touchY;
         }
 
-        private IEnumerator DriveEntryFlow(bool ngTry)
+        private IEnumerator DriveEntryFlow(bool ngTry, int stopStep = -1)
         {
             f9EntryNg = ngTry;
             yield return F9Wait(() => F9FindComp("WaterlineMenuController") != null, 30f);
@@ -399,8 +399,9 @@ namespace MobileUIR5
             if (rt2 == null || rt2.engine == null || gm2 == null) { F9Check("f9 r3 engine started", false); yield break; }
             F9Check("f9 r3 engine started", rt2.engine.buildings.Count == 1 && rt2.engine.buildings[0].bid == "fountain"
                 && Mathf.Abs((float)rt2.engine.funds - 600f) < 0.01f, "day=" + gm2.day + " funds=" + rt2.engine.funds + " b=" + rt2.engine.buildings.Count);
+            if (cam == null) cam = Camera.main;
 
-            // handoff tutorial (legacy tutorial UI, unchanged by R5)
+            // handoff tutorial (R6 mobile UI owns tutorial)
             if (handoff != null)
             {
                 yield return F9Wait(() => F9HDialogueVisible(handoff), 12f);
@@ -411,46 +412,88 @@ namespace MobileUIR5
             }
             yield return F9Wait(() => handoff != null && F9HStarted(handoff), 10f);
             F9Check("f9 tutorial started", handoff != null && F9HStarted(handoff), F9HDebug(handoff));
+            yield return WaitActive(8f);
+            string legacyNames;
+            int legacyVisible = CountLegacyVisible(out legacyNames);
+            F9Check("f9 tutorial r5 active", ui != null && ui.Active && ui.HudVisible,
+                "active=" + (ui != null && ui.Active) + " hud=" + (ui != null && ui.HudVisible));
+            F9Check("f9 tutorial legacy roots hidden", legacyVisible == 0, "visible=" + legacyVisible + " names=" + legacyNames);
+            F9Check("f9 tutorial r5 kira hidden", ui != null && ui.kira != null && !ui.kira.Visible,
+                "visible=" + (ui != null && ui.kira != null && ui.kira.Visible));
             yield return WaitReal(0.6f);
             yield return ShotWin(ngTry ? "full9_13_ng_tutorial.png" : "full9_03_tutorial.png");
-            BuildMenuUI menu = FindObjectOfType<BuildMenuUI>();
-            F9Check("f9 tutorial menu ready", menu != null && rt2.engine != null && rt2.config.buildings.Count == 32);
-            if (handoff == null) yield break;
-            if (menu != null) menu.ToggleMenu();
-            yield return F9Wait(() => F9HStep(handoff) == 1, 4f);
-            F9Check("f9 tutorial step1 menu", F9HStep(handoff) == 1, "step=" + F9HStep(handoff));
+            F9Check("f9 tutorial step0", F9HStep(handoff) == 0, "step=" + F9HStep(handoff));
+            Vector2 tbuildC;
+            bool gotTBuild = BoundsCenter("action.build", out tbuildC);
+            F9Check("f9 tutorial build button", gotTBuild);
+            if (gotTBuild) ClickSafe("tutorial-build", tbuildC);
+            yield return F9Wait(() => F9HStep(handoff) == 1 && ui.catalog.IsOpen, 5f);
+            F9Check("f9 tutorial step1 menu", F9HStep(handoff) == 1 && ui.catalog.IsOpen && ui.catalog.SelectedCat == 5,
+                "step=" + F9HStep(handoff) + " open=" + ui.catalog.IsOpen + " cat=" + ui.catalog.SelectedCat);
+            yield return ShotWin(ngTry ? "full9_13b_ng_tutorial_catalog.png" : "full9_03b_tutorial_catalog.png");
+            int roadCard = -1;
+            for (int i = 0; i < ui.catalog.CardCount; i++)
+            {
+                string cid; bool unl; double ccost;
+                if (ui.catalog.TryGetCardItem(i, out cid, out unl, out ccost) && cid == "road") { roadCard = i; break; }
+            }
+            F9Check("f9 tutorial road card found", roadCard >= 0, "idx=" + roadCard);
+            if (roadCard >= 0)
+            {
+                Vector2 rc;
+                if (ui.catalog.TryGetCardCenterSafe(roadCard, out rc)) ClickSafe("tutorial-road-card", rc);
+            }
             BuildingData roadData = R5Data.DataFor("road", false);
-            if (menu != null) menu.CloseMenuIfOpen();
-            gm2.RequestEnterBuildMode(roadData);
-            yield return F9Wait(() => F9HStep(handoff) == 2, 4f);
-            F9Check("f9 tutorial step2 road", F9HStep(handoff) == 2 && gm2.CurrentState == GameState.Building, "step=" + F9HStep(handoff));
+            yield return F9Wait(() => F9HStep(handoff) == 2 && gm2.CurrentState == GameState.Building, 5f);
+            F9Check("f9 tutorial step2 road", F9HStep(handoff) == 2 && gm2.CurrentState == GameState.Building && ui.placement.CurrentMode == R5PlacementUi.Mode.Road,
+                "step=" + F9HStep(handoff) + " state=" + gm2.CurrentState + " mode=" + ui.placement.CurrentMode);
+            if (stopStep == 2)
+            {
+                yield return WaitReal(0.4f);
+                yield return ShotWin(ngTry ? "full9_13b_ng_reload_step2.png" : "full9_03b_reload_step2.png");
+                F9Check("f9 reload1 tutorial step2 active", PrologueBridge.TutorialActive && F9HStep(handoff) == 2 && gm2.CurrentState == GameState.Building,
+                    "step=" + F9HStep(handoff) + " state=" + gm2.CurrentState);
+                yield break;
+            }
+            yield return WaitReal(0.35f);
             int rx = -1, ry = -1;
             {
                 ER3Engine e2 = rt2.engine;
                 for (int y = 44; y <= 68 && rx < 0; y++)
                     for (int x = 20; x <= 42; x++)
                     {
-                        if (x + 2 > e2.w || y + 2 > e2.h) continue;
-                        if (!F9RectAdjacent(x, y, 2, 2, e2.map.fountainX, e2.map.fountainY, 8, 8)) continue;
-                        if (rt2.CanPlaceBuilding(roadData, x, y)) { rx = x; ry = y; break; }
+                        if (x + roadData.width > e2.w || y + roadData.height > e2.h) continue;
+                        if (!F9RectAdjacent(x, y, roadData.width, roadData.height, e2.map.fountainX, e2.map.fountainY, 8, 8)) continue;
+                        if (!rt2.CanPlaceBuilding(roadData, x, y)) continue;
+                        if (ui.touch.IsOverUi(CellPx(x, y))) continue;
+                        rx = x; ry = y; break;
                     }
             }
             F9Check("f9 tutorial road cell", rx >= 0, rx + "," + ry);
             if (rx >= 0)
             {
-                GridSystem grid = BuildManager.Instance.GetGrid();
-                Vector3 cw = grid.GetWorldPosition(rx, ry);
-                BuildManager.Instance.HandleTapOnGrid(cw);
-                BuildManager.Instance.HandleTapOnGrid(cw);
-                yield return null; yield return null;
+                Vector2 rpx = CellPx(rx, ry);
+                ui.touch.InjectDown(71, rpx); yield return null; yield return null;
+                ui.touch.InjectUp(71, rpx); yield return WaitReal(0.35f);
+                F9Check("f9 tutorial road start", ui.placement.RoadPathCount >= 1, "path=" + ui.placement.RoadPathCount);
+                Vector2 confC;
+                bool gotConf = BoundsCenter("placement.confirm", out confC);
+                F9Check("f9 tutorial confirm visible", gotConf && ui.placement.ConfirmVisible, "got=" + gotConf + " vis=" + ui.placement.ConfirmVisible);
+                if (gotConf) ClickSafe("tutorial-confirm", confC);
             }
-            yield return F9Wait(() => F9HStep(handoff) == 3, 5f);
+            yield return F9Wait(() => F9HStep(handoff) == 3, 6f);
             ER3Building roadB = null;
             foreach (ER3Building b in rt2.engine.buildings) if (b.is_road) { roadB = b; break; }
             F9Check("f9 tutorial road in r3", F9HStep(handoff) == 3 && roadB != null && roadB.state == 1, "step=" + F9HStep(handoff));
-            if (menu != null) menu.ToggleMenu();
+            yield return WaitReal(0.25f);
+            yield return ShotWin(ngTry ? "full9_13c_ng_tutorial_road.png" : "full9_03c_tutorial_road.png");
+            Vector2 cancelC;
+            bool gotCancel = BoundsCenter("placement.cancel", out cancelC);
+            F9Check("f9 tutorial cancel visible", gotCancel && ui.placement.CancelVisible, "got=" + gotCancel + " vis=" + ui.placement.CancelVisible);
+            if (gotCancel) ClickSafe("tutorial-cancel", cancelC);
             yield return F9Wait(() => F9HStep(handoff) == 4, 5f);
-            F9Check("f9 tutorial step4", F9HStep(handoff) == 4 && gm2.CurrentState == GameState.Normal, "step=" + F9HStep(handoff));
+            F9Check("f9 tutorial step4", F9HStep(handoff) == 4 && gm2.CurrentState == GameState.Normal && !ui.catalog.IsOpen,
+                "step=" + F9HStep(handoff) + " state=" + gm2.CurrentState + " cat=" + ui.catalog.IsOpen);
             BuildingData resData = R5Data.DataFor("harbor_hut", false);
             BuildingData shopData = R5Data.DataFor("stall", false);
             int rUid = -1, sUid = -1;
@@ -1132,6 +1175,73 @@ namespace MobileUIR5
             ER3Engine e = R5Data.Engine;
             F9Check("entry town state", e != null && e.day == 1 && e.buildings.Count >= 4, e != null ? "day=" + e.day + " t=" + e.t + " b=" + e.buildings.Count + " funds=" + e.funds.ToString("0") : "no engine");
             Debug.Log("[R5Entry] done elapsed=" + F9Rel(t0));
+        }
+
+        private IEnumerator RunR6Tutorial(string mode)
+        {
+            if (mode == "cold") { yield return RunEntryOnly(); yield break; }
+            f9Report.Clear(); f9Shots.Clear();
+            if (mode == "reload1")
+            {
+                yield return DriveEntryFlow(false, 2);
+                GameManager gm = GameManager.Instance;
+                object hd = F9Handoff();
+                F9Check("r6 reload1 at tutorial step2", PrologueBridge.TutorialActive && hd != null
+                    && F9HStep(hd) == 2 && gm != null && gm.CurrentState == GameState.Building,
+                    gm != null ? "state=" + gm.CurrentState + " step=" + F9HStep(hd) : "no-gm");
+                yield break;
+            }
+            if (mode == "skip")
+            {
+                PrologueBridge.ResetAll();
+                GameManager.ShouldLoadGame = false;
+                GameManager.IsNewGamePlusPending = false;
+                PrologueBridge.TailActive = true;
+                PrologueBridge.SessionActive = true;
+                SceneManager.LoadScene("SampleScene", LoadSceneMode.Single);
+                yield return null; yield return null;
+                yield return F9Wait(() => F9Handoff() != null && GameManager.Instance != null && R5MobileUI.Instance != null, 15f);
+                object h = F9Handoff();
+                yield return F9Wait(() => h != null && (F9Prop(h, "TailTime") is float tt && tt > 0.45f) && !F9HStarted(h), 8f);
+                F9Call(h, "DebugSkipTail");
+                yield return F9Wait(() => h != null && F9HStarted(h), 6f);
+                yield return WaitActive(10f);
+                string names;
+                int legacy = CountLegacyVisible(out names);
+                F9Check("r6 skip tutorial started", h != null && F9HStarted(h) && F9HStep(h) == 0);
+                F9Check("r6 skip r5 active", ui != null && ui.Active && ui.HudVisible, "active=" + (ui != null && ui.Active));
+                F9Check("r6 skip legacy hidden", legacy == 0, "visible=" + legacy + " names=" + names);
+                F9Check("r6 skip kira hidden", ui != null && ui.kira != null && !ui.kira.Visible);
+                yield return WaitReal(0.5f);
+                yield return ShotWin("tutorial_skip_step0.png");
+                yield break;
+            }
+            if (mode == "warm")
+            {
+                yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9FindComp("WaterlineMenuController") != null, 25f);
+                yield return WaitReal(1.2f);
+                object mc = F9FindComp("WaterlineMenuController");
+                bool hasSave = F9BoolProp(mc, "HasSaveState");
+                F9Check("r6 warm menu has save", hasSave);
+                if (hasSave) F9Call(mc, "ClickButton", 0);
+                yield return F9Wait(() => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null
+                    && GameManager.Instance.CurrentState == GameState.Normal, 30f);
+                yield return WaitActive(15f);
+                if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.45f); }
+                yield return WaitReal(0.5f);
+                string names;
+                int legacy = CountLegacyVisible(out names);
+                GameManager gm = GameManager.Instance;
+                object hd = F9Handoff();
+                F9Check("r6 warm r5 active", ui != null && ui.Active && ui.HudVisible, "active=" + (ui != null && ui.Active));
+                F9Check("r6 warm legacy hidden", legacy == 0, "visible=" + legacy + " names=" + names);
+                F9Check("r6 warm loaded day1 no tutorial", gm != null && gm.day == 1 && !PrologueBridge.TutorialActive && !PrologueBridge.TailActive
+                    && (hd == null || !F9HStarted(hd)), gm != null ? "day=" + gm.day + " state=" + gm.CurrentState : "no-gm");
+                F9Check("r6 warm kira visible", ui != null && ui.kira != null && ui.kira.Visible);
+                yield return ShotWin("tutorial_warm_continue.png");
+                yield break;
+            }
+            Check("unknown r6tutmode " + mode, false);
         }
 
         // ===== full run
