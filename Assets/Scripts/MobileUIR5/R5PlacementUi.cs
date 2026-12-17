@@ -875,8 +875,9 @@ namespace MobileUIR5
                 chipContinuous.label.color = continuousOn ? Color.white : R5Colors.DeepInk;
                 chipExit.active = continuousOn;
                 chipExit.label.text = "退出";
+                R56Storefront tmpl = data.prefab != null ? R56Storefront.Of(data.prefab) : null;
                 bool orientable = data.prefab != null && (R55Orientable.Has(data.prefab) || R56Storefront.Has(data.prefab));
-                bool storefront = data.prefab != null && R56Storefront.Has(data.prefab);
+                bool storefront = tmpl != null && tmpl.VariantCount > 1;
                 chipRotate.active = orientable;
                 chipRotate.label.text = "朝向";
                 chipVariant.active = storefront;
@@ -960,7 +961,8 @@ namespace MobileUIR5
                     {
                         // bottom anchor across whole preview path? use first cell for buttons
                     }
-                    if (FootprintAnchor(grid, cell.x, cell.y, data.width, data.height, false, out anchorLocal))
+                    Vector2Int fp = mode == Mode.Road ? new Vector2Int(data.width, data.height) : ui.bm.PreviewFootprint;
+                    if (FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, false, out anchorLocal))
                     {
                         hasAnchor = true;
                         showButtons = true;
@@ -984,7 +986,8 @@ namespace MobileUIR5
                     GridSystem grid = ui.Grid;
                     BuildingData data = ui.bm.CarriedData;
                     Vector2Int target = ui.bm.CarriedTarget;
-                    if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, data.width, data.height, false, out anchorLocal))
+                    Vector2Int fp = ui.bm.CarriedFootprint;
+                    if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, fp.x, fp.y, false, out anchorLocal))
                     {
                         hasAnchor = true;
                         showButtons = true;
@@ -1087,20 +1090,21 @@ namespace MobileUIR5
                 if (grid != null && ui.bm.HasPreview)
                 {
                     Vector2Int cell = ui.bm.PreviewCell;
-                    if (FootprintAnchor(grid, cell.x, cell.y, data.width, data.height, true, out anchorTop))
+                    Vector2Int fp = ui.bm.PreviewFootprint;
+                    if (FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, true, out anchorTop))
                     {
                         hasTop = true;
                         showLabel = true;
                         name = data.buildingName;
                         int unit = Mathf.RoundToInt((float)R5Data.UnitCost(data));
                         cost = unit.ToString();
-                        size = data.width + "×" + data.height;
+                        size = fp.x + "×" + fp.y;
                         invalid = !ui.bm.PreviewCanBuild;
                         reason = invalid ? (ui.bm.PreviewDenyReason ?? "无法建造") : "";
                         if (continuousOn && !invalid) reason = "";
                         if (!invalid && (data.buildingType == BuildingType.Residential || data.buildingType == BuildingType.Commercial))
                         {
-                            string warn = RoadAccessWarning(cell, data);
+                            string warn = RoadAccessWarning(cell, data, fp);
                             if (!string.IsNullOrEmpty(warn)) { reason = warn; }
                         }
                         if (invalid) costColor = R5Colors.Coral;
@@ -1150,13 +1154,14 @@ namespace MobileUIR5
                 BuildingData data = ui.bm.CarriedData;
                 var grid = ui.Grid;
                 Vector2Int target = ui.bm.CarriedTarget;
-                if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, data.width, data.height, true, out anchorTop))
+                Vector2Int fp = ui.bm.CarriedFootprint;
+                if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, fp.x, fp.y, true, out anchorTop))
                 {
                     hasTop = true;
                     showLabel = true;
                     name = data.buildingName;
                     cost = "";
-                    size = data.width + "×" + data.height;
+                    size = fp.x + "×" + fp.y;
                     invalid = !ui.bm.PreviewCanBuild;
                     reason = invalid ? (ui.bm.PreviewDenyReason ?? "无法移动") : "";
                     if (invalid) costColor = R5Colors.Coral;
@@ -1252,12 +1257,12 @@ namespace MobileUIR5
             return roadHasStart;
         }
 
-        private string RoadAccessWarning(Vector2Int cell, BuildingData data)
+        private string RoadAccessWarning(Vector2Int cell, BuildingData data, Vector2Int fp)
         {
             if (!R5Data.R3) return "";
             ER3Engine e = R5Data.Engine;
             if (e == null) return "";
-            int w = data.width, h = data.height;
+            int w = fp.x, h = fp.y;
             // 沿占地外缘检查是否有连通喷泉根节点的道路格
             for (int x = cell.x - 1; x <= cell.x + w; x++)
             {
@@ -1282,11 +1287,12 @@ namespace MobileUIR5
                 Vector2Int cell = ui.bm.PreviewCell;
                 bool valid = ui.bm.PreviewCanBuild;
                 bool has = ui.bm.HasPreview;
-                string key = "p" + cell.x + "," + cell.y + "|" + valid + "|" + has;
+                Vector2Int fp = ui.bm.PreviewFootprint;
+                string key = "p" + cell.x + "," + cell.y + "|" + fp.x + "x" + fp.y + "|" + valid + "|" + has;
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;
-                    if (has) ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, false, null, null, true);
+                    if (has) ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, false, null, null, true, fp.x, fp.y);
                     else ui.overlay.ClearStatic();
                 }
             }
@@ -1324,11 +1330,12 @@ namespace MobileUIR5
                 if (data == null) return;
                 Vector2Int t = ui.bm.CarriedTarget;
                 bool valid = ui.bm.PreviewCanBuild;
-                string key = "m" + t.x + "," + t.y + "|" + valid;
+                Vector2Int fp = ui.bm.CarriedFootprint;
+                string key = "m" + t.x + "," + t.y + "|" + fp.x + "x" + fp.y + "|" + valid;
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;
-                    ui.overlay.ShowMoveTarget(grid, t.x, t.y, data.width, data.height, valid);
+                    ui.overlay.ShowMoveTarget(grid, t.x, t.y, fp.x, fp.y, valid);
                 }
             }
             else if (mode == Mode.Move && !carrying && prevOverlayKey != "clear")

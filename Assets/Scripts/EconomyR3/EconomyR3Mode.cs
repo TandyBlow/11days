@@ -59,6 +59,7 @@ public static class EconomyR3Mode
         realMap = null;
         WatercolorBuildingMap.ResetCache();
         R6SkinCatalog.ResetStatics();
+        R61DecorationEconomy.ResetStatics();
     }
 
     public static EconomyR3.ER3Config Config
@@ -71,6 +72,9 @@ public static class EconomyR3Mode
             config = EconomyR3.ER3Config.FromJson(ta.text);
             var errs = config.Validate();
             if (errs.Count > 0) throw new EconomyR3.ER3Exception("r2_rec config invalid: " + string.Join("; ", errs.ToArray()));
+            R61DecorationEconomy.ApplyToConfig(config);
+            var errs2 = config.Validate();
+            if (errs2.Count > 0) throw new EconomyR3.ER3Exception("r2_rec config invalid after R61: " + string.Join("; ", errs2.ToArray()));
             return config;
         }
     }
@@ -83,6 +87,23 @@ public static class EconomyR3Mode
             BuildingDatabase source = Resources.Load<BuildingDatabase>("EconomyR3/BuildingDatabaseR3");
             if (source == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/BuildingDatabaseR3.asset");
             database = WatercolorBuildingMap.ApplyDatabase(source);
+            if (database == source)
+            {
+                var clone = ScriptableObject.CreateInstance<BuildingDatabase>();
+                clone.name = source.name + "_R61Runtime";
+                clone.hideFlags = HideFlags.HideAndDontSave;
+                clone.allBuildings = new System.Collections.Generic.List<BuildingData>(source.allBuildings.Count);
+                foreach (var d in source.allBuildings)
+                {
+                    if (d == null) { clone.allBuildings.Add(null); continue; }
+                    var cd = UnityEngine.Object.Instantiate(d);
+                    cd.name = d.name;
+                    cd.hideFlags = HideFlags.HideAndDontSave;
+                    clone.allBuildings.Add(cd);
+                }
+                database = clone;
+            }
+            R61DecorationEconomy.ApplyToDatabase(database);
             return database;
         }
     }

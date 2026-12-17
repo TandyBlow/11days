@@ -34,6 +34,7 @@ namespace EconomyR3
         public string bid;
         public ER3BuildingDef d;
         public int x, y, w, h;
+        public int rot; // orientation bit for swap-footprint decorations
         public int state; // 0 construction, 1 open
         public double finish_at, paid;
         public double down_until = -1.0, restock_at = -1.0, moved_at = -1.0, shortage_t;
@@ -348,10 +349,16 @@ namespace EconomyR3
         }
 
         // ---------- can_place ----------
-        public bool CanPlace(string bid, int x, int y, int ignore_uid = -1)
+        public static void Footprint(ER3BuildingDef d, int rot, out int w, out int h)
+        {
+            if (d != null && d.swap_footprint && (rot & 1) == 1) { w = d.h; h = d.w; }
+            else { w = d != null ? d.w : 1; h = d != null ? d.h : 1; }
+        }
+
+        public bool CanPlace(string bid, int x, int y, int ignore_uid = -1, int rot = 0)
         {
             var d = config.byId[bid];
-            int bw = d.w, bh = d.h;
+            Footprint(d, rot, out int bw, out int bh);
             if (x < 0 || y < 0 || x + bw > w || y + bh > h) return false;
             if (d.limit > 0)
             {
@@ -391,13 +398,14 @@ namespace EconomyR3
 
         // ---------- place / demolish / move / crop / road ----------
         public ER3Building Place(string bid, int x, int y, bool free = false, string crop = null,
-            bool quiet = false, bool active = false, bool is_true = false)
+            bool quiet = false, bool active = false, bool is_true = false, int rot = 0)
         {
             var d = config.byId[bid];
             if (is_true && !TrueAllowed(bid)) return null;
             if (d.gift && !free) return null;
             if (!free && !Unlocked(bid)) return null;
-            if (!CanPlace(bid, x, y)) return null;
+            rot &= 1;
+            if (!CanPlace(bid, x, y, -1, rot)) return null;
             double cost = free ? 0.0 : UnitCost(bid, is_true).Value;
             if (!free && funds + EPS < cost) return null;
             int uid = next_uid++;
@@ -421,9 +429,10 @@ namespace EconomyR3
                 finish = t + bt;
             }
             if (bid == "farm" && crop == null) crop = string.IsNullOrEmpty(d.crop) ? "wheat" : d.crop;
+            Footprint(d, rot, out int fw, out int fh);
             var b = new ER3Building
             {
-                uid = uid, bid = bid, d = d, x = x, y = y, w = d.w, h = d.h,
+                uid = uid, bid = bid, d = d, x = x, y = y, w = fw, h = fh, rot = rot,
                 state = state, finish_at = finish, paid = cost, crop = crop,
                 is_gift = free, is_true = is_true, is_road = is_road,
             };
@@ -595,13 +604,16 @@ namespace EconomyR3
             return refund;
         }
 
-        public bool Move(int uid, int x, int y, bool quiet = false)
+        public bool Move(int uid, int x, int y, bool quiet = false, int rot = -1)
         {
-            if (!by_uid.TryGetValue(uid, out var b) || b.is_gift || (b.x == x && b.y == y)) return false;
-            if (!CanPlace(b.bid, x, y, uid)) return false;
+            if (!by_uid.TryGetValue(uid, out var b) || b.is_gift) return false;
+            int newRot = rot >= 0 ? (rot & 1) : b.rot;
+            Footprint(b.d, newRot, out int nw, out int nh);
+            if (b.x == x && b.y == y && b.rot == newRot && b.w == nw && b.h == nh) return false;
+            if (!CanPlace(b.bid, x, y, uid, newRot)) return false;
             if (b.is_road) UnregisterRoad(b);
             ClearCells(b);
-            b.x = x; b.y = y;
+            b.x = x; b.y = y; b.rot = newRot; b.w = nw; b.h = nh;
             SetCells(b, uid);
             if (b.is_road) RegisterRoad(b, uid);
             else if (b.d.cat == "commerce")
@@ -1340,7 +1352,8 @@ namespace EconomyR3
                     string crop = J.Str(a, "crop", null);
                     bool isTrue = J.Bool(a, "is_true");
                     bool free = J.Bool(a, "free");
-                    return Place(bid, J.Int(a, "x"), J.Int(a, "y"), free: free, crop: string.IsNullOrEmpty(crop) ? null : crop, is_true: isTrue) != null;
+                    int rot = J.Int(a, "rot");
+                    return Place(bid, J.Int(a, "x"), J.Int(a, "y"), free: free, crop: string.IsNullOrEmpty(crop) ? null : crop, is_true: isTrue, rot: rot) != null;
                 }
                 case "move":
                     return Move(J.Int(a, "uid"), J.Int(a, "x"), J.Int(a, "y"));

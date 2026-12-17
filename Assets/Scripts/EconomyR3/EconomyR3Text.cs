@@ -23,6 +23,7 @@ public static class EconomyR3Text
     public static string ListEffect(EconomyR3.ER3BuildingDef d)
     {
         if (d == null) return "";
+        if (R61DecorationEconomy.IsR61(d.id)) return R61DecorationEconomy.EffectText(d.id);
         switch (d.cat)
         {
             case "residence":
@@ -82,6 +83,7 @@ public static class EconomyR3Text
     // Day-10 defense compatibility label for the handoff snapshot.
     public static string DefenseIntegration(EconomyR3.ER3BuildingDef d)
     {
+        if (R61DecorationEconomy.IsR61(d.id)) return "decorative_not_combat";
         if (d.cat == "road") return "not_combat";
         if (d.id == "fountain") return "legacy_fountain_slow_aura";
         if (d.id == "heart_of_sea") return "legacy_heart_landmark";

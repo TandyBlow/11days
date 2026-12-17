@@ -91,6 +91,7 @@ namespace EconomyR3
         public double adj_res_income, adj_shop_price, bench_demand_bonus, lamp_night_sales;
         public double cap_bonus, island_income_bonus, ranch_bonus, ranch_cap, ranch_range;
         public bool ng_only, gift, no_life, shallow_ok, fast_build, move_no_downtime, restock_no_wait;
+        public bool swap_footprint, no_tower;
 
         public static ER3BuildingDef FromJson(Dictionary<string, object> d)
         {
@@ -172,6 +173,8 @@ namespace EconomyR3
             b.fast_build = J.Bool(d, "fast_build");
             b.move_no_downtime = J.Bool(d, "move_no_downtime");
             b.restock_no_wait = J.Bool(d, "restock_no_wait");
+            b.swap_footprint = J.Bool(d, "swap_footprint");
+            b.no_tower = J.Bool(d, "no_tower");
             b.tower_dur = J.Int(d, "tower_dur");
             b.tower_dmg = J.Int(d, "tower_dmg");
             b.tower_interval = J.Num(d, "tower_interval");
@@ -189,6 +192,7 @@ namespace EconomyR3
         public List<ER3CropDef> crops = new List<ER3CropDef>();
         public Dictionary<string, ER3CropDef> cropById = new Dictionary<string, ER3CropDef>();
         public List<ER3BuildingDef> buildings = new List<ER3BuildingDef>();
+        public List<ER3BuildingDef> decorations = new List<ER3BuildingDef>();
         public Dictionary<string, ER3BuildingDef> byId = new Dictionary<string, ER3BuildingDef>();
 
         public static ER3Config FromJson(string json)
@@ -230,7 +234,8 @@ namespace EconomyR3
             var errs = new List<string>();
             if (buildings.Count != 32) errs.Add("expected 32 buildings, got " + buildings.Count);
             if (cropById.Count != 4) errs.Add("expected 4 crops, got " + cropById.Count);
-            if (byId.Count != buildings.Count) errs.Add("duplicate building ids");
+            if (byId.Count != buildings.Count + decorations.Count) errs.Add("duplicate building ids");
+            if (decorations.Count != 0 && decorations.Count != 32) errs.Add("expected 32 decorations, got " + decorations.Count);
             if (crops.Count != cropById.Count) errs.Add("duplicate crop ids");
             foreach (var b in buildings)
             {
@@ -239,6 +244,16 @@ namespace EconomyR3
                 if (b.true_eligible != (b.cat == "residence" || b.cat == "commerce")) errs.Add(b.id + ": true_eligible mismatch");
                 if (!b.true_eligible && Math.Abs(b.cost_ng - b.cost) > 1e-9) errs.Add(b.id + ": non-eligible cost_ng changed");
                 if (b.true_eligible && Math.Abs(b.cost_ng - (int)(b.cost * rules.ng_mult + 0.5)) > 1e-9) errs.Add(b.id + ": cost_ng formula mismatch");
+            }
+            foreach (var b in decorations)
+            {
+                if (string.IsNullOrEmpty(b.id) || !b.id.StartsWith("r61_", StringComparison.Ordinal)) errs.Add((b.id ?? "") + ": decoration id must start r61_");
+                if (b.cat != "scenery") errs.Add(b.id + ": decoration cat must be scenery");
+                if (b.w <= 0 || b.h <= 0) errs.Add(b.id + ": bad footprint");
+                if (b.cost <= 0) errs.Add(b.id + ": bad cost");
+                if (b.day < 1) errs.Add(b.id + ": bad unlock day");
+                if (b.true_eligible) errs.Add(b.id + ": decoration true_eligible must be false");
+                if (b.no_tower && b.defense_range != 0) errs.Add(b.id + ": decoration defense_range must be 0");
             }
             return errs;
         }

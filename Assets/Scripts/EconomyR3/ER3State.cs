@@ -50,7 +50,7 @@ namespace EconomyR3
             {
                 blds.Add(new Dictionary<string, object>
                 {
-                    ["uid"] = b.uid, ["bid"] = b.bid, ["x"] = b.x, ["y"] = b.y,
+                    ["uid"] = b.uid, ["bid"] = b.bid, ["x"] = b.x, ["y"] = b.y, ["rot"] = b.rot,
                     ["state"] = b.state, ["finish_at"] = b.finish_at, ["paid"] = b.paid,
                     ["down_until"] = b.down_until, ["crop"] = b.crop,
                     ["next_yield"] = b.next_yield.HasValue ? (object)b.next_yield.Value : null,
@@ -229,10 +229,12 @@ namespace EconomyR3
                     if (bd == null) continue;
                     string bid = J.Str(bd, "bid");
                     var def = sim.config.byId[bid];
+                    int rot = J.Int(bd, "rot", 0) & 1;
+                    Footprint(def, rot, out int fw, out int fh);
                     var b = new ER3Building
                     {
-                        uid = J.Int(bd, "uid"), bid = bid, d = def,
-                        x = J.Int(bd, "x"), y = J.Int(bd, "y"), w = def.w, h = def.h,
+                        uid = J.Int(bd, "uid"), bid = bid, d = def, rot = rot,
+                        x = J.Int(bd, "x"), y = J.Int(bd, "y"), w = fw, h = fh,
                         paid = J.Num(bd, "paid"), state = J.Int(bd, "state", 1),
                         finish_at = J.Num(bd, "finish_at", sim.t), crop = J.Str(bd, "crop"),
                         is_gift = J.Bool(bd, "is_gift"), is_true = J.Bool(bd, "is_true"),

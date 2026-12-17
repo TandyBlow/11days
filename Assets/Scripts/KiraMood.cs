@@ -123,7 +123,7 @@ public static class KiraMood
             Notify(KiraSignal.HousingBuilt);
             return true;
         }
-        if (data.buildingType == BuildingType.Decoration)
+        if (data.buildingType == BuildingType.Decoration && !R61DecorationEconomy.IsR61(data.name))
         {
             Notify(KiraSignal.DefenseBuilt);
             return true;

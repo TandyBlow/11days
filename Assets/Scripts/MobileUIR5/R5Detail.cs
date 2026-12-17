@@ -646,6 +646,15 @@ namespace MobileUIR5
                     AddRow("effect", "实际增益", pub, false, null, false, R5Colors.DeepInk);
                     noteText = effectText;
                 }
+                else if (cat == "scenery" && R61DecorationEconomy.IsR61(bid))
+                {
+                    R61DecorationEconomy.Entry entry;
+                    string group = R61DecorationEconomy.TryGet(bid, out entry) && !string.IsNullOrEmpty(entry.group) ? entry.group : "";
+                    AddRow("decor", "类型", group + "装饰", false, null, false, R5Colors.DeepInk);
+                    AddRow("decor_note", "经营规则", "仅供摆放美化，不直接产生收入", false, null, false, R5Colors.DeepInk);
+                    AddRow("decor_temp", "数值状态", "临时经营配置（可后续调整）", false, null, false, R5Colors.DeepInk);
+                    noteText = effectText;
+                }
                 else if (cat == "scenery")
                 {
                     ER3BuildingDef def = R5Data.Engine.Def(bid);

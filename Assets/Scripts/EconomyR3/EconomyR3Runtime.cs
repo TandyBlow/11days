@@ -337,6 +337,11 @@ namespace EconomyR3
             }
             BindPlaced(inst, data, b.uid);
             ApplyPendingVisualState(inst, data, b.x, b.y);
+            if (b.d != null && b.d.swap_footprint)
+            {
+                R56Storefront store = inst.GetComponent<R56Storefront>();
+                if (store != null) store.SetState(b.rot);
+            }
             if (grid != null)
             {
                 FountainZone.RegisterOnGrid(grid, data, b.x, b.y, b.w, b.h, inst);
@@ -432,6 +437,11 @@ namespace EconomyR3
 
         public bool CanPlaceBuilding(BuildingData data, int x, int y, int ignoreUid = -1)
         {
+            return CanPlaceBuildingRot(data, x, y, 0, ignoreUid);
+        }
+
+        public bool CanPlaceBuildingRot(BuildingData data, int x, int y, int rot, int ignoreUid = -1)
+        {
             if (engine == null || data == null) return false;
             string bid = BaseId(data);
             bool isTrue = data.isTrueVersion;
@@ -441,7 +451,7 @@ namespace EconomyR3
                 if (!engine.TrueAllowed(bid)) return false;
             }
             else if (!engine.Unlocked(bid)) return false;
-            if (!engine.CanPlace(bid, x, y, ignoreUid)) return false;
+            if (!engine.CanPlace(bid, x, y, ignoreUid, rot)) return false;
             if (ignoreUid < 0)
             {
                 double cost = engine.UnitCost(bid, isTrue) ?? 0.0;
@@ -452,11 +462,16 @@ namespace EconomyR3
 
         public string DenyReason(BuildingData data, int x, int y, int ignoreUid = -1)
         {
+            return DenyReasonRot(data, x, y, 0, ignoreUid);
+        }
+
+        public string DenyReasonRot(BuildingData data, int x, int y, int rot, int ignoreUid = -1)
+        {
             if (engine == null || data == null) return "无法建造";
             string bid = BaseId(data);
             var def = engine.Def(bid);
             if (def == null) return "未知建筑";
-            int bw = def.w, bh = def.h;
+            ER3Engine.Footprint(def, rot, out int bw, out int bh);
             if (x < 0 || y < 0 || x + bw > engine.w || y + bh > engine.h) return "超出地图范围";
             if (bid != "fountain" && FountainZone.HitsInterior(x, y, bw, bh)) return FountainZone.DenyReason;
             if (def.limit > 0)
@@ -501,11 +516,11 @@ namespace EconomyR3
             return "无法建造";
         }
 
-        public int EnginePlace(BuildingData data, int x, int y)
+        public int EnginePlace(BuildingData data, int x, int y, int rot = 0)
         {
             if (engine == null || data == null) return -1;
             string bid = BaseId(data);
-            ER3Building b = engine.Place(bid, x, y, is_true: data.isTrueVersion);
+            ER3Building b = engine.Place(bid, x, y, is_true: data.isTrueVersion, rot: rot);
             if (b == null) return -1;
             engine.EnsureComputed();
             return b.uid;
@@ -515,8 +530,17 @@ namespace EconomyR3
         {
             int uid = UidFor(inst);
             if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b) || b.is_gift) return false;
-            if (b.x == x && b.y == y) return true;
-            return engine.CanPlace(b.bid, x, y, uid);
+            int rot = InstanceRotation(inst, b);
+            if (b.x == x && b.y == y && b.rot == rot) return true;
+            return engine.CanPlace(b.bid, x, y, uid, rot);
+        }
+
+        private static int InstanceRotation(BuildingInstance inst, ER3Building b)
+        {
+            R56Storefront store = inst != null ? inst.GetComponent<R56Storefront>() : null;
+            if (store != null) return store.Orientation;
+            R55Orientable orient = inst != null ? inst.GetComponent<R55Orientable>() : null;
+            return orient != null ? (orient.State & 1) : (b != null ? b.rot : 0);
         }
 
         public bool IsGift(BuildingInstance inst)
@@ -529,7 +553,10 @@ namespace EconomyR3
         {
             int uid = UidFor(inst);
             if (engine == null || uid < 0) return false;
-            bool ok = engine.Move(uid, x, y);
+            ER3Building b = null;
+            engine.by_uid.TryGetValue(uid, out b);
+            int rot = InstanceRotation(inst, b);
+            bool ok = engine.Move(uid, x, y, rot: rot);
             if (ok)
             {
                 engine.EnsureComputed();
@@ -757,7 +784,7 @@ namespace EconomyR3
                 var bd = new Dictionary<string, object>
                 {
                     ["uid"] = b.uid, ["bid"] = b.bid, ["name"] = b.d.name, ["is_true"] = b.is_true,
-                    ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["state"] = b.state,
+                    ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["rot"] = b.rot, ["state"] = b.state,
                     ["paid"] = b.paid, ["accessible"] = b.accessible,
                     ["pop"] = b.d.cat == "residence" ? (int)b.b.pop : 0,
                     ["income_per_min"] = Math.Round(b.b.income_ps * 60.0, 3),
@@ -844,6 +871,7 @@ namespace EconomyR3
 
         private static string LegacyRoleName(ER3Building b)
         {
+            if (b.d.no_tower) return "none";
             if (b.d.cat == "road") return "none";
             if (b.d.id == "fountain") return "Slow";
             if (b.d.id == "heart_of_sea") return "heart_landmark";
@@ -860,6 +888,7 @@ namespace EconomyR3
 
         private static bool LegacyNoTower(ER3Building b)
         {
+            if (b.d.no_tower) return true;
             if (b.d.cat == "road") return true;
             if (b.d.id == "fountain" || b.d.id == "heart_of_sea") return true;
             if (b.d.id == "well" || b.d.id == "clinic" || b.d.id == "bench"

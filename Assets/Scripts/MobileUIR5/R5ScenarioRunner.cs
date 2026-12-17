@@ -84,7 +84,8 @@ namespace MobileUIR5
         {
             int code = 0;
             bool keepEntryScene = scenario == "r5_full9" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
-                || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave";
+                || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave"
+                || scenario == "r61_formal_reload";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -117,6 +118,8 @@ namespace MobileUIR5
                 case "r6_daycycle": body = RunR6DayCycle(); break;
                 case "r61_check": body = RunR61Check(); break;
                 case "r61_place": body = RunR61Place(); break;
+                case "r61_formal": body = RunR61Formal(); break;
+                case "r61_formal_reload": body = RunR61FormalReload(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

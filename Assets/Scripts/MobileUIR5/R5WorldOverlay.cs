@@ -200,11 +200,13 @@ namespace MobileUIR5
 
         // -------- preview
 
-        public void ShowPlacementPreview(GridSystem grid, BuildingData data, Vector2Int cell, bool valid, bool roadMode, List<Vector2Int> roadCells, List<Vector2Int> roadInvalidCells, bool showEntrance)
+        public void ShowPlacementPreview(GridSystem grid, BuildingData data, Vector2Int cell, bool valid, bool roadMode, List<Vector2Int> roadCells, List<Vector2Int> roadInvalidCells, bool showEntrance, int footprintW = 0, int footprintH = 0)
         {
             staticMesh.Clear();
             if (grid == null || data == null) return;
             float u = ui.Meta.u;
+            int w = footprintW > 0 ? footprintW : data.width;
+            int h = footprintH > 0 ? footprintH : data.height;
             Color okLine = R5Colors.MintLine;
             Color badLine = R5Colors.Coral;
             Color okFill = new Color(0.56f, 0.95f, 0.72f, 0.20f);
@@ -220,14 +222,13 @@ namespace MobileUIR5
                     if (!seen.Add(rc)) continue;
                     bool cellOk = roadInvalidCells == null || !roadInvalidCells.Contains(rc);
                     Vector2 a, b, c, d;
-                    if (!CellQuad(grid, rc.x, rc.y, data.width, data.height, out a, out b, out c, out d)) continue;
+                    if (!CellQuad(grid, rc.x, rc.y, w, h, out a, out b, out c, out d)) continue;
                     staticMesh.AddQuad(a, b, c, d, cellOk ? okFill : badFill);
                     AddOutline(a, b, c, d, 3.5f * u, cellOk ? okLine : badLine);
                 }
                 return;
             }
 
-            int w = data.width, h = data.height;
             // grid around footprint (+-4 cells), only buildable / inside bounds
             int gx0 = Mathf.Max(0, cell.x - 4), gy0 = Mathf.Max(0, cell.y - 4);
             int gx1 = Mathf.Min(grid.width - 1, cell.x + w + 3), gy1 = Mathf.Min(grid.height - 1, cell.y + h + 3);

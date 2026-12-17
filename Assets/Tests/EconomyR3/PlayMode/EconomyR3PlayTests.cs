@@ -110,7 +110,8 @@ public class EconomyR3PlayTests
         Assert.AreEqual(0, rt.mapMismatches, "real map vs live grid");
         Assert.AreEqual("0ea767c63fd0", rt.map.terrainHash);
         Assert.AreEqual(32, rt.config.buildings.Count);
-        Assert.AreEqual(32, EconomyR3Mode.Database.allBuildings.Count);
+        Assert.AreEqual(32, rt.config.decorations.Count);
+        Assert.AreEqual(64, EconomyR3Mode.Database.allBuildings.Count);
         Assert.IsNotNull(rt.panel);
         float wait = 5f;
         while (wait > 0f && !rt.panel.IsBuilt) { wait -= Time.unscaledDeltaTime; yield return null; }
@@ -131,7 +132,9 @@ public class EconomyR3PlayTests
         Assert.IsTrue(J.Has(snap, "unlocked"));
 
         var list = EconomyR3Api.BuildableList();
-        Assert.AreEqual(31, list.Count, "buildable list excludes gift fountain");
+        Assert.AreEqual(63, list.Count, "buildable list excludes gift fountain (31 base + 32 R61 decorations)");
+        Assert.IsTrue(list.Select(J.Obj).Any(r => J.Str(r, "id") == "r61_rose_arch" && J.Int(r, "unlock_day") == 2 && J.Num(r, "cost") == 80));
+        Assert.IsFalse(list.Select(J.Obj).Any(r => J.Str(r, "id") == "r61_tower"));
         var ids = new HashSet<string>();
         foreach (var o in list)
         {

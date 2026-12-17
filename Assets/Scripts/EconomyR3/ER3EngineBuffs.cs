@@ -100,7 +100,9 @@ namespace EconomyR3
                 if ((b.d.cat == "scenery" && b.bid != "fountain" && b.bid != "heart_of_sea")
                     || b.bid == "fountain" || b.bid == "heart_of_sea")
                 {
-                    scn_sources.Add((b, b.d.scenery_value, b.d.radius * rad_mult));
+                    // R61 decorations keep zero scenery values and must not alter base diversity/courtyard rules.
+                    if (b.bid == "fountain" || b.bid == "heart_of_sea" || b.d.scenery_value > 0 || b.d.radius > 0)
+                        scn_sources.Add((b, b.d.scenery_value, b.d.radius * rad_mult));
                 }
                 else if (b.bid == "orchard")
                 {
@@ -648,7 +650,7 @@ namespace EconomyR3
             var towers = new List<ER3Building>();
             foreach (var b in buildings)
             {
-                if (b.state != 1 || b.d.cat == "road") continue;
+                if (b.state != 1 || b.d.cat == "road" || b.d.no_tower) continue;
                 if (b.bid == "fountain") towers.Add(b);
                 else if (ng)
                 {
@@ -691,7 +693,7 @@ namespace EconomyR3
             var facilities = new Dictionary<string, int>();
             foreach (var b in buildings)
             {
-                if (b.state == 1 && b.d.cat != "road")
+                if (b.state == 1 && b.d.cat != "road" && !b.d.no_tower)
                 {
                     facilities.TryGetValue(b.bid, out int c);
                     facilities[b.bid] = c + 1;

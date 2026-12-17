@@ -114,6 +114,8 @@ namespace EconomyR3
             var l = new List<string>();
             foreach (var d in e.config.buildings)
                 if (e.Unlocked(d.id) && !d.gift) l.Add(d.id);
+            foreach (var d in e.config.decorations)
+                if (e.Unlocked(d.id) && !d.gift) l.Add(d.id);
             return l;
         }
 
@@ -130,25 +132,28 @@ namespace EconomyR3
             var e = Engine;
             var l = new List<object>();
             if (e == null) return l;
-            foreach (var d in e.config.buildings)
-            {
-                if (d.gift) continue;
-                bool unlocked = e.Unlocked(d.id);
-                double? trueCost = e.TrueAllowed(d.id) ? e.UnitCost(d.id, true) : null;
-                l.Add(new Dictionary<string, object>
-                {
-                    ["id"] = d.id, ["name"] = d.name, ["cat"] = d.cat, ["w"] = d.w, ["h"] = d.h,
-                    ["cost"] = d.cost, ["cost_true"] = trueCost,
-                    ["unlock_day"] = d.day, ["ng_only"] = d.ng_only,
-                    ["unlocked"] = unlocked,
-                    ["lock_reason"] = unlocked ? null : LockReason(d, e.ng),
-                    ["affordable"] = unlocked && e.funds + ER3Engine.EPS >= d.cost,
-                    ["true_affordable"] = trueCost.HasValue && e.funds + ER3Engine.EPS >= trueCost.Value,
-                    ["true_eligible"] = d.true_eligible,
-                    ["effect_text"] = EconomyR3Text.ListEffect(d),
-                });
-            }
+            foreach (var d in e.config.buildings) AddBuildableRow(l, e, d);
+            foreach (var d in e.config.decorations) AddBuildableRow(l, e, d);
             return l;
+        }
+
+        static void AddBuildableRow(List<object> l, ER3Engine e, ER3BuildingDef d)
+        {
+            if (d.gift) return;
+            bool unlocked = e.Unlocked(d.id);
+            double? trueCost = e.TrueAllowed(d.id) ? e.UnitCost(d.id, true) : null;
+            l.Add(new Dictionary<string, object>
+            {
+                ["id"] = d.id, ["name"] = d.name, ["cat"] = d.cat, ["w"] = d.w, ["h"] = d.h,
+                ["cost"] = d.cost, ["cost_true"] = trueCost,
+                ["unlock_day"] = d.day, ["ng_only"] = d.ng_only,
+                ["unlocked"] = unlocked,
+                ["lock_reason"] = unlocked ? null : LockReason(d, e.ng),
+                ["affordable"] = unlocked && e.funds + ER3Engine.EPS >= d.cost,
+                ["true_affordable"] = trueCost.HasValue && e.funds + ER3Engine.EPS >= trueCost.Value,
+                ["true_eligible"] = d.true_eligible,
+                ["effect_text"] = EconomyR3Text.ListEffect(d),
+            });
         }
 
         public static List<object> WarningsObjects()

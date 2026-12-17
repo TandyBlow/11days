@@ -49,6 +49,19 @@ public class BuildManager : MonoBehaviour
     public bool CanRedo => redoStack.Count > 0;
     public bool CanClearIsland => grid != null && grid.GetAllPlacedObjects().Count > 0;
     public bool IsCarrying => carried != null;
+    private int PreviewState => previewOrientation + 2 * previewVariant;
+    public Vector2Int PreviewFootprint => selectedBuilding != null ? R56Storefront.Footprint(selectedBuilding, PreviewState) : Vector2Int.one;
+    public Vector2Int CarriedFootprint => carried != null && carried.instance != null
+        ? R56Storefront.FootprintOfInstance(carried.instance, carried.instance.GetBuildingData())
+        : Vector2Int.one;
+    private static int InstanceStoreState(BuildingInstance inst, BuildingData data)
+    {
+        if (inst == null) return 0;
+        R56Storefront store = inst.GetComponent<R56Storefront>();
+        if (store != null) return store.State;
+        R55Orientable orient = inst.GetComponent<R55Orientable>();
+        return orient != null ? orient.State : 0;
+    }
 
     private GameObject previewObject; // 用于存放半透明的预览建筑
     private Vector2Int previewPosition; // 预览建筑所在的网格坐标
@@ -379,10 +392,9 @@ public class BuildManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.V) && SelectedIsStorefront())
         {
             R56Storefront tmpl = SelectedStorefrontTemplate();
-            if (tmpl == null || !tmpl.R60Mode)
+            if (tmpl != null && tmpl.VariantCount > 1 && !tmpl.R60Mode)
             {
-                int vc = tmpl != null ? tmpl.VariantCount : 3;
-                previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+                previewVariant = (previewVariant + 1) % tmpl.VariantCount;
                 ApplyR56PreviewState();
             }
         }
@@ -424,14 +436,14 @@ public class BuildManager : MonoBehaviour
 
         grid.GetXY(ground, out int x, out int y);
         previewPosition = new Vector2Int(x, y);
-        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        Vector2Int fp = PreviewFootprint;
         bool inside = InsideGrid(x, y, fp.x, fp.y);
         if (inside && SelectedIsStorefront() && !previewManualOrientation && previewPosition != previewAutoCell)
         {
             previewAutoCell = previewPosition;
             int rec = RecommendR56Orientation(x, y);
             if (rec >= 0) previewOrientation = rec;
-            fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+            fp = PreviewFootprint;
             inside = InsideGrid(x, y, fp.x, fp.y);
         }
         if (previewObject == null) CreatePreview(x, y);
@@ -472,10 +484,10 @@ public class BuildManager : MonoBehaviour
     private bool CanBuildSelectedAt(int x, int y)
     {
         if (selectedBuilding == null) return false;
-        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        Vector2Int fp = PreviewFootprint;
         if (!InsideGrid(x, y, fp.x, fp.y)) return false;
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
-            return EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y);
+            return EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuildingRot(selectedBuilding, x, y, PreviewState);
         if (FountainZone.HitsInterior(x, y, fp.x, fp.y)) return false;
         if (!grid.CanBuildArea(x, y, fp.x, fp.y)) return false;
         if (FreeBuildMode.Active) return true;
@@ -636,7 +648,7 @@ public class BuildManager : MonoBehaviour
         int w = selectedBuilding.width;
         int h = selectedBuilding.height;
         bool r3 = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null;
-        bool areaOk = r3 ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y)
+        bool areaOk = r3 ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuildingRot(selectedBuilding, x, y, 0)
                          : (grid.CanBuildArea(x, y, w, h) && !FountainZone.HitsInterior(x, y, w, h));
         if (!InsideGrid(x, y, w, h) || !areaOk) return false;
         if (!FreeBuildMode.Active && !r3 && GameManager.Instance.money < GameManager.Instance.GetBuildCost(selectedBuilding)) return false;
@@ -875,7 +887,8 @@ public class BuildManager : MonoBehaviour
                             : (grid.CanBuildArea(tx, ty, fp.x, fp.y) && !FountainZone.HitsInterior(tx, ty, fp.x, fp.y)));
         PreviewCanBuild = valid;
         PreviewDenyReason = valid ? null : (r3
-            ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, tx, ty, EconomyR3.EconomyR3Runtime.Instance.UidFor(carried.instance))
+            ? EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(data, tx, ty,
+                InstanceStoreState(carried.instance, data), EconomyR3.EconomyR3Runtime.Instance.UidFor(carried.instance))
             : BuildDenyReasonFor(tx, ty, fp.x, fp.y));
         ApplyCarryTint(valid);
         UpdatePlacementHighlight(tx, ty, fp.x, fp.y);
@@ -914,13 +927,16 @@ public class BuildManager : MonoBehaviour
         if (carried == null) return;
         CarriedBuilding c = carried;
         BuildingData data = c.instance.GetBuildingData();
-        carried = null;
         Vector2Int target = c.targetCell;
-        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+            && !EconomyR3.EconomyR3Runtime.Instance.EngineMove(c.instance, target.x, target.y))
         {
-            if (!EconomyR3.EconomyR3Runtime.Instance.EngineMove(c.instance, target.x, target.y))
-                Debug.LogWarning("[R3] move rejected by engine: " + data.name + " -> " + target);
+            Debug.LogWarning("[R3] move rejected by engine: " + data.name + " -> " + target);
+            CancelCarryInternal(true);
+            ExitMoveMode();
+            return;
         }
+        carried = null;
         PushExistingUndoSnapshot(c.before);
         Vector2Int fp = R56Storefront.FootprintOfInstance(c.instance, data);
         c.instance.transform.position = grid.GetWorldPosition(target.x, target.y);
@@ -1329,9 +1345,9 @@ public class BuildManager : MonoBehaviour
             return;
         }
 
-        Vector2Int tapFp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        Vector2Int tapFp = PreviewFootprint;
         bool canBuild = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
-            ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuilding(selectedBuilding, x, y)
+            ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuildingRot(selectedBuilding, x, y, PreviewState)
             : (grid.CanBuildArea(x, y, tapFp.x, tapFp.y) && !FountainZone.HitsInterior(x, y, tapFp.x, tapFp.y));
         if (!canBuild)
         {
@@ -1383,7 +1399,7 @@ public class BuildManager : MonoBehaviour
         // 这个点就是 (startX, startY) 格子的左下角顶点
         Vector3 placementPosition = grid.GetWorldPosition(startX, startY);
 
-        Vector2Int zoneFp = R56Storefront.Footprint(placingBuilding, previewOrientation + 2 * previewVariant);
+        Vector2Int zoneFp = R56Storefront.Footprint(placingBuilding, PreviewState);
         if (FountainZone.HitsInterior(startX, startY, zoneFp.x, zoneFp.y))
         {
             AudioManager.PlaySfx("error", 0.8f);
@@ -1407,12 +1423,12 @@ public class BuildManager : MonoBehaviour
         int r3Uid = -1;
         if (r3)
         {
-            r3Uid = EconomyR3.EconomyR3Runtime.Instance.EnginePlace(placingBuilding, startX, startY);
+            r3Uid = EconomyR3.EconomyR3Runtime.Instance.EnginePlace(placingBuilding, startX, startY, PreviewState);
             if (r3Uid < 0)
             {
                 AudioManager.PlaySfx("error", 0.8f);
                 FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f,
-                    EconomyR3.EconomyR3Runtime.Instance.DenyReason(placingBuilding, startX, startY),
+                    EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(placingBuilding, startX, startY, PreviewState),
                     new Color(1f, 0.55f, 0.45f));
                 ExitBuildMode();
                 GameManager.Instance.RequestEnterNormalMode();
@@ -1458,7 +1474,7 @@ public class BuildManager : MonoBehaviour
         AudioManager.PlaySfx("build", 0.9f);
         FeedbackFx.Crystal(placementPosition + Vector3.up * 0.2f, new Color(0.9f, 0.82f, 0.64f, 0.9f), 9, 0.9f);
         FeedbackFx.Shake(0.022f, 0.12f);
-        Vector2Int placeFp = R56Storefront.Footprint(placingBuilding, previewOrientation + 2 * previewVariant);
+        Vector2Int placeFp = R56Storefront.Footprint(placingBuilding, PreviewState);
         FountainZone.RegisterOnGrid(grid, placingBuilding, startX, startY, placeFp.x, placeFp.y, buildingInstance);
         if (buildingInstance != null)
         {
@@ -2106,8 +2122,8 @@ public class BuildManager : MonoBehaviour
         BuildingData data = selectedBuilding;
         if (data == null) return "无法建造";
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
-            return EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, x, y);
-        Vector2Int fp = R56Storefront.Footprint(data, previewOrientation);
+            return EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(data, x, y, PreviewState);
+        Vector2Int fp = PreviewFootprint;
         return BuildDenyReasonFor(x, y, fp.x, fp.y);
     }
 
@@ -2116,8 +2132,8 @@ public class BuildManager : MonoBehaviour
         BuildingData data = selectedBuilding;
         if (data == null) return "无法建造";
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
-            return EconomyR3.EconomyR3Runtime.Instance.DenyReason(data, x, y);
-        Vector2Int fp = R56Storefront.Footprint(data, previewOrientation);
+            return EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(data, x, y, PreviewState);
+        Vector2Int fp = PreviewFootprint;
         return BuildDenyReasonFor(x, y, fp.x, fp.y);
     }
 
@@ -2189,7 +2205,7 @@ public class BuildManager : MonoBehaviour
     {
         if (selectedBuilding == null) return;
 
-        Vector2Int fp = R56Storefront.Footprint(selectedBuilding, previewOrientation);
+        Vector2Int fp = PreviewFootprint;
         if (Camera.main != null &&
             TryGetTargetCell(Camera.main.transform.position, out int cameraX, out int cameraY) &&
             grid.CanBuildArea(cameraX, cameraY, fp.x, fp.y) &&
@@ -2583,8 +2599,8 @@ public class BuildManager : MonoBehaviour
     {
         if (selectedBuilding == null || !SelectedIsStorefront()) return;
         R56Storefront tmpl = SelectedStorefrontTemplate();
-        int vc = tmpl != null ? tmpl.VariantCount : 3;
-        previewVariant = (previewVariant + 1) % Mathf.Max(1, vc);
+        if (tmpl == null || tmpl.VariantCount <= 1) return;
+        previewVariant = (previewVariant + 1) % tmpl.VariantCount;
         ApplyR56PreviewState();
     }
 

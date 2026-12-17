@@ -148,6 +148,7 @@ public class EconomyR3EditTests
         CollectionAssert.IsEmpty(cfg.Validate(), "config validate errors");
         Assert.AreEqual(32, cfg.buildings.Count, "building defs");
         Assert.AreEqual(31, cfg.buildings.Count(b => !b.gift), "buildable defs");
+        Assert.AreEqual(32, cfg.decorations.Count, "R61 decoration defs");
         Assert.AreEqual(4, cfg.crops.Count, "crops");
         Assert.AreEqual(16, cfg.buildings.Count(b => b.true_eligible), "true eligible");
         CollectionAssert.AreEquivalent(new[] { "wheat", "carrot", "tomato", "pumpkin" }, cfg.crops.Select(c => c.id).ToArray());
@@ -174,14 +175,135 @@ public class EconomyR3EditTests
         var cfg = EconomyR3Mode.Config;
         var db = EconomyR3Mode.Database;
         Assert.IsNotNull(db);
-        Assert.AreEqual(32, db.allBuildings.Count, "database entries");
-        foreach (var def in cfg.buildings)
+        Assert.AreEqual(64, db.allBuildings.Count, "database entries (32 base + 32 R61 decorations)");
+        foreach (var def in cfg.buildings.Concat(cfg.decorations))
         {
             var bd = db.allBuildings.FirstOrDefault(x => x != null && x.name == def.id);
             Assert.IsNotNull(bd, "missing BuildingData " + def.id);
             Assert.IsNotNull(bd.prefab, "missing prefab " + def.id);
             Assert.AreEqual(def.w, bd.width, def.id + " logical width");
             Assert.AreEqual(def.h, bd.height, def.id + " logical height");
+        }
+        var rawFence = Resources.Load<BuildingData>("R61/Buildings/r61_fence_white");
+        Assert.IsNotNull(rawFence);
+        Assert.AreEqual(0, rawFence.cost, "freebuild raw asset cost stays 0");
+        Assert.AreEqual(1, rawFence.unlockDay, "freebuild raw asset day stays 1");
+    }
+
+    [Test]
+    public void DecorationTempConfig_MatchesTableAndRotatesSaveRestore()
+    {
+        var cfg = EconomyR3Mode.Config;
+        Assert.AreEqual(80, cfg.byId["r61_rose_arch"].cost);
+        Assert.AreEqual(2, cfg.byId["r61_rose_arch"].day);
+        Assert.AreEqual(160, cfg.byId["r61_wisteria_trellis"].cost);
+        Assert.AreEqual(4, cfg.byId["r61_wisteria_trellis"].day);
+        Assert.AreEqual(10, cfg.byId["r61_fence_white"].cost);
+        Assert.AreEqual(1, cfg.byId["r61_fence_white"].day);
+        Assert.AreEqual(20, cfg.byId["r61_stone_wall"].cost);
+        Assert.AreEqual(2, cfg.byId["r61_stone_wall"].day);
+        Assert.AreEqual(380, cfg.byId["r61_koi_pool"].cost);
+        Assert.AreEqual(6, cfg.byId["r61_koi_pool"].day);
+        Assert.IsTrue(cfg.byId["r61_koi_pool"].swap_footprint);
+        Assert.IsTrue(cfg.byId["r61_koi_pool"].no_tower);
+        foreach (var d in cfg.decorations)
+        {
+            Assert.IsFalse(d.true_eligible);
+            Assert.IsFalse(cfg.byId.ContainsKey(d.id + "_True"));
+            Assert.AreEqual(0, EconomyR3Text.DefenseIntegration(d).StartsWith("pending") ? 1 : 0, d.id);
+            Assert.IsFalse(EconomyR3Text.ListEffect(d).Contains("景观 +0"));
+        }
+        var map = EconomyR3Mode.RealMap;
+        var e = new ER3Engine(map, cfg, playthrough: 1, init_fountain: true);
+        e.day = 6;
+        e.funds = 100000;
+        int fx = -1, fy = -1;
+        for (int y = 0; y < map.h && fx < 0; y++)
+            for (int x = 0; x < map.w; x++)
+                if (e.CanPlace("r61_koi_pool", x, y, -1, 0)) { fx = x; fy = y; break; }
+        Assert.GreaterOrEqual(fx, 0, "no legal 3x2 placement");
+        var placed = e.Place("r61_koi_pool", fx, fy, rot: 0);
+        Assert.IsNotNull(placed);
+        Assert.AreEqual(3, placed.w);
+        Assert.AreEqual(2, placed.h);
+        Assert.AreEqual(0, placed.rot);
+        var st = e.ExportState();
+        var restored = ER3Engine.FromState(st, cfg, map);
+        var rb = restored.by_uid[placed.uid];
+        Assert.AreEqual(3, rb.w);
+        Assert.AreEqual(2, rb.h);
+        Assert.AreEqual(0, rb.rot);
+        int tx = -1, ty = -1;
+        for (int y = 0; y < map.h && tx < 0; y++)
+            for (int x = 0; x < map.w; x++)
+                if (restored.CanPlace("r61_koi_pool", x, y, placed.uid, 1)) { tx = x; ty = y; break; }
+        Assert.GreaterOrEqual(tx, 0, "no legal rotated placement");
+        Assert.IsTrue(restored.Move(placed.uid, tx, ty, rot: 1), "rotate+move failed");
+        rb = restored.by_uid[placed.uid];
+        Assert.AreEqual(2, rb.w);
+        Assert.AreEqual(3, rb.h);
+        Assert.AreEqual(1, rb.rot);
+        Assert.AreEqual(placed.uid, restored.occ[(ty + 2) * map.w + tx + 1], "rotated footprint must occupy swapped cells");
+        var st2 = restored.ExportState();
+        var restored2 = ER3Engine.FromState(st2, cfg, map);
+        Assert.AreEqual(1, restored2.by_uid[placed.uid].rot);
+        Assert.AreEqual(2, restored2.by_uid[placed.uid].w);
+        Assert.AreEqual(3, restored2.by_uid[placed.uid].h);
+    }
+
+    [Test]
+    public void DecorationFountainFootprint_All32BoundaryInteriorAndRotated()
+    {
+        var cfg = EconomyR3Mode.Config;
+        var map = EconomyR3Mode.RealMap;
+        Assert.AreEqual(29, FountainZone.BoundaryCells.Length, "boundary cells");
+        Assert.AreEqual(21, FountainZone.InteriorCells.Length, "interior cells");
+        var e = new ER3Engine(map, cfg, playthrough: 1, init_fountain: true);
+        e.day = 6;
+        e.funds = 1000000;
+        foreach (var d in cfg.decorations)
+        {
+            for (int rot = 0; rot <= 1; rot++)
+            {
+                ER3Engine.Footprint(d, rot, out int w, out int h);
+                Vector2Int inner = FountainZone.InteriorCells[0];
+                Assert.IsTrue(FountainZone.HitsInterior(inner.x, inner.y, w, h), d.id + " rot" + rot + " must hit interior");
+                Assert.IsFalse(e.CanPlace(d.id, inner.x, inner.y, -1, rot), d.id + " rot" + rot + " interior must be denied");
+            }
+        }
+        var ones = cfg.decorations.Where(d => d.w == 1 && d.h == 1).ToList();
+        Assert.Greater(ones.Count, 0, "1x1 decorations");
+        foreach (var d in ones)
+        {
+            foreach (var cell in FountainZone.BoundaryCells)
+            {
+                Assert.IsFalse(FountainZone.HitsInterior(cell.x, cell.y, 1, 1), d.id + " boundary must not hit interior");
+                ER3Building placed = e.Place(d.id, cell.x, cell.y, rot: 0);
+                Assert.IsNotNull(placed, d.id + " must place on boundary " + cell.x + "," + cell.y);
+                e.Demolish(placed.uid, quiet: true);
+            }
+        }
+        foreach (var d in cfg.decorations.Where(x => x.swap_footprint))
+        {
+            ER3Engine.Footprint(d, 0, out int w0, out int h0);
+            ER3Engine.Footprint(d, 1, out int w1, out int h1);
+            bool found = false;
+            foreach (var inner in FountainZone.InteriorCells)
+            {
+                for (int oy = -h1; oy <= 1 && !found; oy++)
+                    for (int ox = -w1; ox <= 1 && !found; ox++)
+                    {
+                        int x = inner.x + ox, y = inner.y + oy;
+                        if (FountainZone.HitsInterior(x, y, w0, h0)) continue;
+                        if (!FountainZone.HitsInterior(x, y, w1, h1)) continue;
+                        if (e.CanPlace(d.id, x, y, -1, 0) && !e.CanPlace(d.id, x, y, -1, 1))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+            }
+            Assert.IsTrue(found, d.id + " rotated footprint must cross fountain boundary and be denied");
         }
     }
 
