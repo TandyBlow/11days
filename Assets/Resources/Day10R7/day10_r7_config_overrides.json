@@ -1,0 +1,19 @@
+{
+ "resident.exitResetPerWave": true,
+ "resident.exitBatchSize": 4,
+ "resident.stallRecomputeSeconds": 0.1,
+ "defense.flowerbed.range": 8.0,
+ "defense.angel.range": 7.5,
+ "shops.flower_shop.range": 10.0,
+ "shops.clock_shop.range": 8.0,
+ "shops.cafe.range": 8.0,
+ "defense.lamp.range": 9.0,
+ "defense.tree.range": 9.0,
+ "defense.lamp.maxTargets": 1,
+ "defense.flowerbed.interval": 3.0,
+ "defense.angel.interval": 5.0,
+ "defense.angel.shieldSeconds": 7.0,
+ "shops.flower_shop.interval": 3.0,
+ "waves.gapSeconds": 48,
+ "shops.bakery.heal": 0.5
+}

@@ -1,0 +1,74 @@
+{
+ "schema": "r7-day10core-source-1",
+ "source_lab": "D:/others/11days-day10-lab",
+ "source_commit": "561fbb5530b515dc0aebeeb57d411c7d21d74507",
+ "source_branch": "experiment/day10-a3",
+ "note": "Phase A.3 fixed copy; lab working tree / HEAD carries A4 experiments and is not used",
+ "core_files": {
+  "Assets/Scripts/Day10R7/Core/Config.cs": {
+   "sha256": "8554f72ca9ffa5d2c0cd3724e071edb37768d7d8c0bb6199c2869efef1ed4106",
+   "bytes": 20760
+  },
+  "Assets/Scripts/Day10R7/Core/Contribution.cs": {
+   "sha256": "0c36b6a925145ba7e2b62abc561186a8aba3b389c7f68d61c49b4f1160cd6909",
+   "bytes": 7202
+  },
+  "Assets/Scripts/Day10R7/Core/Json.cs": {
+   "sha256": "7bd341decb9f2ce382bf52187248fbc8317e78bdd1fd84a7a728757c705558e4",
+   "bytes": 11709
+  },
+  "Assets/Scripts/Day10R7/Core/Layout.cs": {
+   "sha256": "7bf10ec35fd7df1f9988cbe79b468891c9cc7c36f155af834965248e90f4e6f8",
+   "bytes": 25937
+  },
+  "Assets/Scripts/Day10R7/Core/Model.cs": {
+   "sha256": "9544d7bdf1e0891e1fae29a9f63415d0cf72daf9250eeb48a224617fc9cd7549",
+   "bytes": 20169
+  },
+  "Assets/Scripts/Day10R7/Core/SimModels.cs": {
+   "sha256": "b800c35eca6a54bf1da32e7ddf6b09e87a4f4d49ff10691993bc6885a4f62bfa",
+   "bytes": 7742
+  },
+  "Assets/Scripts/Day10R7/Core/Simulation.cs": {
+   "sha256": "9af3e003d3945bf525c50a083cf953d6cc16e76d20636b4054884034d0a0c36e",
+   "bytes": 32003
+  },
+  "Assets/Scripts/Day10R7/Core/Simulation.Export.cs": {
+   "sha256": "69be4564554d8bb09d661982610d33b68dc25e4f63a8a7ded9494e71212239cb",
+   "bytes": 34249
+  },
+  "Assets/Scripts/Day10R7/Core/Simulation.Flow.cs": {
+   "sha256": "f8064796a9f84c7a0a72572c832a93069db03dd286447666302206bbeabf950c",
+   "bytes": 49513
+  },
+  "Assets/Scripts/Day10R7/Core/Simulation.Marks.cs": {
+   "sha256": "da2a9e7656341bd555c65922de372f7b4d66472d13f5a8cc35b3b929aa910aba",
+   "bytes": 6633
+  },
+  "Assets/Scripts/Day10R7/Core/Simulation.Move.cs": {
+   "sha256": "9259aba62862a42903970ef1bcd55c5ff974bf4ee2dcf2ab7ed96906d6a62032",
+   "bytes": 23136
+  },
+  "Assets/Scripts/Day10R7/Core/SnapshotValidator.cs": {
+   "sha256": "d74232826fb26c8ff617f522d431658684285c39f1afd1c72483d9586eefe250",
+   "bytes": 4012
+  }
+ },
+ "config_files": {
+  "Assets/Resources/Day10R7/day10_r7_config.json": {
+   "sha256": "f28c51527c6171db638e44c8b8051ed30a2f4cd250d598381eb0a91110d4da28",
+   "bytes": 5575
+  },
+  "Assets/Resources/Day10R7/day10_r7_config_overrides.json": {
+   "sha256": "82a95cb5bd649a0845c4b4c09f3c3f4784d41c57f47694fc8e688cf91ea3b961",
+   "bytes": 542
+  }
+ },
+ "drive_config_crosscheck": {
+  "path": "G:\\我的云端硬盘\\11days-review\\Day10_R7_PhaseA3_20261217_1603\\config\\recommended.json",
+  "drive_sha256": "ba7ceceddfbac1f70ec3ba1a1c6b12966101f7418c5e4947f27300f8761b7259",
+  "git_sha256": "f28c51527c6171db638e44c8b8051ed30a2f4cd250d598381eb0a91110d4da28",
+  "raw_equal": false,
+  "json_equal": true
+ }
+}
