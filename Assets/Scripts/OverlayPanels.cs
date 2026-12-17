@@ -71,7 +71,22 @@ public static class OverlayPanels
                 AudioManager.SfxVolume, v);
         }, 560f);
 
-        UiKit.CreateButton(panel, "完成", new Vector2(300f, 88f), new Vector2(0f, -300f), () =>
+        Button reduceBtn = UiKit.CreateButton(panel, "", new Vector2(520f, 62f), new Vector2(0f, -236f), null, 30f);
+        TextMeshProUGUI reduceLabel = reduceBtn.GetComponentInChildren<TextMeshProUGUI>();
+        Action refreshReduce = () =>
+        {
+            if (reduceLabel != null)
+                reduceLabel.text = "闪回减少动态：" + (FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting ? "开" : "关");
+        };
+        refreshReduce();
+        reduceBtn.onClick.AddListener(() =>
+        {
+            FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting = !FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting;
+            AudioManager.PlaySfx("ui_click", 0.8f);
+            refreshReduce();
+        });
+
+        UiKit.CreateButton(panel, "完成", new Vector2(300f, 88f), new Vector2(0f, -322f), () =>
         {
             AudioManager.PlaySfx("ui_click", 0.8f);
             HideSettings();

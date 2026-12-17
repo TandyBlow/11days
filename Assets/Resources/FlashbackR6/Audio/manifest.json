@@ -1,0 +1,85 @@
+{
+  "schema": "flashback-r6-audio-1",
+  "sampleRate": 48000,
+  "generatedBy": "Tools/FlashbackR6/gen_audio.py",
+  "license": "project-owned procedural synthesis (no third-party samples)",
+  "clips": [
+    {
+      "file": "amb_cicada.wav",
+      "seconds": 7.5,
+      "rms": 0.0242,
+      "loop": true,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "amb_grass_wind.wav",
+      "seconds": 3.0,
+      "rms": 0.0501,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_pen_wood.wav",
+      "seconds": 2.4,
+      "rms": 0.0395,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_cloth.wav",
+      "seconds": 1.4,
+      "rms": 0.0326,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_window_knock.wav",
+      "seconds": 1.2,
+      "rms": 0.0436,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_pen_scratch.wav",
+      "seconds": 6.0,
+      "rms": 0.0322,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_pen_stop.wav",
+      "seconds": 0.6,
+      "rms": 0.021,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_door_hinge.wav",
+      "seconds": 1.5,
+      "rms": 0.0509,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_curtain.wav",
+      "seconds": 2.0,
+      "rms": 0.03,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_dry_leaves.wav",
+      "seconds": 2.2,
+      "rms": 0.0166,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    },
+    {
+      "file": "foley_fire_soft.wav",
+      "seconds": 2.8,
+      "rms": 0.0335,
+      "loop": false,
+      "source": "procedural (Tools/FlashbackR6/gen_audio.py)"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "shots": [
+    {
+      "day": 4,
+      "start": 0,
+      "seconds": 4,
+      "file": "Art/D04_01.png",
+      "title": "海湾",
+      "zoom": 1.035,
+      "pivotX": 0.5,
+      "soundAt": 0.4,
+      "sound": "海风吹过草尖",
+      "lines": []
+    },
+    {
+      "day": 4,
+      "start": 4,
+      "seconds": 4,
+      "file": "Art/D04_02.png",
+      "title": "偷写木牌",
+      "zoom": 1.04,
+      "pivotX": 0.46,
+      "soundAt": 0.12,
+      "sound": "笔尖划过木纹",
+      "lines": []
+    },
+    {
+      "day": 4,
+      "start": 8,
+      "seconds": 7,
+      "file": "Art/D04_03.png",
+      "title": "藏到身后",
+      "zoom": 1.02,
+      "pivotX": 0.62,
+      "soundAt": 0.05,
+      "sound": "衣料轻响",
+      "lines": [
+        {
+          "begin": 0.5,
+          "end": 2,
+          "text": "不许偷看！"
+        },
+        {
+          "begin": 2.6,
+          "end": 6.6,
+          "text": "等到那一天……我再告诉你。"
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "start": 0,
+      "seconds": 5,
+      "file": "Art/D06_01.png",
+      "title": "空巷",
+      "zoom": 1.05,
+      "pivotX": 0.78,
+      "soundAt": 0.6,
+      "sound": "远处一声木窗响",
+      "lines": []
+    },
+    {
+      "day": 6,
+      "start": 5,
+      "seconds": 6,
+      "file": "Art/D06_02.png",
+      "title": "窗前",
+      "zoom": 1.03,
+      "pivotX": 0.68,
+      "soundAt": 0.45,
+      "sound": "断续落笔",
+      "lines": []
+    },
+    {
+      "day": 6,
+      "start": 11,
+      "seconds": 4,
+      "file": "Art/D06_03.png",
+      "title": "墨迹",
+      "zoom": 1.0,
+      "pivotX": 0.5,
+      "soundAt": 0.2,
+      "sound": "笔声停下",
+      "lines": []
+    },
+    {
+      "day": 6,
+      "start": 15,
+      "seconds": 7,
+      "file": "Art/D06_04.png",
+      "title": "回头",
+      "zoom": 1.025,
+      "pivotX": 0.55,
+      "soundAt": 0.25,
+      "sound": "门轴轻响",
+      "lines": [
+        {
+          "begin": 0.8,
+          "end": 2.6,
+          "text": "不许偷……"
+        },
+        {
+          "begin": 3.7,
+          "end": 6.6,
+          "text": "……你回来啦。"
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "start": 0,
+      "seconds": 6,
+      "file": "Art/D08_01.png",
+      "title": "月下",
+      "zoom": 1.03,
+      "pivotX": 0.73,
+      "soundAt": 0.4,
+      "sound": "窗帘拂过窗框",
+      "lines": []
+    },
+    {
+      "day": 8,
+      "start": 6,
+      "seconds": 5,
+      "file": "Art/D08_02.png",
+      "title": "灰痕",
+      "zoom": 1.0,
+      "pivotX": 0.5,
+      "soundAt": 0.6,
+      "sound": "细碎干叶声",
+      "lines": []
+    },
+    {
+      "day": 8,
+      "start": 11,
+      "seconds": 5,
+      "file": "Art/D08_03.png",
+      "title": "微火",
+      "zoom": 1.0,
+      "pivotX": 0.5,
+      "soundAt": 0.4,
+      "sound": "短促轻柔的燃响",
+      "lines": []
+    },
+    {
+      "day": 8,
+      "start": 16,
+      "seconds": 7,
+      "file": "Art/D08_04.png",
+      "title": "决心",
+      "zoom": 1.025,
+      "pivotX": 0.63,
+      "soundAt": 0.1,
+      "sound": "海风渐弱",
+      "lines": [
+        {
+          "begin": 0.5,
+          "end": 3.3,
+          "text": "……原来，真的可以啊。"
+        },
+        {
+          "begin": 4.6,
+          "end": 6.6,
+          "text": "那就好。"
+        }
+      ]
+    },
+    {
+      "day": 8,
+      "start": 23,
+      "seconds": 5,
+      "file": "Art/D08_05.png",
+      "title": "空椅",
+      "zoom": 1.0,
+      "pivotX": 0.5,
+      "soundAt": 0.15,
+      "sound": "海浪回归",
+      "lines": []
+    }
+  ]
+}
