@@ -1462,6 +1462,12 @@ namespace MobileUIR5
                 "day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count);
 
             // ---- day 10 battle and ending
+            if (Day10R7.R7Day10Mode.UseR7)
+            {
+                yield return R7Full9BattleAndEnding(gm, r3, e, t0, battleDts, endingDts);
+            }
+            else
+            {
             float battleStart = Time.unscaledTime;
             bool sawFinale = false, battleShot = false, sawSnap = false;
             int maxSpawned = 0, maxMonsters = 0, minBuildings = int.MaxValue;
@@ -1570,6 +1576,7 @@ namespace MobileUIR5
             };
             f9Report["day9_buildings_start"] = day9StartBuildings;
             f9Report["day9_buildings_end"] = day9End;
+            }
 
             // ---- back to menu, continue, return to menu, NG+
             yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9FindComp("WaterlineMenuController") != null, 30f);
