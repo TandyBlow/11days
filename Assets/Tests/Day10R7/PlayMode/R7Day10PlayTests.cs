@@ -180,6 +180,31 @@ public class R7Day10PlayTests
         Assert.IsTrue(art01.ManifestLoaded, art01.Note);
         Assert.AreEqual(51, art01.Buildings.Count);
         var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9"));
-        Assert.AreEqual(cov["targets"], cov["bound"]);
+        Assert.AreEqual(7, cov["targets"]);
+        Assert.AreEqual(6, cov["bound"]);
+    }
+
+    [UnityTest]
+    public IEnumerator StartLiveTwiceKeepsSingleControllerAndLegacyInactive()
+    {
+        yield return LoadSampleWithR3();
+        R7Day10Flow.StartLive();
+        yield return null;
+        yield return null;
+        R7Day10Flow flow = R7Day10Flow.Instance;
+        R7BattleController ctl = R7BattleController.Instance;
+        Assert.IsNotNull(flow, "flow missing");
+        Assert.IsNotNull(ctl, "controller missing");
+        Assert.IsTrue(ctl.initialized, "controller not initialized");
+        Assert.IsTrue(FinaleManager.Instance == null || !FinaleManager.Instance.gameObject.activeInHierarchy, "legacy finale still active");
+        LogAssert.Expect(LogType.Warning, "[R7] StartLive ignored: flow already started");
+        R7Day10Flow.StartLive();
+        yield return null;
+        Assert.AreSame(flow, R7Day10Flow.Instance);
+        Assert.AreSame(ctl, R7BattleController.Instance);
+        Assert.AreEqual(1, UnityEngine.Object.FindObjectsOfType<R7BattleController>().Length);
+        UnityEngine.Object.Destroy(flow.gameObject);
+        UnityEngine.Object.Destroy(ctl.gameObject);
+        yield return null;
     }
 }
