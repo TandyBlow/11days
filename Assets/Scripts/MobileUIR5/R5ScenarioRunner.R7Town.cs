@@ -548,6 +548,17 @@ namespace MobileUIR5
             float cx = (float)J.Num(s, "cx", 50);
             float cy = (float)J.Num(s, "cy", 65);
             float ortho = (float)J.Num(s, "ortho", 6);
+            // dismiss Kira's story bubble like a player tapping/space so shots stay clean
+            KiraController kc = KiraController.Instance;
+            if (kc != null)
+            {
+                FieldInfo skipField = typeof(KiraController).GetField("skipBubble", BindingFlags.Instance | BindingFlags.NonPublic);
+                for (int i = 0; i < 4 && kc.SpeechBubbleVisible; i++)
+                {
+                    if (skipField != null) skipField.SetValue(kc, true);
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
+            }
             T7ApplyCamera(cx, cy, ortho);
             yield return null;
             yield return null;
