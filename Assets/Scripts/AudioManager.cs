@@ -624,6 +624,34 @@ public class AudioManager : MonoBehaviour
         SetFinaleAmbience();
     }
 
+    // R7.1 开场：先淡出音乐只留风浪，战斗接管时再进终局音乐与心跳
+    public static void BeginR71ColdAmbience()
+    {
+        if (Instance != null) Instance.BeginR71ColdAmbienceInternal();
+    }
+
+    private void BeginR71ColdAmbienceInternal()
+    {
+        musicFadeToken += 1f;
+        StartCoroutine(FadeOutMusic(2.2f));
+        seaLevel = 0.42f; birdLevel = 0f; windLevel = 0.78f;
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 2.2f));
+        StartCoroutine(FadeSource(ambienceBirds, 0f, 1.6f));
+        PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 2.4f);
+    }
+
+    public static void BeginR71BattleMusic()
+    {
+        if (Instance != null) Instance.BeginR71BattleMusicInternal();
+    }
+
+    private void BeginR71BattleMusicInternal()
+    {
+        PlayMusicInternal("music_finale_real", 1.6f);
+        SetFinaleAmbience();
+        BeginHeartbeatInternal();
+    }
+
     private void SetFinaleAmbience()
     {
         seaLevel = 0.4f;

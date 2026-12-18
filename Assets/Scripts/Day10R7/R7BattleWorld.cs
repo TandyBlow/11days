@@ -21,7 +21,8 @@ namespace Day10R7
             public string variant = "";
             public GameObject go;
             public SpriteRenderer sr;
-            public bool ghost, active;
+            public bool ghost, active, frontOfHouse;
+            public Vector3 fromW, toW;
             public string mode = "walk", dir = "SE";
             public double modeStart, modeEnd;
             public double windupStart, windupEnd;
@@ -37,9 +38,24 @@ namespace Day10R7
             public float fps = 12f, scale = 1f, thickness = 0.05f, radius = 0.5f;
             public double t0, t1, t2;
             public bool arrived, active, dead;
-            public Vector3 from, to;
+            public Vector3 from, to, v0;
             public Color color = Color.white;
             public int dbgKind;
+        }
+
+        class HouseView
+        {
+            public int index;
+            public D10.SnapshotBuilding b;
+            public string key = "", dir = "SE";
+            public bool hasVisual;
+            public Vector2 door;
+            public Vector3 anchor, doorWorld;
+            public int baseOrder;
+            public SpriteRenderer warnSr, openSr;
+            public bool infected, warnOn, openOn, emptyOn, ghostVisible = true, openPending, deferred;
+            public float showWarnAt = -1f, showOpenAt = -1f, showEmptyAt = -1f, forceOpenAt = -1f, warnShownAt = -1f, openShownAt = -1f;
+            public int seq;
         }
 
         class BuildingView
@@ -66,6 +82,7 @@ namespace Day10R7
 
         public R7Art02Library art;
         public R7BuildingArtLibrary buildingArt;
+        public R7Art01World worldArt;
         int WorldLayer;
         public R55FountainVisual fountainVisual;
         public int ActiveResidentViews => activeResCount;
@@ -85,8 +102,12 @@ namespace Day10R7
         D10.DestroySimulation sim;
         D10.Day10Config cfg;
         Vector3 p0, ex, ey;
-        Transform rootRes, rootFx, rootMarks, rootKira, rootBuildings;
+        Transform rootRes, rootFx, rootMarks, rootKira, rootBuildings, rootHouses;
         readonly Dictionary<int, BuildingView> buildingViews = new Dictionary<int, BuildingView>();
+        readonly Dictionary<int, HouseView> houseViews = new Dictionary<int, HouseView>();
+        readonly Dictionary<int, string> decoNames = new Dictionary<int, string>();
+        readonly Dictionary<int, float> decoFxAt = new Dictionary<int, float>();
+        readonly List<FxView> decoFxList = new List<FxView>();
         bool droppedOriginalsInBuild;
         readonly Dictionary<int, ResView> resViews = new Dictionary<int, ResView>();
         readonly Stack<ResView> resPool = new Stack<ResView>();
@@ -112,6 +133,17 @@ namespace Day10R7
         float lastEnvUpdate = -1f;
         Color baseCamBg;
         bool baseCamBgSet;
+        // R7.1 cold env (opening + battle)
+        bool coldMode;
+        float coldK;
+        Camera camRef;
+        Day1ColorGrade gradeRef;
+        Color coldSky0, coldSky1 = new Color(0.12f, 0.17f, 0.27f, 1f), coldSky2 = new Color(0.07f, 0.10f, 0.17f, 1f);
+        Color coldIsland0, coldIslandTgt, coldOcean0, coldOceanTgt;
+        SpriteRenderer coldIslandSr, coldOceanSr;
+        Color coldTint0, coldRim0, coldSunColor0;
+        float coldRimStr0, coldSunStr0, coldNight0, coldWin0, coldOn0, coldElev0;
+        Vector4 coldDir0, coldSunDir0;
 
         public void Initialize(R7BattleController c, D10.Snapshot s, D10.DestroySimulation m, D10.Day10Config k)
         {
@@ -121,26 +153,38 @@ namespace Day10R7
             if (!art.Loaded) Debug.LogWarning("[R7] Art02 manifest not loaded: " + art.LoadError);
             buildingArt = new R7BuildingArtLibrary();
             if (!buildingArt.ManifestLoaded) Debug.LogWarning("[R7] Art01 manifest not loaded: " + buildingArt.Note);
+            worldArt = new R7Art01World();
+            if (!worldArt.Loaded) Debug.LogWarning("[R7] Art01 world manifest not loaded: " + worldArt.LoadError);
             InitGrid();
             BuildSprites();
             rootBuildings = new GameObject("R7_Buildings").transform; rootBuildings.SetParent(transform, false);
+            rootHouses = new GameObject("R7_Houses").transform; rootHouses.SetParent(transform, false);
             rootRes = new GameObject("R7_Residents").transform; rootRes.SetParent(transform, false);
             rootFx = new GameObject("R7_Fx").transform; rootFx.SetParent(transform, false);
             rootMarks = new GameObject("R7_Marks").transform; rootMarks.SetParent(transform, false);
             rootKira = new GameObject("R7_Kira").transform; rootKira.SetParent(transform, false);
+            bool cold = ctrl != null && ctrl.openingRequested;
             var cam = Camera.main;
+            camRef = cam;
             if (cam != null)
             {
                 baseCamBg = cam.backgroundColor; baseCamBgSet = true;
-                var grade = cam.GetComponent<Day1ColorGrade>();
-                if (grade != null) grade.SetProfile(2);
+                gradeRef = cam.GetComponent<Day1ColorGrade>();
+                if (cold) CaptureColdEnv();
+                else if (gradeRef != null) gradeRef.SetProfile(2);
             }
-            if (AudioManager.Instance != null) AudioManager.Instance.BeginFinale();
+            if (AudioManager.Instance != null)
+            {
+                if (cold) AudioManager.BeginR71ColdAmbience();
+                else AudioManager.Instance.BeginFinale();
+            }
             EnsureFountainVisual();
             if (fountainVisual != null) { fountainVisual.SetFlow(1f); fountainVisual.SetPearlLight(1f); }
             BuildBuildingViews();
+            if (cold) { coldMode = true; SetCold(0f); }
             var cov = buildingArt.Coverage(snap);
-            Debug.Log("[R7] art01 manifest=" + buildingArt.ManifestLoaded + " assets=" + buildingArt.AssetsPresent + " targets=" + cov["targets"] + " bound=" + cov["bound"] + " unbound=" + cov["unbound"] + " views=" + buildingViews.Count);
+            Debug.Log("[R7] art01 manifest=" + buildingArt.ManifestLoaded + " assets=" + buildingArt.AssetsPresent + " targets=" + cov["targets"] + " bound=" + cov["bound"] + " unbound=" + cov["unbound"] + " views=" + buildingViews.Count
+                + " houses=" + houseViews.Count + " worldArt=" + (worldArt != null && worldArt.Loaded));
         }
 
         void InitGrid()
@@ -252,8 +296,248 @@ namespace Day10R7
                 go.SetActive(false);
                 if (string.IsNullOrEmpty(v.rid)) buildingArt.ReportMissing(string.IsNullOrEmpty(b.styleId) ? b.defId : b.styleId, "bind", v.dir);
                 buildingViews[bi] = v;
+                BuildHouseView(v, anchor);
             }
         }
+
+        void BuildHouseView(BuildingView v, Vector3 anchor)
+        {
+            if (!v.heart && v.b.kind != D10.BuildingKind.Residence) return;
+            if (worldArt == null || !worldArt.Loaded) return;
+            string key = R7Art01World.ResolveHouseKey(v.b);
+            if (string.IsNullOrEmpty(key) || !worldArt.HasHouse(key)) return;
+            string dir = R7Art01World.DirectionFor(v.b);
+            Vector2 door;
+            if (!worldArt.TryDoor(key, dir, out door)) return;
+            int baseOrder = -(int)((anchor.y - 0.1f) * 100f);
+            BuildingInstance inst = v.inst;
+            if (inst != null)
+            {
+                SpriteRenderer rootSr = inst.GetComponent<SpriteRenderer>();
+                if (rootSr != null && rootSr.sortingOrder != 0) baseOrder = rootSr.sortingOrder;
+            }
+            var hv = new HouseView { index = v.index, b = v.b, key = key, dir = dir, hasVisual = true, door = door, anchor = anchor, baseOrder = baseOrder };
+            float u = dir == "SW" ? 1f - door.x : door.x;
+            hv.doorWorld = anchor + new Vector3((u - 0.5f) * 2.4f, (door.y - 0.041666668f) * 2.4f, 0f);
+            var go = new GameObject("House_h" + v.index);
+            go.transform.SetParent(rootHouses, false);
+            go.transform.position = anchor;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+            var wgo = new GameObject("Warn");
+            wgo.transform.SetParent(go.transform, false);
+            wgo.transform.localPosition = Vector3.zero;
+            hv.warnSr = wgo.AddComponent<SpriteRenderer>();
+            hv.warnSr.sortingLayerID = WorldLayer;
+            hv.warnSr.sortingOrder = baseOrder + 1;
+            hv.warnSr.enabled = false;
+            var ogo = new GameObject("Open");
+            ogo.transform.SetParent(go.transform, false);
+            ogo.transform.localPosition = Vector3.zero;
+            hv.openSr = ogo.AddComponent<SpriteRenderer>();
+            hv.openSr.sortingLayerID = WorldLayer;
+            hv.openSr.sortingOrder = baseOrder + 2;
+            hv.openSr.enabled = false;
+            houseViews[v.index] = hv;
+        }
+
+        // ============================================================ R7.1 opening helpers
+
+        public bool CanPresentHouse(int house)
+        {
+            HouseView hv;
+            return houseViews.TryGetValue(house, out hv) && hv.hasVisual;
+        }
+
+        public bool GetHouseDoorWorld(int house, out Vector3 doorWorld, out Vector3 anchorWorld)
+        {
+            doorWorld = anchorWorld = Vector3.zero;
+            HouseView hv;
+            if (!houseViews.TryGetValue(house, out hv)) return false;
+            doorWorld = hv.doorWorld; anchorWorld = hv.anchor;
+            return true;
+        }
+
+        public void DeferHouseOpen(int house)
+        {
+            HouseView hv;
+            if (houseViews.TryGetValue(house, out hv)) hv.deferred = true;
+        }
+
+        public void RequestHouseWarn(int house, float delay)
+        {
+            HouseView hv;
+            if (!houseViews.TryGetValue(house, out hv)) return;
+            float at = Time.unscaledTime + Mathf.Max(0f, delay);
+            if (!hv.warnOn && (hv.showWarnAt < 0f || at < hv.showWarnAt)) hv.showWarnAt = at;
+        }
+
+        public void RequestHouseOpen(int house)
+        {
+            HouseView hv;
+            if (houseViews.TryGetValue(house, out hv)) hv.forceOpenAt = Time.unscaledTime;
+        }
+
+        public void FlushHouseSchedules()
+        {
+            float now = Time.unscaledTime;
+            foreach (var kv in houseViews)
+            {
+                HouseView hv = kv.Value;
+                if (hv.showWarnAt > 0f) hv.showWarnAt = now;
+                if (hv.showEmptyAt > 0f) hv.showEmptyAt = now;
+                hv.deferred = false;
+                if ((hv.warnOn || hv.infected) && !hv.openOn && !hv.emptyOn) hv.openPending = true;
+                hv.ghostVisible = true;
+            }
+        }
+
+        void SetHouseLayer(SpriteRenderer sr, HouseView hv, string state)
+        {
+            Sprite sp = worldArt != null ? worldArt.HouseSprite(hv.key, state, hv.dir) : null;
+            if (sp == null) { sr.enabled = false; return; }
+            sr.sprite = sp;
+            sr.enabled = true;
+        }
+
+        void ApplyHouseWarn(HouseView hv)
+        {
+            hv.warnOn = true; hv.warnShownAt = Time.unscaledTime; hv.showWarnAt = -1f;
+            SetHouseLayer(hv.warnSr, hv, "warn");
+            if (hv.openPending && !hv.deferred && Time.unscaledTime - hv.warnShownAt >= 0.9f) ApplyHouseOpen(hv);
+        }
+
+        void ApplyHouseOpen(HouseView hv)
+        {
+            hv.openPending = false; hv.deferred = false; hv.forceOpenAt = -1f;
+            hv.openOn = true; hv.openShownAt = Time.unscaledTime; hv.emptyOn = false;
+            if (hv.warnSr != null) hv.warnSr.enabled = false;
+            hv.warnOn = false;
+            SetHouseLayer(hv.openSr, hv, "open");
+            hv.ghostVisible = true;
+        }
+
+        void ApplyHouseEmpty(HouseView hv)
+        {
+            hv.emptyOn = true; hv.openOn = false; hv.openPending = false; hv.deferred = false; hv.showEmptyAt = -1f;
+            if (hv.openSr != null) hv.openSr.enabled = false;
+            SetHouseLayer(hv.warnSr, hv, "empty");
+            hv.warnOn = true; hv.ghostVisible = true;
+        }
+
+        void TickHouseViews()
+        {
+            if (houseViews.Count == 0) return;
+            float now = Time.unscaledTime;
+            foreach (var kv in houseViews)
+            {
+                HouseView hv = kv.Value;
+                if (!hv.hasVisual) continue;
+                if (hv.showWarnAt >= 0f && now >= hv.showWarnAt) ApplyHouseWarn(hv);
+                if (hv.forceOpenAt >= 0f && now >= hv.forceOpenAt)
+                {
+                    hv.forceOpenAt = -1f;
+                    if (!hv.warnOn) ApplyHouseWarn(hv);
+                    ApplyHouseOpen(hv);
+                }
+                if (hv.openPending && hv.warnOn && !hv.deferred && now - hv.warnShownAt >= 0.9f) ApplyHouseOpen(hv);
+                if (hv.showEmptyAt >= 0f && now >= hv.showEmptyAt) ApplyHouseEmpty(hv);
+                if (hv.warnSr != null && hv.warnSr.enabled && hv.warnShownAt >= 0f)
+                {
+                    float age = now - hv.warnShownAt;
+                    float a = hv.emptyOn ? 1f : Mathf.Clamp01(age / 0.35f);
+                    float pulse = hv.emptyOn ? 1f : 1f + 0.07f * Mathf.Sin(age * 5.2f) * Mathf.Clamp01((age - 0.35f) / 0.5f);
+                    hv.warnSr.color = new Color(pulse, pulse, pulse, a);
+                }
+                if (hv.openSr != null && hv.openSr.enabled && hv.openShownAt >= 0f)
+                {
+                    float a = Mathf.Clamp01((now - hv.openShownAt) / 0.3f);
+                    hv.openSr.color = new Color(1f, 1f, 1f, a);
+                }
+            }
+        }
+
+        // ---- deco awaken glow on real defense events
+        void TriggerDecoAwaken(int idx, bool shop = false)
+        {
+            if (idx < 0) return;
+            float now = Time.unscaledTime;
+            float last;
+            int fkey = shop ? idx + 100000 : idx;
+            if (decoFxAt.TryGetValue(fkey, out last) && now - last < 0.45f) return;
+            decoFxAt[fkey] = now;
+            Vector2 cell;
+            Vector3 anchor;
+            if (shop && shopPos.TryGetValue(idx, out cell)) anchor = C2W(cell);
+            else if (!shop && decoPos.TryGetValue(idx, out cell)) anchor = C2W(cell);
+            else if (idx < snap.buildings.Count) anchor = CellToWorld(snap.buildings[idx].x, snap.buildings[idx].y);
+            else return;
+            string name = null;
+            if (!shop) decoNames.TryGetValue(idx, out name);
+            double vt = sim != null ? sim.now : 0;
+            if (worldArt != null && !string.IsNullOrEmpty(name) && worldArt.HasDeco(name) && worldArt.DecoSprite(name, "awaken") != null)
+            {
+                var fx = SpawnFx(11, anchor, anchor, vt, vt + 1.1);
+                fx.clipA = name;
+                fx.dbgKind = -(int)((anchor.y - 0.1f) * 100f) + 3;
+            }
+            else
+            {
+                Vector3 w = decoPos.ContainsKey(idx) ? C2W(decoPos[idx]) : anchor + new Vector3(0f, 0.25f, 0f);
+                var ring = SpawnFx(6, w, w, vt, vt + 0.55);
+                ring.color = new Color(0.55f, 0.92f, 1f, 0.75f); ring.radius = 0.42f;
+                var flash = SpawnFx(6, w + new Vector3(0f, 0.12f, 0f), w + new Vector3(0f, 0.12f, 0f), vt, vt + 0.4);
+                flash.color = new Color(0.82f, 0.97f, 1f, 0.8f); flash.radius = 0.2f;
+            }
+        }
+
+        // ---- cold env (R7.1 opening -> battle)
+        void CaptureColdEnv()
+        {
+            coldSky0 = camRef != null ? camRef.backgroundColor : new Color(0.5f, 0.6f, 0.7f, 1f);
+            coldIslandSr = DayLighting.IslandSr;
+            if (coldIslandSr == null) { GameObject g = GameObject.Find("island_draw_1"); if (g != null) coldIslandSr = g.GetComponent<SpriteRenderer>(); }
+            coldOceanSr = DayLighting.OceanSr;
+            if (coldOceanSr == null) { GameObject g = GameObject.Find("OceanBackdrop"); if (g != null) coldOceanSr = g.GetComponent<SpriteRenderer>(); }
+            coldIsland0 = coldIslandSr != null ? coldIslandSr.color : Color.white;
+            coldOcean0 = coldOceanSr != null ? coldOceanSr.color : Color.white;
+            Color ib = DayLighting.IslandBaseColor;
+            Color ob = DayLighting.OceanBaseColor;
+            coldIslandTgt = new Color(ib.r * 0.54f, ib.g * 0.66f, ib.b * 0.90f, 1f);
+            coldOceanTgt = new Color(ob.r * 0.46f, ob.g * 0.58f, ob.b * 0.82f, 1f);
+            coldOn0 = Shader.GetGlobalFloat("_DayLightingOn");
+            coldTint0 = Shader.GetGlobalColor("_DayLightTint");
+            coldRim0 = Shader.GetGlobalColor("_DayRimColor");
+            coldRimStr0 = Shader.GetGlobalFloat("_DayRimStrength");
+            coldDir0 = Shader.GetGlobalVector("_DayLightDir");
+            coldSunDir0 = Shader.GetGlobalVector("_R41SunDir");
+            coldSunColor0 = Shader.GetGlobalColor("_R41SunColor");
+            coldSunStr0 = Shader.GetGlobalFloat("_R41SunStrength");
+            coldElev0 = Shader.GetGlobalFloat("_R41SunElev");
+            coldNight0 = Shader.GetGlobalFloat("_R41Night");
+            coldWin0 = WindowGlow.GlobalStrength;
+        }
+
+        public void SetCold(float k)
+        {
+            if (!coldMode) return;
+            coldK = Mathf.Clamp01(k);
+            if (gradeRef != null) gradeRef.SetCold(coldK);
+            Shader.SetGlobalFloat("_DayLightingOn", 1f);
+            Shader.SetGlobalColor("_DayLightTint", Color.Lerp(coldTint0, new Color(0.52f, 0.64f, 0.94f, 1f), coldK));
+            Shader.SetGlobalColor("_DayRimColor", Color.Lerp(coldRim0, new Color(0.52f, 0.72f, 1.00f, 1f), coldK));
+            Shader.SetGlobalFloat("_DayRimStrength", Mathf.Lerp(coldRimStr0, 0.18f, coldK));
+            Shader.SetGlobalVector("_DayLightDir", coldDir0);
+            Shader.SetGlobalFloat("_R41SunStrength", Mathf.Lerp(coldSunStr0, 0.18f, coldK));
+            Shader.SetGlobalColor("_R41SunColor", Color.Lerp(coldSunColor0, new Color(0.56f, 0.70f, 0.96f, 1f), coldK));
+            Shader.SetGlobalFloat("_R41Night", Mathf.Lerp(coldNight0, 0.70f, coldK));
+            WindowGlow.GlobalStrength = Mathf.Lerp(coldWin0, 0.45f, coldK);
+            if (coldIslandSr != null) coldIslandSr.color = Color.Lerp(coldIsland0, coldIslandTgt, coldK);
+            if (coldOceanSr != null) coldOceanSr.color = Color.Lerp(coldOcean0, coldOceanTgt, coldK);
+            if (camRef != null) camRef.backgroundColor = Color.Lerp(coldSky0, coldSky1, coldK);
+        }
+
+        public bool ColdMode => coldMode;
 
         int OverlayOrder(D10.SnapshotBuilding b)
         {
@@ -475,15 +759,30 @@ namespace Day10R7
             int house = D10.Json.Int(e, "house", -1);
             string state = D10.Json.Str(e, "state", "");
             if (house < 0 || house >= snap.buildings.Count) return;
-            Vector2 c = HouseCenterCell(house);
+            HouseView hv;
+            bool hasHv = houseViews.TryGetValue(house, out hv) && hv.hasVisual;
             if (state == "infected")
             {
-                int fid = nextFxId++;
-                FxView fx = AcquireFx(fid);
-                fx.kind = 3; fx.clipA = R7Art02Library.FxId("ash_drift"); fx.dbgKind = 9;
-                fx.t0 = t; fx.t1 = 99999; fx.scale = 1f;
-                fx.from = C2W(c); fx.to = fx.from;
-                SetFxSprite(fx, fx.clipA, 0, new Color(1f, 1f, 1f, 0.75f));
+                if (hasHv)
+                {
+                    hv.infected = true;
+                    if (!hv.warnOn && hv.showWarnAt < 0f)
+                        hv.showWarnAt = Time.unscaledTime + 0.05f + 0.1f * (hv.index % 3);
+                }
+                Vector2 c = HouseCenterCell(house);
+                if (!(ctrl != null && ctrl.openingRequested) && t > 0.01)
+                {
+                    int fid = nextFxId++;
+                    FxView fx = AcquireFx(fid);
+                    fx.kind = 3; fx.clipA = R7Art02Library.FxId("ash_drift"); fx.dbgKind = 9;
+                    fx.t0 = t; fx.t1 = 99999; fx.scale = 1f;
+                    fx.from = C2W(c); fx.to = fx.from;
+                    SetFxSprite(fx, fx.clipA, 0, new Color(1f, 1f, 1f, 0.75f));
+                }
+            }
+            else if (state == "empty" && hasHv)
+            {
+                hv.showEmptyAt = Time.unscaledTime + 0.08f;
             }
         }
 
@@ -495,6 +794,8 @@ namespace Day10R7
             if (deco)
             {
                 decoPos[idx] = c; decoFamily[idx] = fam;
+                string name = D10.Json.Str(e, "id", "");
+                if (!string.IsNullOrEmpty(name)) decoNames[idx] = name;
                 if (D10.Json.Bool(e, "active", false)) decoAwakenCount++;
             }
             else
@@ -529,6 +830,11 @@ namespace Day10R7
             var fire = SpawnFx(3, c, c, t, t1 + 0.6);
             fire.clipA = R7Art02Library.FxId("firering_loop"); fire.scale = 0.5f; fire.dbgKind = 9;
             SetFxSprite(fire, fire.clipA, 0, new Color(1f, 0.9f, 0.7f, 0.9f));
+            if (worldArt != null && worldArt.KiraCast(0) != null)
+            {
+                var cast = SpawnFx(9, c, c, t, t1 + 0.15);
+                cast.radius = ring.radius;
+            }
         }
 
         ResView GetOrCreateRes(int id, int house)
@@ -544,7 +850,7 @@ namespace Day10R7
                 rv.sr.sortingLayerID = WorldLayer;
                 allRes.Add(rv);
             }
-            rv.id = id; rv.house = house; rv.active = true; rv.ghost = true;
+            rv.id = id; rv.house = house; rv.active = true; rv.ghost = true; rv.frontOfHouse = true;
             rv.charIdx = 1 + (int)(D10.DestroySimulation.HashU((uint)(id * 2654435761u + 17), 7) % 8u);
             rv.frameSeed = (id * 0.137f) % 1f;
             rv.mode = "onset"; rv.dir = (id & 1) == 0 ? "SE" : "SW";
@@ -569,15 +875,63 @@ namespace Day10R7
             }
         }
 
+        static string ScreenDir(Vector3 d)
+        {
+            if (Mathf.Abs(d.x) < 0.05f) return d.y >= 0f ? "NW" : "SE";
+            if (d.x > 0f) return d.y >= 0f ? "NE" : "SE";
+            return d.y >= 0f ? "NW" : "SW";
+        }
+
         void OnOnset(Dictionary<string, object> e, double t)
         {
             int id = D10.Json.Int(e, "id", -1), house = D10.Json.Int(e, "house", -1);
             if (id < 0) return;
             ResView rv = GetOrCreateRes(id, house);
-            rv.ghost = true; rv.mode = "onset"; rv.modeStart = t;
-            rv.modeEnd = D10.Json.Num(e, "t1", t + 0.5);
-            rv.dir = (id & 1) == 0 ? "SE" : "SW";
-            PositionRes(rv, C2W(HouseCenterCell(house)));
+            rv.ghost = true; rv.mode = "onset"; rv.modeStart = t; rv.modeEnd = D10.Json.Num(e, "t1", t + 0.5);
+            rv.frontOfHouse = true;
+            HouseView hv;
+            bool hasHv = houseViews.TryGetValue(house, out hv) && hv.hasVisual;
+            Vector3 doorW = hasHv ? hv.doorWorld : C2W(HouseCenterCell(house));
+            Vector2 cell = HouseCenterCell(house);
+            int seq = 0;
+            D10.Monster m = (id - 1 >= 0 && id - 1 < sim.monsters.Count) ? sim.monsters[id - 1] : null;
+            if (m != null)
+            {
+                seq = m.seqInHouse;
+                if (sim.L != null && m.houseSlot >= 0 && m.houseSlot < sim.L.houses.Count)
+                {
+                    int flat = sim.L.houses[m.houseSlot].entranceFlat;
+                    if (flat >= 0) cell = new Vector2((float)sim.L.X(flat) + 0.5f, (float)sim.L.Y(flat) + 0.5f);
+                }
+            }
+            Vector3 toW = C2W(cell);
+            // 同户多人共用入口格时做小幅错位，避免完全重叠
+            float off = ((seq % 5) - 2) * 0.085f;
+            toW += new Vector3(off * 0.9f, off * 0.35f, 0f);
+            rv.fromW = doorW; rv.toW = toW;
+            rv.dir = ScreenDir(toW - doorW);
+            if (hasHv)
+            {
+                if (hv.deferred) hv.openPending = true;
+                else if (hv.warnOn)
+                {
+                    if (Time.unscaledTime - hv.warnShownAt >= 0.9f) ApplyHouseOpen(hv);
+                    else hv.openPending = true;
+                }
+                else hv.openPending = true;
+            }
+            PositionRes(rv, doorW);
+            if (rv.go != null) rv.go.SetActive(hv == null || !hv.hasVisual || hv.ghostVisible);
+        }
+
+        void SpawnResAshDrift(ResView rv)
+        {
+            int fid = nextFxId++;
+            FxView fx = AcquireFx(fid);
+            fx.kind = 3; fx.clipA = R7Art02Library.FxId("ash_drift"); fx.dbgKind = 9;
+            fx.t0 = rv.modeStart; fx.t1 = rv.modeEnd + 0.2; fx.scale = 0.85f;
+            fx.from = rv.toW + new Vector3(0f, 0.1f, 0f); fx.to = fx.from;
+            SetFxSprite(fx, fx.clipA, 0, new Color(1f, 1f, 1f, 0.85f));
         }
 
         void OnAsh(Dictionary<string, object> e, double t)
@@ -585,7 +939,10 @@ namespace Day10R7
             int id = D10.Json.Int(e, "id", -1), house = D10.Json.Int(e, "house", -1);
             if (id < 0) return;
             ResView rv = GetOrCreateRes(id, house);
-            rv.ghost = true; rv.mode = "ash"; rv.modeStart = t; rv.modeEnd = t + 1e6;
+            bool wasAsh = rv.ghost && rv.mode == "ash";
+            rv.ghost = true; rv.mode = "ash"; rv.modeStart = t;
+            rv.modeEnd = D10.Json.Num(e, "t1", t + cfg.ashSeconds);
+            if (!wasAsh && rv.toW != Vector3.zero) SpawnResAshDrift(rv);
         }
 
         void OnSpawn(Dictionary<string, object> e, double t)
@@ -598,6 +955,13 @@ namespace Day10R7
             rv.variant = prof;
             rv.charIdx = CharFromVariant(prof, id);
             rv.ghost = false; rv.mode = "walk"; rv.modeStart = t; rv.modeEnd = t + 1e6;
+            rv.frontOfHouse = true;
+            HouseView hv;
+            if (houseViews.TryGetValue(house, out hv) && hv.hasVisual && !hv.ghostVisible)
+            {
+                hv.ghostVisible = true;
+                if (!hv.openOn) ApplyHouseOpen(hv);
+            }
             var pos = D10.Json.Arr(e.ContainsKey("pos") ? e["pos"] : null);
             Vector2 cell = pos != null && pos.Count >= 2
                 ? new Vector2((float)Convert.ToDouble(pos[0]), (float)Convert.ToDouble(pos[1]))
@@ -630,6 +994,7 @@ namespace Day10R7
             var tc = D10.Json.Arr(e.ContainsKey("toCell") ? e["toCell"] : null);
             if (fc != null && tc != null && fc.Count >= 2 && tc.Count >= 2)
                 rv.dir = DirFromDelta(Convert.ToDouble(tc[0]) - Convert.ToDouble(fc[0]), Convert.ToDouble(tc[1]) - Convert.ToDouble(fc[1]));
+            rv.frontOfHouse = false;
         }
 
         void OnWindup(Dictionary<string, object> e, double t)
@@ -639,6 +1004,7 @@ namespace Day10R7
             if (id < 0 || !resViews.TryGetValue(id, out rv)) return;
             rv.windupStart = t;
             rv.windupEnd = D10.Json.Num(e, "end", t + cfg.windupSeconds);
+            rv.frontOfHouse = true;
             var slot = D10.Json.Arr(e.ContainsKey("slot") ? e["slot"] : null);
             if (slot != null && slot.Count >= 2)
             {
@@ -678,6 +1044,23 @@ namespace Day10R7
             flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.5f;
             var ring = SpawnFx(6, C2W(hitCell), C2W(hitCell), t, t + 0.45f);
             ring.color = new Color(1f, 0.42f, 0.25f, 0.65f); ring.radius = 0.2f;
+            Vector3 hitW = C2W(hitCell);
+            var puff = SpawnFx(0, hitW + new Vector3(0f, 0.1f, 0f), hitW + new Vector3(0f, 0.1f, 0f), t + 0.02, t + 0.5f);
+            puff.clipA = R7Art02Library.FxId("dust_dissolve"); puff.scale = 0.55f;
+            puff.color = new Color(0.82f, 0.76f, 0.70f, 0.8f);
+            System.Random rng = new System.Random(bi * 131 + (int)(t * 97.0) + id * 17 + 5);
+            int debrisN = 7;
+            for (int di = 0; di < debrisN; di++)
+            {
+                var db = SpawnFx(10, hitW + new Vector3(0f, 0.2f, 0f), hitW, t, t + 0.5 + rng.NextDouble() * 0.2);
+                float ang = (float)(rng.NextDouble() * Mathf.PI) + 0.2f;
+                float spd = 0.35f + (float)rng.NextDouble() * 0.55f;
+                db.v0 = new Vector3(Mathf.Cos(ang) * spd, Mathf.Abs(Mathf.Sin(ang)) * spd + 0.35f, 0f);
+                db.scale = 0.022f + (float)rng.NextDouble() * 0.02f;
+                float shade = 0.55f + (float)rng.NextDouble() * 0.25f;
+                db.color = di % 2 == 0 ? new Color(0.62f * shade + 0.25f, 0.42f * shade + 0.16f, 0.32f * shade + 0.12f, 1f)
+                                       : new Color(0.86f, 0.80f, 0.72f, 1f);
+            }
             AddDebugLine(sc, bc, new Color(1f, 0.3f, 0.2f, 0.8f), t + 1.2);
             Sfx("monster_attack", 0.12f, 0.75f, 0.9f + (id % 3) * 0.06f);
         }
@@ -720,6 +1103,13 @@ namespace Day10R7
             double evDur = D10.Json.Num(e, "collapseSeconds", 0.6);
             float artDur = buildingArt != null && !string.IsNullOrEmpty(v.rid) ? buildingArt.CollapseDuration(v.rid) : 0f;
             float dur = Mathf.Clamp(artDur > 0.05f ? artDur : (float)evDur, 0.35f, 2.6f);
+            HouseView hv;
+            if (houseViews.TryGetValue(bi, out hv))
+            {
+                if (hv.warnSr != null) hv.warnSr.enabled = false;
+                if (hv.openSr != null) hv.openSr.enabled = false;
+                hv.ghostVisible = true;
+            }
             v.destroyed = true;
             v.collapseStart = t;
             v.collapseEnd = t + dur;
@@ -861,6 +1251,7 @@ namespace Day10R7
                 ? new Vector2((float)Convert.ToDouble(from[0]), (float)Convert.ToDouble(from[1]))
                 : (decoPos.ContainsKey(deco) ? decoPos[deco] : FountainCenterCell());
             Vector3 fw = C2W(fp);
+            TriggerDecoAwaken(deco);
             Sfx("tower_shoot", 0.12f, 0.5f, 1.1f);
             if (tos == null) return;
             foreach (object o in tos)
@@ -881,6 +1272,7 @@ namespace Day10R7
         void OnRoots(Dictionary<string, object> e, double t)
         {
             double t1 = D10.Json.Num(e, "t1", t + 3.0);
+            TriggerDecoAwaken(D10.Json.Int(e, "deco", -1));
             var tos = D10.Json.Arr(e.ContainsKey("to") ? e["to"] : null);
             if (tos == null) return;
             foreach (object o in tos)
@@ -899,6 +1291,7 @@ namespace Day10R7
 
         void OnLotus(Dictionary<string, object> e, double t)
         {
+            TriggerDecoAwaken(D10.Json.Int(e, "deco", -1));
             var tos = D10.Json.Arr(e.ContainsKey("to") ? e["to"] : null);
             if (tos == null) return;
             foreach (object o in tos)
@@ -916,6 +1309,7 @@ namespace Day10R7
 
         void OnShield(Dictionary<string, object> e, double t)
         {
+            TriggerDecoAwaken(D10.Json.Int(e, "deco", -1));
             double t1 = D10.Json.Num(e, "t1", t + 5.0);
             double range = D10.Json.Num(e, "range", 7.5);
             double x = D10.Json.Num(e, "x", 0), y = D10.Json.Num(e, "y", 0);
@@ -934,6 +1328,7 @@ namespace Day10R7
 
         void OnShop(Dictionary<string, object> e, double t)
         {
+            TriggerDecoAwaken(D10.Json.Int(e, "shop", -1), true);
             string support = D10.Json.Str(e, "support", "");
             double t1 = D10.Json.Num(e, "t1", t + 0.8);
             var from = D10.Json.Arr(e.ContainsKey("from") ? e["from"] : null);
@@ -1075,6 +1470,7 @@ namespace Day10R7
         public void Tick(double viewTime, double simNow, bool running, float speed, int events)
         {
             EnsureFountainVisual();
+            TickHouseViews();
             TickBuildingViews(viewTime);
             TickResidents(viewTime, simNow, running);
             TickKira(viewTime);
@@ -1106,7 +1502,13 @@ namespace Day10R7
             if (sp == null) return;
             rv.sr.sprite = sp;
             rv.sr.color = Color.white;
-            rv.sr.sortingOrder = -(int)(rv.sr.bounds.min.y * 100f) + 6;
+            int ord = -(int)(rv.sr.bounds.min.y * 100f) + 6;
+            if (rv.frontOfHouse && rv.house >= 0)
+            {
+                HouseView hv;
+                if (houseViews.TryGetValue(rv.house, out hv) && hv.hasVisual) ord = Mathf.Max(ord, hv.baseOrder + 3);
+            }
+            rv.sr.sortingOrder = ord;
         }
 
         void SetResTint(ResView rv, Color c) { rv.sr.color = c; }
@@ -1119,27 +1521,55 @@ namespace Day10R7
                 if (!rv.active) continue;
                 if (rv.ghost)
                 {
-                    Vector3 gw = C2W(HouseCenterCell(rv.house));
-                    PositionRes(rv, gw);
+                    HouseView hvg;
+                    bool hasHvg = houseViews.TryGetValue(rv.house, out hvg) && hvg.hasVisual;
+                    if (hasHvg && !hvg.ghostVisible)
+                    {
+                        if (rv.go.activeSelf) rv.go.SetActive(false);
+                        continue;
+                    }
+                    if (!rv.go.activeSelf) rv.go.SetActive(true);
                     if (rv.mode == "onset")
                     {
-                        int n = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "onset", rv.dir)));
                         double dur = Math.Max(0.05, rv.modeEnd - rv.modeStart);
                         float u = Mathf.Clamp01((float)((viewTime - rv.modeStart) / dur));
-                        ApplyResSprite(rv, "onset", rv.dir, Mathf.Min(n - 1, (int)(u * n)));
-                        SetResTint(rv, new Color(1f, 1f, 1f, 0.85f));
+                        float e = u * u * (3f - 2f * u);
+                        PositionRes(rv, Vector3.Lerp(rv.fromW, rv.toW, e));
+                        int n = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "walk", rv.dir)));
+                        int f = Mathf.Min(n - 1, Mathf.Max(0, (int)((viewTime - rv.modeStart) * 9.0)));
+                        ApplyResSprite(rv, "walk", rv.dir, f);
+                        SetResTint(rv, Color.white);
                         if (viewTime >= rv.modeEnd)
                         {
                             rv.mode = "ash"; rv.modeStart = rv.modeEnd;
-                            rv.modeEnd = rv.modeStart + 1e6;
+                            rv.modeEnd = rv.modeStart + Math.Max(0.1, cfg.ashSeconds);
+                            SpawnResAshDrift(rv);
                         }
                     }
                     else
                     {
-                        int n = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "ash", rv.dir == "SE" || rv.dir == "NE" ? "SE" : "SW")));
-                        int f = (int)((viewTime + rv.frameSeed) * 12.0) % n;
-                        ApplyResSprite(rv, "ash", rv.dir == "SE" || rv.dir == "NE" ? "SE" : "SW", f);
-                        SetResTint(rv, new Color(1f, 1f, 1f, 0.9f));
+                        PositionRes(rv, rv.toW);
+                        string gs = rv.dir == "SE" || rv.dir == "NE" ? "SE" : "SW";
+                        int nOn = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "onset", gs)));
+                        double clipDur = nOn / 12.0;
+                        double el = viewTime - rv.modeStart;
+                        if (el < clipDur)
+                        {
+                            int f = Mathf.Min(nOn - 1, Mathf.Max(0, (int)(el * 12.0)));
+                            ApplyResSprite(rv, "onset", gs, f);
+                        }
+                        else
+                        {
+                            int na = Mathf.Max(1, art.FrameCount(R7Art02Library.ResId(rv.charIdx, "ash", gs)));
+                            int f = (int)((viewTime + rv.frameSeed) * 12.0) % na;
+                            if (f < 0) f += na;
+                            ApplyResSprite(rv, "ash", gs, f);
+                        }
+                        SetResTint(rv, Color.white);
+                        if (viewTime >= rv.modeEnd)
+                        {
+                            rv.modeEnd = viewTime + 1e6;
+                        }
                     }
                     continue;
                 }
@@ -1487,6 +1917,57 @@ namespace Day10R7
                         if (viewTime >= fx.t1) remove = true;
                         break;
                     }
+                    case 9: // Kira cast ring (Art01 4 frames)
+                    {
+                        if (viewTime < fx.t0) { fx.go.SetActive(false); break; }
+                        fx.go.SetActive(true);
+                        fx.go.transform.position = fx.to;
+                        float p = Mathf.Clamp01((float)((viewTime - fx.t0) / Math.Max(0.05, fx.t1 - fx.t0)));
+                        Sprite sp = worldArt != null ? worldArt.KiraCast(Mathf.Min(3, (int)(p * 4f))) : null;
+                        if (sp != null) fx.sr.sprite = sp;
+                        float sc = fx.radius > 0f ? fx.radius * 2f / 1.024f : 1f;
+                        fx.go.transform.localScale = new Vector3(sc, sc, 1f);
+                        float alpha = Mathf.Clamp01(p * 8f) * Mathf.Clamp01((1f - p) * 4f);
+                        fx.sr.color = new Color(1f, 1f, 1f, alpha * 0.9f);
+                        fx.sr.sortingOrder = -(int)(fx.sr.bounds.min.y * 100f) + 12;
+                        if (viewTime >= fx.t1) remove = true;
+                        break;
+                    }
+                    case 10: // ballistic debris dot
+                    {
+                        float dt = (float)(viewTime - fx.t0);
+                        if (dt < 0f) { fx.go.SetActive(false); break; }
+                        fx.go.SetActive(true);
+                        float life = Mathf.Max(0.05f, (float)(fx.t1 - fx.t0));
+                        float px = dt / life;
+                        fx.go.transform.position = fx.from + fx.v0 * dt + new Vector3(0f, -4.6f * dt * dt, 0f);
+                        fx.go.transform.localScale = new Vector3(fx.scale, fx.scale, 1f);
+                        fx.go.transform.localRotation = Quaternion.Euler(0f, 0f, dt * 540f);
+                        fx.sr.sprite = dotSprite;
+                        fx.sr.color = new Color(fx.color.r, fx.color.g, fx.color.b, Mathf.Clamp01(1f - px * px));
+                        fx.sr.sortingOrder = -(int)((fx.from.y - 0.6f) * 100f) + 32;
+                        if (viewTime >= fx.t1) remove = true;
+                        break;
+                    }
+                    case 11: // Art01 deco awaken -> glow -> trigger
+                    {
+                        if (viewTime < fx.t0) { fx.go.SetActive(false); break; }
+                        fx.go.SetActive(true);
+                        double el = viewTime - fx.t0, dur = Math.Max(0.05, fx.t1 - fx.t0);
+                        string state; float alpha;
+                        if (el < dur * 0.3) { state = "awaken"; alpha = (float)(el / (dur * 0.3)); }
+                        else if (el < dur * 0.72) { state = "awaken_glow"; alpha = 1f; }
+                        else { state = "trigger"; alpha = Mathf.Clamp01((float)((dur - el) / (dur * 0.28))); }
+                        Sprite sp = worldArt != null ? worldArt.DecoSprite(fx.clipA, state) : null;
+                        if (sp == null && worldArt != null) sp = worldArt.DecoSprite(fx.clipA, "awaken");
+                        if (sp != null) fx.sr.sprite = sp;
+                        fx.go.transform.position = fx.to;
+                        fx.go.transform.localScale = Vector3.one;
+                        fx.sr.color = new Color(1f, 1f, 1f, alpha);
+                        fx.sr.sortingOrder = fx.dbgKind;
+                        if (viewTime >= fx.t1) remove = true;
+                        break;
+                    }
                 }
                 if (remove) fx.dead = true;
             }
@@ -1570,6 +2051,12 @@ namespace Day10R7
             lastEnvUpdate = (float)viewTime;
             Camera cam = Camera.main;
             if (cam == null) return;
+            if (coldMode)
+            {
+                float kc = Mathf.Clamp01((float)viewTime / 100f);
+                cam.backgroundColor = Color.Lerp(coldSky1, coldSky2, kc);
+                return;
+            }
             float k = Mathf.Clamp01((float)viewTime / 20f);
             Color skyAmber = new Color(0.32f, 0.26f, 0.30f, 1f);
             Color skyEmber = new Color(0.20f, 0.14f, 0.16f, 1f);
@@ -1594,6 +2081,23 @@ namespace Day10R7
             marks.Clear(); markSr.Clear();
             if (kiraGo != null) kiraGo.SetActive(false);
             if (fountainVisual != null) { fountainVisual.ClearOverrides(); }
+            if (coldMode)
+            {
+                Shader.SetGlobalFloat("_DayLightingOn", coldOn0);
+                Shader.SetGlobalColor("_DayLightTint", coldTint0);
+                Shader.SetGlobalColor("_DayRimColor", coldRim0);
+                Shader.SetGlobalFloat("_DayRimStrength", coldRimStr0);
+                Shader.SetGlobalVector("_DayLightDir", coldDir0);
+                Shader.SetGlobalVector("_R41SunDir", coldSunDir0);
+                Shader.SetGlobalColor("_R41SunColor", coldSunColor0);
+                Shader.SetGlobalFloat("_R41SunStrength", coldSunStr0);
+                Shader.SetGlobalFloat("_R41SunElev", coldElev0);
+                Shader.SetGlobalFloat("_R41Night", coldNight0);
+                WindowGlow.GlobalStrength = coldWin0;
+                if (coldIslandSr != null) coldIslandSr.color = coldIsland0;
+                if (coldOceanSr != null) coldOceanSr.color = coldOcean0;
+                coldMode = false;
+            }
             Camera cam = Camera.main;
             if (cam != null)
             {
@@ -1607,6 +2111,10 @@ namespace Day10R7
         {
             if (art != null) art.Dispose();
             if (buildingArt != null) buildingArt.Dispose();
+            if (worldArt != null) worldArt.Dispose();
+            for (int i = 0; i < decoFxList.Count; i++)
+                if (decoFxList[i] != null && decoFxList[i].go != null) Destroy(decoFxList[i].go);
+            if (rootHouses != null) Destroy(rootHouses.gameObject);
             if (dotTex != null) Destroy(dotTex);
             if (ringTex != null) Destroy(ringTex);
             if (whiteTex != null) Destroy(whiteTex);

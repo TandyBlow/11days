@@ -69,6 +69,21 @@ public class Day1ColorGrade : MonoBehaviour
         }
     }
 
+    // R7.1 第十日开场：从暖色 profile 0 插值到冷蓝夜色
+    public void SetCold(float k)
+    {
+        k = Mathf.Clamp01(k);
+        if (material == null) return;
+        material.SetFloat("_Saturation", Mathf.Lerp(1.00f, 0.86f, k));
+        material.SetFloat("_Contrast", Mathf.Lerp(0.995f, 1.13f, k));
+        material.SetFloat("_Lift", Mathf.Lerp(0.035f, 0f, k));
+        material.SetFloat("_Gain", Mathf.Lerp(1.045f, 0.84f, k));
+        material.SetFloat("_GreenScale", Mathf.Lerp(0.93f, 0.95f, k));
+        material.SetColor("_ShadowTint", Color.Lerp(new Color(0.95f, 0.97f, 1.04f, 1f), new Color(0.62f, 0.76f, 1.18f, 1f), k));
+        material.SetColor("_HighlightTint", Color.Lerp(new Color(1.06f, 1.02f, 0.93f, 1f), new Color(0.84f, 0.93f, 1.15f, 1f), k));
+        material.SetFloat("_Vignette", Mathf.Lerp(0.10f, 0.42f, k));
+    }
+
     private void OnRenderImage(RenderTexture source, RenderTexture destination)
     {
         if (material == null)

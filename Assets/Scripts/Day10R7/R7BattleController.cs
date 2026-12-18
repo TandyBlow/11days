@@ -23,6 +23,8 @@ namespace Day10R7
         public R7BattleWorld world;
         public R7Hud hud;
         public R7DebugOverlay debug;
+        public R7OpeningDirector opening;
+        public bool openingRequested;
         public bool paused;
         public float speed = 1f;
         public bool autoPauseEnabled = true;
@@ -90,6 +92,11 @@ namespace Day10R7
             world.Initialize(this, snap, sim, cfg);
             hud = gameObject.AddComponent<R7Hud>();
             hud.Initialize(this);
+            if (openingRequested)
+            {
+                opening = gameObject.AddComponent<R7OpeningDirector>();
+                opening.Initialize(this);
+            }
             if (R7DebugOverlay.ShouldCreate())
             {
                 debug = gameObject.AddComponent<R7DebugOverlay>();
@@ -104,9 +111,12 @@ namespace Day10R7
         public void SetPaused(bool p)
         {
             if (finished) return;
+            if (p && opening != null && opening.Active) return;
             paused = p;
             if (hud != null) hud.OnPauseChanged(p);
         }
+
+        bool OpeningActive => opening != null && opening.Active;
 
         public void TogglePause() { SetPaused(!paused); }
 
@@ -118,7 +128,7 @@ namespace Day10R7
 
         void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && autoPauseEnabled && initialized && !finished && !finalizing && !paused) SetPaused(true);
+            if (!hasFocus && autoPauseEnabled && initialized && !finished && !finalizing && !paused && !OpeningActive) SetPaused(true);
         }
 
         void Update()
@@ -132,6 +142,9 @@ namespace Day10R7
                 fpsWindowTime = 0f; fpsWindowFrames = 0;
             }
             if (!initialized) return;
+            if (OpeningActive) opening.Tick(udt);
+            bool openingNow = OpeningActive;
+            float oscale = openingNow ? opening.SimScale : 1f;
             if (!finished && !finalizing)
             {
                 if (!suspendPerf)
@@ -157,9 +170,9 @@ namespace Day10R7
                 }
                 battleRealSeconds += udt;
             }
-            if (autoPauseEnabled && !finished && !finalizing && !paused && !Application.isFocused)
+            if (autoPauseEnabled && !openingNow && !finished && !finalizing && !paused && !Application.isFocused)
                 SetPaused(true);
-            if (!finished && !finalizing && !paused)
+            if (!finished && !finalizing && !paused && !openingNow)
             {
                 if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.P)) TogglePause();
                 else if (Input.GetKeyDown(KeyCode.Alpha1)) SetSpeed(1f);
@@ -180,7 +193,7 @@ namespace Day10R7
             double viewTime = sim.now;
             if (!paused && !sim.ended)
             {
-                accum += udt * speed;
+                accum += udt * speed * oscale;
                 long steps = (long)Math.Floor(accum / sim.dt + 1e-9);
                 if (steps > 0)
                 {
@@ -192,7 +205,7 @@ namespace Day10R7
                 viewTime = sim.now;
             }
             if (sim.ended && !finalizing) BeginFinalize();
-            world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed, eventsSeen);
+            world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed * oscale, eventsSeen);
             hud.Tick();
             if (debug != null) debug.Tick();
         }
@@ -207,6 +220,7 @@ namespace Day10R7
                 {
                     world.HandleEvent(e);
                     hud.HandleEvent(e);
+                    if (opening != null) opening.HandleEvent(e);
                     if (debug != null) debug.HandleEvent(e);
                 }
                 catch (Exception ex)
@@ -219,6 +233,7 @@ namespace Day10R7
         void BeginFinalize()
         {
             finalizing = true;
+            if (opening != null) opening.ForceEnd();
             endingDelay = 1.0f;
             endViewTime = sim.now;
             endSimTime = sim.now;

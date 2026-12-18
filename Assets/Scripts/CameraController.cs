@@ -80,6 +80,21 @@ public class CameraController : MonoBehaviour
         }
     }
 
+    /// <summary>演出运镜期间检测玩家是否想手动接管镜头。</summary>
+    public bool ManualInputWanted()
+    {
+        if (Input.touchCount > 0) return true;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.S)
+            || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow)
+            || Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow)) return true;
+        if (Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f) return true;
+        if (Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2))
+        {
+            if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()) return true;
+        }
+        return false;
+    }
+
     /// <summary>短暂把镜头带向重要战况，不改缩放；玩家一操作就放弃。</summary>
     public void Nudge(Vector3 worldPoint, float strength = 0.5f, float duration = 0.5f)
     {

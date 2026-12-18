@@ -75,6 +75,32 @@ public static class R7BuildTool
         File.WriteAllText(Path.Combine(dir, name), line, new UTF8Encoding(false));
     }
 
+    static void CopyQuickSeed(string dir)
+    {
+        string root = Path.GetDirectoryName(Application.dataPath);
+        string src = Path.Combine(root, "_r7verify", "towns_r7", "B", "save_day9");
+        if (!Directory.Exists(src)) return;
+        string dst = Path.Combine(dir, "快速体验存档", "seed");
+        Directory.CreateDirectory(dst);
+        foreach (string n in new[] { "savegame.json", "savegame.json.bak" })
+            if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(dst, n), true);
+    }
+
+    // 快速体验：复制第九日存档到隔离目录后启动正式游戏
+    static void WriteQuickEntry(string dir, string exe)
+    {
+        string line = "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"SEED=%~dp0快速体验存档\\seed\"\r\n"
+            + "set \"PROF=%~dp0快速体验存档\\profile\"\r\n"
+            + "if not exist \"%SEED%\\savegame.json\" (\r\n  echo 缺少第九日存档种子\r\n  pause\r\n  exit /b 1\r\n)\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "copy /y \"%SEED%\\savegame.json\" \"%PROF%\\savegame.json\" >nul\r\n"
+            + "if exist \"%SEED%\\savegame.json.bak\" copy /y \"%SEED%\\savegame.json.bak\" \"%PROF%\\savegame.json.bak\" >nul\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n";
+        File.WriteAllText(Path.Combine(dir, "快速体验_第九日到第十日.bat"), line, new UTF8Encoding(false));
+    }
+
     static void WriteLaunchers(string dir, string exe)
     {
         WriteBat(dir, "启动R7正式游戏.bat", exe, "");
@@ -82,6 +108,8 @@ public static class R7BuildTool
         foreach (string[] f in Fixtures)
             WriteBat(dir, "快速进入第十日_" + f[0] + ".bat", exe, "-r7Town " + f[1]);
         WriteBat(dir, "启动R7调试审计.bat", exe, "-r7Town formal_natural_full9 -r7debug");
+        CopyQuickSeed(dir);
+        WriteQuickEntry(dir, exe);
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 }

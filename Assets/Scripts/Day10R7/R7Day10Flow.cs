@@ -22,6 +22,7 @@ namespace Day10R7
         public bool IsLive { get; private set; }
         public bool Begun { get; private set; }
         bool endingRoutineStarted;
+        bool openingRequested;
 
         public static void ResetStatics()
         {
@@ -40,6 +41,17 @@ namespace Day10R7
 
         public static void StartLive()
         {
+            StartLiveInternal(false);
+        }
+
+        // R7.1：从第九日结算连续进入，保留玩家镜头并播放开场演出
+        public static void StartLiveOpening()
+        {
+            StartLiveInternal(true);
+        }
+
+        static void StartLiveInternal(bool opening)
+        {
             if (Instance != null && Instance.Begun)
             {
                 Debug.LogWarning("[R7] StartLive ignored: flow already started");
@@ -50,6 +62,7 @@ namespace Day10R7
             R7FinaleStats.Clear();
             var go = new GameObject("[R7Day10Flow]");
             Instance = go.AddComponent<R7Day10Flow>();
+            Instance.openingRequested = opening;
             Instance.BeginLiveInternal();
         }
 
@@ -107,13 +120,14 @@ namespace Day10R7
 
             var battleGo = new GameObject("[R7Battle]");
             controller = battleGo.AddComponent<R7BattleController>();
+            controller.openingRequested = openingRequested;
             controller.Initialize(snap, cfg, descriptor, stats, autoPause);
             LastController = controller;
             if (!live && gm != null) gm.population = controller.sim.populationRequested;
             R7BattleController.Finished += OnBattleFinished;
-            StartCoroutine(IntroRoutine());
+            if (!openingRequested) StartCoroutine(IntroRoutine());
             Debug.Log("[R7] battle start snapshot=" + snap.id + " source=" + descriptor + " buildings=" + snap.buildings.Count
-                + " seed=" + cfg.seed + " ng=" + ng + " scheme=" + cfg.endingScheme + " live=" + live);
+                + " seed=" + cfg.seed + " ng=" + ng + " scheme=" + cfg.endingScheme + " live=" + live + " opening=" + openingRequested);
         }
 
         IEnumerator IntroRoutine()
@@ -293,6 +307,8 @@ namespace Day10R7
 
         public static void RequestReturnToMenu()
         {
+            if (LastController != null && LastController.world != null) LastController.world.CleanupForEnding();
+            if (LastController != null && LastController.hud != null) LastController.hud.HideForEnding();
             Time.timeScale = 1f;
             AudioManager.StopHeartbeat();
             SceneManager.LoadScene(ResolveMenuScene());

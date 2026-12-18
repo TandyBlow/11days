@@ -254,6 +254,16 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator DayTransitionCoroutine()
     {
+        // R7.1：第九日结束直接进入第十日开场演出，保留玩家镜头不做黑场
+        if (day == 9 && Day10R7.R7Day10Mode.UseR7 && !Day10R7.R7Day10Mode.LegacyRequested)
+        {
+            UpdateGameState(GameState.Transitioning);
+            day++;
+            if (worldRoot != null) worldRoot.gameObject.SetActive(true);
+            UpdateGameState(GameState.Finale);
+            Day10R7.R7Day10Flow.StartLiveOpening();
+            yield break;
+        }
         UpdateGameState(GameState.Transitioning);
         CameraController camController = Camera.main.GetComponent<CameraController>();
 

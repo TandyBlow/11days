@@ -46,6 +46,11 @@ public class DayLighting : MonoBehaviour
     private Color islandBase = Color.white;
     private Color oceanBase = Color.white;
     private bool groundFound;
+    // R7.1 开场冷色过渡读取原始底色
+    public static Color IslandBaseColor = Color.white;
+    public static Color OceanBaseColor = Color.white;
+    public static SpriteRenderer IslandSr { get; private set; }
+    public static SpriteRenderer OceanSr { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -128,12 +133,12 @@ public class DayLighting : MonoBehaviour
             if (islandGo != null)
             {
                 island = islandGo.GetComponent<SpriteRenderer>();
-                if (island != null) islandBase = island.color;
+                if (island != null) { islandBase = island.color; IslandBaseColor = islandBase; IslandSr = island; }
             }
             if (oceanGo != null)
             {
                 ocean = oceanGo.GetComponent<SpriteRenderer>();
-                if (ocean != null) oceanBase = ocean.color;
+                if (ocean != null) { oceanBase = ocean.color; OceanBaseColor = oceanBase; OceanSr = ocean; }
             }
             groundFound = island != null && ocean != null;
             if (!groundFound) return;
