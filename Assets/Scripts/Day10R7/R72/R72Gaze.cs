@@ -18,6 +18,13 @@ namespace Day10R7
         static readonly float[] CrowdBottomPx = { 13f, 14f, 16f, 13f, 12f, 12f };
         static readonly float[] CrowdContentH = { 691f, 685f, 694f, 687f, 694f, 682f };
         static readonly float[] CutContentH = { 692f, 687f, 692f, 679f, 683f, 678f };
+        // Visible alpha bounds of Crowd/01..06 (362x724, top-left origin) for dynamic island framing.
+        static readonly float[] CrowdMinX = { 13f, 38f, 49f, 31f, 41f, 25f };
+        static readonly float[] CrowdMaxX = { 307f, 315f, 317f, 328f, 319f, 324f };
+        static readonly float[] CrowdTopPx = { 20f, 25f, 14f, 24f, 18f, 30f };
+        static readonly float[] CrowdBotPx = { 710f, 709f, 707f, 710f, 711f, 711f };
+        const float CrowdTexH = 724f;
+        const float CrowdTexW = 362f;
 
         public Sprite[] crowd = new Sprite[6];
         public Sprite[] cuts = new Sprite[6];
@@ -64,6 +71,17 @@ namespace Day10R7
             Texture2D tex = Resources.Load<Texture2D>("Day10R7/R72/Gaze/Close/cut_0" + (i + 1));
             if (tex == null || tex.width != 512 || tex.height != 736) return null;
             return Sprite.Create(tex, new Rect(0, 0, 512, 736), new Vector2(256f / 512f, 4f / 736f), Ppu, 0, SpriteMeshType.FullRect);
+        }
+
+        // Visible content rect in unscaled sprite-local units (pivot-relative, y up, before flipX/rotation).
+        public bool CrowdContentLocalRect(int idx, out float minX, out float maxX, out float minY, out float maxY)
+        {
+            idx = Mathf.Clamp(idx, 0, 5);
+            minX = (CrowdMinX[idx] - CrowdFootX[idx]) / Ppu;
+            maxX = (CrowdMaxX[idx] - CrowdFootX[idx]) / Ppu;
+            maxY = ((CrowdTexH - CrowdTopPx[idx]) - CrowdBottomPx[idx]) / Ppu;
+            minY = ((CrowdTexH - CrowdBotPx[idx]) - CrowdBottomPx[idx]) / Ppu;
+            return true;
         }
 
         public float CrowdContentWorld(int idx) { return CrowdContentH[Mathf.Clamp(idx, 0, 5)] / Ppu; }

@@ -20,6 +20,10 @@ namespace Day10R7
         public float FreezeTime => freezeT;
         public float StreetTime => streetT;
         public int FocusCoveragePct => Mathf.RoundToInt(lockCov * 100f);
+        public string FocusState => focus >= 0 && layers.ContainsKey(focus) ? layers[focus].CurrentState : "";
+        public string FocusPendingState => focus >= 0 && layers.ContainsKey(focus) ? layers[focus].PendingState : "";
+        public int LayersTotal => layers.Count;
+        public int LayersR73Count => LayersR73;
 
         R7BattleController ctrl;
         R7BattleWorld world;
@@ -41,7 +45,7 @@ namespace Day10R7
         readonly List<R72GazeCrowd> gazeCrowd = new List<R72GazeCrowd>();
         readonly Dictionary<int, int> gazeType = new Dictionary<int, int>();
 
-        readonly Dictionary<int, R72HouseLayer> layers = new Dictionary<int, R72HouseLayer>();
+        readonly Dictionary<int, R73HouseLayer> layers = new Dictionary<int, R73HouseLayer>();
         readonly List<int> residences = new List<int>();
         readonly List<int> cutHouses = new List<int>();
         int focus = -1;
@@ -112,6 +116,13 @@ namespace Day10R7
         int gazeBakerFrame = -1, gazeCutShown = -1, islandShown, gazeCutTotal, gazeCrowdTotal;
         bool gazeTurnLogged, gazeFrontLogged, gazeIslandLogged, gazeTurnBackLogged, gazeTurnBackDone;
         bool kiraGazeHook;
+        // dynamic island gaze framing
+        const float GazeIslandMargin = 0.08f;
+        int islandFitCount;
+        float islandSize, islandCamX, islandCamY, islandAspect;
+        Vector4 islandBounds;
+        Vector4 islandPads; // left, right, top, bottom normalized screen fractions
+        bool islandAllInside;
         // report numbers
         string pushWhy = "", breakWhy = "", farBranch = "";
         int farHouse = -1;
@@ -198,30 +209,31 @@ namespace Day10R7
             {
                 R7BattleWorld.HouseInfo info;
                 if (!world.TryGetHouseInfo(h, out info)) continue;
-                var layer = new R72HouseLayer(art, h, info.key, info.dir, info.anchor, info.baseOrder, world.transform);
+                var layer = new R73HouseLayer(art, h, info.key, info.dir, info.anchor, info.baseOrder, world.transform);
                 if (layer.Valid)
                 {
                     layers[h] = layer;
                     world.MarkHouseR72(h);
+                    if (layer.IsR73) r73LayerCount++;
                 }
             }
-            R72HouseLayer fl = FocusLayer;
-            if (fl != null)
-            {
-                fl.SetRedWindows(false);
-                fl.SetDoor("closed", false);
-            }
+            R73HouseLayer fl = FocusLayer;
+            if (fl != null) fl.SetWarn(false);
             TownView(out exploreTownPos, out exploreTownSize);
             SetCam(exploreTownPos, exploreTownSize);
             ResetInputTracking();
             Debug.Log("[R72] sorting " + world.SortingSummary());
             Debug.Log("[R72] opening start snapshot=" + (snap != null ? snap.id : "?") + " seed=" + (ctrl.cfg != null ? ctrl.cfg.seed : 0)
-                + " focus=" + focus + " residences=" + residences.Count + " layers=" + layers.Count + " kiraBranch=" + kiraBranch + " autoSkip=" + autoSkipAt.ToString("0.##", CultureInfo.InvariantCulture));
+                + " focus=" + focus + " residences=" + residences.Count + " layers=" + layers.Count + " r73=" + r73LayerCount + " kiraBranch=" + kiraBranch + " autoSkip=" + autoSkipAt.ToString("0.##", CultureInfo.InvariantCulture));
         }
 
-        R72HouseLayer FocusLayer
+        int r73LayerCount;
+        int LayersR73 => r73LayerCount;
+        int LayersR72Fallback { get { int n = 0; foreach (var kv in layers) if (kv.Value != null && kv.Value.Valid && !kv.Value.IsR73) n++; return n; } }
+
+        R73HouseLayer FocusLayer
         {
-            get { R72HouseLayer l; return focus >= 0 && layers.TryGetValue(focus, out l) ? l : null; }
+            get { R73HouseLayer l; return focus >= 0 && layers.TryGetValue(focus, out l) ? l : null; }
         }
 
         void ApplyMidnight()
@@ -587,10 +599,8 @@ namespace Day10R7
             if (focus < 0) return new Rect(0, 0, 0.1f, 0.1f);
             R7BattleWorld.HouseInfo info;
             if (!world.TryGetHouseInfo(focus, out info)) return new Rect(0, 0, 0.1f, 0.1f);
-            R72Cal cal;
             Rect body;
-            if (R72Cal.TryGet(info.key, out cal)) body = R72Cal.BodyLocal(cal, info.dir == "SW");
-            else body = Rect.MinMaxRect(-0.8f, 0f, 0.8f, 1.4f);
+            if (!R73HouseLayer.BodyLocalRect(info.key, info.dir == "SW", out body)) body = Rect.MinMaxRect(-0.8f, 0f, 0.8f, 1.4f);
             return new Rect(info.anchor.x + body.xMin, info.anchor.y + body.yMin, body.width, body.height);
         }
 
@@ -611,17 +621,16 @@ namespace Day10R7
 
         void HouseEndpoint(R7BattleWorld.HouseInfo info, out Vector3 pos, out float size, out float cov, out bool fullBody)
         {
-            R72Cal cal;
             Vector3 p; float s; float c; bool fb;
-            if (!R72Cal.TryGet(info.key, out cal))
+            bool flip = info.dir == "SW";
+            Rect local;
+            if (!R73HouseLayer.BodyLocalRect(info.key, flip, out local))
             {
                 Rect b = Rect.MinMaxRect(info.anchor.x - 0.8f, info.anchor.y, info.anchor.x + 0.8f, info.anchor.y + 1.4f);
                 EndpointFor(b, out p, out s, out c, out fb);
                 pos = p; size = s; cov = c; fullBody = fb;
                 return;
             }
-            bool flip = info.dir == "SW";
-            Rect local = R72Cal.BodyLocal(cal, flip);
             Rect target = new Rect(info.anchor.x + local.xMin, info.anchor.y + local.yMin, local.width, local.height);
             float a = ViewAspect;
             float area = target.width * target.height;
@@ -734,8 +743,8 @@ namespace Day10R7
                 lockCov = endpointCov;
                 Phase = "freeze"; freezeT = 0f; phaseStart = clock;
                 if (focus >= 0) world.MarkHouseR72(focus);
-                R72HouseLayer fl = FocusLayer;
-                if (fl != null) { fl.SetRedWindows(false); fl.SetDoor("closed", false); }
+                R73HouseLayer fl = FocusLayer;
+                if (fl != null) fl.SetWarn(false);
                 Debug.Log("[R72] freeze start focus=" + focus + " cov=" + endpointCov.ToString("0.000", CultureInfo.InvariantCulture)
                     + " fullBody=" + endpointFullBody + " size=" + pushToSize.ToString("0.000", CultureInfo.InvariantCulture) + " t=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
             }
@@ -744,7 +753,7 @@ namespace Day10R7
         void TickFreeze(float dt)
         {
             freezeT += dt;
-            R72HouseLayer fl = FocusLayer;
+            R73HouseLayer fl = FocusLayer;
             if (!flag2 && freezeT >= 2f)
             {
                 flag2 = true; freezeMusicCutAt = freezeT;
@@ -755,21 +764,21 @@ namespace Day10R7
             if (!flag5 && freezeT >= 5f)
             {
                 flag5 = true; freezeRedAt = freezeT;
-                if (fl != null) { fl.SetRedWindows(true); fl.SetDoorGlow(true); }
+                if (fl != null) fl.SetWarn(true);
                 Debug.Log("[R72] freeze t=5 red windows t=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
             }
             if (!flag8 && freezeT >= 8f)
             {
                 flag8 = true; freezeKnock1At = freezeT;
                 audioLayer.PlayKnock(1);
-                if (fl != null) { fl.SetDoor("closed", true); fl.Shake(0.42f, 0.015f); fl.AnimateFlow("seep", 0.72f, 0.85f, true); }
+                if (fl != null) fl.Knock(1);
                 Debug.Log("[R72] knock1 t=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
             }
             if (!flag95 && freezeT >= 9.5f)
             {
                 flag95 = true; freezeKnock2At = freezeT;
                 audioLayer.PlayKnock(2);
-                if (fl != null) { fl.SetDoor("bent", true); fl.Shake(0.52f, 0.028f); fl.AnimateFlow("pool", 0.92f, 0.95f, true); }
+                if (fl != null) fl.Knock(2);
                 windowOpen = true;
                 armMouse = !Input.GetMouseButton(0) && clock >= inputBlockedUntil;
                 armTouch = Input.touchCount == 0 && clock >= inputBlockedUntil;
@@ -836,15 +845,9 @@ namespace Day10R7
             Phase = "cuts"; phaseStart = clock; cutT = 0f;
             Time.timeScale = 1f;
             audioLayer.PlayBreakSequence(1f);
-            R72HouseLayer fl = FocusLayer;
-            if (fl != null)
-            {
-                fl.SetDoor("burst", true);
-                fl.Shake(0.5f, 0.05f);
-                fl.AnimateFlow("surge", 0.82f, 3.2f, true);
-            }
+            R73HouseLayer fl = FocusLayer;
+            if (fl != null) fl.Break(0.5f, 0.05f, 3.2f);
             flagSpreadFocus = false;
-            RestoreOccluders();
             BuildCuts();
             cutIndex = -1;
             float[] holds = { 2.0f, 1.0f, 0.5f };
@@ -875,6 +878,7 @@ namespace Day10R7
         void StartCut(int idx)
         {
             cutIndex = idx;
+            RestoreOccluders();
             CutSeg seg = cuts[idx];
             lastCutStart = cutT;
             seg.start = cutT;
@@ -883,34 +887,28 @@ namespace Day10R7
             Vector3 p; float s, c; bool fb;
             HouseEndpoint(info, out p, out s, out c, out fb);
             SetCam(p, s);
-            R72HouseLayer l;
-            if (layers.TryGetValue(seg.house, out l))
-            {
-                l.SetRedWindows(true);
-                l.SetDoor("burst", true);
-                l.Shake(0.4f, 0.035f);
-                l.AnimateFlow("surge", 0.82f, 3.0f, true);
-            }
+            R73HouseLayer l;
+            if (layers.TryGetValue(seg.house, out l)) l.Break(0.4f, 0.035f, 3.0f);
             Debug.Log("[R72] cut " + idx + " house=" + seg.house + " key=" + info.key + " hold=" + seg.dur.ToString("0.0", CultureInfo.InvariantCulture) + " t=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
         }
 
         void TickCuts(float dt)
         {
             cutT += dt;
-            R72HouseLayer fl = FocusLayer;
+            R73HouseLayer fl = FocusLayer;
             if (!flagSpreadFocus && cutT >= 0.42f)
             {
                 flagSpreadFocus = true;
-                if (fl != null) fl.AnimateFlow("spread", 1f, 1.1f, false);
+                if (fl != null) fl.Spread();
             }
             if (cutIndex >= 0 && cutIndex < cuts.Count)
             {
                 CutSeg seg = cuts[cutIndex];
-                R72HouseLayer l;
+                R73HouseLayer l;
                 if (!seg.spread && cutT - seg.start >= 0.4f)
                 {
                     seg.spread = true;
-                    if (layers.TryGetValue(seg.house, out l)) l.AnimateFlow("spread", 1f, 1.1f, false);
+                    if (layers.TryGetValue(seg.house, out l)) l.Spread();
                 }
                 if (cutT - seg.start >= seg.dur)
                 {
@@ -922,14 +920,21 @@ namespace Day10R7
             else if (cutT >= 0.95f)
             {
                 if (cuts.Count > 0) StartCut(0);
-                else EnterPullout(FocusSourceCell(), sealedHouse, -1);
+                else { RestoreOccluders(); EnterPullout(FocusSourceCell(), sealedHouse, -1); }
             }
+        }
+
+        bool LayerDoorWorld(int h, out Vector3 door, out Vector3 anchor)
+        {
+            R73HouseLayer l;
+            if (layers.TryGetValue(h, out l) && l != null && l.DoorWorld(out door)) { anchor = l.anchor; return true; }
+            return world.GetHouseDoorWorld(h, out door, out anchor);
         }
 
         Vector2 FocusSourceCell()
         {
             Vector3 door, anchor;
-            if (focus >= 0 && world.GetHouseDoorWorld(focus, out door, out anchor))
+            if (focus >= 0 && LayerDoorWorld(focus, out door, out anchor))
                 return world.WorldToCell(door + new Vector3(0f, -0.18f, 0f));
             return world.WorldToCell(exploreTownPos);
         }
@@ -981,13 +986,8 @@ namespace Day10R7
             {
                 if (pendingReddenDone[i] || pullT < pendingReddenAt[i]) continue;
                 pendingReddenDone[i] = true;
-                R72HouseLayer l;
-                if (layers.TryGetValue(pendingRedden[i], out l))
-                {
-                    l.SetRedWindows(true);
-                    l.SetDoor("closed", true);
-                    l.AnimateFlow("pool", 0.82f, 2.0f, true);
-                }
+                R73HouseLayer l;
+                if (layers.TryGetValue(pendingRedden[i], out l)) l.Pool();
             }
             if (flood != null && flood.Valid)
             {
@@ -1211,8 +1211,8 @@ namespace Day10R7
             sr.sortingOrder = 15000 + r.id;
             sr.sprite = gazeArt.crowd[ci];
             sr.flipX = flip;
-            float br = 0.88f + (((hsh >> 4) & 255u) / 255f) * 0.12f;
-            float hs = ((((hsh >> 12) & 255u) / 255f) - 0.5f) * 0.14f;
+            float br = 1.02f + (((hsh >> 4) & 255u) / 255f) * 0.10f;
+            float hs = ((((hsh >> 12) & 255u) / 255f) - 0.5f) * 0.10f;
             sr.color = new Color(Mathf.Clamp01(br + hs * 0.6f), Mathf.Clamp01(br - hs * 0.25f), Mathf.Clamp01(br - hs * 0.55f), 1f);
             go.SetActive(false);
             return new R72GazeCrowd { id = r.id, crowdIdx = ci, go = go, sr = sr, foot = r.pos };
@@ -1274,6 +1274,67 @@ namespace Day10R7
             }
         }
 
+        // Fit ortho camera around every visible gaze actor with ~8% margin per side (aspect aware), hard cut.
+        void FrameGazeCrowd(Vector3 fallbackPos, float fallbackSize, float t)
+        {
+            float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+            int n = 0;
+            for (int i = 0; i < gazeCrowd.Count; i++)
+            {
+                R72GazeCrowd c = gazeCrowd[i];
+                if (c == null || c.go == null || c.sr == null || !c.go.activeInHierarchy) continue;
+                float lx0, lx1, ly0, ly1;
+                if (gazeArt == null || !gazeArt.CrowdContentLocalRect(c.crowdIdx, out lx0, out lx1, out ly0, out ly1)) continue;
+                float sc = c.go.transform.localScale.x;
+                float tilt = c.go.transform.localEulerAngles.z * Mathf.Deg2Rad;
+                float cs = Mathf.Cos(tilt), sn = Mathf.Sin(tilt);
+                bool fx = c.sr.flipX;
+                for (int k = 0; k < 4; k++)
+                {
+                    float ax = (k & 1) == 0 ? lx0 : lx1;
+                    float ay = (k & 2) == 0 ? ly0 : ly1;
+                    float px = (fx ? -ax : ax) * sc, py = ay * sc;
+                    float wx = c.foot.x + px * cs - py * sn;
+                    float wy = c.foot.y + px * sn + py * cs;
+                    if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+                    if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
+                }
+                n++;
+            }
+            islandFitCount = n;
+            islandAspect = ViewAspect;
+            float z = camT != null ? camT.position.z : -10f;
+            if (n == 0)
+            {
+                islandSize = fallbackSize; islandCamX = fallbackPos.x; islandCamY = fallbackPos.y;
+                islandBounds = Vector4.zero; islandPads = Vector4.zero; islandAllInside = false;
+                SetCam(fallbackPos, fallbackSize);
+                Debug.Log("[R72] gaze island n=0 fallback size=" + fallbackSize.ToString("0.000", CultureInfo.InvariantCulture));
+                return;
+            }
+            float bw = maxX - minX, bh = maxY - minY;
+            float keep = 1f - 2f * GazeIslandMargin;
+            float size = Mathf.Max(bh * 0.5f / keep, bw * 0.5f / (islandAspect * keep));
+            Vector3 pos = new Vector3((minX + maxX) * 0.5f, (minY + maxY) * 0.5f, z);
+            SetCam(pos, size);
+            float halfW = size * islandAspect, halfH = size;
+            float pl = (minX - (pos.x - halfW)) / (2f * halfW);
+            float pr = ((pos.x + halfW) - maxX) / (2f * halfW);
+            float pt = ((pos.y + halfH) - maxY) / (2f * halfH);
+            float pb = (minY - (pos.y - halfH)) / (2f * halfH);
+            islandSize = size; islandCamX = pos.x; islandCamY = pos.y;
+            islandBounds = new Vector4(minX, minY, maxX, maxY);
+            islandPads = new Vector4(pl, pr, pt, pb);
+            islandAllInside = pl >= -0.0005f && pr >= -0.0005f && pt >= -0.0005f && pb >= -0.0005f;
+            Debug.Log("[R72] gaze island n=" + n + " bounds=" + minX.ToString("0.00", CultureInfo.InvariantCulture) + "," + minY.ToString("0.00", CultureInfo.InvariantCulture)
+                + ".." + maxX.ToString("0.00", CultureInfo.InvariantCulture) + "," + maxY.ToString("0.00", CultureInfo.InvariantCulture)
+                + " cam=" + pos.x.ToString("0.000", CultureInfo.InvariantCulture) + "," + pos.y.ToString("0.000", CultureInfo.InvariantCulture)
+                + " size=" + size.ToString("0.000", CultureInfo.InvariantCulture) + " aspect=" + islandAspect.ToString("0.000", CultureInfo.InvariantCulture)
+                + " margin=" + GazeIslandMargin.ToString("0.00", CultureInfo.InvariantCulture)
+                + " pads=" + pl.ToString("0.000", CultureInfo.InvariantCulture) + "," + pr.ToString("0.000", CultureInfo.InvariantCulture) + "," + pt.ToString("0.000", CultureInfo.InvariantCulture) + "," + pb.ToString("0.000", CultureInfo.InvariantCulture)
+                + " inside=" + islandAllInside + " t=" + t.ToString("0.00", CultureInfo.InvariantCulture));
+        }
+
         void TickStreet(float dt)
         {
             streetT += dt;
@@ -1326,9 +1387,7 @@ namespace Day10R7
                     if (gazeBaker != null) gazeBaker.Hide();
                     if (gazeCut != null) gazeCut.Hide();
                     ShowAllCrowd();
-                    SetCam(exploreTownPos, exploreTownSize);
-                    Debug.Log("[R72] gaze island n=" + islandShown + " size=" + exploreTownSize.ToString("0.000", CultureInfo.InvariantCulture)
-                        + " t=" + t.ToString("0.00", CultureInfo.InvariantCulture));
+                    FrameGazeCrowd(exploreTownPos, exploreTownSize, t);
                 }
                 return;
             }
@@ -1357,6 +1416,7 @@ namespace Day10R7
         {
             overlay.SetBlack(false);
             Time.timeScale = 1f;
+            RestoreOccluders();
             SetCam(exploreTownPos, exploreTownSize);
             if (ctrl != null && ctrl.sim != null) ctrl.sim.r72HoldDamage = false;
             DisposeGazeActors(true);
@@ -1395,6 +1455,7 @@ namespace Day10R7
                 hud.EndOpening();
             }
             AudioManager.BeginR71BattleMusic();
+            RestoreOccluders();
             if (flood != null && flood.Valid) { receding = true; recedeT = 0f; }
             foreach (var kv in layers) if (kv.Value != null) kv.Value.SetFlowAlpha(0.6f);
             WorldSfxSuppressed = false;
@@ -1431,14 +1492,8 @@ namespace Day10R7
             sealedHouse = focus;
             farBranch = "seal";
             overlay.HideKira();
-            R72HouseLayer fl = FocusLayer;
-            if (fl != null)
-            {
-                fl.SetRedWindows(false);
-                fl.SetDoor("closed", false);
-                fl.SetDoorGlow(false);
-                fl.SetFlow(null, 0f);
-            }
+            R73HouseLayer fl = FocusLayer;
+            if (fl != null) fl.Reset();
             audioLayer.PlayAuxSfx("wl_release", 0.5f);
             if (R7Day10Mode.HasArg("-r72ignorefocus")) { }
             Debug.Log("[R72] kira seal focus=" + focus + " t=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
@@ -1460,17 +1515,12 @@ namespace Day10R7
                 float d = (info.anchor - fa).sqrMagnitude;
                 if (d > best) { best = d; far = h; }
             }
+            RestoreOccluders();
             if (far >= 0)
             {
                 farHouse = far; farBranch = "far";
-                R72HouseLayer l;
-                if (layers.TryGetValue(far, out l))
-                {
-                    l.SetRedWindows(true);
-                    l.SetDoor("burst", true);
-                    l.Shake(0.4f, 0.04f);
-                    l.AnimateFlow("surge", 0.82f, 3.0f, true);
-                }
+                R73HouseLayer l;
+                if (layers.TryGetValue(far, out l)) l.Break(0.4f, 0.04f, 3.0f);
                 R7BattleWorld.HouseInfo info;
                 if (world.TryGetHouseInfo(far, out info))
                 {
@@ -1487,7 +1537,7 @@ namespace Day10R7
             {
                 farBranch = "crack";
                 Vector3 door, anchor;
-                world.GetHouseDoorWorld(focus, out door, out anchor);
+                LayerDoorWorld(focus, out door, out anchor);
                 Vector3 crack = door + new Vector3(0f, -0.32f, 0f);
                 SpawnStreetCrack(crack);
                 Vector3 p; float s, c; bool fb;
@@ -1541,8 +1591,8 @@ namespace Day10R7
             sealT += dt;
             if (farBranch == "far" && farHouse >= 0 && sealT >= 0.4f)
             {
-                R72HouseLayer l;
-                if (layers.TryGetValue(farHouse, out l) && l != null) l.AnimateFlow("spread", 1f, 1.1f, false);
+                R73HouseLayer l;
+                if (layers.TryGetValue(farHouse, out l) && l != null) l.Spread();
             }
             if (crackMat != null && crackReveal < 1f)
             {
@@ -1559,7 +1609,7 @@ namespace Day10R7
         Vector2 SourceCellForHouse(int h)
         {
             Vector3 door, anchor;
-            if (world.GetHouseDoorWorld(h, out door, out anchor))
+            if (LayerDoorWorld(h, out door, out anchor))
                 return world.WorldToCell(door + new Vector3(0f, -0.18f, 0f));
             return world.WorldToCell(exploreTownPos);
         }
@@ -1672,7 +1722,7 @@ namespace Day10R7
 
         void OnHouseDestroyed(int house)
         {
-            R72HouseLayer l;
+            R73HouseLayer l;
             if (layers.TryGetValue(house, out l) && l != null) l.Hide();
         }
 
@@ -1820,6 +1870,18 @@ namespace Day10R7
                 ["cutCount"] = gazeCutTotal,
                 ["crowdTotal"] = gazeCrowdTotal,
                 ["crowdShown"] = islandShown,
+                ["layersR73"] = LayersR73,
+                ["layersR72Fallback"] = LayersR72Fallback,
+                ["focusMode"] = focus >= 0 && layers.ContainsKey(focus) ? layers[focus].Mode : "",
+                ["focusState"] = focus >= 0 && layers.ContainsKey(focus) ? layers[focus].CurrentState : "",
+                ["islandFitN"] = islandFitCount,
+                ["islandSize"] = Math.Round(islandSize, 3),
+                ["islandCam"] = new List<object> { Math.Round(islandCamX, 3), Math.Round(islandCamY, 3) },
+                ["islandBounds"] = new List<object> { Math.Round(islandBounds.x, 3), Math.Round(islandBounds.y, 3), Math.Round(islandBounds.z, 3), Math.Round(islandBounds.w, 3) },
+                ["islandPads"] = new List<object> { Math.Round(islandPads.x, 4), Math.Round(islandPads.y, 4), Math.Round(islandPads.z, 4), Math.Round(islandPads.w, 4) },
+                ["islandMargin"] = GazeIslandMargin,
+                ["islandAspect"] = Math.Round(islandAspect, 3),
+                ["islandAllInside"] = islandAllInside,
                 ["kiraGazeHook"] = kiraGazeHook,
                 ["stage"] = stageReport,
                 ["gazeAssign"] = gazeAssignLog,

@@ -83,7 +83,7 @@ namespace MobileUIR5
         private IEnumerator RunAll()
         {
             int code = 0;
-            bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
+            bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r7_r73" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
                 || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave"
                 || scenario == "r61_formal_reload";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
@@ -105,6 +105,8 @@ namespace MobileUIR5
                 case "r7_town": body = RunR7Town(); break;
                 case "r7_battle": body = RunR7Battle(); break;
                 case "r7_r72": body = RunR72(); break;
+                case "r7_r73": body = RunR73(); break;
+                case "r7_r73_gallery": body = RunR73Gallery(); break;
                 case "r5_entry": body = RunEntryOnly(); break;
                 case "r5_tail": body = RunTailOnly(); break;
                 case "r6_tutorial": body = RunR6Tutorial(ArgOf(Environment.GetCommandLineArgs(), "-r6tutmode") ?? "cold"); break;
