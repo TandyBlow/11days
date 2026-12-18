@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -117,6 +117,33 @@ namespace Day10R7
         }
 
         bool OpeningActive => opening != null && opening.Active;
+
+        // R7.2 black-screen prewarm: advances only the real spawn lead-in and stops before any damage.
+        public int AdvanceSimForOpening(double targetNow, out int spawnedWave1, out int damageEvents)
+        {
+            spawnedWave1 = 0; damageEvents = 0;
+            if (sim == null) return 0;
+            int before = eventsSeen;
+            while (!sim.ended && sim.now + 1e-9 < targetNow)
+            {
+                int cur = sim.events.Count;
+                sim.AdvanceOneTick();
+                bool stop = false;
+                for (int i = cur; i < sim.events.Count; i++)
+                {
+                    Dictionary<string, object> e = sim.events[i];
+                    string ty = D10.Json.Str(e, "type", "");
+                    if (ty == "spawn" && D10.Json.Int(e, "wave", 0) == 1) spawnedWave1++;
+                    else if (ty == "building_hit" || ty == "building_destroyed" || ty == "ocean_heart_destroyed")
+                    {
+                        damageEvents++; stop = true;
+                    }
+                }
+                DrainEvents();
+                if (stop) break;
+            }
+            return eventsSeen - before;
+        }
 
         public void TogglePause() { SetPaused(!paused); }
 
@@ -311,6 +338,8 @@ namespace Day10R7
                 ["waveCount"] = summary != null ? summary.waveCount : (sim.waves != null ? sim.waves.Length : 0),
                 ["kiraCasts"] = sim.kiraCasts,
                 ["kiraRescued"] = sim.kiraRescued,
+                ["kiraAllowed"] = R7Day10Flow.KiraAllowed,
+                ["r72_opening"] = opening != null ? opening.Report() : null,
                 ["events"] = sim.events.Count,
                 ["warnings"] = new List<object>(sim.warnings.ConvertAll(x => (object)x)),
                 ["layoutWarnings"] = new List<object>(sim.L != null ? sim.L.warnings.ConvertAll(x => (object)x) : new List<object>()),

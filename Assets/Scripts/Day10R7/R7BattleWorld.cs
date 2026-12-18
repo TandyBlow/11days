@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using D10 = Day10;
@@ -53,6 +53,7 @@ namespace Day10R7
             public Vector3 anchor, doorWorld;
             public int baseOrder;
             public SpriteRenderer warnSr, openSr;
+            public bool r72Handled;
             public bool infected, warnOn, openOn, emptyOn, ghostVisible = true, openPending, deferred;
             public float showWarnAt = -1f, showOpenAt = -1f, showEmptyAt = -1f, forceOpenAt = -1f, warnShownAt = -1f, openShownAt = -1f;
             public int seq;
@@ -175,7 +176,7 @@ namespace Day10R7
             }
             if (AudioManager.Instance != null)
             {
-                if (cold) AudioManager.BeginR71ColdAmbience();
+                if (cold) AudioManager.R72CutAllNow();
                 else AudioManager.Instance.BeginFinale();
             }
             EnsureFountainVisual();
@@ -341,7 +342,28 @@ namespace Day10R7
             houseViews[v.index] = hv;
         }
 
-        // ============================================================ R7.1 opening helpers
+        // ============================================================ R7.1 / R7.2 opening helpers
+
+        public class HouseInfo
+        {
+            public int index;
+            public string key = "", dir = "SE";
+            public Vector3 anchor, doorWorld;
+            public int baseOrder;
+        }
+
+        public class ResidentBrief
+        {
+            public int id, charIdx, house;
+            public string variant = "";
+            public string dir = "";
+            public Vector3 pos;
+            public float height = 0.384f;
+        }
+
+        public Action<int> OnHouseDestroyedR72;
+        bool r72Opening, streetWatch;
+        int watchExcludeId = -1, hiddenResId = -1;
 
         public bool CanPresentHouse(int house)
         {
@@ -356,6 +378,363 @@ namespace Day10R7
             if (!houseViews.TryGetValue(house, out hv)) return false;
             doorWorld = hv.doorWorld; anchorWorld = hv.anchor;
             return true;
+        }
+
+        public bool TryGetHouseInfo(int house, out HouseInfo info)
+        {
+            info = null;
+            HouseView hv;
+            if (!houseViews.TryGetValue(house, out hv) || !hv.hasVisual) return false;
+            info = new HouseInfo { index = house, key = hv.key, dir = hv.dir, anchor = hv.anchor, doorWorld = hv.doorWorld, baseOrder = hv.baseOrder };
+            return true;
+        }
+
+        class FloodLift { public SpriteRenderer sr; public int layer; public int order; }
+        readonly List<FloodLift> floodLifts = new List<FloodLift>();
+
+        public int LiftRoadsForFlood(int order, out string report)
+        {
+            report = "";
+            GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
+            if (grid == null) return 0;
+            var byUid = new Dictionary<int, D10.BuildingKind>();
+            var byOrigin = new Dictionary<long, D10.BuildingKind>();
+            foreach (D10.SnapshotBuilding b in snap.buildings)
+            {
+                if (b.uid > 0) byUid[b.uid] = b.kind;
+                byOrigin[((long)b.x << 32) ^ (uint)b.y] = b.kind;
+            }
+            int moved = 0;
+            var other = new System.Text.StringBuilder();
+            foreach (PlacedObject po in grid.GetAllPlacedObjects())
+            {
+                BuildingInstance inst = po.GetInstance();
+                if (inst == null) continue;
+                Transform plazaT = inst.transform.Find("R55Plaza");
+                if (plazaT != null)
+                {
+                    foreach (SpriteRenderer psr in plazaT.GetComponentsInChildren<SpriteRenderer>(true))
+                    {
+                        if (psr == null || psr.sortingLayerName == "Ground") continue;
+                        floodLifts.Add(new FloodLift { sr = psr, layer = psr.sortingLayerID, order = psr.sortingOrder });
+                        psr.sortingLayerName = "Ground";
+                        moved++;
+                    }
+                }
+                D10.BuildingKind kind;
+                bool hasKind = inst.Er3Uid > 0 ? byUid.TryGetValue(inst.Er3Uid, out kind) : byOrigin.TryGetValue(((long)po.GetOriginX() << 32) ^ (uint)po.GetOriginY(), out kind);
+                if (!hasKind) continue;
+                if (kind == D10.BuildingKind.Road)
+                {
+                    foreach (SpriteRenderer sr in inst.GetComponentsInChildren<SpriteRenderer>(true))
+                    {
+                        if (sr == null || sr.sortingLayerName == "Ground") continue;
+                        floodLifts.Add(new FloodLift { sr = sr, layer = sr.sortingLayerID, order = sr.sortingOrder });
+                        sr.sortingLayerName = "Ground";
+                        sr.sortingOrder = order;
+                        moved++;
+                    }
+                }
+                else
+                {
+                    SpriteRenderer root = inst.GetComponent<SpriteRenderer>();
+                    if (root != null && root.sortingLayerName != "Ground" && root.sortingOrder >= 0 && root.sortingOrder < 600 && other.Length < 420)
+                        other.Append(kind).Append(':').Append(root.name).Append('@').Append(root.sortingOrder).Append(' ');
+                }
+            }
+            report = "moved=" + moved + " other=" + other;
+            return moved;
+        }
+
+        public void RestoreRoadsFromFlood()
+        {
+            foreach (var f in floodLifts) if (f.sr != null) { f.sr.sortingLayerID = f.layer; f.sr.sortingOrder = f.order; }
+            floodLifts.Clear();
+        }
+
+        public List<int> GetResidenceIndices()
+        {
+            var list = new List<int>();
+            foreach (var kv in houseViews)
+            {
+                HouseView hv = kv.Value;
+                if (hv == null || !hv.hasVisual) continue;
+                if (hv.index < 0 || hv.index >= snap.buildings.Count) continue;
+                if (snap.buildings[hv.index].kind != D10.BuildingKind.Residence) continue;
+                list.Add(hv.index);
+            }
+            list.Sort();
+            return list;
+        }
+
+        public void MarkHouseR72(int house)
+        {
+            HouseView hv;
+            if (!houseViews.TryGetValue(house, out hv)) return;
+            hv.r72Handled = true;
+            if (hv.warnSr != null) hv.warnSr.enabled = false;
+            if (hv.openSr != null) hv.openSr.enabled = false;
+        }
+
+        public void SetOpeningActive(bool on) { r72Opening = on; }
+
+        public void SetStreetWatchMode(bool on, int excludeId)
+        {
+            streetWatch = on;
+            watchExcludeId = excludeId;
+        }
+
+        bool r72HideResidents;
+        public void SetGazeResidentsHidden(bool on) { r72HideResidents = on; }
+
+        // R7.2 gaze staging: place spawned wave-1 residents on real town streets/plaza cells, no damage.
+        public int StageOpeningResidents(int seed, out string report)
+        {
+            report = "";
+            if (sim == null || snap == null || sim.L == null) return 0;
+            int W = sim.L.W, H = sim.L.H;
+            var monsters = new List<D10.Monster>();
+            int bakerId = -1;
+            foreach (var kv in resViews)
+            {
+                ResView rv = kv.Value;
+                if (rv == null || !rv.active || rv.ghost) continue;
+                int idx = rv.id - 1;
+                if (idx < 0 || idx >= sim.monsters.Count) continue;
+                D10.Monster m = sim.monsters[idx];
+                if (!m.spawned || m.resolved || m.state == "stranded") continue;
+                if (rv.variant == "面包师" && bakerId < 0) bakerId = m.id;
+                monsters.Add(m);
+            }
+            monsters.Sort((a, b) => a.id.CompareTo(b.id));
+            int bakerIdx = -1;
+            for (int i = 0; i < monsters.Count; i++) if (monsters[i].id == bakerId) { bakerIdx = i; break; }
+            if (monsters.Count == 0) { report = "no monsters"; return 0; }
+            bool[] blocked = new bool[W * H];
+            bool[] road = new bool[W * H];
+            bool[] facade = new bool[W * H];
+            int minbx = W, maxbx = 0, minby = H, maxby = 0;
+            foreach (D10.SnapshotBuilding b in snap.buildings)
+            {
+                bool isRoad = b.kind == D10.BuildingKind.Road;
+                if (b.kind != D10.BuildingKind.Decoration)
+                {
+                    minbx = Mathf.Min(minbx, b.x); maxbx = Mathf.Max(maxbx, b.x + b.w);
+                    minby = Mathf.Min(minby, b.y); maxby = Mathf.Max(maxby, b.y + b.h);
+                }
+                for (int y = b.y; y < b.y + b.h; y++)
+                    for (int x = b.x; x < b.x + b.w; x++)
+                    {
+                        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+                        int i = y * W + x;
+                        if (isRoad) road[i] = true;
+                        else
+                        {
+                            blocked[i] = true;
+                            if (b.kind != D10.BuildingKind.Decoration) facade[i] = true;
+                        }
+                    }
+            }
+            bool[] land = new bool[W * H];
+            string landNote = "none";
+            EconomyR3.ER3Map rmap = EconomyR3Mode.RealMap;
+            if (rmap != null && rmap.w == W && rmap.h == H && rmap.cells != null && rmap.cells.Length == W * H)
+            {
+                for (int i = 0; i < W * H; i++) { byte c = rmap.cells[i]; land[i] = c == EconomyR3.ER3Map.LAND || c == EconomyR3.ER3Map.ROCK; }
+                landNote = "er3map";
+            }
+            else { for (int i = 0; i < W * H; i++) land[i] = true; landNote = "all"; }
+            float fcx = snap.fx + snap.fw * 0.5f, fcy = snap.fy + snap.fh * 0.5f;
+            Vector3 fcw = CellToWorld(fcx, fcy);
+            float prx = snap.fw * 0.5f + 6f, pry = snap.fh * 0.5f + 5f;
+            var primary = new List<int>();
+            var secondary = new List<int>();
+            int pad = 3;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    int i = y * W + x;
+                    if (!land[i] || blocked[i]) continue;
+                    if (sim.L.walkable != null && !sim.L.walkable[i]) continue;
+                    Vector3 pw = CellToWorld(x + 0.5f, y + 0.5f);
+                    float fdx = pw.x - fcw.x, fdy = pw.y - fcw.y;
+                    if (fdx * fdx + fdy * fdy < 1.22f * 1.22f) continue;
+                    float dx = (x + 0.5f - fcx) / prx, dy = (y + 0.5f - fcy) / pry;
+                    bool plaza = dx * dx + dy * dy <= 1f;
+                    bool inTown = x >= minbx - pad && x <= maxbx + pad && y >= minby - pad && y <= maxby + pad;
+                    if ((road[i] || plaza) && inTown) primary.Add(i);
+                    else if (inTown) secondary.Add(i);
+                }
+            var pool = new List<int>(primary);
+            if (pool.Count < monsters.Count * 2) pool.AddRange(secondary);
+            uint st = (uint)(seed * 2654435761u + 0x9e3779b9u);
+            for (int i = pool.Count - 1; i > 0; i--)
+            {
+                st ^= st << 13; st ^= st >> 17; st ^= st << 5;
+                int j = (int)(st % (uint)(i + 1));
+                int t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+            }
+            var chosen = new List<int>();
+            float usedR = 0f;
+            float[] radii = { 0.62f, 0.55f, 0.48f, 0.42f, 0.36f, 0.30f, 0.24f, 0.18f, 0.10f };
+            foreach (float r in radii)
+            {
+                chosen.Clear();
+                float r2 = r * r;
+                for (int pi = 0; pi < pool.Count && chosen.Count < monsters.Count; pi++)
+                {
+                    int i = pool[pi];
+                    Vector3 p = CellToWorld((i % W) + 0.5f, (i / W) + 0.5f);
+                    bool ok = true;
+                    for (int k = 0; k < chosen.Count; k++)
+                    {
+                        int c = chosen[k];
+                        Vector3 q = CellToWorld((c % W) + 0.5f, (c / W) + 0.5f);
+                        if ((q - p).sqrMagnitude < r2) { ok = false; break; }
+                    }
+                    if (ok) chosen.Add(i);
+                }
+                if (chosen.Count >= monsters.Count) { usedR = r; break; }
+            }
+            if (chosen.Count < monsters.Count)
+            {
+                foreach (int i in pool)
+                {
+                    if (chosen.Count >= monsters.Count) break;
+                    if (!chosen.Contains(i)) chosen.Add(i);
+                }
+            }
+            int bakerMove = -1;
+            if (bakerIdx >= 0 && bakerIdx < chosen.Count)
+            {
+                int oldCell = chosen[bakerIdx];
+                int best = -1; float bestScore = 1e9f;
+                foreach (int i in pool)
+                {
+                    if (blocked[i] || chosen.Contains(i)) continue;
+                    int cx = i % W, cy = i / W;
+                    Vector3 p = CellToWorld(cx + 0.5f, cy + 0.5f);
+                    bool hasFacade = false; float score = 1e9f;
+                    for (int gy = cy - 6; gy <= cy + 6; gy++)
+                        for (int gx = cx - 6; gx <= cx + 6; gx++)
+                        {
+                            if (gx < 0 || gy < 0 || gx >= W || gy >= H) continue;
+                            if (!facade[gy * W + gx]) continue;
+                            Vector3 fp = CellToWorld(gx + 0.5f, gy + 0.5f);
+                            float wx = fp.x - p.x, wy = fp.y - p.y;
+                            if (Mathf.Abs(wx) > 0.58f || wy < 0.10f || wy > 0.80f) continue;
+                            float sc2 = Mathf.Abs(wx) + Mathf.Abs(wy - 0.30f);
+                            if (sc2 < score) { score = sc2; hasFacade = true; }
+                        }
+                    if (!hasFacade) continue;
+                    bool clear = true;
+                    for (int k = 0; k < chosen.Count; k++)
+                    {
+                        if (k == bakerIdx) continue;
+                        int c = chosen[k];
+                        int ddx = (c % W) - cx, ddy = (c / W) - cy;
+                        if (ddx * ddx + ddy * ddy < 4) { clear = false; break; }
+                    }
+                    if (!clear) continue;
+                    float bias = score - (road[i] ? 10f : 0f);
+                    if (bias < bestScore) { bestScore = bias; best = i; }
+                }
+                if (best >= 0) { chosen[bakerIdx] = best; bakerMove = best; }
+                report = "bakerCell=" + oldCell + "->" + (best >= 0 ? best : oldCell);
+            }
+            else report = "";
+            int staged = Mathf.Min(monsters.Count, chosen.Count);
+            for (int k = 0; k < staged; k++)
+            {
+                int flat = chosen[k];
+                sim.R72StageAtCell(monsters[k], flat, sim.now);
+            }
+            var sb = new System.Text.StringBuilder();
+            sb.Append(report).Append(" staged=").Append(staged).Append(" primary=").Append(primary.Count).Append(" pool=").Append(pool.Count)
+              .Append(" r=").Append(usedR.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)).Append(" land=").Append(landNote);
+            for (int k = 0; k < staged; k++)
+            {
+                int flat = chosen[k];
+                Vector3 w = CellToWorld((flat % W) + 0.5f, (flat / W) + 0.5f);
+                sb.Append(" [").Append(monsters[k].id).Append(':').Append((flat % W)).Append(',').Append(flat / W)
+                  .Append('@').Append(w.x.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(',').Append(w.y.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(']');
+            }
+            report = sb.ToString();
+            return staged;
+        }
+
+        public void SetResidentHidden(int id, bool hidden)
+        {
+            hiddenResId = hidden ? id : -1;
+            if (hidden)
+            {
+                ResView rv;
+                if (resViews.TryGetValue(id, out rv) && rv.go != null) rv.go.SetActive(false);
+            }
+        }
+
+        public void RefreshResidentsForOpening()
+        {
+            if (sim == null) return;
+            TickResidents(sim.now, sim.now, false);
+        }
+
+        public List<ResidentBrief> GetSpawnedResidents()
+        {
+            var list = new List<ResidentBrief>();
+            if (sim == null) return list;
+            foreach (var kv in resViews)
+            {
+                ResView rv = kv.Value;
+                if (rv == null || !rv.active || rv.ghost) continue;
+                int idx = rv.id - 1;
+                if (idx < 0 || idx >= sim.monsters.Count) continue;
+                D10.Monster m = sim.monsters[idx];
+                if (!m.spawned || m.resolved || m.state == "stranded") continue;
+                double px, py;
+                sim.PosOf(m, sim.now, out px, out py);
+                Vector3 p = CellToWorld(px, py);
+                float h = 0.384f;
+                if (rv.sr != null && rv.sr.sprite != null && rv.sr.bounds.size.y > 0.05f) h = rv.sr.bounds.size.y;
+                list.Add(new ResidentBrief { id = rv.id, charIdx = rv.charIdx, house = rv.house, variant = rv.variant ?? "", dir = rv.dir ?? "", pos = p, height = h });
+            }
+            list.Sort((a, b) => a.id.CompareTo(b.id));
+            return list;
+        }
+
+        public string SortingSummary()
+        {
+            var sb = new System.Text.StringBuilder();
+            var kinds = new Dictionary<string, Vector4>();
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v == null || v.inst == null || v.b == null) continue;
+                SpriteRenderer sr = v.inst.GetComponent<SpriteRenderer>();
+                if (sr == null) continue;
+                string k = v.b.kind.ToString();
+                Vector4 cur;
+                kinds.TryGetValue(k, out cur);
+                if (cur.z <= 0f) cur = new Vector4(sr.sortingOrder, sr.sortingOrder, 1f, 0f);
+                else { cur.x = Mathf.Min(cur.x, sr.sortingOrder); cur.y = Mathf.Max(cur.y, sr.sortingOrder); cur.z += 1f; }
+                kinds[k] = cur;
+            }
+            foreach (var kv in kinds)
+                sb.Append(kv.Key).Append("[").Append((int)kv.Value.x).Append("..").Append((int)kv.Value.y).Append(" n=").Append((int)kv.Value.z).Append("] ");
+            SpriteRenderer anySr = null;
+            foreach (var kv in buildingViews) { var v = kv.Value; if (v != null && v.inst != null) { anySr = v.inst.GetComponent<SpriteRenderer>(); if (anySr != null) break; } }
+            if (anySr != null) sb.Append("layer=").Append(SortingLayer.IDToName(anySr.sortingLayerID));
+            return sb.ToString();
+        }
+
+        public Vector2 WorldToCell(Vector3 w)
+        {
+            Vector3 d = w - p0;
+            float det = ex.x * ey.y - ex.y * ey.x;
+            if (Mathf.Abs(det) < 1e-6f) return Vector2.zero;
+            float u = (d.x * ey.y - d.y * ey.x) / det;
+            float v = (ex.x * d.y - ex.y * d.x) / det;
+            return new Vector2(u, v);
         }
 
         public void DeferHouseOpen(int house)
@@ -433,6 +812,12 @@ namespace Day10R7
             {
                 HouseView hv = kv.Value;
                 if (!hv.hasVisual) continue;
+                if (hv.r72Handled)
+                {
+                    if (hv.warnSr != null) hv.warnSr.enabled = false;
+                    if (hv.openSr != null) hv.openSr.enabled = false;
+                    continue;
+                }
                 if (hv.showWarnAt >= 0f && now >= hv.showWarnAt) ApplyHouseWarn(hv);
                 if (hv.forceOpenAt >= 0f && now >= hv.forceOpenAt)
                 {
@@ -690,6 +1075,7 @@ namespace Day10R7
 
         void Sfx(string name, float minInterval, float vol = 1f, float pitch = 1f)
         {
+            if (R7OpeningDirector.WorldSfxSuppressed) return;
             float last;
             float now = Time.unscaledTime;
             if (sfxAt.TryGetValue(name, out last) && now - last < minInterval) return;
@@ -766,7 +1152,7 @@ namespace Day10R7
                 if (hasHv)
                 {
                     hv.infected = true;
-                    if (!hv.warnOn && hv.showWarnAt < 0f)
+                    if (!hv.r72Handled && !hv.warnOn && hv.showWarnAt < 0f)
                         hv.showWarnAt = Time.unscaledTime + 0.05f + 0.1f * (hv.index % 3);
                 }
                 Vector2 c = HouseCenterCell(house);
@@ -780,7 +1166,7 @@ namespace Day10R7
                     SetFxSprite(fx, fx.clipA, 0, new Color(1f, 1f, 1f, 0.75f));
                 }
             }
-            else if (state == "empty" && hasHv)
+            else if (state == "empty" && hasHv && !hv.r72Handled)
             {
                 hv.showEmptyAt = Time.unscaledTime + 0.08f;
             }
@@ -807,6 +1193,7 @@ namespace Day10R7
 
         void OnKira(Dictionary<string, object> e, double t)
         {
+            if (!R7Day10Flow.KiraAllowed || r72Opening || streetWatch) return;
             kiraState = D10.Json.Str(e, "state", "praying");
             kiraStateT0 = t;
             if (kiraState == "kindling") { kiraClip = "kindle"; Sfx("kira", 1.5f, 0.35f, 0.8f); }
@@ -910,7 +1297,7 @@ namespace Day10R7
             toW += new Vector3(off * 0.9f, off * 0.35f, 0f);
             rv.fromW = doorW; rv.toW = toW;
             rv.dir = ScreenDir(toW - doorW);
-            if (hasHv)
+            if (hasHv && !hv.r72Handled)
             {
                 if (hv.deferred) hv.openPending = true;
                 else if (hv.warnOn)
@@ -921,7 +1308,7 @@ namespace Day10R7
                 else hv.openPending = true;
             }
             PositionRes(rv, doorW);
-            if (rv.go != null) rv.go.SetActive(hv == null || !hv.hasVisual || hv.ghostVisible);
+            if (rv.go != null) rv.go.SetActive(hv == null || !hv.hasVisual || hv.ghostVisible || hv.r72Handled);
         }
 
         void SpawnResAshDrift(ResView rv)
@@ -960,7 +1347,7 @@ namespace Day10R7
             if (houseViews.TryGetValue(house, out hv) && hv.hasVisual && !hv.ghostVisible)
             {
                 hv.ghostVisible = true;
-                if (!hv.openOn) ApplyHouseOpen(hv);
+                if (!hv.openOn && !hv.r72Handled) ApplyHouseOpen(hv);
             }
             var pos = D10.Json.Arr(e.ContainsKey("pos") ? e["pos"] : null);
             Vector2 cell = pos != null && pos.Count >= 2
@@ -1110,6 +1497,7 @@ namespace Day10R7
                 if (hv.openSr != null) hv.openSr.enabled = false;
                 hv.ghostVisible = true;
             }
+            if (OnHouseDestroyedR72 != null) OnHouseDestroyedR72(bi);
             v.destroyed = true;
             v.collapseStart = t;
             v.collapseEnd = t + dur;
@@ -1521,6 +1909,11 @@ namespace Day10R7
                 if (!rv.active) continue;
                 if (rv.ghost)
                 {
+                    if (r72Opening || streetWatch)
+                    {
+                        if (rv.go.activeSelf) rv.go.SetActive(false);
+                        continue;
+                    }
                     HouseView hvg;
                     bool hasHvg = houseViews.TryGetValue(rv.house, out hvg) && hvg.hasVisual;
                     if (hasHvg && !hvg.ghostVisible)
@@ -1573,9 +1966,31 @@ namespace Day10R7
                     }
                     continue;
                 }
+                if (r72HideResidents)
+                {
+                    if (rv.go.activeSelf) rv.go.SetActive(false);
+                    continue;
+                }
                 int idx = rv.id - 1;
                 if (idx < 0 || idx >= sim.monsters.Count) { HideRes(rv); continue; }
                 D10.Monster r = sim.monsters[idx];
+                if (rv.id == hiddenResId)
+                {
+                    if (rv.go.activeSelf) rv.go.SetActive(false);
+                    continue;
+                }
+                if (!rv.go.activeSelf) rv.go.SetActive(true);
+                if (streetWatch)
+                {
+                    double spx, spy;
+                    sim.PosOf(r, simNow, out spx, out spy);
+                    PositionRes(rv, CellToWorld(spx, spy));
+                    rv.sr.enabled = true;
+                    ApplyResSprite(rv, "ash", "SE", 0);
+                    SetResTint(rv, Color.white);
+                    rv.sr.sortingOrder = 15000 + rv.id;
+                    continue;
+                }
                 string side = (rv.dir == "SE" || rv.dir == "NE") ? "SE" : "SW";
                 if (r.state == "stranded")
                 {
@@ -1675,6 +2090,12 @@ namespace Day10R7
 
         void TickKira(double viewTime)
         {
+            if (!R7Day10Flow.KiraAllowed || r72Opening || streetWatch)
+            {
+                if (kiraGo != null && kiraGo.activeSelf) kiraGo.SetActive(false);
+                return;
+            }
+            if (kiraGo != null && !kiraGo.activeSelf) kiraGo.SetActive(true);
             if (kiraSr == null)
             {
                 kiraGo = new GameObject("Kira"); kiraGo.transform.SetParent(rootKira, false);

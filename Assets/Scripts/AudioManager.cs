@@ -624,6 +624,33 @@ public class AudioManager : MonoBehaviour
         SetFinaleAmbience();
     }
 
+    // R7.2 开场：立刻切断全部音乐、环境、心跳与音效，供黑屏和演出静音使用
+    public static void R72CutAllNow()
+    {
+        if (Instance != null) Instance.R72CutAllNowInternal();
+    }
+
+    private void R72CutAllNowInternal()
+    {
+        StopAllCoroutines();
+        musicFadeToken += 1f; duckToken += 1;
+        prologueMute = false; pendingMenuMusicDelay = 0f;
+        musicDuck = 1f; flashbackDuck = 1f;
+        panelDuckK = 0f; panelDuckTarget = 0f;
+        if (musicLowA != null) { musicLowA.enabled = false; musicLowA.cutoffFrequency = 22000f; }
+        if (musicLowB != null) { musicLowB.enabled = false; musicLowB.cutoffFrequency = 22000f; }
+        heartbeatWanted = false; heartbeatTarget = 0f; heartbeatPitchTarget = 1f;
+        AudioSource[] all = { musicA, musicB, ambienceSource, ambienceBirds, ambienceWind, heartbeatSource, voiceSource };
+        foreach (AudioSource s in all)
+        {
+            if (s == null) continue;
+            s.volume = 0f;
+            s.Stop();
+        }
+        if (sfxSources != null) foreach (AudioSource s in sfxSources) if (s != null) { s.Stop(); s.clip = null; }
+        currentMusicName = null;
+    }
+
     // R7.1 开场：先淡出音乐只留风浪，战斗接管时再进终局音乐与心跳
     public static void BeginR71ColdAmbience()
     {

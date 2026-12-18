@@ -18,6 +18,7 @@ namespace Day10R7
         public static bool NeutralShown;
         public static string NeutralTitle = "";
         public static string NeutralBody = "";
+        public static bool KiraAllowed = true;
         public R7BattleController controller;
         public bool IsLive { get; private set; }
         public bool Begun { get; private set; }
@@ -29,6 +30,7 @@ namespace Day10R7
             Instance = null; LastController = null; LastSummary = null;
             EndingKind = ""; StoryEndingStarted = false; NeutralShown = false;
             NeutralTitle = ""; NeutralBody = "";
+            KiraAllowed = true;
             R7FinaleStats.Clear();
         }
 
@@ -114,7 +116,11 @@ namespace Day10R7
             FeedbackFx.ClearAll();
 
             bool ng = (gm != null && gm.isNewGamePlus) || D10.Json.Int(snap.raw, "playthrough", 1) >= 2;
+            bool heartBuilt = D10.Json.Bool(snap.raw, "hasHeartOfSea", false);
+            KiraAllowed = ng && heartBuilt;
             D10.Day10Config cfg = R7Day10Mode.BuildConfig(ng);
+            cfg.kiraHolyFireEnabled = KiraAllowed;
+            cfg.kiraAutoCast = KiraAllowed;
             string scen = R7Day10Mode.ArgValue("-r5scenario");
             bool autoPause = string.IsNullOrEmpty(scen) || R7Day10Mode.HasArg("-r7autopause");
 
@@ -127,7 +133,8 @@ namespace Day10R7
             R7BattleController.Finished += OnBattleFinished;
             if (!openingRequested) StartCoroutine(IntroRoutine());
             Debug.Log("[R7] battle start snapshot=" + snap.id + " source=" + descriptor + " buildings=" + snap.buildings.Count
-                + " seed=" + cfg.seed + " ng=" + ng + " scheme=" + cfg.endingScheme + " live=" + live + " opening=" + openingRequested);
+                + " seed=" + cfg.seed + " ng=" + ng + " heart=" + heartBuilt + " kiraAllowed=" + KiraAllowed
+                + " scheme=" + cfg.endingScheme + " live=" + live + " opening=" + openingRequested);
         }
 
         IEnumerator IntroRoutine()

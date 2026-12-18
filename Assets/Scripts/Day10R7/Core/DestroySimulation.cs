@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -24,6 +24,7 @@ namespace Day10
         public double now = 0;
         public double dt;
         public bool ended = false;
+        public bool r72HoldDamage = false;
         public string rawOutcome = null;
         public string outcome = null;
         public string ending = "none";

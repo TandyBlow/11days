@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -941,6 +941,7 @@ namespace Day10
 
         void ApplyBuildingHit(Monster attacker, int bi, double t)
         {
+            if (r72HoldDamage) return;
             if (!bAlive[bi]) return;
             int dirIdx = L.AttackDirIndex(attacker.cell, snap.buildings[bi]);
             double hpBefore = bHp[bi];

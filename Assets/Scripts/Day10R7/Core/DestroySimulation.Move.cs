@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Day10
@@ -6,6 +6,36 @@ namespace Day10
     public partial class DestroySimulation
     {
         const double EPS = 1e-9;
+
+        // R7.2 staging: move an already spawned monster to a walkable cell with clean targeting state.
+        public void R72StageAtCell(Monster m, int flatCell, double t)
+        {
+            if (m == null || m.resolved || !m.spawned || flatCell < 0) return;
+            if (m.targetBuilding >= 0 && m.targetSlot >= 0 && slotOwner != null && m.targetSlot < slotOwner.Length && slotOwner[m.targetSlot] == m.id)
+            {
+                slotOwner[m.targetSlot] = -1;
+                if (bReserved != null && m.targetBuilding < bReserved.Length && bReserved[m.targetBuilding] > 0) bReserved[m.targetBuilding]--;
+            }
+            ReleaseTarget(m);
+            m.windingUp = false; m.tWindupEnd = 0; m.nextWindupAt = 0;
+            if (m.countsInOcc && m.cell >= 0 && m.cell < occ.Length)
+            {
+                if (occ[m.cell] >= 1.0) occ[m.cell] -= 1.0; else if (occ[m.cell] > 0) occ[m.cell] = 0;
+                if (occupant[m.cell] == m.id) occupant[m.cell] = -1;
+            }
+            m.countsInOcc = false;
+            m.moving = false; m.fromCell = -1; m.toCell = -1; m.tMoveStart = t; m.tMoveEnd = t;
+            m.path = null; m.pathIdx = 0;
+            m.waitingForTarget = -1; m.approachFor = -1; m.queuePatienceAt = -1; m.retargetAt = -1;
+            m.waitRetryAt = -1; m.blockedSince = -1; m.tArriveSlot = -1;
+            m.cell = flatCell;
+            m.state = "moving";
+            if (flatCell < occ.Length && occ[flatCell] + EPS < cellCap)
+            {
+                occ[flatCell] += 1.0; occupant[flatCell] = m.id; m.countsInOcc = true;
+            }
+            m.zone = (L != null && L.isRoad != null && flatCell < L.isRoad.Length && L.isRoad[flatCell]) ? "road" : "plaza";
+        }
 
         // ---------------- movement & targeting ----------------
         void UpdateMovement(double t)
@@ -931,6 +961,7 @@ namespace Day10
 
         double DamageMonster(Monster m, double dmg, string cause, int byDeco, double t)
         {
+            if (r72HoldDamage) return 0;
             if (m.resolved || m.state == "stranded") return 0;
             if (cfg.capSameFamilyHitCooldown > 0)
             {

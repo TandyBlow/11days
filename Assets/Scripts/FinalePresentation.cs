@@ -1341,13 +1341,15 @@ public class FinalePresentation : MonoBehaviour
         endingZoom = fullScene ? 1f : isTrue ? 1.02f : isBad ? 1.04f : 1f;
         // 结局优先用整张重绘立绘；场景 Kira 可能在终局被隐藏，先取图再判断可见
         string fullName = isTrue ? "relieved" : isBad ? "cold" : "happy";
-        Sprite fullPortrait = Resources.Load<Sprite>("Kira/ExprFull_" + fullName);
+        bool kiraOk = Day10R7.R7Day10Flow.KiraAllowed;
+        Sprite fullPortrait = kiraOk ? Resources.Load<Sprite>("Kira/ExprFull_" + fullName) : null;
         if (fullPortrait != null && endingKira != null)
         {
             endingKira.sprite = fullPortrait;
             if (endingKiraReflection != null) endingKiraReflection.sprite = fullPortrait;
         }
-        bool showKira = endingKira != null && endingKira.sprite != null;
+        bool showKira = kiraOk && endingKira != null && endingKira.sprite != null;
+        if (!kiraOk && endingKira != null) endingKira.gameObject.SetActive(false);
         if (endingKira != null)
         {
             endingKira.gameObject.SetActive(showKira);
@@ -1413,6 +1415,7 @@ public class FinalePresentation : MonoBehaviour
             endingKiraName.color = new Color(0.86f, 0.8f, 0.7f);
             endingKiraName.alpha = 0f;
         }
+        if (!kiraOk) endingKiraLine.alpha = 0f;
 
         Color storyInk = new Color(0.96f, 0.94f, 0.88f);
         Color storyMuted = new Color(0.78f, 0.73f, 0.64f);
@@ -1462,11 +1465,11 @@ public class FinalePresentation : MonoBehaviour
         KiraLineEvent endEvent = isTrue ? KiraLineEvent.TrueEnd
                               : isBad ? KiraLineEvent.BadEnd
                               : KiraLineEvent.GoodEnd;
-        KiraLine endLine = KiraLineBank.Pick(endEvent, 10);
+        KiraLine endLine = kiraOk ? KiraLineBank.Pick(endEvent, 10) : null;
         lastKiraLine = endEvent;
         endingTitle.text = isTrue ? "真结局" : isBad ? "坏结局" : "好结局";
         endingBody.text = narrative;
-        endingKiraLine.text = "琪拉：" + (endLine != null ? endLine.Text : "");
+        endingKiraLine.text = kiraOk ? ("琪拉：" + (endLine != null ? endLine.Text : "")) : "";
 
         string recap = SuggestionTracker.BuildEndingLine();
         endingRecap.text = string.IsNullOrEmpty(recap) ? "她什么都没说。" : recap;
@@ -1539,7 +1542,7 @@ public class FinalePresentation : MonoBehaviour
         StartCoroutine(FadeText(endingKiraLine, 1f, 0.7f));
 
         float lineHold = 3.4f;
-        if (endLine != null)
+        if (kiraOk && endLine != null)
         {
             KiraVoice.PlayFor(endLine.Text);
             AudioClip clip = KiraVoice.GetClip(endLine.Text);

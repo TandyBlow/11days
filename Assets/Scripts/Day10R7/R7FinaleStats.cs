@@ -41,7 +41,8 @@ namespace Day10R7
                 + "\n获救 " + s.rescued + "\n消散 " + s.dissipated
                 + "\n滞留 " + s.strandedResidents;
             right = "战斗时长 " + s.durationSeconds.ToString("0.0") + " 秒\n波次 " + s.waveCount
-                + "\n琪拉施放 " + s.kiraCasts + "\n抵达居民 " + s.reachableResidents
+                + (R7Day10Flow.KiraAllowed ? "\n琪拉施放 " + s.kiraCasts : "")
+                + "\n抵达居民 " + s.reachableResidents
                 + "\n无法到达 " + s.strandedResidents + "\n金币 " + money + " · 影子 " + killed + "/" + spawned;
             return true;
         }

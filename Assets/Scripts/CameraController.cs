@@ -53,6 +53,10 @@ public class CameraController : MonoBehaviour
     public static bool ExternalGestureActive;
     public float ExternalOrthoSize => mainCamera != null ? mainCamera.orthographicSize : 0f;
     public Vector2 ExternalPosition => transform.position;
+    public Vector2 PanLimitMin => panLimitMin;
+    public Vector2 PanLimitMax => panLimitMax;
+    public float MinZoomSize => minZoomSize;
+    public float MaxZoomSize => maxZoomSize;
     public void ExternalPan(Vector2 screenDelta)
     {
         if (mainCamera == null) return;
