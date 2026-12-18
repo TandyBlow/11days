@@ -81,7 +81,7 @@ def build_house_sheet(entries, out_path, tile, gal_dir, extra_note=""):
         label = STATE_CN[st]
         tw = d.textlength(label, font=f_head)
         d.text((cx + (tile - tw) * 0.5, pad + 10 + (30 if extra_note else 0)), label, font=f_head, fill=FG)
-    for ri, (idx, key, name, doors) in enumerate(entries):
+    for ri, (idx, key, name, _spr, doors) in enumerate(entries):
         ry = y0 + ri * (tile + gutter)
         d.text((pad, ry + tile // 2 - 30), "#%02d %s" % (idx, name), font=f_name, fill=FG)
         d.text((pad, ry + tile // 2 + 2), key, font=f_key, fill=DIM)
@@ -199,7 +199,7 @@ def run_line(r):
         bits.append("states=7 houses=36")
     elif r["scenario"] == "r7_r73":
         if ex.get("stateLog"):
-            bits.append("状态 `" + " ".join(ex["stateLog"]) + "`")
+            bits.append("状态 `" + " ".join(ex["stateLog"]).replace(" @", " 回落空@") + "`")
         if "islandFitN" in op:
             bits.append("凝视 fitN=%s size=%s pads=%s inside=%s" % (
                 op.get("islandFitN"), op.get("islandSize"),
@@ -230,6 +230,13 @@ def main():
     exe = os.path.join(ROOT, "Builds", "Windows_R7", "第十一日.exe")
     exe_sha = sha256(exe) if os.path.isfile(exe) else ""
     exe_bytes = os.path.getsize(exe) if os.path.isfile(exe) else 0
+    build_dir_bytes = 0
+    b5 = os.path.join(V, "build5_run.txt")
+    if os.path.isfile(b5):
+        import re
+        m = re.search(r"size=(\d+)", open(b5, encoding="utf-8", errors="ignore").read())
+        if m:
+            build_dir_bytes = int(m.group(1))
 
     # ---------- screenshots & sheets
     sheets_dir = os.path.join(OUT, "对照图", "20栋七状态接入对照")
@@ -320,6 +327,8 @@ def main():
     for r in runs:
         title = r["title"]
         res = (r.get("extra") or {}).get("screen", "")
+        if r["scenario"] == "r7_r73_gallery":
+            res = "1600×900 RT"
         if not res:
             args = (run_json(os.path.basename(r["dir"]), "_run.json") or {}).get("args", [])
             if "-screen-width" in args:
@@ -367,7 +376,7 @@ def main():
 
 - 工程：`D:\\others\\TapTapGameJam\\11days_2`
 - 分支：`%(branch)s`；基线 `%(base)s`；本轮本地提交 `%(head)s`（仅本地提交，未推送、未合并 `main`）
-- 构建：Unity 2022.3.27f1c1，Windows x64 Release，`Builds/Windows_R7/第十一日.exe`（%(exe_mb).1f MB，SHA-256 `%(exe_sha)s`）；未上传构建
+- 构建：Unity 2022.3.27f1c1，Windows x64 Release，`Builds/Windows_R7/第十一日.exe`（启动器 %(exe_mb).1f MB，SHA-256 `%(exe_sha)s`；完整构建约 %(build_gb).2f GB，本地保留未上传）
 - 构建日志：`_r73verify/build_release5.log`（result=Succeeded，errors=0，0 条 R73 编译警告）；第 5 次构建为交付版本（相对 #4 仅修正场景脚本中 NG+ 封印分支的状态链断言，运行时代码未变，`第十一日.exe` SHA-256 与 #4 相同）
 - 快速体验入口：`Builds/Windows_R7/快速体验_第九日到第十日.bat`（复制隔离存档后运行，不改真实存档）
 - 日期：2026-12-19
@@ -383,7 +392,7 @@ def main():
 |---|---|---|---|---|---|
 %(map_rows)s
 
-- 1–16 的西南朝向正式精灵为同目录 `*_o1.png`；17–19 为 `Assets/Resources/R54/Sprites/r54_*_6x6.png` / `r54_garden_house_8x8.png`（岗位装建筑 prefab 同源）。20 的 prefab 为 `stilt_house` → `Assets/Art/TownArt/Sprite_Resident_02_01.png`。
+- 1–16 的西南朝向正式精灵为同目录 `*_o1.png`；17–19 为 `Assets/Resources/R54/Sprites/r54_*_6x6.png` / `r54_garden_house_8x8.png`（对应建筑 prefab 同源）。20 的 prefab 为 `stilt_house` → `Assets/Art/TownArt/Sprite_Resident_02_01.png`。
 
 ## 行为接入（`Assets/Scripts/Day10R7/R73/R73HouseLayer.cs` + `R7OpeningDirector.cs`）
 
@@ -402,13 +411,13 @@ def main():
 - 三镇 16:9（1600×900）实测：A 镇 fitN=%(fitA)s、size=%(sizeA)s、pads=%(padA)s；B 镇 fitN=%(fitB)s、size=%(sizeB)s、pads=%(padB)s；C 镇 fitN=%(fitC)s、size=%(sizeC)s、pads=%(padC)s（pads 顺序 左/右/上/下，归一化占屏幕比例；原 R7.2 固定尺寸 3.202）；`islandAllInside=true`。宽高比：B 镇 20:9（1680×756）fitN=%(fit29)s、size=%(size29)s、pads=%(pad29)s；4:3（1024×768）fitN=%(fit43)s、size=%(size43)s、pads=%(pad43)s，均全员入画且最小留白 0.08。
 - 记录字段：每局的 `islandFitN/islandSize/islandPads/islandMargin/islandAspect/islandBounds/islandAllInside` 均由运行期实际位置计算，无写死 Town B 或固定相机。
 
-## 验证矩阵（正式构建 #4，全部本机实机；`real_unchanged=true`）
+## 验证矩阵（正式构建 #5，全部本机实机；`real_unchanged=true`）
 
 | 输出目录 | 场景 | 分辨率 | 用途 | 结果 | 关键证据 |
 |---|---|---|---|---|---|
 %(run_rows)s
 
-- 质量门：`gallery` %(gallery_checks)d/%(gallery_checks)d PASS；三镇 `r7_r73` 16/16 PASS；三镇状态序列与状态日志一致（warn→hit1→leak1→hit2→leak2→open），开演预演零受损、开战后战斗模拟时间正常推进、居民存活；NG+ 分支：%(kira_desc)s。%(fin_bits)s
+- 质量门：`gallery` %(gallery_checks)d/%(gallery_checks)d PASS；三镇 `r7_r73` 16/16 PASS；三镇一周目状态序列与状态日志一致（warn→hit1→leak1→hit2→leak2→open），开演预演零受损、开战后战斗模拟时间正常推进、居民存活；NG+ 海洋之心走 `kira_seal`/`far` 分支（聚焦屋封印时回落为空、无 open/cuts，farHouse=34，far 屋走 R7.3 破门/扩散），NG+ 无海洋之心与一周目相同走 open；NG+ 分支：%(kira_desc)s。%(fin_bits)s
 - 真实存档隔离：所有运行均经 `Tools/r6fix/run_fix_scenario.py` 的存档副本 + 命名互斥量执行，运行前后真实 `savegame.json` / `freebuild_layout.json` 哈希一致；`_run.json` 保留每次运行参数与结果。完整原始日志/报告在 `_r73verify/<目录>/`。
 
 ## 录像
@@ -427,7 +436,7 @@ def main():
 
 ## 已知限制与剩余美术问题（待人工美术验收）
 
-1. 美术包 20 栋覆盖 16 栋 R59 + 3 栋 R54 + 1 栋 ta_02 局部；旧资源键 `base_r53_warp04`、`base_ta_resident_03/04` 无对应叠层，继续走 R7.2 叠层（Town B 本局 6 栋中 1 栋）；若要全量统一需美术包补 4 栋。
+1. 美术包 20 栋覆盖 16 栋 R59 + 3 栋 R54 + 1 栋 ta_02 局部；旧资源键 `base_r53_warp04`、`base_ta_resident_03/04` 无对应叠层，继续走 R7.2 叠层（Town B 本局 6 栋中 1 栋）；若要全量统一需美术包补 3 栋旧键（或确认回退可接受）。
 2. #20 蓝顶窄楼：包内 `Base/20.png` 为闭门复绘，与正式 R7.1 原画不一致；按要求保留正式原画，6 张叠层为本次程序化局部重绘（8 扇窗红化、门板位移、血泊小片 + R7.2 血流），非美术包原始笔触；窗格选区/遮挡复杂，需人工重点审查。
 3. 1–19 为 SIFT 均匀缩放+平移拟合（无旋转），对齐 IoU 0.949–0.997，可能存在亚像素边缘差；差分 alpha<6 置 0 后裁剪可能弱化极淡笔触。
 4. 近景冻结机位正交尺寸约 0.987，画面左右会带入邻屋边缘；Town A/B 的前景遮挡物淡出至 0.16 仍略可见，观感与是否继续降低需评审决定。
@@ -443,6 +452,7 @@ def main():
 本地完整证据与构建：`_r73verify/`（各运行目录、`gallery/` 280 张近景、`rec/` 音轨与日志、`review_pkg_r73/` 本包）、`_r73work/`（美术包解压、生成中间与 QA 拼图）、`Builds/Windows_R7/`（正式构建）。未上传：构建、逐帧原始 PNG（已清理）、美术包原件、120 张叠层原件（随代码存入 StreamingAssets）。
 """ % {
         "branch": branch, "base": BASE, "head": head, "exe_mb": exe_bytes / 1048576.0, "exe_sha": exe_sha,
+        "build_gb": build_dir_bytes / 1073741824.0,
         "map_rows": "\n".join(map_rows),
         "state_logs": "；".join("%s: %s" % (r["title"], " ".join((r.get("extra") or {}).get("stateLog", [])))
                                for r in runs if r["name"] in ("townA", "townB", "townC")),
