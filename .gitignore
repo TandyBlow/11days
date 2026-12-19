@@ -166,3 +166,10 @@ _r73work/
 Tools/r7/batch_runner/bin/
 Tools/r7/batch_runner/obj/
 !Tools/r7/batch_runner/BatchRunner.csproj
+
+# Unity CLI / Pipeline generated agent skill copies (local only)
+.agents/
+.claude/
+.cursor/skills/
+.github/skills/
+.windsurf/
