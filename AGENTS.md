@@ -221,3 +221,9 @@ Agent 可以清理自己负责的任务目录中明确过期的评审产物，�
 
 完整原始资料保存在本地，并记录准确位置，
 以便远程评审者提出进一步检查需求时补充上传。
+
+## Unity 6 与官方 Unity CLI
+
+- Unity 6 迁移工程使用 `6000.3.31f1`，日常操作通过官方 CLI（`%LOCALAPPDATA%\Unity\bin\unity.exe`）与 `Tools/UnityCLI/u6.ps1` 完成：状态、编译、`script eval`、截图、EditMode/PlayMode 测试、Windows 构建、崩溃恢复。
+- 完整命令、已验证能力与限制见根目录 `UNITY_CLI.md`。
+- 不要用 Unity 6 打开原 `11days_2` 工程；玩家自动化（`-r5scenario`）沿用 `Tools/r6fix/run_fix_scenario.py` 或独立桌面运行器 `run_fix_scenario_u6.py`。
