@@ -10,6 +10,7 @@ using UnityEngine;
 public static class R7BuildTool
 {
     public const string ReleaseDir = "Builds/Windows_R7";
+    public const string Unity6ReleaseDir = "Builds/Windows_Unity6";
     public const string DebugDir = "Builds/Windows_R7_Debug";
     public const string ExeName = "第十一日.exe";
     public const string DebugExeName = "第十一日_debug.exe";
@@ -39,13 +40,14 @@ public static class R7BuildTool
 
     public static void BuildReleaseBatch() { BuildWindows(false, false); }
     public static void BuildDebugBatch() { BuildWindows(true, false); }
+    public static void BuildUnity6ReleaseBatch() { BuildWindows(false, false, Unity6ReleaseDir); }
 
-    static void BuildWindows(bool debug, bool fromMenu)
+    static void BuildWindows(bool debug, bool fromMenu, string dirOverride = null)
     {
         int code = 0;
         try
         {
-            string dir = debug ? DebugDir : ReleaseDir;
+            string dir = dirOverride ?? (debug ? DebugDir : ReleaseDir);
             Directory.CreateDirectory(dir);
             string exeName = debug ? DebugExeName : ExeName;
             var opts = new BuildPlayerOptions
