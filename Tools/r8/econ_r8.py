@@ -487,7 +487,8 @@ def _next_missing_prereq(it):
 
 
 def run_sim(strategy, overrides=None, order_mode="A", policy=None, day_sec=None, lag=0.8, tail_margin=8.0,
-            start_t=8, max_per_tick=3, verbose=False, layout=None, data=None, weights=None, min_cash=0.0, cash_buffer=False):
+            start_t=8, max_per_tick=3, verbose=False, layout=None, data=None, weights=None, min_cash=0.0, cash_buffer=False,
+            stop_t=None):
     if layout is None:
         layout = pack.pack(strategy, overrides=overrides)
     t = layout
@@ -531,10 +532,11 @@ def run_sim(strategy, overrides=None, order_mode="A", policy=None, day_sec=None,
     waits = []      # (day, t_start, gap)
     wait_start = None
     t_end = days * day_sec
+    limit = t_end if stop_t is None else stop_t
     tick_gain = 0.0
     done_count = 0
     project = None
-    while sim.t < t_end:
+    while sim.t < limit:
         local = sim.t - (sim.day - 1) * day_sec
         need = max(min_cash, 1.1 * tick_gain + 2.0) if cash_buffer else min_cash
         can_act = sim.t >= start_t and local <= day_sec - tail and sim.day <= days
@@ -640,7 +642,8 @@ def run_sim(strategy, overrides=None, order_mode="A", policy=None, day_sec=None,
         _pre_tick = sim.funds
         sim._tick(None)
         tick_gain = sim.funds - _pre_tick
-    sim.finish_game()
+    if stop_t is None:
+        sim.finish_game()
     # leftovers
     left_primary = [it for it in items if not it["done"] and it["cat"] != "scenery"]
     left_decor = [it for it in items if not it["done"] and it["cat"] == "scenery"]
