@@ -293,7 +293,7 @@
    "name": "opening_sample",
    "desc": "opening: one coast hut, farm, stall, scenery tree, two-day trace",
    "ticks": 240,
-   "actions": 24,
+   "actions": 42,
    "playthrough": 1,
    "restore": null,
    "fps": false
@@ -374,7 +374,7 @@
    "name": "full_9day_p1",
    "desc": "scripted 9-day first playthrough, fixed action queue, 30/60/120 FPS checked",
    "ticks": 1080,
-   "actions": 108,
+   "actions": 164,
    "playthrough": 1,
    "restore": null,
    "fps": true
@@ -383,7 +383,7 @@
    "name": "full_9day_p2",
    "desc": "scripted 9-day NG+ with mixed normal/true buildings and heart_of_sea",
    "ticks": 1080,
-   "actions": 99,
+   "actions": 142,
    "playthrough": 2,
    "restore": null,
    "fps": true
@@ -392,7 +392,7 @@
    "name": "save_restore",
    "desc": "mid-game export/import roundtrip at t=400 in a full 9-day game",
    "ticks": 1080,
-   "actions": 108,
+   "actions": 164,
    "playthrough": 1,
    "restore": 400,
    "fps": false

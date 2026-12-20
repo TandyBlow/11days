@@ -123,8 +123,8 @@ public class EconomyR3PlayTests
         Assert.IsTrue(J.Bool(snap, "available"));
         Assert.AreEqual(1, J.Int(snap, "day"));
         Assert.AreEqual(9, J.Int(snap, "days"));
-        Assert.AreEqual(600.0, J.Num(snap, "funds"), 1e-6);
-        Assert.AreEqual(50.0, J.Num(snap, "stock"), 1e-6);
+        Assert.AreEqual(800.0, J.Num(snap, "funds"), 1e-6);
+        Assert.AreEqual(120.0, J.Num(snap, "stock"), 1e-6);
         Assert.AreEqual(400.0, J.Num(snap, "cap"), 1e-6);
         Assert.AreEqual(1, J.Int(snap, "buildings"));
         Assert.IsTrue(J.Has(snap, "per_building_income"));
@@ -133,7 +133,7 @@ public class EconomyR3PlayTests
 
         var list = EconomyR3Api.BuildableList();
         Assert.AreEqual(63, list.Count, "buildable list excludes gift fountain (31 base + 32 R61 decorations)");
-        Assert.IsTrue(list.Select(J.Obj).Any(r => J.Str(r, "id") == "r61_rose_arch" && J.Int(r, "unlock_day") == 2 && J.Num(r, "cost") == 80));
+        Assert.IsTrue(list.Select(J.Obj).Any(r => J.Str(r, "id") == "r61_rose_arch" && J.Int(r, "unlock_day") == 2 && J.Num(r, "cost") == 55));
         Assert.IsFalse(list.Select(J.Obj).Any(r => J.Str(r, "id") == "r61_tower"));
         var ids = new HashSet<string>();
         foreach (var o in list)
@@ -150,7 +150,7 @@ public class EconomyR3PlayTests
         Assert.IsFalse(string.IsNullOrEmpty(J.Str(heart, "lock_reason")));
         var harbor = list.Select(J.Obj).First(r => J.Str(r, "id") == "harbor_hut");
         Assert.IsTrue(J.Bool(harbor, "unlocked"));
-        Assert.AreEqual(120.0, J.Num(harbor, "cost"), 1e-9);
+        Assert.AreEqual(83.0, J.Num(harbor, "cost"), 1e-9);
         Assert.IsFalse(harbor.ContainsKey("cost_true") && harbor["cost_true"] != null, "true cost hidden in playthrough 1");
 
         bool ticked = false, changed = false;
@@ -192,7 +192,7 @@ public class EconomyR3PlayTests
         var harbor = rt.engine.buildings.First(b => b.bid == "harbor_hut");
         var stall = rt.engine.buildings.First(b => b.bid == "stall");
         var farm = rt.engine.buildings.First(b => b.bid == "farm");
-        Assert.AreEqual(600.0 - 30 - 120 - 100 - 100, rt.engine.funds, 1e-6);
+        Assert.AreEqual(800.0 - 30 - 83 - 69 - 69, rt.engine.funds, 1e-6);
         var harborInst = rt.InstanceForUid(harbor.uid);
         Assert.IsNotNull(harborInst, "harbor BuildingInstance missing");
         Assert.AreEqual(-1.0, rt.EngineDemolish(rt.InstanceForUid(rt.engine.fountain.uid)), 1e-9, "gift fountain must not be demolishable");
@@ -228,8 +228,8 @@ public class EconomyR3PlayTests
         var stallInst = rt.InstanceForUid(stall.uid);
         double beforeFunds = rt.engine.funds;
         double refund = rt.EngineDemolish(stallInst);
-        Assert.AreEqual(70.0, refund, 1e-6, "70% stall refund");
-        Assert.GreaterOrEqual(rt.engine.funds, beforeFunds + 70.0 - 1e-6);
+        Assert.AreEqual(48.3, refund, 1e-6, "70% stall refund");
+        Assert.GreaterOrEqual(rt.engine.funds, beforeFunds + 48.3 - 1e-6);
         Assert.IsFalse(rt.engine.by_uid.ContainsKey(stall.uid));
         Assert.IsNull(rt.InstanceForUid(stall.uid));
         Assert.GreaterOrEqual(gm.day, 1);
@@ -372,9 +372,9 @@ public class EconomyR3PlayTests
         var list = EconomyR3Api.BuildableList();
         var harbor = list.Select(J.Obj).First(r => J.Str(r, "id") == "harbor_hut");
         Assert.IsTrue(J.Bool(harbor, "true_eligible"));
-        Assert.AreEqual(120.0, J.Num(harbor, "cost"), 1e-9);
+        Assert.AreEqual(83.0, J.Num(harbor, "cost"), 1e-9);
         Assert.IsTrue(harbor.ContainsKey("cost_true") && harbor["cost_true"] != null, "NG+ must expose true cost");
-        Assert.AreEqual(138.0, J.Num(harbor["cost_true"]), 1e-9);
+        Assert.AreEqual(95.0, J.Num(harbor["cost_true"]), 1e-9);
         var farm = list.Select(J.Obj).First(r => J.Str(r, "id") == "farm");
         Assert.IsFalse(J.Bool(farm, "true_eligible"));
         var heart = list.Select(J.Obj).First(r => J.Str(r, "id") == "heart_of_sea");
@@ -385,12 +385,12 @@ public class EconomyR3PlayTests
         var trueData = UnlockManager.Instance.GetTrueVersionByName("harbor_hut" + UnlockManager.TrueVersionSuffix);
         Assert.IsNotNull(trueData, "true harbor data missing");
         Assert.IsTrue(trueData.isTrueVersion);
-        Assert.AreEqual(138, trueData.cost, "true building BuildingData cost");
+        Assert.AreEqual(95, trueData.cost, "true building BuildingData cost");
         Assert.IsTrue(RealPlace(trueData, 40, 21), "true harbor placement failed");
         var b = rt.engine.buildings.First(x => x.bid == "harbor_hut");
         Assert.IsTrue(b.is_true);
-        Assert.AreEqual(138.0, b.paid, 1e-9);
-        Assert.AreEqual(600.0 - 138.0, rt.engine.funds, 1e-6);
+        Assert.AreEqual(95.0, b.paid, 1e-9);
+        Assert.AreEqual(800.0 - 95.0, rt.engine.funds, 1e-6);
         Assert.AreEqual(1, rt.engine.bought_true.TryGetValue("harbor_hut", out int bt) ? bt : 0);
         Assert.AreEqual(0, rt.engine.bought_normal.TryGetValue("harbor_hut", out int bn) ? bn : 0);
     }

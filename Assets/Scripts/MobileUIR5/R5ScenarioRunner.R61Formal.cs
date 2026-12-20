@@ -209,8 +209,8 @@ namespace MobileUIR5
             Check("r61f day1 catalog 32/7", d1R61 == 32 && d1Unlocked == 7, "r61=" + d1R61 + " unlocked=" + d1Unlocked);
             R5CatalogItem rose0 = d1.Find(it => it.id == "r61_rose_arch");
             R5CatalogItem koi0 = d1.Find(it => it.id == "r61_koi_pool");
-            Check("r61f temp prices day1", rose0 != null && rose0.cost == 80 && rose0.unlockDay == 2
-                && koi0 != null && koi0.cost == 380 && koi0.unlockDay == 6,
+            Check("r61f temp prices day1", rose0 != null && rose0.cost == 55 && rose0.unlockDay == 2
+                && koi0 != null && koi0.cost == 262 && koi0.unlockDay == 6,
                 "rose=" + (rose0 != null ? rose0.cost + "/" + rose0.unlockDay : "null") + " koi=" + (koi0 != null ? koi0.cost + "/" + koi0.unlockDay : "null"));
 
             yield return PrepareDay(6);

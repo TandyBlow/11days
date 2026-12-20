@@ -63,7 +63,7 @@ namespace EconomyR3
             if (rt == null || rt.engine == null) { Check("fallback_engine", false); FinishAndQuit(); yield break; }
             yield return WaitFor(() => !string.IsNullOrEmpty(rt.lastNotice), 6);
             var e = rt.engine;
-            Check("fallback_new_game", gm.day == 1 && Math.Abs(e.funds - 600) < 1e-6 && Math.Abs(e.stock - 50) < 1e-6
+            Check("fallback_new_game", gm.day == 1 && Math.Abs(e.funds - 800) < 1e-6 && Math.Abs(e.stock - 120) < 1e-6
                 && e.buildings.Count == 1 && e.buildings[0].bid == "fountain",
                 $"day={gm.day} funds={e.funds} stock={e.stock} b={e.buildings.Count}");
             string notice = rt.lastNotice ?? "";
@@ -101,7 +101,7 @@ namespace EconomyR3
             bool keysOk = true;
             foreach (string k in needKeys) if (!snap.ContainsKey(k)) { keysOk = false; break; }
             Check("api_snapshot_keys", keysOk && J.Bool(snap, "available"), "keys=" + snap.Count);
-            Check("api_new_game_values", Math.Abs(J.Num(snap, "funds") - 600) < 1e-6 && Math.Abs(J.Num(snap, "stock") - 50) < 1e-6
+            Check("api_new_game_values", Math.Abs(J.Num(snap, "funds") - 800) < 1e-6 && Math.Abs(J.Num(snap, "stock") - 120) < 1e-6
                 && J.Int(snap, "day") == 1 && J.Int(snap, "pop") == 0, "");
             var buildable = EconomyR3Api.BuildableList();
             Check("api_buildable_count", buildable.Count == 31, "count=" + buildable.Count);
@@ -751,7 +751,7 @@ namespace EconomyR3
             gm = GameManager.Instance; rt = EconomyR3Runtime.Instance; bm = BuildManager.Instance;
             yield return WaitFor(() => rt != null && rt.engine != null && gm != null, 8);
             Check("r3_engine_started", rt != null && rt.engine != null && rt.engine.buildings.Count == 1 && rt.engine.buildings[0].bid == "fountain"
-                && Math.Abs(rt.engine.funds - 600) < 1e-6 && Math.Abs(rt.engine.stock - 50) < 1e-6,
+                && Math.Abs(rt.engine.funds - 800) < 1e-6 && Math.Abs(rt.engine.stock - 120) < 1e-6,
                 rt != null && rt.engine != null ? $"day={gm.day} funds={rt.engine.funds} stock={rt.engine.stock} b={rt.engine.buildings.Count}" : "no-engine");
             if (handoff != null)
             {

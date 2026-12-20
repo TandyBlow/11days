@@ -690,7 +690,10 @@ class Sim:
         scn_sources = []
         for b in active:
             if b.d["cat"] == "scenery" and b.bid != "fountain" and b.bid != "heart_of_sea":
-                scn_sources.append((b, b.d["scenery_value"], b.d["radius"] * rad_mult))
+                sv = b.d.get("scenery_value", 0)
+                sr = b.d.get("radius", 0)
+                if sv > 0 or sr > 0:
+                    scn_sources.append((b, sv, sr * rad_mult))
             elif b.bid == "fountain":
                 scn_sources.append((b, b.d["scenery_value"], b.d["radius"] * rad_mult))
             elif b.bid == "heart_of_sea":

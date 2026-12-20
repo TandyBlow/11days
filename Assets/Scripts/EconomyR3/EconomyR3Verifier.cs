@@ -650,7 +650,7 @@ namespace EconomyR3
             yield return WaitFor(() => rt != null && rt.engine != null && gm != null && gm.CurrentState == GameState.Normal, 20);
             if (rt == null || rt.engine == null) { Check("engine_ready", false); FinishAndQuit(); yield break; }
             var e = rt.engine;
-            Check("new_game_defaults", gm.day == 1 && Math.Abs(e.funds - 600) < 1e-6 && Math.Abs(e.stock - 50) < 1e-6
+            Check("new_game_defaults", gm.day == 1 && Math.Abs(e.funds - 800) < 1e-6 && Math.Abs(e.stock - 120) < 1e-6
                 && e.buildings.Count == 1 && e.buildings[0].bid == "fountain" && e.TotalPop() == 0,
                 $"day={gm.day} funds={e.funds} stock={e.stock} b={e.buildings.Count}");
             Check("map_hash_real", e.map.terrainHash == "0ea767c63fd0" && rt.mapMismatches == 0, $"hash={e.map.terrainHash} mism={rt.mapMismatches}");
