@@ -440,7 +440,7 @@ public class R7Day10EditTests
             Assert.AreEqual(loadedBefore + 3, lib.LoadedTextures);
             lib.AddUser(houseA);
             lib.ReleaseUser(houseA);
-            Assert.AreEqual(loadedBefore + 1, lib.LoadedTextures, "house keeps only its final frame after release");
+            Assert.AreEqual(loadedBefore + 2, lib.LoadedTextures, "house A keeps only its final frame; house B frame 0 stays until expiry");
             Assert.IsTrue(lib.Find("r53_courtyard_house", "SW_B") != null);
         }
         finally { lib.Dispose(); }
