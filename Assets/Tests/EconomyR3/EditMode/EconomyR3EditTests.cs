@@ -156,7 +156,7 @@ public class EconomyR3EditTests
         Assert.AreEqual(1, cfg.byId["fountain"].limit);
         Assert.IsTrue(cfg.byId["heart_of_sea"].ng_only);
         Assert.AreEqual(7, cfg.byId["heart_of_sea"].day);
-        Assert.AreEqual(7000.0, cfg.byId["heart_of_sea"].cost, 1e-9);
+        Assert.AreEqual(4830.0, cfg.byId["heart_of_sea"].cost, 1e-9);
         Assert.AreEqual(1, cfg.byId["heart_of_sea"].limit);
         Assert.AreEqual(2, cfg.byId["road"].w);
         Assert.AreEqual(2, cfg.byId["road"].h);
@@ -194,15 +194,15 @@ public class EconomyR3EditTests
     public void DecorationTempConfig_MatchesTableAndRotatesSaveRestore()
     {
         var cfg = EconomyR3Mode.Config;
-        Assert.AreEqual(80, cfg.byId["r61_rose_arch"].cost);
+        Assert.AreEqual(55, cfg.byId["r61_rose_arch"].cost);
         Assert.AreEqual(2, cfg.byId["r61_rose_arch"].day);
-        Assert.AreEqual(160, cfg.byId["r61_wisteria_trellis"].cost);
+        Assert.AreEqual(110, cfg.byId["r61_wisteria_trellis"].cost);
         Assert.AreEqual(4, cfg.byId["r61_wisteria_trellis"].day);
-        Assert.AreEqual(10, cfg.byId["r61_fence_white"].cost);
+        Assert.AreEqual(7, cfg.byId["r61_fence_white"].cost);
         Assert.AreEqual(1, cfg.byId["r61_fence_white"].day);
-        Assert.AreEqual(20, cfg.byId["r61_stone_wall"].cost);
+        Assert.AreEqual(14, cfg.byId["r61_stone_wall"].cost);
         Assert.AreEqual(2, cfg.byId["r61_stone_wall"].day);
-        Assert.AreEqual(380, cfg.byId["r61_koi_pool"].cost);
+        Assert.AreEqual(262, cfg.byId["r61_koi_pool"].cost);
         Assert.AreEqual(6, cfg.byId["r61_koi_pool"].day);
         Assert.IsTrue(cfg.byId["r61_koi_pool"].swap_footprint);
         Assert.IsTrue(cfg.byId["r61_koi_pool"].no_tower);
@@ -336,8 +336,8 @@ public class EconomyR3EditTests
     {
         var cfg = EconomyR3Mode.Config;
         var e = new ER3Engine(EconomyR3Mode.RealMap, cfg, playthrough: 1, init_fountain: true);
-        Assert.AreEqual(600.0, e.funds, 1e-9);
-        Assert.AreEqual(50.0, e.stock, 1e-9);
+        Assert.AreEqual(800.0, e.funds, 1e-9);
+        Assert.AreEqual(120.0, e.stock, 1e-9);
         Assert.AreEqual(1, e.buildings.Count);
         Assert.AreEqual("fountain", e.fountain.bid);
         Assert.AreEqual(1, e.fountain.uid);
@@ -354,7 +354,7 @@ public class EconomyR3EditTests
         Assert.IsNotNull(harbor);
         Assert.AreEqual(0, harbor.state);
         Assert.AreEqual(5.0, harbor.finish_at, 1e-9);
-        Assert.AreEqual(120.0, harbor.paid, 1e-9);
+        Assert.AreEqual(83.0, harbor.paid, 1e-9);
 
         var stall = e.Place("stall", 32, 48);
         Assert.IsNotNull(stall);
@@ -368,7 +368,7 @@ public class EconomyR3EditTests
         Assert.AreEqual("carrot", farm.crop);
         Assert.IsFalse(e.SetCrop(farm.uid, "banana"));
 
-        Assert.AreEqual(600.0 - 6 * 5 - 120 - 100 - 100, e.funds, 1e-9);
+        Assert.AreEqual(800.0 - 6 * 5 - 83 - 69 - 69, e.funds, 1e-9);
         e.EnsureComputed();
         Assert.IsTrue(harbor.accessible, "harbor should touch root road");
         Assert.IsTrue(stall.accessible, "stall should touch root road");
@@ -445,7 +445,7 @@ public class EconomyR3EditTests
         Assert.IsFalse(p1.ng);
         Assert.IsFalse(p1.TrueAllowed("harbor_hut"));
         Assert.IsNull(p1.UnitCost("harbor_hut", true));
-        Assert.AreEqual(120.0, p1.UnitCost("harbor_hut", false).Value, 1e-9);
+        Assert.AreEqual(83.0, p1.UnitCost("harbor_hut", false).Value, 1e-9);
         p1.day = 7;
         Assert.IsFalse(p1.Unlocked("heart_of_sea"), "heart must stay locked in playthrough 1");
         Assert.IsTrue(p1.Unlocked("well"));
@@ -467,8 +467,8 @@ public class EconomyR3EditTests
                 Assert.IsNull(p2.UnitCost(d.id, true), d.id + " true cost must be null");
             }
         }
-        Assert.AreEqual(138.0, p2.UnitCost("harbor_hut", true).Value, 1e-9);
-        Assert.AreEqual(120.0, p2.UnitCost("harbor_hut", false).Value, 1e-9);
+        Assert.AreEqual(95.0, p2.UnitCost("harbor_hut", true).Value, 1e-9);
+        Assert.AreEqual(83.0, p2.UnitCost("harbor_hut", false).Value, 1e-9);
         Assert.IsFalse(p2.Unlocked("heart_of_sea"), "heart locked before day 7");
         p2.day = 7;
         Assert.IsTrue(p2.Unlocked("heart_of_sea"));
@@ -511,9 +511,9 @@ public class EconomyR3EditTests
         AssertFixtureParity("real_p1_9day.json");
         var fx = J.Obj(ER3Json.Parse(File.ReadAllText(FixturePath("real_p1_9day.json"))));
         var s = J.Obj(J.Obj(fx, "expected"), "summary");
-        Assert.AreEqual(817.26, J.Num(s, "final_funds"), 1e-9);
-        Assert.AreEqual(519.55, J.Num(s, "final_stock"), 1e-9);
-        Assert.AreEqual(172, J.Int(s, "final_pop"));
+        Assert.AreEqual(11191.07, J.Num(s, "final_funds"), 1e-9);
+        Assert.AreEqual(593.32, J.Num(s, "final_stock"), 1e-9);
+        Assert.AreEqual(338, J.Int(s, "final_pop"));
     }
 
     [Test]

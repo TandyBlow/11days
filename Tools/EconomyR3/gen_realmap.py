@@ -235,6 +235,12 @@ def run_real(name, desc, items, total_ticks, playthrough=1, fps=False, restore_a
     return case
 
 
+def real_p1_items():
+    # R8: cheaper economy reaches the D6 coast villa later on the real map; drop villa and its dependents.
+    from gen_games import p1_items
+    return [it for it in p1_items() if it["bid"] != "villa" and it.get("target") != "villa"]
+
+
 def real_p2_items():
     from gen_games import p2_items
     items = [it for it in p2_items() if it.get("t", 0) < 480]
@@ -327,10 +333,10 @@ def main():
     from gen_games import p1_items
     os.makedirs(OUTDIR, exist_ok=True)
     cases = [
-        run_real("real_p1_9day", "real SampleScene map: scripted 9-day P1", p1_items(), 1080, playthrough=1, fps=True),
+        run_real("real_p1_9day", "real SampleScene map: scripted 9-day P1", real_p1_items(), 1080, playthrough=1, fps=True),
         run_real("real_p2_9day", "real SampleScene map: scripted 9-day NG+ normal/true mix + heart_of_sea", real_p2_items(), 1080, playthrough=2, fps=True),
-        run_real("real_save_restore", "real map: save/restore at day-4 start t=360", p1_items(), 1080, playthrough=1, restore_at_day=4),
-        run_real("real_save_mid", "real map: save/restore mid-day-5 t=500", p1_items(), 1080, playthrough=1, restore_at_tick=500),
+        run_real("real_save_restore", "real map: save/restore at day-4 start t=360", real_p1_items(), 1080, playthrough=1, restore_at_day=4),
+        run_real("real_save_mid", "real map: save/restore mid-day-5 t=500", real_p1_items(), 1080, playthrough=1, restore_at_tick=500),
         run_all32(),
     ]
     for c in cases:

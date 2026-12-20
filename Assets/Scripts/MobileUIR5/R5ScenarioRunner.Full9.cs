@@ -399,7 +399,7 @@ namespace MobileUIR5
             yield return F9Wait(() => rt2 != null && rt2.engine != null && gm2 != null, 8f);
             if (rt2 == null || rt2.engine == null || gm2 == null) { F9Check("f9 r3 engine started", false); yield break; }
             F9Check("f9 r3 engine started", rt2.engine.buildings.Count == 1 && rt2.engine.buildings[0].bid == "fountain"
-                && Mathf.Abs((float)rt2.engine.funds - 600f) < 0.01f, "day=" + gm2.day + " funds=" + rt2.engine.funds + " b=" + rt2.engine.buildings.Count);
+                && Mathf.Abs((float)rt2.engine.funds - 800f) < 0.01f, "day=" + gm2.day + " funds=" + rt2.engine.funds + " b=" + rt2.engine.buildings.Count);
             if (cam == null) cam = Camera.main;
 
             // handoff tutorial (R6 mobile UI owns tutorial)

@@ -104,7 +104,21 @@ public static class EconomyR3Mode
                 database = clone;
             }
             R61DecorationEconomy.ApplyToDatabase(database);
+            SyncBuildingDataCosts(database, Config);
             return database;
+        }
+    }
+
+    // R8: BuildingData.cost mirrors r2_rec_config (detail panel, skins, construction stages read it).
+    private static void SyncBuildingDataCosts(BuildingDatabase db, EconomyR3.ER3Config cfg)
+    {
+        if (db == null || db.allBuildings == null || cfg == null) return;
+        foreach (BuildingData b in db.allBuildings)
+        {
+            if (b == null) continue;
+            EconomyR3.ER3BuildingDef def;
+            if (!cfg.byId.TryGetValue(WatercolorBuildingMap.BaseId(b.name), out def) || def.gift) continue;
+            b.cost = b.isTrueVersion ? (int)Math.Floor(def.cost * cfg.rules.ng_mult + 0.5) : (int)Math.Round(def.cost);
         }
     }
 
