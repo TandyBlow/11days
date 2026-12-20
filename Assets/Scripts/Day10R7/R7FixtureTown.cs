@@ -121,6 +121,20 @@ namespace Day10R7
             if (sb.kind == D10.BuildingKind.Road) id = "road";
             BuildingData skin = R6SkinCatalog.DataFor(id, sb.isTrue, db);
             if (skin != null) return skin;
+            WatercolorMapEntry wm = WatercolorBuildingMap.EntryFor(id);
+            if (wm != null && !string.IsNullOrEmpty(wm.prefab))
+            {
+                GameObject wp = Resources.Load<GameObject>(wm.prefab);
+                BuildingData mapped = null;
+                foreach (BuildingData b in db.allBuildings) if (b != null && b.name == id) { mapped = b; break; }
+                if (wp != null && mapped != null)
+                {
+                    BuildingData clone = UnityEngine.Object.Instantiate(mapped);
+                    clone.prefab = wp;
+                    clone.hideFlags = HideFlags.HideAndDontSave;
+                    return clone;
+                }
+            }
             string stableSkin = R7BuildingArtLibrary.StableSkinForBase(sb.baseId, sb.uid);
             if (!string.IsNullOrEmpty(stableSkin))
             {

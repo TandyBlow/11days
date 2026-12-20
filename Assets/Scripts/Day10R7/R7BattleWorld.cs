@@ -81,8 +81,12 @@ namespace Day10R7
             public bool collapseDone, destroyed;
             public float collapseTilt;
             public R7CollapseSequenceLibrary.Seq seq;
+            public string seqVariant = "";
             public bool seqCollapse, seqWanted;
             public int seqFrame = -1;
+            public SpriteRenderer glowSr;
+            public float glowBase = 0.28f, glowFade = 1f;
+            public bool residualSpawned;
         }
 
         public R7Art02Library art;
@@ -108,7 +112,21 @@ namespace Day10R7
         D10.DestroySimulation sim;
         D10.Day10Config cfg;
         Vector3 p0, ex, ey;
-        Transform rootRes, rootFx, rootMarks, rootKira, rootBuildings, rootHouses;
+        Transform rootRes, rootFx, rootMarks, rootKira, rootBuildings, rootHouses, rootResidual;
+        readonly List<GameObject> residualRoots = new List<GameObject>();
+        int residualSprites;
+        int houseSeqA, houseSeqB, legacyCollapseCount;
+        float lastViewDtTime = -1f;
+        // R9 battle lighting state (blend from midnight opening look to preset)
+        bool battleLightOn;
+        int battleLightPreset;
+        float battleLightK;
+        float[] lightFromGrade, lightToGrade;
+        Color lightFromTint, lightToTint, lightFromRim, lightToRim, lightFromSun, lightToSun;
+        Color lightFromIsland, lightToIsland, lightFromOcean, lightToOcean, lightFromSky, lightToSky;
+        float lightFromRimStr, lightToRimStr, lightFromSunStr, lightToSunStr, lightFromNight, lightToNight, lightFromWin, lightToWin;
+        public bool BattleLightOn => battleLightOn;
+        public int ResidualCount => residualSprites;
         readonly Dictionary<int, BuildingView> buildingViews = new Dictionary<int, BuildingView>();
         readonly Dictionary<int, HouseView> houseViews = new Dictionary<int, HouseView>();
         readonly Dictionary<int, string> decoNames = new Dictionary<int, string>();
@@ -171,6 +189,7 @@ namespace Day10R7
             rootFx = new GameObject("R7_Fx").transform; rootFx.SetParent(transform, false);
             rootMarks = new GameObject("R7_Marks").transform; rootMarks.SetParent(transform, false);
             rootKira = new GameObject("R7_Kira").transform; rootKira.SetParent(transform, false);
+            rootResidual = new GameObject("R7_R9Residual").transform; rootResidual.SetParent(transform, false);
             bool cold = ctrl != null && ctrl.openingRequested;
             var cam = Camera.main;
             camRef = cam;
@@ -190,6 +209,22 @@ namespace Day10R7
             if (fountainVisual != null) { fountainVisual.SetFlow(1f); fountainVisual.SetPearlLight(1f); }
             BuildBuildingViews();
             if (cold) { coldMode = true; SetCold(0f); }
+            if (collapseSeq != null)
+            {
+                foreach (var kv in buildingViews) if (kv.Value != null && kv.Value.seq != null) collapseSeq.RequestFrame(kv.Value.seq, 0);
+            }
+            if (buildingArt != null)
+            {
+                foreach (var kv in buildingViews)
+                {
+                    BuildingView pv = kv.Value;
+                    if (pv != null && pv.seq == null && !pv.heart && !string.IsNullOrEmpty(pv.rid)) buildingArt.Prefetch(pv.rid, "damaged", pv.dir);
+                }
+            }
+            if (!cold && R7Day10Mode.HasArg("-r9light"))
+            {
+                if (cam != null) ApplyR9BattleLightingNow(R9BattleLighting.ResolvePreset());
+            }
             var cov = buildingArt.Coverage(snap);
             Debug.Log("[R7] art01 manifest=" + buildingArt.ManifestLoaded + " assets=" + buildingArt.AssetsPresent + " targets=" + cov["targets"] + " bound=" + cov["bound"] + " unbound=" + cov["unbound"] + " views=" + buildingViews.Count
                 + " houses=" + houseViews.Count + " worldArt=" + (worldArt != null && worldArt.Loaded));
@@ -261,7 +296,8 @@ namespace Day10R7
                 v.heart = b.kind == D10.BuildingKind.OceanHeart;
                 v.rid = buildingArt.ResolveRid(b.styleId, b.uid, b.baseId);
                 v.dir = R7BuildingArtLibrary.DirectionFor(b);
-                v.seq = collapseSeq != null ? collapseSeq.Find(v.rid, v.dir) : null;
+                v.seq = ResolveSeq(v, b);
+                if (!string.IsNullOrEmpty(v.seqVariant)) v.rid = "r53_courtyard_house";
                 BuildingInstance best = null;
                 Vector3 anchor = CellToWorld(b.x, b.y);
                 foreach (PlacedObject po in placed)
@@ -306,7 +342,46 @@ namespace Day10R7
                 if (string.IsNullOrEmpty(v.rid)) buildingArt.ReportMissing(string.IsNullOrEmpty(b.styleId) ? b.defId : b.styleId, "bind", v.dir);
                 buildingViews[bi] = v;
                 BuildHouseView(v, anchor);
+                if (b.kind == D10.BuildingKind.Residence || b.kind == D10.BuildingKind.Shop) CreateWindowGlow(v);
             }
+        }
+
+        // Courtyard house uses its own 3D sequence by baseId; variant A/B picked deterministically per building.
+        R7CollapseSequenceLibrary.Seq ResolveSeq(BuildingView v, D10.SnapshotBuilding b)
+        {
+            if (collapseSeq == null) return null;
+            v.seqVariant = "";
+            bool explicitSkin = R6SkinCatalog.SkinIdOf(b.defId) != null || R6SkinCatalog.SkinIdOf(b.styleId) != null;
+            if (b.kind == D10.BuildingKind.Residence && b.baseId == "courtyard_house" && !explicitSkin)
+            {
+                bool variantB = (D10.DestroySimulation.HashU((uint)(b.uid * 2654435761u + 97), 2) & 1u) == 1u;
+                string key = variantB ? (v.dir == "SW" ? "SW_B" : "SE_B") : (v.dir == "SW" ? "SW" : "SE");
+                var hs = collapseSeq.Find("r53_courtyard_house", key);
+                if (hs != null) { v.seqVariant = variantB ? "B" : "A"; return hs; }
+            }
+            return collapseSeq.Find(v.rid, v.dir);
+        }
+
+        void CreateWindowGlow(BuildingView v)
+        {
+            D10.SnapshotBuilding b = v.b;
+            if (rootResidual == null) return;
+            Vector3 c = CellToWorld(b.x + b.w * 0.5f, b.y + b.h * 0.5f);
+            Vector3 wx = CellToWorld(b.x + b.w, b.y) - CellToWorld(b.x, b.y);
+            Vector3 hy = CellToWorld(b.x, b.y + b.h) - CellToWorld(b.x, b.y);
+            float wlen = wx.magnitude, hlen = hy.magnitude;
+            var go = new GameObject("Glow_b" + v.index);
+            go.transform.SetParent(rootResidual, false);
+            go.transform.position = c + new Vector3(0f, 0.20f * hlen, 0f);
+            go.transform.localScale = new Vector3(Mathf.Max(0.12f, wlen * 0.52f), Mathf.Max(0.10f, hlen * 0.44f), 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = dotSprite;
+            sr.sortingLayerID = WorldLayer;
+            sr.sortingOrder = OverlayOrder(b) + 1;
+            float h = (float)((uint)(b.uid * 374761393 + 11) % 100u) / 100f;
+            v.glowBase = 0.34f + 0.18f * h;
+            sr.color = new Color(1f, 0.80f + 0.08f * h, 0.48f + 0.06f * h, 0f);
+            v.glowSr = sr;
         }
 
         void BuildHouseView(BuildingView v, Vector3 anchor)
@@ -932,6 +1007,71 @@ namespace Day10R7
 
         public bool ColdMode => coldMode;
 
+        // ---- R9 battle lighting (blends from midnight opening look to a preset)
+        public void BeginBattleLighting(int presetIdx)
+        {
+            if (camRef == null) camRef = Camera.main;
+            if (camRef != null && gradeRef == null) gradeRef = camRef.GetComponent<Day1ColorGrade>();
+            battleLightPreset = Mathf.Clamp(presetIdx, 0, R9BattleLighting.Presets.Length - 1);
+            var p = R9BattleLighting.Presets[battleLightPreset];
+            lightFromGrade = gradeRef != null ? gradeRef.ReadParams() : new float[12];
+            lightToGrade = Day1ColorGrade.ParamsFrom(p);
+            lightFromTint = Shader.GetGlobalColor("_DayLightTint"); lightToTint = p.dayTint;
+            lightFromRim = Shader.GetGlobalColor("_DayRimColor"); lightToRim = p.rimColor;
+            lightFromRimStr = Shader.GetGlobalFloat("_DayRimStrength"); lightToRimStr = p.rimStrength;
+            lightFromSun = Shader.GetGlobalColor("_R41SunColor"); lightToSun = p.sunColor;
+            lightFromSunStr = Shader.GetGlobalFloat("_R41SunStrength"); lightToSunStr = p.sunStrength;
+            lightFromNight = Shader.GetGlobalFloat("_R41Night"); lightToNight = p.night;
+            lightFromWin = WindowGlow.GlobalStrength; lightToWin = p.windowGlow;
+            SpriteRenderer isr = coldIslandSr != null ? coldIslandSr : DayLighting.IslandSr;
+            SpriteRenderer osr = coldOceanSr != null ? coldOceanSr : DayLighting.OceanSr;
+            lightFromIsland = isr != null ? isr.color : Color.white;
+            Color ib = DayLighting.IslandBaseColor;
+            lightToIsland = new Color(ib.r * p.islandMul.r, ib.g * p.islandMul.g, ib.b * p.islandMul.b, 1f);
+            lightFromOcean = osr != null ? osr.color : Color.white;
+            Color ob = DayLighting.OceanBaseColor;
+            lightToOcean = new Color(ob.r * p.oceanMul.r, ob.g * p.oceanMul.g, ob.b * p.oceanMul.b, 1f);
+            lightFromSky = camRef != null ? camRef.backgroundColor : new Color(0.12f, 0.17f, 0.27f, 1f);
+            lightToSky = p.sky;
+            battleLightOn = true;
+            ApplyBattleLighting(0f);
+        }
+
+        public void ApplyBattleLighting(float k)
+        {
+            if (!battleLightOn) return;
+            battleLightK = Mathf.Clamp01(k);
+            if (gradeRef != null) gradeRef.BlendParams(lightFromGrade, lightToGrade, battleLightK);
+            Shader.SetGlobalFloat("_DayLightingOn", 1f);
+            Shader.SetGlobalColor("_DayLightTint", Color.Lerp(lightFromTint, lightToTint, battleLightK));
+            Shader.SetGlobalColor("_DayRimColor", Color.Lerp(lightFromRim, lightToRim, battleLightK));
+            Shader.SetGlobalFloat("_DayRimStrength", Mathf.Lerp(lightFromRimStr, lightToRimStr, battleLightK));
+            Shader.SetGlobalColor("_R41SunColor", Color.Lerp(lightFromSun, lightToSun, battleLightK));
+            Shader.SetGlobalFloat("_R41SunStrength", Mathf.Lerp(lightFromSunStr, lightToSunStr, battleLightK));
+            Shader.SetGlobalFloat("_R41Night", Mathf.Lerp(lightFromNight, lightToNight, battleLightK));
+            WindowGlow.GlobalStrength = Mathf.Lerp(lightFromWin, lightToWin, battleLightK);
+            SpriteRenderer isr = coldIslandSr != null ? coldIslandSr : DayLighting.IslandSr;
+            SpriteRenderer osr = coldOceanSr != null ? coldOceanSr : DayLighting.OceanSr;
+            if (isr != null) isr.color = Color.Lerp(lightFromIsland, lightToIsland, battleLightK);
+            if (osr != null) osr.color = Color.Lerp(lightFromOcean, lightToOcean, battleLightK);
+            if (camRef != null) camRef.backgroundColor = Color.Lerp(lightFromSky, lightToSky, battleLightK);
+        }
+
+        public void ApplyR9BattleLightingNow(int presetIdx = -1)
+        {
+            if (presetIdx < 0) presetIdx = R9BattleLighting.ResolvePreset();
+            BeginBattleLighting(presetIdx);
+            ApplyBattleLighting(1f);
+        }
+
+        public Dictionary<string, object> BattleLightingReport()
+        {
+            var rep = R9BattleLighting.Describe(battleLightOn ? battleLightPreset : R9BattleLighting.ResolvePreset());
+            rep["applied"] = battleLightOn;
+            rep["blend"] = Math.Round(battleLightK, 3);
+            return rep;
+        }
+
         int OverlayOrder(D10.SnapshotBuilding b)
         {
             Vector3 anchor = CellToWorld(b.x, b.y);
@@ -948,6 +1088,7 @@ namespace Day10R7
             rep["runtimeMissingKeys"] = new List<object>(new List<string>(buildingArt.MissingKeys).ConvertAll(x => (object)x));
             rep["runtimeMissingCount"] = buildingArt.MissingCount;
             rep["buildingViews"] = buildingViews.Count;
+            rep["async"] = buildingArt.AsyncStats();
             return rep;
         }
 
@@ -988,13 +1129,13 @@ namespace Day10R7
             v.originalsHidden = false;
         }
 
-        bool SetOverlaySprite(BuildingView v, string state)
+        bool SetOverlaySprite(BuildingView v, string state, bool asyncOnly = false)
         {
             if (buildingArt == null || string.IsNullOrEmpty(v.rid)) return false;
-            Sprite sp = buildingArt.Sprite(v.rid, state, v.dir);
+            Sprite sp = asyncOnly ? buildingArt.TrySprite(v.rid, state, v.dir) : buildingArt.Sprite(v.rid, state, v.dir);
             if (sp == null)
             {
-                buildingArt.ReportMissing(v.rid, state, v.dir);
+                if (!asyncOnly || !buildingArt.IsPending(v.rid, state, v.dir)) buildingArt.ReportMissing(v.rid, state, v.dir);
                 return false;
             }
             v.overlaySr.sprite = sp;
@@ -1455,7 +1596,16 @@ namespace Day10R7
             if (buildingViews.TryGetValue(bi, out v))
             {
                 v.flashUntil = (float)t + 0.14f;
-                if (v.seq != null) v.seqWanted = true;
+                if (v.seq != null)
+                {
+                    v.seqWanted = true;
+                    if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 6);
+                }
+                else if (buildingArt != null && !v.heart && !string.IsNullOrEmpty(v.rid))
+                {
+                    buildingArt.Prefetch(v.rid, "critical", v.dir);
+                    buildingArt.Prefetch(v.rid, "ruin", v.dir);
+                }
             }
             var flash = SpawnFx(0, C2W(hitCell), C2W(hitCell), t, t + 0.3f);
             flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.5f;
@@ -1498,9 +1648,18 @@ namespace Day10R7
                 v.overlaySr.sprite = null;
                 return;
             }
-            if (v.seq != null) v.seqWanted = true;
+            if (v.seq != null)
+            {
+                v.seqWanted = true;
+                if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 6);
+            }
+            else if (buildingArt != null && !v.heart && !string.IsNullOrEmpty(v.rid))
+            {
+                buildingArt.Prefetch(v.rid, "critical", v.dir);
+                buildingArt.Prefetch(v.rid, "ruin", v.dir);
+            }
             string artState = v.heart ? (stage == "damaged" ? "cracked" : "critical") : stage;
-            if (SetOverlaySprite(v, artState))
+            if (SetOverlaySprite(v, artState, !v.heart && v.seq == null))
             {
                 HideOriginals(v);
                 v.missingArt = false;
@@ -1551,10 +1710,12 @@ namespace Day10R7
                     v.missingArt = true;
                 }
             }
+            legacyCollapseCount++;
+            SpawnResiduals(v);
             Vector3 c = CellToWorld(v.b.x + v.b.w * 0.5f, v.b.y + v.b.h * 0.5f);
             var dust = SpawnFx(0, c, c, t + 0.1, t + 0.1 + Mathf.Min(1.5f, dur + 0.5f));
             dust.clipA = R7Art02Library.FxId("dust_dissolve"); dust.scale = v.heart ? 2.6f : Mathf.Clamp(v.b.w * 0.55f, 0.9f, 1.8f);
-            dust.color = new Color(0.78f, 0.74f, 0.68f, 0.9f);
+            dust.color = new Color(0.80f, 0.82f, 0.90f, 0.85f);
             var ring = SpawnFx(6, c, c, t, t + 0.7f);
             ring.color = v.heart ? new Color(0.55f, 0.8f, 1f, 0.75f) : new Color(1f, 0.55f, 0.3f, 0.55f);
             ring.radius = Mathf.Clamp(v.b.w * 0.22f, 0.35f, 1.6f);
@@ -1588,10 +1749,13 @@ namespace Day10R7
             v.collapseDone = false;
             v.artState = "ruin";
             HideOriginals(v);
+            if (v.seqVariant == "A") houseSeqA++; else if (v.seqVariant == "B") houseSeqB++;
             collapseSeq.AddUser(v.seq);
             collapseSeq.Touch(v.seq, t);
+            collapseSeq.RequestWindow(v.seq, 0, 10);
             SetSeqFrame(v, collapseSeq.IndexAt(v.seq, 0.0));
             SpawnCollapseFx(v, t);
+            SpawnResiduals(v);
             Sfx("hit", 0.15f, 0.85f, 0.6f);
             Sfx("monster_die", 0.15f, 0.35f, 0.6f);
         }
@@ -1669,17 +1833,33 @@ namespace Day10R7
             Vector3 pR = Vector3.Lerp(front, right, 0.26f);
             Vector3 outL = (left - front).normalized;
             Vector3 outR = (right - front).normalized;
-            Color warm = new Color(0.94f, 0.87f, 0.80f, 1f);
-            Color chalk = new Color(0.91f, 0.83f, 0.79f, 1f);
-            SeqPuff(t + 0.16, 0.55, Vector3.Lerp(front, right, 0.35f) + up * 0.10f, 0.85f, 0.36f, warm, baseOrder + 6);
-            SeqPuff(t + 0.50, 0.82, pLL + up * 0.06f, 1.35f, 0.52f, warm, baseOrder + 6);
-            SeqPuff(t + 0.54, 0.86, pRR + up * 0.06f, 1.45f, 0.54f, chalk, baseOrder + 7);
-            SeqPuff(t + 0.59, 0.92, front + up * 0.05f, 1.55f, 0.58f, warm, baseOrder + 8);
-            SeqPuff(t + 0.65, 0.86, pL + up * 0.06f, 1.25f, 0.48f, chalk, baseOrder + 6);
-            SeqPuff(t + 0.71, 0.88, pR + up * 0.06f, 1.30f, 0.48f, warm, baseOrder + 7);
-            SeqPuff(t + 0.92, 0.95, pLL + outL * 0.16f + up * 0.10f, 1.55f, 0.40f, chalk, baseOrder + 6);
-            SeqPuff(t + 1.00, 0.95, pRR + outR * 0.16f + up * 0.10f, 1.60f, 0.40f, warm, baseOrder + 7);
-            SeqPuff(t + 1.14, 1.00, front + up * 0.10f, 1.80f, 0.34f, warm, baseOrder + 8);
+            Color warm = new Color(0.86f, 0.85f, 0.91f, 1f);
+            Color chalk = new Color(0.88f, 0.92f, 0.99f, 1f);
+            Vector3 c0Mid = (left + right) * 0.5f;
+            SeqPuff(t + 0.16, 0.55, Vector3.Lerp(front, right, 0.35f) + up * 0.10f, 0.85f, 0.32f, warm, baseOrder + 6);
+            SeqPuff(t + 0.50, 0.82, pLL + up * 0.06f, 1.30f, 0.46f, warm, baseOrder + 6);
+            SeqPuff(t + 0.54, 0.86, pRR + up * 0.06f, 1.40f, 0.48f, chalk, baseOrder + 7);
+            SeqPuff(t + 0.59, 0.92, front + up * 0.05f, 1.50f, 0.50f, warm, baseOrder + 8);
+            SeqPuff(t + 0.65, 0.86, pL + up * 0.06f, 1.20f, 0.44f, chalk, baseOrder + 6);
+            SeqPuff(t + 0.71, 0.88, pR + up * 0.06f, 1.26f, 0.44f, warm, baseOrder + 7);
+            SeqPuff(t + 0.92, 0.95, pLL + outL * 0.18f + up * 0.08f, 1.50f, 0.32f, chalk, baseOrder + 6);
+            SeqPuff(t + 1.00, 0.95, pRR + outR * 0.18f + up * 0.08f, 1.55f, 0.32f, warm, baseOrder + 7);
+            SeqPuff(t + 1.14, 1.00, front + up * 0.10f, 1.75f, 0.28f, warm, baseOrder + 8);
+            SeqPuff(t + 0.34, 0.70, Vector3.Lerp(left, front, 0.5f) + outL * 0.12f + up * 0.04f, 1.05f, 0.30f, chalk, baseOrder + 6);
+            SeqPuff(t + 0.72, 0.76, Vector3.Lerp(front, right, 0.5f) + outR * 0.12f + up * 0.04f, 1.10f, 0.30f, warm, baseOrder + 7);
+            SeqPuff(t + 0.44, 0.78, Vector3.Lerp(left, front, 0.62f) + up * 0.42f, 0.95f, 0.26f, warm, baseOrder + 8);
+            SeqPuff(t + 1.05, 2.2, c0Mid + up * 0.22f, 1.65f, 0.16f, chalk, baseOrder + 5);
+
+            // fine falling motes (moonlit dust specks)
+            for (int i = 0; i < 18; i++)
+            {
+                Vector3 p0 = Vector3.Lerp(i % 2 == 0 ? left : front, i % 2 == 0 ? front : right, (float)rng.NextDouble()) + up * (0.25f + (float)rng.NextDouble() * 0.55f);
+                double t0 = t + 0.30 + rng.NextDouble() * 0.90;
+                var mote = SpawnFx(10, p0, p0, t0, t0 + 0.9 + rng.NextDouble() * 0.7);
+                mote.v0 = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.30f, 0.12f + (float)rng.NextDouble() * 0.22f, 0f);
+                mote.scale = 0.012f + (float)rng.NextDouble() * 0.012f;
+                mote.color = new Color(0.80f, 0.85f, 0.96f, 0.5f + (float)rng.NextDouble() * 0.25f);
+            }
 
             // debris landing: tile/plaster specks from the eaves hitting the ground around 0.6-0.9 s
             for (int i = 0; i < 8; i++)
@@ -2649,7 +2829,16 @@ namespace Day10R7
                 if (v.seq != null && v.seqWanted && collapseSeq != null)
                 {
                     collapseSeq.Touch(v.seq, viewTime);
-                    collapseSeq.PreloadStep(v.seq, 2, 3);
+                    collapseSeq.RequestStep(v.seq, 2, 10);
+                }
+                if (v.seq == null && !v.heart && buildingArt != null && !string.IsNullOrEmpty(v.artState)
+                    && v.artState != "intact" && v.artState != "ruin" && v.artState != "wreckage" && v.artState != "ruin_smolder")
+                {
+                    bool activeNow = v.overlayGo.activeSelf && v.overlaySr.sprite != null && !v.fallbackDot;
+                    if (!activeNow || v.missingArt || buildingArt.IsPending(v.rid, v.artState, v.dir))
+                    {
+                        if (SetOverlaySprite(v, v.artState, true)) { HideOriginals(v); v.missingArt = false; }
+                    }
                 }
                 bool overlayVisible = v.overlayGo.activeSelf && v.overlaySr.sprite != null && !v.fallbackDot;
                 if (overlayVisible)
@@ -2665,7 +2854,93 @@ namespace Day10R7
                     }
                 }
             }
-            if (collapseSeq != null) { PreloadCollapseStep(); TrimSeqWindows(viewTime); collapseSeq.ExpireIdle(viewTime); }
+            if (buildingArt != null) buildingArt.PumpAsync(1);
+            UpdateSeqPins();
+            if (collapseSeq != null) { PreloadCollapseStep(); collapseSeq.PumpAll(1); TrimSeqWindows(viewTime); collapseSeq.ExpireIdle(viewTime); }
+            TickR9Visuals(viewTime);
+        }
+
+        void TickR9Visuals(double viewTime)
+        {
+            float dt = lastViewDtTime < 0f ? 0.016f : Mathf.Clamp((float)(viewTime - lastViewDtTime), 0f, 0.25f);
+            lastViewDtTime = (float)viewTime;
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v == null || v.glowSr == null) continue;
+                if (v.destroyed) v.glowFade = Mathf.Max(0f, v.glowFade - dt / 0.7f);
+                float flick = 0.92f + 0.08f * Mathf.Sin((float)viewTime * 3.1f + v.index * 1.7f);
+                float a = v.glowBase * v.glowFade * flick;
+                Color c = v.glowSr.color;
+                v.glowSr.color = new Color(c.r, c.g, c.b, a);
+            }
+        }
+
+        // Persistent ground residuals for destroyed buildings (visual only; never touches layout or sim).
+        void SpawnResiduals(BuildingView v)
+        {
+            if (v.residualSpawned || rootResidual == null || dotSprite == null) return;
+            v.residualSpawned = true;
+            D10.SnapshotBuilding b = v.b;
+            Vector3 c = CellToWorld(b.x + b.w * 0.5f, b.y + b.h * 0.5f);
+            Vector3 wx = CellToWorld(b.x + b.w, b.y) - CellToWorld(b.x, b.y);
+            Vector3 hy = CellToWorld(b.x, b.y + b.h) - CellToWorld(b.x, b.y);
+            float wl = Mathf.Max(0.12f, wx.magnitude), hl = Mathf.Max(0.12f, hy.magnitude);
+            float radius = Mathf.Max(wl, hl);
+            var go = new GameObject("Residual_b" + v.index);
+            go.transform.SetParent(rootResidual, false);
+            go.transform.position = Vector3.zero;
+            residualRoots.Add(go);
+            var rng = new System.Random(v.index * 733 + 19);
+            Vector3 fc = CellToWorld(snap.fx + snap.fw * 0.5f, snap.fy + snap.fh * 0.5f);
+            Vector3 spill = fc - c; spill.z = 0f;
+            if (spill.sqrMagnitude < 0.0001f) spill = new Vector3(0f, -1f, 0f);
+            spill.Normalize();
+            int baseOrder = OverlayOrder(b);
+            AddResidualDot(go.transform, c + new Vector3(0f, -0.035f, 0f), wl * 1.12f, hl * 0.90f, 0f, new Color(0.09f, 0.10f, 0.14f, 0.30f), baseOrder - 3);
+            AddResidualDot(go.transform, c + new Vector3(0f, 0.01f, 0f), wl * 0.90f, hl * 0.68f, (float)(rng.NextDouble() - 0.5) * 16f, new Color(0.30f, 0.29f, 0.31f, 0.30f), baseOrder - 2);
+            AddResidualDot(go.transform, c + spill * radius * 0.10f + new Vector3(0f, 0.03f, 0f), wl * 0.62f, hl * 0.52f, (float)(rng.NextDouble() - 0.5) * 30f, new Color(0.62f, 0.59f, 0.57f, 0.22f), baseOrder - 2);
+            float spillAng = Mathf.Atan2(spill.y, spill.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 p = c + spill * radius * (0.34f + 0.12f * i) + new Vector3((float)(rng.NextDouble() - 0.5) * 0.3f, (float)(rng.NextDouble() - 0.5) * 0.18f, 0f);
+                AddResidualDot(go.transform, p, wl * (0.46f + 0.08f * i), hl * 0.16f, spillAng + (float)(rng.NextDouble() - 0.5) * 18f, new Color(0.58f, 0.55f, 0.53f, 0.18f), baseOrder - 3);
+            }
+            Color[] cols =
+            {
+                new Color(0.72f, 0.40f, 0.28f, 0.88f), new Color(0.86f, 0.80f, 0.68f, 0.88f),
+                new Color(0.45f, 0.31f, 0.22f, 0.88f), new Color(0.28f, 0.26f, 0.27f, 0.82f),
+                new Color(0.62f, 0.36f, 0.30f, 0.85f),
+            };
+            float ang = Mathf.Atan2(hy.y, hy.x) * Mathf.Rad2Deg;
+            for (int i = 0; i < 20; i++)
+            {
+                bool big = i < 5;
+                float a = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                float d = (float)Mathf.Sqrt((float)rng.NextDouble());
+                Vector3 p = c + spill * radius * (0.10f + 0.16f * (float)rng.NextDouble()) + new Vector3(Mathf.Cos(a) * wl * 0.56f * d, Mathf.Sin(a) * hl * 0.46f * d, 0f);
+                float sz = big ? 0.075f + (float)rng.NextDouble() * 0.06f : 0.022f + (float)rng.NextDouble() * 0.045f;
+                Color col = cols[rng.Next(cols.Length)];
+                col.a *= 0.75f + 0.25f * (float)rng.NextDouble();
+                float rot = ang + (float)(rng.NextDouble() - 0.5) * 160f;
+                int order = -(int)(p.y * 100f) + 5;
+                AddResidualDot(go.transform, p + new Vector3(0f, 0.015f, 0f), sz * (1f + (float)rng.NextDouble() * 0.8f), sz, rot, col, order);
+            }
+        }
+
+        void AddResidualDot(Transform parent, Vector3 pos, float sx, float sy, float rotDeg, Color col, int order)
+        {
+            var go = new GameObject("d");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.localRotation = Quaternion.Euler(0f, 0f, rotDeg);
+            go.transform.localScale = new Vector3(Mathf.Max(0.01f, sx), Mathf.Max(0.01f, sy), 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = dotSprite;
+            sr.sortingLayerID = WorldLayer;
+            sr.sortingOrder = order;
+            sr.color = col;
+            residualSprites++;
         }
 
         readonly List<BuildingView> seqPreloadActive = new List<BuildingView>();
@@ -2682,15 +2957,36 @@ namespace Day10R7
             }
             int n = seqPreloadActive.Count;
             if (n == 0) return;
-            for (int k = 0; k < n; k++)
+            int budget = 3;
+            for (int k = 0; k < n && budget > 0; k++)
             {
                 BuildingView v = seqPreloadActive[(seqPreloadTurn + k) % n];
-                if (collapseSeq.PreloadOne(v.seq, v.seqFrame + 1, v.seqFrame + 2) > 0)
+                for (int q = 0; q < 2 && budget > 0; q++)
                 {
-                    seqPreloadTurn = (seqPreloadTurn + k + 1) % n;
-                    return;
+                    if (collapseSeq.RequestOne(v.seq, v.seqFrame + 1, v.seqFrame + 6) > 0) budget--;
+                    else break;
                 }
             }
+            seqPreloadTurn = (seqPreloadTurn + 1) % n;
+        }
+
+        readonly HashSet<R7CollapseSequenceLibrary.Seq> seqPinSet = new HashSet<R7CollapseSequenceLibrary.Seq>();
+        readonly HashSet<R7CollapseSequenceLibrary.Seq> seqAllSet = new HashSet<R7CollapseSequenceLibrary.Seq>();
+
+        // Keep prefetched frames resident while any building of that sequence is still under attack.
+        void UpdateSeqPins()
+        {
+            if (collapseSeq == null) return;
+            seqPinSet.Clear(); seqAllSet.Clear();
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v == null || v.seq == null) continue;
+                seqAllSet.Add(v.seq);
+                if (v.seqCollapse && !v.collapseDone) seqPinSet.Add(v.seq);
+                else if (!v.destroyed && v.seqWanted) seqPinSet.Add(v.seq);
+            }
+            foreach (var s in seqAllSet) collapseSeq.SetPinned(s, seqPinSet.Contains(s));
         }
 
         readonly Dictionary<R7CollapseSequenceLibrary.Seq, double> seqMinElapsed = new Dictionary<R7CollapseSequenceLibrary.Seq, double>();
@@ -2757,6 +3053,45 @@ namespace Day10R7
             return buildingViews.TryGetValue(bi, out v) && v.seq != null;
         }
 
+        public string SeqDirOf(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) && v.seq != null ? v.seq.rid + "#" + v.seq.dir : "";
+        }
+
+        public string SeqVariantOf(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) ? v.seqVariant : "";
+        }
+
+        public float GlowAlphaOf(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) && v.glowSr != null ? v.glowSr.color.a : -1f;
+        }
+
+        public int ResidualCountOf(int bi)
+        {
+            BuildingView v;
+            if (!buildingViews.TryGetValue(bi, out v) || !v.residualSpawned) return 0;
+            foreach (GameObject g in residualRoots)
+                if (g != null && g.name == "Residual_b" + bi) return g.transform.childCount;
+            return 0;
+        }
+
+        // Preview-only daytime look for R9 evidence screenshots (not used in normal Day-10 flow).
+        public void ApplyDayPreviewLook()
+        {
+            if (camRef == null) camRef = Camera.main;
+            if (camRef != null && gradeRef == null) gradeRef = camRef.GetComponent<Day1ColorGrade>();
+            if (gradeRef != null) gradeRef.SetProfile(0);
+            Shader.SetGlobalFloat("_DayLightingOn", 0f);
+            if (DayLighting.IslandSr != null) DayLighting.IslandSr.color = DayLighting.IslandBaseColor;
+            if (DayLighting.OceanSr != null) DayLighting.OceanSr.color = DayLighting.OceanBaseColor;
+            if (camRef != null && baseCamBgSet) camRef.backgroundColor = baseCamBg;
+        }
+
         public bool CollapseOverlayIsIdentity(int bi)
         {
             BuildingView v;
@@ -2808,6 +3143,10 @@ namespace Day10R7
             rep["sequenceCollapsing"] = active;
             rep["sequenceCompleted"] = done;
             rep["oldCompleted"] = oldDone;
+            rep["houseSeqA"] = houseSeqA;
+            rep["houseSeqB"] = houseSeqB;
+            rep["legacyCollapsed"] = legacyCollapseCount;
+            rep["residualSprites"] = residualSprites;
             return rep;
         }
 
@@ -2829,6 +3168,7 @@ namespace Day10R7
             lastEnvUpdate = (float)viewTime;
             Camera cam = Camera.main;
             if (cam == null) return;
+            if (battleLightOn) return;
             if (coldMode)
             {
                 float kc = Mathf.Clamp01((float)viewTime / 100f);
@@ -2859,8 +3199,13 @@ namespace Day10R7
             marks.Clear(); markSr.Clear();
             if (kiraGo != null) kiraGo.SetActive(false);
             if (fountainVisual != null) { fountainVisual.ClearOverrides(); }
-            if (coldMode)
+            for (int i = 0; i < residualRoots.Count; i++) if (residualRoots[i] != null) Destroy(residualRoots[i]);
+            residualRoots.Clear();
+            residualSprites = 0;
+            foreach (var kv in buildingViews) if (kv.Value != null && kv.Value.glowSr != null) kv.Value.glowSr.color = new Color(1f, 0.8f, 0.5f, 0f);
+            if (coldMode || battleLightOn)
             {
+                battleLightOn = false;
                 Shader.SetGlobalFloat("_DayLightingOn", coldOn0);
                 Shader.SetGlobalColor("_DayLightTint", coldTint0);
                 Shader.SetGlobalColor("_DayRimColor", coldRim0);
@@ -2894,6 +3239,7 @@ namespace Day10R7
             for (int i = 0; i < decoFxList.Count; i++)
                 if (decoFxList[i] != null && decoFxList[i].go != null) Destroy(decoFxList[i].go);
             if (rootHouses != null) Destroy(rootHouses.gameObject);
+            if (rootResidual != null) Destroy(rootResidual.gameObject);
             if (dotTex != null) Destroy(dotTex);
             if (ringTex != null) Destroy(ringTex);
             if (whiteTex != null) Destroy(whiteTex);

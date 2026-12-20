@@ -2,18 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using D10 = Day10;
 
 namespace Day10R7
 {
-    // Art03 3D pre-rendered collapse sequences for R60 shops (non-uniform keyframe timing, lazy shared textures).
+    // Art03 3D pre-rendered collapse sequences (non-uniform keyframe timing, shared textures, async PNG decode).
     public class R7CollapseSequenceLibrary
     {
         public const string ManifestResource = "Day10R7/collapse_manifest";
         public const string DefaultAssetSubdir = "Day10R7/Art03";
 
         public class Frame { public int index; public double t, duration; public string path; }
+
+        public class DecodeJob { public byte[] pixels; public int w, h; public double ms; public bool ok; }
 
         public class Seq
         {
@@ -22,9 +27,11 @@ namespace Day10R7
             public double duration = 2.9;
             public Frame[] frames;
             public bool[] loaded;
+            public Task<DecodeJob>[] jobs;
             public readonly Dictionary<int, Texture2D> textures = new Dictionary<int, Texture2D>();
             public readonly Dictionary<int, Sprite> sprites = new Dictionary<int, Sprite>();
             public int users;
+            public bool pinned;
             public double lastTouch;
             public bool firstFramePresent;
             public int LastIndex { get { return frames.Length - 1; } }
@@ -53,6 +60,15 @@ namespace Day10R7
         public double LastLoadMs { get; private set; }
         public double MaxLoadMs { get; private set; }
         public int Evictions { get; private set; }
+        // R9 async decode stats.
+        public int AsyncDecodes { get; private set; }
+        public int SyncFallbacks { get; private set; }
+        public int TasksStarted { get; private set; }
+        public double DecodeMsTotal { get; private set; }
+        public double DecodeMsMax { get; private set; }
+        public double UploadMsTotal { get; private set; }
+        public double UploadMsMax { get; private set; }
+        public int PendingTasks { get { int n = 0; foreach (var s in seqs.Values) foreach (var j in s.jobs) if (j != null && !j.IsCompleted) n++; return n; } }
         // Per-phase counters for the perf scenario (BeginPhase resets only these).
         public int PhaseLoads { get; private set; }
         public double PhaseLoadMs { get; private set; }
@@ -60,6 +76,8 @@ namespace Day10R7
         public int PhaseEvictions { get; private set; }
         public int PhasePeakTextures { get; private set; }
         public long PhasePeakBytes { get; private set; }
+
+        static readonly SemaphoreSlim DecodeGate = new SemaphoreSlim(6);
 
         public void BeginPhase()
         {
@@ -117,6 +135,7 @@ namespace Day10R7
                     if (list.Count == 0) continue;
                     seq.frames = list.ToArray();
                     seq.loaded = new bool[list.Count];
+                    seq.jobs = new Task<DecodeJob>[list.Count];
                     seq.firstFramePresent = File.Exists(seq.frames[0].path);
                     seqs[seq.key] = seq;
                 }
@@ -155,45 +174,327 @@ namespace Day10R7
             Sprite sp;
             if (s.sprites.TryGetValue(idx, out sp)) return sp;
             if (s.loaded[idx]) return null;
+            if (s.jobs[idx] != null)
+            {
+                Task<DecodeJob> job = s.jobs[idx];
+                if (job.IsCompleted)
+                {
+                    s.jobs[idx] = null;
+                    DecodeJob dj = null;
+                    try { dj = job.Result; } catch { }
+                    if (dj != null && dj.ok) { Upload(s, idx, dj); if (s.sprites.TryGetValue(idx, out sp)) return sp; }
+                    else { s.loaded[idx] = true; Load(s, idx); return s.sprites.TryGetValue(idx, out sp) ? sp : null; }
+                }
+                Pump(s, 1);
+                if (s.sprites.TryGetValue(idx, out sp)) return sp;
+                if (SyncLog.Count < 40) SyncLog.Add(s.key + ":" + idx + " pending");
+            }
+            else if (SyncLog.Count < 40) SyncLog.Add(s.key + ":" + idx + " notrequested");
             Load(s, idx);
             return s.sprites.TryGetValue(idx, out sp) ? sp : null;
+        }
+
+        // ---------- pure C# PNG decoder (8-bit RGB/RGBA, non-interlaced), output bottom-up RGBA32 ----------
+        public static byte[] DecodePng(byte[] data, out int w, out int h)
+        {
+            w = 0; h = 0;
+            if (data == null || data.Length < 33) return null;
+            if (data[0] != 137 || data[1] != 80 || data[2] != 78 || data[3] != 71) return null;
+            int pos = 8, colorType = -1, bitDepth = 0, interlace = 0;
+            MemoryStream idat = null;
+            try
+            {
+                while (pos + 8 <= data.Length)
+                {
+                    int len = (data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3];
+                    string type = "" + (char)data[pos + 4] + (char)data[pos + 5] + (char)data[pos + 6] + (char)data[pos + 7];
+                    pos += 8;
+                    if (len < 0 || pos + len > data.Length) return null;
+                    if (type == "IHDR")
+                    {
+                        w = (data[pos] << 24) | (data[pos + 1] << 16) | (data[pos + 2] << 8) | data[pos + 3];
+                        h = (data[pos + 4] << 24) | (data[pos + 5] << 16) | (data[pos + 6] << 8) | data[pos + 7];
+                        bitDepth = data[pos + 8]; colorType = data[pos + 9]; interlace = data[pos + 12];
+                    }
+                    else if (type == "IDAT")
+                    {
+                        if (idat == null) idat = new MemoryStream();
+                        idat.Write(data, pos, len);
+                    }
+                    else if (type == "IEND") break;
+                    pos += len + 4;
+                }
+                if (w <= 0 || h <= 0 || w > 4096 || h > 4096 || bitDepth != 8 || interlace != 0 || (colorType != 6 && colorType != 2) || idat == null) return null;
+                int ch = colorType == 6 ? 4 : 3;
+                int stride = w * ch;
+                byte[] raw = new byte[(stride + 1) * h];
+                idat.Position = 2; // skip zlib header
+                using (var ds = new DeflateStream(idat, CompressionMode.Decompress, true))
+                {
+                    int got = 0;
+                    while (got < raw.Length)
+                    {
+                        int n = ds.Read(raw, got, raw.Length - got);
+                        if (n <= 0) break;
+                        got += n;
+                    }
+                    if (got < raw.Length) return null;
+                }
+                byte[] cur = new byte[stride], prev = new byte[stride];
+                byte[] outBuf = new byte[w * h * 4];
+                for (int y = 0; y < h; y++)
+                {
+                    int rp = y * (stride + 1);
+                    int ft = raw[rp];
+                    Buffer.BlockCopy(raw, rp + 1, cur, 0, stride);
+                    if (ft == 1)
+                    {
+                        for (int i = ch; i < stride; i++) cur[i] = (byte)(cur[i] + cur[i - ch]);
+                    }
+                    else if (ft == 2)
+                    {
+                        for (int i = 0; i < stride; i++) cur[i] = (byte)(cur[i] + prev[i]);
+                    }
+                    else if (ft == 3)
+                    {
+                        for (int i = 0; i < stride; i++)
+                        {
+                            int a = i >= ch ? cur[i - ch] : 0;
+                            cur[i] = (byte)(cur[i] + ((a + prev[i]) >> 1));
+                        }
+                    }
+                    else if (ft == 4)
+                    {
+                        for (int i = 0; i < stride; i++)
+                        {
+                            int a = i >= ch ? cur[i - ch] : 0;
+                            int b = prev[i];
+                            int c = i >= ch ? prev[i - ch] : 0;
+                            int p = a + b - c;
+                            int pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+                            int pr = (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
+                            cur[i] = (byte)(cur[i] + pr);
+                        }
+                    }
+                    else if (ft != 0) return null;
+                    int op = (h - 1 - y) * w * 4;
+                    if (ch == 4) Buffer.BlockCopy(cur, 0, outBuf, op, w * 4);
+                    else
+                    {
+                        for (int x = 0; x < w; x++)
+                        {
+                            outBuf[op + x * 4] = cur[x * 3];
+                            outBuf[op + x * 4 + 1] = cur[x * 3 + 1];
+                            outBuf[op + x * 4 + 2] = cur[x * 3 + 2];
+                            outBuf[op + x * 4 + 3] = 255;
+                        }
+                    }
+                    byte[] t = prev; prev = cur; cur = t;
+                }
+                return outBuf;
+            }
+            catch
+            {
+                return null;
+            }
+            finally
+            {
+                if (idat != null) idat.Dispose();
+            }
+        }
+
+        static DecodeJob DecodeFile(string path)
+        {
+            var sw = Stopwatch.StartNew();
+            var j = new DecodeJob();
+            try
+            {
+                if (!File.Exists(path)) return j;
+                byte[] bytes = File.ReadAllBytes(path);
+                int w, h;
+                byte[] px = DecodePng(bytes, out w, out h);
+                if (px != null) { j.pixels = px; j.w = w; j.h = h; j.ok = true; }
+            }
+            catch { }
+            j.ms = sw.Elapsed.TotalMilliseconds;
+            return j;
+        }
+
+        // ---------- async requests ----------
+        public readonly List<string> SyncLog = new List<string>();
+
+        public int RequestFrame(Seq s, int idx)
+        {
+            if (s == null || idx < 0 || idx > s.LastIndex) return 0;
+            if (s.loaded[idx] || s.jobs[idx] != null) return 0;
+            string path = s.frames[idx].path;
+            if (!File.Exists(path)) { s.loaded[idx] = true; return 0; }
+            TasksStarted++;
+            s.jobs[idx] = Task.Run(() =>
+            {
+                DecodeGate.Wait();
+                try { return DecodeFile(path); }
+                finally { DecodeGate.Release(); }
+            });
+            return 1;
+        }
+
+        public int RequestWindow(Seq s, int from, int ahead)
+        {
+            if (s == null) return 0;
+            int n = 0;
+            int to = Math.Min(s.LastIndex, from + Math.Max(0, ahead));
+            for (int i = Math.Max(0, from); i <= to; i++) n += RequestFrame(s, i);
+            return n;
+        }
+
+        public int RequestOne(Seq s, int from, int to)
+        {
+            if (s == null) return 0;
+            int b = Math.Min(s.LastIndex, to);
+            for (int i = Math.Max(0, from); i <= b; i++)
+            {
+                if (s.loaded[i] || s.jobs[i] != null) continue;
+                return RequestFrame(s, i);
+            }
+            return 0;
+        }
+
+        public int RequestStep(Seq s, int maxRequests, int cap = int.MaxValue)
+        {
+            if (s == null || maxRequests <= 0) return 0;
+            int n = 0, lim = Math.Min(s.frames.Length, cap);
+            for (int i = 0; i < lim && n < maxRequests; i++)
+            {
+                if (s.loaded[i] || s.jobs[i] != null) continue;
+                n += RequestFrame(s, i);
+            }
+            return n;
+        }
+
+        // Upload finished decodes on the main thread (bounded per call).
+        public int Pump(Seq s, int maxUploads = 1)
+        {
+            if (s == null || maxUploads <= 0) return 0;
+            int done = 0;
+            for (int i = 0; i < s.frames.Length && done < maxUploads; i++)
+            {
+                Task<DecodeJob> job = s.jobs[i];
+                if (job == null) continue;
+                if (!job.IsCompleted)
+                {
+                    continue;
+                }
+                s.jobs[i] = null;
+                if (job.IsFaulted || job.IsCanceled)
+                {
+                    s.loaded[i] = true;
+                    done++;
+                    continue;
+                }
+                DecodeJob dj = job.Result;
+                if (dj != null && dj.ok) Upload(s, i, dj);
+                else
+                {
+                    s.loaded[i] = true;
+                    Load(s, i);
+                }
+                done++;
+            }
+            return done;
+        }
+
+        public int PumpAll(int maxUploads = 1)
+        {
+            int done = 0;
+            foreach (var s in seqs.Values)
+            {
+                if (done >= maxUploads) break;
+                done += Pump(s, maxUploads - done);
+            }
+            return done;
+        }
+
+        void Upload(Seq s, int idx, DecodeJob dj)
+        {
+            try
+            {
+                var sw = Stopwatch.StartNew();
+                var tex = new Texture2D(dj.w, dj.h, TextureFormat.RGBA32, false);
+                tex.LoadRawTextureData(dj.pixels);
+                tex.Apply(false, false);
+                sw.Stop();
+                UploadMsTotal += sw.Elapsed.TotalMilliseconds;
+                if (sw.Elapsed.TotalMilliseconds > UploadMsMax) UploadMsMax = sw.Elapsed.TotalMilliseconds;
+                FinishLoad(s, idx, tex, sw.Elapsed.TotalMilliseconds, dj.ms, false);
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[R7Art03] upload failed " + s.frames[idx].path + ": " + e.Message);
+                s.loaded[idx] = true;
+            }
+        }
+
+        void FinishLoad(Seq s, int idx, Texture2D tex, double loadMs, double decodeMs, bool sync)
+        {
+            s.loaded[idx] = true;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.name = "art03_" + s.key + "_" + idx;
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(s.pivotX, s.pivotY), s.ppu, 0, SpriteMeshType.FullRect);
+            sp.name = tex.name;
+            s.textures[idx] = tex;
+            s.sprites[idx] = sp;
+            if (sync) SyncFallbacks++; else AsyncDecodes++;
+            DecodeMsTotal += decodeMs;
+            if (decodeMs > DecodeMsMax) DecodeMsMax = decodeMs;
+            LastLoadMs = loadMs;
+            TotalLoadMs += loadMs;
+            TotalLoads++;
+            if (loadMs > MaxLoadMs) MaxLoadMs = loadMs;
+            PhaseLoads++;
+            PhaseLoadMs += loadMs;
+            if (loadMs > PhaseMaxLoadMs) PhaseMaxLoadMs = loadMs;
+            long bytes = LoadedTextureBytes;
+            if (bytes > PeakTextureBytes) PeakTextureBytes = bytes;
+            if (bytes > PhasePeakBytes) PhasePeakBytes = bytes;
+            int count = LoadedTextures;
+            if (count > PeakTextures) PeakTextures = count;
+            if (count > PhasePeakTextures) PhasePeakTextures = count;
         }
 
         bool Load(Seq s, int idx)
         {
             s.loaded[idx] = true;
+            s.jobs[idx] = null;
             string path = s.frames[idx].path;
             if (!File.Exists(path)) { Note = "frame missing: " + path; return false; }
             try
             {
                 var sw = Stopwatch.StartNew();
-                Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                if (!tex.LoadImage(File.ReadAllBytes(path), false))
+                byte[] bytes = File.ReadAllBytes(path);
+                int w, h;
+                byte[] px = DecodePng(bytes, out w, out h);
+                Texture2D tex;
+                if (px != null)
                 {
-                    Kill(tex);
-                    return false;
+                    tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                    tex.LoadRawTextureData(px);
+                    tex.Apply(false, false);
                 }
-                tex.wrapMode = TextureWrapMode.Clamp;
-                tex.filterMode = FilterMode.Bilinear;
-                tex.name = "art03_" + s.key + "_" + idx;
-                Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(s.pivotX, s.pivotY), s.ppu, 0, SpriteMeshType.FullRect);
-                sp.name = tex.name;
-                s.textures[idx] = tex;
-                s.sprites[idx] = sp;
+                else
+                {
+                    tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (!tex.LoadImage(bytes, false))
+                    {
+                        Kill(tex);
+                        return false;
+                    }
+                }
                 sw.Stop();
-                LastLoadMs = sw.Elapsed.TotalMilliseconds;
-                TotalLoadMs += LastLoadMs;
-                TotalLoads++;
-                if (LastLoadMs > MaxLoadMs) MaxLoadMs = LastLoadMs;
-                PhaseLoads++;
-                PhaseLoadMs += LastLoadMs;
-                if (LastLoadMs > PhaseMaxLoadMs) PhaseMaxLoadMs = LastLoadMs;
-                long bytes = LoadedTextureBytes;
-                if (bytes > PeakTextureBytes) PeakTextureBytes = bytes;
-                if (bytes > PhasePeakBytes) PhasePeakBytes = bytes;
-                int count = LoadedTextures;
-                if (count > PeakTextures) PeakTextures = count;
-                if (count > PhasePeakTextures) PhasePeakTextures = count;
+                UploadMsTotal += sw.Elapsed.TotalMilliseconds;
+                if (sw.Elapsed.TotalMilliseconds > UploadMsMax) UploadMsMax = sw.Elapsed.TotalMilliseconds;
+                FinishLoad(s, idx, tex, sw.Elapsed.TotalMilliseconds, 0, true);
                 return true;
             }
             catch (Exception e)
@@ -251,7 +552,14 @@ namespace Day10R7
         {
             if (s == null) return;
             s.users = Math.Max(0, s.users - 1);
-            if (s.users == 0) EvictNonFinal(s);
+            if (s.users == 0 && !s.pinned) EvictNonFinal(s);
+        }
+
+        public void SetPinned(Seq s, bool on)
+        {
+            if (s == null || s.pinned == on) return;
+            s.pinned = on;
+            if (!on && s.users == 0) EvictNonFinal(s);
         }
 
         public void EvictNonFinal(Seq s)
@@ -280,6 +588,7 @@ namespace Day10R7
         {
             Texture2D tex;
             bool had = s.textures.TryGetValue(idx, out tex);
+            s.jobs[idx] = null;
             Sprite sp;
             if (s.sprites.TryGetValue(idx, out sp)) { if (sp != null) Kill(sp); s.sprites.Remove(idx); }
             if (!had) return false;
@@ -295,7 +604,7 @@ namespace Day10R7
         {
             foreach (var s in seqs.Values)
             {
-                if (s.users > 0 || s.textures.Count == 0) continue;
+                if (s.users > 0 || s.pinned || s.textures.Count == 0) continue;
                 if (viewTime - s.lastTouch < idle) continue;
                 if (s.textures.Count == 1 && s.textures.ContainsKey(s.LastIndex)) continue;
                 EvictNonFinal(s);
@@ -317,6 +626,7 @@ namespace Day10R7
                 foreach (var kv in s.textures) if (kv.Value != null) Kill(kv.Value);
                 s.sprites.Clear();
                 s.textures.Clear();
+                if (s.jobs != null) for (int i = 0; i < s.jobs.Length; i++) s.jobs[i] = null;
                 if (s.loaded != null) for (int i = 0; i < s.loaded.Length; i++) s.loaded[i] = false;
             }
         }
@@ -342,6 +652,10 @@ namespace Day10R7
                 ["totalLoads"] = TotalLoads, ["totalLoadMs"] = Math.Round(TotalLoadMs, 1),
                 ["lastLoadMs"] = Math.Round(LastLoadMs, 2), ["maxLoadMs"] = Math.Round(MaxLoadMs, 2),
                 ["evictions"] = Evictions,
+                ["asyncDecodes"] = AsyncDecodes, ["syncFallbacks"] = SyncFallbacks, ["tasksStarted"] = TasksStarted,
+                ["decodeMsTotal"] = Math.Round(DecodeMsTotal, 1), ["decodeMsMax"] = Math.Round(DecodeMsMax, 2),
+                ["uploadMsTotal"] = Math.Round(UploadMsTotal, 1), ["uploadMsMax"] = Math.Round(UploadMsMax, 2),
+                ["pendingTasks"] = PendingTasks, ["syncLog"] = new List<object>(SyncLog),
             };
         }
     }

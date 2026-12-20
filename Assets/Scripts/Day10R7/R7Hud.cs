@@ -14,6 +14,8 @@ namespace Day10R7
     public class R7Hud : MonoBehaviour
     {
         public Action OnSkipTriggered;
+        public Action OnResumeAuto;
+        public Action OnToggleShake;
 
         R7BattleController ctrl;
         Canvas canvas;
@@ -27,6 +29,12 @@ namespace Day10R7
         RectTransform resRoot, secRoot, dateRoot, toastRt, bannerRt, skipRoot, skipBarBg, pauseRoot, resultRoot, pauseCard, resultCard;
         Button pauseBtn, speedBtn, resultBtn;
         R7SkipHold skipHold;
+        CanvasGroup autoGroup, shakeGroup;
+        TextMeshProUGUI autoLabel, shakeLabel;
+        bool autoPausedShown, shakeShown = true, camActive;
+        public bool AutoPausedShown => autoPausedShown;
+        public float AutoGroupAlpha => autoGroup != null ? autoGroup.alpha : -1f;
+        public float ShakeGroupAlpha => shakeGroup != null ? shakeGroup.alpha : -1f;
         float u = 1f, W = 1920f, H = 1080f;
         float topY, pillH, leftX, dateW, dateH, rightX, rightW;
         bool showSecondary;
@@ -72,12 +80,13 @@ namespace Day10R7
             fogTex = BuildFogTexture();
             fogImg.texture = fogTex;
             fogImg.raycastTarget = false;
-            fogImg.color = new Color(0.62f, 0.74f, 0.92f, 0f);
+            fogImg.color = new Color(0.50f, 0.62f, 0.86f, 0f);
 
             safeRoot = R5UiKit.Stretch(root, "Safe");
             ComputeMetrics();
             BuildWidgets();
             BuildSkip();
+            BuildCameraControls();
             BuildOverlays();
 
             openingMode = ctrl != null && ctrl.openingRequested;
@@ -287,6 +296,44 @@ namespace Day10R7
             skipBarFill = R5UiKit.AddImage(fillRt, R5Glyphs.SoftRect(1f), new Color(0.98f, 0.70f, 0.34f, 1f), false);
             skipBarFill.type = Image.Type.Sliced;
             skipBarFill.pixelsPerUnitMultiplier = 1f / (0.5f * u);
+        }
+
+        void BuildCameraControls()
+        {
+            float x = Mathf.Max(0.028f * W, 40f * u);
+            float y = Mathf.Max(0.030f * H, 32f * u);
+            float h = 72f * u;
+            autoGroup = BuildCameraPill("AutoCam", "恢复自动镜头", x, y, 268f * u, h, new Color(0.055f, 0.184f, 0.486f, 0.92f), R5Colors.Paper, () => { if (OnResumeAuto != null) OnResumeAuto(); }, out autoLabel);
+            shakeGroup = BuildCameraPill("ShakeBtn", "震屏：开", x + 282f * u, y, 210f * u, h, new Color(0.10f, 0.17f, 0.33f, 0.86f), R5Colors.Paper, () => { if (OnToggleShake != null) OnToggleShake(); }, out shakeLabel);
+        }
+
+        CanvasGroup BuildCameraPill(string name, string label, float x, float y, float w, float h, Color bg, Color fg, Action onClick, out TextMeshProUGUI txt)
+        {
+            RectTransform rt = R5UiKit.Rect(safeRoot, name);
+            R5UiKit.Place(rt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, x, y, w, h);
+            Image bgImg = R5UiKit.AddImage(rt, R5Glyphs.SoftRect(1f), bg, true);
+            bgImg.type = Image.Type.Sliced;
+            bgImg.pixelsPerUnitMultiplier = 1f / (0.8f * u);
+            Image hit = R5UiKit.AddImage(rt, null, new Color(0f, 0f, 0f, 0f), true);
+            hit.raycastTarget = true;
+            Button btn = R5UiKit.MakeButton(rt, onClick, "ui_click", 0.8f);
+            btn.targetGraphic = hit;
+            txt = R5UiKit.Text(rt, "Label", label, 28f * u, fg, TextAlignmentOptions.Center, false, true);
+            Stretch(txt.rectTransform, 12f * u, 0f);
+            txt.enableAutoSizing = true;
+            txt.fontSizeMin = 20f * u;
+            txt.fontSizeMax = 28f * u;
+            CanvasGroup g = R5UiKit.Group(rt);
+            g.alpha = 0f;
+            g.blocksRaycasts = false;
+            return g;
+        }
+
+        public void SetCameraState(bool autoPaused, bool shakeOn, bool active)
+        {
+            autoPausedShown = autoPaused;
+            shakeShown = shakeOn;
+            camActive = active;
         }
 
         void BuildOverlays()
@@ -575,7 +622,25 @@ namespace Day10R7
             if (fogImg != null)
             {
                 float fa = Mathf.MoveTowards(fogImg.color.a, fogTarget * 0.8f, udt / 0.7f);
-                fogImg.color = new Color(0.62f, 0.74f, 0.92f, fa);
+                fogImg.color = new Color(0.50f, 0.62f, 0.86f, fa);
+            }
+            bool camVisible = camActive && widgetsGroup != null && widgetsGroup.alpha > 0.5f && !openingMode;
+            if (autoGroup != null)
+            {
+                float target = camVisible && autoPausedShown ? 1f : 0f;
+                autoGroup.alpha = Mathf.MoveTowards(autoGroup.alpha, target, udt / 0.2f);
+                autoGroup.blocksRaycasts = autoGroup.alpha > 0.5f;
+            }
+            if (shakeGroup != null)
+            {
+                float target = camVisible ? 1f : 0f;
+                shakeGroup.alpha = Mathf.MoveTowards(shakeGroup.alpha, target, udt / 0.25f);
+                shakeGroup.blocksRaycasts = shakeGroup.alpha > 0.5f;
+                if (shakeLabel != null)
+                {
+                    string lab = shakeShown ? "震屏：开" : "震屏：关";
+                    if (shakeLabel.text != lab) shakeLabel.text = lab;
+                }
             }
 
             bool activeOpening = openingMode && ctrl.openingRequested && ctrl.opening != null && ctrl.opening.Active;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Day10R7;
 
 /// <summary>Day 1 屏幕调色：柔和高光、冷阴影、微降绿色饱和度与暗角。</summary>
 [RequireComponent(typeof(Camera))]
@@ -82,6 +83,43 @@ public class Day1ColorGrade : MonoBehaviour
         material.SetColor("_ShadowTint", Color.Lerp(new Color(0.95f, 0.97f, 1.04f, 1f), new Color(0.62f, 0.76f, 1.18f, 1f), k));
         material.SetColor("_HighlightTint", Color.Lerp(new Color(1.06f, 1.02f, 0.93f, 1f), new Color(0.84f, 0.93f, 1.15f, 1f), k));
         material.SetFloat("_Vignette", Mathf.Lerp(0.10f, 0.42f, k));
+    }
+
+    // R9 夜晚战斗：打包/混合调色参数（sat,contrast,lift,gain,green,vignette,shadowRGB,highlightRGB）
+    public float[] ReadParams()
+    {
+        if (material == null) return new float[12];
+        Color sh = material.GetColor("_ShadowTint"), hi = material.GetColor("_HighlightTint");
+        return new[]
+        {
+            material.GetFloat("_Saturation"), material.GetFloat("_Contrast"), material.GetFloat("_Lift"),
+            material.GetFloat("_Gain"), material.GetFloat("_GreenScale"), material.GetFloat("_Vignette"),
+            sh.r, sh.g, sh.b, hi.r, hi.g, hi.b,
+        };
+    }
+
+    public static float[] ParamsFrom(R9BattleLighting.Preset p)
+    {
+        return new[]
+        {
+            p.saturation, p.contrast, p.lift, p.gain, p.greenScale, p.vignette,
+            p.shadowTint.r, p.shadowTint.g, p.shadowTint.b, p.highlightTint.r, p.highlightTint.g, p.highlightTint.b,
+        };
+    }
+
+    public void BlendParams(float[] a, float[] b, float k)
+    {
+        if (material == null || a == null || b == null) return;
+        k = Mathf.Clamp01(k);
+        float L(int i) { return Mathf.Lerp(a[i], b[i], k); }
+        material.SetFloat("_Saturation", L(0));
+        material.SetFloat("_Contrast", L(1));
+        material.SetFloat("_Lift", L(2));
+        material.SetFloat("_Gain", L(3));
+        material.SetFloat("_GreenScale", L(4));
+        material.SetFloat("_Vignette", L(5));
+        material.SetColor("_ShadowTint", new Color(L(6), L(7), L(8), 1f));
+        material.SetColor("_HighlightTint", new Color(L(9), L(10), L(11), 1f));
     }
 
     private void OnRenderImage(RenderTexture source, RenderTexture destination)

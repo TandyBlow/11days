@@ -8,7 +8,7 @@
  "fps": 60,
  "durationSeconds": 2.9,
  "sampling": "non-uniform 33 keyframes from 174 source frames @60fps; each frame holds for its duration",
- "gameUse": "sprite created at PPU = ppu with pivot = pivot (normalized bottom-left) on 648x648 texture; placed at the same root transform/scale as the official R60 sprite (PPU 500 at battle scale)",
+ "gameUse": "sprite created at PPU = ppu with pivot = pivot (normalized bottom-left) on 648x648 texture; placed at the same root transform/scale as the official sprite (R60 PPU 500 at battle scale; R53 house ppu 231.1 for the 2.4 world 8x8 lot)",
  "sequences": {
   "r60_clock_shop": {
    "SE": {
@@ -1267,7 +1267,1299 @@
      }
     ]
    }
+  },
+  "r53_courtyard_house": {
+   "SE": {
+    "dir": "SE",
+    "variant": "A",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 231.127,
+    "pivot": [
+     0.499209,
+     0.156444
+    ],
+    "pivotPx648TopLeft": [
+     323.49,
+     546.62
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 2.16331,
+     "translate": [
+      -99.803,
+      -32.517
+     ],
+     "iou": 0.9212,
+     "cornerFit": {
+      "scale": 2.16331,
+      "translate": [
+       -99.803,
+       -32.517
+      ],
+      "rms": 7.948
+     },
+     "derived": null
+    },
+    "colorGain": [
+     1.0908,
+     1.0803,
+     1.0296
+    ],
+    "official": {
+     "file": "r53_warp04_8x8.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Courtyard house 3D collapse variant A (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"door-side foundation fails first, chimney delayed\"; color-graded to official mean.",
+    "frames": [
+     {
+      "file": "r53_courtyard_house_SE/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 430073,
+      "sha256": "6fb72fe497c4fadced16ab27c4e501604f1457ff42f3a0ef81a932b09c72ea23"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 440183,
+      "sha256": "f62cedb984de5e546e9708eb1ec20fe1fe77fe97d1067bb14ff8532ae93dfdce"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 443323,
+      "sha256": "8520a2e4d4b102aa94f7fac59f265bd1837b84f0b6cdde03547b252b0121d6a9"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 442026,
+      "sha256": "701f23a8c2cbbd9842963bd6d203bbbd8bf3768d43babf3733bb9a58a015570f"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 438476,
+      "sha256": "3078c35b8933cf47d632738fc98a07807658932f7dc72b1f8494159f0d8e005b"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 430747,
+      "sha256": "6519d1be91af72a28ca6b342164624ea27951ff3f74390689a194eb03960d9e5"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 418632,
+      "sha256": "2c60c513078ace8cdf9ea9ada366a487216d266c97a5490051d8ef475240725e"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 406466,
+      "sha256": "9cdf7b7a9cf4383a8f590480fe421674e349a4ae7c9fac092caf9a58fa368111"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 396821,
+      "sha256": "153b8eb88f14e1db1a38e21d256c1b5f11b557037a8061f8e9cc662d941e762a"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 389070,
+      "sha256": "7fbcfa0479a508b7148a95b1b18bfb8475578a6b60753a11fb84db441103a76c"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 381417,
+      "sha256": "6368ca5f12e6f4dc45014c4a5fe8d06d19b5027e7b3186575496f2bf4bb01501"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 372316,
+      "sha256": "2f6814e35ae67e8adf2f75aacd3436471d61d3ec5d81fb641c8524f5f99e0fef"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 367034,
+      "sha256": "90968e9e9477d60e2aa9f1ee91e17df0c1b6ef355c492101200dee67c4f8f959"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 362093,
+      "sha256": "2f3aae76888e61b0cef59353e63165048ace91d4e0f0ed43c82ea4f63dc6d36a"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 357824,
+      "sha256": "d06acc5d7bf03fec6b37741cb72a87a54bee3a7fa5bad787904aea27312a9b07"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 350472,
+      "sha256": "61abe610f02760d265c7797a8b93267e4a2f63ae08e24f977203ddc1922a8566"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 343647,
+      "sha256": "c505cd1d8254c38f14cef955cbaa37eb86351fac0c0836ddb212a4e701dda48e"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 335046,
+      "sha256": "8330c652ca1c7a8f0fda55153467037ca6e731565594441d34afb231a800a8e3"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 328381,
+      "sha256": "9bbc85dc13f17d4a40250d1c13d3956523954fba7587bb2103a6d02b0be1eebd"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 327436,
+      "sha256": "fc7de7465689b4d059021e8f4ae08b36594c44e0415360d628b9641fc789b806"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 322293,
+      "sha256": "0adea8ca395382198df7c7d0375d48b446f1c6ea6d5e5cbe8ed0c60686fd82ac"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 314949,
+      "sha256": "c9356e38fecd25563dec96d420a5e0b3117860b82c126ee607ae36e36cedd525"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 308658,
+      "sha256": "e8c2ba284728eaf5096c6cd0558d0a2cd19348014000a07756d6109af76156c0"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 306648,
+      "sha256": "3b6beb4a870f770cf72c2f60cf803ae9bfec78a8671b2addf25bdc8c54f2fbec"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 305705,
+      "sha256": "81073a5e3dc8c8e9c42fde47593c91f44a4ead5a1f922f40664652fe9c2bd8e8"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 303816,
+      "sha256": "e4a9c8cc5ab35787634bb48fbc2ba9c9d46a0e63ab9df009e2d5a33fde911131"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 300504,
+      "sha256": "d747c755335bbe48d096c555446584e406be5150afa36cbc35b153be232e917d"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 300027,
+      "sha256": "ce0cd31585c3b2ca1255d8aedb6c0e359f431922e8df81b1c3a5c41e971ee7f0"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 299866,
+      "sha256": "7386df12fc8364bd4b212ad068377138eeb1b7d8657f636214e95e6fa0d291dd"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 299514,
+      "sha256": "08ebbd01367d1af8f4ff2b996fd4ee69e1d65962fbc62e78d9d962782f48b19d"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 299215,
+      "sha256": "c7f724d66762da8bff41bf0592bae5ea4c4fee29f7944c7ff091137efb0f224a"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 298818,
+      "sha256": "326b5cd12b22cf3e732cc87e1e86af9c439bfa1285aea59b8ff35e403379e086"
+     },
+     {
+      "file": "r53_courtyard_house_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 298334,
+      "sha256": "d2971c1039d348640926e7de951913cb7041694e0307a686ac781f43184e0995"
+     }
+    ]
+   },
+   "SW": {
+    "dir": "SW",
+    "variant": "A",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 231.127,
+    "pivot": [
+     0.499962,
+     0.156445
+    ],
+    "pivotPx648TopLeft": [
+     323.98,
+     546.62
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 2.16331,
+     "translate": [
+      -100.859,
+      -32.517
+     ],
+     "iou": 0.9212,
+     "cornerFit": {
+      "scale": 2.16331,
+      "translate": [
+       -100.859,
+       -32.517
+      ],
+      "rms": 7.948
+     },
+     "derived": "horizontal flip of variant A SE frames (u -> 647-u); SW texture derived, official game only ships SE sprite"
+    },
+    "colorGain": [
+     1.0908,
+     1.0803,
+     1.0296
+    ],
+    "official": {
+     "file": "r53_warp04_8x8.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Courtyard house 3D collapse variant A (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"door-side foundation fails first, chimney delayed\"; color-graded to official mean.",
+    "frames": [
+     {
+      "file": "r53_courtyard_house_SW/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 430717,
+      "sha256": "a6c7d3c3e8f9865610d83e101a8947b578e8e92e9646f1917d98369fb408ffc2"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 440355,
+      "sha256": "542873a56161f5c0497a3b492828c1e6a3e265454ec1062ea91fe325581bd049"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 443608,
+      "sha256": "bcaa81bddbff153d6efd0e572f582c40846e1baa956fa54342e94f11923a4224"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 442793,
+      "sha256": "1c7619290af89e3c90f2042983541ab2ef38399c2e00dfeac6cba7195a119f48"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 439173,
+      "sha256": "bb6056d6aaeb71404e3622fa4e537186016ed84ff1b802924e2ce83c5f46ee02"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 431964,
+      "sha256": "ed0684a7a3a6450f8b1ffc3bf842a24acae5adaeb2e32425b0ee1454c123f09b"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 420068,
+      "sha256": "e4a0a6bfe5fc99ebb3b2817e1c150933c3f7ce9ec1b67b24260d66187c53d3d4"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 406928,
+      "sha256": "e4f2e35b8053803bd851a592ad91594ebff83f67c233c91350d33fec057cfbbc"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 397196,
+      "sha256": "dc25c5ece372bc74493200ede0605fdfe3878c0d32496dc1e48536f730f90579"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 389223,
+      "sha256": "25d5fed9a68bb938986a8ecbda0507ba5a75e2dbd19eba25b5388dfe633f66bc"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 381218,
+      "sha256": "f29fb71cddc3dd91361c3c81bb54c3fe9b12c305dbf5d656dbc0e77964dfb016"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 372612,
+      "sha256": "7197355d6e518bfbc47dc3f9c2ba2d3b20afe427d4caa29518c5472e3d2d0777"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 366964,
+      "sha256": "5c74ec7556d8112a9d53d7ad709e24194b5ebbdb262f3ecc9b1e411e043f1b2b"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 363301,
+      "sha256": "5b4e047178268ca6ecd01277ad4e4b466ee8f34229e52354685a00e4ff3bf3ed"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 358331,
+      "sha256": "0fae6a64d044f89d89b8e566ee8b219b830a5c3eeb69ea9fc309918b09af2ec8"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 349920,
+      "sha256": "617389e852e43fe74c723bca6a853353e406111fcf4c10f9b0469cd75ba5394c"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 343018,
+      "sha256": "438ebbe34ba2437a90247872d99ea57be7fed008bd5355d76fb5338d836343e5"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 334709,
+      "sha256": "5584f5bb1052088e591c158e140df3bd1cc8f99687c9e5433159c287c9377482"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 328984,
+      "sha256": "5ef0c591f990c90262221f1c6cddcc7c51fe3e6585f24482741faf71de8958ca"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 328172,
+      "sha256": "7978245713cc919a7903d9d1300e62ba559499c39f2b38a02a2220d57d77b764"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 322430,
+      "sha256": "a8f8c5e70bd87ff07fa9e53d807d8be7887fd6f83e7dceaf7f35fbd03dfc367e"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 315440,
+      "sha256": "96020e0e678b77ca774ed9533a80822fb673daa145dacb8235962f7664d09f1b"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 309274,
+      "sha256": "f0969e01d4704939ad6bd886081f04cd1ecfae825d72f0ab5472fb4bb984f493"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 306932,
+      "sha256": "d3ecfbe99b0ebd20b65ac8cb361372abbe22394169cd151a9854ca48ad1c10db"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 306440,
+      "sha256": "d0f44c2d1c7b69bb61111b5ffe6049d29410787e057690229738ff8d51868f62"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 304769,
+      "sha256": "3f0c6dee57c8c55692aab7002fa15a318cd584d369362ec26bfad5da712b801b"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 301612,
+      "sha256": "3e6addbc758900ce348954319e76123a637094f09630a673c4dc1b4d91801839"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 300657,
+      "sha256": "8fa12afc3c2d615c50d26d595bd173f61bac487772d0c77f2b47acc1f8d9e5bd"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 301165,
+      "sha256": "24994d7579f1da41c3df5ade81793eb40eb1c0eb4ea79b89556bf8687c58b125"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 300417,
+      "sha256": "4847b0f659202012174cfdf1a1d2e4abf430e0d1b4675f56ea8811610d610214"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 300304,
+      "sha256": "1c74235df2234a1c4974c439c9c14fdf2d819a97fdc9715f7898ff2c46bc99c3"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 299757,
+      "sha256": "1d7c5ca8442550036bb21db92eb7af95f8aa2be8d17d895a11fdf3acb424b97f"
+     },
+     {
+      "file": "r53_courtyard_house_SW/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 299047,
+      "sha256": "9895e27f9b8e155cae96d659a2f5e8c85bf1635e7faba37d17f3524a8623acff"
+     }
+    ]
+   },
+   "SE_B": {
+    "dir": "SE_B",
+    "variant": "B",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 231.127,
+    "pivot": [
+     0.499209,
+     0.156444
+    ],
+    "pivotPx648TopLeft": [
+     323.49,
+     546.62
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 2.16331,
+     "translate": [
+      -99.803,
+      -32.517
+     ],
+     "iou": 0.9212,
+     "cornerFit": {
+      "scale": 2.16331,
+      "translate": [
+       -99.803,
+       -32.517
+      ],
+      "rms": 7.948
+     },
+     "derived": null
+    },
+    "colorGain": [
+     1.0905,
+     1.0802,
+     1.0287
+    ],
+    "official": {
+     "file": "r53_warp04_8x8.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Courtyard house 3D collapse variant B (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"gable-end fails first, ridge drops, chimney early\"; color-graded to official mean.",
+    "frames": [
+     {
+      "file": "r53_courtyard_house_SE_B/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 429369,
+      "sha256": "574478d2e901b8104f1b3f2d617dbb89d0e70aa9e99946f56bafc6a9700950fb"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 436049,
+      "sha256": "8e1349398dfe6a2000a3635ade39ee5373d363a3f2944a2833abaafeef283a1e"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 436877,
+      "sha256": "773e032118bdbe5b20fefa302accf76d9349842febd648c15ca904dee806a877"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 433143,
+      "sha256": "b6b27e487ab03e4741e94464be19507a120e97def4643ae12e645e8afd3103b5"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 425497,
+      "sha256": "57a18e339a3bd798094f1ba140b105168ebdacb2d37df9f3b9795cd3dfbcf3ad"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 418543,
+      "sha256": "1bda078362b5ef0f318114cb7869eaa7c6773e8ab2b0b9d95ddc298da948b18e"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 408027,
+      "sha256": "8553b79b47ca5409bd25d8a42f7fb392132616bfa2bcf8b5dcc92c44a1608011"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 394559,
+      "sha256": "40c8a5ff64eef542b077712d8f8dd95c83996d96cbad93635add60779196723c"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 381749,
+      "sha256": "cc1125615929502782db2317583baa0451c2b1bc9f62bb41ea08942e5551d9cf"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 367681,
+      "sha256": "5b871cbf542caad8b72f1992c74c0dfed9400da3fb871932aaeac1d8da164e60"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 359985,
+      "sha256": "7aaa224f788976c3475d61898d190bff4e81bc79febf8ae93eb5eba9131417c9"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 351231,
+      "sha256": "4181744bad5cb298004896ad729231788ad1b9044681f0539799508120647bef"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 344763,
+      "sha256": "f5dcaa0f2d51492a2c57ec5742e4797b0dcce92da9a18230bca5c72513359fcf"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 335966,
+      "sha256": "3010e168f63b26ecb32fd2b21d13037ccb9e2d7f81af5f4aa982c87bc2dc9492"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 332319,
+      "sha256": "e77d07257c70810bc022d886adaa2e577dc7092ffe691144324495ff8de0c273"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 328701,
+      "sha256": "4803cb55ed8c85264acb3739927b717adb44034e12bc4a02ca8397f934561ba1"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 325848,
+      "sha256": "5a817daa19d70be93246206883840b2143e3fe4f919709266b4c81cf86c37d75"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 323630,
+      "sha256": "3c75f23d070d8f595df8a274965c75db24c5233ee85a07f83f26e385ab303852"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 322627,
+      "sha256": "5d071efd90daa4ae9e2c03dda2924364026142c246a773f9d88abf7b533ff25f"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 321947,
+      "sha256": "ad1a15942018ac9d4344d40c37a11a68e8d13dc8eb9d43f73073c1a67c8c03b5"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 319439,
+      "sha256": "8d5337f70f10414f6f206ec8b1ff5bb5a8f18bef8d548a47a1be8ee323a1b513"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 315985,
+      "sha256": "8c4e65beb2e8741a83177ce31e6ac0d338fe9d562ab0c09be804bee224e353b1"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 313204,
+      "sha256": "07237f388cc7f4b408e0add4434e5e52ea95ecacb71cdf8690bde60536b1a781"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 311106,
+      "sha256": "1b908039ca476ff7c49ed033f72524f586b7d163a3db573c4e647927c296e42d"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 310461,
+      "sha256": "74b83270ac018a27842fb4199f2abb985efbf15fd0c56d9cb4cee5c1633d6a54"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 308351,
+      "sha256": "20e360437145201bf7c34445b0129750e295ab208d870fa7959ec791181f63a9"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 306980,
+      "sha256": "9f9e13b9bde8cc0c500b1f760084333d3f9cb669876fb5002091f05f9bee8c67"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 306403,
+      "sha256": "ff2569e052cc0fbfa7ac1791d266a007018127bd246684004d1213c899c4730b"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 305167,
+      "sha256": "e6b4b674a3f357b2da621e7ca644dda104b98b7b63bbd7136031f719cb13c411"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 305434,
+      "sha256": "e58dcf6cdf61eaee71b162d1f56ba5970474a3e8549680b45eff5c882e3f50e6"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 304479,
+      "sha256": "01b43155da38bcb827dbd04a9477795a1b16293421a35ee5acc70c64526c2eba"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 304446,
+      "sha256": "debd874ff41eb185f9bfdf801ba7c0233c8dedd4f4f4dac047d365fb6a362d50"
+     },
+     {
+      "file": "r53_courtyard_house_SE_B/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 302844,
+      "sha256": "9596f546ea7a20e9539ce087e8e82b2c132294c267f12d786be944a712b6270e"
+     }
+    ]
+   },
+   "SW_B": {
+    "dir": "SW_B",
+    "variant": "B",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 231.127,
+    "pivot": [
+     0.499962,
+     0.156445
+    ],
+    "pivotPx648TopLeft": [
+     323.98,
+     546.62
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 2.16331,
+     "translate": [
+      -100.859,
+      -32.517
+     ],
+     "iou": 0.9212,
+     "cornerFit": {
+      "scale": 2.16331,
+      "translate": [
+       -100.859,
+       -32.517
+      ],
+      "rms": 7.948
+     },
+     "derived": "horizontal flip of variant B SE frames (u -> 647-u); SW texture derived, official game only ships SE sprite"
+    },
+    "colorGain": [
+     1.0905,
+     1.0802,
+     1.0287
+    ],
+    "official": {
+     "file": "r53_warp04_8x8.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Courtyard house 3D collapse variant B (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"gable-end fails first, ridge drops, chimney early\"; color-graded to official mean.",
+    "frames": [
+     {
+      "file": "r53_courtyard_house_SW_B/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 430107,
+      "sha256": "a3649bac851959a944cb76b422f119bfca46ac266001bb8a754974272b48f723"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 436440,
+      "sha256": "8d7dda5336ec02357029a5af598030387232909910d95ca559e1408094ad98f1"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 436851,
+      "sha256": "79fe23eb1a78c0077dcff91bdeeb957f223e5767983c1790fd204ebeeedaa428"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 433541,
+      "sha256": "cd4b528ef85b1790176a8e86f02827c425a9fd328fdf6ed44a6e8066ad138933"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 426149,
+      "sha256": "5b6b13bc17369caf7a64dcc6b3171601616c0c69041c3bdc9dad80d680e8f0af"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 419781,
+      "sha256": "e12281bccf9fbdfdd9a9980bc0fe8ef424caf4bc2035f284b121d50364550b3f"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 408576,
+      "sha256": "313302ae9a7157e257c322b36c2d67597c8b4839ccce580464edb6f3f67086da"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 394025,
+      "sha256": "738ef010cbc9be06aeb7d8d269e33d9392b3d261b37e51c2a667c38a50640627"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 380348,
+      "sha256": "13b6edbad64d0957d4ea5fc2f253049d0350c8057d368514edafe237220245c6"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 367231,
+      "sha256": "d812ad1b3a8e41fce5f75476ecd6aca892c4d1e2a49acc73514523f4580277a4"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 359283,
+      "sha256": "3d849fa67b07d08e016b8c4a3912622dad01c04d19052c24347bc92516d8b72b"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 351168,
+      "sha256": "e320f5c17f7669eca3d407f4891e76f73b56e21c66bd7587d26bdb5e7985ffc9"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 344518,
+      "sha256": "411f1e85d4c99cc560f71c1f59606daa9ebfb1bd164d44bb074606af63f16a9c"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 336467,
+      "sha256": "cd6dc360af322acb40353a5bde3a681ebd67381ae0e18a8ab0c782861d502105"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 332904,
+      "sha256": "f0f9d3558c131cc13198fcd3eb187a9bcbc14e4bd819d455a3bb4fe1cd2f7dd3"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 328777,
+      "sha256": "c12d9587c87c79974299abdbade0647280ef47bb1d134501c0da38d1d03a89f6"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 325744,
+      "sha256": "42eb41011247a79d09cd72b0dc570ea09bb5452294b161e6f2a1263d4faa9597"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 323743,
+      "sha256": "6eebb0c9ad439c7f6bff7c587a555aa23978e82c38a6b9fdcaa7377d2b5efedb"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 322988,
+      "sha256": "513f934d940ab3ec54357b12467dfb2693636b9dc4bba0dcf3c01c4939243782"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 322252,
+      "sha256": "039dafa88ff66a97c4a24678f3dc0fb342b47ef39d35b52652ca378dfd457e28"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 320108,
+      "sha256": "f6d48068b8ca9ec221f31cbba9c57e12b9028e986fddd55c4a2f255a94915ced"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 316765,
+      "sha256": "bb8d395eb597c0f63539fa637afdb6eb39982a070afd96f50dae82d78fba412e"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 314139,
+      "sha256": "72f1a904ea1b5d7b3d36782f9d3255dbc3d2397bb6b2f535a11e3e076c182e8c"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 312062,
+      "sha256": "4f4d230e9b3ec49c194d1a8b05fef746258872e7d9ba41315f871cf1ffe50415"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 311151,
+      "sha256": "8ee711e2d1fde99c9b884831be5390caa24ccebaa78fb9e56f9049de3b051d4f"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 309175,
+      "sha256": "0002d46f333318e8edef8f6b85b4051a4c81fc93a077ef46ebd8cfb98eb66ec9"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 307865,
+      "sha256": "c419f397d5819216e5a6beb13d3dac4cdec5187c61e55404feebb70bb91a5a3f"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 306957,
+      "sha256": "1a4134417e1c7011665808f6c27d08b0fd261d0fdccfab973ca4dbc94d24e17f"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 306088,
+      "sha256": "50ea20fdd59d7680e7d3f831c3aa80daaa8679fc3d871cc7bfadda0ec57c3687"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 305648,
+      "sha256": "f2f7ce32edffbca6d08e1be0a7eff74ddb78fd037bb44453a2fda0bcbed227ba"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 306006,
+      "sha256": "57d6d0dbb35b03976ca791f1c6fd81a75e8ff84791c025b9d40d058670840274"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 305413,
+      "sha256": "c24c3ad598f4143a5aeef18e1f5b4bcfb0fe6c32a5c65883114e01369098dc66"
+     },
+     {
+      "file": "r53_courtyard_house_SW_B/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 303569,
+      "sha256": "7b7d60530ab146fe27594ddfac2db450c61fbee5561175bdb8ee1cb6e0c43f17"
+     }
+    ]
+   }
   }
  },
- "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9)"
+ "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9)",
+ "residenceSequences": {
+  "courtyard_house": {
+   "rid": "r53_courtyard_house",
+   "dirs": [
+    "SE",
+    "SE_B",
+    "SW",
+    "SW_B"
+   ],
+   "variants": {
+    "A": [
+     "SE",
+     "SW"
+    ],
+    "B": [
+     "SE_B",
+     "SW_B"
+    ]
+   },
+   "variantPick": "per-building deterministic hash of uid (both variants appear on dense streets)"
+  }
+ }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using D10 = Day10;
 
@@ -38,6 +40,91 @@ namespace Day10R7
         public int MissingCount { get; private set; }
         readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
+        class AsyncArt { public byte[] pixels; public int w, h; public bool ok; public double ms; }
+        readonly Dictionary<string, Task<AsyncArt>> asyncJobs = new Dictionary<string, Task<AsyncArt>>();
+        static readonly SemaphoreSlim AsyncGate = new SemaphoreSlim(2);
+        public int AsyncUploads { get; private set; }
+        public int SyncLoads { get; private set; }
+        public double AsyncUploadMsTotal { get; private set; }
+        public double AsyncUploadMsMax { get; private set; }
+
+        // Off-main-thread prefetch of an Art01 PNG; Sprite()/TrySprite() consumes it.
+        public void Prefetch(string rid, string state, string dir)
+        {
+            string rel = SpritePath(rid, state, dir);
+            if (string.IsNullOrEmpty(rel)) return;
+            string key = rid + "#" + state + "#" + dir;
+            if (sprites.ContainsKey(key) || string.IsNullOrEmpty(rid) || string.IsNullOrEmpty(state)) return;
+            string path = FullPath(rid, state, dir);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            if (textures.ContainsKey(path) || asyncJobs.ContainsKey(path)) return;
+            asyncJobs[path] = Task.Run(() =>
+            {
+                var j = new AsyncArt();
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                AsyncGate.Wait();
+                try
+                {
+                    byte[] bytes = File.ReadAllBytes(path);
+                    int w, h;
+                    byte[] px = R7CollapseSequenceLibrary.DecodePng(bytes, out w, out h);
+                    if (px != null) { j.pixels = px; j.w = w; j.h = h; j.ok = true; }
+                }
+                catch { }
+                finally { AsyncGate.Release(); }
+                j.ms = sw.Elapsed.TotalMilliseconds;
+                return j;
+            });
+        }
+
+        public bool IsPending(string rid, string state, string dir)
+        {
+            string path = FullPath(rid, state, dir);
+            return !string.IsNullOrEmpty(path) && asyncJobs.ContainsKey(path);
+        }
+
+        bool PumpOne(string path)
+        {
+            Task<AsyncArt> job;
+            if (!asyncJobs.TryGetValue(path, out job) || !job.IsCompleted) return false;
+            asyncJobs.Remove(path);
+            AsyncArt a = null;
+            try { a = job.Result; } catch { }
+            if (a == null || !a.ok) return false;
+            try
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                Texture2D tex = new Texture2D(a.w, a.h, TextureFormat.RGBA32, false);
+                tex.LoadRawTextureData(a.pixels);
+                tex.Apply(false, false);
+                sw.Stop();
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.filterMode = FilterMode.Bilinear;
+                tex.name = Path.GetFileNameWithoutExtension(path);
+                textures[path] = tex;
+                AsyncUploads++;
+                AsyncUploadMsTotal += sw.Elapsed.TotalMilliseconds;
+                if (sw.Elapsed.TotalMilliseconds > AsyncUploadMsMax) AsyncUploadMsMax = sw.Elapsed.TotalMilliseconds;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        // Upload at most maxUploads finished decodes (main thread, bounded per call).
+        public int PumpAsync(int maxUploads = 1)
+        {
+            if (maxUploads <= 0 || asyncJobs.Count == 0) return 0;
+            int done = 0;
+            var keys = new List<string>(asyncJobs.Keys);
+            for (int i = 0; i < keys.Count && done < maxUploads; i++)
+            {
+                Task<AsyncArt> job = asyncJobs[keys[i]];
+                if (!job.IsCompleted) continue;
+                PumpOne(keys[i]);
+                done++;
+            }
+            return done;
+        }
         public int LoadedSprites => sprites.Count;
         public int LoadedTextures => textures.Count;
         public long LoadedTextureBytes
@@ -225,6 +312,14 @@ namespace Day10R7
             Texture2D tex;
             if (!textures.TryGetValue(path, out tex))
             {
+                if (asyncJobs.ContainsKey(path))
+                {
+                    if (!PumpOne(path)) asyncJobs.Remove(path);
+                    textures.TryGetValue(path, out tex);
+                }
+            }
+            if (tex == null)
+            {
                 try
                 {
                     var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -236,9 +331,35 @@ namespace Day10R7
                     tex.filterMode = FilterMode.Bilinear;
                     tex.name = Path.GetFileNameWithoutExtension(path);
                     textures[path] = tex;
+                    SyncLoads++;
                 }
                 catch (Exception e) { Debug.LogWarning("[R7Art01] load failed " + path + ": " + e.Message); return null; }
             }
+            return MakeSprite(rid, key, tex);
+        }
+
+        // Non-blocking variant for per-frame retry: only returns a sprite if the prefetched job finished.
+        public Sprite TrySprite(string rid, string state, string dir)
+        {
+            string rel = SpritePath(rid, state, dir);
+            if (string.IsNullOrEmpty(rel)) return null;
+            string key = rid + "#" + state + "#" + dir;
+            Sprite sp;
+            if (sprites.TryGetValue(key, out sp)) return sp;
+            string path = FullPath(rid, state, dir);
+            if (string.IsNullOrEmpty(path)) return null;
+            Texture2D tex;
+            if (!textures.TryGetValue(path, out tex))
+            {
+                if (!asyncJobs.ContainsKey(path) || !PumpOne(path)) return null;
+                if (!textures.TryGetValue(path, out tex)) return null;
+            }
+            return MakeSprite(rid, key, tex);
+        }
+
+        Sprite MakeSprite(string rid, string key, Texture2D tex)
+        {
+            Sprite sp;
             BuildingArt art;
             float px = 0.5f, py = 0.041667f;
             if (Buildings.TryGetValue(rid, out art)) { px = art.pivotX; py = art.pivotY; }
@@ -248,8 +369,18 @@ namespace Day10R7
             return sp;
         }
 
+        public Dictionary<string, object> AsyncStats()
+        {
+            return new Dictionary<string, object>
+            {
+                ["asyncUploads"] = AsyncUploads, ["syncLoads"] = SyncLoads, ["pending"] = asyncJobs.Count,
+                ["uploadTotalMs"] = Math.Round(AsyncUploadMsTotal, 1), ["uploadMaxMs"] = Math.Round(AsyncUploadMsMax, 2),
+            };
+        }
+
         public void Dispose()
         {
+            asyncJobs.Clear();
             bool play = Application.isPlaying;
             foreach (var kv in sprites) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }
             foreach (var kv in textures) if (kv.Value != null) { if (play) UnityEngine.Object.Destroy(kv.Value); else UnityEngine.Object.DestroyImmediate(kv.Value); }

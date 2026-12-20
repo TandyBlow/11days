@@ -24,6 +24,7 @@ namespace Day10R7
         public R7Hud hud;
         public R7DebugOverlay debug;
         public R7OpeningDirector opening;
+        public R9CameraDirector cameraDirector;
         public bool openingRequested;
         public bool paused;
         public float speed = 1f;
@@ -92,6 +93,10 @@ namespace Day10R7
             world.Initialize(this, snap, sim, cfg);
             hud = gameObject.AddComponent<R7Hud>();
             hud.Initialize(this);
+            cameraDirector = gameObject.AddComponent<R9CameraDirector>();
+            cameraDirector.Initialize(this);
+            hud.OnResumeAuto = () => { if (cameraDirector != null) cameraDirector.ResumeAuto(); };
+            hud.OnToggleShake = () => { if (cameraDirector != null) cameraDirector.ToggleShake(); };
             if (openingRequested)
             {
                 opening = gameObject.AddComponent<R7OpeningDirector>();
@@ -212,6 +217,7 @@ namespace Day10R7
                 endViewTime += udt * speed;
                 world.Tick(endViewTime, sim.now, true, speed, eventsSeen);
                 hud.Tick();
+                if (cameraDirector != null) cameraDirector.Tick();
                 if (debug != null) debug.Tick();
                 if (endingDelay <= 0f) CompleteFinish();
                 return;
@@ -234,6 +240,7 @@ namespace Day10R7
             if (sim.ended && !finalizing) BeginFinalize();
             world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed * oscale, eventsSeen);
             hud.Tick();
+            if (cameraDirector != null) cameraDirector.Tick();
             if (debug != null) debug.Tick();
         }
 
@@ -248,6 +255,8 @@ namespace Day10R7
                     world.HandleEvent(e);
                     hud.HandleEvent(e);
                     if (opening != null) opening.HandleEvent(e);
+                    if (cameraDirector != null && D10.Json.Str(e, "type", "") == "building_destroyed")
+                        cameraDirector.OnBuildingDestroyedEvent(D10.Json.Int(e, "building", -1));
                     if (debug != null) debug.HandleEvent(e);
                 }
                 catch (Exception ex)
@@ -355,6 +364,8 @@ namespace Day10R7
                 ["perDecoShop"] = summary != null && summary.data.ContainsKey("perDecoShop") ? summary.data["perDecoShop"] : null,
                 ["art01"] = world != null ? world.Art01Report() : null,
                 ["art03"] = world != null ? world.CollapseReport() : null,
+                ["r9_lighting"] = world != null ? world.BattleLightingReport() : null,
+                ["r9_camera"] = cameraDirector != null ? cameraDirector.Report() : null,
                 ["realSeconds"] = Math.Round(battleRealSeconds, 2),
                 ["speed_at_end"] = speed,
                 ["perf"] = new Dictionary<string, object>

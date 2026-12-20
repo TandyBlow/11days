@@ -163,6 +163,8 @@ _r7verify/
 _r7record/
 _r73verify/
 _r73work/
+_r9verify/
+_r9work/
 Tools/r7/batch_runner/bin/
 Tools/r7/batch_runner/obj/
 !Tools/r7/batch_runner/BatchRunner.csproj

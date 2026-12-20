@@ -132,6 +132,27 @@ public static class R7BuildTool
                 if (File.Exists(Path.Combine(r8src, n))) File.Copy(Path.Combine(r8src, n), Path.Combine(r8seed, n), true);
             WriteQuickEntryFile(dir, exe, "seed_r8", "profile_r8", "快速体验_第九日到第十日_R8倒塌街.bat");
         }
+        // R9: formal release entry + three Day-9 town entries + courtyard house collapse demo.
+        WriteBat(dir, "启动R9正式游戏.bat", exe, "");
+        string r9root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "_r9verify", "saves");
+        string[,] towns =
+        {
+            { "balanced", "体验R9均衡城镇.bat" },
+            { "commercial", "体验R9商业城镇.bat" },
+            { "garden", "体验R9花园城镇.bat" },
+        };
+        for (int i = 0; i < towns.GetLength(0); i++)
+        {
+            string town = towns[i, 0];
+            string src = Path.Combine(r9root, town);
+            if (!Directory.Exists(src)) continue;
+            string seed = Path.Combine(dir, "快速体验存档", "seed_r9_" + town);
+            Directory.CreateDirectory(seed);
+            foreach (string n in new[] { "savegame.json", "savegame.json.bak" })
+                if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(seed, n), true);
+            WriteQuickEntryFile(dir, exe, "seed_r9_" + town, "profile_r9_" + town, towns[i, 1]);
+        }
+        WriteBat(dir, "体验R9住宅倒塌.bat", exe, "-r7Town debug_R9Dense -r9light A -r5scenario r7_r9 -r9mode house -r5out \"%~dp0R9演示输出\"");
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 }

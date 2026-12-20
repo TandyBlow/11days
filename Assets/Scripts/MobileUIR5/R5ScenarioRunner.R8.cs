@@ -475,9 +475,11 @@ namespace MobileUIR5
             if (r8Gpu.Valid) r8Gpu.Dispose();
         }
 
-        IEnumerator R8PerfPhase(int idx, List<int> targets, float baseSec, float collapseSec, float settleSec, Dictionary<string, object> phase)
+        IEnumerator R8PerfPhase(int idx, List<int> targets, float baseSec, float collapseSec, float settleSec, Dictionary<string, object> phase, bool preHit = false)
         {
             var lib = r8w.collapseSeq;
+            int async0 = lib.AsyncDecodes, sync0 = lib.SyncFallbacks, tasks0 = lib.TasksStarted;
+            double upload0 = lib.UploadMsTotal, decode0 = lib.DecodeMsTotal;
             float w0 = Time.unscaledTime;
             while (r8w.ActiveCollapseCount > 0 && Time.unscaledTime - w0 < 10f) { R8Step(Time.unscaledDeltaTime); yield return null; }
             yield return R8RunFor(0.6f);
@@ -491,6 +493,13 @@ namespace MobileUIR5
                 R8Sample(baseS);
                 R8Step(Time.unscaledDeltaTime);
                 yield return null;
+            }
+            if (preHit)
+            {
+                double pt0 = r8ViewTime;
+                foreach (int bi in targets) r8w.HandleEvent(new Dictionary<string, object> { ["type"] = "building_hit", ["building"] = bi, ["t"] = pt0, ["attackerUid"] = 0 });
+                float pe = Time.unscaledTime + 0.45f;
+                while (Time.unscaledTime < pe) { R8Step(Time.unscaledDeltaTime); yield return null; }
             }
             var colS = new R8Samples();
             var setS = new R8Samples();
@@ -536,6 +545,9 @@ namespace MobileUIR5
                 ["max_ms"] = Math.Round(lib.PhaseMaxLoadMs, 2),
                 ["avg_ms"] = lib.PhaseLoads > 0 ? Math.Round(lib.PhaseLoadMs / lib.PhaseLoads, 2) : 0.0,
                 ["cumulative_loads"] = lib.TotalLoads, ["cumulative_max_ms"] = Math.Round(lib.MaxLoadMs, 2),
+                ["async"] = lib.AsyncDecodes - async0, ["sync"] = lib.SyncFallbacks - sync0, ["tasks"] = lib.TasksStarted - tasks0,
+                ["upload_total_ms"] = Math.Round(lib.UploadMsTotal - upload0, 1), ["decode_total_ms"] = Math.Round(lib.DecodeMsTotal - decode0, 1),
+                ["pending"] = lib.PendingTasks, ["max_frame_upload_ms"] = Math.Round(lib.UploadMsMax, 2),
             };
             phase["textures"] = new Dictionary<string, object>
             {
@@ -655,7 +667,7 @@ namespace MobileUIR5
             R8TickAt(r8ViewTime);
             r8PerfT0 = Time.unscaledTime;
             var lib = r8w.collapseSeq;
-            Check("r8 art03 manifest loaded", lib != null && lib.ManifestLoaded && lib.SequenceCount == 4, lib != null ? lib.Note + " count=" + lib.SequenceCount + " root=" + lib.AssetRoot : "null");
+            Check("r8 art03 manifest loaded", lib != null && lib.ManifestLoaded && lib.SequenceCount >= 4 && lib.Find("r53_courtyard_house", "SE") != null, lib != null ? lib.Note + " count=" + lib.SequenceCount + " root=" + lib.AssetRoot : "null");
             if (lib == null || !lib.ManifestLoaded) yield break;
             string mode = R7Day10Mode.ArgValue("-r8mode") ?? "show";
             if (mode == "show") yield return R8ShowMode();

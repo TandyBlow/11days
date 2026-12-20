@@ -116,6 +116,9 @@ namespace Day10R7
         int gazeBakerFrame = -1, gazeCutShown = -1, islandShown, gazeCutTotal, gazeCrowdTotal;
         bool gazeTurnLogged, gazeFrontLogged, gazeIslandLogged, gazeTurnBackLogged, gazeTurnBackDone;
         bool kiraGazeHook;
+        bool battleLightStarted;
+        float battleLightT;
+        const float BattleLightDur = 1.6f;
         // dynamic island gaze framing
         const float GazeIslandMargin = 0.08f;
         int islandFitCount;
@@ -229,6 +232,15 @@ namespace Day10R7
 
         int r73LayerCount;
         int LayersR73 => r73LayerCount;
+
+        // R9: fade the midnight night-grade out into the readable battle lighting preset.
+        void StartBattleLighting()
+        {
+            battleLightStarted = true;
+            battleLightT = 0f;
+            if (world != null) world.BeginBattleLighting(R9BattleLighting.ResolvePreset());
+            if (hud != null) hud.SetFogTarget(0.12f);
+        }
         int LayersR72Fallback { get { int n = 0; foreach (var kv in layers) if (kv.Value != null && kv.Value.Valid && !kv.Value.IsR73) n++; return n; } }
 
         R73HouseLayer FocusLayer
@@ -1426,11 +1438,12 @@ namespace Day10R7
                 if (bakerId >= 0) world.SetResidentHidden(bakerId, false);
                 world.SetOpeningActive(false); world.SetStreetWatchMode(false, -1);
             }
-            if (hud != null) { hud.SetWidgetsAlphaTarget(1f); hud.SetFogTarget(0.35f); hud.EndOpening(); }
+            if (hud != null) { hud.SetWidgetsAlphaTarget(1f); hud.SetFogTarget(0.12f); hud.EndOpening(); }
             AudioManager.BeginR71BattleMusic();
             if (cc != null) cc.SetCinematic(false);
             WorldSfxSuppressed = false;
             SimScale = 1f; Active = false; Phase = "done";
+            StartBattleLighting();
             Debug.Log("[R72] opening finished skipped=false why=emptyTown focus=" + focus + " real=" + clock.ToString("0.00", CultureInfo.InvariantCulture));
         }
 
@@ -1451,11 +1464,12 @@ namespace Day10R7
             if (hud != null)
             {
                 hud.SetWidgetsAlphaTarget(1f);
-                hud.SetFogTarget(0.35f);
+                hud.SetFogTarget(0.12f);
                 hud.EndOpening();
             }
             AudioManager.BeginR71BattleMusic();
             RestoreOccluders();
+            StartBattleLighting();
             if (flood != null && flood.Valid) { receding = true; recedeT = 0f; }
             foreach (var kv in layers) if (kv.Value != null) kv.Value.SetFlowAlpha(0.6f);
             WorldSfxSuppressed = false;
@@ -1692,6 +1706,20 @@ namespace Day10R7
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (battleLightStarted && nightGrade != null)
+            {
+                battleLightT += dt / BattleLightDur;
+                float k = Mathf.Clamp01(battleLightT);
+                float e = k * k * (3f - 2f * k);
+                if (world != null) world.ApplyBattleLighting(e);
+                nightGrade.strength = 1f - e;
+                if (k >= 1f)
+                {
+                    Destroy(nightGrade);
+                    nightGrade = null;
+                    battleLightStarted = false;
+                }
+            }
             if (nightGrade != null && ctrl != null && ctrl.sim != null && (ctrl.sim.ended || ctrl.finished))
             {
                 Destroy(nightGrade);
@@ -1764,10 +1792,11 @@ namespace Day10R7
             if (hud != null)
             {
                 hud.SetWidgetsAlphaTarget(1f);
-                hud.SetFogTarget(0.35f);
+                hud.SetFogTarget(0.12f);
                 hud.EndOpening();
             }
             AudioManager.BeginR71BattleMusic();
+            StartBattleLighting();
             if (flood != null) { flood.Dispose(); flood = null; }
             if (world != null) world.RestoreRoadsFromFlood();
             DisposeLayers();

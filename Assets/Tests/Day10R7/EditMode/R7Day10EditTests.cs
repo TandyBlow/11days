@@ -369,7 +369,7 @@ public class R7Day10EditTests
         try
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
-            Assert.AreEqual(4, lib.SequenceCount);
+            Assert.AreEqual(8, lib.SequenceCount);
             foreach (string rid in new[] { "r60_clock_shop", "r60_tailor" })
             {
                 foreach (string dir in new[] { "SE", "SW" })
@@ -394,6 +394,15 @@ public class R7Day10EditTests
                     Assert.AreEqual(32, lib.IndexAt(seq, 2.9));
                     Assert.AreEqual(32, lib.IndexAt(seq, 30.0));
                 }
+            }
+            foreach (string dir in new[] { "SE", "SE_B", "SW", "SW_B" })
+            {
+                var hs = lib.Find("r53_courtyard_house", dir);
+                Assert.IsNotNull(hs, "r53_courtyard_house#" + dir);
+                Assert.AreEqual(33, hs.frames.Length);
+                Assert.AreEqual(2.9, hs.duration, 1e-6);
+                Assert.AreEqual(231.127f, hs.ppu, 0.5f);
+                Assert.IsTrue(lib.HasFrame(hs, 0) && lib.HasFrame(hs, 32));
             }
             Assert.IsNull(lib.Find("r60_tailor", "NA"));
             Assert.IsNull(lib.Find("no_such_rid", "SE"));
@@ -421,6 +430,18 @@ public class R7Day10EditTests
             Assert.IsNotNull(lib.GetFrame(clock, 5));
             lib.ReleaseUser(clock);
             Assert.AreEqual(1, lib.LoadedTextures);
+            var houseA = lib.Find("r53_courtyard_house", "SE");
+            var houseB = lib.Find("r53_courtyard_house", "SE_B");
+            int loadedBefore = lib.LoadedTextures;
+            Assert.IsNotNull(lib.GetFrame(houseA, 0));
+            Assert.IsNotNull(lib.GetFrame(houseB, 0));
+            Assert.AreNotSame(lib.GetFrame(houseA, 0).texture, lib.GetFrame(houseB, 0).texture);
+            Assert.IsNotNull(lib.GetFrame(houseA, 32));
+            Assert.AreEqual(loadedBefore + 3, lib.LoadedTextures);
+            lib.AddUser(houseA);
+            lib.ReleaseUser(houseA);
+            Assert.AreEqual(loadedBefore + 1, lib.LoadedTextures, "house keeps only its final frame after release");
+            Assert.IsTrue(lib.Find("r53_courtyard_house", "SW_B") != null);
         }
         finally { lib.Dispose(); }
     }
