@@ -57,7 +57,7 @@ def main():
                 webp(p, "截图/%s_实机读档/" % s + os.path.basename(p).replace(".png", ".webp"))
         for p in sorted(glob.glob(os.path.join(VER, s, "battle", "battle_*.png"))):
             nm = os.path.basename(p)
-            if s != "balanced" and nm == "battle_01_start.png":
+            if nm == "battle_01_start.png":
                 continue
             webp(p, "截图/第十日战斗_实机/%s_%s" % (s, nm.replace(".png", ".webp")))
         # 存档
@@ -81,6 +81,9 @@ def main():
         cp(os.path.join(DOCS, rel), "原始数据/对照/" + rel)
     for p in sorted(glob.glob(os.path.join(VER, "state_check", "*.json"))):
         cp(p, "原始数据/对照/state_check/" + os.path.basename(p))
+    for p in sorted(glob.glob(os.path.join(VER, "day10_sim", "snapshots", "*.json"))):
+        cp(p, "原始数据/对照/day10_snapshots/" + os.path.basename(p))
+    cp(os.path.join(DOCS, "unlock_names_day9.json"), "原始数据/对照/unlock_names_day9.json")
     for s in TOWNS:
         p = os.path.join(VER, "day10_sim", "destroy_out", "r8_%s_offline_seed20261217.json" % s)
         cp(p, "原始数据/对照/第十日无渲染_%s.json" % s)
