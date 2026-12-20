@@ -42,6 +42,8 @@ namespace MobileUIR5
             return def;
         }
 
+        float r8CamX, r8CamY, r8CamOrtho;
+
         void R8ApplyCamera(Vector3 center, float ortho)
         {
             Camera c2 = Camera.main;
@@ -53,6 +55,26 @@ namespace MobileUIR5
             p.y = Mathf.Clamp(center.y, t7PanMin.y, t7PanMax.y);
             cam.transform.position = p;
             cam.orthographicSize = Mathf.Clamp(ortho, 0.5f, 20f);
+            r8CamX = p.x; r8CamY = p.y; r8CamOrtho = cam.orthographicSize;
+        }
+
+        // The game camera can re-drive position/zoom right after start; hold the framing until it sticks.
+        IEnumerator R8FrameCamera(Vector3 center, float ortho)
+        {
+            float stable = 0f, total = 0f;
+            while (total < 15f && stable < 0.5f)
+            {
+                R8ApplyCamera(center, ortho);
+                yield return null;
+                float dt = Time.unscaledDeltaTime;
+                total += dt;
+                bool ok = cam != null
+                    && Mathf.Abs(cam.orthographicSize - r8CamOrtho) < 0.01f
+                    && Mathf.Abs(cam.transform.position.x - r8CamX) < 0.01f
+                    && Mathf.Abs(cam.transform.position.y - r8CamY) < 0.01f;
+                stable = ok ? stable + dt : 0f;
+            }
+            Debug.Log("[R8Scenario] camera framed wait=" + total.ToString("0.00", CultureInfo.InvariantCulture) + "s stable=" + stable.ToString("0.00", CultureInfo.InvariantCulture) + "s");
         }
 
         float R8Frame(List<int> bis, float hx, float yMin, float yMax, float margin, out Vector3 center)
@@ -166,7 +188,7 @@ namespace MobileUIR5
                 used.Add(bi);
                 D10.SnapshotBuilding b = r8c.snap.buildings[bi];
                 Vector3 anchor = r8w.CellToWorld(b.x, b.y);
-                R8ApplyCamera(anchor + new Vector3(0f, 0.68f, 0f), ortho);
+                yield return R8FrameCamera(anchor + new Vector3(0f, 0.68f, 0f), ortho);
                 yield return R8RunFor(0.9f);
                 string before = r8w.CollapseDebug(bi);
                 Check("r8 show " + label + " bound to art03", before.Contains("seq=yes") && r8w.CollapseState(bi) == 0, before + " @" + b.x + "," + b.y);
@@ -250,7 +272,7 @@ namespace MobileUIR5
             if (seqList.Count == 0) yield break;
             Vector3 center;
             float ortho = R8Frame(seqList, 0.92f, -0.22f, 1.58f, 1.06f, out center);
-            R8ApplyCamera(center, ortho);
+            yield return R8FrameCamera(center, ortho);
             yield return R8RunFor(0.9f);
             R8TickAt(r8ViewTime);
             yield return R7Shot(r8c, "r8_dense_0_intact.png");
@@ -310,7 +332,7 @@ namespace MobileUIR5
             if (bis.Count == 0) yield break;
             Vector3 center;
             float ortho = R8Frame(bis, 1.15f, -0.30f, 1.95f, 1.06f, out center);
-            R8ApplyCamera(center, ortho);
+            yield return R8FrameCamera(center, ortho);
             yield return R8RunFor(0.9f);
             R8TickAt(r8ViewTime);
             yield return R7Shot(r8c, "r8_compare_0_intact.png");
@@ -563,7 +585,7 @@ namespace MobileUIR5
             if (pool.Count < total || ns.Count == 0) yield break;
             Vector3 center;
             float ortho = R8Frame(pool, 0.92f, -0.22f, 1.58f, 1.04f, out center);
-            R8ApplyCamera(center, ortho);
+            yield return R8FrameCamera(center, ortho);
             yield return R8RunFor(0.5f);
             r8Draw = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             r8Batch = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
