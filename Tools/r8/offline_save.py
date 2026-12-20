@@ -171,6 +171,16 @@ def write_snapshot(strategy, state, sim):
     snap["title"] = "R8 第九日 · %s（离线参考引擎模拟，非实机）" % tag
     snap["note"] = "R8 offline day-9 state from econlab reference engine (schema econlab-state-2, 与正式存档同格式)；未改写建筑/人口/资金。"
     snap["source"] = "r8_offline_save:" + strategy
+    # mirror live_day10 snapshot per-residence pop from computed engine state
+    pop_by_uid = {b.uid: int(round(b.b.get("pop", 0) or 0)) for b in sim.buildings}
+    for b in snap["buildings"]:
+        if b.get("kind") == "residence":
+            b["pop"] = pop_by_uid.get(b.get("uid"), b.get("capacity", 0))
+            b["popBasis"] = "explicit"
+        else:
+            b.setdefault("capacity", 0)
+            b["pop"] = 0
+            b["popBasis"] = ""
     sdir = os.path.join(OUT_ROOT, "day10_sim", "snapshots")
     os.makedirs(sdir, exist_ok=True)
     sp = os.path.join(sdir, "r8_%s_offline.json" % strategy)

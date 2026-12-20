@@ -229,9 +229,9 @@ def new_offline(s):
         out["player_continue"] = {"shots": sr.get("shots"), "day": sr.get("day"), "t": e2["t"], "funds": e2["funds"],
                                   "stock": e2["stock"], "pop": e2["pop"], "buildings": e2["buildings"],
                                   "matches_offline": abs(e2["funds"] - meta["funds"]) < 0.01 and e2["pop"] == meta["pop"]
-                                  and e2["buildings"] == meta["buildings"] and e2["t"] == SAVE_T}
-        out["elapsed_s"] = sr.get("elapsed_s")
-        out["run_seconds"] = jload(os.path.join(NEW_DIR, s, "shots", "_run.json")).get("seconds")
+                                  and e2["buildings"] == meta["buildings"] and e2["t"] == SAVE_T,
+                                  "elapsed_s": sr.get("elapsed_s"),
+                                  "run_seconds": jload(os.path.join(NEW_DIR, s, "shots", "_run.json")).get("seconds")}
     bp = os.path.join(NEW_DIR, s, "battle", "town_report_battle.json")
     out["battle_real"] = pick_battle(jload(bp)["battle"]) if os.path.exists(bp) else None
     if os.path.exists(bp):
