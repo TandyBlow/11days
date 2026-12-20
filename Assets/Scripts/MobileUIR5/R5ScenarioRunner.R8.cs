@@ -44,7 +44,8 @@ namespace MobileUIR5
 
         void R8ApplyCamera(Vector3 center, float ortho)
         {
-            if (cam == null) cam = Camera.main;
+            Camera c2 = Camera.main;
+            if (c2 != null) cam = c2;
             if (cam == null) return;
             T7LoadPanLimits(cam.GetComponent<CameraController>());
             Vector3 p = cam.transform.position;
@@ -622,6 +623,10 @@ namespace MobileUIR5
             Check("r8 controller started", c != null && c.initialized && r8w != null, "fixture=" + R7Day10Mode.FixtureName + " wait=" + Math.Round(wait, 2));
             if (c == null || r8w == null) yield break;
             yield return WaitReal(2.2f);
+            // Camera.main is null while the fixture town still loads; framing shots before it exists silently misses.
+            float camWait = 0f;
+            while (camWait < 30f && Camera.main == null) { camWait += Time.unscaledDeltaTime; yield return null; }
+            cam = Camera.main;
             c.enabled = false;
             r8Speed = speed;
             r8ViewTime = c.sim.now;
