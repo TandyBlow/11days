@@ -361,4 +361,115 @@ public class R7Day10EditTests
         }
         finally { lib.Dispose(); }
     }
+
+    [Test]
+    public void Art03CollapseSequencesManifestTimingAndEviction()
+    {
+        var lib = new R7CollapseSequenceLibrary();
+        try
+        {
+            Assert.IsTrue(lib.ManifestLoaded, lib.Note);
+            Assert.AreEqual(4, lib.SequenceCount);
+            foreach (string rid in new[] { "r60_clock_shop", "r60_tailor" })
+            {
+                foreach (string dir in new[] { "SE", "SW" })
+                {
+                    var seq = lib.Find(rid, dir);
+                    Assert.IsNotNull(seq, rid + "#" + dir);
+                    Assert.AreEqual(33, seq.frames.Length);
+                    Assert.AreEqual(2.9, seq.duration, 1e-6);
+                    Assert.AreEqual(0.0, seq.frames[0].t, 1e-9);
+                    Assert.AreEqual(2.8833333, seq.frames[32].t, 1e-4);
+                    Assert.Greater(seq.ppu, 400f);
+                    Assert.Less(seq.ppu, 460f);
+                    double sum = 0;
+                    foreach (var f in seq.frames) { Assert.IsTrue(lib.HasFrame(seq, f.index), "missing " + f.path); sum += f.duration; }
+                    Assert.AreEqual(2.9, sum, 1e-3);
+                    Assert.AreEqual(0.016667, seq.frames[32].duration, 1e-4);
+                    Assert.AreEqual(0, lib.IndexAt(seq, 0.0));
+                    Assert.AreEqual(0, lib.IndexAt(seq, 0.1666));
+                    Assert.AreEqual(1, lib.IndexAt(seq, 0.1667));
+                    Assert.AreEqual(21, lib.IndexAt(seq, 1.22));
+                    Assert.AreEqual(31, lib.IndexAt(seq, 2.8833));
+                    Assert.AreEqual(32, lib.IndexAt(seq, 2.9));
+                    Assert.AreEqual(32, lib.IndexAt(seq, 30.0));
+                }
+            }
+            Assert.IsNull(lib.Find("r60_tailor", "NA"));
+            Assert.IsNull(lib.Find("no_such_rid", "SE"));
+            var clock = lib.Find("r60_clock_shop", "SE");
+            Assert.AreEqual(0.506123, clock.pivotX, 0.001);
+            Assert.AreEqual(0.087831, clock.pivotY, 0.001);
+            Assert.AreEqual(407.445, clock.ppu, 0.05);
+            Sprite sp = lib.GetFrame(clock, 0);
+            Assert.IsNotNull(sp);
+            Assert.AreEqual(648, sp.texture.width);
+            Assert.AreEqual(648, sp.texture.height);
+            Assert.AreEqual(clock.ppu, sp.pixelsPerUnit, 0.01f);
+            Assert.AreSame(sp, lib.GetFrame(clock, 0));
+            Assert.AreEqual(1, lib.LoadedTextures);
+            Assert.AreEqual(648L * 648L * 4L, lib.LoadedTextureBytes);
+            Assert.IsNotNull(lib.GetFrame(clock, 32));
+            Assert.AreEqual(2, lib.LoadedTextures);
+            lib.AddUser(clock);
+            lib.ReleaseUser(clock);
+            Assert.AreEqual(1, lib.LoadedTextures, "only the final frame may stay resident");
+            Assert.IsNotNull(lib.GetFrame(clock, 32));
+            Assert.IsNotNull(lib.GetFrame(clock, 5));
+            lib.TrimBehind(clock, 0.50, 0.05);
+            Assert.AreEqual(1, lib.LoadedTextures, "frames behind the playback window are trimmed");
+            Assert.IsNotNull(lib.GetFrame(clock, 5));
+            lib.ReleaseUser(clock);
+            Assert.AreEqual(1, lib.LoadedTextures);
+        }
+        finally { lib.Dispose(); }
+    }
+
+    [Test]
+    public void R8CollapseFixturesLoadWithSequenceShops()
+    {
+        Snapshot street = Load("debug_CollapseStreet");
+        Assert.AreEqual(267, street.buildings.Count);
+        int clock = 0, tailor = 0, dirSE = 0, dirSW = 0;
+        var seqDirs = new Dictionary<string, int>();
+        foreach (SnapshotBuilding b in street.buildings)
+        {
+            string st = b.styleId ?? "";
+            if (st != "r60_clock_shop" && st != "r60_tailor") continue;
+            if (st == "r60_clock_shop") clock++; else tailor++;
+            string d = R7BuildingArtLibrary.DirectionFor(b);
+            if (d == "SE") dirSE++; else dirSW++;
+            string key = st + "#" + d;
+            seqDirs[key] = seqDirs.ContainsKey(key) ? seqDirs[key] + 1 : 1;
+        }
+        Assert.AreEqual(4, clock);
+        Assert.AreEqual(4, tailor);
+        Assert.AreEqual(4, dirSE);
+        Assert.AreEqual(4, dirSW);
+        Assert.AreEqual(2, seqDirs["r60_clock_shop#SE"]);
+        Assert.AreEqual(2, seqDirs["r60_clock_shop#SW"]);
+        Assert.AreEqual(2, seqDirs["r60_tailor#SE"]);
+        Assert.AreEqual(2, seqDirs["r60_tailor#SW"]);
+        DestroyLayout ls = DestroyLayout.Build(street, Cfg(1000));
+        Assert.IsTrue(ls.IsValid, string.Join(";", ls.invalidReasons.ToArray()));
+        Assert.AreEqual(60, ls.attackable.Count);
+
+        Snapshot perf = Load("debug_CollapsePerf");
+        Assert.AreEqual(353, perf.buildings.Count);
+        int appended = 0, noSlots = 0;
+        foreach (SnapshotBuilding b in perf.buildings)
+        {
+            if (b.uid < 5000) continue;
+            appended++;
+            Assert.AreEqual(BuildingKind.Shop, b.kind);
+            Assert.IsTrue(b.styleId == "r60_clock_shop" || b.styleId == "r60_tailor", b.styleId);
+        }
+        Assert.AreEqual(86, appended);
+        DestroyLayout lp = DestroyLayout.Build(perf, Cfg(1000));
+        Assert.IsTrue(lp.IsValid, string.Join(";", lp.invalidReasons.ToArray()));
+        foreach (int bi in lp.attackable)
+            if (perf.buildings[bi].uid >= 5000 && lp.buildings[bi].slots.Length == 0) noSlots++;
+        Assert.AreEqual(86, noSlots, "appended perf shops must never be reachable by natural attacks");
+        Assert.AreEqual(146, lp.attackable.Count);
+    }
 }

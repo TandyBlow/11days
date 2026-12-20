@@ -30,6 +30,8 @@ public static class R7BuildTool
         new[] { "06_装饰美化", "formal_decoration_beautify" },
         new[] { "07_Town60", "debug_Town60" },
         new[] { "08_Town100", "debug_Town100" },
+        new[] { "09_倒塌街", "debug_CollapseStreet" },
+        new[] { "10_倒塌性能", "debug_CollapsePerf" },
     };
 
     [MenuItem("Tools/R7/Build Windows Release")]
@@ -91,16 +93,21 @@ public static class R7BuildTool
     // 快速体验：复制第九日存档到隔离目录后启动正式游戏
     static void WriteQuickEntry(string dir, string exe)
     {
+        WriteQuickEntryFile(dir, exe, "seed", "profile", "快速体验_第九日到第十日.bat");
+    }
+
+    static void WriteQuickEntryFile(string dir, string exe, string seedName, string profName, string batName)
+    {
         string line = "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
-            + "set \"SEED=%~dp0快速体验存档\\seed\"\r\n"
-            + "set \"PROF=%~dp0快速体验存档\\profile\"\r\n"
+            + "set \"SEED=%~dp0快速体验存档\\" + seedName + "\"\r\n"
+            + "set \"PROF=%~dp0快速体验存档\\" + profName + "\"\r\n"
             + "if not exist \"%SEED%\\savegame.json\" (\r\n  echo 缺少第九日存档种子\r\n  pause\r\n  exit /b 1\r\n)\r\n"
             + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
             + "mkdir \"%PROF%\"\r\n"
             + "copy /y \"%SEED%\\savegame.json\" \"%PROF%\\savegame.json\" >nul\r\n"
             + "if exist \"%SEED%\\savegame.json.bak\" copy /y \"%SEED%\\savegame.json.bak\" \"%PROF%\\savegame.json.bak\" >nul\r\n"
             + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n";
-        File.WriteAllText(Path.Combine(dir, "快速体验_第九日到第十日.bat"), line, new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, batName), line, new UTF8Encoding(false));
     }
 
     static void WriteLaunchers(string dir, string exe)
@@ -110,8 +117,21 @@ public static class R7BuildTool
         foreach (string[] f in Fixtures)
             WriteBat(dir, "快速进入第十日_" + f[0] + ".bat", exe, "-r7Town " + f[1]);
         WriteBat(dir, "启动R7调试审计.bat", exe, "-r7Town formal_natural_full9 -r7debug");
+        WriteBat(dir, "R8_倒塌序列四朝向演示.bat", exe, "-r7Town debug_CollapseStreet -r5scenario r7_r8 -r8mode show -r5out \"%~dp0R8演示输出\"");
+        WriteBat(dir, "R8_新老倒塌同机位对比.bat", exe, "-r7Town debug_CollapseStreet -r5scenario r7_r8 -r8mode compare -r5out \"%~dp0R8演示输出\"");
+        WriteBat(dir, "R8_密集街同时倒塌.bat", exe, "-r7Town debug_CollapseStreet -r5scenario r7_r8 -r8mode dense -r5out \"%~dp0R8演示输出\"");
+        WriteBat(dir, "R8_倒塌性能测试.bat", exe, "-r7Town debug_CollapsePerf -r5scenario r7_r8 -r8mode perf -r5out \"%~dp0R8演示输出\"");
         CopyQuickSeed(dir);
         WriteQuickEntry(dir, exe);
+        string r8src = Path.Combine(Path.GetDirectoryName(Application.dataPath), "_r8verify", "towns_r8", "R8", "save_day9");
+        if (Directory.Exists(r8src))
+        {
+            string r8seed = Path.Combine(dir, "快速体验存档", "seed_r8");
+            Directory.CreateDirectory(r8seed);
+            foreach (string n in new[] { "savegame.json", "savegame.json.bak" })
+                if (File.Exists(Path.Combine(r8src, n))) File.Copy(Path.Combine(r8src, n), Path.Combine(r8seed, n), true);
+            WriteQuickEntryFile(dir, exe, "seed_r8", "profile_r8", "快速体验_第九日到第十日_R8倒塌街.bat");
+        }
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 }

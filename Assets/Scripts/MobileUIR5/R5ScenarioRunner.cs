@@ -104,6 +104,7 @@ namespace MobileUIR5
                 case "r7_full9": body = RunFull9(); break;
                 case "r7_town": body = RunR7Town(); break;
                 case "r7_battle": body = RunR7Battle(); break;
+                case "r7_r8": body = RunR8(); break;
                 case "r7_r72": body = RunR72(); break;
                 case "r7_r73": body = RunR73(); break;
                 case "r7_r73_gallery": body = RunR73Gallery(); break;

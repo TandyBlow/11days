@@ -1,0 +1,1273 @@
+{
+ "schema": "r7-collapse-seq-1",
+ "assetRoot": "Day10R7/Art03",
+ "canvas": [
+  648,
+  648
+ ],
+ "fps": 60,
+ "durationSeconds": 2.9,
+ "sampling": "non-uniform 33 keyframes from 174 source frames @60fps; each frame holds for its duration",
+ "gameUse": "sprite created at PPU = ppu with pivot = pivot (normalized bottom-left) on 648x648 texture; placed at the same root transform/scale as the official R60 sprite (PPU 500 at battle scale)",
+ "sequences": {
+  "r60_clock_shop": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 407.445,
+    "pivot": [
+     0.506123,
+     0.087831
+    ],
+    "pivotPx648TopLeft": [
+     327.97,
+     591.09
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 1.22716,
+     "translate": [
+      197.531,
+      424.644
+     ],
+     "iou": 0.9617,
+     "cornerFit": {
+      "scale": 1.237972,
+      "translate": [
+       195.706,
+       416.635
+      ]
+     },
+     "derived": null
+    },
+    "colorGain": [
+     1.0793,
+     1.0827,
+     1.0023
+    ],
+    "official": {
+     "file": "r60_clock_shop_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "ClockShop.blend replay (Windows) alpha, 648 compact canvas; color-graded to official o0 mean.",
+    "frames": [
+     {
+      "file": "r60_clock_shop_SE/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 522224,
+      "sha256": "56ceed561e5f880da107d310969f75188c107509735ef9148dcad6faf0aba89d"
+     },
+     {
+      "file": "r60_clock_shop_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 521384,
+      "sha256": "9ca479bcbab4637b289c0157bb71a1dd1242be372e1affa8a45d2f039968e99e"
+     },
+     {
+      "file": "r60_clock_shop_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 521934,
+      "sha256": "199e54cb5539a45ae80eeb1ed19c135a24a5217a4f1bc0c3b22c1fa3b2143e56"
+     },
+     {
+      "file": "r60_clock_shop_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 523530,
+      "sha256": "a82f70c8eae0e63ddc0bb5b877169a1a6a349de94ed02735f384848a98bce01f"
+     },
+     {
+      "file": "r60_clock_shop_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 524673,
+      "sha256": "ef24dda531adc21a1328e87cab417cc18e77e7a419ad5feed944eb35d2a3b28d"
+     },
+     {
+      "file": "r60_clock_shop_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 521512,
+      "sha256": "a75b9f69c3952ddd5e068c4a1abccc6fb9e21bf999f655470c856180166b3e0c"
+     },
+     {
+      "file": "r60_clock_shop_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 520139,
+      "sha256": "771ef6a33b332b13ab7c69aea9962b00c594d5cf4535edd5e98c5d16fa192088"
+     },
+     {
+      "file": "r60_clock_shop_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 514710,
+      "sha256": "247a2e4155e03125ee07183cff3a69b2ed8a4df05ed92b6a4078d9055c9ca727"
+     },
+     {
+      "file": "r60_clock_shop_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 501811,
+      "sha256": "9e8695d4d6526d78dfd9f35179661a74f5e63beb59cbe216c2e4db1d5a906892"
+     },
+     {
+      "file": "r60_clock_shop_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 486466,
+      "sha256": "dd496490d9afb5a0d2063a473c8357fa2a97e10af19279eafcfe4af506a6b2d9"
+     },
+     {
+      "file": "r60_clock_shop_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 464826,
+      "sha256": "f0cdd9b8b8994a38b472d89210b87268d1a7ee819688c787d0d5e7e67f3f4b41"
+     },
+     {
+      "file": "r60_clock_shop_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 447608,
+      "sha256": "64c69160b2d5a9a13187dbfe0316a447277410de44950ac967d29214fd1aac6a"
+     },
+     {
+      "file": "r60_clock_shop_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 431964,
+      "sha256": "c75fbc3d5244d1fd5f3bc465a4dcf7ca7d0cbd7cfe8108f7d461c371e1cd6b41"
+     },
+     {
+      "file": "r60_clock_shop_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 419058,
+      "sha256": "ef5d7b9dbb9e96b5fab0ef210ccae37a567c43e3651f282bb09181395505f286"
+     },
+     {
+      "file": "r60_clock_shop_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 405300,
+      "sha256": "894d28eecf0e2b5b0d71c6212bcef6f1b3d8970ef24e73d123aea54bfc778380"
+     },
+     {
+      "file": "r60_clock_shop_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 391683,
+      "sha256": "60bc8acdefffc057ef1a4cc0bd43b0d148799506a02a10c5be38852e2fd1657f"
+     },
+     {
+      "file": "r60_clock_shop_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 382392,
+      "sha256": "3b10a6fa188559e8de7c4e05c7d08949a4952d52814fe0ef63fb08883599780e"
+     },
+     {
+      "file": "r60_clock_shop_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 373967,
+      "sha256": "68e1dd471146a8185deffc4db06db2bc5018418dd7ab9869f4bb4caf7ba1de0f"
+     },
+     {
+      "file": "r60_clock_shop_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 369244,
+      "sha256": "00640dd508264ec0de998a427b951d43191e20fbac9e27912d49614589e0b886"
+     },
+     {
+      "file": "r60_clock_shop_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 364927,
+      "sha256": "7f42371ccdd430a5279c55b2585103335bb4f81469470be9519570b7ae44406d"
+     },
+     {
+      "file": "r60_clock_shop_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 360559,
+      "sha256": "1cc0a62c4d4c629271f6bd9947213183debce97d7496923775dccbc1a20a026e"
+     },
+     {
+      "file": "r60_clock_shop_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 354743,
+      "sha256": "62eb024f3347e386f9938a3692720c8d9604a9f7f5e3489a7e81c494e95bafa2"
+     },
+     {
+      "file": "r60_clock_shop_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 351472,
+      "sha256": "71a69344eb2f5b98b51caffe33c9e9296155c93c6f8d4aea400978e3fbea062d"
+     },
+     {
+      "file": "r60_clock_shop_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 347955,
+      "sha256": "326a23df0a77bd3bd9a0e894fd6bc730e25704c6355a32f3cf5207caa2ea051c"
+     },
+     {
+      "file": "r60_clock_shop_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 343280,
+      "sha256": "6ebe14966c21b5d1b528f9c3b40eae86a9fae0a5942499e30e141ed26337a9ec"
+     },
+     {
+      "file": "r60_clock_shop_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 339313,
+      "sha256": "de2625de97d2578e2da7f2d6c08f9ca2b67efe2543157ee116e1053e7b2eeba1"
+     },
+     {
+      "file": "r60_clock_shop_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 335376,
+      "sha256": "7901ace8b5eafb6c2393d5a6543eaea5c53eddf19a5ec27caf4e3a662da23fbd"
+     },
+     {
+      "file": "r60_clock_shop_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 331978,
+      "sha256": "dd87d57cee903e10882d540bb9c303a56fbd6454be1b6b5854f1911a1366afe6"
+     },
+     {
+      "file": "r60_clock_shop_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 328385,
+      "sha256": "da229034ea0fdc5c8e1ae38c1ce8aef018f2ceac72c36d7027b740d9a4240297"
+     },
+     {
+      "file": "r60_clock_shop_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 323694,
+      "sha256": "6ca6e9fd0da22e90cce65953847945d5d8a30d3b2964454ab0245d4a0a51cb0d"
+     },
+     {
+      "file": "r60_clock_shop_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 322989,
+      "sha256": "3d4f1bb05f2aa1064c955aa48506b090dd6dca9ca95fd9929327368a02ffb925"
+     },
+     {
+      "file": "r60_clock_shop_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 321284,
+      "sha256": "88a048eded9a536dc38897014eeda7ecfc5b54de5b9e2a966c599b68b35c7a08"
+     },
+     {
+      "file": "r60_clock_shop_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 320793,
+      "sha256": "715215134a40495f608bfd17f7ce718050019f25180758228e24572b52302dca"
+     }
+    ]
+   },
+   "SW": {
+    "dir": "SW",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 408.553,
+    "pivot": [
+     0.489564,
+     0.086881
+    ],
+    "pivotPx648TopLeft": [
+     317.24,
+     591.7
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 1.223833,
+     "translate": [
+      211.754,
+      425.857
+     ],
+     "iou": 0.9607,
+     "cornerFit": {
+      "scale": 1.241741,
+      "translate": [
+       204.412,
+       413.445
+      ]
+     },
+     "derived": null
+    },
+    "colorGain": [
+     1.0762,
+     1.079,
+     0.9992
+    ],
+    "official": {
+     "file": "r60_clock_shop_o1.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "ClockShop.blend mirrored scene render (x<->y) with dial artwork UV-flipped upright; hands mirror with clock; color-graded to official o1 mean.",
+    "frames": [
+     {
+      "file": "r60_clock_shop_SW/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 516229,
+      "sha256": "1ae849047a6d08bb46c8269316ab24e2d7706aa64f98c0ed9253c43790a4b7d7"
+     },
+     {
+      "file": "r60_clock_shop_SW/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 515488,
+      "sha256": "28279f0d58ad612bf5740d9c8144786a47623298c001d23632ef6e19ad17295c"
+     },
+     {
+      "file": "r60_clock_shop_SW/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 516435,
+      "sha256": "800048a913203c7cc889d1e14b50bd393e89efef8b3ae4f325afaf57e81504c1"
+     },
+     {
+      "file": "r60_clock_shop_SW/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 517858,
+      "sha256": "9cbe587cdf34c34958436cd33d22d95a6fcb5f0e53c8ef960d2826213b149f52"
+     },
+     {
+      "file": "r60_clock_shop_SW/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 518404,
+      "sha256": "cc449c23d87a96633f8f7eb376f3b62408d842548c7bb69a4fac2c28f87c54e9"
+     },
+     {
+      "file": "r60_clock_shop_SW/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 515827,
+      "sha256": "5e17e5b74975c3d2236578e30cf294a020b8645f27468f2562ba2adae2369d27"
+     },
+     {
+      "file": "r60_clock_shop_SW/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 513289,
+      "sha256": "2afdec49d918c2f344e6223c672f4680d9ac21a001b398ff38264b29d87ee1bf"
+     },
+     {
+      "file": "r60_clock_shop_SW/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 507288,
+      "sha256": "20a98123e0d7de8e87f98ba0e1c1ae8591a22df0f13ada34da693bb7ce6ac549"
+     },
+     {
+      "file": "r60_clock_shop_SW/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 494431,
+      "sha256": "9db391a3c40b80f73c5d3f44a283dc6c0bb68a1f47075f134a077533ae63e2cc"
+     },
+     {
+      "file": "r60_clock_shop_SW/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 480014,
+      "sha256": "661695b4398d91dcdd50729b7737013b5ac0462fbcdb6abf93ab87b98aa6dd97"
+     },
+     {
+      "file": "r60_clock_shop_SW/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 459330,
+      "sha256": "4ee1f19f453f6bd8089176fc4a3cd6a1c4152e9f79911d74cdf716d6a46af5dd"
+     },
+     {
+      "file": "r60_clock_shop_SW/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 441425,
+      "sha256": "5301e606ad6166efe8b20f4b83c7cc665372adf3d63779cdd79de30e7aa8f8aa"
+     },
+     {
+      "file": "r60_clock_shop_SW/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 425240,
+      "sha256": "33d8ef677695c64d8160eb7d3d30596a7e7d6016e15dec1a498f4966df3f16d3"
+     },
+     {
+      "file": "r60_clock_shop_SW/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 412172,
+      "sha256": "09e4d812b73fe0506ee8d53a79e73185942f28bad10507df5ab33d6d758be799"
+     },
+     {
+      "file": "r60_clock_shop_SW/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 398719,
+      "sha256": "3b68d9f26e49aed392d0a9b5e1bdbcd9fb56a642e1f35687c283a95c6a864428"
+     },
+     {
+      "file": "r60_clock_shop_SW/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 386317,
+      "sha256": "b91e0197f9ba475be4cff587b42fdf4c6875a548899c79648952c69300f1c13f"
+     },
+     {
+      "file": "r60_clock_shop_SW/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 375777,
+      "sha256": "2e535161488cd6b873bb4139b25194747198daa5b2987b4068b71aa68fdb2afa"
+     },
+     {
+      "file": "r60_clock_shop_SW/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 367304,
+      "sha256": "79018b9f359cd18e4471c0c593cd9951fa6f0eec73d303c9a219907797f0677d"
+     },
+     {
+      "file": "r60_clock_shop_SW/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 363072,
+      "sha256": "38e3641cf9313c1ac2be8a8d870c76c77159a6e1e6a5c444059497d85d813583"
+     },
+     {
+      "file": "r60_clock_shop_SW/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 359896,
+      "sha256": "dc319ff580529b1b45dbe098af4aa376cc3c23959918e2bad9e6998d778827ef"
+     },
+     {
+      "file": "r60_clock_shop_SW/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 355746,
+      "sha256": "03e4c75e5aa86e724e39ac90278890ce99a70d702ae3124e09802208f57fb09a"
+     },
+     {
+      "file": "r60_clock_shop_SW/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 349367,
+      "sha256": "77dfbaa2f8872003e3212226aec8044107953bf94371f6d665c5986908c16c19"
+     },
+     {
+      "file": "r60_clock_shop_SW/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 346035,
+      "sha256": "f1a10ca77b6d619b066b798983eb2c35c3025d2f45f51879b55f99878689a760"
+     },
+     {
+      "file": "r60_clock_shop_SW/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 342314,
+      "sha256": "13696ba6830821312323122f7a25a3249047b68aade927541ed9fb447619ccac"
+     },
+     {
+      "file": "r60_clock_shop_SW/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 338623,
+      "sha256": "8b15ed356c482bfcfbc14c48180d7d4f5344bba91fe8c300255e82c8914077cc"
+     },
+     {
+      "file": "r60_clock_shop_SW/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 334684,
+      "sha256": "fa2f8b621ca4265894e4c19646e86f6a473f24c7c97cffd0c0ab034d11e813f4"
+     },
+     {
+      "file": "r60_clock_shop_SW/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 330832,
+      "sha256": "434d0bb0a5551a11c49cdf98a4960aae33f303386197cab9586b9220942f079e"
+     },
+     {
+      "file": "r60_clock_shop_SW/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 326622,
+      "sha256": "3408c3c34d1c2e69cfb305d993e264989062b92d0c6efca99bc3b4e56918e70e"
+     },
+     {
+      "file": "r60_clock_shop_SW/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 323855,
+      "sha256": "5ebd6c1ff310ef472dea246d90678faeceb106394d0dfde5200a61c43db05242"
+     },
+     {
+      "file": "r60_clock_shop_SW/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 319950,
+      "sha256": "f5f375433fc2aa37487731ea9ae66308374ecf92af82086aa2daf2c119fc4e4d"
+     },
+     {
+      "file": "r60_clock_shop_SW/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 318774,
+      "sha256": "fc740f98361f4e7e9e571bd38c8892543e787c191561566e94af593fd93df637"
+     },
+     {
+      "file": "r60_clock_shop_SW/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 317685,
+      "sha256": "6a7de44cf330ba7ac0ca1878c947308248236d8c02b02e885495efd2968375d6"
+     },
+     {
+      "file": "r60_clock_shop_SW/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 317215,
+      "sha256": "51a963e6969cdef7c16f19c6208e167a03d0edf309659df0ec1feb4c67efb2a7"
+     }
+    ]
+   }
+  },
+  "r60_tailor": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 443.219,
+    "pivot": [
+     0.497577,
+     0.102428
+    ],
+    "pivotPx648TopLeft": [
+     322.43,
+     581.63
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 1.12811,
+     "translate": [
+      236.263,
+      493.861
+     ],
+     "iou": 0.8797,
+     "cornerFit": {
+      "scale": 1.129332,
+      "translate": [
+       237.559,
+       491.334
+      ]
+     },
+     "derived": null
+    },
+    "colorGain": [
+     1.1143,
+     1.1085,
+     1.0726
+    ],
+    "official": {
+     "file": "r60_tailor_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "TailorShop.blend rebuild (R8: wisteria boughs dynamic, grounded root) alpha; color-graded to official o0 mean.",
+    "frames": [
+     {
+      "file": "r60_tailor_SE/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 489649,
+      "sha256": "471fc473de0799ed56eea1935b4ef4bbb3b550b585192ec4867b23f6f58c3991"
+     },
+     {
+      "file": "r60_tailor_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 491465,
+      "sha256": "7f36f5dd75ea232ef4e5460a1b919a88dfca2882744b92bad108d1f50743bd1b"
+     },
+     {
+      "file": "r60_tailor_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 491313,
+      "sha256": "505ecd22ef798cbd714a203725e61ad804d55448e7552fdbd63789abf9d807fc"
+     },
+     {
+      "file": "r60_tailor_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 488869,
+      "sha256": "55a0076ec32e61886ecc0ee0031a9a6728a8df9554ebb3a16d696c49f2afb93e"
+     },
+     {
+      "file": "r60_tailor_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 489057,
+      "sha256": "3e6bf9ee3ff8c05978e509ebbc2617734b3882bd749713969f7d05a976a061ef"
+     },
+     {
+      "file": "r60_tailor_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 487650,
+      "sha256": "b19e5bdab9cb251d4e5550804cf2efb60cf7c5ac7188b9c4d18271da91768176"
+     },
+     {
+      "file": "r60_tailor_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 487647,
+      "sha256": "d47cfbe600f28394f4c84cb586a9dbbb28442b14296fa316b244945bf90d256b"
+     },
+     {
+      "file": "r60_tailor_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 480907,
+      "sha256": "c1187a99dd4053534b56031660f8986a360a24e868cae43a58e183232e2f3ba8"
+     },
+     {
+      "file": "r60_tailor_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 474667,
+      "sha256": "590abf21bbfc4ec5e2d7ff451f2e7144e1222ec6fdbde0d54521ce3d56ba5e86"
+     },
+     {
+      "file": "r60_tailor_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 461653,
+      "sha256": "dd04e1ecd30985bdb1b376df0c22f83f4ab3aa9903b65c3970e990beb1bba2fc"
+     },
+     {
+      "file": "r60_tailor_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 443768,
+      "sha256": "76163c2105e743d2dba24dc34e3d28d238f773de57a0a6c11df280e13c5fcf14"
+     },
+     {
+      "file": "r60_tailor_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 424620,
+      "sha256": "a5ded5663c1964168722325bf483cac167cde267e67a794f7d3fcb5c0fc2c857"
+     },
+     {
+      "file": "r60_tailor_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 406273,
+      "sha256": "c0664eeb1053936fbb7c00976860618a2493d8ac236885ced13be814ee25885a"
+     },
+     {
+      "file": "r60_tailor_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 390061,
+      "sha256": "3e18354843ac6cca4cea0fc751b80a974163c18296b5367dad87aee19f7dbc39"
+     },
+     {
+      "file": "r60_tailor_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 369457,
+      "sha256": "0642b43f2d8e88807aee888110fb7f3581f81dca65ba67cad7f62890c8e3d2c3"
+     },
+     {
+      "file": "r60_tailor_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 351311,
+      "sha256": "977807bea344902e08008e6c71d1f3385df2d66dd731940d66975d766e849695"
+     },
+     {
+      "file": "r60_tailor_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 334282,
+      "sha256": "df64feec4daef23f42fb15f6ba715e9a21a37f66c91861cfc55593d56e3cc3d7"
+     },
+     {
+      "file": "r60_tailor_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 316172,
+      "sha256": "d4476c39f18add38f1ac1e228b25e3004dbc95116625e26c29d49894f7e7050f"
+     },
+     {
+      "file": "r60_tailor_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 300929,
+      "sha256": "85322f345a784a0a52ee3bac37fd7f4a30e23368b9798d042e1050b29a7583db"
+     },
+     {
+      "file": "r60_tailor_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 291824,
+      "sha256": "0de0468ab8d34ecc6bc03b4bfa8315c3e6430b9023313163631bdb79b7e18cff"
+     },
+     {
+      "file": "r60_tailor_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 285613,
+      "sha256": "5028f12893f9f317d8431a05f08564b66277fd1d5da2fffdabe2dba4bc30e1ab"
+     },
+     {
+      "file": "r60_tailor_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 281509,
+      "sha256": "40b302aaa7e49a7f4858a7d713c61e5dcb99c2c9a832d58d34bdaa3ec7133876"
+     },
+     {
+      "file": "r60_tailor_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 278053,
+      "sha256": "71ce1a13737109a4454f8058c0651920ecf762bf6282e71ed67cf2f9ce15de77"
+     },
+     {
+      "file": "r60_tailor_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 277911,
+      "sha256": "f8d3a998ab57ac5ce37d948bc21f04c3a9865c59dc50a4382ca2985a42df90d6"
+     },
+     {
+      "file": "r60_tailor_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 279095,
+      "sha256": "6afa04e3f32c48b96d90dec0da16f6041de3e7faded8959e2ec36778ba7ddf25"
+     },
+     {
+      "file": "r60_tailor_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 279672,
+      "sha256": "ef6140e3d399e6bc7dc98b6f842c7aa8ee82ae5928c90da94058b27c808b6746"
+     },
+     {
+      "file": "r60_tailor_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 278425,
+      "sha256": "087e299916728ffde3dc8642a0643098a4aea4fdc38ce9e12171980757329965"
+     },
+     {
+      "file": "r60_tailor_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 275774,
+      "sha256": "8191b5d9432b84d94bf3f2810a5d804a65128fa0bb2b7d459ec08b72ff902995"
+     },
+     {
+      "file": "r60_tailor_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 278394,
+      "sha256": "53ce1208f0d36f4bde92f80eefa0d56587324c467a524d2d194ffa3789604fbd"
+     },
+     {
+      "file": "r60_tailor_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 276921,
+      "sha256": "3c48b9aad5ae4b5cfac64b62c1cc6c630e252af14426349b962ab91ba9ccd34f"
+     },
+     {
+      "file": "r60_tailor_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 277637,
+      "sha256": "c3f58047b06623319b0f33d2777be87d9777a9ca693706f5ad3469b38e68f64a"
+     },
+     {
+      "file": "r60_tailor_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 278998,
+      "sha256": "94d5674bbd5b2cf36c1c7c8ae91b481a2a6feaa9aecf01b915d6270e652fbf41"
+     },
+     {
+      "file": "r60_tailor_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 279417,
+      "sha256": "8788e44464ea1b65b842574a92dcdcc03b0854dc3643c8a86b288ad2b1f9ccdc"
+     }
+    ]
+   },
+   "SW": {
+    "dir": "SW",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 443.219,
+    "pivot": [
+     0.502247,
+     0.102428
+    ],
+    "pivotPx648TopLeft": [
+     325.46,
+     581.63
+    ],
+    "align": {
+     "formula": "official1200 = scale * ours648 + translate (top-left px)",
+     "scale": 1.12811,
+     "translate": [
+      232.85,
+      493.861
+     ],
+     "iou": 0.8797,
+     "cornerFit": null,
+     "derived": "flip of SE around canvas centre (u -> 647-u)"
+    },
+    "colorGain": [
+     1.1143,
+     1.1085,
+     1.0726
+    ],
+    "official": {
+     "file": "r60_tailor_o1.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Horizontal flip of R8 tailor SE frames; official r60_tailor_o1.png is a pixel-exact flip of o0 (scissors icon mirrors in official art; no text).",
+    "frames": [
+     {
+      "file": "r60_tailor_SW/0001.png",
+      "frame": 1,
+      "t": 0.0,
+      "duration": 0.1666667,
+      "bytes": 490265,
+      "sha256": "576d828bee5b44a391fd657c77342a2170a7e2ac2080ac093eba3c255658d149"
+     },
+     {
+      "file": "r60_tailor_SW/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 492215,
+      "sha256": "5aa3653227871517ba35ef8d22cd1d9f80cea194e5888c1ab65d5d8118ca4283"
+     },
+     {
+      "file": "r60_tailor_SW/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 492088,
+      "sha256": "48414031bcd8c3e8b73ecc4042fd5384cba5a2ae8b3454e657c7d3400d8e1999"
+     },
+     {
+      "file": "r60_tailor_SW/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 490513,
+      "sha256": "2f1f3e579d53a4e1b7ab7c48e7b8dfe02bbfea28783711343d71a580b3227f72"
+     },
+     {
+      "file": "r60_tailor_SW/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 490798,
+      "sha256": "28e2fffdda7c54ab2e10cfc255acb57902ca2ac84341c2660351d1414d617b95"
+     },
+     {
+      "file": "r60_tailor_SW/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 489219,
+      "sha256": "57ee4af72e3167467cec13c679c2f0a8a9d24a6e640a7a95462102b3d56a488d"
+     },
+     {
+      "file": "r60_tailor_SW/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 488596,
+      "sha256": "4e22e643e5b93f07e1d3f3b7d69248b10ee9f664e9c8b7d8b0e07223eede90fe"
+     },
+     {
+      "file": "r60_tailor_SW/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 481352,
+      "sha256": "019fd82d6deb09ad1036c775f6a63fc8b2e06f425862ca2343e75e6e5e003e7e"
+     },
+     {
+      "file": "r60_tailor_SW/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 475624,
+      "sha256": "e200ed82f444753ddede019d839571bfee0154d26c81606ebc99314ee3f83651"
+     },
+     {
+      "file": "r60_tailor_SW/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 461816,
+      "sha256": "9ea72052df5fc5957c6fa83f3df717a13740a089fa6ecc4ca2ad8863cd2e293d"
+     },
+     {
+      "file": "r60_tailor_SW/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 443975,
+      "sha256": "3f59b5644894dcdae0a7210605df68b1e9d0292085ba9a71a1378b2b65e7316b"
+     },
+     {
+      "file": "r60_tailor_SW/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 423410,
+      "sha256": "d69263d50f753cb6887fa3f70c694bfa8f71848d9d20146cd83009530f7cd8c1"
+     },
+     {
+      "file": "r60_tailor_SW/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 405632,
+      "sha256": "aa0b4e346d1f4fee44660a9685bf1607acfb877b86c3cb1bc0e2397235613383"
+     },
+     {
+      "file": "r60_tailor_SW/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 390141,
+      "sha256": "32eda639408d448ebe3446a10a925584b0fd2ba786a48925497e9c19a874bbbf"
+     },
+     {
+      "file": "r60_tailor_SW/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 369560,
+      "sha256": "782a082d35f80cc53ccac6788cb35359dfc56f19dc93d5306839326ba5650f14"
+     },
+     {
+      "file": "r60_tailor_SW/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 351400,
+      "sha256": "08a57c5d086367d1cc1146e20274e2d176f8525d739638c517e0bccb61c5cb07"
+     },
+     {
+      "file": "r60_tailor_SW/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 335200,
+      "sha256": "88984b5aa75e030df7ed84823c304c32f82c0df70d98e6a71fbc12465c90b12e"
+     },
+     {
+      "file": "r60_tailor_SW/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 316894,
+      "sha256": "99d861433e2aba64ca71ac1a11048598235553f2906dbcc8d39fc91ef1074f01"
+     },
+     {
+      "file": "r60_tailor_SW/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 302496,
+      "sha256": "a472486bfc622d99c3b89dbbc52f538a54f4c812ea5a68f29970a83a7ed17017"
+     },
+     {
+      "file": "r60_tailor_SW/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 292358,
+      "sha256": "0f67f2ace030c2ec7b360acd59b90f5a5d8467ea87d8fc1a30a475e814999dac"
+     },
+     {
+      "file": "r60_tailor_SW/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 286229,
+      "sha256": "afcc5d5dac75fff78dabe288b68829b15739fc3662bf746cfc9a676f79b9a8fb"
+     },
+     {
+      "file": "r60_tailor_SW/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 281910,
+      "sha256": "91c7dd2a848590cd6c388f14279d1a0e3354918259a439b0e29d4fbf21dc2f62"
+     },
+     {
+      "file": "r60_tailor_SW/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 278688,
+      "sha256": "ff97aad057a151fe207d2e1ae3c42ff07f633f960afb726afd35f43afe2b148f"
+     },
+     {
+      "file": "r60_tailor_SW/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 278953,
+      "sha256": "d371bf0c2dc023508bfbafaca57e2cc87f18a6fd0e43484465de766b044dfcdc"
+     },
+     {
+      "file": "r60_tailor_SW/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 279784,
+      "sha256": "7bb3df81c5076e1e4ddf0093a5f67c527b27732f831cb2a1d9106e8846c501d2"
+     },
+     {
+      "file": "r60_tailor_SW/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 280515,
+      "sha256": "b47404c8a5d5540407b6f7baee125894df6bfbc4152fe5ffa78486aa3a6892b6"
+     },
+     {
+      "file": "r60_tailor_SW/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 278743,
+      "sha256": "c4064be21c7697c3aa66d330890e157403078115a3b6b5a8c66f921d68493a30"
+     },
+     {
+      "file": "r60_tailor_SW/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 276006,
+      "sha256": "4db385fa53ac49db9e3d9260977d5ee59da25b173a8dc8a46ae07bab1117397e"
+     },
+     {
+      "file": "r60_tailor_SW/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 279095,
+      "sha256": "06646856f5385e787343a63bd00dfb6e3da1cc35c397056713c39c57b627a2e3"
+     },
+     {
+      "file": "r60_tailor_SW/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 277623,
+      "sha256": "6523188bd98d2471876cae41e77f5057a849ec3f6277b207e2a54e53aa60bb19"
+     },
+     {
+      "file": "r60_tailor_SW/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 278177,
+      "sha256": "8e2ce0462fd8775a949a36f7d2401ba894b6e09305bb63b68de1b6618d648434"
+     },
+     {
+      "file": "r60_tailor_SW/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 279895,
+      "sha256": "20e08c48a3341079039ac821f17527f10b53c87d9a53bddaa2af341657447539"
+     },
+     {
+      "file": "r60_tailor_SW/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 280097,
+      "sha256": "b724ea8362b4479ce523356fa98f7e0725576d32599fa9b3e16cfaa6f7a7acd4"
+     }
+    ]
+   }
+  }
+ },
+ "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9)"
+}

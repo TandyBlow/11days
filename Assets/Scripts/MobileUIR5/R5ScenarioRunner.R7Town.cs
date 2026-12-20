@@ -149,7 +149,9 @@ namespace MobileUIR5
             if (gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
             if (!ok) { detail = "confirm failed"; return false; }
             ER3Building eb = rt.engine.buildings.Count > 0 ? rt.engine.buildings[rt.engine.buildings.Count - 1] : null;
-            if (eb == null || eb.bid != bid || eb.x != x || eb.y != y)
+            string baseBid;
+            string expectBid = R6SkinCatalog.TryBaseId(bid, out baseBid) ? baseBid : bid;
+            if (eb == null || eb.bid != expectBid || eb.x != x || eb.y != y)
             {
                 detail = "engine mismatch last=" + (eb != null ? eb.bid + "@" + eb.x + "," + eb.y : "null");
                 return false;

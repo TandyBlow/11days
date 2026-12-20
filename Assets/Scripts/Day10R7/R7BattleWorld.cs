@@ -41,6 +41,7 @@ namespace Day10R7
             public Vector3 from, to, v0;
             public Color color = Color.white;
             public int dbgKind;
+            public int order = int.MinValue;
         }
 
         class HouseView
@@ -79,11 +80,15 @@ namespace Day10R7
             public double collapseStart = -1, collapseEnd = -1;
             public bool collapseDone, destroyed;
             public float collapseTilt;
+            public R7CollapseSequenceLibrary.Seq seq;
+            public bool seqCollapse, seqWanted;
+            public int seqFrame = -1;
         }
 
         public R7Art02Library art;
         public R7BuildingArtLibrary buildingArt;
         public R7Art01World worldArt;
+        public R7CollapseSequenceLibrary collapseSeq;
         int WorldLayer;
         public R55FountainVisual fountainVisual;
         public int ActiveResidentViews => activeResCount;
@@ -125,8 +130,8 @@ namespace Day10R7
         double kiraStateT0;
         float kiraCastEnd = -1f;
         // procedural sprites
-        Sprite dotSprite, ringSprite, whiteSprite;
-        Texture2D dotTex, ringTex, whiteTex;
+        Sprite dotSprite, ringSprite, whiteSprite, glintSprite;
+        Texture2D dotTex, ringTex, whiteTex, glintTex;
         // fountain state
         float lastFlow = -1f; int lastTier = -1;
         Dictionary<string, float> sfxAt = new Dictionary<string, float>();
@@ -154,6 +159,8 @@ namespace Day10R7
             if (!art.Loaded) Debug.LogWarning("[R7] Art02 manifest not loaded: " + art.LoadError);
             buildingArt = new R7BuildingArtLibrary();
             if (!buildingArt.ManifestLoaded) Debug.LogWarning("[R7] Art01 manifest not loaded: " + buildingArt.Note);
+            collapseSeq = new R7CollapseSequenceLibrary();
+            if (!collapseSeq.ManifestLoaded) Debug.LogWarning("[R7] Art03 collapse manifest not loaded: " + collapseSeq.Note);
             worldArt = new R7Art01World();
             if (!worldArt.Loaded) Debug.LogWarning("[R7] Art01 world manifest not loaded: " + worldArt.LoadError);
             InitGrid();
@@ -254,6 +261,7 @@ namespace Day10R7
                 v.heart = b.kind == D10.BuildingKind.OceanHeart;
                 v.rid = buildingArt.ResolveRid(b.styleId, b.uid, b.baseId);
                 v.dir = R7BuildingArtLibrary.DirectionFor(b);
+                v.seq = collapseSeq != null ? collapseSeq.Find(v.rid, v.dir) : null;
                 BuildingInstance best = null;
                 Vector3 anchor = CellToWorld(b.x, b.y);
                 foreach (PlacedObject po in placed)
@@ -949,6 +957,7 @@ namespace Day10R7
             if (!buildingViews.TryGetValue(bi, out v)) return "";
             string s = "rid=" + (string.IsNullOrEmpty(v.rid) ? "-" : v.rid) + " " + v.dir + " art=" + v.artState;
             if (v.destroyed) s += v.collapseDone ? " ruin" : " collapsing";
+            if (v.seqCollapse && v.seq != null) s += " seq=" + (v.seqFrame + 1) + "/" + v.seq.frames.Length;
             if (v.missingArt) s += " missingArt";
             if (v.fallbackDot) s += " fallback";
             if (v.inst == null) s += " noSceneInst";
@@ -1051,6 +1060,23 @@ namespace Day10R7
             for (int i = 0; i < 16; i++) wp[i] = new Color32(255, 255, 255, 255);
             whiteTex.SetPixels32(wp); whiteTex.Apply(false, false);
             whiteSprite = Sprite.Create(whiteTex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f, 0, SpriteMeshType.FullRect);
+            glintTex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var gp = new Color32[64 * 64];
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    float dx = (x + 0.5f) / 64f * 2f - 1f, dy = (y + 0.5f) / 64f * 2f - 1f;
+                    float ax = Mathf.Abs(dx), ay = Mathf.Abs(dy);
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float core = Mathf.Clamp01(1f - r * 3.4f);
+                    float rayH = Mathf.Clamp01(1f - ay * 22f) * Mathf.Clamp01(1f - ax);
+                    float rayV = Mathf.Clamp01(1f - ax * 22f) * Mathf.Clamp01(1f - ay);
+                    float rd = Mathf.Clamp01(1f - Mathf.Abs(ax - ay) * 20f) * Mathf.Clamp01(1f - (ax + ay) * 1.3f) * 0.6f;
+                    float a = Mathf.Clamp01(core + 0.9f * Mathf.Max(rayH, rayV) + rd);
+                    gp[y * 64 + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a * Mathf.Clamp01(1.15f - r)) * 255f));
+                }
+            glintTex.SetPixels32(gp); glintTex.Apply(false, false);
+            glintSprite = Sprite.Create(glintTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f), 64f, 0, SpriteMeshType.FullRect);
         }
 
         float nextFountainSearchAt = -1f;
@@ -1426,7 +1452,11 @@ namespace Day10R7
                 rv.dir = DirFromDelta(bc.x - sc.x, bc.y - sc.y);
             }
             BuildingView v;
-            if (buildingViews.TryGetValue(bi, out v)) v.flashUntil = (float)t + 0.14f;
+            if (buildingViews.TryGetValue(bi, out v))
+            {
+                v.flashUntil = (float)t + 0.14f;
+                if (v.seq != null) v.seqWanted = true;
+            }
             var flash = SpawnFx(0, C2W(hitCell), C2W(hitCell), t, t + 0.3f);
             flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.5f;
             var ring = SpawnFx(6, C2W(hitCell), C2W(hitCell), t, t + 0.45f);
@@ -1462,11 +1492,13 @@ namespace Day10R7
             v.artState = stage;
             if (stage == "intact")
             {
+                v.seqWanted = false;
                 if (v.originalsHidden) ShowOriginals(v);
                 v.overlayGo.SetActive(false);
                 v.overlaySr.sprite = null;
                 return;
             }
+            if (v.seq != null) v.seqWanted = true;
             string artState = v.heart ? (stage == "damaged" ? "cracked" : "critical") : stage;
             if (SetOverlaySprite(v, artState))
             {
@@ -1487,6 +1519,11 @@ namespace Day10R7
             int bi = D10.Json.Int(e, "building", -1);
             BuildingView v;
             if (bi < 0 || !buildingViews.TryGetValue(bi, out v) || v.destroyed) return;
+            if (v.seq != null && collapseSeq != null && collapseSeq.HasFrame(v.seq, 0))
+            {
+                OnBuildingDestroyedSeq(v, t);
+                return;
+            }
             double evDur = D10.Json.Num(e, "collapseSeconds", 0.6);
             float artDur = buildingArt != null && !string.IsNullOrEmpty(v.rid) ? buildingArt.CollapseDuration(v.rid) : 0f;
             float dur = Mathf.Clamp(artDur > 0.05f ? artDur : (float)evDur, 0.35f, 2.6f);
@@ -1529,6 +1566,142 @@ namespace Day10R7
             }
             Sfx("hit", 0.15f, 0.85f, v.heart ? 0.45f : 0.6f);
             Sfx("monster_die", 0.15f, 0.35f, 0.6f);
+        }
+
+        // Art03 sequence collapse: 33 keyframes over 2.9 s, no tilt / squash / fade; final frame stays as ruin.
+        void OnBuildingDestroyedSeq(BuildingView v, double t)
+        {
+            HouseView hv;
+            if (houseViews.TryGetValue(v.index, out hv))
+            {
+                if (hv.warnSr != null) hv.warnSr.enabled = false;
+                if (hv.openSr != null) hv.openSr.enabled = false;
+                hv.ghostVisible = true;
+            }
+            if (OnHouseDestroyedR72 != null) OnHouseDestroyedR72(v.index);
+            v.destroyed = true;
+            v.seqCollapse = true;
+            v.seqWanted = false;
+            v.seqFrame = -1;
+            v.collapseStart = t;
+            v.collapseEnd = t + v.seq.duration;
+            v.collapseDone = false;
+            v.artState = "ruin";
+            HideOriginals(v);
+            collapseSeq.AddUser(v.seq);
+            collapseSeq.Touch(v.seq, t);
+            SetSeqFrame(v, collapseSeq.IndexAt(v.seq, 0.0));
+            SpawnCollapseFx(v, t);
+            Sfx("hit", 0.15f, 0.85f, 0.6f);
+            Sfx("monster_die", 0.15f, 0.35f, 0.6f);
+        }
+
+        bool SetSeqFrame(BuildingView v, int idx)
+        {
+            Sprite sp = collapseSeq != null && v.seq != null ? collapseSeq.GetFrame(v.seq, idx) : null;
+            if (sp == null) return false;
+            v.overlaySr.sprite = sp;
+            v.seqFrame = idx;
+            v.overlaySr.sortingLayerID = WorldLayer;
+            v.overlaySr.sortingOrder = OverlayOrder(v.b);
+            v.overlaySr.color = Color.white;
+            v.overlayGo.transform.position = CellToWorld(v.b.x, v.b.y);
+            v.overlayGo.transform.localRotation = Quaternion.identity;
+            v.overlayGo.transform.localScale = Vector3.one;
+            v.overlayGo.SetActive(true);
+            v.fallbackDot = false;
+            return true;
+        }
+
+        // Watercolor dust, glass shatter and debris landing timed to the 3D sequence (glass 0.16 s, roof 0.5 s, settle 0.9 s).
+        void SpawnCollapseFx(BuildingView v, double t)
+        {
+            D10.SnapshotBuilding b = v.b;
+            Vector3[] cs =
+            {
+                CellToWorld(b.x, b.y), CellToWorld(b.x + b.w, b.y),
+                CellToWorld(b.x, b.y + b.h), CellToWorld(b.x + b.w, b.y + b.h),
+            };
+            Vector3 front = cs[0];
+            for (int i = 1; i < 4; i++) if (cs[i].y < front.y) front = cs[i];
+            Vector3 left = front, right = front;
+            float sx = float.MaxValue, smx = float.MinValue;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((cs[i] - front).sqrMagnitude < 0.001f) continue;
+                if (cs[i].x < sx) { sx = cs[i].x; left = cs[i]; }
+                if (cs[i].x > smx) { smx = cs[i].x; right = cs[i]; }
+            }
+            Vector3 up = new Vector3(0f, 1f, 0f);
+            float w = (right - left).magnitude;
+            int baseOrder = OverlayOrder(b);
+            var rng = new System.Random(v.index * 977 + 131 + (int)(t * 13.0));
+            Vector3 g1 = Vector3.Lerp(left, front, 0.58f) + up * 0.70f;
+            Vector3 g2 = Vector3.Lerp(front, right, 0.52f) + up * 0.60f;
+            Vector3 g3 = Vector3.Lerp(g1, g2, 0.5f) + up * 0.22f;
+
+            // glass shatter: glints + slivers at the shop front (sequence frames 10-13 = 0.15-0.20 s)
+            Vector3[] gp = { g1, g2, g3 };
+            for (int i = 0; i < gp.Length; i++)
+            {
+                double t0 = t + 0.165 + i * 0.022;
+                var gl = SpawnFx(12, gp[i], gp[i], t0, t0 + 0.24);
+                gl.scale = 0.26f + (float)rng.NextDouble() * 0.12f;
+                gl.thickness = (float)rng.NextDouble();
+                gl.color = new Color(0.86f, 0.96f, 1f, 0.95f);
+                gl.order = baseOrder + 8 + i;
+            }
+            for (int i = 0; i < 10; i++)
+            {
+                Vector3 p0 = (i % 2 == 0 ? g2 : g1) + new Vector3(((float)rng.NextDouble() - 0.5f) * w * 0.5f, ((float)rng.NextDouble() - 0.5f) * 0.22f, 0f);
+                double t0 = t + 0.165 + rng.NextDouble() * 0.04;
+                var sl = SpawnFx(10, p0, p0, t0, t0 + 0.50 + rng.NextDouble() * 0.22);
+                float side = (float)(rng.NextDouble() * 2.0 - 1.0);
+                sl.v0 = new Vector3(side * (0.35f + (float)rng.NextDouble() * 0.55f), 0.45f + (float)rng.NextDouble() * 0.75f, 0f);
+                sl.scale = 0.018f + (float)rng.NextDouble() * 0.014f;
+                sl.color = i % 3 == 0 ? new Color(1f, 1f, 1f, 1f) : new Color(0.78f, 0.93f, 0.95f, 1f);
+            }
+
+            // watercolor dust along the base rim (kept low; does not cover the building)
+            Vector3 pL = Vector3.Lerp(left, front, 0.26f);
+            Vector3 pLL = Vector3.Lerp(left, front, 0.70f);
+            Vector3 pRR = Vector3.Lerp(front, right, 0.72f);
+            Vector3 pR = Vector3.Lerp(front, right, 0.26f);
+            Vector3 outL = (left - front).normalized;
+            Vector3 outR = (right - front).normalized;
+            Color warm = new Color(0.94f, 0.87f, 0.80f, 1f);
+            Color chalk = new Color(0.91f, 0.83f, 0.79f, 1f);
+            SeqPuff(t + 0.16, 0.55, Vector3.Lerp(front, right, 0.35f) + up * 0.10f, 0.85f, 0.36f, warm, baseOrder + 6);
+            SeqPuff(t + 0.50, 0.82, pLL + up * 0.06f, 1.35f, 0.52f, warm, baseOrder + 6);
+            SeqPuff(t + 0.54, 0.86, pRR + up * 0.06f, 1.45f, 0.54f, chalk, baseOrder + 7);
+            SeqPuff(t + 0.59, 0.92, front + up * 0.05f, 1.55f, 0.58f, warm, baseOrder + 8);
+            SeqPuff(t + 0.65, 0.86, pL + up * 0.06f, 1.25f, 0.48f, chalk, baseOrder + 6);
+            SeqPuff(t + 0.71, 0.88, pR + up * 0.06f, 1.30f, 0.48f, warm, baseOrder + 7);
+            SeqPuff(t + 0.92, 0.95, pLL + outL * 0.16f + up * 0.10f, 1.55f, 0.40f, chalk, baseOrder + 6);
+            SeqPuff(t + 1.00, 0.95, pRR + outR * 0.16f + up * 0.10f, 1.60f, 0.40f, warm, baseOrder + 7);
+            SeqPuff(t + 1.14, 1.00, front + up * 0.10f, 1.80f, 0.34f, warm, baseOrder + 8);
+
+            // debris landing: tile/plaster specks from the eaves hitting the ground around 0.6-0.9 s
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 p0 = Vector3.Lerp(i % 2 == 0 ? left : front, i % 2 == 0 ? front : right, 0.25f + (float)rng.NextDouble() * 0.5f) + up * (1.05f + (float)rng.NextDouble() * 0.25f);
+                double t0 = t + 0.55 + rng.NextDouble() * 0.14;
+                var db = SpawnFx(10, p0, p0, t0, t0 + 0.42 + rng.NextDouble() * 0.22);
+                float side = (float)(rng.NextDouble() * 2.0 - 1.0);
+                db.v0 = new Vector3(side * (0.20f + (float)rng.NextDouble() * 0.45f), 0.15f + (float)rng.NextDouble() * 0.45f, 0f);
+                db.scale = 0.022f + (float)rng.NextDouble() * 0.018f;
+                int kind = rng.Next(3);
+                db.color = kind == 0 ? new Color(0.80f, 0.44f, 0.30f, 1f) : kind == 1 ? new Color(0.88f, 0.82f, 0.70f, 1f) : new Color(0.62f, 0.36f, 0.30f, 1f);
+            }
+        }
+
+        void SeqPuff(double t0, double dur, Vector3 pos, float scale, float alpha, Color tint, int order)
+        {
+            var fx = SpawnFx(0, pos, pos, t0, t0 + dur);
+            fx.clipA = R7Art02Library.FxId("dust_dissolve");
+            fx.scale = scale;
+            fx.color = new Color(tint.r, tint.g, tint.b, alpha);
+            fx.order = order;
         }
 
         void OnHeartDestroyed(Dictionary<string, object> e, double t)
@@ -2132,6 +2305,7 @@ namespace Day10R7
             fx.fps = 12f; fx.scale = 1f; fx.thickness = 0.05f; fx.radius = 0.5f;
             fx.t0 = 0; fx.t1 = 1e9; fx.t2 = 0; fx.arrived = false; fx.dead = false; fx.active = true; fx.dbgKind = 0;
             fx.color = Color.white; fx.from = Vector3.zero; fx.to = Vector3.zero;
+            fx.order = int.MinValue;
             fx.sr.color = Color.white; fx.sr.transform.localScale = Vector3.one;
             fx.sr.transform.localRotation = Quaternion.identity;
             fxActive++;
@@ -2188,7 +2362,7 @@ namespace Day10R7
                         if (fx.t1 <= 9000) alpha = u < 0.75f ? 1f : Mathf.Clamp01(1f - (u - 0.75f) / 0.25f);
                         SetFxSprite(fx, clip, f, new Color(fx.color.r, fx.color.g, fx.color.b, fx.color.a * alpha));
                         fx.go.transform.localScale = Vector3.one * fx.scale;
-                        fx.sr.sortingOrder = -(int)(fx.sr.bounds.min.y * 100f) + 25;
+                        fx.sr.sortingOrder = fx.order != int.MinValue ? fx.order : -(int)(fx.sr.bounds.min.y * 100f) + 25;
                         if (fx.t1 <= 9000 && viewTime >= fx.t1) remove = true;
                         break;
                     }
@@ -2389,6 +2563,21 @@ namespace Day10R7
                         if (viewTime >= fx.t1) remove = true;
                         break;
                     }
+                    case 12: // glass glint (procedural 4-ray star)
+                    {
+                        if (viewTime < fx.t0) { fx.go.SetActive(false); break; }
+                        fx.go.SetActive(true);
+                        float p = Mathf.Clamp01((float)(viewTime - fx.t0) / Mathf.Max(0.05f, (float)(fx.t1 - fx.t0)));
+                        fx.sr.sprite = glintSprite;
+                        fx.go.transform.position = fx.to;
+                        float sc = fx.scale * (0.45f + 0.75f * Mathf.Sin(Mathf.Clamp01(p * 1.15f) * Mathf.PI));
+                        fx.go.transform.localScale = new Vector3(sc, sc, 1f);
+                        fx.go.transform.localRotation = Quaternion.Euler(0f, 0f, fx.thickness * 90f);
+                        fx.sr.color = new Color(fx.color.r, fx.color.g, fx.color.b, fx.color.a * Mathf.Sin(p * Mathf.PI));
+                        fx.sr.sortingOrder = fx.order != int.MinValue ? fx.order : -(int)(fx.sr.bounds.min.y * 100f) + 26;
+                        if (viewTime >= fx.t1) remove = true;
+                        break;
+                    }
                 }
                 if (remove) fx.dead = true;
             }
@@ -2406,6 +2595,25 @@ namespace Day10R7
                 bool flash = viewTime < v.flashUntil;
                 if (v.destroyed)
                 {
+                    if (v.seqCollapse)
+                    {
+                        if (!v.collapseDone)
+                        {
+                            double el = viewTime - v.collapseStart;
+                            if (el < 0) el = 0;
+                            int idx = collapseSeq.IndexAt(v.seq, el);
+                            if (idx != v.seqFrame) SetSeqFrame(v, idx);
+                            collapseSeq.Touch(v.seq, viewTime);
+                            if (el >= v.seq.duration)
+                            {
+                                SetSeqFrame(v, v.seq.LastIndex);
+                                v.collapseDone = true;
+                                v.artState = "ruin";
+                                collapseSeq.ReleaseUser(v.seq);
+                            }
+                        }
+                        continue;
+                    }
                     if (!v.collapseDone)
                     {
                         float dur = Mathf.Max(0.05f, (float)(v.collapseEnd - v.collapseStart));
@@ -2438,6 +2646,11 @@ namespace Day10R7
                     }
                     continue;
                 }
+                if (v.seq != null && v.seqWanted && collapseSeq != null)
+                {
+                    collapseSeq.Touch(v.seq, viewTime);
+                    collapseSeq.PreloadStep(v.seq, 2, 3);
+                }
                 bool overlayVisible = v.overlayGo.activeSelf && v.overlaySr.sprite != null && !v.fallbackDot;
                 if (overlayVisible)
                 {
@@ -2452,6 +2665,150 @@ namespace Day10R7
                     }
                 }
             }
+            if (collapseSeq != null) { PreloadCollapseStep(); TrimSeqWindows(viewTime); collapseSeq.ExpireIdle(viewTime); }
+        }
+
+        readonly List<BuildingView> seqPreloadActive = new List<BuildingView>();
+        int seqPreloadTurn;
+
+        // One frame load per Tick across all active collapses, round robin: keeps multi-building collapses from stacking loads.
+        void PreloadCollapseStep()
+        {
+            seqPreloadActive.Clear();
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v != null && v.seqCollapse && !v.collapseDone && v.seq != null && v.seqFrame >= 0) seqPreloadActive.Add(v);
+            }
+            int n = seqPreloadActive.Count;
+            if (n == 0) return;
+            for (int k = 0; k < n; k++)
+            {
+                BuildingView v = seqPreloadActive[(seqPreloadTurn + k) % n];
+                if (collapseSeq.PreloadOne(v.seq, v.seqFrame + 1, v.seqFrame + 2) > 0)
+                {
+                    seqPreloadTurn = (seqPreloadTurn + k + 1) % n;
+                    return;
+                }
+            }
+        }
+
+        readonly Dictionary<R7CollapseSequenceLibrary.Seq, double> seqMinElapsed = new Dictionary<R7CollapseSequenceLibrary.Seq, double>();
+
+        // Drop sequence frames behind the slowest active collapse of each sequence so only a small window stays resident.
+        void TrimSeqWindows(double viewTime)
+        {
+            seqMinElapsed.Clear();
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v == null || !v.seqCollapse || v.collapseDone || v.seq == null) continue;
+                double el = viewTime - v.collapseStart;
+                if (el < 0) el = 0;
+                double cur;
+                if (!seqMinElapsed.TryGetValue(v.seq, out cur) || el < cur) seqMinElapsed[v.seq] = el;
+            }
+            foreach (var kv in seqMinElapsed) collapseSeq.TrimBehind(kv.Key, kv.Value, 0.1);
+        }
+
+        public int ActiveCollapseCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var kv in buildingViews) if (kv.Value.destroyed && !kv.Value.collapseDone) n++;
+                return n;
+            }
+        }
+
+        public int SequenceCollapseCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var kv in buildingViews) if (kv.Value.seqCollapse) n++;
+                return n;
+            }
+        }
+
+        public float RemainingCollapseSeconds(double viewTime)
+        {
+            float rem = 0f;
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (!v.destroyed || v.collapseDone) continue;
+                float r = (float)(v.collapseEnd - viewTime);
+                if (r > rem) rem = r;
+            }
+            return rem;
+        }
+
+        // 0 none, 1 sequence collapse active, 2 sequence collapse done, 3 old-effect collapse active, 4 old collapse done.
+        public int CollapseFrameOf(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) ? v.seqFrame : -1;
+        }
+
+        public bool HasSequenceArt(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) && v.seq != null;
+        }
+
+        public bool CollapseOverlayIsIdentity(int bi)
+        {
+            BuildingView v;
+            if (!buildingViews.TryGetValue(bi, out v) || v.overlayGo == null || !v.overlayGo.activeSelf) return false;
+            Transform t = v.overlayGo.transform;
+            return (t.localScale - Vector3.one).sqrMagnitude < 1e-6f && Quaternion.Angle(t.localRotation, Quaternion.identity) < 0.01f;
+        }
+
+        public int CollapseState(int bi)
+        {
+            BuildingView v;
+            if (!buildingViews.TryGetValue(bi, out v) || !v.destroyed) return 0;
+            if (v.seqCollapse) return v.collapseDone ? 2 : 1;
+            return v.collapseDone ? 4 : 3;
+        }
+
+        public string CollapseDebug(int bi)
+        {
+            BuildingView v;
+            if (!buildingViews.TryGetValue(bi, out v)) return "";
+            string s = "rid=" + v.rid + " dir=" + v.dir + " seq=" + (v.seq != null ? "yes" : "no");
+            if (v.destroyed)
+            {
+                s += " destroyed seqCollapse=" + v.seqCollapse + " done=" + v.collapseDone
+                    + " start=" + v.collapseStart.ToString("0.###") + " end=" + v.collapseEnd.ToString("0.###")
+                    + " frame=" + v.seqFrame + (v.seq != null ? "/" + v.seq.LastIndex : "")
+                    + " scale=" + v.overlayGo.transform.localScale.ToString("0.###") + " rotZ=" + v.overlayGo.transform.localEulerAngles.z.ToString("0.##");
+            }
+            return s;
+        }
+
+        public Dictionary<string, object> CollapseReport()
+        {
+            var rep = new Dictionary<string, object>();
+            if (collapseSeq != null)
+            {
+                foreach (var kv in collapseSeq.Report()) rep[kv.Key] = kv.Value;
+            }
+            int seqViews = 0, active = 0, done = 0, oldDone = 0;
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v.seq != null) seqViews++;
+                if (v.seqCollapse && !v.collapseDone) active++;
+                else if (v.seqCollapse && v.collapseDone) done++;
+                else if (v.destroyed && v.collapseDone) oldDone++;
+            }
+            rep["sequenceBuildings"] = seqViews;
+            rep["sequenceCollapsing"] = active;
+            rep["sequenceCompleted"] = done;
+            rep["oldCompleted"] = oldDone;
+            return rep;
         }
 
         void UpdateFountain(double viewTime)
@@ -2532,6 +2889,7 @@ namespace Day10R7
         {
             if (art != null) art.Dispose();
             if (buildingArt != null) buildingArt.Dispose();
+            if (collapseSeq != null) collapseSeq.Dispose();
             if (worldArt != null) worldArt.Dispose();
             for (int i = 0; i < decoFxList.Count; i++)
                 if (decoFxList[i] != null && decoFxList[i].go != null) Destroy(decoFxList[i].go);
@@ -2539,6 +2897,7 @@ namespace Day10R7
             if (dotTex != null) Destroy(dotTex);
             if (ringTex != null) Destroy(ringTex);
             if (whiteTex != null) Destroy(whiteTex);
+            if (glintTex != null) Destroy(glintTex);
         }
     }
 }

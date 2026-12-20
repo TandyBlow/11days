@@ -72,6 +72,7 @@ namespace MobileUIR5
                 ["invalidReasons"] = c.summary != null ? new List<object>(c.summary.invalidReasons.ConvertAll(x => (object)x)) : new List<object>(),
                 ["anomalies"] = c.summary != null ? new List<object>(c.summary.anomalies.ConvertAll(x => (object)x)) : new List<object>(),
                 ["art01"] = c.world != null ? c.world.Art01Report() : null,
+                ["art03"] = c.report != null && c.report.ContainsKey("art03") ? c.report["art03"] : (c.world != null ? c.world.CollapseReport() : null),
                 ["realSeconds"] = Math.Round(c.battleRealSeconds, 2),
                 ["perf"] = c.report.ContainsKey("perf") ? c.report["perf"] : null,
                 ["snapshot_stats"] = c.snapshotStats,

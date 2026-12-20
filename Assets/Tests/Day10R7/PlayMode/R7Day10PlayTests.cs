@@ -191,6 +191,22 @@ public class R7Day10PlayTests
             Assert.AreEqual(6, cov["bound"]);
         }
         finally { art01.Dispose(); }
+        var art03 = new R7CollapseSequenceLibrary();
+        try
+        {
+            Assert.IsTrue(art03.ManifestLoaded, art03.Note);
+            Assert.AreEqual(4, art03.SequenceCount);
+            var seq = art03.Find("r60_clock_shop", "SE");
+            Assert.IsNotNull(seq);
+            Assert.AreEqual(33, seq.frames.Length);
+            Sprite sp = art03.GetFrame(seq, 0);
+            Assert.IsNotNull(sp);
+            Assert.AreEqual(648, sp.texture.width);
+            Assert.AreEqual(648, sp.texture.height);
+            Assert.AreEqual(seq.ppu, sp.pixelsPerUnit, 0.01f);
+            Assert.AreSame(sp, art03.GetFrame(seq, 0));
+        }
+        finally { art03.Dispose(); }
     }
 
     [UnityTest]

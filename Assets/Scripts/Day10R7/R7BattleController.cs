@@ -264,6 +264,11 @@ namespace Day10R7
             endingDelay = 1.0f;
             endViewTime = sim.now;
             endSimTime = sim.now;
+            if (world != null)
+            {
+                float remain = world.RemainingCollapseSeconds(endViewTime);
+                if (remain > 0f) endingDelay = Mathf.Max(endingDelay, remain / Mathf.Max(0.25f, speed) + 0.05f);
+            }
             try
             {
                 if (!sim.finalized) sim.FinalizeResult();
@@ -349,6 +354,7 @@ namespace Day10R7
                 ["perCategory"] = summary != null && summary.data.ContainsKey("perCategory") ? summary.data["perCategory"] : null,
                 ["perDecoShop"] = summary != null && summary.data.ContainsKey("perDecoShop") ? summary.data["perDecoShop"] : null,
                 ["art01"] = world != null ? world.Art01Report() : null,
+                ["art03"] = world != null ? world.CollapseReport() : null,
                 ["realSeconds"] = Math.Round(battleRealSeconds, 2),
                 ["speed_at_end"] = speed,
                 ["perf"] = new Dictionary<string, object>
@@ -381,6 +387,10 @@ namespace Day10R7
                     ["art01_sprites_loaded"] = world != null ? world.Art01LoadedSprites : 0,
                     ["art01_textures_loaded"] = world != null ? world.Art01LoadedTextures : 0,
                     ["art01_texture_est_mb"] = world != null ? Math.Round(world.Art01TextureBytes / 1048576.0, 1) : 0,
+                    ["art03_textures_loaded"] = world != null && world.collapseSeq != null ? world.collapseSeq.LoadedTextures : 0,
+                    ["art03_texture_est_mb"] = world != null && world.collapseSeq != null ? Math.Round(world.collapseSeq.LoadedTextureBytes / 1048576.0, 2) : 0,
+                    ["art03_peak_textures"] = world != null && world.collapseSeq != null ? world.collapseSeq.PeakTextures : 0,
+                    ["art03_peak_texture_mb"] = world != null && world.collapseSeq != null ? Math.Round(world.collapseSeq.PeakTextureBytes / 1048576.0, 2) : 0,
                 },
                 ["snapshot_stats"] = snapshotStats
             };
