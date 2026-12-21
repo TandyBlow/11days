@@ -52,7 +52,7 @@ namespace Day10
                 }
                 if (m.moving) continue;
                 if (m.cell < 0) continue;
-                if (m.state == "attacking" || m.state == "stuck") continue;
+                if (m.state == "attacking" || m.state == "stuck" || m.state == "fountain") continue;
                 if (m.waitRetryAt > 0 && t + EPS < m.waitRetryAt) continue;
                 MonsterStep(m, t);
             }
@@ -61,6 +61,7 @@ namespace Day10
         void MonsterStep(Monster m, double t)
         {
             if (m.resolved || m.state == "stranded" || m.cell < 0 || m.moving) return;
+            if (d.IsMarch) { MarchStep(m, t); return; }
             if (m.state == "attacking")
             {
                 if (m.targetBuilding < 0 || !bAlive[m.targetBuilding])
@@ -312,7 +313,7 @@ namespace Day10
             int from = m.cell;
             double speed = cfg.walkSpeed;
             double mult = m.SpeedMultAt(t);
-            double dur = (1.0 / Math.Max(0.05, speed)) / Math.Max(0.05, mult);
+            double dur = (1.0 / Math.Max(0.05, speed * m.speedScale)) / Math.Max(0.05, mult);
             if (m.countsInOcc)
             {
                 if (occ[from] >= 1.0) occ[from] -= 1.0; else if (occ[from] > 0) occ[from] = 0;
@@ -342,7 +343,7 @@ namespace Day10
             e["t0"] = Ev.Round(t);
             e["t1"] = Ev.Round(m.tMoveEnd);
             e["zone"] = m.zone;
-            e["speed"] = Ev.Round(speed * mult, 3);
+            e["speed"] = Ev.Round(speed * m.speedScale * mult, 3);
             EmitEvent(e);
             lastProgressAt = t;
         }
@@ -715,6 +716,7 @@ namespace Day10
 
         void ReleaseTarget(Monster m)
         {
+            if (d.IsMarch) ReleaseFountain(m);
             if (m.targetBuilding >= 0)
             {
                 if (m.targetSlot >= 0 && slotOwner[m.targetSlot] == m.id)
@@ -738,6 +740,7 @@ namespace Day10
             foreach (var m in monsters)
             {
                 if (m.targetBuilding != bi) continue;
+                if (d.IsMarch && m.role == "raider") { m.raidCooldownUntil = t + d.raidRetrySeconds; m.raidHitsLeft = d.raidHits; }
                 bool wasAttacking = m.state == "attacking";
                 if (m.targetSlot >= 0 && slotOwner[m.targetSlot] == m.id) slotOwner[m.targetSlot] = -1;
                 m.targetBuilding = -1; m.targetSlot = -1; m.waitingForTarget = -1; m.queuePatienceAt = -1; m.retargetAt = -1;
@@ -978,6 +981,13 @@ namespace Day10
             }
             AddStat(m.houseBuilding, "damageTaken", applied);
             if (byDeco >= 0) { AddStat(byDeco, "damage", applied); AddStat(byDeco, "hits", 1); }
+            if (d.IsMarch && d.provokeEnabled && byDeco >= 0 && m.hp > 1e-9 && m.state != "attacking" && !m.pendingProvoke)
+            {
+                if (Hash01((uint)(m.id * 97 + 3), (uint)(cfg.seed + 91)) < d.provokeFraction)
+                {
+                    m.pendingProvoke = true; m.provokeDeco = byDeco; m.waitRetryAt = -1;
+                }
+            }
             var e = Ev.Make("impact", t);
             e["id"] = m.id;
             e["by"] = byDeco;

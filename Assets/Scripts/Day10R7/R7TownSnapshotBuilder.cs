@@ -9,26 +9,9 @@ namespace Day10R7
     // Fixtures under Resources/Day10R7/snapshots are only for quick-start tests, never for normal play.
     public static class R7TownSnapshotBuilder
     {
-        static readonly Dictionary<string, string> R61Family = new Dictionary<string, string>
-        {
-            { "r61_hydrangea_bush", "flowerbed" }, { "r61_sunflower_bed", "flowerbed" },
-            { "r61_lavender_field", "flowerbed" }, { "r61_pot_plants", "flowerbed" },
-            { "r61_lemon_pot", "flowerbed" }, { "r61_waterlily_pond", "flowerbed" },
-            { "r61_birdbath", "flowerbed" }, { "r61_koi_pool", "flowerbed" },
-            { "r61_street_lamp", "lamp" }, { "r61_angel_statue", "angel" },
-        };
-
         public static string DecorationFamily(string id)
         {
-            if (string.IsNullOrEmpty(id)) return "passive";
-            string f;
-            if (R61Family.TryGetValue(id, out f)) return f;
-            string d = id.ToLowerInvariant();
-            if (d.Contains("lamp")) return "lamp";
-            if (d.Contains("flowerbed")) return "flowerbed";
-            if (d.Contains("tree")) return "tree";
-            if (d.Contains("statue") || d.Contains("angel")) return "angel";
-            return "passive";
+            return D10.DefCatalog.DecorationFamily(id);
         }
 
         static List<object> Cells(Vector2Int[] cells)

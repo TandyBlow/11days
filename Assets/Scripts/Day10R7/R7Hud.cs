@@ -586,6 +586,14 @@ namespace Day10R7
                 bool heart = D10.Json.Str(e, "buildingKind", "") == "ocean_heart";
                 if (heart) ShowToast("海洋之心破碎", 2.8f); else ShowToast("建筑倒塌", 2.0f);
             }
+            else if (type == "fountain_stage")
+            {
+                string stage = D10.Json.Str(e, "stage", "");
+                if (stage == "damaged") ShowToast("喷泉出现裂痕", 2.2f);
+                else if (stage == "critical") ShowToast("喷泉摇摇欲坠", 2.4f);
+                else if (stage == "ruined") ShowToast("喷泉即将枯竭", 2.4f);
+            }
+            else if (type == "fountain_destroyed") { ShowToast("喷泉枯竭", 2.8f); }
         }
 
         public void OnSimulationEnded()
@@ -725,6 +733,8 @@ namespace Day10R7
             else sec = "夜色渐近 · 影子将至";
             if (sim.heartBuilt)
                 sec += sim.heartDestroyed ? " · 心碎" : " · 海洋之心 " + Mathf.CeilToInt((float)(sim.heartBuildingIndex >= 0 ? sim.bHp[sim.heartBuildingIndex] : 0));
+            if (sim.fountainMaxHp > 0.0 && sim.d != null && sim.d.IsMarch)
+                sec += sim.fountainDestroyed ? " · 喷泉枯竭" : " · 喷泉 " + Mathf.CeilToInt((float)sim.fountainHp);
             if (secRoot != null)
             {
                 bool show = showSecondary && widgetsGroup != null && widgetsGroup.alpha > 0.4f;

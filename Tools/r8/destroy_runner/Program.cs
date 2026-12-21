@@ -41,6 +41,9 @@ namespace R8Destroy
                 cfg.seed = seed;
                 cfg.endingScheme = scheme;
                 cfg.endingNgPlus = playthrough >= 2;
+                // parity with R7Day10Flow.KiraAllowed
+                cfg.kiraHolyFireEnabled = cfg.endingNgPlus && probe.hasHeartOfSea;
+                cfg.kiraAutoCast = cfg.kiraHolyFireEnabled;
                 var sim = new DestroySimulation(probe.Clone(), cfg);
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 sim.RunToEnd();

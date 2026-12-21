@@ -64,6 +64,14 @@ namespace Day10
         public double tResolved = -1;
         public double tDissipateEnd = -1;
 
+        // R10 march mode
+        public bool prebattle, pendingProvoke;
+        public double reactAt = -1, raidCooldownUntil = -1;
+        public double speedScale = 1.0, prepScale = 1.0;
+        public string role = "march";
+        public int raidHitsLeft = 0, fountainSlot = -1, provokeDeco = -1;
+        public double nextFountainWindupAt = 0;
+
         public int attacksLanded, hitsTaken, moveCount, footSeq, hitSeq, retargetCount, queueWaits;
         public int lastDir = -1;
         public double curStunStreak = 0, curPauseStreak = 0;

@@ -38,6 +38,29 @@ namespace Day10
         public double endgameAutoSpeed = 8.0;
         public double endgameCompressGap = 0.25;
         public bool emitPaths = true;              // target events include full route cells (preview)
+        // R10 march mode
+        public string battleMode = "destroy";     // destroy | march
+        public double raidFraction = 0.0;
+        public int raidHits = 5;
+        public int provokeHits = 3;
+        public double raidRadius = 5.0;
+        public double raidRetrySeconds = 3.0;
+        public bool provokeEnabled = false;
+        public double provokeFraction = 0.5;
+        public double provokeRadius = 6.0;
+        public bool angerEnabled = false;
+        public double angerSeconds = 2.5;
+        public int slotSpacing = 1;
+        public int maxFountainAttackers = 6;
+        public double reactionMaxSeconds = 1.5;
+        public double fountainDamage = 1.0;
+        public int openingSpreadCells = 6;
+        public double dawnSeconds = 0;            // march: survive until dawn -> survived (0 = off)
+
+        public bool IsMarch
+        {
+            get { return string.Equals(battleMode, "march", StringComparison.OrdinalIgnoreCase); }
+        }
 
         public void Apply(Dictionary<string, object> d)
         {
@@ -75,6 +98,23 @@ namespace Day10
             endgameAutoSpeed = Math.Max(1.0, Json.Num(d, "endgameAutoSpeed", endgameAutoSpeed));
             endgameCompressGap = Math.Max(0.02, Json.Num(d, "endgameCompressGap", endgameCompressGap));
             emitPaths = Json.Bool(d, "emitPaths", emitPaths);
+            battleMode = Json.Str(d, "battleMode", battleMode);
+            raidFraction = Json.Num(d, "raidFraction", raidFraction);
+            raidHits = Math.Max(1, Json.Int(d, "raidHits", raidHits));
+            provokeHits = Math.Max(1, Json.Int(d, "provokeHits", provokeHits));
+            raidRadius = Json.Num(d, "raidRadius", raidRadius);
+            raidRetrySeconds = Json.Num(d, "raidRetrySeconds", raidRetrySeconds);
+            provokeEnabled = Json.Bool(d, "provokeEnabled", provokeEnabled);
+            provokeFraction = Json.Num(d, "provokeFraction", provokeFraction);
+            provokeRadius = Json.Num(d, "provokeRadius", provokeRadius);
+            angerEnabled = Json.Bool(d, "angerEnabled", angerEnabled);
+            angerSeconds = Math.Max(0.2, Json.Num(d, "angerSeconds", angerSeconds));
+            slotSpacing = Math.Max(1, Json.Int(d, "slotSpacing", slotSpacing));
+            maxFountainAttackers = Math.Max(1, Json.Int(d, "maxFountainAttackers", maxFountainAttackers));
+            reactionMaxSeconds = Math.Max(0, Json.Num(d, "reactionMaxSeconds", reactionMaxSeconds));
+            fountainDamage = Math.Max(0.01, Json.Num(d, "fountainDamage", fountainDamage));
+            openingSpreadCells = Math.Max(1, Json.Int(d, "openingSpreadCells", openingSpreadCells));
+            dawnSeconds = Json.Num(d, "dawnSeconds", dawnSeconds);
         }
 
         public bool IsStrategyD()

@@ -21,6 +21,7 @@ namespace Day10
         public string family = "";
         public double falloff = 1.0;              // per-target multiplier for AoE rules
         public double switchPenaltySeconds = 0.0; // extra delay when primary target changes
+        public double wardMult = 1.0;             // shelter: incoming building damage multiplier
     }
 
     public class Day10Config
@@ -90,6 +91,8 @@ namespace Day10
         public DefenseRule tree = new DefenseRule { range = 4.5, damage = 1.5, interval = 5.0, stunSeconds = 2.5, maxTargets = 5 };
         public DefenseRule flowerbed = new DefenseRule { range = 4.5, interval = 6.0, rescueCount = 1, maxTargets = 1 };
         public DefenseRule angel = new DefenseRule { range = 5.5, interval = 8.0, shieldSeconds = 4.0, slowMult = 0.5 };
+        public DefenseRule shelter = new DefenseRule { range = 5.0, interval = 1.0, wardMult = 0.65 };
+        public DefenseRule barrier = new DefenseRule { range = 3.0, interval = 1.0, slowMult = 0.7, durationSeconds = 1.0 };
         public DefenseRule passive = new DefenseRule { enabled = false };
 
         // shop rules
@@ -315,6 +318,8 @@ namespace Day10
                 ApplyRule(Sub(def, "tree"), tree);
                 ApplyRule(Sub(def, "flowerbed"), flowerbed);
                 ApplyRule(Sub(def, "angel"), angel);
+                if (Sub(def, "shelter") != null) { shelter.enabled = true; ApplyRule(Sub(def, "shelter"), shelter); }
+                if (Sub(def, "barrier") != null) { barrier.enabled = true; ApplyRule(Sub(def, "barrier"), barrier); }
                 var caps = Sub(def, "caps");
                 if (caps != null)
                 {
@@ -418,6 +423,7 @@ namespace Day10
             r.family = Json.Str(d, "family", r.family);
             r.falloff = Json.Num(d, "falloff", r.falloff);
             r.switchPenaltySeconds = Json.Num(d, "switchPenaltySeconds", r.switchPenaltySeconds);
+            r.wardMult = Json.Num(d, "wardMult", r.wardMult);
         }
 
         public Dictionary<string, object> ToRaw()

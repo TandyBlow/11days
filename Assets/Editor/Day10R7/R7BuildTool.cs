@@ -153,6 +153,30 @@ public static class R7BuildTool
             WriteQuickEntryFile(dir, exe, "seed_r9_" + town, "profile_r9_" + town, towns[i, 1]);
         }
         WriteBat(dir, "体验R9住宅倒塌.bat", exe, "-r7Town debug_R9Dense -r9light A -r5scenario r7_r9 -r9mode house -r5out \"%~dp0R9演示输出\"");
+        // R10: formal entry + six town entries + defense-planned town.
+        WriteBat(dir, "启动R10正式游戏.bat", exe, "");
+        string r10root = Path.Combine(Path.GetDirectoryName(Application.dataPath), "_r10verify", "saves");
+        string[,] towns10 =
+        {
+            { "balanced", "体验R10均衡城镇.bat" },
+            { "commercial", "体验R10商业城镇.bat" },
+            { "garden", "体验R10花园城镇.bat" },
+            { "defense", "体验R10防御规划城镇.bat" },
+            { "a", "体验R10验证镇A.bat" },
+            { "b", "体验R10验证镇B.bat" },
+            { "c", "体验R10验证镇C.bat" },
+        };
+        for (int i = 0; i < towns10.GetLength(0); i++)
+        {
+            string town = towns10[i, 0];
+            string src = Path.Combine(r10root, town);
+            if (!Directory.Exists(src)) continue;
+            string seed = Path.Combine(dir, "快速体验存档", "seed_r10_" + town);
+            Directory.CreateDirectory(seed);
+            foreach (string n in new[] { "savegame.json", "savegame.json.bak" })
+                if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(seed, n), true);
+            WriteQuickEntryFile(dir, exe, "seed_r10_" + town, "profile_r10_" + town, towns10[i, 1]);
+        }
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 }

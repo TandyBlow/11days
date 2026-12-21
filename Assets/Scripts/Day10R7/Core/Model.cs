@@ -355,16 +355,28 @@ namespace Day10
         }
 
         // Proposed R61 family mapping (pending integration confirmation with agent 1 runtime IDs).
+        // R10: all 32 R61 decorations (and legacy ids) mapped to a defense family.
         static readonly Dictionary<string, string> R61Families = new Dictionary<string, string>
         {
-            { "r61_01", "passive" }, { "r61_02", "passive" }, { "r61_03", "flowerbed" }, { "r61_04", "flowerbed" },
-            { "r61_05", "flowerbed" }, { "r61_06", "flowerbed" }, { "r61_07", "passive" }, { "r61_08", "flowerbed" },
-            { "r61_09", "passive" }, { "r61_10", "passive" }, { "r61_11", "passive" }, { "r61_12", "passive" },
-            { "r61_13", "passive" }, { "r61_14", "lamp" }, { "r61_15", "passive" }, { "r61_16", "passive" },
-            { "r61_17", "passive" }, { "r61_18", "passive" }, { "r61_19", "passive" }, { "r61_20", "passive" },
-            { "r61_21", "passive" }, { "r61_22", "passive" }, { "r61_23", "passive" }, { "r61_24", "passive" },
-            { "r61_25", "passive" }, { "r61_26", "flowerbed" }, { "r61_27", "passive" }, { "r61_28", "angel" },
-            { "r61_29", "passive" }, { "r61_30", "passive" }, { "r61_31", "flowerbed" }, { "r61_32", "flowerbed" }
+            { "r61_rose_arch", "tree" }, { "r61_wisteria_trellis", "tree" }, { "r61_hydrangea_bush", "flowerbed" },
+            { "r61_sunflower_bed", "flowerbed" }, { "r61_lavender_field", "barrier" }, { "r61_pot_plants", "flowerbed" },
+            { "r61_fence_white", "barrier" }, { "r61_lemon_pot", "flowerbed" }, { "r61_red_mailbox", "barrier" },
+            { "r61_wood_signpost", "barrier" }, { "r61_notice_board", "barrier" }, { "r61_drinking_fountain", "shelter" },
+            { "r61_bike_rack", "barrier" }, { "r61_street_lamp", "lamp" }, { "r61_news_kiosk", "shelter" },
+            { "r61_stone_wall", "barrier" }, { "r61_cafe_table", "shelter" }, { "r61_clothesline", "barrier" },
+            { "r61_picnic_mat", "shelter" }, { "r61_wooden_swing", "shelter" }, { "r61_kids_slide", "shelter" },
+            { "r61_seesaw", "shelter" }, { "r61_outdoor_easel", "barrier" }, { "r61_garden_rocker", "shelter" },
+            { "r61_octagon_gazebo", "shelter" }, { "r61_waterlily_pond", "flowerbed" }, { "r61_stone_well", "shelter" },
+            { "r61_angel_statue", "angel" }, { "r61_sundial", "angel" }, { "r61_windmill", "shelter" },
+            { "r61_birdbath", "flowerbed" }, { "r61_koi_pool", "flowerbed" },
+            { "r61_01", "tree" }, { "r61_02", "tree" }, { "r61_03", "flowerbed" }, { "r61_04", "flowerbed" },
+            { "r61_05", "barrier" }, { "r61_06", "flowerbed" }, { "r61_07", "barrier" }, { "r61_08", "flowerbed" },
+            { "r61_09", "barrier" }, { "r61_10", "barrier" }, { "r61_11", "barrier" }, { "r61_12", "shelter" },
+            { "r61_13", "barrier" }, { "r61_14", "lamp" }, { "r61_15", "shelter" }, { "r61_16", "barrier" },
+            { "r61_17", "shelter" }, { "r61_18", "barrier" }, { "r61_19", "shelter" }, { "r61_20", "shelter" },
+            { "r61_21", "shelter" }, { "r61_22", "shelter" }, { "r61_23", "barrier" }, { "r61_24", "shelter" },
+            { "r61_25", "shelter" }, { "r61_26", "flowerbed" }, { "r61_27", "shelter" }, { "r61_28", "angel" },
+            { "r61_29", "angel" }, { "r61_30", "shelter" }, { "r61_31", "flowerbed" }, { "r61_32", "flowerbed" }
         };
 
         public static readonly string[] R61Names =
@@ -385,6 +397,8 @@ namespace Day10
             if (d.Contains("flowerbed") || d.Contains("花坛") || d.Contains("花圃") || d.Contains("花田") || d.Contains("花丛") || d.Contains("睡莲") || d.Contains("锦鲤") || d.Contains("盆栽")) return "flowerbed";
             if (d.Contains("tree") || d.Contains("树")) return "tree";
             if (d.Contains("statue") || d.Contains("angel") || d.Contains("天使")) return "angel";
+            if (d == "bench" || d.Contains("gazebo") || d.Contains("well")) return "shelter";
+            if (d.Contains("fence") || d.Contains("wall") || d.Contains("sign")) return "barrier";
             return "passive";
         }
 

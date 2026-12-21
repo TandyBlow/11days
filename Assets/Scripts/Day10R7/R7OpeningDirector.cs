@@ -1061,32 +1061,23 @@ namespace Day10R7
         void PrewarmAndSetupBaker()
         {
             emptyTown = false; streetSetupDone = false;
-            double target = 10.5;
+            prewarmSim = 0f; prewarmDamage = 0;
             int spawned = 0, damage = 0;
-            ctrl.sim.r72HoldDamage = true;
-            int events = ctrl.AdvanceSimForOpening(target, out spawned, out damage);
-            prewarmSim = (float)ctrl.sim.now;
-            prewarmDamage = damage;
+            // R10: wave-1 residents already sit on real streets from sim.PrepareOpening; no prewarm ticks.
+            ctrl.StartMarchBattle();
+            if (ctrl.sim != null && ctrl.sim.waves != null && ctrl.sim.waves.Length > 0) spawned = ctrl.sim.waves[0].spawned;
+            stageReport = "march staged=" + spawned;
             int seed = ctrl.cfg != null ? ctrl.cfg.seed : 0;
-            stageReport = "";
-            int staged = world.StageOpeningResidents(seed, out stageReport);
-            Debug.Log("[R72] stage " + stageReport);
             world.RefreshResidentsForOpening();
             List<R7BattleWorld.ResidentBrief> res = world.GetSpawnedResidents();
             prewarmResidents = res.Count;
-            for (int i = 0; i < res.Count; i++)
-                Debug.Log("[R72] prewarm res id=" + res[i].id + " house=" + res[i].house + " var=" + res[i].variant + " dir=" + res[i].dir + " pos="
-                    + res[i].pos.x.ToString("0.00", CultureInfo.InvariantCulture) + "," + res[i].pos.y.ToString("0.00", CultureInfo.InvariantCulture)
-                    + " h=" + res[i].height.ToString("0.000", CultureInfo.InvariantCulture));
+            Debug.Log("[R72] march stage residents=" + res.Count + " spawned=" + spawned);
             gazeArt = new R72GazeArt();
             if (!gazeArt.Loaded) Debug.LogWarning("[R72] gaze art load: " + gazeArt.Error);
-            if (damage > 0 || res.Count == 0 || !gazeArt.Loaded)
+            if (res.Count == 0 || !gazeArt.Loaded)
             {
-                if (res.Count == 0 || !gazeArt.Loaded) emptyTown = true;
-                Debug.Log("[R72] prewarm sim=" + prewarmSim.ToString("0.00", CultureInfo.InvariantCulture) + " spawned=" + spawned + " staged=" + staged
-                    + " residents=" + res.Count + " damage=" + damage + " emptyTown=" + emptyTown + " events=" + events
-                    + " gazeArt=" + gazeArt.Loaded);
-                if (emptyTown) ctrl.sim.r72HoldDamage = false;
+                emptyTown = true;
+                Debug.Log("[R72] march emptyTown residents=" + res.Count + " gazeArt=" + gazeArt.Loaded);
                 return;
             }
             R7BattleWorld.ResidentBrief chosen = null;
@@ -1125,8 +1116,7 @@ namespace Day10R7
             gazeCutTotal = gazeCutList.Count; gazeCrowdTotal = gazeCrowd.Count;
             streetSetupDone = true;
             SetCam(closeCamPos, closeSize);
-            Debug.Log("[R72] prewarm sim=" + prewarmSim.ToString("0.00", CultureInfo.InvariantCulture) + " spawned=" + spawned + " staged=" + staged
-                + " residents=" + res.Count + " damage=" + damage + " events=" + events + " baker=" + bakerId + " variant=" + bakerVariant
+            Debug.Log("[R72] march stage residents=" + res.Count + " spawned=" + spawned + " baker=" + bakerId + " variant=" + bakerVariant
                 + " h=" + bakerHeight.ToString("0.000", CultureInfo.InvariantCulture) + " closeSize=" + closeSize.ToString("0.000", CultureInfo.InvariantCulture)
                 + " closeCam=" + closeCamPos.x.ToString("0.000", CultureInfo.InvariantCulture) + "," + closeCamPos.y.ToString("0.000", CultureInfo.InvariantCulture)
                 + " cuts=" + gazeCutList.Count + " assign=" + gazeAssignLog);
@@ -1430,7 +1420,7 @@ namespace Day10R7
             Time.timeScale = 1f;
             RestoreOccluders();
             SetCam(exploreTownPos, exploreTownSize);
-            if (ctrl != null && ctrl.sim != null) ctrl.sim.r72HoldDamage = false;
+            if (ctrl != null) ctrl.StartMarchBattle();
             DisposeGazeActors(true);
             if (world != null)
             {
@@ -1458,7 +1448,7 @@ namespace Day10R7
                 world.SetStreetWatchMode(false, -1);
                 world.SetOpeningActive(false);
             }
-            if (ctrl != null && ctrl.sim != null) ctrl.sim.r72HoldDamage = false;
+            if (ctrl != null) ctrl.StartMarchBattle();
             Time.timeScale = 1f;
             if (cc != null) cc.SetCinematic(false);
             if (hud != null)
@@ -1776,7 +1766,7 @@ namespace Day10R7
             if (overlay != null) { overlay.SetBlack(false); overlay.HideKira(); }
             if (audioLayer != null) audioLayer.StopAll();
             DisposeGazeActors(true);
-            if (ctrl != null && ctrl.sim != null) ctrl.sim.r72HoldDamage = false;
+            if (ctrl != null) ctrl.StartMarchBattle();
             if (world != null)
             {
                 world.SetGazeResidentsHidden(false);

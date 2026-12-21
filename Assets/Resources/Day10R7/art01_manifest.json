@@ -13268,6 +13268,46 @@
     "collapse",
     "wreckage"
    ]
+  },
+  "r53_courtyard_house": {
+   "rid": "r53_courtyard_house",
+   "kind": "house",
+   "cn": "庭院小屋",
+   "size": [
+    8,
+    8
+   ],
+   "source": "Assets/StreamingAssets/Day10R7/Art03/r53_courtyard_house_SE/0001.png",
+   "stateOrder": [
+    "intact",
+    "damaged",
+    "critical",
+    "ruin"
+   ],
+   "anchors": {
+    "ground": [
+     0.5,
+     0.041667
+    ],
+    "footprintCells": [
+     8,
+     8
+    ]
+   },
+   "collapse": {
+    "duration": 2.9
+   },
+   "states": {
+    "SE": {
+     "damaged": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+     "critical": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SE_000.png"
+    },
+    "SW": {
+     "damaged": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SW_000.png",
+     "critical": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SW_000.png"
+    }
+   },
+   "note": "R10 damaged/critical overlays synthesized from Art03 frame 0001 aligned to official 1200 canvas; destruction plays Art03 sequence"
   }
  },
  "stateMap": {

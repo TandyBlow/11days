@@ -3,20 +3,20 @@
  "sim": {
   "fixedRate": 60,
   "seed": 20261217,
-  "maxDurationSeconds": 600,
-  "openingSeconds": 4,
+  "maxDurationSeconds": 300,
+  "openingSeconds": 0,
   "sampleInterval": 0.5,
   "openingInfectSpread": 2.4,
   "onsetJitter": 0
  },
  "waves": {
-  "gapSeconds": 45,
+  "gapSeconds": 24,
   "min3": 8,
   "min2": 3,
   "weights3": [
-   0.4,
-   0.35,
-   0.25
+   0.38,
+   0.34,
+   0.28
   ],
   "weights2": [
    0.55,
@@ -29,13 +29,13 @@
   "legacyMax": 100
  },
  "resident": {
-  "walkSpeed": 2.4,
-  "plazaSpeed": 2.4,
+  "walkSpeed": 2.0,
+  "plazaSpeed": 2.0,
   "ashSeconds": 0.6,
   "onsetSeconds": 0.5,
   "exitInterval": 0.4,
   "staggerSeconds": 0.06,
-  "windupSeconds": 0.5,
+  "windupSeconds": 0.6,
   "attackInterval": 1.0,
   "attackDamage": 1.0,
   "baseHp": 6.0,
@@ -43,10 +43,11 @@
   "cellCapacity": 1.0,
   "stunImmunitySeconds": 1.2,
   "exitResetPerWave": true,
-  "exitBatchSize": 4
+  "exitBatchSize": 4,
+  "stallSeconds": 1.5
  },
  "fountain": {
-  "maxDurability": 100,
+  "maxDurability": 200,
   "tier75": 75,
   "tier50": 50,
   "tier25": 25
@@ -54,67 +55,35 @@
  "defense": {
   "lamp": {
    "enabled": true,
-   "range": 9.0,
-   "damage": 2,
-   "interval": 0.75,
-   "stunSeconds": 0,
-   "maxTargets": 1,
-   "rescueCount": 0,
-   "shieldSeconds": 0,
-   "slowMult": 1,
-   "heal": 0,
-   "durationSeconds": 0,
-   "intervalScale": 1,
-   "requireFountainInRange": false,
-   "family": ""
+   "range": 7.0,
+   "damage": 1.5,
+   "interval": 1.2,
+   "maxTargets": 1
   },
   "tree": {
    "enabled": true,
-   "range": 9.0,
-   "damage": 1.5,
-   "interval": 4.0,
-   "stunSeconds": 3.0,
-   "maxTargets": 5,
-   "rescueCount": 0,
-   "shieldSeconds": 0,
-   "slowMult": 1,
-   "heal": 0,
-   "durationSeconds": 0,
-   "intervalScale": 1,
-   "requireFountainInRange": false,
-   "family": ""
+   "range": 6.0,
+   "damage": 1.0,
+   "interval": 6.0,
+   "stunSeconds": 2.5,
+   "maxTargets": 3
   },
   "flowerbed": {
    "enabled": true,
-   "range": 8.0,
-   "damage": 1,
-   "interval": 4.0,
-   "stunSeconds": 0,
-   "maxTargets": 1,
+   "range": 6.0,
+   "damage": 1.0,
+   "interval": 5.0,
    "rescueCount": 1,
-   "shieldSeconds": 0,
-   "slowMult": 1,
-   "heal": 0,
-   "durationSeconds": 0,
-   "intervalScale": 1,
-   "requireFountainInRange": false,
-   "family": ""
+   "maxTargets": 1
   },
   "angel": {
    "enabled": true,
-   "range": 7.5,
-   "damage": 1,
-   "interval": 5.0,
-   "stunSeconds": 0,
-   "maxTargets": 1,
-   "rescueCount": 0,
-   "shieldSeconds": 7.0,
-   "slowMult": 0.45,
-   "heal": 0,
-   "durationSeconds": 0,
-   "intervalScale": 1,
-   "requireFountainInRange": false,
-   "family": ""
+   "range": 6.0,
+   "damage": 1.0,
+   "interval": 8.0,
+   "shieldSeconds": 4.0,
+   "slowMult": 0.5,
+   "maxTargets": 1
   },
   "caps": {
    "maxSlow": 0.55,
@@ -124,15 +93,28 @@
    "sameFamilyHitCooldown": 0.35,
    "maxRescuesPerSecond": 0.4,
    "shieldReapplySeconds": 2.0,
-   "maxActivePerFamily": 4
+   "maxActivePerFamily": 10
+  },
+  "shelter": {
+   "enabled": true,
+   "range": 4.0,
+   "interval": 1.0,
+   "wardMult": 0.65
+  },
+  "barrier": {
+   "enabled": true,
+   "range": 3.0,
+   "interval": 1.0,
+   "slowMult": 0.7,
+   "durationSeconds": 1.0
   }
  },
  "shops": {
   "bakery": {
    "enabled": true,
-   "range": 12,
+   "range": 10,
    "damage": 1,
-   "interval": 3.0,
+   "interval": 4.0,
    "stunSeconds": 0,
    "maxTargets": 1,
    "rescueCount": 0,
@@ -146,9 +128,9 @@
   },
   "flower_shop": {
    "enabled": true,
-   "range": 10.0,
+   "range": 8.0,
    "damage": 1,
-   "interval": 4.0,
+   "interval": 5.0,
    "stunSeconds": 0,
    "maxTargets": 1,
    "rescueCount": 1,
@@ -162,7 +144,7 @@
   },
   "cafe": {
    "enabled": true,
-   "range": 8.0,
+   "range": 7.0,
    "damage": 1,
    "interval": 6.0,
    "stunSeconds": 0,
@@ -171,14 +153,14 @@
    "shieldSeconds": 0,
    "slowMult": 1,
    "heal": 0,
-   "durationSeconds": 6.0,
-   "intervalScale": 0.6,
+   "durationSeconds": 5.0,
+   "intervalScale": 0.65,
    "requireFountainInRange": false,
    "family": "haste"
   },
   "clock_shop": {
    "enabled": true,
-   "range": 8.0,
+   "range": 7.0,
    "damage": 1,
    "interval": 6.0,
    "stunSeconds": 0,
@@ -187,7 +169,7 @@
    "shieldSeconds": 0,
    "slowMult": 0.5,
    "heal": 0,
-   "durationSeconds": 5.0,
+   "durationSeconds": 4.0,
    "intervalScale": 1,
    "requireFountainInRange": false,
    "family": "slow"
@@ -268,40 +250,49 @@
   "ngPlus": true,
   "scheme": "a4_destroy"
  },
- "mode": "destroy",
+ "mode": "march",
  "battle": {
-  "mode": "destroy"
+  "mode": "march"
  },
  "destruction": {
   "strategy": "B",
   "skipOwnHouse": false,
-  "maxAttackersResidence": 3,
-  "maxAttackersShop": 4,
-  "maxAttackersHeart": 6,
-  "queuePatienceSeconds": 1.5,
-  "retargetSeconds": 0.6,
-  "heartDiscoveryRadius": 12.0,
-  "heartThreatWeight": 1.8,
-  "supportShopThreatWeight": 1.5,
-  "passiveShopThreatWeight": 1.1,
-  "homeThreatWeight": 0.9,
-  "maxRepairPerBuilding": 1.0,
+  "maxAttackersResidence": 2,
+  "maxAttackersShop": 2,
+  "maxAttackersHeart": 3,
   "stageDamaged": 0.66,
   "stageCritical": 0.33,
-  "hpResidenceSmall": 3,
-  "hpResidenceMedium": 3,
-  "hpResidenceLarge": 3,
-  "hpResidenceHuge": 4,
-  "hpShopSmall": 4,
-  "hpShopMedium": 4,
-  "hpShopLarge": 5,
-  "hpOceanHeart": 12,
+  "hpResidenceSmall": 8,
+  "hpResidenceMedium": 8,
+  "hpResidenceLarge": 8,
+  "hpResidenceHuge": 10,
+  "hpShopSmall": 10,
+  "hpShopMedium": 12,
+  "hpShopLarge": 14,
+  "hpOceanHeart": 24,
+  "maxRepairPerBuilding": 1.0,
   "plazaWalkable": true,
-  "deadlockSeconds": 4.0,
+  "deadlockSeconds": 6.0,
   "stallSeconds": 1.5,
-  "endgameDetect": true,
-  "endgameAutoSpeed": 8.0,
-  "endgameCompressGap": 0.25,
-  "emitPaths": true
+  "endgameDetect": false,
+  "emitPaths": false,
+  "battleMode": "march",
+  "heartDiscoveryRadius": 10.0,
+  "raidFraction": 0.25,
+  "raidHits": 5,
+  "provokeHits": 3,
+  "raidRadius": 5.0,
+  "raidRetrySeconds": 4.0,
+  "provokeEnabled": true,
+  "provokeFraction": 0.4,
+  "provokeRadius": 6.0,
+  "angerEnabled": true,
+  "angerSeconds": 2.5,
+  "slotSpacing": 2,
+  "maxFountainAttackers": 6,
+  "reactionMaxSeconds": 2.0,
+  "fountainDamage": 0.35,
+  "openingSpreadCells": 6,
+  "dawnSeconds": 105
  }
 }

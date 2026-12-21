@@ -152,6 +152,7 @@ namespace Day10R7
         Texture2D dotTex, ringTex, whiteTex, glintTex;
         // fountain state
         float lastFlow = -1f; int lastTier = -1;
+        float fountainFlow = 1f, fountainPearl = 1f, fountainFlowTgt = 1f, fountainPearlTgt = 1f;
         Dictionary<string, float> sfxAt = new Dictionary<string, float>();
         int decoAwakenCount, shopAwakenCount;
         float lastEnvUpdate = -1f;
@@ -1293,6 +1294,11 @@ namespace Day10R7
                 case "tier": OnTier(e, t); break;
                 case "mark": OnMark(e, t); break;
                 case "mark_remove": OnMarkRemove(e); break;
+                case "fountain_windup": OnFountainWindup(e, t); break;
+                case "fountain_hit": OnFountainHit(e, t); break;
+                case "fountain_stage": OnFountainStage(e, t); break;
+                case "fountain_destroyed": OnFountainDestroyed(e, t); break;
+                case "barrier": OnBarrier(e, t); break;
             }
         }
 
@@ -1595,7 +1601,7 @@ namespace Day10R7
             BuildingView v;
             if (buildingViews.TryGetValue(bi, out v))
             {
-                v.flashUntil = (float)t + 0.14f;
+                if (sim == null || sim.d == null || !sim.d.IsMarch) v.flashUntil = (float)t + 0.14f;
                 if (v.seq != null)
                 {
                     v.seqWanted = true;
@@ -1611,6 +1617,13 @@ namespace Day10R7
             flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.5f;
             var ring = SpawnFx(6, C2W(hitCell), C2W(hitCell), t, t + 0.45f);
             ring.color = new Color(1f, 0.42f, 0.25f, 0.65f); ring.radius = 0.2f;
+            if (D10.Json.Num(e, "wardMult", 1.0) < 0.999)
+            {
+                Vector3 wc = C2W(bc);
+                var wr = SpawnFx(6, wc, wc, t, t + 0.38f);
+                wr.color = new Color(0.55f, 0.82f, 1f, 0.55f);
+                wr.radius = Mathf.Clamp(Mathf.Max(tb.w, tb.h) * 0.28f, 0.35f, 1.3f);
+            }
             Vector3 hitW = C2W(hitCell);
             var puff = SpawnFx(0, hitW + new Vector3(0f, 0.1f, 0f), hitW + new Vector3(0f, 0.1f, 0f), t + 0.02, t + 0.5f);
             puff.clipA = R7Art02Library.FxId("dust_dissolve"); puff.scale = 0.55f;
@@ -1630,6 +1643,93 @@ namespace Day10R7
             }
             AddDebugLine(sc, bc, new Color(1f, 0.3f, 0.2f, 0.8f), t + 1.2);
             Sfx("monster_attack", 0.12f, 0.75f, 0.9f + (id % 3) * 0.06f);
+        }
+
+        void OnFountainWindup(Dictionary<string, object> e, double t)
+        {
+            int id = D10.Json.Int(e, "id", -1);
+            ResView rv;
+            if (id < 0 || !resViews.TryGetValue(id, out rv)) return;
+            rv.windupStart = t;
+            rv.windupEnd = D10.Json.Num(e, "end", t + cfg.windupSeconds);
+            rv.frontOfHouse = false;
+            var slot = D10.Json.Arr(e.ContainsKey("slot") ? e["slot"] : null);
+            if (slot != null && slot.Count >= 2)
+            {
+                Vector2 sc = new Vector2((float)Convert.ToDouble(slot[0]) + 0.5f, (float)Convert.ToDouble(slot[1]) + 0.5f);
+                rv.dir = ScreenDir(C2W(FountainCenterCell()) - C2W(sc));
+            }
+        }
+
+        void OnFountainHit(Dictionary<string, object> e, double t)
+        {
+            int id = D10.Json.Int(e, "id", -1);
+            Vector3 center = C2W(FountainCenterCell());
+            var slot = D10.Json.Arr(e.ContainsKey("slot") ? e["slot"] : null);
+            Vector3 sp = center;
+            if (slot != null && slot.Count >= 2) sp = C2W(new Vector2((float)Convert.ToDouble(slot[0]) + 0.5f, (float)Convert.ToDouble(slot[1]) + 0.5f));
+            ResView rv;
+            if (id > 0 && resViews.TryGetValue(id, out rv)) { rv.mode = "strike"; rv.modeStart = t; rv.modeEnd = t + 0.22; }
+            Vector3 hitW = Vector3.Lerp(sp, center, 0.65f);
+            var flash = SpawnFx(0, hitW, hitW, t, t + 0.28f);
+            flash.clipA = R7Art02Library.FxId("hitflash"); flash.scale = 1.1f;
+            flash.color = new Color(0.75f, 0.9f, 1f, 0.85f);
+            var ring = SpawnFx(6, center, center, t, t + 0.42f);
+            ring.color = new Color(0.62f, 0.86f, 1f, 0.6f); ring.radius = 0.32f;
+            Sfx("monster_attack", 0.1f, 0.5f, 1.1f);
+        }
+
+        void OnFountainStage(Dictionary<string, object> e, double t)
+        {
+            string stage = D10.Json.Str(e, "stage", "");
+            if (stage == "damaged") { fountainFlowTgt = 0.78f; fountainPearlTgt = 0.75f; }
+            else if (stage == "critical") { fountainFlowTgt = 0.45f; fountainPearlTgt = 0.45f; }
+            else if (stage == "ruined") { fountainFlowTgt = 0.06f; fountainPearlTgt = 0.08f; }
+            else { fountainFlowTgt = 1f; fountainPearlTgt = 1f; }
+            Vector3 c = C2W(FountainCenterCell());
+            var puff = SpawnFx(0, c + new Vector3(0f, 0.15f, 0f), c + new Vector3(0f, 0.15f, 0f), t, t + 0.5f);
+            puff.clipA = R7Art02Library.FxId("dust_dissolve"); puff.scale = 0.9f;
+            puff.color = new Color(0.78f, 0.88f, 1f, 0.8f);
+            var ring = SpawnFx(6, c, c, t, t + 0.6f);
+            ring.color = new Color(0.55f, 0.8f, 1f, 0.55f); ring.radius = 0.55f;
+            Sfx("hit", 0.25f, 0.45f, 0.85f);
+        }
+
+        void OnFountainDestroyed(Dictionary<string, object> e, double t)
+        {
+            fountainFlowTgt = 0.03f; fountainPearlTgt = 0.04f;
+            Vector3 c = C2W(FountainCenterCell());
+            var dust = SpawnFx(0, c, c, t, t + 1.5f);
+            dust.clipA = R7Art02Library.FxId("dust_dissolve"); dust.scale = 2.0f;
+            dust.color = new Color(0.82f, 0.86f, 0.94f, 0.85f);
+            var ring = SpawnFx(6, c, c, t, t + 0.8f);
+            ring.color = new Color(0.6f, 0.82f, 1f, 0.75f); ring.radius = 1.1f;
+            Sfx("hit", 0.2f, 0.9f, 0.5f);
+        }
+
+        void OnBarrier(Dictionary<string, object> e, double t)
+        {
+            var from = D10.Json.Arr(e.ContainsKey("from") ? e["from"] : null);
+            if (from == null || from.Count < 2) return;
+            Vector3 c = C2W(new Vector2((float)Convert.ToDouble(from[0]), (float)Convert.ToDouble(from[1])));
+            double t0 = D10.Json.Num(e, "t0", t), t1 = D10.Json.Num(e, "t1", t + 0.5);
+            float range = (float)D10.Json.Num(e, "range", 3.0);
+            var ring = SpawnFx(6, c, c, t0, Math.Max(t0 + 0.25, t1));
+            ring.color = new Color(0.62f, 0.84f, 1f, 0.5f);
+            ring.radius = CellRadiusWorld(range) * 0.92f;
+            var list = D10.Json.Arr(e.ContainsKey("to") ? e["to"] : null);
+            if (list != null)
+            {
+                for (int i = 0; i < list.Count && i < 12; i++)
+                {
+                    var p = D10.Json.Arr(list[i]);
+                    if (p == null || p.Count < 2) continue;
+                    Vector3 w = C2W(new Vector2((float)Convert.ToDouble(p[0]), (float)Convert.ToDouble(p[1])));
+                    var r = SpawnFx(6, w, w, t0, t0 + 0.45f);
+                    r.color = new Color(0.72f, 0.9f, 1f, 0.6f); r.radius = 0.2f;
+                }
+            }
+            Sfx("shield", 0.25f, 0.35f, 1.25f);
         }
 
         void OnBuildingStage(Dictionary<string, object> e, double t)
@@ -1669,7 +1769,7 @@ namespace Day10R7
                 v.missingArt = true;
                 if (v.originalsHidden) ShowOriginals(v);
             }
-            v.flashUntil = (float)t + 0.1f;
+            if (sim == null || sim.d == null || !sim.d.IsMarch) v.flashUntil = (float)t + 0.1f;
             if (!string.IsNullOrEmpty(cause) && cause == "repair") Sfx("hit", 0.2f, 0.25f, 1.35f);
         }
 
@@ -3156,9 +3256,18 @@ namespace Day10R7
             if (lastFlow < 0f)
             {
                 lastFlow = 1f;
+                fountainFlow = fountainPearl = fountainFlowTgt = fountainPearlTgt = 1f;
                 fountainVisual.SetFlow(1f);
                 fountainVisual.SetPearlLight(1f);
                 lastTier = 0;
+            }
+            if (Mathf.Abs(fountainFlow - fountainFlowTgt) > 0.001f || Mathf.Abs(fountainPearl - fountainPearlTgt) > 0.001f)
+            {
+                float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 2.5f);
+                fountainFlow = Mathf.Lerp(fountainFlow, fountainFlowTgt, k);
+                fountainPearl = Mathf.Lerp(fountainPearl, fountainPearlTgt, k);
+                fountainVisual.SetFlow(fountainFlow);
+                fountainVisual.SetPearlLight(fountainPearl);
             }
         }
 

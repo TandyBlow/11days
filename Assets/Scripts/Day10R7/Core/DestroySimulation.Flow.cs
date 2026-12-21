@@ -11,6 +11,7 @@ namespace Day10
         {
             double t = tick * dt;
             now = t;
+            if (d.IsMarch && battleStarted && fountainFieldDirty) RecomputeFountainField();
             UpdateKira(t);
             UpdateWaves(t);
             UpdateHouseTransitions(t);
@@ -19,6 +20,7 @@ namespace Day10
             UpdateDeadlockWatchdog(t);
             UpdateDefenses(t);
             UpdateAttacks(t);
+            if (d.IsMarch) UpdateFountainAttacks(t);
             CleanupDissipations(t);
             UpdateControlStreaks(t);
             CheckEnd(t);
@@ -34,7 +36,7 @@ namespace Day10
         {
             if (nextWaveIndex >= waves.Length) return;
             bool eligible;
-            if (nextWaveIndex == 0) eligible = t + EPS >= cfg.openingSeconds;
+            if (nextWaveIndex == 0) eligible = !d.IsMarch && t + EPS >= cfg.openingSeconds;
             else
             {
                 var prev = waves[nextWaveIndex - 1];
@@ -97,13 +99,16 @@ namespace Day10
                 m.tSpawn = m.tAsh + cfg.ashSeconds;
                 m.state = "scheduled";
             }
-            if (p.index == waves.Length - 1 && cfg.kiraHolyFireEnabled && cfg.kiraAutoCast)
-            {
-                kiraAutoCastScheduled = true;
-                double kindleEnd = t + cfg.kiraWaveKindleSeconds;
-                if (kiraState == "praying" || kiraState == "kindling") BeginKindle(t, cfg.kiraWaveKindleSeconds, "last_wave");
-                kiraAutoCastAt = Math.Max(t + cfg.kiraAutoDelayAfterWave3, kindleEnd);
-            }
+            if (p.index == waves.Length - 1) ScheduleKiraLastWave(t);
+        }
+
+        void ScheduleKiraLastWave(double t)
+        {
+            if (!cfg.kiraHolyFireEnabled || !cfg.kiraAutoCast) return;
+            kiraAutoCastScheduled = true;
+            double kindleEnd = t + cfg.kiraWaveKindleSeconds;
+            if (kiraState == "praying" || kiraState == "kindling") BeginKindle(t, cfg.kiraWaveKindleSeconds, "last_wave");
+            kiraAutoCastAt = Math.Max(t + cfg.kiraAutoDelayAfterWave3, kindleEnd);
         }
 
         // ---------------- house transitions / spawn ----------------
@@ -419,6 +424,7 @@ namespace Day10
                 else if (ds.family == "tree") FireTree(ds, t);
                 else if (ds.family == "flowerbed") FireFlowerbed(ds, t);
                 else if (ds.family == "angel") FireAngel(ds, t);
+                else if (ds.family == "barrier") FireBarrier(ds, t);
                 else ds.nextFireAt = t + ds.rule.interval;
             }
             foreach (var s in shops)
@@ -917,13 +923,25 @@ namespace Day10
                         ApplyBuildingHit(m, tbi, t);
                         double cooldown = Math.Max(0.05, cfg.attackInterval - cfg.windupSeconds);
                         m.nextWindupAt = t + cooldown;
+                        if (d.IsMarch && m.raidHitsLeft > 0 && !m.resolved)
+                        {
+                            m.raidHitsLeft--;
+                            if (m.raidHitsLeft <= 0 && bAlive[tbi] && m.state == "attacking")
+                            {
+                                ReleaseTarget(m);
+                                m.state = "waiting";
+                                m.blockedSince = -1;
+                                if (m.role == "raider") { m.raidCooldownUntil = t + d.raidRetrySeconds; m.raidHitsLeft = d.raidHits; }
+                                continue;
+                            }
+                        }
                         if (!bAlive[tbi] || m.state != "attacking") continue;
                     }
                 }
                 else if (t + EPS >= m.nextWindupAt)
                 {
                     m.windingUp = true;
-                    m.tWindupEnd = t + Math.Max(0.01, cfg.windupSeconds);
+                    m.tWindupEnd = t + Math.Max(0.01, cfg.windupSeconds * (d.IsMarch ? m.prepScale : 1.0));
                     windups++;
                     var e = Ev.Make("windup", t);
                     e["id"] = m.id;
@@ -945,8 +963,12 @@ namespace Day10
             if (!bAlive[bi]) return;
             int dirIdx = L.AttackDirIndex(attacker.cell, snap.buildings[bi]);
             double hpBefore = bHp[bi];
-            double dmg = Math.Min(Math.Max(0, cfg.attackDamage), hpBefore);
+            double wardMult = d.IsMarch ? WardMult(bi) : 1.0;
+            int wardDeco = d.IsMarch ? WardDeco(bi) : -1;
+            double rawDmg = Math.Max(0, cfg.attackDamage);
+            double dmg = Math.Min(rawDmg * wardMult, hpBefore);
             double hpAfter = Math.Max(0, hpBefore - dmg);
+            if (wardDeco >= 0) AddStat(wardDeco, "wardSaved", rawDmg - dmg);
             bHp[bi] = hpAfter;
             string oldStage = bStage[bi];
             string newStage = DamageStage(hpAfter, bMaxHp[bi]);
@@ -964,6 +986,7 @@ namespace Day10
             }
             var e = BuildingEvent("building_hit", bi, attacker, dirIdx, t, hpBefore, hpAfter);
             e["prevStage"] = oldStage;
+            if (d.IsMarch) { e["wardMult"] = Ev.Round(wardMult, 3); if (wardDeco >= 0) e["wardDeco"] = wardDeco; }
             EmitEvent(e);
             if (newStage != oldStage)
             {
@@ -1031,9 +1054,20 @@ namespace Day10
         void CheckEnd(double t)
         {
             if (ended) return;
+            if (d.IsMarch && fountainDestroyed)
+            {
+                End("bad", "fountain_destroyed");
+                return;
+            }
             if (buildingsTotalAttackable > 0 && CountBuildingsAlive() == 0)
             {
                 End("bad", "all_attackable_buildings_destroyed");
+                return;
+            }
+            if (d.IsMarch && d.dawnSeconds > 0 && t + EPS >= d.dawnSeconds)
+            {
+                if (strandedResidents > 0) { End("stalled", "residents_stranded"); return; }
+                End("survived", "dawn");
                 return;
             }
             if (nextWaveIndex >= waves.Length)
@@ -1053,6 +1087,12 @@ namespace Day10
                     if (anyStuck && CountBuildingsAlive() > 0)
                     {
                         End("stalled", "no_reachable_target");
+                        return;
+                    }
+                    // R10 march: residents cut off from the fountain (no road) never count as a win.
+                    if (d.IsMarch && strandedResidents > 0 && !fountainDestroyed)
+                    {
+                        End("stalled", "residents_stranded");
                         return;
                     }
                     // R7: let Kira's scheduled last-wave auto cast finish before closing a survived battle.
@@ -1219,7 +1259,7 @@ namespace Day10
             e["seed"] = cfg.seed;
             e["source"] = snap.source;
             e["width"] = snap.width; e["height"] = snap.height;
-            e["battleMode"] = "destroy";
+            e["battleMode"] = d.IsMarch ? "march" : "destroy";
             e["strategy"] = d.StrategyChar.ToString();
             e["residentTotal"] = monsters.Count;
             e["reachableResidents"] = residentsTotal - strandedList.Count;
@@ -1327,7 +1367,12 @@ namespace Day10
         {
             return new Dictionary<string, object>
             {
-                ["battleMode"] = "destroy", ["fixedRate"] = cfg.fixedRate, ["seed"] = cfg.seed,
+                ["battleMode"] = d.IsMarch ? "march" : "destroy", ["fixedRate"] = cfg.fixedRate, ["seed"] = cfg.seed,
+                ["raidFraction"] = d.raidFraction, ["raidHits"] = d.raidHits, ["raidRadius"] = d.raidRadius,
+                ["provokeEnabled"] = d.provokeEnabled, ["angerEnabled"] = d.angerEnabled, ["angerSeconds"] = d.angerSeconds,
+                ["slotSpacing"] = d.slotSpacing, ["maxFountainAttackers"] = d.maxFountainAttackers,
+                ["fountainMaxHp"] = fountainMaxHp > 0 ? fountainMaxHp : cfg.fountainMaxDurability,
+                ["dawnSeconds"] = d.dawnSeconds,
                 ["openingSeconds"] = cfg.openingSeconds, ["waveGapSeconds"] = cfg.waveGapSeconds,
                 ["walkSpeed"] = cfg.walkSpeed, ["windupSeconds"] = cfg.windupSeconds,
                 ["attackInterval"] = cfg.attackInterval, ["attackDamage"] = cfg.attackDamage, ["baseHp"] = cfg.baseHp,

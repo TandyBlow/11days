@@ -68,8 +68,15 @@ namespace Day10
                     int sx = Convert.ToInt32(sc[0]), sy = Convert.ToInt32(sc[1]);
                     if (!L.In(sx, sy)) { wallClipViolations++; continue; }
                     int sf = L.Flat(sx, sy);
-                    var h = L.houses[houseSlotOfBuilding[hidx]];
-                    if (h.entranceFlat != sf || !L.isRoad[sf]) wallClipViolations++;
+                    if (d.IsMarch)
+                    {
+                        if (!L.walkable[sf] || !(L.isRoad[sf] || L.plazaWalk[sf])) wallClipViolations++;
+                    }
+                    else
+                    {
+                        var h = L.houses[houseSlotOfBuilding[hidx]];
+                        if (h.entranceFlat != sf || !L.isRoad[sf]) wallClipViolations++;
+                    }
                 }
             }
             foreach (var m in monsters)
@@ -79,6 +86,7 @@ namespace Day10
         void AnalyzeReservationLeaks()
         {
             reservationLeaks = 0;
+            leakKinds.Clear();
             foreach (int bi in L.attackable)
             {
                 var db = L.buildings[bi];
@@ -87,26 +95,28 @@ namespace Day10
                 {
                     int oid = slotOwner[s];
                     if (oid < 0) continue;
-                    owned++;
-                    if (oid <= 0 || oid > monsters.Count) { reservationLeaks++; continue; }
+                    if (oid <= 0 || oid > monsters.Count) { reservationLeaks++; Inc(leakKinds, "slotBadOwner"); continue; }
                     var m = monsters[oid - 1];
-                    if (!bAlive[bi] || m.resolved || m.targetBuilding != bi || m.targetSlot != s) reservationLeaks++;
+                    if (m.targetBuilding != bi) continue; // shared road cell owned by another building's attacker
+                    owned++;
+                    if (!bAlive[bi] || m.resolved || m.targetSlot != s) { reservationLeaks++; Inc(leakKinds, "slotOwnerMismatch"); }
                 }
                 int expect = 0;
                 foreach (var m in monsters)
                     if (!m.resolved && m.state != "stranded" && m.targetBuilding == bi) expect++;
-                if (owned != expect) reservationLeaks += Math.Abs(owned - expect);
-                if (bReserved[bi] != expect) reservationLeaks++;
-                if ((!bAlive[bi] && bReserved[bi] != 0) || bReserved[bi] < 0) reservationLeaks++;
-                if (bReserved[bi] > db.maxAttackers) reservationLeaks++;
+                if (owned != expect) { reservationLeaks += Math.Abs(owned - expect); Inc(leakKinds, "ownedVsExpect"); }
+                if (bReserved[bi] != expect) { reservationLeaks++; Inc(leakKinds, "bReservedVsExpect"); }
+                if ((!bAlive[bi] && bReserved[bi] != 0) || bReserved[bi] < 0) { reservationLeaks++; Inc(leakKinds, "deadOrNegativeReserved"); }
+                if (bReserved[bi] > db.maxAttackers) { reservationLeaks++; Inc(leakKinds, "overMaxAttackers"); }
             }
             foreach (var m in monsters)
             {
                 if (m.resolved || m.targetBuilding < 0) continue;
-                if (m.targetBuilding >= L.buildings.Count || !bAlive[m.targetBuilding]) { reservationLeaks++; continue; }
-                if (m.targetSlot < 0 || m.targetSlot >= L.W * L.H || slotOwner[m.targetSlot] != m.id) reservationLeaks++;
+                if (m.targetBuilding >= L.buildings.Count || !bAlive[m.targetBuilding]) { reservationLeaks++; Inc(leakKinds, "monsterDeadTarget"); continue; }
+                if (m.targetSlot < 0 || m.targetSlot >= L.W * L.H || slotOwner[m.targetSlot] != m.id) { reservationLeaks++; Inc(leakKinds, "monsterSlotMismatch"); }
             }
         }
+        public Dictionary<string, int> leakKinds = new Dictionary<string, int>();
 
         void AnalyzeProgressGaps()
         {
@@ -208,6 +218,7 @@ namespace Day10
                     ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["cx"] = Ev.Round(ds.cx), ["cy"] = Ev.Round(ds.cy),
                     ["triggers"] = RoundStat(st, "triggers"), ["damage"] = RoundStat(st, "damage"), ["kills"] = RoundStat(st, "kills"),
                     ["rescues"] = RoundStat(st, "rescues"), ["shieldCancels"] = RoundStat(st, "shieldCancels"),
+                    ["slowed"] = RoundStat(st, "slowed"), ["wardSaved"] = RoundStat(st, "wardSaved"),
                     ["rule"] = ds.rule == null ? null : RuleJson(ds.rule)
                 });
             }
@@ -300,7 +311,7 @@ namespace Day10
             }
             var perHouse = new List<object>();
             foreach (var hd in houseInfo) perHouse.Add(hd);
-            int decLamp = 0, decTree = 0, decFlower = 0, decAngel = 0, decPassive = 0;
+            int decLamp = 0, decTree = 0, decFlower = 0, decAngel = 0, decShelter = 0, decBarrier = 0, decPassive = 0;
             int shSupply = 0, shPurify = 0, shHaste = 0, shSlow = 0, shNone = 0;
             var catDeco = new Dictionary<string, double>();
             var catShop = new Dictionary<string, double>();
@@ -308,6 +319,7 @@ namespace Day10
             {
                 if (ds.family == "lamp") decLamp++; else if (ds.family == "tree") decTree++;
                 else if (ds.family == "flowerbed") decFlower++; else if (ds.family == "angel") decAngel++;
+                else if (ds.family == "shelter") decShelter++; else if (ds.family == "barrier") decBarrier++;
                 else decPassive++;
                 AccumulateStats(Stat(ds.buildingIndex), catDeco);
             }
@@ -330,10 +342,12 @@ namespace Day10
                 new Dictionary<string, object>
                 {
                     ["category"] = "装饰", ["buildings"] = decos.Count, ["destroyed"] = 0,
-                    ["lamp"] = decLamp, ["tree"] = decTree, ["flowerbed"] = decFlower, ["angel"] = decAngel, ["passive"] = decPassive,
+                    ["lamp"] = decLamp, ["tree"] = decTree, ["flowerbed"] = decFlower, ["angel"] = decAngel,
+                    ["shelter"] = decShelter, ["barrier"] = decBarrier, ["passive"] = decPassive,
                     ["damage"] = RoundDict(catDeco, "damage"), ["kills"] = RoundDict(catDeco, "kills"),
                     ["rescues"] = RoundDict(catDeco, "rescues"), ["triggers"] = RoundDict(catDeco, "triggers"),
-                    ["shieldCancels"] = RoundDict(catDeco, "shieldCancels")
+                    ["shieldCancels"] = RoundDict(catDeco, "shieldCancels"), ["slowed"] = RoundDict(catDeco, "slowed"),
+                    ["wardSaved"] = RoundDict(catDeco, "wardSaved")
                 },
                 new Dictionary<string, object>
                 {
@@ -370,6 +384,7 @@ namespace Day10
                     ["hastedTargets"] = di.ContainsKey("hastedTargets") ? di["hastedTargets"] : 0,
                     ["slowed"] = di.ContainsKey("slowed") ? di["slowed"] : 0,
                     ["shieldCancels"] = di.ContainsKey("shieldCancels") ? di["shieldCancels"] : 0,
+                    ["wardSaved"] = di.ContainsKey("wardSaved") ? di["wardSaved"] : 0,
                     ["ruleRange"] = RuleRangeOf(di["rule"])
                 });
             }
@@ -394,7 +409,17 @@ namespace Day10
             var s = new Dictionary<string, object>
             {
                 ["schema"] = "day10-summary-a4-1",
-                ["battleMode"] = "destroy",
+                ["battleMode"] = d.IsMarch ? "march" : "destroy",
+                ["fountainHp"] = d.IsMarch ? (object)Ev.Round(Math.Max(0, fountainHp), 3) : null,
+                ["fountainHpMax"] = d.IsMarch ? (object)Ev.Round(fountainMaxHp, 3) : null,
+                ["fountainStage"] = d.IsMarch ? fountainStage : null,
+                ["fountainDestroyed"] = d.IsMarch && fountainDestroyed,
+                ["fountainDamageTaken"] = d.IsMarch ? (object)Ev.Round(fountainDamageTaken, 3) : null,
+                ["dawnSeconds"] = d.IsMarch ? (object)d.dawnSeconds : null,
+                ["fountainAttackersMax"] = maxFountainAttackersSeen,
+                ["provokes"] = provokes, ["angerRaids"] = angerRaids, ["raidStarts"] = raidStarts,
+                ["raidReasons"] = DictIntJson(raidReasons),
+                ["wardedBuildings"] = CountWardedBuildingsAlive(),
                 ["outcome"] = outcome ?? "none", ["ending"] = ending ?? "none",
                 ["endingP1"] = endingP1 ?? "none", ["endingNg"] = endingNg ?? "none",
                 ["rawOutcome"] = rawOutcome ?? "", ["rawEndingP1"] = MapRawEnding(rawOutcome ?? "", false),
@@ -493,7 +518,8 @@ namespace Day10
                 ["stunSeconds"] = r.stunSeconds, ["maxTargets"] = r.maxTargets, ["rescueCount"] = r.rescueCount,
                 ["shieldSeconds"] = r.shieldSeconds, ["slowMult"] = r.slowMult, ["heal"] = r.heal,
                 ["durationSeconds"] = r.durationSeconds, ["intervalScale"] = r.intervalScale,
-                ["requireFountainInRange"] = r.requireFountainInRange, ["family"] = r.family
+                ["requireFountainInRange"] = r.requireFountainInRange, ["family"] = r.family,
+                ["wardMult"] = r.wardMult
             };
         }
 
@@ -540,6 +566,7 @@ namespace Day10
                 },
                 ["stallCounts"] = StringIntDict(stallCounts),
                 ["retargetReasons"] = StringIntDict(retargetReasons),
+                ["leakKinds"] = StringIntDict(leakKinds),
                 ["eventCounts"] = StringIntDict(eventCounts),
                 ["conservation"] = new Dictionary<string, object>
                 {
@@ -644,8 +671,8 @@ namespace Day10
             var baseCfg = new Dictionary<string, object>
             {
                 ["schema"] = Day10Config.Schema,
-                ["mode"] = "destroy",
-                ["battle"] = new Dictionary<string, object> { ["mode"] = "destroy" },
+                ["mode"] = d.IsMarch ? "march" : "destroy",
+                ["battle"] = new Dictionary<string, object> { ["mode"] = d.IsMarch ? "march" : "destroy" },
                 ["destruction"] = DestructionJson(),
                 ["sim"] = new Dictionary<string, object>
                 {
@@ -673,6 +700,7 @@ namespace Day10
                 ["defense"] = new Dictionary<string, object>
                 {
                     ["lamp"] = RuleJson(cfg.lamp), ["tree"] = RuleJson(cfg.tree), ["flowerbed"] = RuleJson(cfg.flowerbed), ["angel"] = RuleJson(cfg.angel),
+                    ["shelter"] = RuleJson(cfg.shelter), ["barrier"] = RuleJson(cfg.barrier),
                     ["caps"] = new Dictionary<string, object>
                     {
                         ["maxSlow"] = cfg.capMaxSlow, ["minHasteIntervalScale"] = cfg.capMinHasteIntervalScale,
@@ -731,7 +759,14 @@ namespace Day10
                 ["plazaWalkable"] = d.plazaWalkable, ["deadlockSeconds"] = d.deadlockSeconds,
                 ["stallSeconds"] = d.stallSeconds, ["endgameDetect"] = d.endgameDetect,
                 ["endgameAutoSpeed"] = d.endgameAutoSpeed, ["endgameCompressGap"] = d.endgameCompressGap,
-                ["emitPaths"] = d.emitPaths, ["ngPlus"] = cfg.endingNgPlus
+                ["emitPaths"] = d.emitPaths, ["ngPlus"] = cfg.endingNgPlus,
+                ["battleMode"] = d.battleMode, ["raidFraction"] = d.raidFraction, ["raidHits"] = d.raidHits,
+                ["provokeHits"] = d.provokeHits, ["raidRadius"] = d.raidRadius, ["raidRetrySeconds"] = d.raidRetrySeconds,
+                ["provokeEnabled"] = d.provokeEnabled, ["provokeFraction"] = d.provokeFraction, ["provokeRadius"] = d.provokeRadius,
+                ["angerEnabled"] = d.angerEnabled, ["angerSeconds"] = d.angerSeconds, ["slotSpacing"] = d.slotSpacing,
+                ["maxFountainAttackers"] = d.maxFountainAttackers, ["reactionMaxSeconds"] = d.reactionMaxSeconds,
+                ["fountainDamage"] = d.fountainDamage, ["openingSpreadCells"] = d.openingSpreadCells,
+                ["dawnSeconds"] = d.dawnSeconds
             };
         }
 
@@ -777,6 +812,7 @@ namespace Day10
                 ["plazaSource"] = L.baseL.plazaSource,
                 ["roads"] = CellsJson(roads), ["plazaWalk"] = CellsJson(plazaWalk), ["plazaGround"] = CellsJson(plazaGround),
                 ["fountainCells"] = CellsJson(fountain),
+                ["fountainSlots"] = CellsJson(new List<int>(L.fountainSlots)),
                 ["sharedComponent"] = L.sharedComp, ["componentCount"] = L.compCount,
                 ["invalidReasons"] = new List<object>(invalidReasons.ConvertAll(x => (object)x)),
                 ["warnings"] = new List<object>(L.warnings.ConvertAll(x => (object)x)),
@@ -791,7 +827,7 @@ namespace Day10
             {
                 ["schema"] = "day10-result-a4-1",
                 ["eventSchema"] = EventSchema,
-                ["battleMode"] = "destroy",
+                ["battleMode"] = d.IsMarch ? "march" : "destroy",
                 ["scenario"] = SnapshotJson(),
                 ["config"] = ConfigJson(),
                 ["layout"] = LayoutJson(),

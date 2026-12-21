@@ -57,6 +57,8 @@ crashlytics-build.properties
 /Locus/workspace-trees/
 /Locus/knowledge/memory/
 *.locus-meta
+_r10work/
+_r10verify/
 
 # --- Claude Code dev workspace (LOCAL ONLY) ---
 docs/

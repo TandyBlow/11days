@@ -55,6 +55,11 @@ namespace Day10
         public List<int> attackable = new List<int>();
         public int[] toTargetDist;
         public int sharedComp = -1;
+        // R10 march: fountain rim attack slots and distance field
+        public int[] fountainSlots = new int[0];
+        public int[] fountainDist;
+        public int[] fountainNearSlot;
+        public int[] fountainFirstStep;
 
         public List<string> invalidReasons = new List<string>();
         public List<string> warnings = new List<string>();
@@ -90,6 +95,7 @@ namespace Day10
             L.BuildBuildings();
             L.BuildHouses();
             L.ComputeToTargetDist();
+            if (L.d.IsMarch) L.BuildFountain();
             L.ValidateStatic();
             return L;
         }
@@ -166,24 +172,187 @@ namespace Day10
                 db.attackable = b.kind == BuildingKind.Residence || b.kind == BuildingKind.Shop || b.kind == BuildingKind.OceanHeart;
                 if (db.attackable)
                 {
-                    db.slots = AdjacentRoadSlots(b);
                     db.maxAttackers = MaxAttackersFor(b.kind);
+                    db.slots = AdjacentRoadSlots(b, db.maxAttackers);
                 }
                 buildings.Add(db);
                 if (db.attackable) attackable.Add(i);
             }
         }
 
-        int[] AdjacentRoadSlots(SnapshotBuilding b)
+        int[] AdjacentRoadSlots(SnapshotBuilding b, int maxAttackers)
         {
             var list = new List<int>();
             var seen = new HashSet<int>();
             // south front, west front, north, east
-            for (int x = b.x; x < b.x + b.w; x++) AddSlot(list, seen, x, b.y - 1);
-            for (int y = b.y; y < b.y + b.h; y++) AddSlot(list, seen, b.x - 1, y);
-            for (int x = b.x; x < b.x + b.w; x++) AddSlot(list, seen, x, b.y + b.h);
-            for (int y = b.y; y < b.y + b.h; y++) AddSlot(list, seen, b.x + b.w, y);
+            AddSideSlots(list, seen, b, 0, maxAttackers);
+            AddSideSlots(list, seen, b, 1, maxAttackers);
+            AddSideSlots(list, seen, b, 2, maxAttackers);
+            AddSideSlots(list, seen, b, 3, maxAttackers);
+            if (maxAttackers > 0 && list.Count > maxAttackers) list = TrimEvenly(list, maxAttackers);
             return list.ToArray();
+        }
+
+        // R10: spaced contact cells along each contiguous road run (one side = a row/column).
+        void AddSideSlots(List<int> list, HashSet<int> seen, SnapshotBuilding b, int side, int maxAttackers)
+        {
+            int len = side == 0 || side == 2 ? b.w : b.h;
+            int runStart = -1;
+            for (int i = 0; i <= len; i++)
+            {
+                int x = 0, y = 0;
+                bool ok = false;
+                if (i < len)
+                {
+                    if (side == 0) { x = b.x + i; y = b.y - 1; }
+                    else if (side == 1) { x = b.x - 1; y = b.y + i; }
+                    else if (side == 2) { x = b.x + i; y = b.y + b.h; }
+                    else { x = b.x + b.w; y = b.y + i; }
+                    ok = In(x, y) && isRoad[Flat(x, y)];
+                }
+                if (ok)
+                {
+                    if (runStart < 0) runStart = i;
+                }
+                else if (runStart >= 0)
+                {
+                    int runLen = i - runStart;
+                    int step = Math.Max(1, d.slotSpacing);
+                    int first = step > 1 ? (step - 1) / 2 : 0;
+                    for (int k = first; k < runLen; k += step)
+                    {
+                        int idx = runStart + k;
+                        int sx = 0, sy = 0;
+                        if (side == 0) { sx = b.x + idx; sy = b.y - 1; }
+                        else if (side == 1) { sx = b.x - 1; sy = b.y + idx; }
+                        else if (side == 2) { sx = b.x + idx; sy = b.y + b.h; }
+                        else { sx = b.x + b.w; sy = b.y + idx; }
+                        AddSlot(list, seen, sx, sy);
+                    }
+                    runStart = -1;
+                }
+            }
+            if (maxAttackers > 0 && list.Count > maxAttackers) { /* trimmed after all sides */ }
+        }
+
+        static List<int> TrimEvenly(List<int> list, int max)
+        {
+            if (max <= 0 || list.Count <= max) return list;
+            var r = new List<int>();
+            if (max == 1) { r.Add(list[list.Count / 2]); return r; }
+            for (int k = 0; k < max; k++)
+            {
+                int idx = (int)Math.Round(k * (list.Count - 1.0) / (max - 1));
+                if (!r.Contains(list[idx])) r.Add(list[idx]);
+            }
+            return r;
+        }
+
+        void BuildFountain()
+        {
+            // only rim cells in the largest walkable component (connected to the town's streets)
+            int[] compCells = new int[compCount];
+            foreach (var h in houses) if (h.entranceFlat >= 0 && comp[h.entranceFlat] >= 0) compCells[comp[h.entranceFlat]] += 100000;
+            for (int i = 0; i < walkable.Length; i++) if (walkable[i] && comp[i] >= 0) compCells[comp[i]]++;
+            int mainComp = -1, bestScore = -1;
+            for (int c = 0; c < compCount; c++) if (compCells[c] > bestScore) { bestScore = compCells[c]; mainComp = c; }
+            var rim = new List<int>();
+            var seen = new HashSet<int>();
+            for (int y = Math.Max(0, snap.fy - 1); y <= Math.Min(H - 1, snap.fy + snap.fh); y++)
+                for (int x = Math.Max(0, snap.fx - 1); x <= Math.Min(W - 1, snap.fx + snap.fw); x++)
+                {
+                    int f = Flat(x, y);
+                    if (isFountain[f] || !walkable[f] || comp[f] != mainComp) continue;
+                    bool adj = false;
+                    for (int k = 0; k < 4 && !adj; k++)
+                    {
+                        int nx = x + dirX[k], ny = y + dirY[k];
+                        if (In(nx, ny) && isFountain[Flat(nx, ny)]) adj = true;
+                    }
+                    if (!adj) continue;
+                    if (seen.Add(f)) rim.Add(f);
+                }
+            // deterministic spacing around the rim; fill up to capacity from the same component
+            var spaced = new List<int>();
+            int step = Math.Max(1, d.slotSpacing);
+            int first = step > 1 ? (step - 1) / 2 : 0;
+            int cap = d.maxFountainAttackers > 0 ? d.maxFountainAttackers : rim.Count;
+            for (int i = first; i < rim.Count && spaced.Count < cap; i += step) spaced.Add(rim[i]);
+            for (int i = 0; i < rim.Count && spaced.Count < Math.Min(cap, rim.Count); i++)
+                if (!spaced.Contains(rim[i])) spaced.Add(rim[i]);
+            if (spaced.Count == 0)
+            {
+                // narrow plaza: fall back to all walkable fountain-adjacent cells
+                for (int y = Math.Max(0, snap.fy - 1); y <= Math.Min(H - 1, snap.fy + snap.fh); y++)
+                    for (int x = Math.Max(0, snap.fx - 1); x <= Math.Min(W - 1, snap.fx + snap.fw); x++)
+                    {
+                        int f = Flat(x, y);
+                        if (isFountain[f] || !walkable[f]) continue;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int nx = x + dirX[k], ny = y + dirY[k];
+                            if (In(nx, ny) && isFountain[Flat(nx, ny)]) { spaced.Add(f); break; }
+                        }
+                        if (d.maxFountainAttackers > 0 && spaced.Count >= d.maxFountainAttackers) break;
+                    }
+            }
+            spaced.Sort();
+            fountainSlots = spaced.ToArray();
+            EnsureFountain();
+        }
+
+        public void EnsureFountain()
+        {
+            if (fountainDist != null) return;
+            int n = W * H;
+            fountainDist = new int[n];
+            fountainNearSlot = new int[n];
+            fountainFirstStep = new int[n];
+            for (int i = 0; i < n; i++) { fountainDist[i] = -1; fountainNearSlot[i] = -1; fountainFirstStep[i] = -1; }
+            var q = new Queue<int>();
+            foreach (int s in fountainSlots)
+            {
+                if (fountainDist[s] >= 0) continue;
+                fountainDist[s] = 0; fountainNearSlot[s] = s; q.Enqueue(s);
+            }
+            while (q.Count > 0)
+            {
+                int cur = q.Dequeue();
+                int x = X(cur), y = Y(cur);
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = x + dirX[k], ny = y + dirY[k];
+                    if (!In(nx, ny)) continue;
+                    int j = Flat(nx, ny);
+                    if (!walkable[j] || fountainDist[j] >= 0) continue;
+                    fountainDist[j] = fountainDist[cur] + 1;
+                    fountainNearSlot[j] = fountainNearSlot[cur];
+                    fountainFirstStep[j] = cur;
+                    q.Enqueue(j);
+                }
+            }
+        }
+
+        public List<int> FountainPath(int from, int slotCell)
+        {
+            if (!InFlat(from) || !InFlat(slotCell) || !walkable[from] || !walkable[slotCell]) return null;
+            if (from == slotCell) return new List<int> { from };
+            EnsureFountain();
+            if (fountainNearSlot[from] == slotCell)
+            {
+                var follow = new List<int>();
+                int cur = from;
+                follow.Add(cur);
+                int guard = 0;
+                while (cur != slotCell && guard++ < 4096)
+                {
+                    int next = fountainFirstStep[cur];
+                    if (next < 0) return null;
+                    follow.Add(next); cur = next;
+                }
+                if (cur == slotCell) return follow;
+            }
+            return PathToSlot(from, slotCell);
         }
 
         void AddSlot(List<int> list, HashSet<int> seen, int x, int y)

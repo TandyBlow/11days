@@ -40,16 +40,38 @@ public class R7Day10EditTests
         return new R7BattleSummary(sim.summary);
     }
 
+    static int CountEvents(DestroySimulation sim, params string[] types)
+    {
+        int n = 0;
+        foreach (var e in sim.events)
+        {
+            string ty = Json.Str(e, "type", "");
+            foreach (string t in types) if (ty == t) { n++; break; }
+        }
+        return n;
+    }
+
     [Test]
-    public void ConfigDefaultsToA4DestroyAndPlaythroughFlag()
+    public void ConfigDefaultsToMarchAndPlaythroughFlag()
     {
         Day10Config c1 = R7Day10Mode.BuildConfig(false);
         Day10Config c2 = R7Day10Mode.BuildConfig(true);
         Assert.AreEqual("a4_destroy", c1.endingScheme);
-        Assert.AreEqual("destroy", c1.battleMode);
+        Assert.AreEqual("march", c1.battleMode);
         Assert.IsNotNull(c1.destruction);
+        Assert.AreEqual("march", c1.destruction.battleMode);
+        Assert.IsTrue(c1.destruction.IsMarch);
         Assert.AreEqual("B", c1.destruction.StrategyChar.ToString());
-        Assert.AreEqual(600.0, c1.maxDurationSeconds, 1e-9);
+        Assert.AreEqual(300.0, c1.maxDurationSeconds, 1e-9);
+        Assert.AreEqual(105.0, c1.destruction.dawnSeconds, 1e-9);
+        Assert.AreEqual(200.0, c1.fountainMaxDurability, 1e-9);
+        Assert.AreEqual(6, c1.destruction.maxFountainAttackers);
+        Assert.AreEqual(2, c1.destruction.slotSpacing);
+        Assert.AreEqual(0.25, c1.destruction.raidFraction, 1e-9);
+        Assert.IsTrue(c1.destruction.provokeEnabled);
+        Assert.IsTrue(c1.destruction.angerEnabled);
+        Assert.AreEqual(0.65, c1.shelter.wardMult, 1e-9);
+        Assert.AreEqual(0.7, c1.barrier.slowMult, 1e-9);
         Assert.IsFalse(c1.endingNgPlus);
         Assert.IsTrue(c2.endingNgPlus);
         Assert.AreEqual(20261217, c1.seed);
@@ -108,83 +130,140 @@ public class R7Day10EditTests
     }
 
     [Test]
-    public void FormalFull9SplitRoadLayoutIsAcceptedAndReachesOutcome()
+    public void R10OpeningPreparedWithoutDamageAndBattleOriginZero()
     {
-        Snapshot snap = Load("formal_natural_full9");
+        Snapshot snap = Load("formal_natural_management");
         Day10Config cfg = Cfg(1000, false);
-        DestroyLayout L = DestroyLayout.Build(snap, cfg);
-        Assert.AreEqual(2, L.compCount, "full9 must keep its two walkable road components");
-        Assert.IsTrue(L.IsValid, "split road network must not invalidate a legal free-layout town");
-        Assert.AreEqual(-1, L.sharedComp);
-        Assert.IsTrue(L.warnings.Contains("split_road_network:stall,harbor_hut,garden_cabin,stall,bakery,grocery,fish_shop"));
-        Assert.AreEqual(7, L.attackable.Count);
-        int roadCells = 0;
-        foreach (SnapshotBuilding b in snap.buildings) if (b.kind == BuildingKind.Road) roadCells += b.w * b.h;
-        Assert.AreEqual(104, roadCells, "player town road cells must stay untouched");
-
-        R7BattleSummary s = Run("formal_natural_full9", cfg, out DestroySimulation sim);
-        Assert.IsFalse(sim.invalidLayout);
-        Assert.IsFalse(s.invalid);
-        Assert.AreEqual("normal", s.rawOutcome);
-        Assert.AreEqual("good", s.ending);
-        Assert.AreEqual("victory", s.outcome);
-        Assert.AreEqual("all_residents_resolved", s.outcomeReason);
-        Assert.AreEqual(7, s.buildingsTotal);
-        Assert.AreEqual(3, s.buildingsDestroyed);
-        Assert.AreEqual(4, s.buildingsSurvived);
-        Assert.AreEqual(16, s.residentsTotal);
-        Assert.AreEqual(0, s.rescued);
-        Assert.IsTrue(s.conservationOk, "resolved + stranded must equal total residents");
-        Assert.AreEqual(16, s.dissipated + s.strandedResidents);
-        Assert.Greater(s.strandedResidents, 0);
-        Assert.Greater(s.strandedDuringBattle, 0);
-        Assert.AreEqual(0, s.stuck);
-        Assert.AreEqual(0, Json.Int(sim.summary, "wallClipViolations", -1));
-        Assert.AreEqual(0, Json.Int(sim.summary, "reservationLeaks", -1));
-        Assert.Greater(s.attacksLanded, 0);
-        Assert.Less(s.durationSeconds, cfg.maxDurationSeconds);
-        int hits = 0, stages = 0, destroyed = 0, strandedEvents = 0;
-        foreach (var e in sim.events)
+        cfg.kiraHolyFireEnabled = cfg.kiraAutoCast = false;
+        var sim = new DestroySimulation(snap, cfg);
+        Assert.IsTrue(sim.marchPrepared, "march opening must be prepared in constructor");
+        Assert.IsFalse(sim.battleStarted, "battle must not start before handover");
+        Assert.AreEqual(0.0, sim.now, 1e-9);
+        Assert.AreEqual(200.0, sim.fountainHp, 1e-9);
+        Assert.AreEqual(0, CountEvents(sim, "building_hit", "building_destroyed", "fountain_hit"));
+        Assert.Greater(sim.waves.Length, 0);
+        WavePlan w0 = sim.waves[0];
+        Assert.Greater(w0.spawned, 0);
+        Assert.AreEqual(w0.spawned, sim.monsters.FindAll(m => m.spawned && m.prebattle).Count);
+        foreach (var m in sim.monsters)
         {
-            string ty = Json.Str(e, "type", "");
-            if (ty == "building_hit") hits++;
-            else if (ty == "building_damage_stage") stages++;
-            else if (ty == "building_destroyed") destroyed++;
-            else if (ty == "stranded") strandedEvents++;
+            if (!m.spawned) continue;
+            Assert.IsTrue(m.prebattle && m.state == "idle" && !m.moving, "staged resident must wait idle on real street");
+            Assert.GreaterOrEqual(m.cell, 0);
+            Assert.IsTrue(sim.L.isRoad[m.cell], "staged resident must stand on road cell");
+            Assert.GreaterOrEqual(m.reactAt, 0.0);
+            Assert.LessOrEqual(m.reactAt, cfg.destruction.reactionMaxSeconds + 1e-9);
+            Assert.IsTrue(m.role == "march" || m.role == "raider");
         }
-        Assert.Greater(hits, 0);
-        Assert.Greater(stages, 0);
-        Assert.AreEqual(3, destroyed);
-        Assert.Greater(strandedEvents, 0);
+        int before = sim.events.Count;
+        sim.BeginBattle();
+        Assert.IsTrue(sim.battleStarted);
+        Assert.AreEqual(0.0, sim.now, 1e-9);
+        Assert.AreEqual(0, CountEvents(sim, "building_hit", "building_destroyed", "fountain_hit"));
+        int spawns = 0;
+        for (int i = before; i < sim.events.Count; i++)
+        {
+            var e = sim.events[i];
+            string ty = Json.Str(e, "type", "");
+            if (ty == "start") Assert.AreEqual("march", Json.Str(e, "battleMode", ""));
+            if (ty == "spawn") spawns++;
+        }
+        Assert.AreEqual(w0.spawned, spawns, "begin battle must emit one spawn per staged resident");
+        int startCount = 0;
+        for (int i = 0; i < sim.events.Count; i++) if (Json.Str(sim.events[i], "type", "") == "start") startCount++;
+        Assert.AreEqual(1, startCount);
+        for (int i = 0; i < 60 && !sim.ended; i++) sim.AdvanceOneTick();
+        Assert.AreEqual(0, CountEvents(sim, "building_hit", "building_destroyed", "fountain_hit"), "no damage in first second after handover");
     }
 
     [Test]
-    public void FormalFixturesRunValidDestroyBattlesWithConservation()
+    public void R10FormalFixturesRunValidMarchBattlesWithConservation()
     {
         foreach (string name in FormalFixtures)
         {
-            R7BattleSummary s = Run(name, Cfg(1000, false), out DestroySimulation sim);
+            Day10Config cfg = Cfg(1000, false);
+            cfg.kiraHolyFireEnabled = cfg.kiraAutoCast = false;
+            R7BattleSummary s = Run(name, cfg, out DestroySimulation sim);
             Assert.IsTrue(sim.ended, name);
             Assert.IsFalse(sim.invalidLayout, name + " invalid=" + string.Join(";", sim.invalidReasons.ToArray()));
             Assert.IsFalse(s.invalid, name);
-            Assert.IsTrue(s.rawOutcome == "bad" || s.rawOutcome == "normal" || s.rawOutcome == "true",
+            Assert.IsTrue(s.rawOutcome == "bad" || s.rawOutcome == "normal" || s.rawOutcome == "true" || s.rawOutcome == "stalled",
                 name + " rawOutcome=" + s.rawOutcome + " reason=" + s.outcomeReason);
-            Assert.IsTrue(s.ending == "bad" || s.ending == "good" || s.ending == "true", name + " ending=" + s.ending);
-            Assert.IsTrue(s.outcome == "defeat" || s.outcome == "victory", name + " outcome=" + s.outcome);
             Assert.IsTrue(s.conservationOk, name + " conservation failed");
             Assert.AreEqual(0, s.stuck, name + " stuck=" + s.stuck);
             Assert.AreEqual(0, Json.Int(sim.summary, "wallClipViolations", -1), name);
             Assert.AreEqual(0, Json.Int(sim.summary, "reservationLeaks", -1), name);
             Assert.LessOrEqual(s.durationSeconds, sim.cfg.maxDurationSeconds + 1e-6, name);
             Assert.IsTrue(s.rescued + s.dissipated + s.strandedResidents <= s.residentsTotal, name);
+            Assert.AreEqual(200.0, Json.Num(sim.summary, "fountainHpMax", 0), 1e-9, name);
+            Assert.Greater(s.residentsTotal, 0, name);
+            if (s.rawOutcome == "normal" || s.rawOutcome == "true")
+                Assert.AreEqual(105.0, s.durationSeconds, 1e-6, name + " dawn survival ends at dawn");
+            if (s.rawOutcome == "bad")
+            {
+                Assert.AreEqual("defeat", s.outcome, name);
+                Assert.AreEqual("bad", s.ending, name);
+            }
         }
-        R7BattleSummary full = Run("formal_natural_full9", Cfg(1000, false), out _);
+        Day10Config cfgF = Cfg(1000, false);
+        cfgF.kiraHolyFireEnabled = cfgF.kiraAutoCast = false;
+        R7BattleSummary full = Run("formal_natural_full9", cfgF, out DestroySimulation fullSim);
         Assert.AreEqual("normal", full.rawOutcome);
-        Assert.AreEqual(3, full.buildingsDestroyed);
+        Assert.AreEqual("victory", full.outcome);
+        Assert.AreEqual("good", full.ending);
+        Assert.GreaterOrEqual(CountEvents(fullSim, "fountain_slot", "fountain_windup", "building_hit"), 1);
     }
 
     [Test]
-    public void EdgeTestSnapshotsClassifyOutcomesAndEndings()
+    public void R10SlotsFountainAndDeterminism()
+    {
+        Snapshot snap = Load("formal_natural_management");
+        Day10Config cfg = Cfg(1000, false);
+        DestroyLayout L = DestroyLayout.Build(snap, cfg);
+        Assert.IsTrue(L.IsValid);
+        Assert.Greater(L.fountainSlots.Length, 0);
+        Assert.LessOrEqual(L.fountainSlots.Length, cfg.destruction.maxFountainAttackers);
+        foreach (int bi in L.attackable)
+        {
+            var db = L.buildings[bi];
+            Assert.LessOrEqual(db.slots.Length, db.maxAttackers);
+            for (int i = 0; i < db.slots.Length; i++)
+                for (int j = i + 1; j < db.slots.Length; j++)
+                {
+                    int ax = L.X(db.slots[i]), ay = L.Y(db.slots[i]), bx = L.X(db.slots[j]), by = L.Y(db.slots[j]);
+                    Assert.GreaterOrEqual(Mathf.Abs(ax - bx) + Mathf.Abs(ay - by), cfg.destruction.slotSpacing,
+                        "same building attack slots must keep spacing");
+                }
+        }
+        foreach (int s in L.fountainSlots)
+        {
+            bool adjacent = false;
+            int fx0 = L.X(s), fy0 = L.Y(s);
+            for (int k = 0; k < 4; k++)
+            {
+                int nx = fx0 + L.dirX[k], ny = fy0 + L.dirY[k];
+                if (L.In(nx, ny) && snap.fx <= nx && nx < snap.fx + snap.fw && snap.fy <= ny && ny < snap.fy + snap.fh) adjacent = true;
+            }
+            Assert.IsTrue(adjacent, "fountain slot must be on the fountain rim");
+        }
+
+        Day10Config c1 = Cfg(4242, false);
+        c1.kiraHolyFireEnabled = c1.kiraAutoCast = false;
+        var a1 = new DestroySimulation(snap, c1);
+        a1.Run(); a1.FinalizeResult();
+        Day10Config c2 = Cfg(4242, false);
+        c2.kiraHolyFireEnabled = c2.kiraAutoCast = false;
+        var a2 = new DestroySimulation(snap, c2);
+        a2.Run(); a2.FinalizeResult();
+        Assert.AreEqual(a1.ResultJsonString(false), a2.ResultJsonString(false));
+        Assert.Greater(CountEvents(a1, "fountain_windup", "building_hit"), 0);
+        int raiders = Json.Int(a1.summary, "raidStarts", 0);
+        int provokes = Json.Int(a1.summary, "provokes", 0);
+        Assert.Greater(raiders + provokes, 0, "hybrid scheme must exercise raid / provoke");
+    }
+
+    [Test]
+    public void R10EdgeSnapshotsClassifyOutcomesAndEndings()
     {
         R7BattleSummary empty = Run("test_empty_zero_pop", Cfg(1000), out DestroySimulation eSim);
         Assert.AreEqual("invalid", eSim.outcome);
@@ -201,30 +280,34 @@ public class R7Day10EditTests
 
         R7BattleSummary entry = Run("test_entry_blocked", Cfg(1000), out DestroySimulation enSim);
         Assert.IsFalse(enSim.invalidLayout);
-        Assert.AreEqual("normal", entry.rawOutcome);
-        Assert.AreEqual("victory", entry.outcome);
-        Assert.AreEqual("good", entry.ending);
-        Assert.GreaterOrEqual(enSim.blockedHousesInfo.Count, 1, "blocked house residents must be stranded, not invalidate the town");
+        Assert.IsTrue(enSim.ended);
         Assert.Greater(entry.strandedResidents, 0);
+        Assert.GreaterOrEqual(enSim.blockedHousesInfo.Count, 1, "blocked house residents must be stranded, not invalidate the town");
+        Assert.IsTrue(entry.outcome == "stalled" || entry.outcome == "victory", "entry outcome=" + entry.outcome + " reason=" + entry.outcomeReason);
+        Assert.IsTrue(entry.conservationOk);
 
-        R7BattleSummary zero = Run("test_zero_defense", Cfg(1000), out _);
-        Assert.AreEqual("bad", zero.rawOutcome);
-        Assert.AreEqual("defeat", zero.outcome);
-        Assert.AreEqual("bad", zero.ending);
+        R7BattleSummary zero = Run("test_zero_defense", Cfg(1000), out DestroySimulation zSim);
+        Assert.IsTrue(zSim.ended);
+        Assert.AreEqual(zSim.fountainDestroyed ? "bad" : "normal", zero.rawOutcome);
+        Assert.IsTrue(zero.conservationOk);
 
-        R7BattleSummary heartNg = Run("test_ngplus_heart_management", Cfg(1000, true), out DestroySimulation hSim);
+        Day10Config ngCfg = Cfg(1000, true);
+        ngCfg.kiraHolyFireEnabled = ngCfg.kiraAutoCast = true;
+        R7BattleSummary heartNg = Run("test_ngplus_heart_management", ngCfg, out DestroySimulation hSim);
         Assert.AreEqual("true", heartNg.rawOutcome);
         Assert.AreEqual("true", heartNg.rawEnding);
         Assert.AreEqual("victory", heartNg.outcome);
         Assert.AreEqual("true", heartNg.ending);
         Assert.IsTrue(hSim.heartBuilt && !hSim.heartDestroyed);
-        R7BattleSummary heartP1 = Run("test_ngplus_heart_management", Cfg(1000, false), out DestroySimulation hSim1);
+        Day10Config p1Cfg = Cfg(1000, false);
+        p1Cfg.kiraHolyFireEnabled = p1Cfg.kiraAutoCast = false;
+        R7BattleSummary heartP1 = Run("test_ngplus_heart_management", p1Cfg, out DestroySimulation hSim1);
         Assert.AreEqual("normal", heartP1.rawOutcome);
         Assert.AreEqual("good", heartP1.ending);
-        Assert.AreEqual(heartNg.buildingsDestroyed, heartP1.buildingsDestroyed);
-        Assert.AreEqual(heartNg.durationSeconds, heartP1.durationSeconds, 1e-9);
+        Assert.AreEqual("victory", heartP1.outcome);
 
-        Day10Config shortCfg = Cfg(1000);
+        Day10Config shortCfg = Cfg(1000, false);
+        shortCfg.kiraHolyFireEnabled = shortCfg.kiraAutoCast = false;
         shortCfg.maxDurationSeconds = 5.0;
         R7BattleSummary to = Run("formal_natural_full9", shortCfg, out DestroySimulation tSim);
         Assert.AreEqual("timeout", to.rawOutcome);
@@ -237,18 +320,20 @@ public class R7Day10EditTests
     public void ChunkedAdvanceMatchesSingleRunOnFull9()
     {
         const int seed = 1000;
-        DestroySimulation a = new DestroySimulation(Load("formal_natural_full9"), Cfg(seed, false));
+        Day10Config cfgA = Cfg(seed, false);
+        cfgA.kiraHolyFireEnabled = cfgA.kiraAutoCast = false;
+        DestroySimulation a = new DestroySimulation(Load("formal_natural_full9"), cfgA);
         a.Run();
         a.FinalizeResult();
         string ha = a.ResultJsonString(false);
         R7BattleSummary sa = new R7BattleSummary(a.summary);
         Assert.AreEqual("normal", sa.rawOutcome);
-        Assert.AreEqual(3, sa.buildingsDestroyed);
-        Assert.AreEqual(4, sa.buildingsSurvived);
-        Assert.AreEqual(16, sa.residentsTotal);
-        Assert.Greater(sa.strandedResidents, 0);
+        Assert.IsTrue(sa.conservationOk);
 
-        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), Cfg(seed, false));
+        Day10Config cfgB = Cfg(seed, false);
+        cfgB.kiraHolyFireEnabled = cfgB.kiraAutoCast = false;
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), cfgB);
+        b.BeginBattle();
         int[] chunks = { 1, 2, 7, 3, 50, 1, 777, 13 };
         int ci = 0;
         while (!b.ended && ci < 200000)
@@ -267,11 +352,15 @@ public class R7Day10EditTests
     [Test]
     public void SameSeedIsReproducible()
     {
-        DestroySimulation a1 = new DestroySimulation(Load("formal_natural_full9"), Cfg(4242));
+        Day10Config c1 = Cfg(4242, false), c2 = Cfg(4242, false), c3 = Cfg(4243, false);
+        c1.kiraHolyFireEnabled = c1.kiraAutoCast = false;
+        c2.kiraHolyFireEnabled = c2.kiraAutoCast = false;
+        c3.kiraHolyFireEnabled = c3.kiraAutoCast = false;
+        DestroySimulation a1 = new DestroySimulation(Load("formal_natural_full9"), c1);
         a1.Run(); a1.FinalizeResult();
-        DestroySimulation a2 = new DestroySimulation(Load("formal_natural_full9"), Cfg(4242));
+        DestroySimulation a2 = new DestroySimulation(Load("formal_natural_full9"), c2);
         a2.Run(); a2.FinalizeResult();
-        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), Cfg(4243));
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), c3);
         b.Run(); b.FinalizeResult();
         Assert.AreEqual(a1.ResultJsonString(false), a2.ResultJsonString(false));
         Assert.AreEqual(Json.Str(a1.summary, "outcome", ""), Json.Str(b.summary, "outcome", ""));
@@ -313,7 +402,7 @@ public class R7Day10EditTests
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
             Assert.IsTrue(lib.AssetsPresent, lib.Note);
-            Assert.AreEqual(51, lib.Buildings.Count);
+            Assert.AreEqual(52, lib.Buildings.Count);
             Assert.AreEqual(57, lib.StateMap.Count);
             Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0));
             Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 1));
@@ -329,6 +418,10 @@ public class R7Day10EditTests
             Assert.AreEqual(0.041667f, cafe.pivotY, 0.0001f);
             Assert.AreEqual(4, cafe.sizeW);
             Assert.AreEqual(4, cafe.sizeH);
+            Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "damaged", "SE"), "courtyard house damaged SE");
+            Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "damaged", "SW"), "courtyard house damaged SW");
+            Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "critical", "SE"), "courtyard house critical SE");
+            Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "critical", "SW"), "courtyard house critical SW");
             string stableStall = R7BuildingArtLibrary.StableSkinForBase("stall", 0);
             Assert.IsTrue(stableStall == "r60_fish_stall" || stableStall == "r60_flower_cart" || stableStall == "r60_lemonade_cart" || stableStall == "r60_vegetable_stall", stableStall);
             Assert.IsNull(R7BuildingArtLibrary.StableSkinForBase("no_base", 0));

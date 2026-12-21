@@ -107,6 +107,7 @@ namespace Day10R7
                 debug = gameObject.AddComponent<R7DebugOverlay>();
                 debug.Initialize(this, snap, sim);
             }
+            if (!openingRequested) StartMarchBattle();
             DrainEvents();
             initMs = (float)swInit.Elapsed.TotalMilliseconds;
             initialized = true;
@@ -122,6 +123,14 @@ namespace Day10R7
         }
 
         bool OpeningActive => opening != null && opening.Active;
+
+        // R10: formal battle origin; idempotent, drains staged resident spawn events.
+        public void StartMarchBattle()
+        {
+            if (sim == null || !sim.d.IsMarch || sim.battleStarted) return;
+            sim.BeginBattle();
+            DrainEvents();
+        }
 
         // R7.2 black-screen prewarm: advances only the real spawn lead-in and stops before any damage.
         public int AdvanceSimForOpening(double targetNow, out int spawnedWave1, out int damageEvents)
@@ -312,7 +321,17 @@ namespace Day10R7
             report = new Dictionary<string, object>
             {
                 ["schema"] = "r7-unity-battle-report-2",
-                ["battleMode"] = "destroy",
+                ["battleMode"] = sim != null && sim.d != null && sim.d.IsMarch ? "march" : "destroy",
+                ["fountainHp"] = sim != null ? Math.Round(sim.fountainHp, 2) : 0.0,
+                ["fountainMaxHp"] = sim != null ? Math.Round(sim.fountainMaxHp, 2) : 0.0,
+                ["fountainStage"] = sim != null ? sim.fountainStage : "",
+                ["fountainDestroyed"] = sim != null && sim.fountainDestroyed,
+                ["fountainAttackersMax"] = sim != null ? sim.maxFountainAttackersSeen : 0,
+                ["provokes"] = sim != null ? sim.provokes : 0,
+                ["angerRaids"] = sim != null ? sim.angerRaids : 0,
+                ["raidStarts"] = sim != null ? sim.raidStarts : 0,
+                ["wardedBuildings"] = WardedAlive(sim),
+                ["dawnSeconds"] = sim != null && sim.d != null ? sim.d.dawnSeconds : 0.0,
                 ["snapshot_id"] = snapshotSourceId,
                 ["snapshot_descriptor"] = snapshotDescriptor,
                 ["seed"] = cfg.seed,
@@ -405,6 +424,15 @@ namespace Day10R7
                 },
                 ["snapshot_stats"] = snapshotStats
             };
+        }
+
+        static int WardedAlive(D10.DestroySimulation s)
+        {
+            if (s == null || s.bWardMult == null || s.bAlive == null) return 0;
+            int n = 0;
+            int len = Mathf.Min(s.bWardMult.Length, s.bAlive.Length);
+            for (int i = 0; i < len; i++) if (s.bAlive[i] && s.bWardMult[i] < 0.999) n++;
+            return n;
         }
 
         static double MemoryMb()

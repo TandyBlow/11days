@@ -195,6 +195,17 @@ namespace Day10
             SetupMonstersAndWaves();
             SetupDefenses();
             BuildCoverageGrid();
+            if (immediateInvalid && d.IsMarch)
+            {
+                PrepareOpening();
+                End("invalid", invalidReasons.Count > 0 ? invalidReasons[0] : L.PrimaryInvalidReason);
+                return;
+            }
+            if (d.IsMarch)
+            {
+                PrepareOpening();
+                return;
+            }
             EmitEvent(MakeStartEvent());
             EmitSample();
             nextSampleAt = cfg.sampleInterval;
@@ -487,6 +498,18 @@ namespace Day10
             int total = reachList.Count;
             int wc = total >= cfg.wave3Min ? 3 : (total >= cfg.wave2Min ? 2 : (total > 0 ? 1 : 0));
             var plans = new List<WavePlan>();
+            if (d.IsMarch)
+            {
+                AssignWavesPerHouse(byHouse, plans);
+                waves = plans.ToArray();
+                houseOrder.Clear();
+                for (int hi = 0; hi < L.houses.Count; hi++)
+                {
+                    int bi = L.houses[hi].buildingIndex;
+                    if (housePopInitial[bi] > 0) houseOrder.Add(bi);
+                }
+                return;
+            }
             if (wc > 0)
             {
                 double[] weights = wc == 3 ? cfg.weights3 : (wc == 2 ? cfg.weights2 : new[] { 1.0 });
@@ -565,6 +588,8 @@ namespace Day10
             m.hat = hats[(int)(HashU(seed, 4) % (uint)hats.Length)];
             m.maxHp = cfg.baseHp;
             m.hp = cfg.baseHp;
+            m.speedScale = 0.85 + 0.30 * Hash01(seed, 5);
+            m.prepScale = 0.8 + 0.4 * Hash01(seed, 6);
             return m;
         }
 
@@ -578,7 +603,8 @@ namespace Day10
                 var b = snap.buildings[i];
                 if (b.kind == BuildingKind.Decoration)
                 {
-                    string fam = DefCatalog.DecorationFamily(string.IsNullOrEmpty(b.defId) ? b.baseId : b.defId, string.IsNullOrEmpty(b.family) ? null : b.family);
+                    string famOverride = string.IsNullOrEmpty(b.family) || b.family == "passive" ? null : b.family;
+                    string fam = DefCatalog.DecorationFamily(string.IsNullOrEmpty(b.defId) ? b.baseId : b.defId, famOverride);
                     DefenseRule rule = RuleForDecoration(fam);
                     bool active = rule != null && rule.enabled;
                     if (active && cfg.capMaxActivePerFamily > 0)
@@ -592,7 +618,7 @@ namespace Day10
                         styleId = string.IsNullOrEmpty(b.styleId) ? b.defId : b.styleId,
                         family = fam, rule = rule, active = active,
                         cx = b.x + b.w * 0.5, cy = b.y + b.h * 0.5,
-                        nextFireAt = cfg.openingSeconds
+                        nextFireAt = d.IsMarch ? 3.0 : cfg.openingSeconds
                     };
                     decos.Add(dstate);
                     decoStatByBuilding[i] = decos.Count - 1;
@@ -623,6 +649,8 @@ namespace Day10
                 case "tree": return cfg.tree;
                 case "flowerbed": return cfg.flowerbed;
                 case "angel": return cfg.angel;
+                case "shelter": return cfg.shelter;
+                case "barrier": return cfg.barrier;
                 default: return cfg.passive;
             }
         }
@@ -665,6 +693,7 @@ namespace Day10
                         if (control) cellControl[f] = 1;
                     }
             }
+            BuildWardGrid();
         }
 
         // ---------------- helpers ----------------
@@ -741,12 +770,14 @@ namespace Day10
         public void AdvanceOneTick()
         {
             if (ended) return;
+            if (d.IsMarch && !battleStarted) return;
             Tick();
             tick++;
         }
 
         public void RunToEnd()
         {
+            if (d.IsMarch && !battleStarted && !ended) BeginBattle();
             if (ended) { FinalizeResult(); return; }
             long cap = (long)Math.Ceiling(cfg.maxDurationSeconds * cfg.fixedRate) + 5;
             while (!ended && tick < cap) AdvanceOneTick();
@@ -778,6 +809,36 @@ namespace Day10
             s["buildingsAlive"] = CountBuildingsAlive();
             s["buildingsTotal"] = buildingsTotalAttackable;
             s["kira"] = kiraState;
+            if (d.IsMarch)
+            {
+                int raiders = 0, marching = 0, raiding = 0, fountainWait = 0, zoneRoad = 0, zonePlaza = 0, nearFountain = 0;
+                var perCell = new Dictionary<int, int>();
+                int maxAtCell = 0;
+                double fcx = FountainCX, fcy = FountainCY;
+                foreach (var m in monsters)
+                {
+                    if (m.resolved || m.state == "stranded" || !m.spawned) continue;
+                    if (m.role == "raider") raiders++;
+                    if (m.state == "fountain") { }
+                    else if (m.targetBuilding >= 0) raiding++;
+                    else if (m.fountainSlot >= 0) marching++;
+                    else fountainWait++;
+                    double x, y;
+                    PosOf(m, now, out x, out y);
+                    int cellKey = (int)Math.Floor(y) * L.W + (int)Math.Floor(x);
+                    int cc; perCell.TryGetValue(cellKey, out cc); cc++; perCell[cellKey] = cc;
+                    if (cc > maxAtCell) maxAtCell = cc;
+                    if (L.isRoad[cellKey]) zoneRoad++; else zonePlaza++;
+                    double dx = x - fcx, dy = y - fcy;
+                    if (dx * dx + dy * dy <= 36.0) nearFountain++;
+                }
+                s["fountainHp"] = Ev.Round(Math.Max(0, fountainHp), 3);
+                s["fountainStage"] = fountainStage;
+                s["fountainAttackers"] = fountainAttackers;
+                s["raiders"] = raiders; s["raiding"] = raiding; s["marching"] = marching; s["fountainWait"] = fountainWait;
+                s["zoneRoad"] = zoneRoad; s["zonePlaza"] = zonePlaza; s["nearFountain"] = nearFountain; s["maxAtCell"] = maxAtCell;
+                s["warded"] = CountWardedBuildingsAlive();
+            }
             s["ended"] = ended;
             if (ended) s["outcome"] = outcome;
             samples.Add(s);
@@ -827,6 +888,14 @@ namespace Day10
         {
             int n = 0;
             foreach (int bi in L.attackable) if (bAlive[bi]) n++;
+            return n;
+        }
+
+        int CountWardedBuildingsAlive()
+        {
+            int n = 0;
+            if (bWardMult == null) return 0;
+            foreach (int bi in L.attackable) if (bAlive[bi] && bWardMult[bi] < 1.0 - EPS) n++;
             return n;
         }
 
