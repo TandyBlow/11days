@@ -864,8 +864,16 @@ namespace MobileUIR5
             gm.RequestEnterBuildMode(data);
             if (bm.InBuildMode && bm.SelectedBuilding == data)
             {
-                Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-                bm.ExternalSetPreviewAt(center);
+                if (data.buildingType == BuildingType.Road)
+                {
+                    // 道路不自动给起点或默认路段，等玩家点选/拖动
+                    bm.ExternalClearPreview();
+                }
+                else
+                {
+                    Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                    bm.ExternalSetPreviewAt(center);
+                }
             }
             else
             {

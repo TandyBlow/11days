@@ -133,8 +133,7 @@ namespace MobileUIR5
             }
             if (!p.dragging)
             {
-                float dz = 12f * (Screen.height / 1080f);
-                if (dz < 8f) dz = 8f;
+                float dz = MoveSlop();
                 if ((pos - p.downPos).sqrMagnitude < dz * dz)
                 {
                     p.lastPos = pos;
@@ -168,7 +167,8 @@ namespace MobileUIR5
                 {
                     float dur = Time.unscaledTime - p.downTime;
                     Vector2 d = pos - p.downPos;
-                    float tapDist = 18f * Mathf.Max(0.6f, Screen.height / 1080f);
+                    // 拖动判定与轻点阈值统一：阈值内松手一律算轻点
+                    float tapDist = MoveSlop();
                     if (dur < 0.6f && d.sqrMagnitude <= tapDist * tapDist && !IsOverUi(pos))
                     {
                         TapCount++;
@@ -192,6 +192,12 @@ namespace MobileUIR5
         public void InjectMove(int id, Vector2 pos) { Move(id, pos); }
         public void InjectUp(int id, Vector2 pos) { Up(id, pos, false); }
         public void InjectCancel(int id, Vector2 pos) { Up(id, pos, true); }
+
+        // 轻点/拖动的统一位移阈值（屏幕像素）
+        public static float MoveSlop()
+        {
+            return 22f * Mathf.Max(0.6f, Screen.height / 1080f);
+        }
 
         // ===== per-frame
 

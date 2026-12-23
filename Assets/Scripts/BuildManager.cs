@@ -2596,6 +2596,16 @@ public class BuildManager : MonoBehaviour
         if (isInBuildMode && !isDraggingRoad) UpdateBuildPreview();
     }
 
+    public void ExternalClearPreview()
+    {
+        DestroyPreview();
+        ClearHighlights();
+        ClearOccluders();
+        HideHint();
+        PreviewCanBuild = false;
+        PreviewDenyReason = null;
+    }
+
     public void ExternalRotatePreview()
     {
         if (selectedBuilding == null) return;
