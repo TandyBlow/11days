@@ -15,8 +15,7 @@ public class UiSound : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (selectable != null && !selectable.IsInteractable()) return;
-        AudioManager.PlaySfx("ui_hover", 0.45f);
+        // 悬停不再发声，点击只保留一次反馈
     }
 
     public void OnPointerClick(PointerEventData eventData)

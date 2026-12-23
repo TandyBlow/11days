@@ -186,10 +186,10 @@ namespace MobileUIR5
                 float lx = startX + ir.sizeDelta.x + 6f * u;
                 R5UiKit.Place(tab.label.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, lx, 0f, Mathf.Max(10f, tw - lx - 8f * u), 50f * u);
                 tab.label.enableAutoSizing = true;
-                tab.label.fontSizeMin = 18f * u;
+                tab.label.fontSizeMin = 16f * u;
                 tab.label.fontSizeMax = 28f * u;
                 tab.label.enableWordWrapping = false;
-                tab.label.overflowMode = TextOverflowModes.Overflow;
+                tab.label.overflowMode = TextOverflowModes.Ellipsis;
                 R5PressFx fx = tr.gameObject.AddComponent<R5PressFx>();
                 fx.visual = tv;
                 fx.button = tr.GetComponent<Button>();
@@ -483,39 +483,43 @@ namespace MobileUIR5
             ifx.button = ibtn;
             c.infoBtn = ib;
 
-            // name
-            c.name = R5UiKit.Text(vis, "Name", item.name, 38f * u, locked ? R5Colors.LockGray : R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
-            R5UiKit.Place(c.name.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -(thumbH + 12f * u), cardW - 12f * u, 46f * u);
+            // name：优先给足宽度，必要时缩字号并最多两行
+            c.name = R5UiKit.Text(vis, "Name", item.name, 36f * u, locked ? R5Colors.LockGray : R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
+            R5UiKit.Place(c.name.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -(thumbH + 6f * u), cardW - 6f * u, 66f * u);
             c.name.enableAutoSizing = true;
-            c.name.fontSizeMin = 22f * u;
-            c.name.fontSizeMax = 38f * u;
-            c.name.enableWordWrapping = false;
+            c.name.fontSizeMin = 17f * u;
+            c.name.fontSizeMax = 36f * u;
+            c.name.enableWordWrapping = true;
             c.name.overflowMode = TextOverflowModes.Ellipsis;
+            c.name.maxVisibleLines = 2;
+            c.name.lineSpacing = 2f;
 
             // cost row
-            float costY = thumbH + 12f * u + 46f * u + 2f * u;
+            float costY = thumbH + 6f * u + 66f * u + 2f * u;
             string costStr = cost.ToString();
             c.costIcon = R5UiKit.IconNamed(R5UiKit.Rect(vis, "Coin"), "coins", 34f * u, locked ? R5Colors.A(R5Colors.LockGray, 0.8f) : Color.white);
             RectTransform ci = (RectTransform)c.costIcon.transform;
-            R5UiKit.Place(ci, R5UiKit.TopCenter, R5UiKit.CenterRight, -8f * u, -costY - 22f * u, ci.sizeDelta.x, 34f * u);
-            c.cost = R5UiKit.Text(vis, "Cost", costStr, 40f * u, locked ? R5Colors.LockGray : (affordable ? R5Colors.DeepInk : R5Colors.Coral), TextAlignmentOptions.Left, true, true);
-            R5UiKit.Place(c.cost.rectTransform, R5UiKit.TopCenter, R5UiKit.CenterLeft, -2f * u, -costY - 22f * u, cardW * 0.62f, 48f * u);
+            R5UiKit.Place(ci, R5UiKit.TopCenter, R5UiKit.CenterRight, -6f * u, -costY - 22f * u, ci.sizeDelta.x, 34f * u);
+            c.cost = R5UiKit.Text(vis, "Cost", costStr, 38f * u, locked ? R5Colors.LockGray : (affordable ? R5Colors.DeepInk : R5Colors.Coral), TextAlignmentOptions.Left, true, true);
+            R5UiKit.Place(c.cost.rectTransform, R5UiKit.TopCenter, R5UiKit.CenterLeft, -2f * u, -costY - 22f * u, cardW * 0.72f, 48f * u);
             c.cost.enableAutoSizing = true;
-            c.cost.fontSizeMin = 24f * u;
-            c.cost.fontSizeMax = 40f * u;
+            c.cost.fontSizeMin = 18f * u;
+            c.cost.fontSizeMax = 38f * u;
             c.cost.enableWordWrapping = false;
 
-            // size / lock row
-            float sizeY = costY + 46f * u;
+            // size / lock row：锁定提示允许两行完整显示
+            float sizeY = costY + 44f * u;
             if (locked)
             {
                 c.lockText = R5UiKit.Text(vis, "LockText", item.lockReason ?? "未解锁", 23f * u, R5Colors.CoralDark, TextAlignmentOptions.Center, false, false);
-                R5UiKit.Place(c.lockText.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -sizeY, cardW - 12f * u, 32f * u);
+                R5UiKit.Place(c.lockText.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -sizeY, cardW - 8f * u, 50f * u);
                 c.lockText.enableAutoSizing = true;
-                c.lockText.fontSizeMin = 18f * u;
+                c.lockText.fontSizeMin = 15f * u;
                 c.lockText.fontSizeMax = 23f * u;
-                c.lockText.enableWordWrapping = false;
+                c.lockText.enableWordWrapping = true;
                 c.lockText.overflowMode = TextOverflowModes.Ellipsis;
+                c.lockText.maxVisibleLines = 2;
+                c.lockText.lineSpacing = 2f;
             }
             else
             {

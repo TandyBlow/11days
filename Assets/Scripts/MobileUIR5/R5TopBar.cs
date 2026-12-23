@@ -270,20 +270,18 @@ namespace MobileUIR5
                 bars.Add(bar);
             }
 
-            // ---- right buttons (pause / speed / settings)
+            // ---- right buttons (pause / speed)：可见按钮与命中范围一致，设置并入暂停面板
             rightRoot = R5UiKit.Rect(root, "RightButtons");
             float visPx = 94f * u;
-            float hitPx = 124f * u;
-            float step = 126f * u;
-            float rightW = step * 2f + hitPx;
+            float hitPx = visPx;
+            float step = 112f * u;
+            float rightW = step + hitPx;
             float rightX = Mathf.Max(0.040f * m.W, 56f * u);
-            R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -(rightX - (hitPx - visPx) * 0.5f), -(topY - (hitPx - visPx) * 0.5f), rightW, hitPx);
+            R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -rightX, -topY, rightW, hitPx);
             pauseBtn = R5UiKit.IconButton(rightRoot, "Pause", "pause", visPx / u, hitPx / u, () => ui.TogglePause(), u, "ui_click", 0.7f);
             R5UiKit.Place((RectTransform)pauseBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
             speedBtn = R5UiKit.IconButton(rightRoot, "Speed", "speed", visPx / u, hitPx / u, () => ui.CycleSpeed(), u, "ui_click", 0.7f);
             R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
-            settingsBtn = R5UiKit.IconButton(rightRoot, "Settings", "settings", visPx / u, hitPx / u, () => ui.OpenSettings(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)settingsBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step * 2f, 0f, hitPx, hitPx);
 
             speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
             RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");

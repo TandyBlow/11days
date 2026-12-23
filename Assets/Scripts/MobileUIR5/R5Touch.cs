@@ -21,6 +21,7 @@ namespace MobileUIR5
         private R5MobileUI ui;
         private readonly Dictionary<int, Ptr> ptrs = new Dictionary<int, Ptr>();
         private bool multiUsed;
+        private bool swallowUntilRelease;
         private bool pinchActive;
         private float lastPinchDist;
         private Vector2 lastPinchMid;
@@ -86,12 +87,19 @@ namespace MobileUIR5
 
         // ===== event entry points (real input and injection share these)
 
+        public void ArmSwallow()
+        {
+            // 菜单里那次按下/松开不算地图输入：还有指针按着时吞到全部松开
+            if (ptrs.Count > 0) swallowUntilRelease = true;
+        }
+
         public void Down(int id, Vector2 pos)
         {
             bool overUi = IsOverUi(pos);
+            ui.PointerIsTouch = id != -1;
             var p = new Ptr { id = id, pos = pos, downPos = pos, lastPos = pos, downTime = Time.unscaledTime, overUi = overUi };
             ptrs[id] = p;
-            if (!ui.Active || overUi) { p.isMap = false; return; }
+            if (!ui.Active || overUi || swallowUntilRelease) { p.isMap = false; return; }
             int others = 0;
             foreach (var kv in ptrs) if (kv.Key != id && kv.Value.isMap) others++;
             if (others > 0 || multiUsed)
@@ -116,6 +124,7 @@ namespace MobileUIR5
         {
             Ptr p;
             if (!ptrs.TryGetValue(id, out p)) return;
+            ui.PointerIsTouch = id != -1;
             p.pos = pos;
             if (!ui.Active || p.inert || !p.isMap || multiUsed)
             {
@@ -143,6 +152,7 @@ namespace MobileUIR5
         {
             Ptr p;
             if (!ptrs.TryGetValue(id, out p)) return;
+            ui.PointerIsTouch = id != -1;
             ptrs.Remove(id);
             if (ui.Active && p.isMap)
             {
@@ -175,6 +185,7 @@ namespace MobileUIR5
                 multiUsed = false;
                 pinchActive = false;
             }
+            if (ptrs.Count == 0) swallowUntilRelease = false;
         }
 
         public void InjectDown(int id, Vector2 pos) { Down(id, pos); }

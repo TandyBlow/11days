@@ -42,6 +42,14 @@ public class GridSystem
         y = Mathf.FloorToInt((localPosition - originPosition).y / cellSize + epsilon);
     }
 
+    // 连续格坐标（格为单位，左下角为原点），外部指针居中定位用
+    public void WorldToCellUnits(Vector3 worldPosition, out float x, out float y)
+    {
+        Vector3 localPosition = gridTransform.InverseTransformPoint(worldPosition);
+        x = (localPosition.x - originPosition.x) / cellSize;
+        y = (localPosition.y - originPosition.y) / cellSize;
+    }
+
     // 将网格坐标转换为世界坐标 (返回格子左下角)
     public Vector3 GetWorldPosition(int x, int y)
     {

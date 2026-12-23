@@ -180,7 +180,11 @@ public static class UiKit
 
         var sliderRt = CreateRect(label + "_Slider", rt);
         sliderRt.anchoredPosition = new Vector2(0f, -18f);
-        sliderRt.sizeDelta = new Vector2(width, 26f);
+        sliderRt.sizeDelta = new Vector2(width, 44f);
+        // 整条轨道都可点按拖动，不再只有小滑块能命中
+        var trackHit = sliderRt.gameObject.AddComponent<Image>();
+        trackHit.color = new Color(0f, 0f, 0f, 0f);
+        trackHit.raycastTarget = true;
 
         var bg = CreateRect("Background", sliderRt);
         bg.sizeDelta = new Vector2(width, 12f);
@@ -195,9 +199,9 @@ public static class UiKit
         var fillImg = AddImage(fill, MenuSpriteFactory.CreateRoundedRect(8, 1, 1f, 1f), Teal);
 
         var handleArea = CreateRect("Handle Slide Area", sliderRt);
-        handleArea.sizeDelta = new Vector2(width - 16f, 26f);
+        handleArea.sizeDelta = new Vector2(width - 16f, 40f);
         var handle = CreateRect("Handle", handleArea);
-        handle.sizeDelta = new Vector2(26f, 26f);
+        handle.sizeDelta = new Vector2(36f, 36f);
         var handleImg = AddImage(handle, DotSprite, new Color(0.13f, 0.36f, 0.34f, 1f), true);
 
         var slider = sliderRt.gameObject.AddComponent<Slider>();

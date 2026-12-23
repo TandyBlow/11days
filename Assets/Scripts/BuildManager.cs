@@ -136,6 +136,7 @@ public class BuildManager : MonoBehaviour
     public static Vector2? r53PointerOverride;
     // R5 触控驱动：外部控制器写入指针并调用 External* 接口；规则不变，仅绕过旧键鼠读取
     public static bool ExternalInputActive;
+    public static bool ExternalCenterPointer;
     public static Vector2 ExternalPointerScreen;
     private static bool R53OverUi => r53PointerOverride.HasValue ? false : (ExternalInputActive ? false : GroundPicker.IsPointerOverUi());
     private static Vector2 PointerScreen => r53PointerOverride ?? (ExternalInputActive ? ExternalPointerScreen : (Vector2)Input.mousePosition);
@@ -435,15 +436,22 @@ public class BuildManager : MonoBehaviour
         }
 
         grid.GetXY(ground, out int x, out int y);
-        previewPosition = new Vector2Int(x, y);
         Vector2Int fp = PreviewFootprint;
+        bool centered = ExternalCenterPointer && ExternalInputActive && !r53PointerOverride.HasValue;
+        if (centered) CenterExternalCell(grid, ground, fp, ref x, ref y);
+        previewPosition = new Vector2Int(x, y);
         bool inside = InsideGrid(x, y, fp.x, fp.y);
         if (inside && SelectedIsStorefront() && !previewManualOrientation && previewPosition != previewAutoCell)
         {
             previewAutoCell = previewPosition;
             int rec = RecommendR56Orientation(x, y);
-            if (rec >= 0) previewOrientation = rec;
-            fp = PreviewFootprint;
+            if (rec >= 0)
+            {
+                previewOrientation = rec;
+                fp = PreviewFootprint;
+                if (centered) CenterExternalCell(grid, ground, fp, ref x, ref y);
+                previewPosition = new Vector2Int(x, y);
+            }
             inside = InsideGrid(x, y, fp.x, fp.y);
         }
         if (previewObject == null) CreatePreview(x, y);
@@ -497,6 +505,14 @@ public class BuildManager : MonoBehaviour
     private bool InsideGrid(int x, int y, int w, int h)
     {
         return x >= 0 && y >= 0 && x + w <= gridWidth && y + h <= gridHeight;
+    }
+
+    // 外部指针定位：以实际占地中心对准指针（奇偶尺寸统一处理）
+    private static void CenterExternalCell(GridSystem g, Vector3 ground, Vector2Int fp, ref int x, ref int y)
+    {
+        g.WorldToCellUnits(ground, out float gx, out float gy);
+        x = Mathf.FloorToInt(gx - fp.x * 0.5f + 0.5f);
+        y = Mathf.FloorToInt(gy - fp.y * 0.5f + 0.5f);
     }
 
     private void ConfirmPreviewPlacement(bool continuous)
@@ -2632,6 +2648,32 @@ public class BuildManager : MonoBehaviour
         var seen = new HashSet<Vector2Int>();
         var unique = new List<Vector2Int>();
         foreach (Vector2Int c in cells) if (seen.Add(c)) unique.Add(c);
+        // 先整段校验，任何一格非法或余额不足都不部分提交
+        bool r3 = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null;
+        int rw = selectedBuilding.width, rh = selectedBuilding.height;
+        double totalCost = 0;
+        for (int i = 0; i < unique.Count; i++)
+        {
+            Vector2Int c = unique[i];
+            bool areaOk = r3
+                ? EconomyR3.EconomyR3Runtime.Instance.CanPlaceBuildingRot(selectedBuilding, c.x, c.y, 0)
+                : (grid != null && grid.CanBuildArea(c.x, c.y, rw, rh) && !FountainZone.HitsInterior(c.x, c.y, rw, rh));
+            if (!InsideGrid(c.x, c.y, rw, rh) || !areaOk)
+            {
+                failedIndex = i;
+                denyReason = r3
+                    ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(selectedBuilding, c.x, c.y)
+                    : BuildDenyReasonFor(c.x, c.y, rw, rh);
+                return 0;
+            }
+            if (!FreeBuildMode.Active) totalCost += MobileUIR5.R5Data.UnitCost(selectedBuilding);
+        }
+        if (!FreeBuildMode.Active && MobileUIR5.R5Data.Funds() + 1e-6 < totalCost)
+        {
+            failedIndex = unique.Count - 1;
+            denyReason = "现金不足";
+            return 0;
+        }
         int placed = 0;
         bool oldDrag = isDraggingRoad;
         isDraggingRoad = false;

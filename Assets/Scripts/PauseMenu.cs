@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>游戏内暂停：右上角按钮与 Esc，含音量设置和回主菜单。</summary>
+/// <summary>游戏内暂停：音量滑块直接放在暂停面板，玩法说明共用同一份内容。</summary>
 public class PauseMenu : MonoBehaviour
 {
     private static PauseMenu instance;
@@ -31,7 +31,6 @@ public class PauseMenu : MonoBehaviour
             go.AddComponent<PauseMenu>();
         };
 
-        // 直接从游戏场景进入 Play Mode 时，上面的 sceneLoaded 不会再触发
         if (SceneManager.GetActiveScene().name == "SampleScene")
         {
             var go = new GameObject("[PauseMenu]");
@@ -54,8 +53,8 @@ public class PauseMenu : MonoBehaviour
         rt.anchorMin = new Vector2(1f, 1f);
         rt.anchorMax = new Vector2(1f, 1f);
         rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-22f, -16f);
-        rt.sizeDelta = new Vector2(64f, 60f);
+        rt.anchoredPosition = new Vector2(-36f, -22f);
+        rt.sizeDelta = new Vector2(94f, 94f);
         var img = UiKit.AddImage(rt, TownSkin.Pill, Color.white, true);
         img.type = Image.Type.Sliced;
         var btn = rt.gameObject.AddComponent<Button>();
@@ -63,7 +62,7 @@ public class PauseMenu : MonoBehaviour
         rt.gameObject.AddComponent<UiSound>();
         btn.onClick.AddListener(TogglePause);
 
-        var label = UiKit.CreateText(rt, "Icon", "II", 26f, new Vector2(0f, 2f), new Vector2(56f, 46f),
+        var label = UiKit.CreateText(rt, "Icon", "II", 34f, new Vector2(0f, 2f), new Vector2(80f, 60f),
             TownSkin.Text, TextAlignmentOptions.Center);
         label.font = TownSkin.HeadingFont;
         label.enableWordWrapping = false;
@@ -72,11 +71,11 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        // 第十日演出期间收起常驻按钮，保持画面干净（Esc 仍可暂停）
         if (pauseButtonRect != null && GameManager.Instance != null)
         {
-            // 序章云幕期间收起按钮，Esc 留给跳过尾段演出
             bool show = GameManager.Instance.CurrentState != GameState.Finale && !PrologueBridge.TailActive;
+            // 正式流程由 R5 顶部栏的统一暂停按钮负责，避免重复按钮和更小的热区
+            if (MobileUIR5.R5MobileUI.Instance != null && MobileUIR5.R5MobileUI.Instance.Active) show = false;
             if (pauseButtonRect.gameObject.activeSelf != show) pauseButtonRect.gameObject.SetActive(show);
         }
 
@@ -84,7 +83,6 @@ public class PauseMenu : MonoBehaviour
         {
             if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return; }
             if (OverlayPanels.HelpVisible) { OverlayPanels.HideHelp(); return; }
-            // 建造/拆除/移动时 ESC 先取消当前操作，不弹暂停面板
             if (BuildManager.Instance != null && BuildManager.Instance.InteractionActive) return;
             TogglePause();
         }
@@ -104,7 +102,6 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 0f;
         BuildPanel();
         panelRoot.SetActive(true);
-        AudioManager.PlaySfx("ui_click", 0.8f);
     }
 
     private void Resume()
@@ -113,9 +110,9 @@ public class PauseMenu : MonoBehaviour
         Time.timeScale = 1f;
         if (panelRoot != null) panelRoot.SetActive(false);
         OverlayPanels.HideSettings();
+        if (OverlayPanels.HelpVisible) OverlayPanels.HideHelp();
     }
 
-    // 覆盖层关闭后恢复暂停面板；paused/timeScale 不动
     private void RestoreAfterOverlay()
     {
         if (paused && panelRoot != null) panelRoot.SetActive(true);
@@ -125,6 +122,7 @@ public class PauseMenu : MonoBehaviour
     {
         if (panelRoot != null)
         {
+            ResetQuitConfirm();
             UpdateInfo();
             return;
         }
@@ -138,30 +136,49 @@ public class PauseMenu : MonoBehaviour
         root.SetAsLastSibling();
         panelRoot = root.gameObject;
 
-        var panel = UiKit.CreatePanel(root, "PausePanel", new Vector2(760f, 760f));
+        var panel = UiKit.CreatePanel(root, "PausePanel", new Vector2(780f, 940f));
         panel.gameObject.AddComponent<UiPopIn>();
-        UiKit.CreateText(panel, "Title", "暂停", 54f, new Vector2(0f, 300f), new Vector2(400f, 72f));
-        infoLabel = UiKit.CreateText(panel, "Info", "", 28f, new Vector2(0f, 244f), new Vector2(600f, 44f),
+        UiKit.CreateText(panel, "Title", "暂停", 54f, new Vector2(0f, 410f), new Vector2(400f, 72f));
+        infoLabel = UiKit.CreateText(panel, "Info", "", 28f, new Vector2(0f, 356f), new Vector2(620f, 44f),
             new Color(0.42f, 0.36f, 0.3f));
         UpdateInfo();
 
-        UiKit.CreateButton(panel, "继续游戏", new Vector2(420f, 92f), new Vector2(0f, 140f), Resume, 36f);
-        UiKit.CreateButton(panel, "音量设置", new Vector2(420f, 92f), new Vector2(0f, 30f), () =>
+        UiKit.CreateSlider(panel, "总音量", AudioManager.MasterVolume, new Vector2(0f, 230f), v =>
         {
-            OverlayPanels.ShowSettings(canvas, RestoreAfterOverlay);
-            if (OverlayPanels.SettingsVisible) panelRoot.SetActive(false);
-        }, 36f);
-        UiKit.CreateButton(panel, "玩法说明", new Vector2(420f, 92f), new Vector2(0f, -80f), () =>
+            AudioManager.Instance?.SetVolumes(v, AudioManager.MusicVolume, AudioManager.SfxVolume, AudioManager.VoiceVolume);
+        }, 580f);
+        UiKit.CreateSlider(panel, "音乐", AudioManager.MusicVolume, new Vector2(0f, 142f), v =>
+        {
+            AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, v, AudioManager.SfxVolume, AudioManager.VoiceVolume);
+        }, 580f);
+        UiKit.CreateSlider(panel, "音效", AudioManager.SfxVolume, new Vector2(0f, 54f), v =>
+        {
+            AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, AudioManager.MusicVolume, v, AudioManager.VoiceVolume);
+        }, 580f);
+        UiKit.CreateSlider(panel, "语音", AudioManager.VoiceVolume, new Vector2(0f, -34f), v =>
+        {
+            AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, AudioManager.MusicVolume, AudioManager.SfxVolume, v);
+        }, 580f);
+
+        UiKit.CreateButton(panel, "继续游戏", new Vector2(440f, 84f), new Vector2(0f, -156f), Resume, 34f);
+        UiKit.CreateButton(panel, "玩法说明", new Vector2(440f, 84f), new Vector2(0f, -248f), () =>
         {
             OverlayPanels.ShowHelp(canvas, RestoreAfterOverlay);
             if (OverlayPanels.HelpVisible) panelRoot.SetActive(false);
-        }, 36f);
-        var quit = UiKit.CreateButton(panel, "回到主菜单", new Vector2(420f, 92f), new Vector2(0f, -190f), ConfirmQuit, 34f);
+        }, 34f);
+        var quit = UiKit.CreateButton(panel, "回到主菜单", new Vector2(440f, 84f), new Vector2(0f, -340f), ConfirmQuit, 32f);
         quitLabel = quit.GetComponentInChildren<TextMeshProUGUI>();
 
-        UiKit.CreateText(panel, "Hint", "进度会在每天结束时自动保存", 24f, new Vector2(0f, -290f),
-            new Vector2(500f, 36f), new Color(0.5f, 0.44f, 0.37f));
+        UiKit.CreateText(panel, "Hint", "换日和退出时会自动保存进度", 24f, new Vector2(0f, -410f),
+            new Vector2(560f, 36f), new Color(0.5f, 0.44f, 0.37f));
         WashiSkin19.ApplyPanel(panel);
+    }
+
+    private void ResetQuitConfirm()
+    {
+        if (!confirmQuit) return;
+        confirmQuit = false;
+        if (quitLabel != null) quitLabel.text = "回到主菜单";
     }
 
     private void UpdateInfo()
@@ -178,14 +195,12 @@ public class PauseMenu : MonoBehaviour
         if (!confirmQuit)
         {
             confirmQuit = true;
-            if (quitLabel != null) quitLabel.text = "再点一次确认离开";
-            AudioManager.PlaySfx("error", 0.6f);
+            if (quitLabel != null) quitLabel.text = "再点一次：保存并离开";
             return;
         }
 
         Time.timeScale = 1f;
         if (!FreeBuildMode.Active) GameManager.Instance?.SaveGameState();
-        AudioManager.PlaySfx("ui_click", 0.9f);
         SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene) ? PrologueSwitch.MenuScene : "MainMenu");
     }
 }

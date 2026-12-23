@@ -67,6 +67,11 @@ namespace MobileUIR5
         private bool roadHasStart;
         private bool roadDragging;
         private Vector2Int roadStart;
+        private Vector2Int roadEnd;
+        private Vector2Int roadDownCell;
+        private int roadDragEnd;
+        private bool roadDownValid;
+        private bool pointerTouch;
         private readonly List<Vector2Int> roadPath = new List<Vector2Int>();
         private readonly List<Vector2Int> roadInvalid = new List<Vector2Int>();
         private string roadReason = "";
@@ -256,6 +261,7 @@ namespace MobileUIR5
         public void OnMapDown(Vector2 screenPos)
         {
             lastPointer = screenPos;
+            pointerTouch = ui.PointerIsTouch;
             if (mode == Mode.Place && !roadMode)
             {
                 draggingFinger = true;
@@ -265,15 +271,15 @@ namespace MobileUIR5
             {
                 draggingFinger = true;
                 roadDragging = true;
+                roadDragEnd = 0;
                 Vector2Int cell;
-                if (GroundCell(screenPos, out cell))
+                roadDownValid = GroundCell(screenPos, out cell);
+                roadDownCell = cell;
+                if (roadDownValid && roadHasStart)
                 {
-                    roadStart = cell;
-                    roadHasStart = true;
-                    roadPath.Clear();
-                    roadPath.Add(cell);
-                    RecomputeRoadPath();
-                    overlayDirty = true;
+                    // 从起点或终点开始拖：拖动该端点；其它位置开始新的一段
+                    if (cell == roadStart) roadDragEnd = 1;
+                    else if (roadPath.Count > 1 && cell == roadEnd) roadDragEnd = 2;
                 }
             }
             else if (mode == Mode.Move)
@@ -314,7 +320,7 @@ namespace MobileUIR5
                 Vector2Int cell;
                 if (GroundCell(screenPos, out cell))
                 {
-                    ExtendRoadPath(cell);
+                    DragRoadTo(cell);
                     overlayDirty = true;
                 }
             }
@@ -330,7 +336,7 @@ namespace MobileUIR5
             draggingFinger = false;
             if (mode == Mode.Place && !roadMode)
             {
-                UpdatePlacePreview(screenPos, false);
+                UpdatePlacePreview(screenPos, pointerTouch);
             }
             else if (mode == Mode.Road)
             {
@@ -347,6 +353,7 @@ namespace MobileUIR5
         public void OnMapTap(Vector2 screenPos)
         {
             lastPointer = screenPos;
+            pointerTouch = ui.PointerIsTouch;
             if (mode == Mode.Place && !roadMode)
             {
                 draggingFinger = false;
@@ -356,23 +363,29 @@ namespace MobileUIR5
             {
                 draggingFinger = false;
                 roadDragging = false;
-                if (roadHasStart)
+                Vector2Int cell;
+                if (GroundCell(screenPos, out cell))
                 {
-                    RecomputeRoadPath();
-                    overlayDirty = true;
-                }
-                else
-                {
-                    Vector2Int cell;
-                    if (GroundCell(screenPos, out cell))
+                    if (!roadHasStart)
                     {
-                        roadStart = cell;
+                        roadStart = roadEnd = cell;
                         roadHasStart = true;
-                        roadPath.Clear();
-                        roadPath.Add(cell);
-                        RecomputeRoadPath();
-                        overlayDirty = true;
+                        BuildRoadPath();
                     }
+                    else if (roadPath.Count <= 1)
+                    {
+                        roadEnd = cell;
+                        BuildRoadPath();
+                    }
+                    else
+                    {
+                        // 再点一下改最近的端点：起点或终点
+                        long ds = (cell - roadStart).sqrMagnitude;
+                        long de = (cell - roadEnd).sqrMagnitude;
+                        if (ds < de) roadStart = cell; else roadEnd = cell;
+                        BuildRoadPath();
+                    }
+                    overlayDirty = true;
                 }
             }
             else if (mode == Mode.Move)
@@ -410,24 +423,48 @@ namespace MobileUIR5
             return true;
         }
 
-        private Vector2 PlacePointer(Vector2 finger)
+        private Vector2 PlacePointer(Vector2 finger, bool dragging)
         {
-            return new Vector2(finger.x, finger.y + FingerOffsetRatio * Screen.height);
+            // 鼠标不加偏移；触摸拖动保留防遮挡偏移；触摸轻点按指尖精调
+            if (pointerTouch && dragging) return new Vector2(finger.x, finger.y + FingerOffsetRatio * Screen.height);
+            return finger;
         }
 
         private void UpdatePlacePreview(Vector2 fingerScreen, bool dragging)
         {
             if (ui.bm == null) return;
-            ui.bm.ExternalSetPreviewAt(PlacePointer(fingerScreen));
+            ui.bm.ExternalSetPreviewAt(PlacePointer(fingerScreen, dragging));
             overlayDirty = true;
+        }
+
+        private void DragRoadTo(Vector2Int cell)
+        {
+            if (!roadDownValid) return;
+            if (roadDragEnd == 0)
+            {
+                roadStart = roadDownCell;
+                roadEnd = roadDownCell;
+                roadHasStart = true;
+                roadDragEnd = 2;
+            }
+            else if (roadDragEnd == 1) roadStart = cell;
+            else roadEnd = cell;
+            BuildRoadPath();
         }
 
         private void ExtendRoadPath(Vector2Int cell)
         {
+            if (!roadHasStart) return;
+            roadEnd = cell;
+            BuildRoadPath();
+        }
+
+        private void BuildRoadPath()
+        {
             BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
             if (data == null) return;
             int w = Mathf.Max(1, data.width), h = Mathf.Max(1, data.height);
-            int dx = cell.x - roadStart.x, dy = cell.y - roadStart.y;
+            int dx = roadEnd.x - roadStart.x, dy = roadEnd.y - roadStart.y;
             int nx = Mathf.RoundToInt(dx / (float)w);
             int ny = Mathf.RoundToInt(dy / (float)h);
             if (Mathf.Abs(nx) >= Mathf.Abs(ny)) ny = 0;
@@ -608,6 +645,10 @@ namespace MobileUIR5
         {
             roadHasStart = false;
             roadDragging = false;
+            roadEnd = Vector2Int.zero;
+            roadDownCell = Vector2Int.zero;
+            roadDownValid = false;
+            roadDragEnd = 0;
             roadPath.Clear();
             roadInvalid.Clear();
             roadReason = "";
@@ -680,28 +721,29 @@ namespace MobileUIR5
                     AudioManager.PlaySfx("error", 0.4f);
                     return;
                 }
-                if (!roadAllValid && roadAffordable == 0)
+                if (!roadAllValid || roadAffordable < roadPath.Count)
                 {
                     AudioManager.PlaySfx("error", 0.5f);
                     reasonPulse = 0.3f;
+                    if (!string.IsNullOrEmpty(roadReason)) ui.Toast(roadReason);
                     return;
                 }
                 string deny; int failed;
                 var cells = new List<Vector2Int>(roadPath);
                 int placed = ui.bm.ExternalCommitRoadPath(cells, out deny, out failed);
-                if (placed > 0)
+                if (placed == cells.Count && failed < 0)
                 {
                     AudioManager.PlaySfx("build", 0.85f);
-                    ui.Toast("已铺 " + placed + " 格道路" + (placed < cells.Count && !string.IsNullOrEmpty(deny) ? "（" + deny + "）" : ""));
+                    ui.Toast("已铺 " + placed + " 格道路");
+                    ResetRoad();
+                    continuousOn = true;
                 }
                 else
                 {
                     AudioManager.PlaySfx("error", 0.5f);
                     reasonPulse = 0.3f;
-                    if (!string.IsNullOrEmpty(deny)) ui.Toast(deny);
+                    ui.Toast(string.IsNullOrEmpty(deny) ? "道路没有铺成" : deny);
                 }
-                ResetRoad();
-                continuousOn = true;
             }
             else if (mode == Mode.Move)
             {
@@ -887,10 +929,11 @@ namespace MobileUIR5
             {
                 RemainingAffordable = 0;
                 chipContinuous.active = true;
-                chipContinuous.label.text = "连续铺路 · 拖动成段";
+                chipContinuous.label.text = roadHasStart ? "点另一端或拖动，点 ✓ 铺路" : "点一下选出起点，再点终点";
                 chipContinuous.bg.color = R5Colors.Teal;
                 chipContinuous.label.color = Color.white;
-                chipExit.active = false;
+                chipExit.active = true;
+                chipExit.label.text = "退出";
                 chipRotate.active = false;
                 chipVariant.active = false;
             }
@@ -954,7 +997,7 @@ namespace MobileUIR5
             {
                 GridSystem grid = ui.Grid;
                 BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
-                if (grid != null && data != null && ui.bm.HasPreview)
+                if (grid != null && data != null && (ui.bm.HasPreview || (mode == Mode.Road && roadHasStart)))
                 {
                     Vector2Int cell = mode == Mode.Road && roadHasStart ? roadStart : ui.bm.PreviewCell;
                     if (mode == Mode.Road && roadPath.Count > 0)
@@ -976,7 +1019,7 @@ namespace MobileUIR5
                 else
                 {
                     showConfirm = !roadDragging && roadHasStart && roadPath.Count > 0;
-                    confirmInteractable = roadHasStart && roadAllValid;
+                    confirmInteractable = roadHasStart && roadPath.Count > 0 && roadAllValid && roadAffordable >= roadPath.Count;
                 }
             }
             else if (mode == Mode.Move)

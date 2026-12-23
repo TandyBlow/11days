@@ -41,6 +41,7 @@ namespace MobileUIR5
         private CanvasGroup hudGroup;
         public bool Active { get; private set; }
         public bool HudVisible { get; private set; }
+        public bool PointerIsTouch;
         public int SpeedIndex { get; private set; }
         public static readonly float[] SpeedValues = { 1f, 2f, 3f };
         public CameraController CameraCtrl { get; private set; }
@@ -163,6 +164,7 @@ namespace MobileUIR5
             if (owning)
             {
                 BuildManager.ExternalInputActive = false;
+                BuildManager.ExternalCenterPointer = false;
                 CameraController.ExternalGestureActive = false;
                 BuildingTooltip.Suppressed = false;
             }
@@ -434,6 +436,7 @@ namespace MobileUIR5
             ComputeHudVisible();
 
             BuildManager.ExternalInputActive = Active;
+            BuildManager.ExternalCenterPointer = Active;
             CameraController.ExternalGestureActive = Active;
             if (kira != null) kira.SetHidden(PrologueBridge.TutorialActive);
 
@@ -853,6 +856,7 @@ namespace MobileUIR5
             returnCat = catalog.SelectedCat;
             returnPage = catalog.SelectedPage;
             returnTrueOn = catalog.trueOn;
+            touch.ArmSwallow();
             topBar.ClosePopover();
             kira.ClosePanel();
             if (detail.IsOpen) detail.Close();

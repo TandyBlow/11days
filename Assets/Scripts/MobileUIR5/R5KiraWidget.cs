@@ -56,6 +56,17 @@ namespace MobileUIR5
         private float lastU = -1f;
         private string currentAdvice = "";
 
+        // 经营期短暂出现的完整立绘（复用序章 Idle / Board）
+        private RectTransform fullRt;
+        private CanvasGroup fullGroup;
+        private RawImage fullArt;
+        private TextMeshProUGUI fullLine1, fullLine2, fullCaption;
+        private RectTransform fullCaptionRt;
+        private bool fullShowing;
+        private float fullTimer, fullAnim, fullCooldownUntil;
+        private int lastMorningDay = -1;
+        private float lastSuggestionFullAt = -10f;
+
         public bool BubbleVisible { get { return bubbleVisible; } }
         public string BubbleText { get { return bubbleFullText; } }
         public bool PanelOpen { get { return panelOpen; } }
@@ -171,6 +182,10 @@ namespace MobileUIR5
             panelBody.lineSpacing = 9f;
             panelRt.gameObject.SetActive(false);
 
+            BuildFullBody();
+            fullShowing = false;
+            fullAnim = 0f;
+
             RefreshPanelText();
             if (bubbleVisible && bubbleRt != null)
             {
@@ -188,6 +203,115 @@ namespace MobileUIR5
                 panelGroup.blocksRaycasts = true;
             }
         }
+
+        private void BuildFullBody()
+        {
+            float fullH = 600f * u;
+            float fullW = fullH * 1024f / 1536f;
+            fullRt = R5UiKit.Rect(root, "KiraFullBody");
+            R5UiKit.Place(fullRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, avatarLeft, avatarBottom, fullW, fullH);
+            R5UiKit.MakeButton(fullRt, OnFullBodyClick, "ui_click", 0.35f);
+            fullGroup = R5UiKit.Group(fullRt);
+            fullGroup.alpha = 0f;
+            fullGroup.blocksRaycasts = false;
+            RectTransform artRt = R5UiKit.Rect(fullRt, "Art");
+            artRt.anchorMin = Vector2.zero; artRt.anchorMax = Vector2.one;
+            artRt.offsetMin = Vector2.zero; artRt.offsetMax = Vector2.zero;
+            fullArt = artRt.gameObject.AddComponent<RawImage>();
+            fullArt.raycastTarget = false;
+            fullArt.uvRect = new Rect(0f, 0f, 1f, 1f);
+            fullArt.color = Color.white;
+            float s = fullH / 1536f;
+            fullLine1 = R5UiKit.Text(fullRt, "BoardLine1", "", 52f * s, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            fullLine2 = R5UiKit.Text(fullRt, "BoardLine2", "", 52f * s, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            for (int i = 0; i < 2; i++)
+            {
+                var t = i == 0 ? fullLine1 : fullLine2;
+                R5UiKit.Place(t.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 120f * s, -(58f + 8f + i * 78f) * s, 784f * s, 78f * s);
+                t.enableWordWrapping = false;
+                t.enableAutoSizing = true;
+                t.fontSizeMin = 30f * s;
+                t.fontSizeMax = 52f * s;
+            }
+            fullCaptionRt = R5UiKit.Rect(fullRt, "Caption");
+            R5UiKit.Place(fullCaptionRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, fullW, 74f * u);
+            R5UiKit.Sliced(fullCaptionRt, "speech", 0.92f * u, Color.white, false);
+            fullCaption = R5UiKit.Text(fullCaptionRt, "Text", "", 28f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            fullCaption.rectTransform.anchorMin = Vector2.zero; fullCaption.rectTransform.anchorMax = Vector2.one;
+            fullCaption.rectTransform.offsetMin = new Vector2(20f * u, 0f); fullCaption.rectTransform.offsetMax = new Vector2(-20f * u, 0f);
+            fullCaption.enableWordWrapping = false;
+            fullCaption.enableAutoSizing = true;
+            fullCaption.fontSizeMin = 20f * u;
+            fullCaption.fontSizeMax = 28f * u;
+            fullRt.gameObject.SetActive(false);
+        }
+
+        private void OnFullBodyClick()
+        {
+            if (!fullShowing) return;
+            fullShowing = false;
+        }
+
+        private bool IsStoryBusy()
+        {
+            KiraController kc = KiraController.Instance;
+            return kc != null && kc.SpeechBubbleVisible;
+        }
+
+        private bool FullBodyBlocked()
+        {
+            if (!ui.Active || !ui.HudVisible || ui.dayIntro.Visible) return true;
+            if (ui.placement != null && ui.placement.CurrentMode != R5PlacementUi.Mode.None) return true;
+            if (ui.catalog != null && ui.catalog.IsOpen) return true;
+            if (ui.detail != null && ui.detail.IsOpen) return true;
+            if (panelOpen) return true;
+            if (ui.PausedNow) return true;
+            if (IsStoryBusy()) return true;
+            return false;
+        }
+
+        private void ShowFullBody(int mode, string caption, string line1, string line2, float duration)
+        {
+            if (fullRt == null || FullBodyBlocked()) return;
+            if (fullShowing) return;
+            float now = Time.unscaledTime;
+            if (now < fullCooldownUntil) return;
+            fullShowing = true;
+            fullTimer = duration;
+            fullCooldownUntil = now + duration + 2.5f;
+            var tex = Resources.Load<Texture2D>(mode == 0 ? "Prologue/Kira/Idle" : "Prologue/Kira/Board");
+            fullArt.texture = tex;
+            fullArt.enabled = tex != null;
+            fullLine1.text = line1 ?? "";
+            fullLine2.text = line2 ?? "";
+            fullLine1.gameObject.SetActive(mode == 1);
+            fullLine2.gameObject.SetActive(mode == 1 && !string.IsNullOrEmpty(line2));
+            fullCaption.text = caption ?? "";
+            fullCaptionRt.gameObject.SetActive(mode == 0 && !string.IsNullOrEmpty(caption));
+            if (!fullRt.gameObject.activeSelf) fullRt.gameObject.SetActive(true);
+            fullRt.SetAsLastSibling();
+        }
+
+        private void TickFullBody(float dt, bool hudOn)
+        {
+            if (fullRt == null) return;
+            bool blocked = !hudOn || FullBodyBlocked();
+            if (fullShowing)
+            {
+                fullTimer -= dt;
+                if (fullTimer <= 0f || blocked) fullShowing = false;
+            }
+            bool want = fullShowing && !blocked;
+            fullAnim = Mathf.MoveTowards(fullAnim, want ? 1f : 0f, dt / 0.18f);
+            if (fullGroup != null)
+            {
+                fullGroup.alpha = fullAnim;
+                fullGroup.blocksRaycasts = want && fullAnim > 0.5f;
+            }
+            if (!want && fullAnim <= 0f && fullRt.gameObject.activeSelf) fullRt.gameObject.SetActive(false);
+        }
+
+        public bool FullBodyVisible { get { return fullShowing && fullAnim > 0.5f; } }
 
         public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
         {
@@ -338,6 +462,11 @@ namespace MobileUIR5
                 {
                     lastSuggestionText = txt;
                     ShowBubble(txt, "suggestion", false, 0f);
+                    if (Time.unscaledTime - lastSuggestionFullAt > 30f)
+                    {
+                        lastSuggestionFullAt = Time.unscaledTime;
+                        ShowFullBody(0, txt, null, null, 4.0f);
+                    }
                 }
                 lastSuggestionActive = true;
                 return;
@@ -388,6 +517,7 @@ namespace MobileUIR5
                             {
                                 SetCooldown("unlock", now);
                                 ShowBubble("新建筑解锁：" + R5Data.UnlockName(newId), "unlock", true, 5f);
+                                ShowFullBody(1, null, "新建筑解锁", R5Data.UnlockName(newId), 4.4f);
                                 nextIdleGap = now + 6f;
                                 return;
                             }
@@ -466,12 +596,22 @@ namespace MobileUIR5
             {
                 if (panelOpen) ClosePanel();
                 if (bubbleVisible && bubbleIsLocal) HideBubble();
+                TickFullBody(dt, false);
                 TickAnim(dt);
                 return;
             }
 
             MirrorExternal();
             CheckLocalEvents();
+            if (!fullShowing && !FullBodyBlocked())
+            {
+                int day = R5Data.CurrentDay();
+                if (day != lastMorningDay)
+                {
+                    lastMorningDay = day;
+                    ShowFullBody(0, "早上好，第 " + day + " 天开始啦", null, null, 3.6f);
+                }
+            }
 
             if (bubbleVisible)
             {
@@ -495,6 +635,7 @@ namespace MobileUIR5
                     }
                 }
             }
+            TickFullBody(dt, hudOn);
             TickAnim(dt);
         }
 
@@ -502,7 +643,8 @@ namespace MobileUIR5
         {
             if (bubbleGroup != null)
             {
-                bubbleAnim = Mathf.MoveTowards(bubbleAnim, (bubbleVisible && !visualCovered) ? 1f : 0f, dt / 0.16f);
+                bool hideForFull = fullShowing || fullAnim > 0.5f;
+                bubbleAnim = Mathf.MoveTowards(bubbleAnim, (bubbleVisible && !visualCovered && !hideForFull) ? 1f : 0f, dt / 0.16f);
                 bubbleGroup.alpha = bubbleAnim;
                 if (bubbleRt != null)
                 {
