@@ -168,6 +168,8 @@ public class WaterlineMenuController : MonoBehaviour
             pendingAction = null;
             pendingAt = -1f;
             pendingButton = null;
+            // 先解除本轮阻挡，否则菜单辅助按钮在回调里仍被 blockMenu 拦下
+            PollPanels();
             act?.Invoke();
         }
         PollPanels();

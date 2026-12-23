@@ -686,7 +686,7 @@ public class WaterlinePanels : MonoBehaviour
         var t = Text(card, title, 46f, new Vector2(0f, 140f), new Vector2(660f, 64f),
             TextColor, TextAlignmentOptions.Center);
         t.enableWordWrapping = false;
-        var m = Text(card, message, 30f, new Vector2(0f, 42f), new Vector2(640f, 140f),
+        var m = Text(card, message, 30f, new Vector2(0f, 42f), new Vector2(720f, 140f),
             MutedColor, TextAlignmentOptions.Center);
         m.enableWordWrapping = true;
         m.lineSpacing = 14f;
