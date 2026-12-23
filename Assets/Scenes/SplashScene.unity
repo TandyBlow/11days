@@ -153,7 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   logoImage: {fileID: 277466483}
-  nextSceneName: MainMenu
+  nextSceneName: MainMenu_Waterline
   fadeInDuration: 1
   fadeOutDuration: 1
   holdDuration: 1

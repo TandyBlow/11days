@@ -16,6 +16,7 @@ public static class R7BuildTool
     public const string DebugExeName = "第十一日_debug.exe";
     static readonly string[] Scenes =
     {
+        "Assets/Scenes/SplashScene.unity",
         "Assets/Scenes/MainMenu_Waterline.unity",
         "Assets/Scenes/Prologue.unity",
         "Assets/Scenes/SampleScene.unity"
@@ -110,6 +111,17 @@ public static class R7BuildTool
         File.WriteAllText(Path.Combine(dir, batName), line, new UTF8Encoding(false));
     }
 
+    static void WriteR11ProfileEntry(string dir, string exe, string batName, string profile, bool completed)
+    {
+        string line = "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11试玩存档\\" + profile + "\"\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + (completed ? "type nul > \"%PROF%\\ngplus.unlocked\"\r\n" : "")
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n";
+        File.WriteAllText(Path.Combine(dir, batName), line, new UTF8Encoding(false));
+    }
+
     static void WriteLaunchers(string dir, string exe)
     {
         WriteBat(dir, "启动R7正式游戏.bat", exe, "");
@@ -177,6 +189,10 @@ public static class R7BuildTool
                 if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(seed, n), true);
             WriteQuickEntryFile(dir, exe, "seed_r10_" + town, "profile_r10_" + town, towns10[i, 1]);
         }
+        // R11: formal entry + two isolated save entries (real progress untouched)
+        WriteBat(dir, "启动R11正式游戏.bat", exe, "");
+        WriteR11ProfileEntry(dir, exe, "试玩R11全新存档.bat", "R11试玩_全新存档", false);
+        WriteR11ProfileEntry(dir, exe, "试玩R11通关后.bat", "R11试玩_通关后", true);
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 }
