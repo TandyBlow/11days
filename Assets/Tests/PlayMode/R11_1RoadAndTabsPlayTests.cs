@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using EconomyR3;
 using MobileUIR5;
 using NUnit.Framework;
 using UnityEngine;
@@ -107,6 +108,23 @@ public class R11_1RoadAndTabsPlayTests
         ui.touch.InjectUp(1, to);
     }
 
+    private static bool RoadCellLegal(R5MobileUI ui, BuildingData road, int x, int y)
+    {
+        GridSystem g = ui.Grid;
+        if (g == null) return false;
+        int w = Mathf.Max(1, road.width), h = Mathf.Max(1, road.height);
+        if (x < 0 || y < 0 || x + w > g.width || y + h > g.height) return false;
+        EconomyR3Runtime rt = EconomyR3Runtime.Instance;
+        if (R5Data.R3 && rt != null) return rt.engine.CanPlace(rt.BaseId(road), x, y);
+        return g.CanBuildArea(x, y, w, h) && !FountainZone.HitsInterior(x, y, w, h);
+    }
+
+    private static bool OnClearScreen(Vector2 sc)
+    {
+        return sc.x >= 0.16f * Screen.width && sc.x <= 0.84f * Screen.width
+            && sc.y >= 0.24f * Screen.height && sc.y <= 0.76f * Screen.height;
+    }
+
     private static int RoadPathCount(Vector2Int start, Vector2Int end, BuildingData road)
     {
         int w = Mathf.Max(1, road.width), h = Mathf.Max(1, road.height);
@@ -123,9 +141,77 @@ public class R11_1RoadAndTabsPlayTests
         yield return LoadR5();
         R5MobileUI ui = R5MobileUI.Instance;
         ui.touch.InjectMode = true;
-        BuildingData road = R5Data.DataFor("road", false);
-        Assert.IsNotNull(road, "缺少道路数据");
+        // 从真实目录取道路条目（R3 与旧模式 id 不同）
+        ui.DebugOpenCatalog();
+        yield return WaitReal(0.4f);
+        ui.catalog.OpenAt(5, 0);
+        yield return null; yield return null;
+        BuildingData road = null;
+        for (int i = 0; i < ui.catalog.CardCount && road == null; i++)
+        {
+            string id; bool unlocked; double cost;
+            if (!ui.catalog.TryGetCardItem(i, out id, out unlocked, out cost)) continue;
+            BuildingData d = R5Data.DataFor(id, false);
+            if (d != null && d.buildingType == BuildingType.Road) road = d;
+        }
+        Assert.IsNotNull(road, "目录中缺少道路数据");
         double unit = R5Data.UnitCost(road);
+
+        // 动态找合法格：A=(ax,ay)、B=(ax+6,ay)、C=(ax+6,ay+6)、L=(ax+10,ay)；避开确认/取消圆
+        int ax = -1, ay = -1;
+        for (int y = 52; y >= 38 && ax < 0; y--)
+        {
+            for (int x = 24; x <= 44; x++)
+            {
+                bool ok = RoadCellLegal(ui, road, x, y) && RoadCellLegal(ui, road, x + 6, y)
+                    && RoadCellLegal(ui, road, x + 10, y) && RoadCellLegal(ui, road, x + 6, y + 6);
+                if (!ok) continue;
+                if (!OnClearScreen(ScreenAtCell(x, y)) || !OnClearScreen(ScreenAtCell(x + 6, y))
+                    || !OnClearScreen(ScreenAtCell(x + 10, y)) || !OnClearScreen(ScreenAtCell(x + 6, y + 6))
+                    || !OnClearScreen(ScreenAtCell(x + 6, y + 8))) continue;
+                ax = x; ay = y; break;
+            }
+        }
+        Assert.IsTrue(ax >= 0, "找不到可用于测试的合法道路格");
+        float minSep = 205f * ui.Meta.u * ui.CanvasScale;
+        Vector2 sA0 = ScreenAtCell(ax, ay), sC0 = ScreenAtCell(ax + 6, ay + 6);
+        int badX = -1, badY = -1;
+        float bestMin = -1f;
+        int illegalSeen = 0;
+        for (int y = 0; y < ui.Grid.height; y++)
+        {
+            for (int x = 0; x < ui.Grid.width; x++)
+            {
+                if (RoadCellLegal(ui, road, x, y)) continue;
+                Vector2 sc = ScreenAtCell(x, y);
+                if (sc.x < 0.10f * Screen.width || sc.x > 0.90f * Screen.width) continue;
+                if (sc.y < 0.20f * Screen.height || sc.y > 0.80f * Screen.height) continue;
+                illegalSeen++;
+                float md = Mathf.Min(Vector2.Distance(sc, sA0), Vector2.Distance(sc, sC0));
+                if (md > bestMin) { bestMin = md; badX = x; badY = y; }
+            }
+        }
+        Assert.IsTrue(badX >= 0 && bestMin >= minSep,
+            "找不到非法道路格 bad=" + badX + "," + badY + " bestMin=" + bestMin + " need=" + minSep
+            + " seen=" + illegalSeen + " screen=" + Screen.width + "x" + Screen.height + " a=" + ax + "," + ay);
+
+        Vector2 sA = sA0;
+        Vector2Int cA = CellAt(sA);
+        Vector2 sB = ScreenAtCell(ax + 6, ay);
+        Vector2Int cB = CellAt(sB);
+        Vector2 sC = sC0;
+        Vector2Int cC = CellAt(sC);
+        Vector2 sD = ScreenAtCell(ax + 6, ay + 8);
+        Vector2Int cD = CellAt(sD);
+        Vector2 sL = ScreenAtCell(ax + 10, ay);
+        Vector2Int cL = CellAt(sL);
+        Vector2 sBad = ScreenAtCell(badX, badY);
+        Vector2Int cBad = CellAt(sBad);
+        Assert.AreEqual(new Vector2Int(ax, ay), cA, "地面拾取与格坐标不一致");
+        Assert.AreEqual(new Vector2Int(ax + 6, ay), cB, "地面拾取与格坐标不一致");
+        Assert.AreEqual(new Vector2Int(ax + 6, ay + 6), cC, "地面拾取与格坐标不一致");
+        Assert.AreEqual(new Vector2Int(ax + 10, ay), cL, "地面拾取与格坐标不一致");
+        Assert.AreEqual(new Vector2Int(badX, badY), cBad, "地面拾取与格坐标不一致");
 
         ui.BeginPlacement(road, null);
         yield return WaitReal(0.4f);
@@ -135,15 +221,14 @@ public class R11_1RoadAndTabsPlayTests
         Assert.IsFalse(ui.placement.ConfirmVisible, "没有起点时不应显示确认");
 
         // 单点 A -> A 处单格
-        Vector2 sA = ScreenAtCell(33, 49);
-        Vector2Int cA = CellAt(sA);
         InjectTap(ui, sA);
         yield return null; yield return null;
         Assert.IsTrue(ui.placement.RoadHasStart, "单点后应出现起点");
         Assert.AreEqual(cA, ui.placement.RoadStartCell, "首次单点起点错误");
         Assert.AreEqual(1, ui.placement.RoadPathCount, "首次单点应为单格预览");
         Assert.AreEqual(unit, ui.placement.RoadPrice, 1e-6, "单格价格错误");
-        Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable, "合法单格应可确认");
+        Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable,
+            "合法单格应可确认 price=" + ui.placement.RoadPrice + " unit=" + unit + " funds=" + R5Data.Funds() + " cell=" + cA + " reason=" + ui.placement.ReasonText);
 
         // 轻微抖动仍算轻点，不触发批量
         InjectTap(ui, sA, new Vector2(3f, 2f));
@@ -152,48 +237,40 @@ public class R11_1RoadAndTabsPlayTests
         Assert.AreEqual(cA, ui.placement.RoadStartCell, "轻点抖动不应移动起点");
 
         // 单点 B -> 预览移到 B 单格，不自动连 A-B
-        Vector2 sB = ScreenAtCell(39, 49);
-        Vector2Int cB = CellAt(sB);
         InjectTap(ui, sB);
         yield return null; yield return null;
         Assert.AreEqual(cB, ui.placement.RoadStartCell, "第二次单点起点应为 B");
         Assert.AreEqual(1, ui.placement.RoadPathCount, "单点 B 不应自动连接 A-B");
         Assert.AreEqual(unit, ui.placement.RoadPrice, 1e-6);
 
-        // 按住拖动 -> 按下位置为起点，拖动位置为终点，批量预览
-        InjectDrag(ui, sA, sB);
+        // 按住拖动（从当前预览格 B 按到 C）-> 按下位置为起点，拖动位置为终点，批量预览
+        InjectDrag(ui, sB, sC);
         yield return null; yield return null;
-        int expectBatch = RoadPathCount(cA, cB, road);
+        int expectBatch = RoadPathCount(cB, cC, road);
         Assert.GreaterOrEqual(expectBatch, 2, "测试点间距不足");
-        Assert.AreEqual(cA, ui.placement.RoadStartCell, "拖动起点应为按下位置");
-        Assert.AreEqual(cB, ui.placement.RoadEndCell, "拖动终点应为拖动位置");
+        Assert.AreEqual(cB, ui.placement.RoadStartCell, "拖动起点应为按下位置");
+        Assert.AreEqual(cC, ui.placement.RoadEndCell, "拖动终点应为拖动位置");
         Assert.AreEqual(expectBatch, ui.placement.RoadPathCount, "批量格数不符");
         Assert.AreEqual(unit * expectBatch, ui.placement.RoadPrice, 1e-6, "批量价格不符");
         Assert.IsFalse(ui.placement.RoadDragging, "松手后应结束拖动状态");
         Assert.IsTrue(ui.placement.ConfirmVisible, "松手后应保留批量预览与确认按钮");
 
-        // 拖终点调整
-        Vector2 sD = ScreenAtCell(41, 49);
-        Vector2Int cD = CellAt(sD);
-        InjectDrag(ui, sB, sD);
+        // 拖终点调整：按在当前终点 C 拖到 D
+        InjectDrag(ui, sC, sD);
         yield return null; yield return null;
-        Assert.AreEqual(cA, ui.placement.RoadStartCell, "拖终点不应改起点");
+        Assert.AreEqual(cB, ui.placement.RoadStartCell, "拖终点不应改起点");
         Assert.AreEqual(cD, ui.placement.RoadEndCell, "拖终点应更新终点");
-        Assert.AreEqual(RoadPathCount(cA, cD, road), ui.placement.RoadPathCount, "拖终点后格数不符");
+        Assert.AreEqual(RoadPathCount(cB, cD, road), ui.placement.RoadPathCount, "拖终点后格数不符");
 
-        // 拖起点调整
-        Vector2 sL = ScreenAtCell(31, 49);
-        Vector2Int cL = CellAt(sL);
-        Assert.AreEqual(cA, CellAt(sA), "按下点应为当前起点");
-        InjectDrag(ui, sA, sL);
+        // 拖起点调整：按在当前起点 B 拖到 L
+        Assert.AreEqual(cB, CellAt(sB), "按下点应为当前起点");
+        InjectDrag(ui, sB, sL);
         yield return null; yield return null;
         Assert.AreEqual(cL, ui.placement.RoadStartCell, "拖起点应更新起点");
         Assert.AreEqual(cD, ui.placement.RoadEndCell, "拖起点不应改终点");
         Assert.AreEqual(RoadPathCount(cL, cD, road), ui.placement.RoadPathCount, "拖起点后格数不符");
 
         // 批量预览存在时单点其它格 C -> 丢弃旧预览，变为 C 单格
-        Vector2 sC = ScreenAtCell(37, 49);
-        Vector2Int cC = CellAt(sC);
         InjectTap(ui, sC);
         yield return null; yield return null;
         Assert.AreEqual(cC, ui.placement.RoadStartCell, "批量后单点应把起点改到 C");
@@ -202,14 +279,12 @@ public class R11_1RoadAndTabsPlayTests
         Assert.AreEqual(unit, ui.placement.RoadPrice, 1e-6);
 
         // 非法位置（喷泉范围）：预览移到该格并显示原因，不弹回旧起点
-        Vector2 sBad = ScreenAtCell(33, 55);
-        Vector2Int cBad = CellAt(sBad);
         InjectTap(ui, sBad);
         yield return null; yield return null;
         Assert.AreEqual(cBad, ui.placement.RoadStartCell, "非法位置也应移动起点");
         Assert.AreEqual(1, ui.placement.RoadPathCount, "非法位置仍应保留单格预览");
         Assert.IsFalse(ui.placement.ConfirmInteractable, "非法位置确认应不可用");
-        Assert.IsFalse(string.IsNullOrEmpty(ui.placement.ReasonText), "非法位置应显示原因");
+        Assert.IsFalse(string.IsNullOrEmpty(ui.placement.ReasonText), "非法位置应显示原因 cell=" + cBad + " reason=" + ui.placement.ReasonText);
 
         // 确认只建造并扣费一次；确认后清空起点/终点
         InjectTap(ui, sA);
@@ -228,9 +303,12 @@ public class R11_1RoadAndTabsPlayTests
         Assert.IsFalse(ui.placement.ConfirmVisible, "确认后不应残留确认按钮");
 
         // 取消后重置并退出；重新选择道路不继承旧起点/默认预览
-        InjectTap(ui, sB);
+        // 放置后镜头可能完成初始缩放，按当前镜头重新换算屏幕点
+        Vector2 sB2 = ScreenAtCell(ax + 6, ay);
+        Vector2Int cB2 = CellAt(sB2);
+        InjectTap(ui, sB2);
         yield return null; yield return null;
-        Assert.AreEqual(cB, ui.placement.RoadStartCell, "确认后再次单点应重新选起点");
+        Assert.AreEqual(cB2, ui.placement.RoadStartCell, "确认后再次单点应重新选起点 cell=" + cB2);
         Vector2 cancelSafe;
         Assert.IsTrue(ui.placement.TryGetActionCenterSafe("cancel", out cancelSafe), "缺少取消按钮");
         Assert.IsTrue(ClickScreen(ui.SafeToScreen(cancelSafe)), "取消按钮未响应");
