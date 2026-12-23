@@ -4,6 +4,7 @@ Shader "Hidden/Waterline/DiveRefract"
     {
         _MainTex ("Source", 2D) = "white" {}
         _Strength ("Strength", Range(0,1)) = 0
+        _TintColor ("Tint Color", Color) = (0.01, 0.03, 0.05, 1)
     }
     SubShader
     {
@@ -18,6 +19,7 @@ Shader "Hidden/Waterline/DiveRefract"
             sampler2D _MainTex;
             float _Strength;
             float _WTime;
+            fixed4 _TintColor;
 
             struct v2f
             {
@@ -54,7 +56,7 @@ Shader "Hidden/Waterline/DiveRefract"
                 col.r = tex2D(_MainTex, base + split).r;
                 col.g = tex2D(_MainTex, base).g;
                 col.b = tex2D(_MainTex, base - split).b;
-                col += float3(0.01, 0.03, 0.05) * _Strength * (0.4 + 0.6 * uv.y);
+                col += _TintColor.rgb * _Strength * (0.4 + 0.6 * uv.y);
                 return float4(col, 1.0);
             }
             ENDCG

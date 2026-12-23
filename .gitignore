@@ -177,3 +177,6 @@ Tools/r7/batch_runner/obj/
 .cursor/skills/
 .github/skills/
 .windsurf/
+
+# R11 local work scripts
+_r11work/

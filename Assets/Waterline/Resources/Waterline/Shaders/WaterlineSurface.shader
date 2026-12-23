@@ -3,6 +3,7 @@ Shader "Waterline/Surface"
     Properties
     {
         _Intensity ("Intensity", Range(0,2)) = 1
+        _Tint ("Tint", Color) = (1, 1, 1, 1)
     }
     SubShader
     {
@@ -19,6 +20,7 @@ Shader "Waterline/Surface"
             float _WaterY;
             float _WTime;
             float _Intensity;
+            fixed4 _Tint;
 
             struct v2f
             {
@@ -73,6 +75,7 @@ Shader "Waterline/Surface"
                 float3 col = lerp(float3(0.68, 0.88, 0.98), float3(1.0, 1.0, 1.0), saturate(core * 1.3));
                 col += sparkle * 0.6;
                 col = lerp(col, float3(0.06, 0.24, 0.32), saturate(dark));
+                col *= _Tint.rgb;
                 return float4(col, a);
             }
             ENDCG

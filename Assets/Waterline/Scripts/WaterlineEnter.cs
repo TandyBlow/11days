@@ -16,7 +16,12 @@ public class WaterlineDiveRefract : MonoBehaviour
     {
         if (mat != null) return;
         var shader = WaterlineField.LoadShader("WaterlineDiveRefract");
-        if (shader != null) mat = new Material(shader) { hideFlags = HideFlags.DontSave };
+        if (shader != null)
+        {
+            mat = new Material(shader) { hideFlags = HideFlags.DontSave };
+            mat.SetColor("_TintColor", SaveManager.HasCompletionFlag()
+                ? new Color(0.06f, 0.012f, 0.008f, 1f) : new Color(0.01f, 0.03f, 0.05f, 1f));
+        }
     }
 
     public void SetStrength(float value)
@@ -86,6 +91,14 @@ public class WaterlineDiveOverlay : MonoBehaviour
         var img = imgGo.GetComponent<Image>();
         var shader = WaterlineField.LoadShader("WaterlineDive");
         mat = shader != null ? new Material(shader) { hideFlags = HideFlags.DontSave } : null;
+        if (mat != null)
+        {
+            bool red = SaveManager.HasCompletionFlag();
+            mat.SetColor("_ColTop", red ? new Color(0.18f, 0.02f, 0.035f, 1f) : new Color(0.020f, 0.115f, 0.240f, 1f));
+            mat.SetColor("_ColBottom", red ? new Color(0.04f, 0.004f, 0.008f, 1f) : new Color(0.002f, 0.040f, 0.110f, 1f));
+            mat.SetColor("_GlowA", red ? new Color(0.42f, 0.12f, 0.10f, 1f) : new Color(0.10f, 0.28f, 0.44f, 1f));
+            mat.SetColor("_GlowB", red ? new Color(0.55f, 0.20f, 0.16f, 1f) : new Color(0.16f, 0.38f, 0.55f, 1f));
+        }
         img.material = mat;
         img.color = Color.white;
         img.raycastTarget = true;
@@ -202,6 +215,8 @@ public class WaterlineEnter : MonoBehaviour
     private bool silent;
     private float tBurstLock, tDiveEnd, tCoverStart, tCoverEnd, tRevealAt, tLoadStart;
     private float enterFade;
+    private Color diveBg = new Color(0f, 0.055f, 0.13f);
+    private Color bubbleTint = new Color(0.86f, 0.97f, 1f);
     private Vector3 camHome;
     private float orthoHome;
     private Color bgHome;
@@ -270,6 +285,9 @@ public class WaterlineEnter : MonoBehaviour
         camHome = cam.transform.position;
         orthoHome = cam.orthographicSize;
         bgHome = cam.backgroundColor;
+        bool redDive = SaveManager.HasCompletionFlag();
+        diveBg = redDive ? new Color(0.06f, 0.008f, 0.012f) : new Color(0f, 0.055f, 0.13f);
+        bubbleTint = redDive ? new Color(1f, 0.84f, 0.78f) : new Color(0.86f, 0.97f, 1f);
         EnsureFx();
         source?.HoldForEnter();
         source?.PlayBurst();
@@ -466,7 +484,7 @@ public class WaterlineEnter : MonoBehaviour
                 var img = bgo.GetComponent<Image>();
                 img.sprite = i % 3 == 0 ? dotSprite : bubbleSprite;
                 img.raycastTarget = false;
-                img.color = new Color(0.86f, 0.97f, 1f, 0f);
+                img.color = new Color(bubbleTint.r, bubbleTint.g, bubbleTint.b, 0f);
                 bubbleStart[i] = 0.10f + (float)rng.NextDouble() * 0.42f;
                 bubbleDur[i] = 0.42f + (float)rng.NextDouble() * 0.34f;
                 bubbleX[i] = ((float)rng.NextDouble() - 0.5f) * 1900f;
@@ -491,7 +509,7 @@ public class WaterlineEnter : MonoBehaviour
         float sink = (-9.2f) * (d * d);
         cam.transform.position = new Vector3(camHome.x, camHome.y + sink, camHome.z);
         cam.orthographicSize = Mathf.Lerp(orthoHome, orthoHome * 0.90f, d * d);
-        cam.backgroundColor = Color.Lerp(bgHome, new Color(0.0f, 0.055f, 0.13f), Mathf.Clamp01(d * 1.25f));
+        cam.backgroundColor = Color.Lerp(bgHome, diveBg, Mathf.Clamp01(d * 1.25f));
 
         float rs = 0f;
         float rIn = tBurstLock;

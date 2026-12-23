@@ -1,4 +1,5 @@
 // WaterlineButton.cs
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,7 +13,10 @@ public class WaterlineButton : MonoBehaviour,
     public RectTransform Rect { get; private set; }
     public int SlotIndex { get; private set; }
     public bool BubbleVisible => bubbleMaterial != null && (grow > 0.01f || burst > 0.001f);
-    public bool Engaged => !disabled && ((!blocked && (hovered || selected)) || enterHold);
+    public bool Engaged => !disabled && ((!blocked && (hovered || selected)) || enterHold || pressing || releasePending);
+    public bool IsPointerEventClick => pointerUpFrame >= 0 && pointerUpFrame == Time.frameCount;
+
+    private const float MinPress = 0.12f;
 
     private WaterlineAudio audio;
     private TextMeshProUGUI label;
@@ -50,8 +54,16 @@ public class WaterlineButton : MonoBehaviour,
     private bool compact;
     private bool emphasized;
     private float padX;
-    private Vector3[][] baseVerts;
-    private bool vertsDirty = true;
+    private Action onRelease;
+
+    // 每个按钮独立的漂动与旋转参数
+    private float driftAmpX, driftAmpY, driftPeriodX, driftPeriodY, driftPhaseX, driftPhaseY;
+    private float driftDirX, driftDirY, rotAmp, rotPeriod, rotPhase, rotDir;
+
+    private bool pressing;
+    private bool releasePending;
+    private float pressStartAt;
+    private int pointerUpFrame = -1;
 
     public void Initialize(Button button, TextMeshProUGUI text, Image bubble, RectTransform bubbleRt,
         Material material, Image ring, Sprite dotSprite, Sprite bubbleSprite, float phaseSeed, bool isCompact,
@@ -76,6 +88,8 @@ public class WaterlineButton : MonoBehaviour,
         if (group == null) group = gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
 
+        SeedMotion(phaseSeed);
+
         label.ForceMeshUpdate();
         labelWidth = label.preferredWidth;
         bubbleMaterial.SetFloat("_Seed", phaseSeed);
@@ -94,6 +108,33 @@ public class WaterlineButton : MonoBehaviour,
             drops[i] = MakeBubble(dotSprite, compact ? 7f : 10f, "Drop" + i, 0f);
             rises[i] = MakeBubble(bubbleSprite, compact ? 11f : 16f, "Rise" + i, 0f);
         }
+    }
+
+    private static float Hash(float seed, int k)
+    {
+        float v = Mathf.Sin(seed * (12.9898f + k * 3.137f) + k * 78.233f) * 43758.5453f;
+        return v - Mathf.Floor(v);
+    }
+
+    private void SeedMotion(float seed)
+    {
+        driftAmpX = 3.0f + Hash(seed, 1) * 2.6f;
+        driftAmpY = 2.0f + Hash(seed, 2) * 2.0f;
+        driftPeriodX = 7.0f + Hash(seed, 3) * 5.5f;
+        driftPeriodY = 8.5f + Hash(seed, 4) * 5.0f;
+        driftDirX = Hash(seed, 5) > 0.5f ? 1f : -1f;
+        driftDirY = Hash(seed, 6) > 0.5f ? 1f : -1f;
+        driftPhaseX = seed * 1.7f;
+        driftPhaseY = seed * 2.3f + 0.8f;
+        rotAmp = 4.0f + Hash(seed, 7) * 1.0f;
+        rotPeriod = 6.0f + Hash(seed, 8) * 5.5f;
+        rotDir = Hash(seed, 9) > 0.5f ? 1f : -1f;
+        rotPhase = seed * 3.1f;
+    }
+
+    public void SetReleaseHandler(Action handler)
+    {
+        onRelease = handler;
     }
 
     private Image MakeBubble(Sprite sprite, float size, string name, float alpha)
@@ -117,13 +158,13 @@ public class WaterlineButton : MonoBehaviour,
         label.text = value;
         label.ForceMeshUpdate();
         labelWidth = label.preferredWidth;
-        vertsDirty = true;
     }
 
     public void SetDisabled(bool value)
     {
         if (value && !disabled)
         {
+            CancelPress();
             hovered = false;
             selected = false;
             audio?.Blur(this, "disabled");
@@ -143,6 +184,7 @@ public class WaterlineButton : MonoBehaviour,
         blocked = value;
         if (value)
         {
+            if (pressing || releasePending) CancelPress();
             bool wasEngaged = hovered || selected || enterHold;
             hovered = false;
             selected = false;
@@ -176,6 +218,12 @@ public class WaterlineButton : MonoBehaviour,
         dropBurst = true;
     }
 
+    public void CancelPress()
+    {
+        pressing = false;
+        releasePending = false;
+    }
+
     public void SimulateEnter() { OnPointerEnter(null); }
     public void SimulateExit() { OnPointerExit(null); }
     public void SimulateSelect(bool on) { if (on) OnSelect(null); else OnDeselect(null); }
@@ -195,6 +243,15 @@ public class WaterlineButton : MonoBehaviour,
         else
         {
             group.alpha = 1f;
+        }
+
+        // 按下至少持续 MinPress 再破裂，短按也能看清
+        if (releasePending && !blocked && !disabled && t - pressStartAt >= MinPress)
+        {
+            releasePending = false;
+            PlayBurst();
+            var cb = onRelease;
+            if (cb != null) cb();
         }
 
         float target = Engaged ? 1f : 0f;
@@ -221,14 +278,18 @@ public class WaterlineButton : MonoBehaviour,
             bubbleMaterial.SetFloat("_Aspect", bubbleW / bubbleH);
         }
 
-        // 整行平行浮动：同一波形同一相位；气泡随字，热区（按钮 Rect）固定
-        float floatY = Mathf.Sin(t * 0.55f + 0.9f) * 4.0f;
-        float floatX = Mathf.Sin(t * 0.23f + 1.1f) * 1.0f;
+        // 每个按钮独立相位/周期/方向缓慢漂动并平滑旋转；整组文字与泡泡一起动，热区保持不变
+        float driftX = driftAmpX * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodX * driftDirX + driftPhaseX);
+        float driftY = driftAmpY * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodY * driftDirY + driftPhaseY);
+        float rotW = t * Mathf.PI * 2f / rotPeriod * rotDir;
+        float rot = rotAmp * (0.78f * Mathf.Sin(rotW + rotPhase) + 0.22f * Mathf.Sin(rotW * 0.37f + rotPhase * 1.7f));
         float lift = (1f - grow) * (compact ? 5f : 9f);
         float rise = entranceTimer >= 0f ? -18f * (1f - group.alpha) : 0f;
-        bubbleRect.anchoredPosition = bubbleHome + new Vector2(floatX, floatY + lift);
-        textRect.anchoredPosition = textHome + new Vector2(floatX, floatY + rise);
-        AnimateGlyphs(t);
+        Vector2 bubbleOff = new Vector2(driftX, driftY + lift);
+        bubbleRect.anchoredPosition = bubbleHome + bubbleOff;
+        bubbleRect.localRotation = Quaternion.Euler(0f, 0f, rot * 0.6f);
+        textRect.anchoredPosition = textHome + new Vector2(driftX, driftY + rise);
+        textRect.localRotation = Quaternion.Euler(0f, 0f, rot);
 
         if (ringImage != null)
         {
@@ -257,7 +318,7 @@ public class WaterlineButton : MonoBehaviour,
                 float a = (i / (float)drops.Length) * Mathf.PI * 2f + phase + 0.6f;
                 float dist = (dropBurst ? 78f : 30f) * d;
                 float up = (dropBurst ? 24f : 52f) * d;
-                drops[i].rectTransform.anchoredPosition =
+                drops[i].rectTransform.anchoredPosition = bubbleOff +
                     new Vector2(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.55f + up);
                 var c = drops[i].color;
                 c.a = (1f - d) * (dropBurst ? 0.5f : 0.34f);
@@ -278,7 +339,7 @@ public class WaterlineButton : MonoBehaviour,
                 float f = (i + 0.5f) / rises.Length;
                 float x = Mathf.Lerp(-half, half, f) + Mathf.Sin(d * 4.2f + i) * 3f;
                 float y = 8f + d * (36f + i * 3f);
-                rises[i].rectTransform.anchoredPosition = new Vector2(x, y);
+                rises[i].rectTransform.anchoredPosition = bubbleOff + new Vector2(x, y);
                 var c = rises[i].color;
                 c.a = Mathf.Sin(d * Mathf.PI) * 0.55f;
                 rises[i].color = c;
@@ -289,41 +350,6 @@ public class WaterlineButton : MonoBehaviour,
         }
 
         Recolor();
-    }
-
-    private void AnimateGlyphs(float t)
-    {
-        if (label == null) return;
-        var ti = label.textInfo;
-        if (ti == null || ti.characterCount == 0 || ti.meshInfo == null) return;
-        if (vertsDirty || baseVerts == null || baseVerts.Length != ti.meshInfo.Length)
-        {
-            baseVerts = new Vector3[ti.meshInfo.Length][];
-            for (int m = 0; m < ti.meshInfo.Length; m++)
-                baseVerts[m] = (Vector3[])ti.meshInfo[m].vertices.Clone();
-            vertsDirty = false;
-        }
-        for (int i = 0; i < ti.characterCount; i++)
-        {
-            var ci = ti.characterInfo[i];
-            if (!ci.isVisible) continue;
-            int mi = ci.materialReferenceIndex;
-            if (mi < 0 || mi >= baseVerts.Length) continue;
-            var mesh = ti.meshInfo[mi];
-            int vi = ci.vertexIndex;
-            if (vi < 0 || vi + 3 >= mesh.vertices.Length || vi + 3 >= baseVerts[mi].Length) continue;
-            float ph = i * 0.62f + phase;
-            float dx = Mathf.Sin(t * 1.02f + ph) * 0.6f;
-            float dy = Mathf.Sin(t * 0.78f + ph * 1.37f) * 0.35f;
-            for (int k = 0; k < 4; k++)
-            {
-                var v = baseVerts[mi][vi + k];
-                v.x += dx;
-                v.y += dy;
-                mesh.vertices[vi + k] = v;
-            }
-        }
-        label.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
     }
 
     private void Recolor()
@@ -359,23 +385,38 @@ public class WaterlineButton : MonoBehaviour,
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (!hovered) return;
+        if (!hovered && !pressing && !releasePending) return;
         if (grow > 0.05f) riseTimer = 0.0001f;
         hovered = false;
+        if (pressing || releasePending)
+        {
+            CancelPress();
+            LogInput("pointer-exit-cancel");
+        }
         LogInput("pointer-exit");
         if (!selected && !enterHold) audio?.Blur(this, "pointer-exit");
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (disabled || blocked) return;
+        if (disabled || blocked || Button == null || !Button.IsInteractable()) return;
         LogInput("pointer-down");
+        hovered = true;
+        pressing = true;
+        releasePending = false;
+        pressStartAt = Time.unscaledTime;
         grow = Mathf.Min(grow, 0.92f);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        if (disabled || blocked) return;
+        if (disabled || blocked) { CancelPress(); return; }
+        if (!pressing) return;
+        pressing = false;
+        if (!hovered) { CancelPress(); return; }
+        releasePending = true;
+        pointerUpFrame = Time.frameCount;
+        LogInput("pointer-up");
     }
 
     public void OnSelect(BaseEventData eventData)
@@ -401,6 +442,8 @@ public class WaterlineButton : MonoBehaviour,
         hovered = false;
         selected = false;
         enterHold = false;
+        pressing = false;
+        releasePending = false;
         grow = 0f;
         if (group != null) group.alpha = 0f;
     }

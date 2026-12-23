@@ -45,6 +45,12 @@ public class WaterlinePanels : MonoBehaviour
     private Button okButton;
     private Button closePill;
     private float dropletVisualDiameter = 28f;
+    private Image helpIcon;
+    private TextMeshProUGUI helpText;
+    private TextMeshProUGUI helpIndicator;
+    private Button helpPrev;
+    private Button helpNext;
+    private int helpIndex;
 
     public bool AnyVisible => panelRoot != null;
     public string PanelName => panelName;
@@ -559,20 +565,45 @@ public class WaterlinePanels : MonoBehaviour
         const float h = 800f;
         var card = Open("WaterlineHelp", w, h, 46f, 0.80f, 0.58f);
         Title(card, "玩法", "岛上的规矩", h);
-        const string body =
-            "每天大约 3 分钟。时间走完，岛就翻过一页。\n\n" +
-            "· 点击住宅收租金\n" +
-            "· 点击农田种植／收获，点击商铺补货结账\n" +
-            "· 住宅和商铺都要挨着道路，否则不会工作\n" +
-            "· 农田产货物，商铺用货物换现金——点击商铺可以补货\n" +
-            "· 建造按钮在右下角，拖拽地图、滚轮缩放，Esc 暂停\n\n" +
-            "琪拉会一直在你身边提建议。信多少，由你决定。";
-        ScrollingBody(card, body, new Vector2(0f, -20f), new Vector2(820f, 480f));
-        closePill = Pill(card, "知道了", new Vector2(0f, -318f), new Vector2(300f, 84f), 32f,
+        helpIcon = NewRect("HelpIcon", card, new Vector2(170f, 170f), new Vector2(0f, 92f)).gameObject.AddComponent<Image>();
+        helpIcon.preserveAspect = true;
+        helpIcon.raycastTarget = false;
+        helpText = Text(card, "", 36f, new Vector2(0f, -98f), new Vector2(760f, 200f),
+            TextColor, TextAlignmentOptions.Center);
+        helpText.enableWordWrapping = true;
+        helpText.lineSpacing = 16f;
+        helpIndicator = Text(card, "", 26f, new Vector2(0f, -222f), new Vector2(300f, 36f),
+            MutedColor, TextAlignmentOptions.Center);
+        helpPrev = Pill(card, "上一页", new Vector2(-300f, -306f), new Vector2(230f, 76f), 30f,
+            () => ShowHelpPage(helpIndex - 1), out _);
+        helpNext = Pill(card, "下一页", new Vector2(300f, -306f), new Vector2(230f, 76f), 30f,
+            () => ShowHelpPage(helpIndex + 1), out _);
+        closePill = Pill(card, "知道了", new Vector2(0f, -306f), new Vector2(260f, 76f), 30f,
             () => Close("done"), out _);
+        helpPrev.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = helpNext };
+        helpNext.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = helpPrev };
+        ShowHelpPage(0);
         defaultSelectable = closePill;
         BuildSingleFocusNav(closePill);
         SelectProgrammatic(defaultSelectable);
+    }
+
+    private void ShowHelpPage(int index)
+    {
+        var pages = GameHelpContent.Pages;
+        if (pages == null || pages.Length == 0) return;
+        helpIndex = Mathf.Clamp(index, 0, pages.Length - 1);
+        var page = pages[helpIndex];
+        var sp = Resources.Load<Sprite>("MobileUIR5/Sprites/" + page.icon);
+        if (helpIcon != null)
+        {
+            helpIcon.sprite = sp;
+            helpIcon.enabled = sp != null;
+        }
+        if (helpText != null) helpText.text = page.text;
+        if (helpIndicator != null) helpIndicator.text = (helpIndex + 1) + " / " + pages.Length;
+        if (helpPrev != null) helpPrev.interactable = helpIndex > 0;
+        if (helpNext != null) helpNext.interactable = helpIndex < pages.Length - 1;
     }
 
     public void ShowCredits()
@@ -589,7 +620,7 @@ public class WaterlinePanels : MonoBehaviour
             "授权：Creative Commons Attribution 4.0\n" +
             "https://creativecommons.org/licenses/by/4.0/\n\n" +
             "环境声与音效\n" +
-            "本项目程序化生成（Tools/audio_gen.py，水线菜单音效 Tools/waterline_r3_synth.py）\n\n" +
+            "本项目游戏内制作\n\n" +
             "字体：MaoKenZhuYuanTi / Noto Serif CJK SC\n" +
             "授权：SIL Open Font License 1.1";
         ScrollingBody(card, body, new Vector2(0f, -25f), new Vector2(880f, 670f));
@@ -635,7 +666,7 @@ public class WaterlinePanels : MonoBehaviour
         scroll.scrollSensitivity = 48f;
         activeScroll = scroll;
 
-        scrollHint = Text(card, "滚轮或方向键滚动", 22f, pos + new Vector2(size.x * 0.5f - 120f, -size.y * 0.5f + 12f),
+        scrollHint = Text(card, "上下滑动查看", 22f, pos + new Vector2(size.x * 0.5f - 120f, -size.y * 0.5f + 12f),
             new Vector2(260f, 28f), new Color(0.66f, 0.85f, 0.96f, 0.60f), TextAlignmentOptions.Right);
         scrollHint.enableWordWrapping = false;
     }
@@ -644,7 +675,7 @@ public class WaterlinePanels : MonoBehaviour
     {
         if (scrollHint == null || activeScroll == null) return;
         bool atBottom = activeScroll.verticalNormalizedPosition <= 0.02f;
-        scrollHint.text = atBottom ? "已到底部" : "滚轮或方向键滚动";
+        scrollHint.text = atBottom ? "已到底部" : "上下滑动查看";
     }
 
     public void ShowConfirm(string title, string message, string okLabel, Action onOk)

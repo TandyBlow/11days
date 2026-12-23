@@ -58,6 +58,8 @@ public class WaterlineMenuController : MonoBehaviour
     private readonly List<WaterlineButton> allButtons = new List<WaterlineButton>();
     private WaterlineButton creditsButton;
 
+    private bool redSea;
+    private Material deepMat;
     private bool hasSave;
     private bool saveFileExists;
     private bool saveCorrupt;
@@ -69,6 +71,9 @@ public class WaterlineMenuController : MonoBehaviour
     private float introTime;
     private float quitPendingAt = -1f;
     private GameObject focusBeforeEnter;
+    private Action pendingAction;
+    private float pendingAt = -1f;
+    private WaterlineButton pendingButton;
     private readonly List<string> inputEvents = new List<string>();
     private readonly List<string> lifecycleEvents = new List<string>();
 
@@ -98,6 +103,7 @@ public class WaterlineMenuController : MonoBehaviour
         PrologueHost.DestroyExisting();
         PrologueBridge.ResetAll();
         ApplyTestIsolation();
+        redSea = SaveManager.HasCompletionFlag();
         ResolveCamera();
         backdrop = gameObject.AddComponent<WaterlineBackdrop>();
         BuildWorld();
@@ -150,12 +156,20 @@ public class WaterlineMenuController : MonoBehaviour
             float tf = k * k * (3f - 2f * k) * (1f - dim) * (1f - enterFade);
             titleMat.SetFloat("_Fade", tf);
             if (titleGlowMat != null)
-                titleGlowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.14f * tf));
+                titleGlowMat.SetColor("_Color", redSea ? new Color(1f, 0.78f, 0.70f, 0.14f * tf) : new Color(0.58f, 0.84f, 1f, 0.14f * tf));
             if (titleGlowMat2 != null)
-                titleGlowMat2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.07f * tf));
+                titleGlowMat2.SetColor("_Color", redSea ? new Color(1f, 0.88f, 0.82f, 0.07f * tf) : new Color(0.80f, 0.94f, 1f, 0.07f * tf));
         }
 
         if (backdrop != null) backdrop.SetActive(true);
+        if (pendingAction != null && t >= pendingAt)
+        {
+            var act = pendingAction;
+            pendingAction = null;
+            pendingAt = -1f;
+            pendingButton = null;
+            act?.Invoke();
+        }
         PollPanels();
 
         if (quitPendingAt >= 0f)
@@ -260,7 +274,7 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void BuildWorld()
     {
-        var bgTex = WaterlineField.LoadTexture("bg_wide");
+        var bgTex = WaterlineField.LoadTexture(redSea ? "bg_red_wide" : "bg_wide");
         var flowTex = WaterlineField.LoadTexture("flow_mask");
         var bgMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineBg"));
         if (bgMat != null)
@@ -273,37 +287,45 @@ public class WaterlineMenuController : MonoBehaviour
         bg.transform.position = new Vector3(0f, 0f, 0.2f);
         bg.layer = WaterlineBackdrop.Layer;
 
-        // 下潜时背景板以下的深水延伸，颜色接 bg 底边
-        var deepMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineDeep"));
+        // 下潜时背景板以下的深水延伸：按世界纵坐标展开贴图，顶部接海面底边、底部融入遮罩
+        deepMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineDeep"));
         if (deepMat != null)
         {
-            deepMat.SetColor("_TopColor", new Color(0.0017f, 0.260f, 0.491f, 1f));
-            deepMat.SetColor("_BottomColor", new Color(0f, 0.045f, 0.12f, 1f));
+            var deepTex = WaterlineField.LoadTexture(redSea ? "deep_red" : "deep_blue");
+            if (deepTex != null) deepMat.SetTexture("_MainTex", deepTex);
+            deepMat.SetColor("_TopColor", redSea ? new Color(0.224f, 0.008f, 0.043f, 1f) : new Color(0f, 0.231f, 0.443f, 1f));
+            deepMat.SetColor("_BottomColor", redSea ? new Color(0.06f, 0.004f, 0.012f, 1f) : new Color(0f, 0.04f, 0.11f, 1f));
+            deepMat.SetColor("_GlowColor", redSea ? new Color(0.42f, 0.10f, 0.10f, 1f) : new Color(0.10f, 0.30f, 0.48f, 1f));
             deepMat.SetFloat("_DepthTop", -5.38f);
             deepMat.SetFloat("_DepthRange", 12f);
+            deepMat.SetFloat("_PlaneWidth", 34f);
         }
         var deep = WaterlineField.RendererObject("DeepWater", WaterlineField.Quad(34f, 22f), deepMat, -1001, transform);
         deep.transform.position = new Vector3(0f, -5.38f - 11f, 0.21f);
         deep.layer = WaterlineBackdrop.Layer;
 
-        var charTex = WaterlineField.LoadTexture("char_above");
-        var weightTex = WaterlineField.LoadTexture("char_above_weights");
-        var motionTex = WaterlineField.LoadTexture("char_motion");
-        charMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineChar"));
-        if (charMat != null)
+        // 红海没有琪拉：不创建角色层与运动权重
+        if (!redSea)
         {
-            charMat.SetTexture("_MainTex", charTex);
-            charMat.SetFloat("_SwayAmp", 1f);
-            charMat.SetFloat("_Fade", 1f);
-            charMat.SetColor("_Tint", Color.white);
+            var charTex = WaterlineField.LoadTexture("char_above");
+            var weightTex = WaterlineField.LoadTexture("char_above_weights");
+            var motionTex = WaterlineField.LoadTexture("char_motion");
+            charMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineChar"));
+            if (charMat != null)
+            {
+                charMat.SetTexture("_MainTex", charTex);
+                charMat.SetFloat("_SwayAmp", 1f);
+                charMat.SetFloat("_Fade", 1f);
+                charMat.SetColor("_Tint", Color.white);
+            }
+            float charW = 1671f * WaterlineField.Unit;
+            float charH = 280f * WaterlineField.Unit;
+            var charMesh = WaterlineField.Grid(charW, charH, 417, 70, weightTex, motionTex);
+            charObj = WaterlineField.RendererObject("Character", charMesh, charMat, 10, transform);
+            charObj.layer = WaterlineBackdrop.Layer;
+            charHome = new Vector3(0f, WaterlineField.WorldY(390f), 0f);
+            charObj.transform.position = charHome;
         }
-        float charW = 1671f * WaterlineField.Unit;
-        float charH = 280f * WaterlineField.Unit;
-        var charMesh = WaterlineField.Grid(charW, charH, 417, 70, weightTex, motionTex);
-        charObj = WaterlineField.RendererObject("Character", charMesh, charMat, 10, transform);
-        charObj.layer = WaterlineBackdrop.Layer;
-        charHome = new Vector3(0f, WaterlineField.WorldY(390f), 0f);
-        charObj.transform.position = charHome;
 
         var titleTex = WaterlineField.LoadTexture("title");
         titleMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineTitle"));
@@ -323,7 +345,7 @@ public class WaterlineMenuController : MonoBehaviour
         {
             var glowSprite = WaterlineField.LoadSprite("dot_soft");
             if (glowSprite != null) glowMat.SetTexture("_MainTex", glowSprite.texture);
-            glowMat.SetColor("_Color", new Color(0.58f, 0.84f, 1f, 0.14f));
+            glowMat.SetColor("_Color", redSea ? new Color(1f, 0.78f, 0.70f, 0.14f) : new Color(0.58f, 0.84f, 1f, 0.14f));
             titleGlowMat = glowMat;
             var glow = WaterlineField.RendererObject("TitleGlow",
                 WaterlineField.Quad(titleW * 1.78f, titleH * 2.55f), glowMat, 48, titleObj.transform);
@@ -333,7 +355,7 @@ public class WaterlineMenuController : MonoBehaviour
             if (glow2 != null)
             {
                 if (glowSprite != null) glow2.SetTexture("_MainTex", glowSprite.texture);
-                glow2.SetColor("_Color", new Color(0.80f, 0.94f, 1f, 0.07f));
+                glow2.SetColor("_Color", redSea ? new Color(1f, 0.88f, 0.82f, 0.07f) : new Color(0.80f, 0.94f, 1f, 0.07f));
                 titleGlowMat2 = glow2;
                 var core = WaterlineField.RendererObject("TitleGlowCore",
                     WaterlineField.Quad(titleW * 1.12f, titleH * 1.58f), glow2, 49, titleObj.transform);
@@ -342,16 +364,19 @@ public class WaterlineMenuController : MonoBehaviour
         }
 
         var surfaceMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineSurface"));
+        if (surfaceMat != null) surfaceMat.SetColor("_Tint", redSea ? new Color(1f, 0.86f, 0.80f, 1f) : Color.white);
         var surface = WaterlineField.RendererObject("WaterSurface", WaterlineField.Quad(34f, 0.9f), surfaceMat, 20, transform);
         surface.transform.position = new Vector3(0f, WaterlineField.WaterlineY, 0.02f);
         surface.layer = WaterlineBackdrop.Layer;
 
-        var causticMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineCaustics"));
-        var caustics = WaterlineField.RendererObject("UnderwaterCaustics", WaterlineField.Quad(34f, 6.4f), causticMat, 30, transform);
-        caustics.transform.position = new Vector3(0f, WaterlineField.WaterlineY - 3.15f, 0.03f);
-        caustics.layer = WaterlineBackdrop.Layer;
-
-        BuildBubbles();
+        if (!redSea)
+        {
+            var causticMat = WaterlineField.NewMaterial(WaterlineField.LoadShader("WaterlineCaustics"));
+            var caustics = WaterlineField.RendererObject("UnderwaterCaustics", WaterlineField.Quad(34f, 6.4f), causticMat, 30, transform);
+            caustics.transform.position = new Vector3(0f, WaterlineField.WaterlineY - 3.15f, 0.03f);
+            caustics.layer = WaterlineBackdrop.Layer;
+            BuildBubbles();
+        }
     }
 
     private void BuildBubbles()
@@ -460,7 +485,7 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void BuildTexts()
     {
-        versionText = MakeText(menuRoot.transform, "Version", "v1.1 · 玉振翼工作室", 20f,
+        versionText = MakeText(menuRoot.transform, "Version", "玉振翼工作室", 20f,
             new Vector2(30f, 20f), new Vector2(420f, 30f), new Color(0.92f, 0.97f, 1f, 0.72f),
             TextAlignmentOptions.Left);
         versionText.rectTransform.anchorMin = versionText.rectTransform.anchorMax = new Vector2(0f, 0f);
@@ -560,7 +585,7 @@ public class WaterlineMenuController : MonoBehaviour
             new Color(0.70f, 0.88f, 1f, 1f), new Color(0.70f, 0.88f, 1f, 1f));
         var mat = text.fontMaterial;
         mat.EnableKeyword("UNDERLAY_ON");
-        mat.SetColor("_UnderlayColor", new Color(0.48f, 0.80f, 1f, 0.38f));
+        mat.SetColor("_UnderlayColor", redSea ? new Color(0.42f, 0.05f, 0.07f, 0.42f) : new Color(0.48f, 0.80f, 1f, 0.38f));
         mat.SetFloat("_UnderlayOffsetX", 0f);
         mat.SetFloat("_UnderlayOffsetY", 0f);
         mat.SetFloat("_UnderlayDilate", 0.46f);
@@ -572,6 +597,7 @@ public class WaterlineMenuController : MonoBehaviour
         var bubbleSprite = WaterlineField.LoadSprite("bubble_small");
         wb.Initialize(button, text, bubbleImg, bubbleRt, bubbleMat, ringImg, dot, bubbleSprite, phase, compact,
             audio, index);
+        wb.SetReleaseHandler(() => OnButtonReleased(wb, onClick));
         button.onClick.AddListener(() => HandleMenuClick(wb, onClick));
         allButtons.Add(wb);
         return wb;
@@ -629,13 +655,13 @@ public class WaterlineMenuController : MonoBehaviour
         }
         if (newButton != null)
         {
-            newButton.SetLabel(ngplus ? "新的循环" : (PrologueSwitch.Enabled ? "新的一天" : "新游戏"));
+            newButton.SetLabel(PrologueSwitch.Enabled ? "新的一天" : "新游戏");
             newButton.SetEmphasized(!saveFileExists);
         }
         ApplyLayout();
         if (warningText != null)
         {
-            warningText.text = saveCorrupt ? "存档读取失败，原存档已保留；开始新游戏会先确认覆盖" : "";
+            warningText.text = saveCorrupt ? "存档读取失败，原存档已保留" : "";
             warningText.gameObject.SetActive(saveCorrupt);
         }
     }
@@ -695,18 +721,32 @@ public class WaterlineMenuController : MonoBehaviour
 
     private void HandleMenuClick(WaterlineButton wb, Action action)
     {
-        if (exiting || quitPendingAt >= 0f || blockMenu) return;
+        if (exiting || quitPendingAt >= 0f || blockMenu || pendingAction != null) return;
+        // 指针点击走按下鼓泡、松开破裂、约 250ms 后动作，这里只处理键盘触发
+        if (wb != null && wb.IsPointerEventClick) return;
         audio?.MarkClick(wb);
         wb?.PlayBurst();
         LogInput($"click #{wb?.SlotIndex} {wb?.name}");
         action?.Invoke();
     }
 
+    private void OnButtonReleased(WaterlineButton wb, Action action)
+    {
+        if (exiting || quitPendingAt >= 0f || blockMenu || pendingAction != null) return;
+        audio?.MarkClick(wb);
+        LogInput($"release #{wb?.SlotIndex} {wb?.name}");
+        pendingButton = wb;
+        pendingAction = action;
+        pendingAt = Time.unscaledTime + 0.25f;
+        blockMenu = true;
+        for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
+    }
+
     private void PollPanels()
     {
         bool open = panels != null && panels.AnyVisible;
         panelOpen = open;
-        bool wantBlock = open || exiting || quitPendingAt >= 0f;
+        bool wantBlock = open || exiting || quitPendingAt >= 0f || pendingAction != null;
         if (wantBlock != blockMenu)
         {
             blockMenu = wantBlock;
@@ -752,10 +792,12 @@ public class WaterlineMenuController : MonoBehaviour
         if (exiting) return;
         if (saveFileExists)
         {
-            string msg = saveCorrupt
-                ? "现有存档无法读取。开始新游戏会覆盖原存档文件，且无法恢复。"
-                : $"第 {savedDay} 日的存档会被删除，无法恢复。";
-            panels.ShowConfirm(saveCorrupt ? "开始新游戏" : "开始新的循环", msg, "开始新游戏", ConfirmNewGameAction);
+            if (saveCorrupt)
+            {
+                panels.ShowConfirm("存档无法读取", "原存档无法读取，文件已原样保留。重新开始会覆盖它，无法恢复。", "重新开始", ConfirmNewGameAction);
+                return;
+            }
+            panels.ShowConfirm("重新开始？", $"重新开始后，第 {savedDay} 天的进度会被覆盖，无法恢复。", "重新开始", ConfirmNewGameAction);
             return;
         }
         BeginEnter(WaterlineEnterKind.NewGame, newButton);
@@ -821,6 +863,9 @@ public class WaterlineMenuController : MonoBehaviour
     // 供 WaterlineEnter 失败时回调
     public void OnEnterFailed(string reason)
     {
+        pendingAction = null;
+        pendingAt = -1f;
+        pendingButton = null;
         exiting = false;
         blockMenu = false;
         for (int i = 0; i < allButtons.Count; i++)
@@ -1046,7 +1091,7 @@ public class WaterlineMenuController : MonoBehaviour
 
     public string DebugSummary()
     {
-        return $"saveFile={saveFileExists} hasSave={hasSave} corrupt={saveCorrupt} day={savedDay} ngplus={ngplus} " +
+        return $"redSea={redSea} saveFile={saveFileExists} hasSave={hasSave} corrupt={saveCorrupt} day={savedDay} ngplus={ngplus} " +
                $"continueVisible={ContinueVisible} exiting={exiting} panel={PanelOpen} dim={dim:F2} " +
                $"{enter?.DebugSummary()} audio[{audio?.DebugSummary()}]";
     }

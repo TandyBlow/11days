@@ -2,10 +2,13 @@ Shader "Waterline/Deep"
 {
     Properties
     {
+        _MainTex ("Deep Texture", 2D) = "white" {}
         _TopColor ("Top Color", Color) = (0.002, 0.260, 0.490, 1)
         _BottomColor ("Bottom Color", Color) = (0.000, 0.055, 0.150, 1)
+        _GlowColor ("Glow Color", Color) = (0.10, 0.30, 0.48, 1)
         _DepthTop ("Depth Top Y", Float) = -5.4
         _DepthRange ("Depth Range", Float) = 12
+        _PlaneWidth ("Plane Width", Float) = 34
     }
     SubShader
     {
@@ -18,10 +21,13 @@ Shader "Waterline/Deep"
             #pragma fragment frag
             #include "UnityCG.cginc"
 
+            sampler2D _MainTex;
             float4 _TopColor;
             float4 _BottomColor;
+            float4 _GlowColor;
             float _DepthTop;
             float _DepthRange;
+            float _PlaneWidth;
             float _WTime;
 
             struct v2f
@@ -40,17 +46,20 @@ Shader "Waterline/Deep"
 
             fixed4 frag (v2f i) : SV_Target
             {
-                float k = saturate((_DepthTop - i.wp.y) / _DepthRange);
-                float3 col = lerp(_TopColor.rgb, _BottomColor.rgb, sqrt(k));
+                float k = saturate((_DepthTop - i.wp.y) / max(_DepthRange, 0.01));
+                float u = saturate(i.wp.x / max(_PlaneWidth, 0.01) + 0.5);
+                float3 col = tex2D(_MainTex, float2(u, 1.0 - k)).rgb;
+                // 上段与海面底图重叠渐变，底段融入下潜遮罩
+                col = lerp(col, _TopColor.rgb, 1.0 - smoothstep(0.0, 0.05, k));
+                col = lerp(col, _BottomColor.rgb, smoothstep(0.82, 1.0, k));
                 // 深水弱焦散与上浮微光，向下衰减
                 float2 q = float2(i.wp.x * 1.3, i.wp.y * 0.9);
                 float w = sin(q.x * 5.0 + _WTime * 0.55 + sin(q.y * 6.0));
                 w *= sin(q.y * 5.5 - _WTime * 0.45 + sin(q.x * 4.0 + 1.7));
                 float ca = pow(saturate(w), 3.0) * exp(-k * 3.2);
-                col += float3(0.10, 0.30, 0.48) * ca * 0.22;
-                // 稀疏上浮小光点
+                col += _GlowColor.rgb * ca * 0.16;
                 float spark = frac(sin(dot(floor(i.wp.xy * float2(3.0, 1.5) + float2(0.0, -_WTime * 0.25)), float2(12.9898, 78.233))) * 43758.5453);
-                col += float3(0.35, 0.60, 0.78) * smoothstep(0.992, 1.0, spark) * exp(-k * 2.0) * 0.35;
+                col += lerp(_GlowColor.rgb, float3(1, 1, 1), 0.25) * smoothstep(0.992, 1.0, spark) * exp(-k * 2.0) * 0.30;
                 return float4(col, 1.0);
             }
             ENDCG

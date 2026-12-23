@@ -12,6 +12,12 @@ public static class OverlayPanels
     private static Action settingsClosed;
     private static Action helpClosed;
     private static Canvas activeCanvas;
+    private static UnityEngine.UI.Image helpIcon;
+    private static TextMeshProUGUI helpText;
+    private static TextMeshProUGUI helpIndicator;
+    private static Button helpPrev;
+    private static Button helpNext;
+    private static int helpIndex;
 
     private static Canvas ResolveCanvas(Canvas canvas)
     {
@@ -58,7 +64,6 @@ public static class OverlayPanels
         UiKit.CreateSlider(panel, "音乐", music, new Vector2(0f, 30f), v =>
         {
             AudioManager.Instance?.SetVolumes(AudioManager.MasterVolume, v, AudioManager.SfxVolume);
-            AudioManager.PlaySfx("ui_hover", 0.3f);
         }, 560f);
         UiKit.CreateSlider(panel, "音效", sfx, new Vector2(0f, -70f), v =>
         {
@@ -82,13 +87,11 @@ public static class OverlayPanels
         reduceBtn.onClick.AddListener(() =>
         {
             FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting = !FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting;
-            AudioManager.PlaySfx("ui_click", 0.8f);
             refreshReduce();
         });
 
         UiKit.CreateButton(panel, "完成", new Vector2(300f, 88f), new Vector2(0f, -322f), () =>
         {
-            AudioManager.PlaySfx("ui_click", 0.8f);
             HideSettings();
         }, 36f);
         WashiSkin19.ApplyPanel(panel);
@@ -114,33 +117,56 @@ public static class OverlayPanels
         helpRoot = CreateRoot(canvas, "HelpOverlay");
         helpClosed = onClosed;
 
-        var panel = UiKit.CreatePanel(helpRoot.transform, "HelpPanel", new Vector2(1000f, 780f));
+        var panel = UiKit.CreatePanel(helpRoot.transform, "HelpPanel", new Vector2(1000f, 820f));
         panel.gameObject.AddComponent<UiPopIn>();
-        UiKit.CreateText(panel, "Title", "岛上的规矩", 50f, new Vector2(0f, 322f), new Vector2(500f, 66f));
-        string body =
-            "每天大约 3 分钟。时间走完，岛就翻过一页。\n\n" +
-            "· 点击住宅收租金\n" +
-            "· 点击农田种植／收获，点击商铺补货结账\n" +
-            "· 住宅和商铺都要挨着道路，否则不会工作\n" +
-            "· 农田产货物，商铺用货物换现金——点击商铺可以补货\n" +
-            "· 建造按钮在右下角，拖拽地图、滚轮缩放，Esc 暂停\n\n" +
-            "琪拉会一直在你身边提建议。信多少，由你决定。";
-        var text = UiKit.CreateText(panel, "Body", body, 30f, new Vector2(0f, 20f), new Vector2(820f, 430f),
-            UiKit.Ink, TextAlignmentOptions.TopLeft);
-        text.lineSpacing = 16f;
-
-        UiKit.CreateButton(panel, "知道了", new Vector2(300f, 88f), new Vector2(0f, -300f), () =>
-        {
-            AudioManager.PlaySfx("ui_click", 0.8f);
-            HideHelp();
-        }, 34f);
+        UiKit.CreateText(panel, "Title", "岛上的规矩", 50f, new Vector2(0f, 342f), new Vector2(500f, 66f));
+        var iconRt = UiKit.CreateRect("Icon", panel);
+        iconRt.anchoredPosition = new Vector2(0f, 138f);
+        iconRt.sizeDelta = new Vector2(170f, 170f);
+        helpIcon = iconRt.gameObject.AddComponent<UnityEngine.UI.Image>();
+        helpIcon.preserveAspect = true;
+        helpIcon.raycastTarget = false;
+        helpText = UiKit.CreateText(panel, "Body", "", 34f, new Vector2(0f, -82f), new Vector2(780f, 200f),
+            UiKit.Ink, TextAlignmentOptions.Center);
+        helpText.lineSpacing = 14f;
+        helpIndicator = UiKit.CreateText(panel, "Indicator", "", 26f, new Vector2(0f, -218f), new Vector2(300f, 36f),
+            new Color(0.42f, 0.36f, 0.3f), TextAlignmentOptions.Center);
+        helpPrev = UiKit.CreateButton(panel, "上一页", new Vector2(240f, 78f), new Vector2(-310f, -310f),
+            () => ShowHelpPage(helpIndex - 1), 30f);
+        helpNext = UiKit.CreateButton(panel, "下一页", new Vector2(240f, 78f), new Vector2(310f, -310f),
+            () => ShowHelpPage(helpIndex + 1), 30f);
+        UiKit.CreateButton(panel, "知道了", new Vector2(240f, 78f), new Vector2(0f, -310f), HideHelp, 30f);
+        ShowHelpPage(0);
         WashiSkin19.ApplyPanel(panel);
+    }
+
+    private static void ShowHelpPage(int index)
+    {
+        var pages = GameHelpContent.Pages;
+        if (pages == null || pages.Length == 0) return;
+        helpIndex = Mathf.Clamp(index, 0, pages.Length - 1);
+        var page = pages[helpIndex];
+        var sp = MobileUIR5.R5Sprites.Get(page.icon);
+        if (helpIcon != null)
+        {
+            helpIcon.sprite = sp;
+            helpIcon.enabled = sp != null;
+        }
+        if (helpText != null) helpText.text = page.text;
+        if (helpIndicator != null) helpIndicator.text = (helpIndex + 1) + " / " + pages.Length;
+        if (helpPrev != null) helpPrev.interactable = helpIndex > 0;
+        if (helpNext != null) helpNext.interactable = helpIndex < pages.Length - 1;
     }
 
     public static void HideHelp()
     {
         if (helpRoot != null) UnityEngine.Object.Destroy(helpRoot);
         helpRoot = null;
+        helpIcon = null;
+        helpText = null;
+        helpIndicator = null;
+        helpPrev = null;
+        helpNext = null;
         Action cb = helpClosed;
         helpClosed = null;
         cb?.Invoke();
