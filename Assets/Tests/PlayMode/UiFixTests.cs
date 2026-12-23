@@ -341,6 +341,7 @@ public class UiFixTests
 
         var pause = Object.FindObjectOfType<PauseMenu>();
         Assert.IsNotNull(pause, "PauseMenu 未找到");
+        float oldMaster = AudioManager.MasterVolume;
 
         for (int i = 0; i < 3; i++)
         {
@@ -350,32 +351,23 @@ public class UiFixTests
             var panelRoot = (GameObject)GetPrivate(pause, "panelRoot");
             Assert.IsTrue(panelRoot.activeSelf, "暂停面板未打开");
 
-            Button settingsButton = FindButton(panelRoot, "音量设置");
-            Assert.IsNotNull(settingsButton, "找不到音量设置按钮");
-            settingsButton.onClick.Invoke();
+            // R11：四个音量滑块直接在暂停面板，整条轨道可点
+            var sliders = panelRoot.GetComponentsInChildren<Slider>(true);
+            Assert.AreEqual(4, sliders.Length, "暂停面板应有四个音量滑块");
+            foreach (Slider slider in sliders)
+            {
+                Assert.IsTrue(slider.interactable, "滑块应可拖动");
+                Image hit = slider.GetComponent<Image>();
+                Assert.IsNotNull(hit, "滑块轨道缺少点击区域");
+                Assert.IsTrue(hit.raycastTarget, "滑块轨道应可点击");
+            }
+            Slider master = sliders[0];
+            master.value = 0.42f;
             yield return null;
-            Assert.IsTrue(OverlayPanels.SettingsVisible, "设置面板未打开");
-            Assert.IsFalse(panelRoot.activeSelf, "设置打开时暂停面板仍可见");
-            Assert.AreEqual(0f, Time.timeScale, "打开设置后时间不应恢复");
-
-            GameObject overlay = GameObject.Find("SettingsOverlay");
-            Assert.IsNotNull(overlay, "找不到 SettingsOverlay");
-            Button done = FindButton(overlay, "完成");
-            Assert.IsNotNull(done, "找不到完成按钮");
-            done.onClick.Invoke();
+            Assert.AreEqual(0.42f, AudioManager.MasterVolume, 0.01f, "总音量未实时生效");
+            Assert.AreEqual(0.42f, PlayerPrefs.GetFloat("vol_master", -1f), 0.01f, "总音量未持久化");
+            master.value = oldMaster;
             yield return null;
-            Assert.IsFalse(OverlayPanels.SettingsVisible, "设置未关闭");
-            Assert.IsTrue(panelRoot.activeSelf, "关闭设置后暂停面板未恢复");
-            Assert.AreEqual(0f, Time.timeScale, "关闭设置后仍应暂停");
-
-            Button settingsAgain = FindButton(panelRoot, "音量设置");
-            Assert.IsNotNull(settingsAgain, "找不到音量设置按钮");
-            settingsAgain.onClick.Invoke();
-            yield return null;
-            Assert.IsFalse(panelRoot.activeSelf, "再次打开设置时暂停面板仍可见");
-            OverlayPanels.HideSettings();
-            yield return null;
-            Assert.IsTrue(panelRoot.activeSelf, "Esc 关闭设置后暂停面板未恢复");
 
             Button helpButton = FindButton(panelRoot, "玩法说明");
             Assert.IsNotNull(helpButton, "找不到玩法说明按钮");
@@ -384,11 +376,23 @@ public class UiFixTests
             Assert.IsFalse(panelRoot.activeSelf, "说明打开时暂停面板仍可见");
             GameObject help = GameObject.Find("HelpOverlay");
             Assert.IsNotNull(help, "找不到 HelpOverlay");
+            var indicator = help.GetComponentsInChildren<TextMeshProUGUI>(true)
+                .FirstOrDefault(t => t.name == "Indicator");
+            Assert.IsNotNull(indicator, "找不到页码指示");
+            Assert.AreEqual("1 / " + GameHelpContent.Pages.Length, indicator.text, "首页页码错误");
+            Button next = FindButton(help, "下一页");
+            Assert.IsNotNull(next, "找不到下一页按钮");
+            next.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual("2 / " + GameHelpContent.Pages.Length, indicator.text, "翻页后页码错误");
+            Assert.AreEqual(GameHelpContent.Pages[1].text, help.GetComponentsInChildren<TextMeshProUGUI>(true)
+                .FirstOrDefault(t => t.name == "Body").text, "翻页正文不符");
             Button know = FindButton(help, "知道了");
             Assert.IsNotNull(know, "找不到知道了按钮");
             know.onClick.Invoke();
             yield return null;
             Assert.IsTrue(panelRoot.activeSelf, "关闭说明后暂停面板未恢复");
+            Assert.AreEqual(0f, Time.timeScale, "关闭说明后仍应暂停");
 
             Button resume = FindButton(panelRoot, "继续游戏");
             Assert.IsNotNull(resume, "找不到继续游戏按钮");
