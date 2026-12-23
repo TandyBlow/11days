@@ -3,6 +3,9 @@ Shader "Waterline/Deep"
     Properties
     {
         _MainTex ("Deep Texture", 2D) = "white" {}
+        _BgTex ("Surface Bg Texture", 2D) = "black" {}
+        _BgSize ("Bg Size", Vector) = (25.6, 10.8, 0, 0)
+        _BlendDepth ("Top Blend Depth", Float) = 2.4
         _TopColor ("Top Color", Color) = (0.002, 0.260, 0.490, 1)
         _BottomColor ("Bottom Color", Color) = (0.000, 0.055, 0.150, 1)
         _GlowColor ("Glow Color", Color) = (0.10, 0.30, 0.48, 1)
@@ -22,6 +25,10 @@ Shader "Waterline/Deep"
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
+            sampler2D _BgTex;
+            float4 _BgSize;
+            float _BlendDepth;
+            float _WaterY;
             float4 _TopColor;
             float4 _BottomColor;
             float4 _GlowColor;
@@ -48,9 +55,22 @@ Shader "Waterline/Deep"
             {
                 float k = saturate((_DepthTop - i.wp.y) / max(_DepthRange, 0.01));
                 float u = saturate(i.wp.x / max(_PlaneWidth, 0.01) + 0.5);
-                float3 col = tex2D(_MainTex, float2(u, 1.0 - k)).rgb;
-                // 上段与海面底图重叠渐变，底段融入下潜遮罩
-                col = lerp(col, _TopColor.rgb, 1.0 - smoothstep(0.0, 0.05, k));
+                float3 deepCol = tex2D(_MainTex, float2(u, 1.0 - k)).rgb;
+                // 上段与海面底图同位置采样渐变，接缝左右亮度一致
+                float2 bgUv = float2(i.wp.x / max(_BgSize.x, 0.01) + 0.5, i.wp.y / max(_BgSize.y, 0.01) + 0.5);
+                float3 bgCol = tex2D(_BgTex, saturate(bgUv)).rgb;
+                float wd = _WaterY - i.wp.y;
+                if (wd > 0.0)
+                {
+                    float wk = saturate(wd / 5.4);
+                    bgCol *= lerp(1.0, 0.90, wk * wk);
+                    bgCol.r *= lerp(1.06, 0.98, wk);
+                    bgCol.b *= lerp(0.99, 1.04, wk);
+                }
+                float below = max(0.0, _DepthTop - i.wp.y);
+                float topBlend = 1.0 - smoothstep(0.0, max(_BlendDepth, 0.01), below);
+                float3 col = lerp(deepCol, bgCol, topBlend);
+                // 底段融入下潜遮罩
                 col = lerp(col, _BottomColor.rgb, smoothstep(0.82, 1.0, k));
                 // 深水弱焦散与上浮微光，向下衰减
                 float2 q = float2(i.wp.x * 1.3, i.wp.y * 0.9);

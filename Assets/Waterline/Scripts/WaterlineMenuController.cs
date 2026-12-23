@@ -293,6 +293,9 @@ public class WaterlineMenuController : MonoBehaviour
         {
             var deepTex = WaterlineField.LoadTexture(redSea ? "deep_red" : "deep_blue");
             if (deepTex != null) deepMat.SetTexture("_MainTex", deepTex);
+            if (bgTex != null) deepMat.SetTexture("_BgTex", bgTex);
+            deepMat.SetVector("_BgSize", new Vector4(25.6f, 10.8f, 0f, 0f));
+            deepMat.SetFloat("_BlendDepth", 2.4f);
             deepMat.SetColor("_TopColor", redSea ? new Color(0.224f, 0.008f, 0.043f, 1f) : new Color(0f, 0.231f, 0.443f, 1f));
             deepMat.SetColor("_BottomColor", redSea ? new Color(0.06f, 0.004f, 0.012f, 1f) : new Color(0f, 0.04f, 0.11f, 1f));
             deepMat.SetColor("_GlowColor", redSea ? new Color(0.42f, 0.10f, 0.10f, 1f) : new Color(0.10f, 0.30f, 0.48f, 1f));
