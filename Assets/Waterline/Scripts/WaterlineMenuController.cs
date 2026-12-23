@@ -48,6 +48,7 @@ public class WaterlineMenuController : MonoBehaviour
     private float noticeUntil = -1f;
     private Vector3 charHome;
     private Vector3 titleHome;
+    private float titleHalfW = 4.24f;
     private float dim;
     private float dimTarget;
     private float enterFade;
@@ -139,8 +140,13 @@ public class WaterlineMenuController : MonoBehaviour
         }
         if (titleObj != null)
         {
+            // 窄屏(4:3)把标题左移回画面内
+            float halfW = cam != null ? cam.orthographicSize * cam.aspect : 9.6f;
+            float maxX = halfW - 0.15f - titleHalfW;
+            Vector3 home = titleHome;
+            if (maxX > -halfW + 0.2f + titleHalfW) home.x = Mathf.Min(titleHome.x, maxX);
             float bob = Mathf.Sin(t * Mathf.PI * 2f / 8.5f) * 0.015f;
-            titleObj.transform.position = titleHome + new Vector3(0f, bob, 0f);
+            titleObj.transform.position = home + new Vector3(0f, bob, 0f);
         }
 
         dim = Mathf.MoveTowards(dim, dimTarget, dt * 5f);
@@ -341,6 +347,7 @@ public class WaterlineMenuController : MonoBehaviour
         }
         float titleW = 738f * WaterlineField.Unit;
         float titleH = 212f * WaterlineField.Unit;
+        titleHalfW = titleW * 0.5f;
         titleObj = WaterlineField.RendererObject("Title", WaterlineField.Quad(titleW, titleH), titleMat, 50, transform);
         titleHome = new Vector3(WaterlineField.WorldX(1243f), WaterlineField.WorldY(158f), 0.01f);
         titleObj.transform.position = titleHome;

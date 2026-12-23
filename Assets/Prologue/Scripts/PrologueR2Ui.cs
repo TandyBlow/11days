@@ -281,12 +281,14 @@ public class PrologueDialogueView
         float frameH = PrologueData.Height * s;
         float frameLeft = (width - frameW) * 0.5f;
         float frameTop = (height - frameH) * 0.5f;
+        // 窄屏(4:3)时对话框不能跟随舞台左缘滑出画面
+        float fit = Mathf.Min(1f, (width - 24f) / Mathf.Max(1f, L.paperW * s));
         float px = frameLeft + L.paperX * s;
         float py = frameTop + L.paperY * s;
-        float maxLeft = Mathf.Max(12f, width - L.paperW * s - 12f);
-        px = Mathf.Clamp(px, Mathf.Min(12f, frameLeft), maxLeft);
+        float maxLeft = Mathf.Max(12f, width - L.paperW * s * fit - 12f);
+        px = Mathf.Clamp(px, 12f, maxLeft);
         py = Mathf.Max(8f, py);
-        float ls = L.scale > 0.01f ? L.scale : 1f;
+        float ls = (L.scale > 0.01f ? L.scale : 1f) * fit;
         PaperRoot.anchoredPosition = new Vector2(px, -py);
         PaperRoot.sizeDelta = new Vector2(L.paperW, L.paperH);
         PaperRoot.localScale = Vector3.one * (s * ls);
