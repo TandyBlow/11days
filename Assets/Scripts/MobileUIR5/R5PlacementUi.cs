@@ -234,7 +234,8 @@ namespace MobileUIR5
         private RectTransform MakeActionCircle(string name, string spriteName, float visualPx, System.Action onClick)
         {
             RectTransform hitRt = R5UiKit.Rect(root, name);
-            float hit = (visualPx + 34f) * u;
+            // 热区与可见圆一致，避免遮住正在编辑的起点格与相邻格
+            float hit = visualPx * u;
             hitRt.sizeDelta = new Vector2(hit, hit);
             Button b = R5UiKit.MakeButton(hitRt, onClick, "ui_click", 0.6f);
             RectTransform vis = R5UiKit.Stretch(hitRt, "Visual");
@@ -975,7 +976,7 @@ namespace MobileUIR5
             foreach (Chip c in active)
             {
                 if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
-                R5UiKit.Place(c.root, R5UiKit.CenterLeft, R5UiKit.CenterLeft, x, 0f, c.width, 56f * u);
+                R5UiKit.Place(c.root, R5UiKit.Center, R5UiKit.CenterLeft, x, 0f, c.width, 56f * u);
                 x += c.width + gap;
             }
             if (chipExit.active)
