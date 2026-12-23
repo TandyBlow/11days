@@ -151,50 +151,70 @@ namespace MobileUIR5
             float headerY = -(sheetH - ((paperH - 26f * u) + tabsH * 0.5f)); // aligns with tab row center
             float tabsLeft = 92f * u;
             float closeSpace = (132f + (ng ? 144f : 0f)) * u;
-            float[] baseW = { 216f, 216f, 216f, 300f, 216f, 216f };
             float gap = 14f * u;
-            float totalDesign = 0f;
-            for (int i = 0; i < 6; i++) totalDesign += baseW[i] * u;
-            totalDesign += gap * 5f;
             float avail = paperW - tabsLeft - closeSpace;
-            float tabScale = Mathf.Min(1f, avail / Mathf.Max(1f, totalDesign));
+            // 尺寸按原图可见拱形内宽计算：两侧 70px 是描边/浪花，不参与内容可用宽度
+            const float ArchInsetPx = 70f, ArchOverhangPx = 30f, TabPadXPx = 14f, IconGapPx = 6f;
+            float baseFont = 26f * u;
+            float baseIconH = 40f * u;
             tabsRoot = R5UiKit.Rect(sheet, "Tabs");
             R5UiKit.Place(tabsRoot, R5UiKit.BottomLeft, R5UiKit.BottomLeft, tabsLeft, tabsBottomY, avail, tabsH);
-            float tx = 0f;
+            float[] textW = new float[6];
+            float[] iconAspect = new float[6];
             for (int i = 0; i < 6; i++)
             {
                 string cat = R5Data.Categories[i];
-                float tw = baseW[i] * u * tabScale;
+                string title = R5Data.CategoryTitle(cat);
                 var tab = new R5TabRef { cat = cat };
                 RectTransform tr = R5UiKit.Rect(tabsRoot, "Tab_" + cat);
-                R5UiKit.Place(tr, R5UiKit.BottomLeft, R5UiKit.BottomLeft, tx, 0f, tw, tabsH);
+                R5UiKit.Place(tr, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, 1f, tabsH);
                 tab.root = tr;
                 int idx = i;
                 R5UiKit.MakeButton(tr, () => OnTabClick(idx), "ui_click", 0.55f);
                 RectTransform tv = R5UiKit.Stretch(tr, "Visual");
                 tab.visual = tv;
                 RectTransform bgRt = R5UiKit.Rect(tv, "Bg");
-                R5UiKit.Place(bgRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, -4f * u, tw + 10f * u, tabsH);
+                R5UiKit.Place(bgRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, -4f * u, 1f, tabsH);
                 tab.bg = R5UiKit.Sliced(bgRt, "tab_off", 0.70f * u, Color.white, false);
-                float iconH = 46f * u;
                 RectTransform ir = R5UiKit.Rect(tv, "Icon");
-                tab.icon = R5UiKit.IconNamed(ir, R5Data.CategoryIcon(cat), iconH, null);
-                float contentW = 46f * u + 6f * u + 28f * u * R5Data.CategoryTitle(cat).Length * 0.85f;
-                float startX = Mathf.Max(8f * u, (tw - Mathf.Min(contentW, tw - 20f * u)) * 0.5f);
-                R5UiKit.Place(ir, R5UiKit.CenterLeft, R5UiKit.CenterLeft, startX, 0f, ir.sizeDelta.x, iconH);
-                tab.label = R5UiKit.Text(tv, "Label", R5Data.CategoryTitle(cat), 28f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
-                float lx = startX + ir.sizeDelta.x + 6f * u;
-                R5UiKit.Place(tab.label.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, lx, 0f, Mathf.Max(10f, tw - lx - 8f * u), 50f * u);
-                tab.label.enableAutoSizing = true;
-                tab.label.fontSizeMin = 16f * u;
-                tab.label.fontSizeMax = 28f * u;
+                tab.icon = R5UiKit.IconNamed(ir, R5Data.CategoryIcon(cat), baseIconH, null);
+                Sprite ic = tab.icon.sprite;
+                iconAspect[i] = ic != null && ic.rect.height > 0f ? ic.rect.width / ic.rect.height : 1f;
+                tab.label = R5UiKit.Text(tv, "Label", title, baseFont, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
+                tab.label.enableAutoSizing = false;
                 tab.label.enableWordWrapping = false;
-                tab.label.overflowMode = TextOverflowModes.Ellipsis;
+                tab.label.overflowMode = TextOverflowModes.Overflow;
+                float prefW = tab.label.GetPreferredValues(title).x;
+                textW[i] = prefW > 1f ? prefW : baseFont * title.Length;
                 R5PressFx fx = tr.gameObject.AddComponent<R5PressFx>();
                 fx.visual = tv;
                 fx.button = tr.GetComponent<Button>();
                 tabs.Add(tab);
-                tx += tw + gap;
+            }
+            // 可用宽度不足时只整体等比缩小图标与字号，内边距保持不变
+            float sumContent = 0f;
+            for (int i = 0; i < 6; i++) sumContent += baseIconH * iconAspect[i] + IconGapPx * u + textW[i];
+            float fixedTotal = 6f * (2f * TabPadXPx * u + 2f * ArchInsetPx * u - 2f * ArchOverhangPx * u) + gap * 5f;
+            float scale = Mathf.Clamp01((avail - fixedTotal) / Mathf.Max(1f, sumContent));
+            float fontPx = baseFont * scale;
+            float iconH = baseIconH * scale;
+            float iconGap = IconGapPx * u * scale;
+            float tx = 0f;
+            for (int i = 0; i < 6; i++)
+            {
+                R5TabRef tab = tabs[i];
+                float iconW = iconH * iconAspect[i];
+                float scaledTextW = textW[i] * scale;
+                float contentW = iconW + iconGap + scaledTextW;
+                float bgW = contentW + 2f * TabPadXPx * u + 2f * ArchInsetPx * u;
+                float slotW = bgW - 2f * ArchOverhangPx * u;
+                if (scale < 0.999f) tab.label.fontSize = fontPx;
+                R5UiKit.Place(tab.root, R5UiKit.BottomLeft, R5UiKit.BottomLeft, tx, 0f, slotW, tabsH);
+                R5UiKit.Place((RectTransform)tab.bg.transform, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, -4f * u, bgW, tabsH);
+                float left = -contentW * 0.5f;
+                R5UiKit.Place((RectTransform)tab.icon.transform, R5UiKit.Center, R5UiKit.CenterLeft, left, 0f, iconW, iconH);
+                R5UiKit.Place(tab.label.rectTransform, R5UiKit.Center, R5UiKit.CenterLeft, left + iconW + iconGap, 0f, scaledTextW + 8f * u, 50f * u);
+                tx += slotW + gap;
             }
 
             // close button
@@ -365,7 +385,8 @@ namespace MobileUIR5
                 t.bg.pixelsPerUnitMultiplier = 1f / (0.70f * u);
                 t.label.color = sel ? Color.white : R5Colors.DeepInk;
                 t.icon.color = sel ? Color.white : Color.white;
-                if (i < 6) t.root.SetAsLastSibling();
+                // 选中的标签在最上层，防止相邻标签的浪花边盖住它
+                if (sel) t.root.SetAsLastSibling();
             }
             if (trueToggleBtn != null)
             {
@@ -902,6 +923,23 @@ namespace MobileUIR5
             if (sheet == null) return false;
             Transform t = sheet.Find("Close");
             return t != null && ui.RectCenterSafe(t as RectTransform, out c);
+        }
+
+        // 标签可见几何（safeRoot 坐标，u 为单位）：用于校验文字/图标落在拱形内框
+        public bool TryGetTabLayoutSafe(int i, out Rect bg, out Rect label, out Rect icon, out float fontPx, out float needW)
+        {
+            bg = label = icon = new Rect();
+            fontPx = 0f;
+            needW = 0f;
+            if (i < 0 || i >= tabs.Count || tabs[i] == null || tabs[i].label == null || tabs[i].icon == null || ui.safeRoot == null) return false;
+            var tmp = new List<KeyValuePair<string, Rect>>(3);
+            AddBounds(tmp, "bg", (RectTransform)tabs[i].bg.transform, ui.safeRoot);
+            AddBounds(tmp, "label", tabs[i].label.rectTransform, ui.safeRoot);
+            AddBounds(tmp, "icon", (RectTransform)tabs[i].icon.transform, ui.safeRoot);
+            bg = tmp[0].Value; label = tmp[1].Value; icon = tmp[2].Value;
+            fontPx = tabs[i].label.fontSize;
+            needW = tabs[i].label.GetPreferredValues(R5Data.CategoryTitle(tabs[i].cat)).x;
+            return true;
         }
 
         public bool TryGetViewportRectSafe(out Rect r)
