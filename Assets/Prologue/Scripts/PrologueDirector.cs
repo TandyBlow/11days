@@ -438,8 +438,9 @@ public class PrologueDirector : MonoBehaviour
         if (t == null) return;
         fillRaw.gameObject.SetActive(true);
         cgFrame.gameObject.SetActive(true);
-        fillRaw.texture = t.orig;
-        fillMat.SetTexture("_MainTex", t.orig);
+        // 超宽屏两侧的 Fill 也使用新背景，避免露出旧海湾
+        fillRaw.texture = t.plate;
+        fillMat.SetTexture("_MainTex", t.plate);
         backdropRaw.texture = t.plate;
         backdropMat.SetTexture("_MainTex", t.plate);
         backdropMat.SetTexture("_Mask", t.mask);
@@ -534,17 +535,27 @@ public class PrologueDirector : MonoBehaviour
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
         yield return PlayLine(Line("beach"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
+        yield return PlayLine(Line("usual"));
+        if (skipRequested) { yield return CloudCoverExit(true); yield break; }
 
         yield return ChoiceRoutine();
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
         yield return PlayLine(Line(Branch == 1 ? "answerA" : "answerB"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
+        yield return PlayLine(Line(Branch == 1 ? "answerA2" : "answerB2"));
+        if (skipRequested) { yield return CloudCoverExit(true); yield break; }
         yield return PlayLine(Line("intro"));
+        if (skipRequested) { yield return CloudCoverExit(true); yield break; }
+        // 说完“我叫琪拉”后才更新名牌
+        if (dialogue != null) dialogue.SetName("琪拉");
+        yield return PlayLine(Line("intro2"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
 
         yield return SwapWithEyelids(2, 0.30f, 0.44f);
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
-        yield return PlayLine(Line("hand"), true);
+        yield return PlayLine(Line("hand"));
+        if (skipRequested) { yield return CloudCoverExit(true); yield break; }
+        yield return PlayLine(Line("hand2"), true);
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
 
         // 牵手起身：Rise 起音 + 闭眼上抬再睁开到岛
@@ -556,6 +567,8 @@ public class PrologueDirector : MonoBehaviour
         yield return PlayLine(Line("view"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
         yield return PlayLine(Line("dream"));
+        if (skipRequested) { yield return CloudCoverExit(true); yield break; }
+        yield return PlayLine(Line("dream2"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
         yield return PlayLine(Line("invite"));
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
@@ -1015,6 +1028,7 @@ public class PrologueDirector : MonoBehaviour
         SetCallVisible(false);
         choiceRoot.gameObject.SetActive(false);
         hideSkip = true;
+        if (dialogue != null) dialogue.SetName("琪拉");
         PrologueBridge.SkippedStory = skipped;
         PrologueBridge.TailActive = true;
         PrologueBridge.SessionActive = true;
@@ -1344,6 +1358,7 @@ public class PrologueDirector : MonoBehaviour
     public bool DebugCloudActive => cloudRaw != null && cloudRaw.gameObject.activeSelf;
     public float DebugCloudProgress => cloudMat != null ? cloudMat.GetFloat("_Progress") : 0f;
     public bool DebugDialogueVisible => dialogue != null && dialogue.Active && dialogueAlpha > 0.05f;
+    public string DebugNameLabel => dialogue != null ? dialogue.NameLabel : "";
     public bool DebugNextVisible => dialogue != null && dialogue.Active && dialogue.NextVisible && dialogue.NextAllowed && dialogue.NextAlpha > 0.5f;
     public float DebugPaperReveal => dialogue != null ? dialogue.Reveal : 0f;
     public float DebugWaveOffset => dialogue != null ? dialogue.WaveOffset : 0f;

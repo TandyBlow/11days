@@ -242,7 +242,7 @@ public class PrologueDialogueView
         nameRaw = PrologueR2Ui.Raw(PaperRoot, "NameBrush", PrologueR2Ui.Tex("UI/Name"), null);
         crestRaw = PrologueR2Ui.Raw(PaperRoot, "Crest", PrologueR2Ui.Tex("UI/Crest"), null);
 
-        nameText = PrologueR2Ui.Text(PaperRoot, "Name", "琪拉", 34f, Color.white, TextAlignmentOptions.Center);
+        nameText = PrologueR2Ui.Text(PaperRoot, "Name", "???", 34f, Color.white, TextAlignmentOptions.Center);
         bodyText = PrologueR2Ui.Text(PaperRoot, "Body", "", 36f, PrologueR2Ui.Ink, TextAlignmentOptions.TopLeft);
         bodyText.enableWordWrapping = false;
         bodyText.overflowMode = TextOverflowModes.Overflow;
@@ -260,6 +260,13 @@ public class PrologueDialogueView
         }
         Root.gameObject.SetActive(false);
     }
+
+    public void SetName(string displayName)
+    {
+        if (nameText != null) nameText.text = string.IsNullOrEmpty(displayName) ? "???" : displayName;
+    }
+
+    public string NameLabel => nameText != null ? nameText.text : "";
 
     public void Place(int newCg, float width, float height)
     {

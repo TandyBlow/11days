@@ -170,7 +170,7 @@ public class PrologueHandoff : MonoBehaviour
         rig.HideAll(true);
         if (host != null && host.CanvasRect != null)
             dialogueView = new PrologueDialogueView(host.CanvasRect, null);
-        if (dialogueView != null) dialogueView.Hide(true);
+        if (dialogueView != null) { dialogueView.Hide(true); dialogueView.SetName("琪拉"); }
         if (!subscribed)
         {
             BuildManager.RoadPlaced += OnRoadPlaced;
