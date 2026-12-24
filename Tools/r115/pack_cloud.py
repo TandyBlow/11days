@@ -104,7 +104,7 @@ def main():
         elif st == 'missing_art':
             r['evidence'] = f"07_美术重绘输入包/90_缺失美术_无原画/{base}/target_grid.png"
         else:
-            sr = shot_map.get((base, is_true, o, v)) or shot_map.get((base, is_true, o, 0))
+            sr = shot_map.get((base, is_true, o, v)) or shot_map.get((base, is_true, o, 0)) or shot_map.get((base, False, o, v)) or shot_map.get((base, False, o, 0))
             if sr:
                 r['evidence'] = '03_修复前后对比/实机全目录_修复后/' + Path(sr['cleanPng']).name.replace('_clean.png', '.webp')
     with open(d01 / 'R115_footprint_audit.csv', 'w', encoding='utf-8-sig', newline='') as f:
