@@ -230,6 +230,16 @@ def main():
     # 07 redraw
     rp = ROOT / '_r115/redraw/R11.5_美术重绘输入包'
     if rp.exists(): shutil.copytree(rp, PKG / '07_美术重绘输入包')
+    # README with git sha + stats
+    tpl = ROOT / 'Tools/r115/out/README_R115.md'
+    if tpl.exists():
+        sha = git('rev-parse', 'HEAD')
+        txt = tpl.read_text(encoding='utf-8').replace('{{SHA}}', sha).replace('{{TS}}', TS).replace('{{STATS}}', 'PENDING')
+        (PKG / 'README.md').write_text(txt, encoding='utf-8')
+        files = [p for p in PKG.rglob('*') if p.is_file()]
+        tot = sum(p.stat().st_size for p in files)
+        stats = f'{len(files)} 个文件 / {tot / 1048576:.2f} MiB（含 07 重绘包原始美术 PNG 与 1200×1200 目标网格模板 PNG；实际统计于本地打包）'
+        (PKG / 'README.md').write_text(txt.replace('PENDING', stats), encoding='utf-8')
     # sizes
     files = [p for p in PKG.rglob('*') if p.is_file()]
     tot = sum(p.stat().st_size for p in files)
