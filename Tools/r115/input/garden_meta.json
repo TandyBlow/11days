@@ -1,0 +1,110 @@
+[
+  {
+    "tag": "r55_flowerbed_hydrangea_2x2",
+    "display": "绣球花坛 2×2",
+    "cell": [
+      0,
+      0
+    ],
+    "width": 2,
+    "height": 2,
+    "target_w": 340,
+    "scale": 0.74236,
+    "bbox": [
+      430,
+      881,
+      770,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_flowerbed_tulip_2x2",
+    "display": "郁金香花坛 2×2",
+    "cell": [
+      1,
+      0
+    ],
+    "width": 2,
+    "height": 2,
+    "target_w": 340,
+    "scale": 0.75556,
+    "bbox": [
+      430,
+      878,
+      770,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_flowerbed_daisy_2x2",
+    "display": "雏菊花坛 2×2",
+    "cell": [
+      2,
+      0
+    ],
+    "width": 2,
+    "height": 2,
+    "target_w": 350,
+    "scale": 0.76253,
+    "bbox": [
+      425,
+      879,
+      775,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_bush_a_1x1",
+    "display": "灌木·圆叶 1×1",
+    "cell": [
+      0,
+      1
+    ],
+    "width": 1,
+    "height": 1,
+    "target_w": 225,
+    "scale": 0.50336,
+    "bbox": [
+      488,
+      974,
+      713,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_bush_b_1x1",
+    "display": "灌木·粉花 1×1",
+    "cell": [
+      1,
+      1
+    ],
+    "width": 1,
+    "height": 1,
+    "target_w": 225,
+    "scale": 0.4902,
+    "bbox": [
+      488,
+      978,
+      713,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_bush_c_1x1",
+    "display": "灌木·白花 1×1",
+    "cell": [
+      2,
+      1
+    ],
+    "width": 1,
+    "height": 1,
+    "target_w": 215,
+    "scale": 0.47253,
+    "bbox": [
+      492,
+      996,
+      707,
+      1150
+    ]
+  }
+]

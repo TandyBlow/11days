@@ -1,0 +1,2419 @@
+{
+ "01": {
+  "key": "01",
+  "tag": "r61_rose_arch",
+  "short": "玫瑰拱门",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "h",
+  "target": 320,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 500714,
+   "dropped_ghost_px": 58298,
+   "fringe_fix_px": 34831,
+   "holes_kept": 1013504
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   430.44,
+   1190.0
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.28777,
+   "size": [
+    361,
+    361
+   ],
+   "paste": [
+    476,
+    808
+   ],
+   "bbox": [
+    517,
+    829,
+    785,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -4.67,
+    0.0
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.66,
+    "cy": 1142.42,
+    "x0": 582.0,
+    "x1": 611.0,
+    "y1": 1150.0,
+    "radius_px": 14.5,
+    "radius_cells": 0.21
+   },
+   "contact_anchor_err_cells": [
+    -0.0048,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0048,
+   "organic": true
+  }
+ },
+ "02": {
+  "key": "02",
+  "tag": "r61_wisteria_trellis",
+  "short": "紫藤花架",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   3,
+   2
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 347,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 538018,
+   "dropped_ghost_px": 64672,
+   "fringe_fix_px": 36139,
+   "holes_kept": 969826
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   503.86,
+   1113.72
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.30412,
+   "size": [
+    381,
+    381
+   ],
+   "paste": [
+    447,
+    811
+   ],
+   "bbox": [
+    462,
+    842,
+    813,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -8.95,
+    -3.28
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.28,
+    "cy": 1142.11,
+    "x0": 578.0,
+    "x1": 617.0,
+    "y1": 1150.0,
+    "radius_px": 19.5,
+    "radius_cells": 0.28
+   },
+   "contact_anchor_err_cells": [
+    0.0039,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0039,
+   "organic": true
+  }
+ },
+ "03": {
+  "key": "03",
+  "tag": "r61_hydrangea_bush",
+  "short": "绣球花丛",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 230,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 602761,
+   "dropped_ghost_px": 29800,
+   "fringe_fix_px": 14057,
+   "holes_kept": 939955
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   599.38,
+   1079.0
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.23092,
+   "size": [
+    290,
+    290
+   ],
+   "paste": [
+    462,
+    901
+   ],
+   "bbox": [
+    489,
+    942,
+    724,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -15.1,
+    0.0
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.51,
+    "cy": 1140.84,
+    "x0": 556.0,
+    "x1": 653.0,
+    "y1": 1150.0,
+    "radius_px": 48.5,
+    "radius_cells": 0.69
+   },
+   "contact_anchor_err_cells": [
+    0.0072,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0072,
+   "organic": true
+  }
+ },
+ "04": {
+  "key": "04",
+  "tag": "r61_sunflower_bed",
+  "short": "向日葵花圃",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 208,
+  "measure_mode": "edge",
+  "single_edge": "R",
+  "warp_iters": 0,
+  "reason": "",
+  "clean": {
+   "kept_px": 501402,
+   "dropped_ghost_px": 41611,
+   "fringe_fix_px": 20056,
+   "holes_kept": 1029503
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   371.19,
+   1080.88
+  ],
+  "geom": {
+   "ax": 371.189,
+   "ay": 1085.539,
+   "kl": 0.503,
+   "bl": 898.734,
+   "kr": -0.5,
+   "br": 1271.256,
+   "angL": 26.714,
+   "angR": 26.58,
+   "inl": [
+    115,
+    190,
+    267,
+    267
+   ],
+   "tipx": 371.189,
+   "span": 971.0,
+   "score": 368.255,
+   "single": "R"
+  },
+  "warp": {
+   "house_dy": 0.14,
+   "d_min": -11.86,
+   "d_max": 171.14,
+   "lx": 222,
+   "rx": 1091,
+   "d_edge_l": 0.09,
+   "d_edge_r": 0.18
+  },
+  "pack": {
+   "scale": 0.21399,
+   "size": [
+    268,
+    268
+   ],
+   "paste": [
+    521,
+    919
+   ],
+   "bbox": [
+    549,
+    949,
+    762,
+    1154
+   ],
+   "anchor_adjust_src": [
+    0.0,
+    -4.66
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.0,
+    "cy": 1142.59,
+    "x0": 577.0,
+    "x1": 623.0,
+    "y1": 1150.0,
+    "radius_px": 23.0,
+    "radius_cells": 0.33
+   },
+   "contact_anchor_err_cells": [
+    0.0,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0,
+   "organic": false,
+   "errL": null,
+   "errR": 0.0,
+   "anchor_err_cells": [
+    0.0,
+    0.0
+   ],
+   "anchor_err_norm": 0.0,
+   "fit_inl": [
+    121,
+    121
+   ],
+   "single": "R"
+  }
+ },
+ "05": {
+  "key": "05",
+  "tag": "r61_lavender_field",
+  "short": "薰衣草花田",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 283,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 497093,
+   "dropped_ghost_px": 77763,
+   "fringe_fix_px": 40143,
+   "holes_kept": 997660
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   589.51,
+   1025.92
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.2446,
+   "size": [
+    307,
+    307
+   ],
+   "paste": [
+    456,
+    899
+   ],
+   "bbox": [
+    466,
+    957,
+    754,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -4.51,
+    -4.08
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.89,
+    "cy": 1142.96,
+    "x0": 575.0,
+    "x1": 626.0,
+    "y1": 1150.0,
+    "radius_px": 25.5,
+    "radius_cells": 0.36
+   },
+   "contact_anchor_err_cells": [
+    -0.0015,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0015,
+   "organic": true
+  }
+ },
+ "06": {
+  "key": "06",
+  "tag": "r61_pot_plants",
+  "short": "陶盆植物组",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 200,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 563982,
+   "dropped_ghost_px": 67628,
+   "fringe_fix_px": 44769,
+   "holes_kept": 940906
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   431.28,
+   1183.45
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.2193,
+   "size": [
+    275,
+    275
+   ],
+   "paste": [
+    505,
+    890
+   ],
+   "bbox": [
+    542,
+    901,
+    746,
+    1153
+   ],
+   "anchor_adjust_src": [
+    0.94,
+    -4.55
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.2,
+    "cy": 1143.63,
+    "x0": 577.0,
+    "x1": 622.0,
+    "y1": 1150.0,
+    "radius_px": 22.5,
+    "radius_cells": 0.32
+   },
+   "contact_anchor_err_cells": [
+    -0.0113,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0113,
+   "organic": true
+  }
+ },
+ "08": {
+  "key": "08",
+  "tag": "r61_lemon_pot",
+  "short": "柠檬盆栽",
+  "group": "garden",
+  "group_cn": "花园",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 230,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 421238,
+   "dropped_ghost_px": 36216,
+   "fringe_fix_px": 20257,
+   "holes_kept": 1115062
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   619.55,
+   1127.57
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.22527,
+   "size": [
+    282,
+    282
+   ],
+   "paste": [
+    460,
+    896
+   ],
+   "bbox": [
+    501,
+    919,
+    697,
+    1153
+   ],
+   "anchor_adjust_src": [
+    0.75,
+    -4.43
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.17,
+    "cy": 1143.52,
+    "x0": 570.0,
+    "x1": 628.0,
+    "y1": 1150.0,
+    "radius_px": 29.0,
+    "radius_cells": 0.41
+   },
+   "contact_anchor_err_cells": [
+    -0.0118,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0118,
+   "organic": true
+  }
+ },
+ "09": {
+  "key": "09",
+  "tag": "r61_red_mailbox",
+  "short": "红色邮筒",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 180,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 400898,
+   "dropped_ghost_px": 6774,
+   "fringe_fix_px": 4151,
+   "holes_kept": 1164844
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   623.12,
+   1145.84
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.16453,
+   "size": [
+    206,
+    206
+   ],
+   "paste": [
+    497,
+    961
+   ],
+   "bbox": [
+    560,
+    969,
+    640,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -3.82,
+    -12.16
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.37,
+    "cy": 1143.64,
+    "x0": 565.0,
+    "x1": 634.0,
+    "y1": 1150.0,
+    "radius_px": 34.5,
+    "radius_cells": 0.49
+   },
+   "contact_anchor_err_cells": [
+    -0.0089,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0089,
+   "organic": true
+  }
+ },
+ "10": {
+  "key": "10",
+  "tag": "r61_wood_signpost",
+  "short": "木制路牌",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 235,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 285502,
+   "dropped_ghost_px": 15627,
+   "fringe_fix_px": 6584,
+   "holes_kept": 1271387
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   625.34,
+   1180.29
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.21171,
+   "size": [
+    265,
+    265
+   ],
+   "paste": [
+    468,
+    900
+   ],
+   "bbox": [
+    533,
+    914,
+    667,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -2.47,
+    -4.71
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.48,
+    "cy": 1142.71,
+    "x0": 589.0,
+    "x1": 612.0,
+    "y1": 1150.0,
+    "radius_px": 11.5,
+    "radius_cells": 0.16
+   },
+   "contact_anchor_err_cells": [
+    0.0068,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0068,
+   "organic": true
+  }
+ },
+ "11": {
+  "key": "11",
+  "tag": "r61_notice_board",
+  "short": "小镇公告栏",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 205,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 575888,
+   "dropped_ghost_px": 34492,
+   "fringe_fix_px": 11628,
+   "holes_kept": 962136
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   374.6,
+   1113.58
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.21244,
+   "size": [
+    266,
+    266
+   ],
+   "paste": [
+    520,
+    913
+   ],
+   "bbox": [
+    546,
+    931,
+    755,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -4.49,
+    -9.42
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.05,
+    "cy": 1143.79,
+    "x0": 590.0,
+    "x1": 610.0,
+    "y1": 1150.0,
+    "radius_px": 10.0,
+    "radius_cells": 0.14
+   },
+   "contact_anchor_err_cells": [
+    0.0006,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0006,
+   "organic": true
+  }
+ },
+ "12": {
+  "key": "12",
+  "tag": "r61_drinking_fountain",
+  "short": "公共饮水台",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 215,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 526510,
+   "dropped_ghost_px": 21429,
+   "fringe_fix_px": 14103,
+   "holes_kept": 1024577
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   677.75,
+   1108.54
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.21161,
+   "size": [
+    265,
+    265
+   ],
+   "paste": [
+    457,
+    915
+   ],
+   "bbox": [
+    505,
+    935,
+    668,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -50.62,
+    -9.46
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.29,
+    "cy": 1142.31,
+    "x0": 545.0,
+    "x1": 639.0,
+    "y1": 1150.0,
+    "radius_px": 47.0,
+    "radius_cells": 0.66
+   },
+   "contact_anchor_err_cells": [
+    0.0041,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0041,
+   "organic": true
+  }
+ },
+ "13": {
+  "key": "13",
+  "tag": "r61_bike_rack",
+  "short": "自行车停放架",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 205,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 356541,
+   "dropped_ghost_px": 98495,
+   "fringe_fix_px": 61027,
+   "holes_kept": 1117480
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   610.75,
+   999.0
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.19267,
+   "size": [
+    242,
+    242
+   ],
+   "paste": [
+    482,
+    958
+   ],
+   "bbox": [
+    498,
+    1009,
+    708,
+    1154
+   ],
+   "anchor_adjust_src": [
+    3.74,
+    0.0
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.72,
+    "cy": 1144.32,
+    "x0": 581.0,
+    "x1": 620.0,
+    "y1": 1150.0,
+    "radius_px": 19.5,
+    "radius_cells": 0.28
+   },
+   "contact_anchor_err_cells": [
+    -0.004,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.004,
+   "organic": true
+  }
+ },
+ "14": {
+  "key": "14",
+  "tag": "r61_street_lamp",
+  "short": "双头街灯",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "lamp",
+  "mode": "h",
+  "target": 480,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 287884,
+   "dropped_ghost_px": 50797,
+   "fringe_fix_px": 25854,
+   "holes_kept": 1233835
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   626.91,
+   1169.67
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.42781,
+   "size": [
+    536,
+    536
+   ],
+   "paste": [
+    332,
+    650
+   ],
+   "bbox": [
+    443,
+    670,
+    758,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -0.6,
+    -2.33
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.75,
+    "cy": 1143.74,
+    "x0": 563.0,
+    "x1": 637.0,
+    "y1": 1150.0,
+    "radius_px": 37.0,
+    "radius_cells": 0.52
+   },
+   "contact_anchor_err_cells": [
+    -0.0036,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0036,
+   "organic": true
+  }
+ },
+ "15": {
+  "key": "15",
+  "tag": "r61_news_kiosk",
+  "short": "街角报刊亭",
+  "group": "street",
+  "group_cn": "街道",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 340,
+  "measure_mode": "edge",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "",
+  "clean": {
+   "kept_px": 744033,
+   "dropped_ghost_px": 19271,
+   "fringe_fix_px": 8383,
+   "holes_kept": 809212
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   709.22,
+   1119.3
+  ],
+  "geom": {
+   "ax": 710.173,
+   "ay": 1121.25,
+   "kl": 0.501,
+   "bl": 765.434,
+   "kr": -0.5,
+   "br": 1476.145,
+   "angL": 26.612,
+   "angR": 26.553,
+   "inl": [
+    272,
+    276,
+    275,
+    275
+   ],
+   "tipx": 710.173,
+   "span": 1002.0,
+   "score": 563.292,
+   "single": null
+  },
+  "warp": {
+   "house_dy": -0.1,
+   "d_min": -13.94,
+   "d_max": 1.9,
+   "lx": 408,
+   "rx": 1119,
+   "d_edge_l": -0.27,
+   "d_edge_r": 0.14
+  },
+  "pack": {
+   "scale": 0.32381,
+   "size": [
+    406,
+    406
+   ],
+   "paste": [
+    370,
+    788
+   ],
+   "bbox": [
+    406,
+    810,
+    735,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -0.96,
+    -1.95
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.57,
+    "cy": 1142.65,
+    "x0": 576.0,
+    "x1": 623.0,
+    "y1": 1150.0,
+    "radius_px": 23.5,
+    "radius_cells": 0.33
+   },
+   "contact_anchor_err_cells": [
+    -0.0061,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0061,
+   "organic": false,
+   "angL": 26.4561,
+   "angR": 26.5374,
+   "errL": -0.109,
+   "errR": -0.0276,
+   "front": [
+    599.69,
+    1150.37
+   ],
+   "anchor_err_cells": [
+    -0.0074,
+    -0.0031
+   ],
+   "anchor_err_norm": 0.008,
+   "fit_inl": [
+    92,
+    121,
+    121,
+    121
+   ],
+   "single": null
+  }
+ },
+ "17": {
+  "key": "17",
+  "tag": "r61_cafe_table",
+  "short": "户外咖啡桌",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 255,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 494053,
+   "dropped_ghost_px": 55139,
+   "fringe_fix_px": 43829,
+   "holes_kept": 1023324
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   639.05,
+   1133.27
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.26702,
+   "size": [
+    335,
+    335
+   ],
+   "paste": [
+    429,
+    847
+   ],
+   "bbox": [
+    467,
+    872,
+    726,
+    1154
+   ],
+   "anchor_adjust_src": [
+    12.53,
+    -3.73
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.34,
+    "cy": 1143.66,
+    "x0": 516.0,
+    "x1": 674.0,
+    "y1": 1150.0,
+    "radius_px": 79.0,
+    "radius_cells": 1.12
+   },
+   "contact_anchor_err_cells": [
+    -0.0093,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0093,
+   "organic": true
+  }
+ },
+ "18": {
+  "key": "18",
+  "tag": "r61_clothesline",
+  "short": "晾衣绳",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "anim",
+  "mode": "w",
+  "target": 215,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 410554,
+   "dropped_ghost_px": 49440,
+   "fringe_fix_px": 22395,
+   "holes_kept": 1112522
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   232.08,
+   1158.0
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.21099,
+   "size": [
+    265,
+    265
+   ],
+   "paste": [
+    551,
+    906
+   ],
+   "bbox": [
+    568,
+    924,
+    788,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -6.77,
+    0.0
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.57,
+    "cy": 1143.6,
+    "x0": 584.0,
+    "x1": 614.0,
+    "y1": 1150.0,
+    "radius_px": 15.0,
+    "radius_cells": 0.21
+   },
+   "contact_anchor_err_cells": [
+    -0.006,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.006,
+   "organic": true
+  }
+ },
+ "19": {
+  "key": "19",
+  "tag": "r61_picnic_mat",
+  "short": "野餐垫",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 283,
+  "measure_mode": "edge",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "",
+  "clean": {
+   "kept_px": 426948,
+   "dropped_ghost_px": 12704,
+   "fringe_fix_px": 6299,
+   "holes_kept": 1132864
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   609.1,
+   1005.74
+  ],
+  "geom": {
+   "ax": 612.895,
+   "ay": 1008.655,
+   "kl": 0.5,
+   "bl": 702.282,
+   "kr": -0.501,
+   "br": 1315.813,
+   "angL": 26.559,
+   "angR": 26.618,
+   "inl": [
+    299,
+    299,
+    298,
+    298
+   ],
+   "tipx": 612.895,
+   "span": 1086.0,
+   "score": 615.138,
+   "single": null
+  },
+  "warp": {
+   "house_dy": -0.17,
+   "d_min": -0.75,
+   "d_max": 1.83,
+   "lx": 84,
+   "rx": 1170,
+   "d_edge_l": 0.01,
+   "d_edge_r": -0.15
+  },
+  "pack": {
+   "scale": 0.26083,
+   "size": [
+    327,
+    327
+   ],
+   "paste": [
+    441,
+    888
+   ],
+   "bbox": [
+    461,
+    958,
+    748,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -3.8,
+    -2.91
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.0,
+    "cy": 1142.59,
+    "x0": 577.0,
+    "x1": 623.0,
+    "y1": 1150.0,
+    "radius_px": 23.0,
+    "radius_cells": 0.33
+   },
+   "contact_anchor_err_cells": [
+    0.0,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0,
+   "organic": false,
+   "angL": 26.5629,
+   "angR": 26.5651,
+   "errL": -0.0022,
+   "errR": 0.0,
+   "front": [
+    600.01,
+    1150.24
+   ],
+   "anchor_err_cells": [
+    -0.0033,
+    -0.0035
+   ],
+   "anchor_err_norm": 0.0048,
+   "fit_inl": [
+    121,
+    121,
+    121,
+    121
+   ],
+   "single": null
+  }
+ },
+ "20": {
+  "key": "20",
+  "tag": "r61_wooden_swing",
+  "short": "木制秋千",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "anim",
+  "mode": "w",
+  "target": 300,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 508729,
+   "dropped_ghost_px": 113414,
+   "fringe_fix_px": 42276,
+   "holes_kept": 950373
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   829.67,
+   1095.52
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.28626,
+   "size": [
+    359,
+    359
+   ],
+   "paste": [
+    362,
+    836
+   ],
+   "bbox": [
+    386,
+    876,
+    690,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -0.15,
+    -3.48
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.96,
+    "cy": 1143.84,
+    "x0": 591.0,
+    "x1": 610.0,
+    "y1": 1150.0,
+    "radius_px": 9.5,
+    "radius_cells": 0.13
+   },
+   "contact_anchor_err_cells": [
+    -0.0006,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0006,
+   "organic": true
+  }
+ },
+ "21": {
+  "key": "21",
+  "tag": "r61_kids_slide",
+  "short": "儿童滑梯",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   3,
+   2
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 320,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 462550,
+   "dropped_ghost_px": 36273,
+   "fringe_fix_px": 13843,
+   "holes_kept": 1073693
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   303.29,
+   1130.79
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.31098,
+   "size": [
+    390,
+    390
+   ],
+   "paste": [
+    506,
+    798
+   ],
+   "bbox": [
+    537,
+    820,
+    862,
+    1154
+   ],
+   "anchor_adjust_src": [
+    44.75,
+    -3.21
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.92,
+    "cy": 1142.66,
+    "x0": 561.0,
+    "x1": 808.0,
+    "y1": 1150.0,
+    "radius_px": 123.5,
+    "radius_cells": 1.75
+   },
+   "contact_anchor_err_cells": [
+    -0.0012,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0012,
+   "organic": true
+  }
+ },
+ "22": {
+  "key": "22",
+  "tag": "r61_seesaw",
+  "short": "跷跷板",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   2,
+   1
+  ],
+  "swap": true,
+  "kind": "normal",
+  "mode": "w",
+  "target": 205,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 256255,
+   "dropped_ghost_px": 19370,
+   "fringe_fix_px": 7187,
+   "holes_kept": 1296891
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   231.41,
+   979.97
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.19807,
+   "size": [
+    248,
+    248
+   ],
+   "paste": [
+    554,
+    956
+   ],
+   "bbox": [
+    573,
+    1018,
+    783,
+    1154
+   ],
+   "anchor_adjust_src": [
+    9.39,
+    -5.03
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.86,
+    "cy": 1143.11,
+    "x0": 582.0,
+    "x1": 641.0,
+    "y1": 1150.0,
+    "radius_px": 29.5,
+    "radius_cells": 0.42
+   },
+   "contact_anchor_err_cells": [
+    -0.002,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.002,
+   "organic": true
+  }
+ },
+ "23": {
+  "key": "23",
+  "tag": "r61_outdoor_easel",
+  "short": "露天画架",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 235,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 459503,
+   "dropped_ghost_px": 20828,
+   "fringe_fix_px": 10282,
+   "holes_kept": 1092185
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   582.88,
+   1168.39
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.21619,
+   "size": [
+    271,
+    271
+   ],
+   "paste": [
+    474,
+    897
+   ],
+   "bbox": [
+    518,
+    914,
+    701,
+    1153
+   ],
+   "anchor_adjust_src": [
+    121.74,
+    -4.61
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.32,
+    "cy": 1141.92,
+    "x0": 567.0,
+    "x1": 663.0,
+    "y1": 1150.0,
+    "radius_px": 48.0,
+    "radius_cells": 0.68
+   },
+   "contact_anchor_err_cells": [
+    0.0045,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0045,
+   "organic": true
+  }
+ },
+ "24": {
+  "key": "24",
+  "tag": "r61_garden_rocker",
+  "short": "花园摇椅",
+  "group": "life",
+  "group_cn": "生活",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 205,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 487700,
+   "dropped_ghost_px": 31653,
+   "fringe_fix_px": 10261,
+   "holes_kept": 1053163
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   689.54,
+   1117.19
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.20728,
+   "size": [
+    260,
+    260
+   ],
+   "paste": [
+    457,
+    918
+   ],
+   "bbox": [
+    491,
+    944,
+    682,
+    1154
+   ],
+   "anchor_adjust_src": [
+    37.08,
+    -4.81
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.69,
+    "cy": 1143.53,
+    "x0": 575.0,
+    "x1": 635.0,
+    "y1": 1150.0,
+    "radius_px": 30.0,
+    "radius_cells": 0.42
+   },
+   "contact_anchor_err_cells": [
+    -0.0044,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0044,
+   "organic": true
+  }
+ },
+ "25": {
+  "key": "25",
+  "tag": "r61_octagon_gazebo",
+  "short": "八角凉亭",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   3,
+   3
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 400,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 677490,
+   "dropped_ghost_px": 45933,
+   "fringe_fix_px": 30012,
+   "holes_kept": 849093
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   625.09,
+   1141.45
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.39139,
+   "size": [
+    491,
+    491
+   ],
+   "paste": [
+    355,
+    703
+   ],
+   "bbox": [
+    398,
+    735,
+    803,
+    1154
+   ],
+   "anchor_adjust_src": [
+    3.67,
+    -2.55
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.44,
+    "cy": 1143.46,
+    "x0": 507.0,
+    "x1": 692.0,
+    "y1": 1150.0,
+    "radius_px": 92.5,
+    "radius_cells": 1.31
+   },
+   "contact_anchor_err_cells": [
+    -0.008,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.008,
+   "organic": true
+  }
+ },
+ "26": {
+  "key": "26",
+  "tag": "r61_waterlily_pond",
+  "short": "睡莲池塘",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   3,
+   3
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "w",
+  "target": 415,
+  "measure_mode": "edge",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "",
+  "clean": {
+   "kept_px": 598054,
+   "dropped_ghost_px": 64694,
+   "fringe_fix_px": 40335,
+   "holes_kept": 909768
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   662.61,
+   1071.51
+  ],
+  "geom": {
+   "ax": 663.981,
+   "ay": 1072.848,
+   "kl": 0.499,
+   "bl": 741.241,
+   "kr": -0.5,
+   "br": 1404.64,
+   "angL": 26.539,
+   "angR": 26.551,
+   "inl": [
+    300,
+    300,
+    301,
+    301
+   ],
+   "tipx": 663.981,
+   "span": 1092.0,
+   "score": 629.675,
+   "single": null
+  },
+  "warp": {
+   "house_dy": -0.09,
+   "d_min": -1.11,
+   "d_max": 131.39,
+   "lx": 113,
+   "rx": 1118,
+   "d_edge_l": 0.03,
+   "d_edge_r": 0.1
+  },
+  "pack": {
+   "scale": 0.38038,
+   "size": [
+    477,
+    477
+   ],
+   "paste": [
+    348,
+    742
+   ],
+   "bbox": [
+    376,
+    782,
+    795,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -1.37,
+    -1.34
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.5,
+    "cy": 1141.69,
+    "x0": 577.0,
+    "x1": 624.0,
+    "y1": 1150.0,
+    "radius_px": 23.5,
+    "radius_cells": 0.33
+   },
+   "contact_anchor_err_cells": [
+    0.007,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.007,
+   "organic": false,
+   "angL": 26.5651,
+   "angR": 26.561,
+   "errL": 0.0,
+   "errR": -0.004,
+   "front": [
+    600.48,
+    1149.49
+   ],
+   "anchor_err_cells": [
+    0.0106,
+    0.0038
+   ],
+   "anchor_err_norm": 0.0113,
+   "fit_inl": [
+    187,
+    187,
+    162,
+    182
+   ],
+   "single": null
+  }
+ },
+ "27": {
+  "key": "27",
+  "tag": "r61_stone_well",
+  "short": "石砌水井",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 300,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 574578,
+   "dropped_ghost_px": 26145,
+   "fringe_fix_px": 18563,
+   "holes_kept": 971793
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   659.62,
+   1145.44
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.27985,
+   "size": [
+    351,
+    351
+   ],
+   "paste": [
+    415,
+    829
+   ],
+   "bbox": [
+    467,
+    849,
+    704,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -0.15,
+    -3.56
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.96,
+    "cy": 1143.32,
+    "x0": 538.0,
+    "x1": 661.0,
+    "y1": 1150.0,
+    "radius_px": 61.5,
+    "radius_cells": 0.87
+   },
+   "contact_anchor_err_cells": [
+    -0.0006,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0006,
+   "organic": true
+  }
+ },
+ "28": {
+  "key": "28",
+  "tag": "r61_angel_statue",
+  "short": "天使雕像",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 380,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 535680,
+   "dropped_ghost_px": 36082,
+   "fringe_fix_px": 23972,
+   "holes_kept": 1000754
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   618.89,
+   1176.07
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.33989,
+   "size": [
+    426,
+    426
+   ],
+   "paste": [
+    390,
+    750
+   ],
+   "bbox": [
+    469,
+    769,
+    732,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -4.68,
+    -2.93
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.41,
+    "cy": 1142.57,
+    "x0": 569.0,
+    "x1": 630.0,
+    "y1": 1150.0,
+    "radius_px": 30.5,
+    "radius_cells": 0.43
+   },
+   "contact_anchor_err_cells": [
+    0.0058,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0058,
+   "organic": true
+  }
+ },
+ "29": {
+  "key": "29",
+  "tag": "r61_sundial",
+  "short": "日晷",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 155,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 417866,
+   "dropped_ghost_px": 15755,
+   "fringe_fix_px": 10208,
+   "holes_kept": 1138895
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   612.07,
+   1148.21
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.14692,
+   "size": [
+    184,
+    184
+   ],
+   "paste": [
+    510,
+    981
+   ],
+   "bbox": [
+    552,
+    994,
+    645,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -14.82,
+    -6.79
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.82,
+    "cy": 1141.82,
+    "x0": 570.0,
+    "x1": 628.0,
+    "y1": 1150.0,
+    "radius_px": 29.0,
+    "radius_cells": 0.41
+   },
+   "contact_anchor_err_cells": [
+    -0.0025,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0025,
+   "organic": true
+  }
+ },
+ "30": {
+  "key": "30",
+  "tag": "r61_windmill",
+  "short": "小型风车",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   2,
+   2
+  ],
+  "swap": false,
+  "kind": "anim",
+  "mode": "h",
+  "target": 420,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "未拟合到连续直边（保留原画底面，按接触中心量测）",
+  "clean": {
+   "kept_px": 612499,
+   "dropped_ghost_px": 44809,
+   "fringe_fix_px": 30696,
+   "holes_kept": 915208
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   719.32,
+   1167.0
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.37975,
+   "size": [
+    476,
+    476
+   ],
+   "paste": [
+    327,
+    707
+   ],
+   "bbox": [
+    391,
+    729,
+    749,
+    1153
+   ],
+   "anchor_adjust_src": [
+    -119.25,
+    0.0
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 599.72,
+    "cy": 1142.18,
+    "x0": 512.0,
+    "x1": 663.0,
+    "y1": 1150.0,
+    "radius_px": 75.5,
+    "radius_cells": 1.07
+   },
+   "contact_anchor_err_cells": [
+    -0.004,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.004,
+   "organic": true
+  }
+ },
+ "31": {
+  "key": "31",
+  "tag": "r61_birdbath",
+  "short": "花园鸟浴池",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   1,
+   1
+  ],
+  "swap": false,
+  "kind": "normal",
+  "mode": "h",
+  "target": 185,
+  "measure_mode": "contact",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "无明确连续地面直边（接触点为底缘中心）",
+  "clean": {
+   "kept_px": 454712,
+   "dropped_ghost_px": 37491,
+   "fringe_fix_px": 21014,
+   "holes_kept": 1080313
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   618.71,
+   1128.53
+  ],
+  "geom": null,
+  "warp": null,
+  "pack": {
+   "scale": 0.18227,
+   "size": [
+    229,
+    229
+   ],
+   "paste": [
+    487,
+    944
+   ],
+   "bbox": [
+    524,
+    964,
+    678,
+    1154
+   ],
+   "anchor_adjust_src": [
+    1.4,
+    -5.47
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.26,
+    "cy": 1143.64,
+    "x0": 563.0,
+    "x1": 642.0,
+    "y1": 1150.0,
+    "radius_px": 39.5,
+    "radius_cells": 0.56
+   },
+   "contact_anchor_err_cells": [
+    0.0036,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0036,
+   "organic": true
+  }
+ },
+ "32": {
+  "key": "32",
+  "tag": "r61_koi_pool",
+  "short": "锦鲤庭院水景",
+  "group": "courtyard",
+  "group_cn": "庭院",
+  "cells": [
+   3,
+   2
+  ],
+  "swap": true,
+  "kind": "anim",
+  "mode": "w",
+  "target": 340,
+  "measure_mode": "edge",
+  "single_edge": null,
+  "warp_iters": 0,
+  "reason": "",
+  "clean": {
+   "kept_px": 638628,
+   "dropped_ghost_px": 26390,
+   "fringe_fix_px": 18901,
+   "holes_kept": 907498
+  },
+  "src_size": [
+   1254,
+   1254
+  ],
+  "src_anchor": [
+   657.15,
+   1084.23
+  ],
+  "geom": {
+   "ax": 658.865,
+   "ay": 1087.562,
+   "kl": 0.5,
+   "bl": 758.236,
+   "kr": -0.499,
+   "br": 1416.57,
+   "angL": 26.558,
+   "angR": 26.536,
+   "inl": [
+    308,
+    308,
+    309,
+    309
+   ],
+   "tipx": 658.865,
+   "span": 1122.0,
+   "score": 656.118,
+   "single": null
+  },
+  "warp": {
+   "house_dy": 0.15,
+   "d_min": -0.85,
+   "d_max": 180.0,
+   "lx": 77,
+   "rx": 1173,
+   "d_edge_l": 0.04,
+   "d_edge_r": -0.22
+  },
+  "pack": {
+   "scale": 0.3033,
+   "size": [
+    380,
+    380
+   ],
+   "paste": [
+    401,
+    821
+   ],
+   "bbox": [
+    422,
+    873,
+    766,
+    1154
+   ],
+   "anchor_adjust_src": [
+    -1.71,
+    -3.33
+   ]
+  },
+  "meas": {
+   "contact": {
+    "cx": 600.5,
+    "cy": 1141.85,
+    "x0": 576.0,
+    "x1": 625.0,
+    "y1": 1150.0,
+    "radius_px": 24.5,
+    "radius_cells": 0.35
+   },
+   "contact_anchor_err_cells": [
+    0.0071,
+    0.0
+   ],
+   "contact_anchor_err_norm": 0.0071,
+   "organic": false,
+   "angL": 26.5651,
+   "angR": 26.5592,
+   "errL": 0.0,
+   "errR": -0.0058,
+   "front": [
+    600.48,
+    1149.99
+   ],
+   "anchor_err_cells": [
+    0.0035,
+    -0.0033
+   ],
+   "anchor_err_norm": 0.0048,
+   "fit_inl": [
+    121,
+    121,
+    144,
+    153
+   ],
+   "single": null
+  }
+ }
+}

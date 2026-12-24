@@ -1,12 +1,11 @@
 // R114InspectMode.cs
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>PC 独立建筑检查入口：-r114inspect 浏览全部正式目录，切分类/朝向/变体/网格/缩放。</summary>
+/// <summary>PC 独立建筑检查入口：-r114inspect / -r115inspect。显示逻辑占地(绿)、真实接地轮廓(青)、越界(红)、未覆盖(黄)、中心点与误差数值，可切换原画/修复后。</summary>
 public class R114InspectMode : MonoBehaviour
 {
     private class GalleryEntry
@@ -34,6 +33,8 @@ public class R114InspectMode : MonoBehaviour
     private int catIndex = 1;
     private GalleryEntry selected;
     private bool gridOn = true;
+    private bool annotOn = true;
+    private bool origView;
     private bool built;
     private int frame;
     private float orthoGoal = 3f;
@@ -49,7 +50,7 @@ public class R114InspectMode : MonoBehaviour
     private static void Boot()
     {
         string[] args = Environment.GetCommandLineArgs();
-        if (Array.IndexOf(args, "-r114inspect") < 0) return;
+        if (Array.IndexOf(args, "-r114inspect") < 0 && Array.IndexOf(args, "-r115inspect") < 0) return;
         if (FindObjectOfType<R114InspectMode>() != null) return;
         var root = new GameObject("[R114Inspector]");
         DontDestroyOnLoad(root);
@@ -120,7 +121,7 @@ public class R114InspectMode : MonoBehaviour
         CleanupScene();
     }
 
-    private static Vector3 W(int x, int y)
+    private static Vector3 W(float x, float y)
     {
         return new Vector3(x * CellX.x + y * CellY.x, x * CellX.y + y * CellY.y, 0f);
     }
@@ -148,7 +149,6 @@ public class R114InspectMode : MonoBehaviour
             if (!Matches(it, key)) continue;
             BuildingData data = R114Catalog.DataFor(it);
             if (data == null || data.prefab == null) continue;
-            R56Storefront tmpl = data.prefab.GetComponent<R56Storefront>();
             int fw = Mathf.Max(1, data.width), fh = Mathf.Max(1, data.height);
             int needW = fw + 3, needH = fh + 3;
             if (cursorX + needW > maxRowW) { cursorX = 0; cursorY += rowH; rowH = 0; }
@@ -197,13 +197,80 @@ public class R114InspectMode : MonoBehaviour
         }
     }
 
+    private static float PolyArea(List<Vector2> p)
+    {
+        float s = 0f;
+        for (int i = 0; i < p.Count; i++)
+        {
+            Vector2 a = p[i], b = p[(i + 1) % p.Count];
+            s += a.x * b.y - b.x * a.y;
+        }
+        return Mathf.Abs(s) * 0.5f;
+    }
+
+    private static List<Vector2> ClipHalf(List<Vector2> poly, float a, float b, float c)
+    {
+        var outp = new List<Vector2>();
+        if (poly == null || poly.Count == 0) return outp;
+        Vector2 prev = poly[poly.Count - 1];
+        float dPrev = a * prev.x + b * prev.y + c;
+        bool inPrev = dPrev >= 0f;
+        for (int i = 0; i < poly.Count; i++)
+        {
+            Vector2 cur = poly[i];
+            float dCur = a * cur.x + b * cur.y + c;
+            bool inCur = dCur >= 0f;
+            if (inCur)
+            {
+                if (!inPrev) outp.Add(prev + (cur - prev) * (dPrev / (dPrev - dCur)));
+                outp.Add(cur);
+            }
+            else if (inPrev)
+            {
+                outp.Add(prev + (cur - prev) * (dPrev / (dPrev - dCur)));
+            }
+            prev = cur; dPrev = dCur; inPrev = inCur;
+        }
+        return outp;
+    }
+
+    private static bool PointInPoly(Vector2[] poly, float x, float y)
+    {
+        if (poly == null || poly.Length < 3) return false;
+        bool inside = false;
+        for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+        {
+            if ((poly[i].y > y) != (poly[j].y > y) &&
+                x < (poly[j].x - poly[i].x) * (y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)
+                inside = !inside;
+        }
+        return inside;
+    }
+
+    private Vector2[] GroundWorldPoints(GalleryEntry e)
+    {
+        float[] raw = R114VisualFit.GroundPoly(e.cfg, e.state & 1);
+        if (raw == null || raw.Length < 6) raw = new[] { 0f, 0f, e.fw, 0f, e.fw, e.fh, 0f, e.fh };
+        float s = 1f, du = 0f, dv = 0f;
+        if (!origView) R114VisualFit.MapFit(e.cfg, e.state & 1, out s, out du, out dv);
+        int n = raw.Length / 2;
+        var pts = new Vector2[n];
+        for (int i = 0; i < n; i++)
+        {
+            float u = raw[i * 2] * s + du;
+            float v = raw[i * 2 + 1] * s + dv;
+            pts[i] = new Vector2(e.gx + u, e.gy + v);
+        }
+        return pts;
+    }
+
     private void BuildGridLines()
     {
         ClearRoot(gridRoot);
         ClearRoot(selRoot);
         if (!built && entries.Count == 0) return;
-        Color cellCol = new Color(1f, 0.88f, 0.28f, 0.42f);
-        Color footCol = new Color(0.2f, 0.95f, 0.45f, 0.9f);
+        Color cellCol = new Color(1f, 0.88f, 0.28f, 0.35f);
+        Color footCol = new Color(0.2f, 0.95f, 0.45f, 0.95f);
         foreach (GalleryEntry e in entries)
         {
             if (e == null || e.go == null) continue;
@@ -211,9 +278,11 @@ public class R114InspectMode : MonoBehaviour
             {
                 for (int dx = 0; dx < e.fw; dx++)
                     for (int dy = 0; dy < e.fh; dy++)
-                        CellLoop(gridRoot, e.gx + dx, e.gy + dy, cellCol, 0.0045f, 70000);
-                Loop(gridRoot, FootprintPts(e.gx, e.gy, e.fw, e.fh), footCol, 0.012f, 70003);
+                        CellLoop(gridRoot, e.gx + dx, e.gy + dy, cellCol, 0.003f, 70000);
+                Loop(gridRoot, FootprintPts(e.gx, e.gy, e.fw, e.fh), footCol, 0.011f, 70003);
             }
+            if (annotOn && e.cfg != null && e.cfg.cls != "placeholder")
+                Loop(gridRoot, MapPts(GroundWorldPoints(e)), new Color(0.1f, 0.9f, 1f, 0.75f), 0.006f, 70004);
         }
         if (selected != null && selected.go != null)
         {
@@ -224,7 +293,9 @@ public class R114InspectMode : MonoBehaviour
                     if (dx >= 0 && dx < selected.fw && dy >= 0 && dy < selected.fh) continue;
                     CellLoop(selRoot, selected.gx + dx, selected.gy + dy, sc, 0.007f, 70005);
                 }
-            Loop(selRoot, FootprintPts(selected.gx, selected.gy, selected.fw, selected.fh), new Color(1f, 1f, 1f, 1f), 0.018f, 70007);
+            Loop(selRoot, FootprintPts(selected.gx, selected.gy, selected.fw, selected.fh), new Color(0.2f, 1f, 0.45f, 1f), 0.016f, 70007);
+            if (annotOn && selected.cfg != null)
+                DrawSelectedAnnotation(selected);
         }
         if (selected != null && selected.sr != null && selected.sr.sprite != null)
             Loop(selRoot, new[] {
@@ -232,7 +303,61 @@ public class R114InspectMode : MonoBehaviour
                 new Vector3(selected.sr.bounds.max.x, selected.sr.bounds.min.y, 0f),
                 new Vector3(selected.sr.bounds.max.x, selected.sr.bounds.max.y, 0f),
                 new Vector3(selected.sr.bounds.min.x, selected.sr.bounds.max.y, 0f),
-            }, new Color(1f, 0.4f, 0.75f, 0.7f), 0.006f, 70004);
+            }, new Color(1f, 0.4f, 0.75f, 0.55f), 0.005f, 70004);
+    }
+
+    private void DrawSelectedAnnotation(GalleryEntry e)
+    {
+        var pts = GroundWorldPoints(e);
+        Loop(selRoot, MapPts(pts), new Color(0.1f, 0.9f, 1f, 1f), 0.013f, 70008);
+        // 逻辑占地内接的 0..fw / 0..fh 区域（相对世界坐标）
+        float lx0 = e.gx, ly0 = e.gy, lx1 = e.gx + e.fw, ly1 = e.gy + e.fh;
+        if (!origView)
+        {
+            // 越界（红）：轮廓超出逻辑占地的四侧部分
+            var poly = new List<Vector2>(pts);
+            var outs = new List<List<Vector2>>
+            {
+                ClipHalf(poly, 1f, 0f, -lx1),
+                ClipHalf(poly, -1f, 0f, lx0),
+                ClipHalf(poly, 0f, 1f, -ly1),
+                ClipHalf(poly, 0f, -1f, ly0),
+            };
+            foreach (var op in outs)
+                if (op != null && op.Count >= 3 && PolyArea(op) > 0.0005f)
+                    Loop(selRoot, MapPts(op.ToArray()), new Color(1f, 0.15f, 0.15f, 0.95f), 0.011f, 70009);
+            // 未覆盖（黄）：占地格中心不在接地轮廓内
+            var local = new Vector2[pts.Length];
+            for (int i = 0; i < pts.Length; i++) local[i] = new Vector2(pts[i].x - e.gx, pts[i].y - e.gy);
+            for (int dx = 0; dx < e.fw; dx++)
+                for (int dy = 0; dy < e.fh; dy++)
+                    if (!PointInPoly(local, dx + 0.5f, dy + 0.5f))
+                        CellLoop(selRoot, e.gx + dx, e.gy + dy, new Color(1f, 0.85f, 0.1f, 0.95f), 0.009f, 70006);
+        }
+        // 接地中心（青十字）与目标占地中心（白/绿十字）
+        float cu = 0f, cv = 0f, umin = float.MaxValue, umax = float.MinValue, vmin = float.MaxValue, vmax = float.MinValue;
+        for (int i = 0; i < pts.Length; i++)
+        {
+            umin = Mathf.Min(umin, pts[i].x); umax = Mathf.Max(umax, pts[i].x);
+            vmin = Mathf.Min(vmin, pts[i].y); vmax = Mathf.Max(vmax, pts[i].y);
+        }
+        cu = (umin + umax) * 0.5f; cv = (vmin + vmax) * 0.5f;
+        Vector3 gc = W(cu, cv), tc = W(e.gx + e.fw * 0.5f, e.gy + e.fh * 0.5f);
+        Cross(selRoot, gc, new Color(0.1f, 0.95f, 1f, 1f), 0.09f, 0.012f, 70010);
+        Cross(selRoot, tc, new Color(1f, 1f, 1f, 1f), 0.07f, 0.012f, 70011);
+    }
+
+    private Vector3[] MapPts(Vector2[] mapPts)
+    {
+        var outp = new Vector3[mapPts.Length];
+        for (int i = 0; i < mapPts.Length; i++) outp[i] = W(mapPts[i].x, mapPts[i].y);
+        return outp;
+    }
+
+    private void Cross(Transform parent, Vector3 c, Color col, float r, float w, int order)
+    {
+        Loop(parent, new[] { c + new Vector3(-r, 0f, 0f), c + new Vector3(r, 0f, 0f) }, col, w, order, false);
+        Loop(parent, new[] { c + new Vector3(0f, -r, 0f), c + new Vector3(0f, r, 0f) }, col, w, order, false);
     }
 
     private Vector3[] FootprintPts(int gx, int gy, int w, int h)
@@ -245,9 +370,9 @@ public class R114InspectMode : MonoBehaviour
         Loop(parent, new[] { W(x, y), W(x + 1, y), W(x + 1, y + 1), W(x, y + 1) }, c, w, order);
     }
 
-    private void Loop(Transform parent, Vector3[] pts, Color c, float w, int order)
+    private void Loop(Transform parent, Vector3[] pts, Color c, float w, int order, bool closed = true)
     {
-        R114InspectOverlay.AddLoop(parent, pts, c, w, order);
+        R114InspectOverlay.AddLoop(parent, pts, c, w, order, closed);
     }
 
     private void FitView()
@@ -283,6 +408,16 @@ public class R114InspectMode : MonoBehaviour
         selected.fw = fp.x; selected.fh = fp.y;
     }
 
+    private void ApplyAllFits()
+    {
+        foreach (GalleryEntry e in entries)
+        {
+            if (e == null || e.go == null) continue;
+            R114VisualFit fit = e.go.GetComponent<R114VisualFit>();
+            if (fit != null) fit.ApplyNow();
+        }
+    }
+
     private void Update()
     {
         frame++;
@@ -291,6 +426,15 @@ public class R114InspectMode : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit(0);
         if (Input.GetKeyDown(KeyCode.G)) { gridOn = !gridOn; BuildGridLines(); }
+        if (Input.GetKeyDown(KeyCode.B)) { annotOn = !annotOn; BuildGridLines(); }
+        if (Input.GetKeyDown(KeyCode.O))
+        {
+            origView = !origView;
+            R114VisualFit.InspectorOriginal = origView;
+            ApplyAllFits();
+            BuildGridLines();
+            Toast(origView ? "显示原画（未拟合）" : "显示修复后拟合");
+        }
         if (Input.GetKeyDown(KeyCode.F)) FitView();
         if (Input.GetKeyDown(KeyCode.Tab)) SelectNext();
         for (int i = 0; i < 8; i++)
@@ -343,8 +487,8 @@ public class R114InspectMode : MonoBehaviour
     private bool PointerOverGui()
     {
         Vector3 m = Input.mousePosition;
-        if (m.y > Screen.height - 78f) return true;
-        if (selected != null && m.x < 430f && m.y < 196f) return true;
+        if (m.y > Screen.height - 82f) return true;
+        if (m.y < 168f) return true;
         return false;
     }
 
@@ -450,39 +594,46 @@ public class R114InspectMode : MonoBehaviour
         if (!built) return;
         float w = Screen.width, h = Screen.height;
         GUI.color = new Color(0.10f, 0.13f, 0.11f, 0.86f);
-        GUI.DrawTexture(new Rect(0, 0, w, 52f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(0, 0, w, 56f), Texture2D.whiteTexture);
         GUI.color = Color.white;
-        GUIStyle sty = new GUIStyle(GUI.skin.button) { fontSize = 13, alignment = TextAnchor.MiddleCenter };
-        float x = 10f;
+        GUIStyle sty = new GUIStyle(GUI.skin.button) { fontSize = 12, alignment = TextAnchor.MiddleCenter };
+        float x = 8f;
         for (int i = 0; i < CatKeys.Length; i++)
         {
             Color old = GUI.backgroundColor;
             GUI.backgroundColor = i == catIndex ? new Color(0.55f, 0.9f, 0.55f) : Color.white;
-            if (GUI.Button(new Rect(x, 8f, 76f, 34f), CatLabels[i], sty)) { catIndex = i; BuildGallery(); }
+            if (GUI.Button(new Rect(x, 8f, 72f, 34f), CatLabels[i], sty)) { catIndex = i; BuildGallery(); }
             GUI.backgroundColor = old;
-            x += 80f;
+            x += 75f;
         }
-        x += 8f;
-        if (GUI.Button(new Rect(x, 8f, 84f, 34f), "Grid " + (gridOn ? "ON" : "OFF"), sty)) { gridOn = !gridOn; BuildGridLines(); }
-        x += 88f;
-        if (GUI.Button(new Rect(x, 8f, 70f, 34f), "Rotate", sty)) RotateSelected();
-        x += 74f;
-        if (GUI.Button(new Rect(x, 8f, 74f, 34f), "Variant", sty)) VariantSelected();
-        x += 78f;
-        if (GUI.Button(new Rect(x, 8f, 52f, 34f), "Fit", sty)) FitView();
-        x += 56f;
-        if (GUI.Button(new Rect(x, 8f, 44f, 34f), "Zoom-", sty)) orthoGoal = Mathf.Min(20f, orthoGoal * 1.18f);
-        x += 48f;
-        if (GUI.Button(new Rect(x, 8f, 44f, 34f), "Zoom+", sty)) orthoGoal = Mathf.Max(0.35f, orthoGoal * 0.84f);
-        x += 48f;
-        if (GUI.Button(new Rect(x, 8f, 66f, 34f), "Quit", sty)) Application.Quit(0);
+        x += 6f;
+        if (GUI.Button(new Rect(x, 8f, 82f, 34f), "Grid " + (gridOn ? "ON" : "OFF"), sty)) { gridOn = !gridOn; BuildGridLines(); }
+        x += 85f;
+        if (GUI.Button(new Rect(x, 8f, 84f, 34f), "Annot " + (annotOn ? "ON" : "OFF"), sty)) { annotOn = !annotOn; BuildGridLines(); }
+        x += 87f;
+        if (GUI.Button(new Rect(x, 8f, 92f, 34f), origView ? "View:原画" : "View:修复", sty))
+        {
+            origView = !origView; R114VisualFit.InspectorOriginal = origView; ApplyAllFits(); BuildGridLines();
+        }
+        x += 95f;
+        if (GUI.Button(new Rect(x, 8f, 62f, 34f), "Rotate", sty)) RotateSelected();
+        x += 65f;
+        if (GUI.Button(new Rect(x, 8f, 62f, 34f), "Variant", sty)) VariantSelected();
+        x += 65f;
+        if (GUI.Button(new Rect(x, 8f, 46f, 34f), "Fit", sty)) FitView();
+        x += 49f;
+        if (GUI.Button(new Rect(x, 8f, 40f, 34f), "Z-", sty)) orthoGoal = Mathf.Min(20f, orthoGoal * 1.18f);
+        x += 43f;
+        if (GUI.Button(new Rect(x, 8f, 40f, 34f), "Z+", sty)) orthoGoal = Mathf.Max(0.35f, orthoGoal * 0.84f);
+        x += 43f;
+        if (GUI.Button(new Rect(x, 8f, 54f, 34f), "Quit", sty)) Application.Quit(0);
 
-        GUI.Label(new Rect(12f, 58f, w - 24f, 22f),
-            "LMB select | RMB/MMB or WASD pan | Wheel/Q/E zoom | F fit | G grid | R rotate | V variant | Tab next | 1-8 category | Esc quit   Fit=" + (R114VisualFit.FitDisabled ? "OFF" : "ON"),
-            new GUIStyle(GUI.skin.label) { fontSize = 13 });
+        GUI.Label(new Rect(10f, 46f, w - 20f, 22f),
+            "LMB select | RMB/MMB or WASD pan | Wheel/Q/E zoom | F fit | G grid | B annot | O 原画/修复 | R rotate | V variant | Tab next | 1-8 category | Esc quit",
+            new GUIStyle(GUI.skin.label) { fontSize = 12 });
 
-        GUIStyle box = new GUIStyle(GUI.skin.box) { fontSize = 13, alignment = TextAnchor.UpperLeft, wordWrap = true };
-        Rect pr = new Rect(10f, h - 196f, 420f, 186f);
+        GUIStyle box = new GUIStyle(GUI.skin.box) { fontSize = 12, alignment = TextAnchor.UpperLeft, wordWrap = true };
+        Rect pr = new Rect(8f, h - 164f, 640f, 158f);
         if (selected != null)
         {
             R114VisualFit.Entry e = selected.cfg;
@@ -491,24 +642,36 @@ public class R114InspectMode : MonoBehaviour
             float s = e != null ? (orient == 1 ? e.scale1 : e.scale) : 1f;
             float dx = e != null ? (orient == 1 ? e.dx1 : e.dx) : 0f;
             float dy = e != null ? (orient == 1 ? e.dy1 : e.dy) : 0f;
-            int rawW = e != null ? (orient == 1 ? e.rawW1 : e.rawW) : 0;
-            int rawH = e != null ? (orient == 1 ? e.rawH1 : e.rawH) : 0;
+            float rawW = e != null ? (orient == 1 ? e.rawW1 : e.rawW) : 0f;
+            float rawH = e != null ? (orient == 1 ? e.rawH1 : e.rawH) : 0f;
+            float fw2 = e != null ? (orient == 1 ? e.fixedW1 : e.fixedW) : 0f;
+            float fd2 = e != null ? (orient == 1 ? e.fixedD1 : e.fixedD) : 0f;
+            float we = e != null ? (orient == 1 ? e.werr1 : e.werr) : 0f;
+            float de = e != null ? (orient == 1 ? e.derr1 : e.derr) : 0f;
+            float ce = e != null ? (orient == 1 ? e.centerErr1 : e.centerErr) : 0f;
+            float ov = e != null ? (orient == 1 ? e.overflow1 : e.overflow) : 0f;
+            float iou = e != null ? (orient == 1 ? e.iou1 : e.iou) : 0f;
+            float iouMin = e != null ? (orient == 1 ? e.iouMin1 : e.iouMin) : 0f;
             string name = selected.data.buildingName ?? "";
             string info =
-                "ID: " + R114Catalog.DisplayId(selected.item) + "\n" +
-                "Name: " + name + "\n" +
-                "Category: " + selected.item.categoryLabel + "  Kind: " + selected.item.kind + "\n" +
-                "Occupied: " + selected.fw + "x" + selected.fh + "  Data: " + selected.logicalW + "x" + selected.logicalH + "\n" +
-                "Orientation: " + orient + "  Variant: " + variant + "  State: " + selected.state + "\n" +
-                "Fit: " + (e != null ? e.status : "-") + "  raw " + rawW + "x" + rawH + "  scale " + s.ToString("0.###") + " dx " + dx.ToString("0.###") + " dy " + dy.ToString("0.###") + "\n" +
-                "Note: " + (e != null ? e.note : "");
+                "ID: " + R114Catalog.DisplayId(selected.item) + "  " + name + "  [" + selected.item.categoryLabel + "/" + selected.item.kind + "]\n" +
+                "Status: " + (e != null ? e.status : "-") + "  Class: " + (e != null ? e.cls : "-") + "  Rule: " + (e != null ? e.rule : "-") + "  NeedsRedraw: " + (e != null && e.needsRedraw ? "YES" : "no") + "\n" +
+                "Logical: " + selected.fw + "x" + selected.fh + "  Orientation: " + orient + "  Variant: " + variant + "  State: " + selected.state + "\n" +
+                (e != null && e.cls != "placeholder"
+                    ? "Raw ground: " + rawW.ToString("0.00") + "x" + rawH.ToString("0.00") + "  Fixed: " + fw2.ToString("0.00") + "x" + fd2.ToString("0.00") +
+                      "  Err W/D: " + (we * 100f).ToString("0.0") + "%/" + (de * 100f).ToString("0.0") + "%  Center: " + ce.ToString("0.000") + "  Overflow: " + ov.ToString("0.000") + "  IoU: " + iou.ToString("0.000") + " (min " + iouMin.ToString("0.00") + ")\n" +
+                      "Fit: scale " + s.ToString("0.###") + "  dx " + dx.ToString("0.####") + "  dy " + dy.ToString("0.####") + "  Confidence: " + e.confidence + "  Occlusion: " + e.occlusion + "\n" +
+                      "Note: " + (e.needsRedraw ? "[待重绘] " : "") + e.overhangNote + (string.IsNullOrEmpty(e.note) ? "" : " | " + e.note)
+                    : "占位菱形：正式资源缺失；已居中偏移。");
             GUI.Box(pr, info, box);
         }
         else
         {
-            GUI.Box(pr, "Click a building to inspect (LMB).\n" + (toastUntil > Time.unscaledTime ? toast : "Tab next item."), box);
+            GUI.Box(pr, "Click a building to inspect (LMB).  Tab next item.\n" +
+                "颜色: 绿=逻辑占地网格  青=独立标注真实接地轮廓  红=实际越界  黄=未覆盖(占地格中心不在轮廓内)  青十字=接地中心  白十字=目标占地中心\n" +
+                "O/B 顶部按钮切换显示。\n" + (toastUntil > Time.unscaledTime ? toast : ""), box);
         }
         if (toastUntil > Time.unscaledTime && selected != null)
-            GUI.Label(new Rect(12f, 82f, 600f, 24f), toast, new GUIStyle(GUI.skin.label) { fontSize = 14 });
+            GUI.Label(new Rect(12f, 70f, 600f, 24f), toast, new GUIStyle(GUI.skin.label) { fontSize = 14 });
     }
 }

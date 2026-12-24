@@ -16,10 +16,29 @@ public class R114VisualFit : MonoBehaviour
         public string kind;
         public string status;
         public string note;
-        public int logicalW, logicalH, rawW, rawH;
+        public int logicalW, logicalH;
+        public float rawW, rawH;
         public float scale = 1f, dx, dy;
-        public int logicalW1, logicalH1, rawW1, rawH1;
+        public int logicalW1, logicalH1;
+        public float rawW1, rawH1;
         public float scale1 = 1f, dx1, dy1;
+        // R11.5
+        public string cls;
+        public bool needsRedraw;
+        public float rawU0, rawV0, rawU1, rawV1;
+        public float rawU01, rawV01, rawU11, rawV11;
+        public string groundShape;
+        public float groundW, groundD, groundCenterU, groundCenterV;
+        public string overhangNote;
+        public string basis;
+        public string confidence;
+        public int occlusion;
+        public float[] groundPoly0;
+        public float[] groundPoly1;
+        public string rule;
+        public float werr, derr, centerErr, overflow, iou, iouMin;
+        public float werr1, derr1, centerErr1, overflow1, iou1, iouMin1;
+        public float fixedW, fixedD, fixedW1, fixedD1;
     }
 
     [Serializable]
@@ -30,16 +49,19 @@ public class R114VisualFit : MonoBehaviour
         public Entry[] entries;
     }
 
-    private const string ConfigPath = "R114/visual_fit";
+    private const string ConfigPath = "R115/visual_fit";
     private static Dictionary<string, Entry> byId;
     private static List<Entry> ordered;
     private static bool loaded;
     private static int fitOffCache = -1;
+    /// <summary>检查入口用：切换回原画（不应用拟合）。</summary>
+    public static bool InspectorOriginal;
 
     public static bool FitDisabled
     {
         get
         {
+            if (InspectorOriginal) return true;
             if (fitOffCache < 0)
             {
                 fitOffCache = 0;
@@ -75,6 +97,28 @@ public class R114VisualFit : MonoBehaviour
         byId = null;
         ordered = null;
         fitOffCache = -1;
+        InspectorOriginal = false;
+    }
+
+    /// <summary>返回接地轮廓顶点（地图格坐标 u,v 交替），o0/o1。</summary>
+    public static float[] GroundPoly(Entry e, int orient)
+    {
+        if (e == null) return null;
+        float[] p = orient == 1 ? e.groundPoly1 : e.groundPoly0;
+        if (p == null || p.Length < 6) p = e.groundPoly0;
+        return p;
+    }
+
+    /// <summary>当前配置的 map 平面拟合参数：s 与 (du,dv)。</summary>
+    public static void MapFit(Entry e, int orient, out float s, out float du, out float dv)
+    {
+        s = 1f; du = 0f; dv = 0f;
+        if (e == null) return;
+        s = orient == 1 ? e.scale1 : e.scale;
+        float dx = orient == 1 ? e.dx1 : e.dx;
+        float dy = orient == 1 ? e.dy1 : e.dy;
+        du = 3.5355339f * dx + 7.0710678f * dy;
+        dv = -3.5355339f * dx + 7.0710678f * dy;
     }
 
     public static List<Entry> AllEntries()

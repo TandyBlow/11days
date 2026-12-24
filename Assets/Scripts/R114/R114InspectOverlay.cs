@@ -148,16 +148,16 @@ public class R114InspectOverlay : MonoBehaviour
         AddLoop(root, new[] { a, b, c, d }, color, width, order);
     }
 
-    public static LineRenderer AddLoop(Transform parent, Vector3[] pts, Color color, float width, int order)
+    public static LineRenderer AddLoop(Transform parent, Vector3[] pts, Color color, float width, int order, bool closed = true)
     {
-        if (pts == null || pts.Length < 3) return null;
+        if (pts == null || pts.Length < 2) return null;
         if (lineMat == null) lineMat = new Material(Shader.Find("Sprites/Default"));
         var go = new GameObject("r114_loop");
         go.transform.SetParent(parent, false);
         var l = go.AddComponent<LineRenderer>();
         l.material = lineMat;
         l.useWorldSpace = true;
-        l.loop = true;
+        l.loop = closed && pts.Length >= 3;
         l.startWidth = width;
         l.endWidth = width;
         l.startColor = color;
@@ -200,17 +200,23 @@ public class R114InspectOverlay : MonoBehaviour
         float s = e != null ? (state & 1) == 1 ? e.scale1 : e.scale : 1f;
         float dx = e != null ? (state & 1) == 1 ? e.dx1 : e.dx : 0f;
         float dy = e != null ? (state & 1) == 1 ? e.dy1 : e.dy : 0f;
-        int rawW = e != null ? (state & 1) == 1 ? e.rawW1 : e.rawW : 0;
-        int rawH = e != null ? (state & 1) == 1 ? e.rawH1 : e.rawH : 0;
+        float rawW = e != null ? (state & 1) == 1 ? e.rawW1 : e.rawW : 0f;
+        float rawH = e != null ? (state & 1) == 1 ? e.rawH1 : e.rawH : 0f;
+        float we = e != null ? (state & 1) == 1 ? e.werr1 : e.werr : 0f;
+        float de = e != null ? (state & 1) == 1 ? e.derr1 : e.derr : 0f;
+        float ce = e != null ? (state & 1) == 1 ? e.centerErr1 : e.centerErr : 0f;
+        float ov = e != null ? (state & 1) == 1 ? e.overflow1 : e.overflow : 0f;
+        float iou = e != null ? (state & 1) == 1 ? e.iou1 : e.iou : 0f;
         int orient = state & 1;
         int variant = state >> 1;
-        string fit = R114VisualFit.FitDisabled ? "OFF(对照)" : "ON";
+        string fit = R114VisualFit.FitDisabled ? "OFF(原画)" : "ON";
         text.text =
             string.Format("{0}{1}  |  {2}\n", string.IsNullOrEmpty(caption) ? "" : caption + " · ", id, name) +
-            string.Format("分类: {0}/{1}  状态: {2}  当前朝向: {3}  变体: {4}  (state={5})\n", e != null ? e.category : "?", kind, status, orient, variant, state) +
-            string.Format("逻辑/实际占用: {0}×{1} 格\n", fw, fh) +
-            string.Format("容量配置: 原画{0}×{1} → 缩放 {2:0.###}  偏移 dx={3:0.####} dy={4:0.####}\n", rawW, rawH, s, dx, dy) +
-            string.Format("绿=逻辑占地轮廓 黄=实际占用格 青=外围一圈 粉=当前贴图框  对齐: {0}", fit) +
+            string.Format("分类: {0}/{1}  状态: {2} 类别: {3}  规则: {4}  朝向: {5}  变体: {6}  (state={7})\n", e != null ? e.category : "?", kind, status, e != null ? e.cls : "?", e != null ? e.rule : "?", orient, variant, state) +
+            string.Format("逻辑占地: {0}×{1} 格  实测接地: {2:0.00}×{3:0.00} 格\n", fw, fh, rawW, rawH) +
+            string.Format("误差 宽{0:0.0}% 深{1:0.0}% 中心{2:0.000}格 越界{3:0.000} IoU{4:0.000}\n", we * 100f, de * 100f, ce, ov, iou) +
+            string.Format("缩放 {0:0.###}  dx={1:0.####} dy={2:0.####}  对齐: {3}\n", s, dx, dy, fit) +
+            "绿=逻辑占地  青=接地轮廓  红=越界  黄=未覆盖" +
             (string.IsNullOrEmpty(note) ? "" : "\n" + note);
     }
 }

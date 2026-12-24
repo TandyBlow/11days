@@ -1,0 +1,380 @@
+{
+  "01": {
+    "angL": 26.7063,
+    "angR": 26.5752,
+    "errL": 0.1413,
+    "errR": 0.0102,
+    "front": [
+      599.51,
+      1150.59
+    ],
+    "anchor_err_cells": [
+      -0.0118,
+      -0.0048
+    ],
+    "anchor_err_norm": 0.0127,
+    "ext": [
+      265,
+      972
+    ],
+    "key": "01",
+    "tag": "r56_flower_shop",
+    "cells": [
+      5,
+      5
+    ],
+    "source_geom": {
+      "ax": 595.1,
+      "ay": 1221.5,
+      "leftx": 64,
+      "rightx": 1185,
+      "angL": 30.7255,
+      "angR": 28.5476,
+      "dropL": 50.11,
+      "dropR": 25.97
+    },
+    "clean": {
+      "kept_mask_px": 824542,
+      "dropped_ghost_px": 19822,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 5341,
+      "whiteish_px": 42715
+    },
+    "pack": {
+      "scale": 0.63078,
+      "target_w": 707.11,
+      "size": [
+        993,
+        993
+      ],
+      "paste": [
+        124,
+        279
+      ],
+      "bbox": [
+        262,
+        430,
+        976,
+        1152
+      ]
+    },
+    "house_dy": 25.0,
+    "offset": 175.0,
+    "base_band": 28.0
+  },
+  "02": {
+    "angL": 26.5731,
+    "angR": 26.6069,
+    "errL": 0.0081,
+    "errR": 0.0418,
+    "front": [
+      599.98,
+      1149.79
+    ],
+    "anchor_err_cells": [
+      0.0028,
+      0.0031
+    ],
+    "anchor_err_norm": 0.0042,
+    "ext": [
+      314,
+      879
+    ],
+    "key": "02",
+    "tag": "r56_cafe",
+    "cells": [
+      4,
+      4
+    ],
+    "source_geom": {
+      "ax": 631.87,
+      "ay": 1210.36,
+      "leftx": 162,
+      "rightx": 1091,
+      "angL": 27.7808,
+      "angR": 28.4016,
+      "dropL": 12.6,
+      "dropR": 18.7
+    },
+    "clean": {
+      "kept_mask_px": 727632,
+      "dropped_ghost_px": 15972,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 6663,
+      "whiteish_px": 24463
+    },
+    "pack": {
+      "scale": 0.60892,
+      "target_w": 565.69,
+      "size": [
+        958,
+        958
+      ],
+      "paste": [
+        118,
+        316
+      ],
+      "bbox": [
+        311,
+        449,
+        883,
+        1153
+      ]
+    },
+    "house_dy": 10.0,
+    "offset": 100.0,
+    "base_band": 24.0
+  },
+  "03": {
+    "angL": 26.5532,
+    "angR": 26.5727,
+    "errL": -0.0118,
+    "errR": 0.0077,
+    "front": [
+      599.56,
+      1149.56
+    ],
+    "anchor_err_cells": [
+      0.003,
+      0.0093
+    ],
+    "anchor_err_norm": 0.0098,
+    "ext": [
+      331,
+      897
+    ],
+    "key": "03",
+    "tag": "r56_fish_shop",
+    "cells": [
+      4,
+      4
+    ],
+    "source_geom": {
+      "ax": 625.74,
+      "ay": 1196.2,
+      "leftx": 180,
+      "rightx": 1120,
+      "angL": 31.375,
+      "angR": 28.8704,
+      "dropL": 48.94,
+      "dropR": 25.38
+    },
+    "clean": {
+      "kept_mask_px": 739791,
+      "dropped_ghost_px": 8558,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 4202,
+      "whiteish_px": 20495
+    },
+    "pack": {
+      "scale": 0.60179,
+      "target_w": 565.69,
+      "size": [
+        947,
+        947
+      ],
+      "paste": [
+        127,
+        334
+      ],
+      "bbox": [
+        317,
+        480,
+        900,
+        1152
+      ]
+    },
+    "house_dy": 24.0,
+    "offset": 200.0,
+    "base_band": 30.0
+  },
+  "04": {
+    "angL": 26.5702,
+    "angR": 26.4206,
+    "errL": 0.0052,
+    "errR": -0.1444,
+    "front": [
+      598.99,
+      1149.28
+    ],
+    "anchor_err_cells": [
+      0.0031,
+      0.0173
+    ],
+    "anchor_err_norm": 0.0176,
+    "ext": [
+      317,
+      882
+    ],
+    "key": "04",
+    "tag": "r56_fruit_shop",
+    "cells": [
+      4,
+      4
+    ],
+    "source_geom": {
+      "ax": 626.76,
+      "ay": 1186.11,
+      "leftx": 98,
+      "rightx": 1155,
+      "angL": 26.5608,
+      "angR": 26.7001,
+      "dropL": -0.05,
+      "dropR": 1.56
+    },
+    "clean": {
+      "kept_mask_px": 836269,
+      "dropped_ghost_px": 23875,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 10038,
+      "whiteish_px": 18601
+    },
+    "pack": {
+      "scale": 0.53518,
+      "target_w": 565.69,
+      "size": [
+        842,
+        842
+      ],
+      "paste": [
+        179,
+        430
+      ],
+      "bbox": [
+        314,
+        548,
+        886,
+        1153
+      ]
+    },
+    "house_dy": 1.0,
+    "offset": 135.0,
+    "base_band": 26.0
+  },
+  "05": {
+    "angL": 26.6534,
+    "angR": 26.6051,
+    "errL": 0.0884,
+    "errR": 0.0401,
+    "front": [
+      599.75,
+      1149.57
+    ],
+    "anchor_err_cells": [
+      0.0043,
+      0.0078
+    ],
+    "anchor_err_norm": 0.0089,
+    "ext": [
+      312,
+      877
+    ],
+    "key": "05",
+    "tag": "r56_grocery",
+    "cells": [
+      4,
+      4
+    ],
+    "source_geom": {
+      "ax": 636.0,
+      "ay": 1222.5,
+      "leftx": 135,
+      "rightx": 1118,
+      "angL": 28.2647,
+      "angR": 29.1986,
+      "dropL": 18.86,
+      "dropR": 28.37
+    },
+    "clean": {
+      "kept_mask_px": 815864,
+      "dropped_ghost_px": 9066,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 4719,
+      "whiteish_px": 39750
+    },
+    "pack": {
+      "scale": 0.57547,
+      "target_w": 565.69,
+      "size": [
+        906,
+        906
+      ],
+      "paste": [
+        142,
+        354
+      ],
+      "bbox": [
+        309,
+        461,
+        881,
+        1152
+      ]
+    },
+    "house_dy": 15.0,
+    "offset": 95.0,
+    "base_band": 26.0
+  },
+  "06": {
+    "angL": 26.6188,
+    "angR": 26.7943,
+    "errL": 0.0538,
+    "errR": 0.2292,
+    "front": [
+      600.33,
+      1150.16
+    ],
+    "anchor_err_cells": [
+      0.0002,
+      -0.0046
+    ],
+    "anchor_err_norm": 0.0046,
+    "ext": [
+      317,
+      882
+    ],
+    "key": "06",
+    "tag": "r56_bookstore",
+    "cells": [
+      4,
+      4
+    ],
+    "source_geom": {
+      "ax": 623.01,
+      "ay": 1247.62,
+      "leftx": 199,
+      "rightx": 1046,
+      "angL": 29.3064,
+      "angR": 29.2068,
+      "dropL": 26.0,
+      "dropR": 24.97
+    },
+    "clean": {
+      "kept_mask_px": 717051,
+      "dropped_ghost_px": 15148,
+      "isolated_dropped": 0,
+      "fringe_fix_px": 6276,
+      "whiteish_px": 14571
+    },
+    "pack": {
+      "scale": 0.66787,
+      "target_w": 565.69,
+      "size": [
+        1051,
+        1051
+      ],
+      "paste": [
+        77,
+        210
+      ],
+      "bbox": [
+        314,
+        332,
+        886,
+        1153
+      ]
+    },
+    "house_dy": 17.0,
+    "offset": 145.0,
+    "base_band": 30.0
+  }
+}

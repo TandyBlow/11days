@@ -1,0 +1,148 @@
+[
+  {
+    "tag": "r55_tree_pine_2x2",
+    "species": "pine",
+    "cells": 2,
+    "height_world": 1.12,
+    "root_src": [
+      329.1,
+      816
+    ],
+    "scale": 0.72727,
+    "bbox": [
+      381,
+      590,
+      970,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_tree_orange_2x2",
+    "species": "orange",
+    "cells": 2,
+    "height_world": 1.02,
+    "root_src": [
+      407.7,
+      818
+    ],
+    "scale": 0.64803,
+    "bbox": [
+      351,
+      640,
+      858,
+      1150
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_2x2_0",
+    "species": "broadleaf",
+    "cells": 2,
+    "variant": 0,
+    "height_world": 1.05,
+    "scale": 0.6991,
+    "bbox": [
+      370,
+      627,
+      895,
+      1152
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_2x2_1",
+    "species": "broadleaf",
+    "cells": 2,
+    "variant": 1,
+    "height_world": 1.05,
+    "scale": 0.6981,
+    "bbox": [
+      290,
+      628,
+      847,
+      1153
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_2x2_2",
+    "species": "broadleaf",
+    "cells": 2,
+    "variant": 2,
+    "height_world": 1.05,
+    "scale": 0.6981,
+    "bbox": [
+      391,
+      628,
+      871,
+      1153
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_2x2_3",
+    "species": "broadleaf",
+    "cells": 2,
+    "variant": 3,
+    "height_world": 1.05,
+    "scale": 0.7,
+    "bbox": [
+      314,
+      627,
+      818,
+      1152
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_large_3x3_0",
+    "species": "broadleaf_large",
+    "cells": 3,
+    "variant": 0,
+    "height_world": 2.02,
+    "scale": 0.9395,
+    "bbox": [
+      157,
+      145,
+      1164,
+      1155
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_large_3x3_1",
+    "species": "broadleaf_large",
+    "cells": 3,
+    "variant": 1,
+    "height_world": 2.02,
+    "scale": 0.9387,
+    "bbox": [
+      37,
+      145,
+      1076,
+      1155
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_large_3x3_2",
+    "species": "broadleaf_large",
+    "cells": 3,
+    "variant": 2,
+    "height_world": 2.02,
+    "scale": 0.9387,
+    "bbox": [
+      197,
+      145,
+      1123,
+      1155
+    ]
+  },
+  {
+    "tag": "r55_tree_broadleaf_large_3x3_3",
+    "species": "broadleaf_large",
+    "cells": 3,
+    "variant": 3,
+    "height_world": 2.02,
+    "scale": 0.9387,
+    "bbox": [
+      51,
+      146,
+      1021,
+      1156
+    ]
+  }
+]

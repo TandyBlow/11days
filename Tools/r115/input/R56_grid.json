@@ -1,0 +1,131 @@
+{
+  "note": "拟合 alpha >= 128 的石板外底边。前角固定，向两侧每100px的Y位移建议值，向下为正，限底边，目标2:1。未经Unity验证。",
+  "rows": [
+    {
+      "name": "01_花店.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        595.77,
+        1220.6
+      ],
+      "base_angles_deg": [
+        30.499,
+        28.465
+      ],
+      "transparent_pct": 47.9,
+      "entrance": "右下温室旁",
+      "dy_per_100px_outward_left_right": [
+        8.9,
+        4.22
+      ]
+    },
+    {
+      "name": "02_咖啡馆.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        631.98,
+        1210.32
+      ],
+      "base_angles_deg": [
+        27.763,
+        28.4
+      ],
+      "transparent_pct": 54.1,
+      "entrance": "左下",
+      "dy_per_100px_outward_left_right": [
+        2.64,
+        4.07
+      ]
+    },
+    {
+      "name": "03_鱼店.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        626.34,
+        1195.92
+      ],
+      "base_angles_deg": [
+        31.263,
+        28.878
+      ],
+      "transparent_pct": 53.2,
+      "entrance": "左下门帘",
+      "dy_per_100px_outward_left_right": [
+        10.71,
+        5.15
+      ]
+    },
+    {
+      "name": "04_水果店.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        627.21,
+        1186.06
+      ],
+      "base_angles_deg": [
+        26.515,
+        26.745
+      ],
+      "transparent_pct": 47.4,
+      "entrance": "右下侧门",
+      "dy_per_100px_outward_left_right": [
+        -0.11,
+        0.39
+      ]
+    },
+    {
+      "name": "05_杂货铺.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        635.57,
+        1222.59
+      ],
+      "base_angles_deg": [
+        28.326,
+        29.201
+      ],
+      "transparent_pct": 48.4,
+      "entrance": "右下",
+      "dy_per_100px_outward_left_right": [
+        3.9,
+        5.89
+      ]
+    },
+    {
+      "name": "06_书店.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "front_corner_px_top_left_origin": [
+        623.73,
+        1247.28
+      ],
+      "base_angles_deg": [
+        29.193,
+        29.259
+      ],
+      "transparent_pct": 54.8,
+      "entrance": "右下",
+      "dy_per_100px_outward_left_right": [
+        5.87,
+        6.02
+      ]
+    }
+  ]
+}

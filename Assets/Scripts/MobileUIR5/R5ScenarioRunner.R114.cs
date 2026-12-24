@@ -1075,12 +1075,14 @@ namespace MobileUIR5
             yield return null;
             string savePath = SaveManager.GetSaveFilePath();
             Check("r114 flow saved", File.Exists(savePath), savePath);
+            R114AnchorSnap finalSnap = R114Snap(inst.gameObject);
             var expect = new Dictionary<string, object>
             {
                 ["uid"] = uid, ["bid"] = nb.bid, ["skin"] = bid, ["x"] = px, ["y"] = py,
-                ["day"] = gm.day, ["sprite"] = R114Snap(inst.gameObject).sprite,
-                ["boxSize"] = new[] { R114Snap(inst.gameObject).boxSize.x, R114Snap(inst.gameObject).boxSize.y },
-                ["off"] = new[] { R114Snap(inst.gameObject).off.x, R114Snap(inst.gameObject).off.y },
+                ["day"] = gm.day, ["sprite"] = finalSnap.sprite, ["ppu"] = finalSnap.ppu,
+                ["boxSize"] = new[] { finalSnap.boxSize.x, finalSnap.boxSize.y },
+                ["boxCenter"] = new[] { finalSnap.boxCenter.x, finalSnap.boxCenter.y },
+                ["off"] = new[] { finalSnap.off.x, finalSnap.off.y },
             };
             string expectPath = Path.Combine(Path.GetDirectoryName(savePath), "r114_flow_expect.json");
             File.WriteAllText(expectPath, ER3Json.Write(expect, true), new UTF8Encoding(false));
@@ -1123,6 +1125,18 @@ namespace MobileUIR5
             float expBoxX = expBox != null && expBox.Count > 0 ? (float)J.Num(expBox[0], 0) : 0f;
             Check("r114 reload collider kept", Mathf.Abs(snap.boxSize.x - expBoxX) < 0.002f,
                 "loaded=" + snap.boxSize + " expect=" + expBoxX);
+            List<object> expBoxC = J.Arr(expect, "boxCenter");
+            float expCx = expBoxC != null && expBoxC.Count > 1 ? (float)J.Num(expBoxC[0], 0) : 0f;
+            float expCy = expBoxC != null && expBoxC.Count > 1 ? (float)J.Num(expBoxC[1], 0) : 0f;
+            Check("r115 reload collider center kept", Mathf.Abs(snap.boxCenter.x - expCx) < 0.002f && Mathf.Abs(snap.boxCenter.y - expCy) < 0.002f,
+                "loaded=" + snap.boxCenter + " expect=" + expCx + "," + expCy);
+            float expPpu = (float)J.Num(expect, "ppu", 0);
+            Check("r115 reload ppu kept", snap.ppu > 0f && Mathf.Abs(snap.ppu - expPpu) < 0.01f, "loaded=" + snap.ppu + " expect=" + expPpu);
+            List<object> expOff = J.Arr(expect, "off");
+            float expOffX = expOff != null && expOff.Count > 1 ? (float)J.Num(expOff[0], 0) : 0f;
+            float expOffY = expOff != null && expOff.Count > 1 ? (float)J.Num(expOff[1], 0) : 0f;
+            Check("r115 reload visual bounds center kept", Mathf.Abs(snap.off.x - expOffX) < 0.01f && Mathf.Abs(snap.off.y - expOffY) < 0.01f,
+                "loaded=" + snap.off + " expect=" + expOffX + "," + expOffY);
             R114HideAllCanvases();
             Time.timeScale = 0f;
             R61SetLighting(0.30f);

@@ -194,7 +194,49 @@ public static class R7BuildTool
         WriteR11ProfileEntry(dir, exe, "试玩R11全新存档.bat", "R11试玩_全新存档", false);
         WriteR11ProfileEntry(dir, exe, "试玩R11通关后.bat", "R11试玩_通关后", true);
         WriteR114Launchers(dir, exe);
+        WriteR115Launchers(dir, exe);
         Debug.Log("[R7Build] launchers written to " + dir);
+    }
+
+    static void WriteR115Launchers(string dir, string exe)
+    {
+        string root = Path.GetDirectoryName(Application.dataPath);
+        string profileRoot = Path.Combine(dir, "R11.5试玩存档");
+        Directory.CreateDirectory(profileRoot);
+        string src = Path.Combine(root, "_r114", "seeds", "highdensity");
+        string seed = Path.Combine(profileRoot, "seed_highdensity");
+        if (Directory.Exists(src))
+        {
+            Directory.CreateDirectory(seed);
+            foreach (string n in new[] { "savegame.json", "savegame.json.bak" })
+                if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(seed, n), true);
+        }
+        File.WriteAllText(Path.Combine(dir, "试玩R11.5全新存档.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.5试玩存档\\R11.5试玩_全新存档\"\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "试玩R11.5保留进度.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.5试玩存档\\R11.5试玩_保留进度\"\r\n"
+            + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "试玩R11.5高密度城镇.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"SEED=%~dp0R11.5试玩存档\\seed_highdensity\"\r\n"
+            + "set \"PROF=%~dp0R11.5试玩存档\\R11.5试玩_高密度城镇\"\r\n"
+            + "if not exist \"%SEED%\\savegame.json\" (\r\n  echo 缺少高密度存档种子\r\n  pause\r\n  exit /b 1\r\n)\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "copy /y \"%SEED%\\savegame.json\" \"%PROF%\\savegame.json\" >nul\r\n"
+            + "if exist \"%SEED%\\savegame.json.bak\" copy /y \"%SEED%\\savegame.json.bak\" \"%PROF%\\savegame.json.bak\" >nul\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "建筑占地检查R11.5.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.5试玩存档\\R11.5试玩_建筑占地检查\"\r\n"
+            + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -r115inspect -savedir \"%PROF%\"\r\n", new UTF8Encoding(false));
     }
 
     static void WriteR114Launchers(string dir, string exe)

@@ -1,0 +1,82 @@
+{
+  "01": {
+    "scale": 0.72031,
+    "bbox": [
+      176,
+      443,
+      1025,
+      1147
+    ],
+    "key": "01",
+    "tag": "r54_blue_house",
+    "cells": 6,
+    "anchor": [
+      625.79,
+      1156.57
+    ],
+    "width_px": 1178.0,
+    "drop_px": 59.94,
+    "house_dy": 32.0,
+    "corner_target_y": 862.07
+  },
+  "02": {
+    "scale": 0.69436,
+    "bbox": [
+      180,
+      437,
+      1029,
+      1146
+    ],
+    "key": "02",
+    "tag": "r54_green_house",
+    "cells": 6,
+    "anchor": [
+      621.05,
+      1194.77
+    ],
+    "width_px": 1222.04,
+    "drop_px": 92.35,
+    "house_dy": 46.0,
+    "corner_target_y": 889.26
+  },
+  "03": {
+    "scale": 0.9304,
+    "bbox": [
+      33,
+      187,
+      1166,
+      1141
+    ],
+    "key": "03",
+    "tag": "r54_garden_house",
+    "cells": 8,
+    "anchor": [
+      627.49,
+      1191.9
+    ],
+    "width_px": 1216.0,
+    "drop_px": 46.85,
+    "house_dy": 24.0,
+    "corner_target_y": 887.9
+  },
+  "04": {
+    "scale": 0.71005,
+    "bbox": [
+      179,
+      460,
+      1028,
+      1149
+    ],
+    "key": "04",
+    "tag": "r54_bakery",
+    "cells": 6,
+    "anchor": [
+      621.67,
+      1159.48
+    ],
+    "width_px": 1195.02,
+    "drop_px": 68.58,
+    "house_dy": 35.0,
+    "corner_target_y": 860.73
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "bench": {
+    "tag": "r55_bench_2x1",
+    "width": 2,
+    "height": 1,
+    "source_size": [
+      870,
+      920
+    ],
+    "scale": 0.35661,
+    "bbox": [
+      457,
+      851,
+      743,
+      1150
+    ]
+  },
+  "lamp": {
+    "tag": "r55_lamp_1x1",
+    "width": 1,
+    "height": 1,
+    "source_size": [
+      310,
+      1190
+    ],
+    "scale": 0.45775,
+    "bbox": [
+      543,
+      630,
+      656,
+      1150
+    ],
+    "emissive_bbox": [
+      543,
+      630,
+      656,
+      801
+    ]
+  }
+}
