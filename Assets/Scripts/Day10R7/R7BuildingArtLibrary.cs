@@ -335,7 +335,7 @@ namespace Day10R7
                 }
                 catch (Exception e) { Debug.LogWarning("[R7Art01] load failed " + path + ": " + e.Message); return null; }
             }
-            return MakeSprite(rid, key, tex);
+            return MakeSprite(rid, key, tex, dir);
         }
 
         // Non-blocking variant for per-frame retry: only returns a sprite if the prefetched job finished.
@@ -354,17 +354,19 @@ namespace Day10R7
                 if (!asyncJobs.ContainsKey(path) || !PumpOne(path)) return null;
                 if (!textures.TryGetValue(path, out tex)) return null;
             }
-            return MakeSprite(rid, key, tex);
+            return MakeSprite(rid, key, tex, dir);
         }
 
-        Sprite MakeSprite(string rid, string key, Texture2D tex)
+        Sprite MakeSprite(string rid, string key, Texture2D tex, string dir)
         {
-            Sprite sp;
+            Sprite raw;
             BuildingArt art;
             float px = 0.5f, py = 0.041667f;
             if (Buildings.TryGetValue(rid, out art)) { px = art.pivotX; py = art.pivotY; }
-            sp = UnityEngine.Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(px, py), 500f, 0, SpriteMeshType.FullRect);
+            raw = UnityEngine.Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(px, py), 500f, 0, SpriteMeshType.FullRect);
+            Sprite sp = R114VisualFit.FitSprite(raw, rid, dir == "SW" ? 1 : 0, 1f);
             sp.name = key;
+            if (sp != raw) { if (Application.isPlaying) UnityEngine.Object.Destroy(raw); else UnityEngine.Object.DestroyImmediate(raw); }
             sprites[key] = sp;
             return sp;
         }

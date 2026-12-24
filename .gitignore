@@ -180,3 +180,7 @@ Tools/r7/batch_runner/obj/
 
 # R11 local work scripts
 _r11work/
+
+# R11.4 local verification outputs
+_r114/
+_r114_audit.log

@@ -85,7 +85,7 @@ namespace MobileUIR5
             int code = 0;
             bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r7_r73" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
                 || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave"
-                || scenario == "r61_formal_reload";
+                || scenario == "r61_formal_reload" || scenario == "r114_town" || scenario == "r114_reload";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -131,6 +131,11 @@ namespace MobileUIR5
                 case "r7_day9_export": body = RunR7Day9Export(); break;
                 case "r61_visual": body = RunR61Visual(); break;
                 case "r61_perf": body = RunR61Perf(); break;
+                case "r114_catalog": body = RunR114Catalog(); break;
+                case "r114_town": body = RunR114Town(); break;
+                case "r114_layouts": body = RunR114Layouts(); break;
+                case "r114_flow": body = RunR114Flow(); break;
+                case "r114_reload": body = RunR114Reload(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

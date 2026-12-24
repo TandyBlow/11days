@@ -441,8 +441,10 @@ namespace Day10R7
             tex.wrapMode = TextureWrapMode.Clamp;
             tex.filterMode = FilterMode.Bilinear;
             tex.name = "art03_" + s.key + "_" + idx;
-            Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(s.pivotX, s.pivotY), s.ppu, 0, SpriteMeshType.FullRect);
+            Sprite raw = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(s.pivotX, s.pivotY), s.ppu, 0, SpriteMeshType.FullRect);
+            Sprite sp = R114VisualFit.FitSprite(raw, s.rid, s.dir == "SW" ? 1 : 0, 1f);
             sp.name = tex.name;
+            if (sp != raw) { if (Application.isPlaying) UnityEngine.Object.Destroy(raw); else UnityEngine.Object.DestroyImmediate(raw); }
             s.textures[idx] = tex;
             s.sprites[idx] = sp;
             if (sync) SyncFallbacks++; else AsyncDecodes++;

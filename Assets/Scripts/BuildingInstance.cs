@@ -97,7 +97,8 @@ public class BuildingInstance : MonoBehaviour
     {
         this.buildingData = data;
         baseLocalScale = transform.localScale;
-        
+        R114VisualFit.Ensure(gameObject, data);
+
         buildingRenderer = GetComponent<SpriteRenderer>();
         if (interactionBubble != null)
         {

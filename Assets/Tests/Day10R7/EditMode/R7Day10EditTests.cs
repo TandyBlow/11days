@@ -507,7 +507,9 @@ public class R7Day10EditTests
             Assert.IsNotNull(sp);
             Assert.AreEqual(648, sp.texture.width);
             Assert.AreEqual(648, sp.texture.height);
-            Assert.AreEqual(clock.ppu, sp.pixelsPerUnit, 0.01f);
+            R114VisualFit.Entry clockFit = R114VisualFit.TryEntry("r60_clock_shop");
+            Assert.IsNotNull(clockFit, "r60_clock_shop R114 fit entry");
+            Assert.AreEqual(clock.ppu / clockFit.scale, sp.pixelsPerUnit, 0.01f, "R114 对齐后的倒塌帧 PPU");
             Assert.AreSame(sp, lib.GetFrame(clock, 0));
             Assert.AreEqual(1, lib.LoadedTextures);
             Assert.AreEqual(648L * 648L * 4L, lib.LoadedTextureBytes);

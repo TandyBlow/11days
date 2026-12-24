@@ -2198,6 +2198,7 @@ public class BuildManager : MonoBehaviour
         if (po != null) po.SetState(previewOrientation);
         R56Storefront rs = previewObject.GetComponent<R56Storefront>();
         if (rs != null) rs.SetState(previewOrientation + 2 * previewVariant);
+        R114VisualFit.Ensure(previewObject, selectedBuilding);
         if (selectedBuilding.buildingType == BuildingType.Road && R54RoadStyle.Active)
         {
             R54RoadStyle.ConfigurePreview(previewRenderer);
