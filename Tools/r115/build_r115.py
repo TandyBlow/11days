@@ -790,7 +790,7 @@ def main():
                 elif o0.get("reason") == "needs_upscale":
                     notes.append("实测接地 %.2f×%.2f 格 vs 逻辑 %d×%d；按零越界需等比放大 %.2f 倍（>4/3 上限，有效分辨率低于原生 75%%）；建议按 %d×%d 重绘" % (pre0["W"], pre0["D"], wl, hl, s_cont, wl, hl))
                 elif o0.get("reason") == "containment_conflict":
-                    notes.append("%s实测接地 %.2f×%.2f 格 vs 逻辑 %d×%d；按零越界等比缩放 %.2f 倍后%s误差 %+.1f%% 超出 5%%（若允许 0.15 格越界可过，但为保证相邻重叠 0 需零越界）；建议按 %d×%d 重绘" % ("开放摊位：" if cls == "building_open" else "", pre0["W"], pre0["D"], wl, hl, s_cont, bad[0], bad[1] * 100, wl, hl))
+                    notes.append("%s实测接地 %.2f×%.2f 格 vs 逻辑 %d×%d；按零越界等比缩放 %.2f 倍后%s误差 %+.1f%% 超出 5%%（工程为保证相邻重叠 0 按零越界执行）；建议按 %d×%d 重绘" % ("开放摊位：" if cls == "building_open" else "", pre0["W"], pre0["D"], wl, hl, s_cont, bad[0], bad[1] * 100, wl, hl))
                 else:
                     notes.append("%s长宽比冲突（实测 %.2f×%.2f 格 vs 逻辑 %d×%d），零越界等比缩放 %.2f 倍时%s误差 %+.1f%% 超出 5%%；建议按 %d×%d 重绘" % ("开放摊位：" if cls == "building_open" else "", pre0["W"], pre0["D"], wl, hl, s_cont, bad[0], bad[1] * 100, wl, hl))
             if sp0["cls"] == "prop" and status == "fixed_and_passed":
