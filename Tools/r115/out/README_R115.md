@@ -82,8 +82,8 @@
 ### `06_占位建筑调查/`
 `R115_placeholder_audit.md`（8 项逐项调查：解锁/菜单/建造/教程任务事件/历史存档/NG+/第十日/正式美术/替代/废弃）与 `占位实机_8项.webp`。
 
-### `07_美术重绘输入包/R11.5_美术重绘输入包/`
-`索引.md` + `01_住宅/`、`02_商铺/`、`03_公共与装饰/` 共 19 个 `needs_redraw` 子目录（每个含 `original.png`、`original_other_orientation.png`（如有）、`variants/`（r56 三外观其余原图）、`reference_ingame.webp`、`reference_grid.webp`、`ground_annotation.png`、`target_grid.png`（1200×1200 透明底等距目标网格，四角/锚点已标）、`target_overlay.png`、`spec.json`、`brief.md`，有 Day10 素材的另附受损/废墟/倒塌首帧参考 webp）+ `90_缺失美术_无原画/`（8 项目标网格+规格+简要需求，无原画）+ `风格参考/`（5 栋已验证建筑原画与实机）+ `比例参考/`（同格网并排对比）+ `day10_art_index.json`。画布 1200×1200、锚点 (600,1150)px 上原点、PPU 100、根缩放 0.2、`x=600+(u−v)*70.710678`、`y=1150−(u+v)*35.355339`；风格与美术方向保持不变。
+### `07_美术重绘输入包/`（R11.5 美术重绘输入包）
+`索引.md` + `01_住宅/`、`02_商铺/`、`03_公共与装饰/`（均在 `07_美术重绘输入包/` 内）共 19 个 `needs_redraw` 子目录（每个含 `original.png`、`original_other_orientation.png`（如有）、`variants/`（r56 三外观其余原图）、`reference_ingame.webp`、`reference_grid.webp`、`ground_annotation.png`、`target_grid.png`（1200×1200 透明底等距目标网格，四角/锚点已标）、`target_overlay.png`、`spec.json`、`brief.md`，有 Day10 素材的另附受损/废墟/倒塌首帧参考 webp）+ `90_缺失美术_无原画/`（8 项目标网格+规格+简要需求，无原画）+ `风格参考/`（5 栋已验证建筑原画与实机）+ `比例参考/`（同格网并排对比）+ `day10_art_index.json`。画布 1200×1200、锚点 (600,1150)px 上原点、PPU 100、根缩放 0.2、`x=600+(u−v)*70.710678`、`y=1150−(u+v)*35.355339`；风格与美术方向保持不变。
 
 ## 测试与真实游戏验证摘要（详见 `05_测试回归/R115_regression.md`）
 - **EditMode 全量**：518 通过 / 0 失败 / 2 跳过（共 520）；2 项跳过为既有 EconomyR3 fixture 回放（R11.4 相同）。
@@ -97,7 +97,7 @@
 - 检查入口按键：`G` 逻辑网格、`B` 接地轮廓标注、`O` 原画/修复切换、`R` 旋转、`V` 变体、`F` 拟合/原画、`Q/E` 缩放、`1–8` 分类、`Tab` 选择、`Esc` 退出；仅 `-r115inspect` 参数进入，正式入口不显示；信息框显示 ID/状态/规则/误差/IoU/可信度/依据。颜色：绿=目标占地、青=实测接地、红=越界、黄=缺失。
 
 ## 占位建筑 8 项
-`apartment、orchard、fishery、ranch、well、clinic、market、clock_tower`：均可正常解锁（day 2–7）并进入正式目录/建造、历史 R8–R10 存档与第十日战斗在用，无正式美术（无被替代、非废弃）；`apartment` 另有 NG+ `apartment_True`。全部列为**高优先级美术待办**（`R115_art_todo.csv` 与重绘包 `90_缺失美术_无原画/`）；本轮不删除、不自绘替代、不改逻辑占地。
+`apartment、orchard、fishery、ranch、well、clinic、market、clock_tower`：均可正常解锁（day 2–7）并进入正式目录/建造、历史 R8–R10 存档与第十日战斗在用，无正式美术（无被替代、非废弃）；`apartment` 另有 NG+ `apartment_True`。全部列为**高优先级美术待办**（`R115_art_todo.csv` 与 `07_美术重绘输入包/90_缺失美术_无原画/`）；本轮不删除、不自绘替代、不改逻辑占地。
 
 ## 已知问题与未测项
 - 桌面锁屏：未做真实鼠标操作验收；`建筑占地检查R11.5.bat` 操作录像与截图由窗口消息/前台截图驱动，不等同真实鼠标验收；自动场景覆盖了目录/布局/城镇/流程/存读档/第十日。
