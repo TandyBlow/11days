@@ -34,6 +34,7 @@ public class R11_2TutorialLayoutPlayTests
         GameManager.ShouldLoadGame = false;
         EconomyR3Mode.ResetStatics();
         OverlayPanels.HideAll();
+        HudDirector.SetHintOverride(null);
     }
 
     [TearDown]
@@ -47,6 +48,7 @@ public class R11_2TutorialLayoutPlayTests
         EconomyR3Mode.EditorForceOn = false;
         EconomyR3Mode.ResetStatics();
         OverlayPanels.HideAll();
+        HudDirector.SetHintOverride(null);
         TestSaveIsolation.EndCase(caseDir);
     }
 
