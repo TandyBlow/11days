@@ -1,0 +1,97 @@
+// PrologueTutorialShared.cs
+// 教程引导文案与举牌立绘收起布局：放在 Game 程序集，序章脚本与测试共用
+using System.Collections.Generic;
+using UnityEngine;
+
+public static class PrologueTutorialCopy
+{
+    public const string Step0Objective = "点右下角的建造按钮，打开建造菜单";
+    public const string Step0Board1 = "先点右下角的建造按钮";
+    public const string Step0Board2 = "打开菜单，选「道路」";
+    public const string Step0RetryBoard1 = "还没铺路呢";
+    public const string Step0RetryBoard2 = "再点一次建造按钮吧";
+    public const string Step1Objective = "点一下「道路」卡片";
+    public const string Step1Board1 = "我们先铺一段路吧！";
+    public const string Step1Board2 = "点一下「道路」卡片。";
+    public const string Step2ObjectivePick = "点地面选起点（按住拖动铺一段），再点下方确认按钮铺路（绿色可铺）";
+    public const string Step2ObjectiveConfirm = "点下方的确认按钮铺路（可连续铺路）";
+    public const string Step2LegacyPick = "在地面上点一下选点，再点确认按钮铺路（绿色格子可铺）";
+    public const string Step2LegacyConfirm = "再点一下相同位置确认铺路（可连续铺路）";
+    public const string Step3Objective = "路铺好了！点下方的取消按钮结束连续铺路";
+    public const string Step3LegacyObjective = "路铺好了！再点右下角的取消按钮结束连续铺路";
+    public const string Step4NeedHouse = "路铺好了！点右下角建造按钮，从「住宅」选海滨渔屋建在路边";
+    public const string Step4NeedShop = "有住宅了！再点建造按钮，从「商业」选路边摊，让货物变成现金";
+    public const string Step4AllSet = "路铺好了！住宅和商铺会自动产生收入，稍等片刻";
+}
+
+public static class PrologueDockLayout
+{
+    public const float BaseScale = 0.62f;
+    public const float DockMargin = 14f, DockGap = 16f;
+    public const float DockDur = 0.24f;
+
+    public const float ImgW = 1024f, ImgH = 1536f;
+    public const float BaseLineX = 120f, BaseLineY = 66f, BaseLineW = 784f, BaseLineStep = 78f, BaseFont = 52f;
+    // 牌面白纸在原画中的范围
+    public const float SignLeft = 58f, SignRight = 966f, SignTop = 27f, SignBottom = 325f;
+    // 收起时文字用更宽的安全区与独立字号，避免立绘缩小后字太小
+    public const float DockTextX = 86f, DockTextW = 852f, DockTextCenterY = 144f;
+    public const float DockTextTopPad = 40f, DockTextBottomPad = 295f, DockLineMul = 1.22f, DockFontMax = 32f;
+
+    // 菜单展开时：把立绘放进顶部与菜单之间的右上空白，裙摆与标签留 gap
+    public static bool PlanDockRect(float canvasW, float canvasH, IList<Rect> obstaclesTopDown, float margin, float gap, out Rect dock)
+    {
+        dock = new Rect();
+        float right = canvasW - margin;
+        for (float s = BaseScale; s >= 0.10f; s -= 0.002f)
+        {
+            float w = ImgW * s, h = ImgH * s;
+            float left = right - w;
+            if (left < margin) continue;
+            float top = margin;
+            for (int i = 0; i < obstaclesTopDown.Count; i++)
+            {
+                Rect o = obstaclesTopDown[i];
+                if (left < o.xMax + gap && right > o.xMin - gap && o.yMin < canvasH * 0.4f)
+                    top = Mathf.Max(top, o.yMax + gap);
+            }
+            if (top + h > canvasH - margin) continue;
+            bool hit = false;
+            for (int i = 0; i < obstaclesTopDown.Count; i++)
+            {
+                Rect o = obstaclesTopDown[i];
+                if (left < o.xMax + gap && right > o.xMin - gap && top < o.yMax + gap && top + h > o.yMin - gap)
+                { hit = true; break; }
+            }
+            if (hit) continue;
+            dock = new Rect(left, top, w, h);
+            return true;
+        }
+        return false;
+    }
+
+    // maxLineWidthPerPx：文字每 1 号字宽的像素数（按当前字体实测）
+    public static void PlanDockText(float dockW, float dockH, float maxLineWidthPerPx, out float font, out Rect line1, out Rect line2)
+    {
+        float x = DockTextX / ImgW * dockW;
+        float availW = DockTextW / ImgW * dockW;
+        float centerY = DockTextCenterY / ImgH * dockH;
+        float topLimit = DockTextTopPad / ImgH * dockH;
+        float bottomLimit = DockTextBottomPad / ImgH * dockH;
+        float f = DockFontMax;
+        if (maxLineWidthPerPx > 0.0001f) f = Mathf.Min(f, availW * 0.98f / maxLineWidthPerPx);
+        if (centerY - f * DockLineMul < topLimit) f = (centerY - topLimit) / DockLineMul;
+        if (centerY + f * DockLineMul > bottomLimit) f = (bottomLimit - centerY) / DockLineMul;
+        f = Mathf.Max(10f, f);
+        float step = f * DockLineMul;
+        font = f;
+        line1 = new Rect(x, centerY - step, availW, step);
+        line2 = new Rect(x, centerY, availW, step);
+    }
+
+    public static Rect LerpRect(Rect a, Rect b, float t)
+    {
+        return new Rect(Mathf.Lerp(a.x, b.x, t), Mathf.Lerp(a.y, b.y, t),
+            Mathf.Lerp(a.width, b.width, t), Mathf.Lerp(a.height, b.height, t));
+    }
+}

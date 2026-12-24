@@ -13,6 +13,7 @@ public class PrologueHost : MonoBehaviour
     public RectTransform CanvasRect { get; private set; }
     public RectTransform SkipRect { get; private set; }
     public bool GlowActive => glowActive;
+    public RectTransform GlowRect => glowActive && !glowPointMode ? glowTarget : null;
 
     private Canvas canvas;
     private RawImage veil;

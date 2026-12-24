@@ -1506,6 +1506,7 @@ namespace MobileUIR5
         public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
         {
             if (root == null || !root.gameObject.activeInHierarchy) return;
+            if (roadBarRt != null && roadBarRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.roadbar", roadBarRt, space);
             if (labelRt != null && labelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.label", labelRt, space);
             if (reasonRt != null && reasonRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.reason", reasonRt, space);
             if (cancelRt != null && cancelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.cancel", cancelRt, space);

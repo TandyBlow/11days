@@ -488,10 +488,18 @@ public struct PrologueLineInfo
 // 教学立绘：新 Idle / Board 按脸宽与眼睛中点对齐，统一被屏幕底边裁切
 public class PrologueOnboardingRig
 {
-    public const float Scale = 0.62f;
+    public const float Scale = PrologueDockLayout.BaseScale;
     public const float EyeIdleX = 513f, EyeIdleY = 210f;
     public const float EyeBoardX = 516f, EyeBoardY = 566f;
     public const float EyeScreenY = 479f;
+    public const float DockMargin = PrologueDockLayout.DockMargin, DockGap = PrologueDockLayout.DockGap;
+    public const float DockDur = PrologueDockLayout.DockDur;
+
+    private const float ImgW = PrologueDockLayout.ImgW, ImgH = PrologueDockLayout.ImgH;
+    private const float BaseLineX = PrologueDockLayout.BaseLineX, BaseLineY = PrologueDockLayout.BaseLineY,
+        BaseLineW = PrologueDockLayout.BaseLineW, BaseLineStep = PrologueDockLayout.BaseLineStep, BaseFont = PrologueDockLayout.BaseFont;
+    private const float SignLeft = PrologueDockLayout.SignLeft, SignRight = PrologueDockLayout.SignRight,
+        SignTop = PrologueDockLayout.SignTop, SignBottom = PrologueDockLayout.SignBottom;
 
     public RectTransform CanvasRoot { get; private set; }
     public RectTransform IdleRoot { get; private set; }
@@ -503,16 +511,37 @@ public class PrologueOnboardingRig
     public bool Retracted => retractT > 0.5f;
     public float RetractT => retractT;
     public float CanvasWidth => cw;
+    public float DockT => dockT;
+    public bool DockActive => dockActive;
+    public bool DockPlanned => dockPlanned;
+    public Rect BoardRectTopDown
+    {
+        get
+        {
+            float k = dockT * dockT * (3f - 2f * dockT);
+            return new Rect(Mathf.Lerp(bLeft, dLeft, k), Mathf.Lerp(bTop, dTop, k),
+                Mathf.Lerp(bW, dW, k), Mathf.Lerp(bH, dH, k));
+        }
+    }
 
     private Canvas canvas;
     private CanvasGroup idleGroup, boardGroup;
-    private TextMeshProUGUI boardText;
     private float cw = 1920f, ch = 1080f;
     private float retractT;
     private float retractTarget;
     private float idleAlpha, idleTarget;
     private float boardAlpha, boardTarget;
-    private float boardRetractApplied;
+    private bool dockActive;
+    private bool dockPlanned;
+    private bool dockObstaclesValid;
+    private float dockT;
+    private int dockKey = int.MinValue;
+    private float dockMarginPx = DockMargin, dockGapPx = DockGap;
+    private readonly List<Rect> dockObs = new List<Rect>();
+    private float bLeft, bTop, bW, bH, bFont;
+    private readonly Rect[] bText = new Rect[2];
+    private float dLeft, dTop, dW, dH, dFont;
+    private readonly Rect[] dText = new Rect[2];
 
     public static PrologueOnboardingRig Create()
     {
@@ -577,26 +606,166 @@ public class PrologueOnboardingRig
         ch = height;
         float s = Scale;
         float eyeX = Mathf.Max(cw - 495f, 1090f);
-        float imgW = 1024f * s, imgH = 1536f * s;
+        float imgW = ImgW * s, imgH = ImgH * s;
         float idleLeft = eyeX - EyeIdleX * s;
         float idleTop = EyeScreenY - EyeIdleY * s;
-        float boardLeft = eyeX - EyeBoardX * s;
-        float boardTop = EyeScreenY - EyeBoardY * s;
         PrologueR2Ui.TopLeft(IdleRoot, idleLeft, idleTop, imgW, imgH);
-        PrologueR2Ui.TopLeft(BoardRoot, boardLeft, boardTop, imgW, imgH);
-        // 牌面文字安全区 (120,58,784,179)
-        float step = 78f * s;
-        float fs = 52f * s;
+
+        bLeft = eyeX - EyeBoardX * s;
+        bTop = EyeScreenY - EyeBoardY * s;
+        bW = imgW;
+        bH = imgH;
+        bFont = BaseFont * s;
+        for (int i = 0; i < 2; i++)
+            bText[i] = new Rect(BaseLineX * s, (BaseLineY + i * BaseLineStep) * s, BaseLineW * s, BaseLineStep * s);
+        dockKey = int.MinValue;
+        if (dockActive && dockObstaclesValid) ComputeDock();
+        else ResetDockToBase();
+        ApplyBoard(dockT * dockT * (3f - 2f * dockT));
+    }
+
+    private void ResetDockToBase()
+    {
+        dLeft = bLeft; dTop = bTop; dW = bW; dH = bH; dFont = bFont;
+        dText[0] = bText[0];
+        dText[1] = bText[1];
+        dockPlanned = false;
+        dockKey = int.MinValue;
+    }
+
+    private void ComputeDock()
+    {
+        Rect dock;
+        if (!PrologueDockLayout.PlanDockRect(cw, ch, dockObs, dockMarginPx, dockGapPx, out dock))
+        {
+            ResetDockToBase();
+            return;
+        }
+        dLeft = dock.x; dTop = dock.y; dW = dock.width; dH = dock.height;
+        ComputeDockText();
+        dockPlanned = true;
+    }
+
+    private void ComputeDockText()
+    {
+        float maxPerPx = 0f;
         for (int i = 0; i < 2; i++)
         {
             var t = i == 0 ? BoardLine1 : BoardLine2;
-            float lineTop = (58f + 8f + i * 78f) * s;
-            PrologueR2Ui.TopLeft(t.rectTransform, 120f * s, lineTop, 784f * s, step);
-            t.fontSize = fs;
+            if (t == null || string.IsNullOrEmpty(t.text)) continue;
+            float oldSize = t.fontSize;
+            t.fontSize = 100f;
+            float wPerPx = t.GetPreferredValues(t.text, 0f, 0f).x / 100f;
+            t.fontSize = oldSize;
+            maxPerPx = Mathf.Max(maxPerPx, wPerPx);
         }
-        boardBase = new Vector2(boardLeft, -boardTop);
-        boardBaseValid = true;
-        lastLayoutCw = (int)cw;
+        PrologueDockLayout.PlanDockText(dW, dH, maxPerPx, out dFont, out dText[0], out dText[1]);
+    }
+
+    private void ApplyBoard(float dk)
+    {
+        float left = Mathf.Lerp(bLeft, dLeft, dk);
+        float top = Mathf.Lerp(bTop, dTop, dk);
+        float w = Mathf.Lerp(bW, dW, dk);
+        float h = Mathf.Lerp(bH, dH, dk);
+        float font = Mathf.Lerp(bFont, dFont, dk);
+        PrologueR2Ui.TopLeft(BoardRoot, left, top, w, h);
+        for (int i = 0; i < 2; i++)
+        {
+            var t = i == 0 ? BoardLine1 : BoardLine2;
+            if (t == null) continue;
+            Rect r = PrologueDockLayout.LerpRect(bText[i], dText[i], dk);
+            PrologueR2Ui.TopLeft(t.rectTransform, r.x, r.y, r.width, r.height);
+            t.fontSize = font;
+        }
+    }
+
+    private bool ScreenToLocalTopDown(Vector2 screen, out Vector2 topDown)
+    {
+        topDown = Vector2.zero;
+        if (CanvasRoot == null) return false;
+        Vector2 local;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRoot, screen, null, out local)) return false;
+        Rect r = CanvasRoot.rect;
+        topDown = new Vector2(local.x - r.xMin, r.yMax - local.y);
+        return true;
+    }
+
+    // obstacles 为屏幕坐标（左下原点），margin/gap 为画布单位
+    public bool SetDockObstaclesScreen(IList<Rect> obstaclesScreen, float margin, float gap)
+    {
+        dockActive = true;
+        dockMarginPx = margin;
+        dockGapPx = gap;
+        var local = new List<Rect>();
+        if (obstaclesScreen != null)
+        {
+            for (int i = 0; i < obstaclesScreen.Count; i++)
+            {
+                Rect sr = obstaclesScreen[i];
+                Vector2 a, b;
+                if (!ScreenToLocalTopDown(new Vector2(sr.xMin, sr.yMax), out a)) continue;
+                if (!ScreenToLocalTopDown(new Vector2(sr.xMax, sr.yMin), out b)) continue;
+                local.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y)));
+            }
+        }
+        int key = local.Count;
+        for (int i = 0; i < local.Count; i++)
+        {
+            Rect r = local[i];
+            key = key * 31 + Mathf.RoundToInt(r.xMin) * 7 + Mathf.RoundToInt(r.yMin) * 13
+                + Mathf.RoundToInt(r.xMax) * 17 + Mathf.RoundToInt(r.yMax) * 19;
+        }
+        if (key == dockKey && dockPlanned) return true;
+        dockKey = key;
+        dockObs.Clear();
+        dockObs.AddRange(local);
+        dockObstaclesValid = dockObs.Count > 0;
+        if (dockObstaclesValid) ComputeDock();
+        else ResetDockToBase();
+        return dockPlanned;
+    }
+
+    public void ClearDock()
+    {
+        dockActive = false;
+        dockObstaclesValid = false;
+        dockObs.Clear();
+        dockKey = int.MinValue;
+    }
+
+    // 牌面白纸区域的屏幕矩形
+    public Rect SignCardScreenRect()
+    {
+        Vector3[] c = new Vector3[4];
+        BoardRoot.GetWorldCorners(c);
+        Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, c[i]);
+            mn = Vector2.Min(mn, sp); mx = Vector2.Max(mx, sp);
+        }
+        Rect s = Rect.MinMaxRect(mn.x, mn.y, mx.x, mx.y);
+        return Rect.MinMaxRect(s.xMin + SignLeft / ImgW * s.width, s.yMin + (1f - SignBottom / ImgH) * s.height,
+            s.xMin + SignRight / ImgW * s.width, s.yMin + (1f - SignTop / ImgH) * s.height);
+    }
+
+    // 文字在立绘内的归一化矩形（左上原点）
+    public Vector4 BoardLineNormRect(int i)
+    {
+        var t = i == 0 ? BoardLine1 : BoardLine2;
+        if (t == null) return Vector4.zero;
+        RectTransform pr = t.rectTransform;
+        float w = Mathf.Max(1f, BoardRoot.rect.width), h = Mathf.Max(1f, BoardRoot.rect.height);
+        return new Vector4(pr.anchoredPosition.x / w, -pr.anchoredPosition.y / h, pr.sizeDelta.x / w, pr.sizeDelta.y / h);
+    }
+
+    public bool BoardLineFits(int i)
+    {
+        var t = i == 0 ? BoardLine1 : BoardLine2;
+        if (t == null || string.IsNullOrEmpty(t.text)) return true;
+        float need = t.GetPreferredValues(t.text, 0f, 0f).x;
+        return need <= t.rectTransform.rect.width + 0.5f;
     }
 
     public void SetIdle(bool visible, bool instant = false)
@@ -633,6 +802,12 @@ public class PrologueOnboardingRig
             idleGroup.alpha = 0f; boardGroup.alpha = 0f;
             IdleRoot.gameObject.SetActive(false);
             BoardRoot.gameObject.SetActive(false);
+            dockT = 0f;
+            dockActive = false;
+            dockPlanned = false;
+            dockObstaclesValid = false;
+            dockObs.Clear();
+            dockKey = int.MinValue;
         }
     }
 
@@ -640,6 +815,11 @@ public class PrologueOnboardingRig
     {
         if (BoardLine1 != null) BoardLine1.text = l1 ?? "";
         if (BoardLine2 != null) BoardLine2.text = l2 ?? "";
+        if (dockActive && dockObstaclesValid)
+        {
+            dockKey = int.MinValue;
+            ComputeDock();
+        }
     }
 
     public void SetRetract(bool retract)
@@ -658,17 +838,16 @@ public class PrologueOnboardingRig
         boardAlpha = Mathf.MoveTowards(boardAlpha, boardTarget, dt * 5f);
         retractT = Mathf.MoveTowards(retractT, retractTarget, dt * 4f);
         float rt = retractT * retractT * (3f - 2f * retractT);
+        if (ShowingBoard && boardTarget > 0f)
+            dockT = Mathf.MoveTowards(dockT, dockActive && dockPlanned ? 1f : 0f, dt / DockDur);
+        float dk = dockT * dockT * (3f - 2f * dockT);
+        ApplyBoard(dk);
         if (idleGroup != null) idleGroup.alpha = idleAlpha;
         if (boardGroup != null) boardGroup.alpha = boardAlpha * (1f - 0.92f * rt);
         if (!ShowingBoard && boardTarget <= 0f && boardAlpha <= 0.001f && BoardRoot.gameObject.activeSelf)
             BoardRoot.gameObject.SetActive(false);
         if (!Visible && idleTarget <= 0f && idleAlpha <= 0.001f && IdleRoot.gameObject.activeSelf)
             IdleRoot.gameObject.SetActive(false);
-        if (boardBaseValid)
-            BoardRoot.anchoredPosition = boardBase + new Vector2(0f, -230f * rt);
+        BoardRoot.anchoredPosition += new Vector2(0f, -230f * rt);
     }
-
-    private Vector2 boardBase;
-    private bool boardBaseValid;
-    private int lastLayoutCw = -1;
 }

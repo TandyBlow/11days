@@ -1,5 +1,6 @@
 // PrologueHandoff.cs
 using System.Collections;
+using System.Collections.Generic;
 using MobileUIR5;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -36,6 +37,13 @@ public class PrologueHandoff : MonoBehaviour
     public bool OldKiraShown => kiraRootObj != null && kiraRootObj.activeSelf;
     public bool ObjectiveCardShown => HudDirector.ObjectiveCardVisible;
     public bool GlowActive => host != null && host.GlowActive;
+    public float RigDockT => rig != null ? rig.DockT : 0f;
+    public bool RigDockActive => rig != null && rig.DockActive;
+    public bool RigDockPlanned => rig != null && rig.DockPlanned;
+    public Rect RigWhiteCardScreenRect => rig != null ? rig.SignCardScreenRect() : new Rect();
+    public bool RigBoardLineFits(int i) => rig == null || rig.BoardLineFits(i);
+    public Vector4 RigBoardLineNormRect(int i) => rig != null ? rig.BoardLineNormRect(i) : Vector4.zero;
+    public string GlowTargetName => host != null && host.GlowRect != null ? host.GlowRect.name : "";
 
     private PrologueHost host;
     private Camera cam;
@@ -540,14 +548,14 @@ public class PrologueHandoff : MonoBehaviour
         switch (newStep)
         {
             case 0:
-                SetObjective("点击右下角的建造按钮，打开建造菜单");
+                SetObjective(PrologueTutorialCopy.Step0Objective);
                 HudDirector.SetObjectiveHidden(true);
                 if (rig != null)
                 {
                     rig.SetRetract(false);
                     rig.SetBoard(true);
-                    if (failRetry) rig.SetBoardLines("还没铺路呢", "再点一次右下角的建造吧");
-                    else rig.SetBoardLines("先点右下角的建造", "选道路，铺一段路吧");
+                    if (failRetry) rig.SetBoardLines(PrologueTutorialCopy.Step0RetryBoard1, PrologueTutorialCopy.Step0RetryBoard2);
+                    else rig.SetBoardLines(PrologueTutorialCopy.Step0Board1, PrologueTutorialCopy.Step0Board2);
                 }
                 {
                     RectTransform buildTarget = TutorialBuildRect();
@@ -561,13 +569,13 @@ public class PrologueHandoff : MonoBehaviour
                 failRetry = false;
                 break;
             case 1:
-                SetObjective("点一下右边的道路卡片");
+                SetObjective(PrologueTutorialCopy.Step1Objective);
                 HudDirector.SetObjectiveHidden(true);
                 if (rig != null)
                 {
                     rig.SetRetract(false);
                     rig.SetBoard(true);
-                    rig.SetBoardLines("选道路，铺一段路吧", "点一下右边的道路卡片");
+                    rig.SetBoardLines(PrologueTutorialCopy.Step1Board1, PrologueTutorialCopy.Step1Board2);
                 }
                 glowOnBuild = false;
                 {
@@ -583,8 +591,8 @@ public class PrologueHandoff : MonoBehaviour
                 }
                 break;
             case 2:
-                if (R5MobileUI.Instance != null) SetObjective("在地面上点一下选出起点，再点下方的确认按钮铺路（绿色格子可铺）");
-                else SetObjective("在地面上点一下放下路，再点一下确认（绿色格子可铺）");
+                if (R5MobileUI.Instance != null) SetObjective(PrologueTutorialCopy.Step2ObjectivePick);
+                else SetObjective(PrologueTutorialCopy.Step2LegacyPick);
                 HudDirector.SetObjectiveHidden(false);
                 if (rig != null)
                 {
@@ -605,7 +613,7 @@ public class PrologueHandoff : MonoBehaviour
                     R5MobileUI r5 = R5MobileUI.Instance;
                     if (r5 != null)
                     {
-                        SetObjective("路铺好了！点下方的取消按钮结束连续铺路");
+                        SetObjective(PrologueTutorialCopy.Step3Objective);
                         RectTransform cancel = r5.placement != null ? r5.placement.CancelRect : null;
                         if (cancel != null && host != null)
                         {
@@ -616,7 +624,7 @@ public class PrologueHandoff : MonoBehaviour
                     }
                     else
                     {
-                        SetObjective("路铺好了！再点右下角的取消按钮结束连续铺路");
+                        SetObjective(PrologueTutorialCopy.Step3LegacyObjective);
                         if (buildBtnRect != null && host != null)
                         {
                             host.ShowGlow(buildBtnRect, new Vector2(22f, 22f), new Color(1f, 0.84f, 0.5f, 0.95f), 46f);
@@ -704,6 +712,7 @@ public class PrologueHandoff : MonoBehaviour
     private void UpdateTutorial(float dt)
     {
         stepTime += dt;
+        UpdateRigDock();
         HudDirector.SetObjectiveHidden(step <= 1);
         if (step == 0)
         {
@@ -737,14 +746,14 @@ public class PrologueHandoff : MonoBehaviour
                 {
                     bool hasStart = r5.placement != null && r5.placement.RoadPathCount > 0;
                     SetObjective(hasStart
-                        ? "点下方的确认按钮铺路（可连续铺路）"
-                        : "在地面上点一下选出起点，再点下方的确认按钮铺路（绿色格子可铺）");
+                        ? PrologueTutorialCopy.Step2ObjectiveConfirm
+                        : PrologueTutorialCopy.Step2ObjectivePick);
                 }
                 else
                 {
                     string txt = buildManager.HasPreview
-                        ? "再点一下相同位置确认铺路（可连续铺路）"
-                        : "在地面上点一下放下路，再点一下确认（绿色格子可铺）";
+                        ? PrologueTutorialCopy.Step2LegacyConfirm
+                        : PrologueTutorialCopy.Step2LegacyPick;
                     SetObjective(txt);
                 }
             }
@@ -779,9 +788,9 @@ public class PrologueHandoff : MonoBehaviour
                     if (b.d.cat == "residence") hasRes = true;
                     if (b.d.cat == "commerce") hasShop = true;
                 }
-            if (!hasRes) SetObjective("路铺好了！点右下角建造，在路边建一座住宅（港口小屋）");
-            else if (!hasShop) SetObjective("有住宅了！再建一间商铺（路边摊），把货物变成现金");
-            else SetObjective("路铺好了！住宅和商铺会自动产生收入，稍等片刻");
+            if (!hasRes) SetObjective(PrologueTutorialCopy.Step4NeedHouse);
+            else if (!hasShop) SetObjective(PrologueTutorialCopy.Step4NeedShop);
+            else SetObjective(PrologueTutorialCopy.Step4AllSet);
             return;
         }
         if (gm.totalMoneyCollected > 0)
@@ -843,6 +852,58 @@ public class PrologueHandoff : MonoBehaviour
                 SetObjective("路铺好了！稍等片刻住宅就会冒泡泡，也可以先点农田播种或继续建造");
             }
         }
+    }
+
+    // 菜单展开时把举牌立绘收到右上空白区，按实际渲染的菜单/顶栏边界避让
+    private void UpdateRigDock()
+    {
+        if (rig == null || host == null || host.CanvasRect == null) return;
+        if (!TutorialMenuOpen() || !rig.ShowingBoard)
+        {
+            rig.ClearDock();
+            return;
+        }
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 == null || r5.safeRoot == null)
+        {
+            rig.ClearDock();
+            return;
+        }
+        List<KeyValuePair<string, Rect>> bounds = r5.CollectLayoutBounds();
+        var obstacles = new List<Rect>(bounds.Count + 1);
+        for (int i = 0; i < bounds.Count; i++)
+        {
+            string key = bounds[i].Key;
+            if (key.StartsWith("catalog.") || key.StartsWith("kira.")) continue;
+            obstacles.Add(SafeRectToScreen(r5, bounds[i].Value));
+        }
+        Rect sheet;
+        if (r5.catalog != null && r5.catalog.TryGetRestSheetScreenRect(out sheet))
+            obstacles.Add(sheet);
+        rig.SetDockObstaclesScreen(obstacles, PrologueDockLayout.DockMargin, PrologueDockLayout.DockGap);
+    }
+
+    private static Rect SafeRectToScreen(R5MobileUI r5, Rect r)
+    {
+        Vector2 a = r5.SafeToScreen(new Vector2(r.xMin, r.yMin));
+        Vector2 b = r5.SafeToScreen(new Vector2(r.xMax, r.yMax));
+        return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+    }
+
+    public bool TryGetGlowScreenRect(out Rect screenRect)
+    {
+        screenRect = new Rect();
+        if (host == null || host.GlowRect == null) return false;
+        Vector3[] c = new Vector3[4];
+        host.GlowRect.GetWorldCorners(c);
+        Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, c[i]);
+            mn = Vector2.Min(mn, sp); mx = Vector2.Max(mx, sp);
+        }
+        screenRect = Rect.MinMaxRect(mn.x, mn.y, mx.x, mx.y);
+        return true;
     }
 
     private void RestoreBuildButtonLabel()
@@ -1012,7 +1073,7 @@ public class PrologueHandoff : MonoBehaviour
         return $"stage={stage} t={t:F2} reveal={revealValue:F2} title={titleAlpha:F2} step={step} " +
                $"tailSkip={tailSkipped} storySkip={PrologueBridge.SkippedStory} obj={currentObjective} " +
                $"glowBuild={glowOnBuild} glowTab={glowOnTab} glowCard={glowOnCard} roads={roadPlacedCount} " +
-               $"kira={KiraPose} board={BoardVisible} retract={BoardRetracted} line='{BoardLine1}|{BoardLine2}' " +
+               $"kira={KiraPose} board={BoardVisible} retract={BoardRetracted} dock={RigDockT:F2}/{RigDockPlanned} line='{BoardLine1}|{BoardLine2}' " +
                $"dialogue={DialogueVisible} next={DialogueNextVisible} typing={DialogueTyping} " +
                $"hud={HudShown} oldKira={OldKiraShown} objCard={ObjectiveCardShown} " +
                $"gameState={(gm != null ? gm.CurrentState.ToString() : "-")} money={gm?.money}";

@@ -1001,6 +1001,7 @@ namespace MobileUIR5
             catalog.CollectBounds(list, safeRoot);
             dayIntro.CollectBounds(list, safeRoot);
             if (toastRt != null && toastRt.gameObject.activeSelf) R5Catalog.AddBounds(list, "toast", toastRt, safeRoot);
+            if (tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf) R5Catalog.AddBounds(list, "tutorial.objective", tutorialObjRt, safeRoot);
             return list;
         }
     }

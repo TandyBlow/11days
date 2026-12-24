@@ -69,6 +69,7 @@ namespace MobileUIR5
         private TextMeshProUGUI infoTitle;
         private TextMeshProUGUI infoText;
         private RectTransform infoCloseRt;
+        private RectTransform closeRt;
 
         public bool IsOpen { get; private set; }
         public int SelectedCat { get; private set; }
@@ -123,6 +124,7 @@ namespace MobileUIR5
             infoTitle = null;
             infoText = null;
             infoCloseRt = null;
+            closeRt = null;
 
             paperW = 0.897f * m.W;
             paperH = 418f * u;
@@ -219,7 +221,8 @@ namespace MobileUIR5
 
             // close button
             Button closeBtn = R5UiKit.IconButton(sheet, "Close", "close", 74f, 112f, () => Close(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)closeBtn.transform, R5UiKit.TopLeft, R5UiKit.Center, paperW - 66f * u, headerY, 112f * u, 112f * u);
+            closeRt = (RectTransform)closeBtn.transform;
+            R5UiKit.Place(closeRt, R5UiKit.TopLeft, R5UiKit.Center, paperW - 66f * u, headerY, 112f * u, 112f * u);
 
             // NG+ true toggle
             if (ng)
@@ -948,6 +951,25 @@ namespace MobileUIR5
             return viewport != null && ui.RectSafe(viewport, out r);
         }
 
+        // 完全展开时的菜单纸面屏幕矩形（含标签/关闭/开关/卡片），去掉展开动画的位移
+        public bool TryGetRestSheetScreenRect(out Rect screenRect)
+        {
+            screenRect = new Rect();
+            if (!IsOpen || sheet == null || root == null || !root.gameObject.activeSelf) return false;
+            Vector3[] c = new Vector3[4];
+            sheet.GetWorldCorners(c);
+            Vector2 mn = new Vector2(float.MaxValue, float.MaxValue), mx = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 sp = RectTransformUtility.WorldToScreenPoint(null, c[i]);
+                mn = Vector2.Min(mn, sp); mx = Vector2.Max(mx, sp);
+            }
+            float lift = -sheetOffset * ui.CanvasScale;
+            mn.y += lift; mx.y += lift;
+            screenRect = Rect.MinMaxRect(mn.x, mn.y, mx.x, mx.y);
+            return true;
+        }
+
         // Layout inspection for tests / debug
         public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
         {
@@ -957,6 +979,7 @@ namespace MobileUIR5
             for (int i = 0; i < tabs.Count; i++) AddBounds(outList, "catalog.tab." + tabs[i].cat, tabs[i].root, space);
             for (int i = 0; i < dots.Count; i++) AddBounds(outList, "catalog.dot." + i, dots[i].rectTransform, space);
             if (trueToggleBtn != null) AddBounds(outList, "catalog.truetoggle", (RectTransform)trueToggleBtn.transform, space);
+            if (closeRt != null) AddBounds(outList, "catalog.close", closeRt, space);
             if (infoPopup != null && infoPopup.gameObject.activeInHierarchy && infoBox != null) AddBounds(outList, "catalog.info", infoBox, space);
         }
 
