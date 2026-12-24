@@ -189,6 +189,8 @@ public class BuildManager : MonoBehaviour
         BuildingInstance heartInstance = heartGO.GetComponent<BuildingInstance>();
         if (heartInstance != null) heartInstance.Initialize(replacementData);
 
+        PlacedObject oldPlaced = ResolvePlacedObject(oldFountain);
+        FountainZone.ClearFromGrid(grid, oldFountain.GetBuildingData(), x, y, oldFountain.GetBuildingData().width, oldFountain.GetBuildingData().height, oldPlaced);
         grid.PlaceObjectOnArea(x, y, replacementData.width, replacementData.height,
             new PlacedObject(replacementData, x, y, heartInstance));
 
@@ -2156,7 +2158,7 @@ public class BuildManager : MonoBehaviour
     private string BuildDenyReasonFor(int x, int y, int width, int height)
     {
         if (!InsideGrid(x, y, width, height)) return "超出地图范围";
-        if (FountainZone.HitsInterior(x, y, width, height)) return FountainZone.DenyReason;
+        if (FountainZone.HitsPlaza(x, y, width, height)) return FountainZone.DenyReason;
         bool occupied = false;
         for (int dx = 0; dx < width; dx++)
         {

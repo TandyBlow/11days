@@ -436,6 +436,53 @@ public class R11_2TutorialLayoutPlayTests
     }
 
     [UnityTest]
+    public IEnumerator Tutorial_IsolatedRoad_DoesNotAdvance_AndPromptsConnect()
+    {
+        yield return LoadTutorial(false);
+        Component hand = Handoff;
+        R5MobileUI ui = R5MobileUI.Instance;
+        Vector2 bc;
+        Assert.IsTrue(ui.RectCenterSafe(ui.actionBar.BuildButtonRect, out bc));
+        Assert.IsTrue(ClickScreen(ui.SafeToScreen(bc)));
+        yield return WaitReal(0.7f);
+        Assert.AreEqual(1, Prop<int>(hand, "TutorialStep"));
+        RectTransform cardRt = ui.catalog.RoadCardRect();
+        Vector2 cardC;
+        Assert.IsTrue(ui.RectCenterSafe(cardRt, out cardC));
+        Assert.IsTrue(ClickScreen(ui.SafeToScreen(cardC)));
+        yield return WaitReal(0.7f);
+        Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"));
+        BuildingData road = ui.bm.SelectedBuilding;
+        int ax = -1, ay = -1;
+        for (int y = 34; y <= 90 && ax < 0; y++)
+            for (int x = 6; x <= 80; x++)
+            {
+                if (!RoadCellLegal(ui, road, x, y)) continue;
+                bool touches = false;
+                for (int dx = 0; dx < Mathf.Max(1, road.width); dx++)
+                    for (int dy = 0; dy < Mathf.Max(1, road.height); dy++)
+                        if (FountainZone.IsAdjacentToPlaza(x + dx, y + dy) || FountainZone.IsPlazaCell(x + dx, y + dy)) touches = true;
+                if (touches) continue;
+                Vector2 sc = ScreenAtCell(x, y);
+                if (!OnClearScreen(sc) || ui.touch.IsOverUi(sc) || CellAt(sc) != new Vector2Int(x, y)) continue;
+                ax = x; ay = y; break;
+            }
+        Assert.IsTrue(ax >= 0, "找不到孤立道路测试格");
+        InjectTap(ui, ScreenAtCell(ax, ay));
+        yield return null; yield return null;
+        Assert.IsFalse(ui.placement.RoadPathConnected, "孤立路不应显示已接入");
+        Assert.AreEqual("这段路还没有连到喷泉广场", ui.placement.RoadTipText);
+        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, ui.TutorialObjectiveText);
+        Vector2 confirmC;
+        Assert.IsTrue(ui.placement.TryGetActionCenterSafe("confirm", out confirmC));
+        Assert.IsTrue(ClickScreen(ui.SafeToScreen(confirmC)));
+        yield return WaitReal(0.8f);
+        Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"), "孤立道路不应推进到步骤 3");
+        Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, Prop<string>(hand, "ObjectiveText"));
+        Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, ui.TutorialObjectiveText);
+    }
+
+    [UnityTest]
     public IEnumerator Tutorial_Texts_FollowRealR11_1Flow_FromMenuToPostRoad()
     {
         yield return LoadTutorial(false);
@@ -480,6 +527,11 @@ public class R11_2TutorialLayoutPlayTests
             for (int x = 20; x <= 50; x++)
             {
                 if (!RoadCellLegal(ui, road, x, y)) continue;
+                bool touchesPlaza = false;
+                for (int dx = 0; dx < Mathf.Max(1, road.width); dx++)
+                    for (int dy = 0; dy < Mathf.Max(1, road.height); dy++)
+                        if (FountainZone.IsAdjacentToPlaza(x + dx, y + dy)) touchesPlaza = true;
+                if (!touchesPlaza) continue;
                 Vector2 sc = ScreenAtCell(x, y);
                 if (!OnClearScreen(sc) || ui.touch.IsOverUi(sc) || CellAt(sc) != new Vector2Int(x, y)) continue;
                 ax = x; ay = y; break;

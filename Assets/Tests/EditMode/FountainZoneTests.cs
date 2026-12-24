@@ -4,7 +4,7 @@ using EconomyR3;
 using NUnit.Framework;
 using UnityEngine;
 
-/// <summary>喷泉池沿格表与 R3 引擎占地/放置/移动/存读档回归。</summary>
+/// <summary>喷泉广场统一网格与 R3 引擎占地/放置/移动/存读档回归。</summary>
 public class FountainZoneTests
 {
     private static ER3Engine NewEngine()
@@ -13,39 +13,46 @@ public class FountainZoneTests
     }
 
     [Test]
-    public void ZoneTable_BoundaryAndInteriorDisjoint()
+    public void ZoneTable_MatchesVisibleEllipseAndIsUnique()
     {
-        Assert.AreEqual(29, FountainZone.BoundaryCells.Length);
-        Assert.AreEqual(21, FountainZone.InteriorCells.Length);
+        Assert.AreEqual(0, FountainZone.BoundaryCells.Length);
+        Assert.Greater(FountainZone.PlazaCells.Length, 300);
         var seen = new HashSet<Vector2Int>();
-        foreach (Vector2Int c in FountainZone.BoundaryCells)
+        foreach (Vector2Int c in FountainZone.PlazaCells)
         {
-            Assert.IsTrue(seen.Add(c), "重复边界格 " + c);
-            Assert.IsFalse(FountainZone.IsInteriorCell(c.x, c.y), "边界格不应是内圈 " + c);
-            Assert.IsFalse(FountainZone.HitsInterior(c.x, c.y, 1, 1), "边界 1x1 应可建 " + c);
+            Assert.IsTrue(seen.Add(c), "重复广场格 " + c);
+            Assert.IsTrue(FountainZone.IsPlazaCell(c.x, c.y), "广场格判定 " + c);
+            Assert.IsTrue(FountainZone.HitsInterior(c.x, c.y, 1, 1), "广场 1x1 应禁建 " + c);
         }
-        foreach (Vector2Int c in FountainZone.InteriorCells)
-        {
-            Assert.IsTrue(seen.Add(c), "重复内圈格 " + c);
-            Assert.IsTrue(FountainZone.IsInteriorCell(c.x, c.y), "内圈格判定 " + c);
-            Assert.IsTrue(FountainZone.HitsInterior(c.x, c.y, 1, 1), "内圈 1x1 应禁建 " + c);
-        }
+        // 逐格核对：方形与圆盘(半径10)有面积交集才禁建
+        for (int x = 18; x <= 44; x++)
+            for (int y = 43; y <= 69; y++)
+            {
+                int dx = x > 31 ? x - 31 : (31 > x + 1 ? 31 - (x + 1) : 0);
+                int dy = y > 56 ? y - 56 : (56 > y + 1 ? 56 - (y + 1) : 0);
+                bool expect = dx * dx + dy * dy < 100;
+                Assert.AreEqual(expect, FountainZone.IsPlazaCell(x, y), "椭圆覆盖判定不符 " + x + "," + y);
+            }
+        Assert.IsFalse(FountainZone.IsPlazaCell(41, 56), "仅角点相碰的格不拦截");
+        Assert.IsTrue(FountainZone.IsAdjacentToPlaza(41, 56));
+        Assert.IsFalse(FountainZone.IsAdjacentToPlaza(42, 56));
     }
 
     [Test]
-    public void HitsInterior_ChecksEveryFootprintCell()
+    public void HitsPlaza_ChecksEveryFootprintCell()
     {
-        Assert.IsFalse(FountainZone.HitsInterior(29, 51, 2, 2), "纯边界 2x2");
-        Assert.IsTrue(FountainZone.HitsInterior(30, 51, 2, 2), "边界锚点跨入内圈");
-        Assert.IsTrue(FountainZone.HitsInterior(26, 53, 4, 4), "锚点在池外但占地跨入内圈");
-        Assert.IsTrue(FountainZone.HitsInterior(28, 52, 4, 4), "向内一格即失败");
-        Assert.IsFalse(FountainZone.HitsInterior(33, 53, 4, 4), "池外侧 4x4 不含内圈");
-        Assert.IsTrue(FountainZone.HitsInterior(27, 54, 6, 4), "6x4 跨入内圈");
-        Assert.IsTrue(FountainZone.HitsInterior(27, 50, 4, 4), "4x4 跨入内圈");
+        Assert.IsFalse(FountainZone.HitsPlaza(19, 56, 2, 2), "广场外 2x2");
+        Assert.IsTrue(FountainZone.HitsPlaza(20, 56, 2, 2), "2x2 伸入广场");
+        Assert.IsTrue(FountainZone.HitsPlaza(29, 51, 2, 2), "旧池沿格现已禁建");
+        Assert.IsTrue(FountainZone.HitsPlaza(26, 54, 4, 4), "旧边界建筑位置已禁建");
+        Assert.IsFalse(FountainZone.HitsPlaza(40, 42, 4, 4), "广场外 4x4");
+        Assert.IsTrue(FountainZone.HitsPlaza(30, 45, 4, 4), "4x4 从外跨入广场");
+        Assert.IsTrue(FountainZone.HitsPlaza(24, 48, 6, 6), "6x6 跨入广场");
+        Assert.IsFalse(FountainZone.HitsPlaza(19, 55, 1, 1));
     }
 
     [Test]
-    public void RotatedFootprint_CrossesInterior()
+    public void RotatedFootprint_CrossesPlaza()
     {
         BuildingData terrace = Resources.Load<BuildingData>("R59/Buildings/r59_color_terrace");
         Assert.IsNotNull(terrace, "r59_color_terrace 资产缺失");
@@ -53,9 +60,9 @@ public class FountainZoneTests
         Vector2Int fp1 = R56Storefront.Footprint(terrace, 1);
         Assert.AreEqual(new Vector2Int(6, 4), fp0);
         Assert.AreEqual(new Vector2Int(4, 6), fp1);
-        // 锚点 (26,48)：未旋转 6x4 不碰内圈，旋转后 4x6 伸到 (29,53)
-        Assert.IsFalse(FountainZone.HitsInterior(26, 48, fp0.x, fp0.y));
-        Assert.IsTrue(FountainZone.HitsInterior(26, 48, fp1.x, fp1.y));
+        // (20,43)：未旋转 6x4 在广场外，旋转后 4x6 伸入广场
+        Assert.IsFalse(FountainZone.HitsPlaza(20, 43, fp0.x, fp0.y));
+        Assert.IsTrue(FountainZone.HitsPlaza(20, 43, fp1.x, fp1.y));
     }
 
     [Test]
@@ -76,72 +83,60 @@ public class FountainZoneTests
     }
 
     [Test]
-    public void Engine_FountainOccupiesOnlyInteriorCells()
+    public void Engine_FountainOccupiesWholePlazaAndBlocksAllBuildingTypes()
     {
         ER3Engine e = NewEngine();
         Assert.IsNotNull(e.fountain);
         Assert.AreEqual(27, e.fountain.x);
         Assert.AreEqual(52, e.fountain.y);
-        Assert.AreEqual(8, e.fountain.w);
-        Assert.AreEqual(8, e.fountain.h);
-
-        foreach (Vector2Int c in FountainZone.InteriorCells)
-            Assert.IsNotNull(e.BuildingAt(c.x, c.y), "内圈应由喷泉占用 " + c);
-        var old = new HashSet<Vector2Int>(FountainZone.InteriorCells);
-        foreach (Vector2Int c in FountainZone.BoundaryCells) old.Add(c);
-        for (int dx = 0; dx < 8; dx++)
-            for (int dy = 0; dy < 8; dy++)
-            {
-                var c = new Vector2Int(27 + dx, 52 + dy);
-                if (old.Contains(c)) continue;
-                Assert.IsNull(e.BuildingAt(c.x, c.y), "旧矩形非内圈格应释放 " + c);
-                Assert.IsTrue(e.CanPlace("lamp", c.x, c.y), "释放格应可建 1x1 " + c);
-            }
-        foreach (Vector2Int c in FountainZone.BoundaryCells)
-            Assert.IsTrue(e.CanPlace("lamp", c.x, c.y), "边界格应可建 1x1 " + c);
-        foreach (Vector2Int c in FountainZone.InteriorCells)
-            Assert.IsFalse(e.CanPlace("lamp", c.x, c.y), "内圈格不可建 " + c);
-        Assert.IsTrue(e.CanPlace("road", 29, 51), "纯边界 2x2 道路可建");
-        Assert.IsFalse(e.CanPlace("road", 30, 51), "跨入内圈的 2x2 道路不可建");
-        Assert.IsTrue(e.CanPlace("road", 26, 53), "锚点池外、只压边界/外侧的 2x2 道路可建");
+        foreach (Vector2Int c in FountainZone.PlazaCells)
+        {
+            Assert.IsNotNull(e.BuildingAt(c.x, c.y), "广场格应由喷泉占用 " + c);
+            foreach (string bid in new[] { "lamp", "road", "harbor_hut", "stall", "farm", "big_tree" })
+                Assert.IsFalse(e.CanPlace(bid, c.x, c.y), bid + " 不可建在广场 " + c);
+        }
+        Assert.IsTrue(e.CanPlace("lamp", 18, 56), "广场外草地可建");
+        Assert.IsTrue(e.CanPlace("road", 19, 56), "广场外缘 2x2 道路可建");
     }
 
     [Test]
-    public void Engine_PlaceMoveRejectInteriorAndKeepFunds()
+    public void Engine_PlaceMoveRejectPlazaAndKeepFunds()
     {
         ER3Engine e = NewEngine();
         double funds0 = e.funds;
-        Assert.IsNull(e.Place("road", 30, 51), "跨内圈道路应拒绝");
+        Assert.IsNull(e.Place("road", 20, 56), "伸入广场的道路应拒绝");
+        Assert.IsNull(e.Place("road", 29, 51), "旧池沿位置道路应拒绝");
+        Assert.IsNull(e.Place("harbor_hut", 33, 53), "旧边界位置住宅应拒绝");
         Assert.AreEqual(funds0, e.funds, 1e-9, "拒绝不扣钱");
 
         double roadCost = e.UnitCost("road").Value;
-        ER3Building road = e.Place("road", 29, 51);
-        Assert.IsNotNull(road, "边界道路应可放置");
+        ER3Building road = e.Place("road", 19, 56);
+        Assert.IsNotNull(road, "广场外缘道路应可放置");
         Assert.AreEqual(funds0 - roadCost, e.funds, 1e-9);
         e.EnsureComputed();
-        Assert.IsTrue(road.accessible, "贴旧 8x8 喷泉矩形的边界道路应连通喷泉根");
+        Assert.IsTrue(road.accessible, "与广场共享边的道路应接入路网");
 
-        Assert.IsFalse(e.Move(road.uid, 30, 51), "移动进内圈应拒绝");
-        Assert.AreEqual(29, road.x);
-        Assert.AreEqual(51, road.y);
-        Assert.IsTrue(e.Move(road.uid, 27, 51), "移动到相邻边界格应允许");
-        Assert.AreEqual(27, road.x);
-        Assert.AreEqual(51, road.y);
-        Assert.IsFalse(e.Move(road.uid, 28, 53), "移动到内圈应拒绝");
-        Assert.AreEqual(27, road.x);
+        Assert.IsFalse(e.Move(road.uid, 20, 56), "移动进广场应拒绝");
+        Assert.AreEqual(19, road.x);
+        Assert.AreEqual(56, road.y);
+        Assert.IsTrue(e.Move(road.uid, 19, 55), "沿广场外缘移动应允许");
+        Assert.AreEqual(19, road.x);
+        Assert.AreEqual(55, road.y);
+        Assert.IsFalse(e.Move(road.uid, 29, 56), "移动到广场应拒绝");
+        Assert.AreEqual(19, road.x);
 
         double beforeDemolish = e.funds;
         double refund = e.Demolish(road.uid);
         Assert.AreEqual(roadCost, refund, 1e-9, "道路全额返还");
         Assert.AreEqual(beforeDemolish + roadCost, e.funds, 1e-9);
-        Assert.IsNotNull(e.Place("road", 29, 51), "拆除后可在边界重建");
+        Assert.IsNotNull(e.Place("road", 19, 55), "拆除后可重建");
     }
 
     [Test]
-    public void Engine_OldSaveWithInteriorBuildingKeepsItAcrossRepeatedLoad()
+    public void Engine_OldSaveWithPlazaOccupantsKeepsThemAcrossLoads()
     {
         ER3Engine e = NewEngine();
-        ER3Building road = e.Place("road", 29, 51);
+        ER3Building road = e.Place("road", 24, 44);
         Assert.IsNotNull(road);
         Dictionary<string, object> state = e.ExportState();
         var buildings = state["buildings"] as List<object>;
@@ -156,35 +151,41 @@ public class FountainZoneTests
             ["is_gift"] = false, ["is_true"] = false,
             ["income_total"] = 0.0, ["day_income"] = 0.0,
         });
+        buildings.Add(new Dictionary<string, object>
+        {
+            ["uid"] = 998, ["bid"] = "road", ["x"] = 29, ["y"] = 51,
+            ["state"] = 1, ["finish_at"] = 0.0, ["paid"] = 5.0,
+            ["down_until"] = -1.0, ["crop"] = null, ["next_yield"] = null,
+            ["stocked_out"] = false, ["restock_at"] = -1.0, ["shortage_t"] = 0.0,
+            ["shortage_active"] = false, ["moved_at"] = 0.0,
+            ["is_gift"] = false, ["is_true"] = false,
+            ["income_total"] = 0.0, ["day_income"] = 0.0,
+        });
 
         ER3Engine loaded = ER3Engine.FromState(state, EconomyR3Mode.Config, EconomyR3Mode.RealMap);
-        ER3Building oldBuilding;
-        Assert.IsTrue(loaded.by_uid.TryGetValue(999, out oldBuilding), "旧存档内圈建筑应保留");
+        Assert.IsTrue(loaded.by_uid.TryGetValue(999, out var oldBuilding), "旧存档广场内建筑应保留");
         Assert.AreEqual(28, oldBuilding.x);
-        Assert.AreEqual(53, oldBuilding.y);
+        Assert.IsTrue(loaded.by_uid.TryGetValue(998, out var oldRoad), "旧存档广场内道路应保留");
+        Assert.IsTrue(oldRoad.accessible, "旧存档广场内道路并入广场路网");
         Assert.IsNotNull(loaded.fountain, "喷泉保留");
-        Assert.IsFalse(loaded.CanPlace("lamp", 27, 55), "新放置仍拒绝内圈");
-        Assert.IsFalse(loaded.Move(road.uid, 30, 51), "新移动仍拒绝内圈");
+        Assert.IsFalse(loaded.CanPlace("lamp", 27, 55), "新放置仍拒绝广场");
+        Assert.IsFalse(loaded.Move(oldRoad.uid, 30, 52), "新移动仍拒绝广场");
 
         Dictionary<string, object> state2 = loaded.ExportState();
         ER3Engine reloaded = ER3Engine.FromState(state2, EconomyR3Mode.Config, EconomyR3Mode.RealMap);
-        ER3Building again;
-        Assert.IsTrue(reloaded.by_uid.TryGetValue(999, out again), "重复读档仍保留");
+        Assert.IsTrue(reloaded.by_uid.TryGetValue(999, out var again), "重复读档仍保留");
         Assert.AreEqual(28, again.x);
-        Assert.AreEqual(53, again.y);
-        Assert.IsNotNull(reloaded.by_uid[road.uid], "道路保留");
+        Assert.IsTrue(reloaded.by_uid.ContainsKey(oldRoad.uid), "旧道路保留");
 
-        Assert.IsTrue(reloaded.Move(999, 20, 40), "允许把内圈旧建筑移出");
-        Assert.AreEqual(20, again.x);
-        Assert.AreEqual(40, again.y);
+        Assert.IsTrue(reloaded.Move(999, 20, 40), "允许把广场内旧建筑移出");
         double refund = reloaded.Demolish(999);
         Assert.AreEqual(0.0, refund, 1e-9);
         Assert.IsFalse(reloaded.by_uid.ContainsKey(999), "允许拆除");
-        Assert.IsTrue(reloaded.Place("well", 28, 53, free: true, active: true) == null, "拆除后仍不能在内圈重建");
+        Assert.IsNull(reloaded.Place("well", 28, 53, free: true, active: true), "拆除后仍不能在广场重建");
     }
 
     [Test]
-    public void Grid_FountainRegistrationMasksInteriorOnly()
+    public void Grid_FountainRegistrationMasksFullPlaza()
     {
         var grid = new GridSystem(100, 130, 0.2f, Vector3.zero, null, null);
         BuildingData data = ScriptableObject.CreateInstance<BuildingData>();
@@ -193,28 +194,26 @@ public class FountainZoneTests
         data.height = 8;
         FountainZone.RegisterOnGrid(grid, data, 27, 52, 8, 8, null);
 
-        foreach (Vector2Int c in FountainZone.InteriorCells)
-            Assert.IsNotNull(grid.GetGridObject(c.x, c.y).GetPlacedObject(), "内圈应有喷泉占地 " + c);
-        foreach (Vector2Int c in FountainZone.BoundaryCells)
-            Assert.IsNull(grid.GetGridObject(c.x, c.y).GetPlacedObject(), "边界格应空闲 " + c);
-        Assert.IsTrue(grid.CanBuildArea(29, 51, 2, 2), "边界 2x2 可建");
-        Assert.IsFalse(grid.CanBuildArea(28, 52, 2, 2), "跨内圈 2x2 不可建");
+        foreach (Vector2Int c in FountainZone.PlazaCells)
+            Assert.IsNotNull(grid.GetGridObject(c.x, c.y).GetPlacedObject(), "广场应有喷泉占地 " + c);
+        Assert.IsTrue(grid.CanBuildArea(19, 56, 2, 2), "广场外 2x2 可建");
+        Assert.IsFalse(grid.CanBuildArea(29, 51, 2, 2), "旧池沿 2x2 不可建");
 
         PlacedObject fountain = grid.GetGridObject(31, 52).GetPlacedObject();
-        PlacedObject edge = new PlacedObject(data, 29, 51, null);
-        grid.PlaceObjectOnArea(29, 51, 2, 2, edge);
+        PlacedObject edge = new PlacedObject(data, 19, 56, null);
+        grid.PlaceObjectOnArea(19, 56, 2, 2, edge);
         FountainZone.ClearFromGrid(grid, data, 27, 52, 8, 8, fountain);
-        foreach (Vector2Int c in FountainZone.InteriorCells)
-            Assert.IsNull(grid.GetGridObject(c.x, c.y).GetPlacedObject(), "拆除喷泉应清空内圈 " + c);
-        Assert.AreSame(edge, grid.GetGridObject(29, 51).GetPlacedObject(), "边界建筑不被喷泉拆除清掉");
+        foreach (Vector2Int c in FountainZone.PlazaCells)
+            Assert.IsNull(grid.GetGridObject(c.x, c.y).GetPlacedObject(), "拆除喷泉应清空广场 " + c);
+        Assert.AreSame(edge, grid.GetGridObject(19, 56).GetPlacedObject(), "广场外建筑不被清掉");
 
-        // 旧存档：内圈已有建筑时喷泉登记不覆盖建筑
+        // 旧存档：广场内已有建筑时喷泉登记不覆盖建筑
         var grid2 = new GridSystem(100, 130, 0.2f, Vector3.zero, null, null);
-        PlacedObject oldB = new PlacedObject(data, 28, 53, null);
-        grid2.PlaceObjectOnArea(28, 53, 2, 2, oldB);
+        PlacedObject oldB = new PlacedObject(data, 33, 53, null);
+        grid2.PlaceObjectOnArea(33, 53, 2, 2, oldB);
         FountainZone.RegisterOnGrid(grid2, data, 27, 52, 8, 8, null);
-        Assert.AreSame(oldB, grid2.GetGridObject(28, 53).GetPlacedObject(), "旧存档建筑保留");
-        Assert.IsNotNull(grid2.GetGridObject(27, 55).GetPlacedObject(), "其余内圈仍登记喷泉");
+        Assert.AreSame(oldB, grid2.GetGridObject(33, 53).GetPlacedObject(), "旧存档建筑保留");
+        Assert.IsNotNull(grid2.GetGridObject(27, 55).GetPlacedObject(), "其余广场仍登记喷泉");
         Object.DestroyImmediate(data);
     }
 }

@@ -99,6 +99,8 @@ public class PrologueHandoff : MonoBehaviour
     private bool failRetry;
     private int roadPlacedCount;
     private bool roadPlacedEver;
+    private bool isolatedRoadHint;
+    private string step4GlowCat = "";
     private bool subscribed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -227,10 +229,60 @@ public class PrologueHandoff : MonoBehaviour
     {
         roadPlacedEver = true;
         roadPlacedCount++;
-        if (stage == Stage.Tutorial && step <= 2)
+        if (stage != Stage.Tutorial || step > 2) return;
+        if (TutorialRoadConnected())
         {
+            isolatedRoadHint = false;
             EnterStep(3);
         }
+        else
+        {
+            isolatedRoadHint = true;
+            if (step == 2) SetObjective(PrologueTutorialCopy.Step2Isolated);
+        }
+    }
+
+    private bool TutorialRoadConnected()
+    {
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+        {
+            var eng = EconomyR3.EconomyR3Api.Engine;
+            if (eng == null) return false;
+            eng.EnsureComputed();
+            foreach (var b in eng.buildings)
+                if (b.is_road && b.accessible) return true;
+            return false;
+        }
+        GridSystem grid = buildManager != null ? buildManager.GetGrid() : null;
+        if (grid == null) return false;
+        foreach (PlacedObject po in grid.GetAllPlacedObjects())
+        {
+            BuildingInstance inst = po.GetInstance();
+            BuildingData d = inst != null ? inst.GetBuildingData() : null;
+            if (d != null && d.buildingType == BuildingType.Road && inst.IsConnectedToRoad) return true;
+        }
+        return false;
+    }
+
+    private void ShowStep4Glow(string cat)
+    {
+        cat = cat ?? "";
+        RectTransform tab = null;
+        if (cat.Length > 0)
+        {
+            R5MobileUI r5 = R5MobileUI.Instance;
+            if (r5 != null && r5.catalog != null) tab = r5.catalog.TabRect(cat);
+        }
+        if (cat == step4GlowCat && host != null && host.GlowRect == tab) return;
+        step4GlowCat = cat;
+        if (tab == null || host == null)
+        {
+            if (host != null) host.HideGlow();
+            glowOnTab = false;
+            return;
+        }
+        host.ShowGlow(tab, new Vector2(14f, 14f), new Color(1f, 0.86f, 0.52f, 0.95f), 30f);
+        glowOnTab = true;
     }
 
     // ------------------------------------------------------------------ camera helpers
@@ -579,6 +631,9 @@ public class PrologueHandoff : MonoBehaviour
                 }
                 glowOnBuild = false;
                 {
+                    R5MobileUI r5s = R5MobileUI.Instance;
+                    if (r5s != null && r5s.catalog != null && r5s.catalog.IsOpen && r5s.catalog.SelectedCat != 5)
+                        r5s.catalog.OpenAt(5, 0);
                     RectTransform card = FindRoadCardRect();
                     RectTransform target = card != null ? card : FindRoadTabRect();
                     if (target != null && host != null)
@@ -591,6 +646,7 @@ public class PrologueHandoff : MonoBehaviour
                 }
                 break;
             case 2:
+                isolatedRoadHint = false;
                 if (R5MobileUI.Instance != null) SetObjective(PrologueTutorialCopy.Step2ObjectivePick);
                 else SetObjective(PrologueTutorialCopy.Step2LegacyPick);
                 HudDirector.SetObjectiveHidden(false);
@@ -636,6 +692,8 @@ public class PrologueHandoff : MonoBehaviour
             case 4:
                 if (host != null) host.HideGlow();
                 glowOnBuild = false; glowOnTab = false; glowOnCard = false;
+                step4GlowCat = "";
+                isolatedRoadHint = false;
                 postRoadTime = 0f;
                 HudDirector.SetObjectiveHidden(false);
                 RestoreBuildButtonLabel();
@@ -745,9 +803,10 @@ public class PrologueHandoff : MonoBehaviour
                 if (r5 != null)
                 {
                     bool hasStart = r5.placement != null && r5.placement.RoadPathCount > 0;
+                    if (hasStart) isolatedRoadHint = false;
                     SetObjective(hasStart
                         ? PrologueTutorialCopy.Step2ObjectiveConfirm
-                        : PrologueTutorialCopy.Step2ObjectivePick);
+                        : (isolatedRoadHint ? PrologueTutorialCopy.Step2Isolated : PrologueTutorialCopy.Step2ObjectivePick));
                 }
                 else
                 {
@@ -775,22 +834,73 @@ public class PrologueHandoff : MonoBehaviour
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
         {
             var eng = EconomyR3.EconomyR3Api.Engine;
-            bool earned = eng != null && (EconomyR3.J.Num(eng.day_stats, "gross_res") + EconomyR3.J.Num(eng.day_stats, "gross_shop")) > 0.0;
-            if (earned || postRoadTime > 60f) { FinishTutorial(); return; }
+            if (eng == null) return;
+            eng.EnsureComputed();
+            bool hasConnRoad = false, resAny = false, shopAny = false, hasRes = false, hasShop = false, shopCustomer = false, resEarned = false, shopEarned = false;
+            foreach (var b in eng.buildings)
+            {
+                if (b.is_road && b.accessible) hasConnRoad = true;
+                if (b.bid == "road") continue;
+                if (b.d.cat == "residence") resAny = true;
+                if (b.d.cat == "commerce") shopAny = true;
+                if (b.state != 1) continue;
+                if (b.d.cat == "residence" && b.accessible && b.b.pop > 0)
+                {
+                    hasRes = true;
+                    if (b.income_total > 0.0) resEarned = true;
+                }
+                if (b.d.cat == "commerce" && b.accessible)
+                {
+                    hasShop = true;
+                    if (b.income_total > 0.0) shopEarned = true;
+                }
+            }
+            foreach (var kv in eng.routes)
+            {
+                if (kv.Value == null) continue;
+                if (!eng.by_uid.TryGetValue(kv.Key, out var rb) || rb.state != 1 || !rb.accessible) continue;
+                foreach (var pair in kv.Value)
+                {
+                    if (!eng.by_uid.TryGetValue(pair[1], out var sb) || sb.state != 1 || !sb.accessible) continue;
+                    shopCustomer = true;
+                    break;
+                }
+                if (shopCustomer) break;
+            }
+            if (hasConnRoad && hasRes && resEarned && hasShop && shopCustomer && shopEarned)
+            {
+                FinishTutorial();
+                return;
+            }
+            if (postRoadTime > 180f) { FinishTutorial(); return; }
             if (Time.unscaledTime < nextPostRoadRefresh) return;
             nextPostRoadRefresh = Time.unscaledTime + 0.2f;
-            if (host != null) host.HideGlow();
-            bool hasRes = false, hasShop = false;
-            if (eng != null)
-                foreach (var b in eng.buildings)
-                {
-                    if (b.state != 1 || b.bid == "road") continue;
-                    if (b.d.cat == "residence") hasRes = true;
-                    if (b.d.cat == "commerce") hasShop = true;
-                }
-            if (!hasRes) SetObjective(PrologueTutorialCopy.Step4NeedHouse);
-            else if (!hasShop) SetObjective(PrologueTutorialCopy.Step4NeedShop);
-            else SetObjective(PrologueTutorialCopy.Step4AllSet);
+            bool menuOpen = TutorialMenuOpen();
+            if (!hasConnRoad)
+            {
+                SetObjective(PrologueTutorialCopy.Step4NeedRoad);
+                ShowStep4Glow(menuOpen ? "road" : null);
+            }
+            else if (!resAny)
+            {
+                SetObjective(menuOpen ? PrologueTutorialCopy.Step4NeedHouseMenu : PrologueTutorialCopy.Step4NeedHouse);
+                ShowStep4Glow(menuOpen ? "residence" : null);
+            }
+            else if (!hasRes)
+            {
+                SetObjective(PrologueTutorialCopy.Step4WaitHouse);
+                ShowStep4Glow(null);
+            }
+            else if (!shopAny)
+            {
+                SetObjective(menuOpen ? PrologueTutorialCopy.Step4NeedShopMenu : PrologueTutorialCopy.Step4NeedShop);
+                ShowStep4Glow(menuOpen ? "commerce" : null);
+            }
+            else
+            {
+                SetObjective(PrologueTutorialCopy.Step4AllSet);
+                ShowStep4Glow(null);
+            }
             return;
         }
         if (gm.totalMoneyCollected > 0)

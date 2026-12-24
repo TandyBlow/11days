@@ -92,6 +92,7 @@ namespace MobileUIR5
         private double roadUnitCost;
         private int roadAffordable;
         private bool roadAllValid;
+        private bool roadConnected;
         private bool modalOpen;
         private BuildingInstance demolishTarget;
         private int demolishUid = -1;
@@ -120,6 +121,10 @@ namespace MobileUIR5
         public int RoadPathCount { get { return roadPath.Count; } }
         public bool RoadHasStart { get { return roadHasStart; } }
         public bool RoadDragging { get { return roadDragging; } }
+        public bool RoadPathConnected { get { return roadConnected; } }
+        public string RoadHintText { get { return roadHintText != null ? roadHintText.text : ""; } }
+        public string RoadTipText { get { return roadTipText != null && roadTipText.gameObject.activeSelf ? roadTipText.text : ""; } }
+        public string RoadReasonText { get { return roadReasonText != null && roadReasonText.gameObject.activeSelf ? roadReasonText.text : ""; } }
         public Vector2Int RoadStartCell { get { return roadStart; } }
         public Vector2Int RoadEndCell { get { return roadEnd; } }
         public double RoadPrice { get; private set; }
@@ -283,7 +288,7 @@ namespace MobileUIR5
             roadBarBg = R5UiKit.Sliced(roadBarRt, "placement", 0.8f * u, Color.white, true);
             float contentW = (RoadBarW - RoadBarPadR - RoadBarBtnHit * 2f - 6f - 16f - RoadBarPadL) * u;
 
-            roadHintText = R5UiKit.Text(roadBarRt, "Hint", "点地面选起点，或按住拖动铺一段", 26f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            roadHintText = R5UiKit.Text(roadBarRt, "Hint", "从喷泉广场边缘开始铺路吧", 26f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
             roadHintText.enableWordWrapping = false;
             roadHintText.enableAutoSizing = true;
             roadHintText.fontSizeMin = 20f * u;
@@ -355,6 +360,7 @@ namespace MobileUIR5
             SetActiveSafe(roadReasonText.gameObject, has && invalid);
             if (!has)
             {
+                if (roadHintText.text != "从喷泉广场边缘开始铺路吧") roadHintText.text = "从喷泉广场边缘开始铺路吧";
                 labelTextCache = "";
                 reasonCache = "";
                 return;
@@ -379,6 +385,14 @@ namespace MobileUIR5
             if (roadReasonText.gameObject.activeSelf && roadReasonText.text != reason)
             {
                 roadReasonText.text = string.IsNullOrEmpty(reason) ? "无法铺路" : reason;
+            }
+            if (roadTipText.gameObject.activeSelf)
+            {
+                string tip = R5Data.R3
+                    ? (roadConnected ? "已接入喷泉路网" : "这段路还没有连到喷泉广场")
+                    : "拖两端可调整，点其它格重选起点";
+                if (roadTipText.text != tip) roadTipText.text = tip;
+                roadTipText.color = R5Data.R3 && !roadConnected ? R5Colors.Amber : R5Colors.InkSoft;
             }
             float pulse = reasonPulse > 0f ? 1f + 0.06f * Mathf.Sin((0.3f - reasonPulse) / 0.3f * Mathf.PI * 3f) : 1f;
             roadReasonText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
@@ -613,6 +627,7 @@ namespace MobileUIR5
             roadInvalid.Clear();
             roadReason = "";
             roadAllValid = true;
+            roadConnected = false;
             RoadPrice = 0;
             roadAffordable = 0;
             BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
@@ -661,6 +676,28 @@ namespace MobileUIR5
             }
             // 整段价格：包含非法格（按整段计），便于玩家看到总额
             RoadPrice = roadPath.Count * cost;
+            if (roadAllValid && r3) roadConnected = RoadPathReachesPlaza(roadPath, data.width, data.height);
+        }
+
+        private static bool RoadPathReachesPlaza(List<Vector2Int> path, int w, int h)
+        {
+            ER3Engine e = R5Data.Engine;
+            if (e == null || path == null || path.Count == 0) return false;
+            e.EnsureComputed();
+            w = Mathf.Max(1, w); h = Mathf.Max(1, h);
+            for (int i = 0; i < path.Count; i++)
+            {
+                Vector2Int c = path[i];
+                for (int dx = 0; dx < w; dx++)
+                    for (int dy = 0; dy < h; dy++)
+                    {
+                        int x = c.x + dx, y = c.y + dy;
+                        if (FountainZone.IsPlazaCell(x, y)) continue;
+                        if (FountainZone.IsAdjacentToPlaza(x, y)) return true;
+                        if (e.RoadRootAt(x - 1, y) || e.RoadRootAt(x + 1, y) || e.RoadRootAt(x, y - 1) || e.RoadRootAt(x, y + 1)) return true;
+                    }
+            }
+            return false;
         }
 
         private void UpdateMovePreview(Vector2 fingerScreen)
@@ -781,6 +818,7 @@ namespace MobileUIR5
             roadInvalid.Clear();
             roadReason = "";
             roadAllValid = true;
+            roadConnected = false;
             RoadPrice = 0;
             roadAffordable = 0;
             prevOverlayKey = "";
@@ -858,11 +896,12 @@ namespace MobileUIR5
                 }
                 string deny; int failed;
                 var cells = new List<Vector2Int>(roadPath);
+                bool connected = roadConnected;
                 int placed = ui.bm.ExternalCommitRoadPath(cells, out deny, out failed);
                 if (placed == cells.Count && failed < 0)
                 {
                     AudioManager.PlaySfx("build", 0.85f);
-                    ui.Toast("已铺 " + placed + " 格道路");
+                    ui.Toast("已铺 " + placed + " 格道路" + (connected ? " · 已接入喷泉路网" : " · 还没有连到喷泉广场"));
                     ResetRoad();
                     continuousOn = true;
                     Debug.Log("[R5Road] confirm placed=" + placed + " cleared");
@@ -1395,18 +1434,11 @@ namespace MobileUIR5
             ER3Engine e = R5Data.Engine;
             if (e == null) return "";
             int w = fp.x, h = fp.y;
-            // 沿占地外缘检查是否有连通喷泉根节点的道路格
-            for (int x = cell.x - 1; x <= cell.x + w; x++)
-            {
-                for (int y = cell.y - 1; y <= cell.y + h; y++)
-                {
-                    bool edge = x == cell.x - 1 || x == cell.x + w || y == cell.y - 1 || y == cell.y + h;
-                    if (!edge) continue;
-                    if (x < 0 || y < 0 || x >= e.w || y >= e.h) continue;
-                    int i = y * e.w + x;
-                    if (e.inRoot != null && i < e.inRoot.Length && e.inRoot[i]) return "";
-                }
-            }
+            // 只认共享边的已连通道路格，斜角不算
+            for (int x = cell.x; x < cell.x + w; x++)
+                if (e.RoadRootAt(x, cell.y - 1) || e.RoadRootAt(x, cell.y + h)) return "";
+            for (int y = cell.y; y < cell.y + h; y++)
+                if (e.RoadRootAt(cell.x - 1, y) || e.RoadRootAt(cell.x + w, y)) return "";
             return "未接路网：建成后不会营业（仍可放置）";
         }
 
@@ -1439,10 +1471,16 @@ namespace MobileUIR5
                         ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, roadStart, roadAllValid, true, roadPath, roadInvalid, false);
                     }
                 }
-                else if (prevOverlayKey != "clear")
+                else
                 {
-                    prevOverlayKey = "clear";
-                    ui.overlay.ClearStatic();
+                    int rw = Mathf.Max(1, ui.bm.SelectedBuilding.width), rh = Mathf.Max(1, ui.bm.SelectedBuilding.height);
+                    ER3Engine eng = R5Data.Engine;
+                    string key = "rh" + rw + "x" + rh + "|" + (eng != null ? eng.buildings.Count : 0);
+                    if (key != prevOverlayKey)
+                    {
+                        prevOverlayKey = key;
+                        ui.overlay.ShowRoadHints(grid, rw, rh);
+                    }
                 }
             }
             else if (mode == Mode.Move && carrying && ui.bm != null && grid != null)

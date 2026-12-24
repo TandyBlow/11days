@@ -11,6 +11,8 @@ namespace MobileUIR5
         private readonly List<Color32> cols = new List<Color32>();
         private readonly List<int> tris = new List<int>();
 
+        public int VertexCount { get { return verts.Count; } }
+
         public void Clear()
         {
             verts.Clear();
@@ -83,6 +85,8 @@ namespace MobileUIR5
             if (pulseGroup != null)
                 pulseGroup.alpha = 0.68f + 0.32f * Mathf.Sin(Time.unscaledTime * 3.2f);
         }
+
+        public bool HasStatic { get { return staticMesh != null && staticMesh.VertexCount > 0; } }
 
         public void ClearStatic()
         {
@@ -214,6 +218,10 @@ namespace MobileUIR5
             Color gridLine = new Color(1f, 1f, 1f, 0.30f);
             Color gridFill = new Color(1f, 1f, 1f, 0.07f);
 
+            if (roadMode)
+            {
+                AddRoadHints(grid, w, h);
+            }
             if (roadMode && roadCells != null && roadCells.Count > 0)
             {
                 var seen = new HashSet<Vector2Int>();
@@ -295,6 +303,61 @@ namespace MobileUIR5
                     Vector2 side = edge * (19f * u);
                     staticMesh.AddTri(tip, baseCenter + side, baseCenter - side, R5Colors.GlyphBlue);
                     staticMesh.AddTri(tip, baseCenter - side, baseCenter + side, R5Colors.GlyphBlue);
+                }
+            }
+        }
+
+        public void ShowRoadHints(GridSystem grid, int w, int h)
+        {
+            staticMesh.Clear();
+            AddRoadHints(grid, w, h);
+        }
+
+        private void AddRoadHints(GridSystem grid, int w, int h)
+        {
+            if (grid == null) return;
+            float u = ui.Meta.u;
+            ER3Engine e = R5Data.Engine;
+            if (e != null) e.EnsureComputed();
+            Color hintFill = new Color(0.25f, 0.85f, 0.85f, 0.13f);
+            Color hintLine = new Color(0.25f, 0.85f, 0.85f, 0.35f);
+            w = Mathf.Max(1, w); h = Mathf.Max(1, h);
+            int x0 = FountainZone.CenterX - FountainZone.Radius - 2, x1 = FountainZone.CenterX + FountainZone.Radius + 1;
+            int y0 = FountainZone.CenterY - FountainZone.Radius - 2, y1 = FountainZone.CenterY + FountainZone.Radius + 1;
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    bool inside = true, touches = false;
+                    for (int dx = 0; dx < w && inside; dx++)
+                        for (int dy = 0; dy < h; dy++)
+                        {
+                            int cx = x + dx, cy = y + dy;
+                            if (FountainZone.IsPlazaCell(cx, cy)) { inside = false; break; }
+                            if (FountainZone.IsAdjacentToPlaza(cx, cy)) touches = true;
+                        }
+                    if (!inside || !touches) continue;
+                    bool ok = e != null ? e.CanPlace("road", x, y) : grid.CanBuildArea(x, y, w, h);
+                    if (!ok) continue;
+                    Vector2 a, b, c, d;
+                    if (!CellQuad(grid, x, y, w, h, out a, out b, out c, out d)) continue;
+                    staticMesh.AddQuad(a, b, c, d, hintFill);
+                    AddOutline(a, b, c, d, 2f * u, hintLine);
+                }
+            if (e != null && e.buildings != null)
+            {
+                foreach (ER3Building rb in e.buildings)
+                {
+                    if (!rb.is_road || rb.road_cells == null) continue;
+                    Color fill = rb.accessible ? new Color(0.30f, 0.85f, 0.65f, 0.07f) : new Color(1f, 0.44f, 0.35f, 0.22f);
+                    Color line = rb.accessible ? new Color(0.30f, 0.85f, 0.65f, 0.25f) : new Color(1f, 0.44f, 0.35f, 0.65f);
+                    foreach (int i in rb.road_cells)
+                    {
+                        int rx = i % e.w, ry = i / e.w;
+                        Vector2 a, b, c, d;
+                        if (!CellQuad(grid, rx, ry, 1, 1, out a, out b, out c, out d)) continue;
+                        staticMesh.AddQuad(a, b, c, d, fill);
+                        if (!rb.accessible) AddOutline(a, b, c, d, 2.5f * u, line);
+                    }
                 }
             }
         }

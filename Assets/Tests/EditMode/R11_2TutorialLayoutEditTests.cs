@@ -119,21 +119,27 @@ public class R11_2TutorialLayoutEditTests
     public void TutorialCopy_MatchesR11_1Controls_AndR3Names()
     {
         Assert.AreEqual("点一下「道路」卡片", PrologueTutorialCopy.Step1Objective);
-        Assert.AreEqual("我们先铺一段路吧！", PrologueTutorialCopy.Step1Board1);
+        Assert.AreEqual("先从喷泉广场旁边铺路吧！", PrologueTutorialCopy.Step1Board1);
         Assert.AreEqual("点一下「道路」卡片。", PrologueTutorialCopy.Step1Board2);
         Assert.IsFalse(PrologueTutorialCopy.Step1Board2.Contains("右边"), "卡片在左侧，不应再说右边");
         Assert.IsFalse(PrologueTutorialCopy.Step1Objective.Contains("右边"));
         StringAssert.Contains("右下角的建造", PrologueTutorialCopy.Step0Board1);
         StringAssert.Contains("「道路」", PrologueTutorialCopy.Step0Board2);
-        StringAssert.Contains("按住拖动", PrologueTutorialCopy.Step2ObjectivePick);
-        StringAssert.Contains("确认按钮", PrologueTutorialCopy.Step2ObjectivePick);
-        StringAssert.Contains("可连续铺路", PrologueTutorialCopy.Step2ObjectiveConfirm);
-        StringAssert.Contains("取消按钮", PrologueTutorialCopy.Step3Objective);
-        StringAssert.Contains("连续铺路", PrologueTutorialCopy.Step3Objective);
+        StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectivePick);
+        StringAssert.Contains("亮起来", PrologueTutorialCopy.Step2ObjectivePick);
+        StringAssert.Contains("确认按钮", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        StringAssert.Contains("没有连到喷泉广场", PrologueTutorialCopy.Step2Isolated);
+        StringAssert.Contains("取消", PrologueTutorialCopy.Step3Objective);
+        StringAssert.Contains("喷泉路网", PrologueTutorialCopy.Step3Objective);
         StringAssert.Contains("海滨渔屋", PrologueTutorialCopy.Step4NeedHouse);
         StringAssert.Contains("「住宅」", PrologueTutorialCopy.Step4NeedHouse);
+        StringAssert.Contains("海滨渔屋", PrologueTutorialCopy.Step4NeedHouseMenu);
+        StringAssert.Contains("「住宅」", PrologueTutorialCopy.Step4NeedHouseMenu);
         StringAssert.Contains("路边摊", PrologueTutorialCopy.Step4NeedShop);
         StringAssert.Contains("「商业」", PrologueTutorialCopy.Step4NeedShop);
+        StringAssert.Contains("路边摊", PrologueTutorialCopy.Step4NeedShopMenu);
+        StringAssert.Contains("「商业」", PrologueTutorialCopy.Step4NeedShopMenu);
         Assert.IsFalse(PrologueTutorialCopy.Step4NeedHouse.Contains("港口小屋"), "旧建筑名应移除");
 
         string[] all =
@@ -141,8 +147,10 @@ public class R11_2TutorialLayoutEditTests
             PrologueTutorialCopy.Step0Objective, PrologueTutorialCopy.Step0Board1, PrologueTutorialCopy.Step0Board2,
             PrologueTutorialCopy.Step0RetryBoard1, PrologueTutorialCopy.Step0RetryBoard2,
             PrologueTutorialCopy.Step1Objective, PrologueTutorialCopy.Step1Board1, PrologueTutorialCopy.Step1Board2,
-            PrologueTutorialCopy.Step2ObjectivePick, PrologueTutorialCopy.Step2ObjectiveConfirm,
-            PrologueTutorialCopy.Step3Objective, PrologueTutorialCopy.Step4NeedHouse, PrologueTutorialCopy.Step4NeedShop,
+            PrologueTutorialCopy.Step2ObjectivePick, PrologueTutorialCopy.Step2ObjectiveConfirm, PrologueTutorialCopy.Step2Isolated,
+            PrologueTutorialCopy.Step3Objective, PrologueTutorialCopy.Step4NeedRoad,
+            PrologueTutorialCopy.Step4NeedHouse, PrologueTutorialCopy.Step4NeedHouseMenu,
+            PrologueTutorialCopy.Step4NeedShop, PrologueTutorialCopy.Step4NeedShopMenu,
             PrologueTutorialCopy.Step4AllSet,
         };
         foreach (string s in all)

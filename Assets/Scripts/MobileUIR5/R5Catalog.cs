@@ -763,6 +763,13 @@ namespace MobileUIR5
             return null;
         }
 
+        public RectTransform TabRect(string cat)
+        {
+            for (int i = 0; i < tabs.Count; i++)
+                if (tabs[i] != null && tabs[i].cat == cat) return tabs[i].root;
+            return null;
+        }
+
         public RectTransform RoadCardRect()
         {
             for (int i = 0; i < cards.Count; i++)

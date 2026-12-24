@@ -366,7 +366,7 @@ namespace EconomyR3
                 foreach (var b in buildings) if (b.bid == bid && b.uid != ignore_uid) n++;
                 if (n >= d.limit) return false;
             }
-            if (bid != "fountain" && FountainZone.HitsInterior(x, y, bw, bh)) return false;
+            if (bid != "fountain" && FountainZone.HitsPlaza(x, y, bw, bh)) return false;
             int water_n = 0, land_n = 0, shallow_n = 0;
             for (int yy = y; yy < y + bh; yy++)
             {
@@ -690,22 +690,16 @@ namespace EconomyR3
             }
             else if (fountain != null)
             {
-                var f = fountain;
-                var seeds = new List<int>();
-                for (int xx = f.x; xx < f.x + f.w; xx++)
-                {
-                    if (f.y - 1 >= 0 && road_at[(f.y - 1) * W + xx] >= 0) seeds.Add((f.y - 1) * W + xx);
-                    if (f.y + f.h < H && road_at[(f.y + f.h) * W + xx] >= 0) seeds.Add((f.y + f.h) * W + xx);
-                }
-                for (int yy = f.y; yy < f.y + f.h; yy++)
-                {
-                    if (f.x - 1 >= 0 && road_at[yy * W + f.x - 1] >= 0) seeds.Add(yy * W + f.x - 1);
-                    if (f.x + f.w < W && road_at[yy * W + f.x + f.w] >= 0) seeds.Add(yy * W + f.x + f.w);
-                }
                 var q = new Queue<int>();
-                foreach (int i in seeds)
+                for (int i = 0; i < road_at.Length; i++)
                 {
-                    if (!root[i]) { root[i] = true; q.Enqueue(i); }
+                    if (road_at[i] < 0) continue;
+                    int x = i % W, y = i / W;
+                    if (FountainZone.IsPlazaCell(x, y) || FountainZone.IsAdjacentToPlaza(x, y))
+                    {
+                        root[i] = true;
+                        q.Enqueue(i);
+                    }
                 }
                 while (q.Count > 0)
                 {
@@ -766,6 +760,13 @@ namespace EconomyR3
             adj_road = adj_all;
         }
 
+        public bool RoadRootAt(int x, int y)
+        {
+            if (x < 0 || y < 0 || x >= w || y >= h) return false;
+            int i = y * w + x;
+            return road_at[i] >= 0 && inRoot != null && inRoot[i];
+        }
+
         bool RoadAdjLive(ER3Building b)
         {
             int W = w;
@@ -809,38 +810,7 @@ namespace EconomyR3
             if (shops.Count > 0)
             {
                 int W = w, H = h;
-                var hub = new HashSet<int>();
-                var f = fountain;
-                if (f != null)
-                {
-                    for (int xx = f.x; xx < f.x + f.w; xx++)
-                    {
-                        if (f.y - 1 >= 0)
-                        {
-                            int i = (f.y - 1) * W + xx;
-                            if (road_at[i] >= 0 && inRoot[i]) hub.Add(i);
-                        }
-                        if (f.y + f.h < H)
-                        {
-                            int i = (f.y + f.h) * W + xx;
-                            if (road_at[i] >= 0 && inRoot[i]) hub.Add(i);
-                        }
-                    }
-                    for (int yy = f.y; yy < f.y + f.h; yy++)
-                    {
-                        if (f.x - 1 >= 0)
-                        {
-                            int i = yy * W + f.x - 1;
-                            if (road_at[i] >= 0 && inRoot[i]) hub.Add(i);
-                        }
-                        if (f.x + f.w < W)
-                        {
-                            int i = yy * W + f.x + f.w;
-                            if (road_at[i] >= 0 && inRoot[i]) hub.Add(i);
-                        }
-                    }
-                }
-                const int hub_jump = 8;
+                bool walkPlaza = rules.require_fountain_root && fountain != null;
                 var shop_maps = new List<(int uid, double sdist, int[] dist)>();
                 int n = W * H;
                 foreach (var s in shops)
@@ -864,35 +834,27 @@ namespace EconomyR3
                             bl.RemoveAt(bl.Count - 1);
                             if (dist[i] != di) continue;
                             int nd = di + 1;
-                            if (hub.Contains(i) && di + hub_jump <= limit)
-                            {
-                                int ndh = di + hub_jump;
-                                foreach (int hc in hub)
-                                {
-                                    if (ndh < dist[hc]) { dist[hc] = ndh; buckets[ndh].Add(hc); }
-                                }
-                            }
                             if (nd > limit) continue;
                             int x = i % W, y = i / W;
                             if (x > 0)
                             {
                                 int j = i - 1;
-                                if (inRoot[j] && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
+                                if ((inRoot[j] || (walkPlaza && FountainZone.IsPlazaCell(x - 1, y))) && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
                             }
                             if (x + 1 < W)
                             {
                                 int j = i + 1;
-                                if (inRoot[j] && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
+                                if ((inRoot[j] || (walkPlaza && FountainZone.IsPlazaCell(x + 1, y))) && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
                             }
                             if (y > 0)
                             {
                                 int j = i - W;
-                                if (inRoot[j] && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
+                                if ((inRoot[j] || (walkPlaza && FountainZone.IsPlazaCell(x, y - 1))) && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
                             }
                             if (y + 1 < H)
                             {
                                 int j = i + W;
-                                if (inRoot[j] && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
+                                if ((inRoot[j] || (walkPlaza && FountainZone.IsPlazaCell(x, y + 1))) && nd < dist[j]) { dist[j] = nd; buckets[nd].Add(j); }
                             }
                         }
                     }

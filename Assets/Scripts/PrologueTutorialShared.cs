@@ -11,17 +11,22 @@ public static class PrologueTutorialCopy
     public const string Step0RetryBoard1 = "还没铺路呢";
     public const string Step0RetryBoard2 = "再点一次建造按钮吧";
     public const string Step1Objective = "点一下「道路」卡片";
-    public const string Step1Board1 = "我们先铺一段路吧！";
+    public const string Step1Board1 = "先从喷泉广场旁边铺路吧！";
     public const string Step1Board2 = "点一下「道路」卡片。";
-    public const string Step2ObjectivePick = "点地面选起点（按住拖动铺一段），再点下方确认按钮铺路（绿色可铺）";
-    public const string Step2ObjectiveConfirm = "点下方的确认按钮铺路（可连续铺路）";
+    public const string Step2ObjectivePick = "先从喷泉广场旁边铺一段路吧！沿着亮起来的地方开始铺路";
+    public const string Step2ObjectiveConfirm = "点下方确认按钮铺路（要连到喷泉广场）";
+    public const string Step2Isolated = "这段路还没有连到喷泉广场，沿广场边亮起来的位置再铺一段吧";
     public const string Step2LegacyPick = "在地面上点一下选点，再点确认按钮铺路（绿色格子可铺）";
     public const string Step2LegacyConfirm = "再点一下相同位置确认铺路（可连续铺路）";
-    public const string Step3Objective = "路铺好了！点下方的取消按钮结束连续铺路";
-    public const string Step3LegacyObjective = "路铺好了！再点右下角的取消按钮结束连续铺路";
-    public const string Step4NeedHouse = "路铺好了！点右下角建造按钮，从「住宅」选海滨渔屋建在路边";
+    public const string Step3Objective = "已接入喷泉路网！继续铺路或点下方取消结束";
+    public const string Step3LegacyObjective = "已接入喷泉路网！再点右下角的取消按钮结束连续铺路";
+    public const string Step4NeedRoad = "道路还没连到喷泉广场，先沿广场边把路接上";
+    public const string Step4NeedHouseMenu = "菜单已打开：点「住宅」选海滨渔屋，建在路边";
+    public const string Step4WaitHouse = "海滨渔屋建造中，稍等片刻就会有人入住";
+    public const string Step4NeedHouse = "路通了！点右下角建造按钮，从「住宅」选海滨渔屋建在路边";
+    public const string Step4NeedShopMenu = "有住宅了：点「商业」选路边摊，让货物变成现金";
     public const string Step4NeedShop = "有住宅了！再点建造按钮，从「商业」选路边摊，让货物变成现金";
-    public const string Step4AllSet = "路铺好了！住宅和商铺会自动产生收入，稍等片刻";
+    public const string Step4AllSet = "住宅和商铺都在营业啦，稍等片刻就有第一笔收入";
 }
 
 public static class PrologueDockLayout

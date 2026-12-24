@@ -473,7 +473,7 @@ namespace EconomyR3
             if (def == null) return "未知建筑";
             ER3Engine.Footprint(def, rot, out int bw, out int bh);
             if (x < 0 || y < 0 || x + bw > engine.w || y + bh > engine.h) return "超出地图范围";
-            if (bid != "fountain" && FountainZone.HitsInterior(x, y, bw, bh)) return FountainZone.DenyReason;
+            if (bid != "fountain" && FountainZone.HitsPlaza(x, y, bw, bh)) return FountainZone.DenyReason;
             if (def.limit > 0)
             {
                 int n = 0;
@@ -680,6 +680,7 @@ namespace EconomyR3
                 var engState = J.Obj(root, "engine");
                 if (engState == null) throw new FormatException("engine state missing");
                 engine = ER3Engine.FromState(engState, config, map);
+                BackupIfLegacyPlazaOccupied(engine);
                 data.isNewGamePlus = engine.ng;
                 var skinObj = J.Obj(root, "r6_skins");
                 if (skinObj != null)
@@ -723,6 +724,29 @@ namespace EconomyR3
                 restoringSave = false;
                 return false;
             }
+        }
+
+        // 旧存档广场内已有建筑/道路保留不动，首次加载前备份原始存档文件
+        private void BackupIfLegacyPlazaOccupied(ER3Engine eng)
+        {
+            if (eng == null) return;
+            int n = 0;
+            foreach (var b in eng.buildings)
+            {
+                if (b.bid == "fountain") continue;
+                if (FountainZone.HitsPlaza(b.x, b.y, b.w, b.h)) n++;
+            }
+            if (n == 0) return;
+            string path = SaveManager.GetSaveFilePath();
+            if (!File.Exists(path)) return;
+            string dir = Path.GetDirectoryName(path);
+            string backup = Path.Combine(dir, Path.GetFileNameWithoutExtension(path) + ".r11_2_plaza_backup.json");
+            try
+            {
+                if (!File.Exists(backup)) File.Copy(path, backup, false);
+                Debug.LogWarning("[R3] legacy plaza occupants kept=" + n + " backup=" + Path.GetFileName(backup));
+            }
+            catch (Exception e) { Debug.LogError("[R3] plaza backup failed: " + e.Message); }
         }
 
         public void RestoreWorld()

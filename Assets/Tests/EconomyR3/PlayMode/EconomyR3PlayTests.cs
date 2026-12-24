@@ -183,11 +183,11 @@ public class EconomyR3PlayTests
         Time.timeScale = 0f;
         yield return null;
         WarmRoadMaterial();
-        foreach (int ax in new[] { 26, 28, 30, 32, 34, 36 })
-            Assert.IsTrue(RealPlace(Data("road"), ax, 50), "road place failed x=" + ax);
-        Assert.IsTrue(RealPlace(Data("harbor_hut"), 36, 46), "harbor place failed");
-        Assert.IsTrue(RealPlace(Data("stall"), 32, 48), "stall place failed");
-        Assert.IsTrue(RealPlace(Data("farm"), 24, 60), "farm place failed");
+        foreach (int ax in new[] { 9, 11, 13, 15, 17, 19 })
+            Assert.IsTrue(RealPlace(Data("road"), ax, 54), "road place failed x=" + ax);
+        Assert.IsTrue(RealPlace(Data("harbor_hut"), 15, 50), "harbor place failed");
+        Assert.IsTrue(RealPlace(Data("stall"), 19, 56), "stall place failed");
+        Assert.IsTrue(RealPlace(Data("farm"), 10, 60), "farm place failed");
         Assert.AreEqual(10, rt.engine.buildings.Count, "fountain + 6 roads + 3 buildings");
         var harbor = rt.engine.buildings.First(b => b.bid == "harbor_hut");
         var stall = rt.engine.buildings.First(b => b.bid == "stall");
@@ -303,8 +303,8 @@ public class EconomyR3PlayTests
         Time.timeScale = 0f;
         yield return null;
         WarmRoadMaterial();
-        Assert.IsTrue(RealPlace(Data("road"), 26, 50));
-        Assert.IsTrue(RealPlace(Data("harbor_hut"), 36, 46));
+        Assert.IsTrue(RealPlace(Data("road"), 19, 54));
+        Assert.IsTrue(RealPlace(Data("harbor_hut"), 15, 50));
         rt.AdvanceRealtime(10.0);
         int t0 = rt.engine.t;
         double f0 = rt.engine.funds, s0 = rt.engine.stock;

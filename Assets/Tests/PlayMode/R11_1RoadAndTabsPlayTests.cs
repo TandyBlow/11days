@@ -205,9 +205,9 @@ public class R11_1RoadAndTabsPlayTests
 
         // 动态找合法格：A=(ax,ay)、B=(ax+6,ay)、C=(ax+6,ay+6)、L=(ax+10,ay)
         int ax = -1, ay = -1;
-        for (int y = 52; y >= 38 && ax < 0; y--)
+        for (int y = ui.Grid.height - 12; y >= 8 && ax < 0; y--)
         {
-            for (int x = 24; x <= 44; x++)
+            for (int x = 6; x <= ui.Grid.width - 18; x++)
             {
                 bool ok = RoadCellLegal(ui, road, x, y) && RoadCellLegal(ui, road, x + 6, y)
                     && RoadCellLegal(ui, road, x + 10, y) && RoadCellLegal(ui, road, x + 6, y + 6);
@@ -547,9 +547,11 @@ public class R11_1RoadAndTabsPlayTests
         double unit = R5Data.UnitCost(road);
 
         int ax = -1, ay = -1;
-        for (int y = 52; y >= 40 && ax < 0; y--)
+        Vector2 centerScr = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        float bestD = float.MaxValue;
+        for (int y = ui.Grid.height - 12; y >= 8; y--)
         {
-            for (int x = 26; x <= 42; x++)
+            for (int x = 6; x <= ui.Grid.width - 8; x++)
             {
                 if (!RoadCellLegal(ui, road, x, y)) continue;
                 bool ok = true;
@@ -558,7 +560,13 @@ public class R11_1RoadAndTabsPlayTests
                     int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
                     if (!RoadCellLegal(ui, road, nx, ny)) ok = false;
                 }
-                if (ok && OnClearScreen(ScreenAtCell(x, y)) && !ui.touch.IsOverUi(ScreenAtCell(x, y))) { ax = x; ay = y; break; }
+                if (!ok) continue;
+                Vector2 sc = ScreenAtCell(x, y);
+                if (sc.x < 0.32f * Screen.width || sc.x > 0.68f * Screen.width) continue;
+                if (sc.y < 0.32f * Screen.height || sc.y > 0.68f * Screen.height) continue;
+                if (ui.touch.IsOverUi(sc)) continue;
+                float d = Vector2.Distance(sc, centerScr);
+                if (d < bestD) { bestD = d; ax = x; ay = y; }
             }
         }
         Assert.IsTrue(ax >= 0, "找不到测试用合法格");
