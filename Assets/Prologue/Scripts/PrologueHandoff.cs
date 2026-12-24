@@ -583,7 +583,7 @@ public class PrologueHandoff : MonoBehaviour
                 }
                 break;
             case 2:
-                if (R5MobileUI.Instance != null) SetObjective("在地面上点一下选出起点，再点确认按钮铺路（绿色格子可铺）");
+                if (R5MobileUI.Instance != null) SetObjective("在地面上点一下选出起点，再点下方的确认按钮铺路（绿色格子可铺）");
                 else SetObjective("在地面上点一下放下路，再点一下确认（绿色格子可铺）");
                 HudDirector.SetObjectiveHidden(false);
                 if (rig != null)
@@ -605,7 +605,7 @@ public class PrologueHandoff : MonoBehaviour
                     R5MobileUI r5 = R5MobileUI.Instance;
                     if (r5 != null)
                     {
-                        SetObjective("路铺好了！点地图上的取消按钮结束连续铺路");
+                        SetObjective("路铺好了！点下方的取消按钮结束连续铺路");
                         RectTransform cancel = r5.placement != null ? r5.placement.CancelRect : null;
                         if (cancel != null && host != null)
                         {
@@ -737,8 +737,8 @@ public class PrologueHandoff : MonoBehaviour
                 {
                     bool hasStart = r5.placement != null && r5.placement.RoadPathCount > 0;
                     SetObjective(hasStart
-                        ? "点地图上的确认按钮铺路（可连续铺路）"
-                        : "在地面上点一下选出起点，再点确认按钮铺路（绿色格子可铺）");
+                        ? "点下方的确认按钮铺路（可连续铺路）"
+                        : "在地面上点一下选出起点，再点下方的确认按钮铺路（绿色格子可铺）");
                 }
                 else
                 {

@@ -44,7 +44,21 @@ namespace MobileUIR5
         private RectTransform cancelRt, confirmRt;
         private CanvasGroup cancelGroup, confirmGroup;
         private Button cancelBtn, confirmBtn;
+        private RectTransform cancelImgRt, confirmImgRt;
         private bool confirmInteractable;
+
+        // road bottom action bar
+        private RectTransform roadBarRt;
+        private Image roadBarBg;
+        private RectTransform roadLenIconRt, roadCostIconRt;
+        private TextMeshProUGUI roadLenText, roadCostText, roadReasonText, roadTipText, roadHintText;
+        private float roadBarBottom;
+        private const float RoadBarW = 860f;
+        private const float RoadBarH = 116f;
+        private const float RoadBarBtnVis = 104f;
+        private const float RoadBarBtnHit = 112f;
+        private const float RoadBarPadR = 68f;
+        private const float RoadBarPadL = 94f;
 
         // modal
         private RectTransform modalRt;
@@ -101,8 +115,8 @@ namespace MobileUIR5
         public string LabelText { get { return labelTextCache; } }
         public string ReasonText { get { return reasonCache; } }
         public bool ConfirmInteractable { get { return confirmInteractable; } }
-        public bool ConfirmVisible { get { return confirmRt != null && confirmRt.gameObject.activeSelf; } }
-        public bool CancelVisible { get { return cancelRt != null && cancelRt.gameObject.activeSelf; } }
+        public bool ConfirmVisible { get { return confirmRt != null && confirmRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
+        public bool CancelVisible { get { return cancelRt != null && cancelRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
         public int RoadPathCount { get { return roadPath.Count; } }
         public bool RoadHasStart { get { return roadHasStart; } }
         public bool RoadDragging { get { return roadDragging; } }
@@ -188,11 +202,14 @@ namespace MobileUIR5
             reasonText.fontSizeMax = 26f * u;
             reasonRt.gameObject.SetActive(false);
 
+            // road bottom action bar
+            BuildRoadBar(m);
+
             // cancel / confirm circles
-            cancelRt = MakeActionCircle("Cancel", "cancel", ActionCirclePx, () => OnCancelClick());
+            cancelRt = MakeActionCircle("Cancel", "cancel", ActionCirclePx, () => OnCancelClick(), out cancelImgRt);
             cancelGroup = cancelRt.GetComponent<CanvasGroup>();
             cancelBtn = cancelRt.GetComponent<Button>();
-            confirmRt = MakeActionCircle("Confirm", "confirm", ActionCirclePx, () => OnConfirmClick());
+            confirmRt = MakeActionCircle("Confirm", "confirm", ActionCirclePx, () => OnConfirmClick(), out confirmImgRt);
             confirmGroup = confirmRt.GetComponent<CanvasGroup>();
             confirmBtn = confirmRt.GetComponent<Button>();
 
@@ -236,7 +253,7 @@ namespace MobileUIR5
             return c;
         }
 
-        private RectTransform MakeActionCircle(string name, string spriteName, float visualPx, System.Action onClick)
+        private RectTransform MakeActionCircle(string name, string spriteName, float visualPx, System.Action onClick, out RectTransform imgRt)
         {
             RectTransform hitRt = R5UiKit.Rect(root, name);
             // 热区与可见圆一致，避免遮住正在编辑的起点格与相邻格
@@ -244,7 +261,7 @@ namespace MobileUIR5
             hitRt.sizeDelta = new Vector2(hit, hit);
             Button b = R5UiKit.MakeButton(hitRt, onClick, "ui_click", 0.6f);
             RectTransform vis = R5UiKit.Stretch(hitRt, "Visual");
-            RectTransform imgRt = R5UiKit.Rect(vis, "Image");
+            imgRt = R5UiKit.Rect(vis, "Image");
             imgRt.sizeDelta = new Vector2(visualPx * u, visualPx * u);
             Image img = R5UiKit.AddImage(imgRt, R5Sprites.Get(spriteName), Color.white, false);
             img.preserveAspect = true;
@@ -255,6 +272,118 @@ namespace MobileUIR5
             R5UiKit.Group(hitRt).blocksRaycasts = true;
             hitRt.gameObject.SetActive(false);
             return hitRt;
+        }
+
+        private void BuildRoadBar(R5Metrics m)
+        {
+            roadBarBottom = Mathf.Max(0.022f * m.H, 18f * u);
+            roadBarRt = R5UiKit.Rect(root, "RoadBar");
+            R5UiKit.Place(roadBarRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, roadBarBottom, RoadBarW * u, RoadBarH * u);
+            // 纸面背景同时拦截点击，避免点操作栏落到下方网格
+            roadBarBg = R5UiKit.Sliced(roadBarRt, "placement", 0.8f * u, Color.white, true);
+            float contentW = (RoadBarW - RoadBarPadR - RoadBarBtnHit * 2f - 6f - 16f - RoadBarPadL) * u;
+
+            roadHintText = R5UiKit.Text(roadBarRt, "Hint", "点地面选起点，或按住拖动铺一段", 26f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            roadHintText.enableWordWrapping = false;
+            roadHintText.enableAutoSizing = true;
+            roadHintText.fontSizeMin = 20f * u;
+            roadHintText.fontSizeMax = 26f * u;
+            R5UiKit.Place(roadHintText.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, RoadBarPadL * u, 58f * u, contentW, 40f * u);
+
+            roadLenIconRt = R5UiKit.Rect(roadBarRt, "LenIcon");
+            R5UiKit.AddImage(roadLenIconRt, R5Glyphs.DiamondGrid(), R5Colors.DeepInk, false);
+            roadLenText = R5UiKit.Text(roadBarRt, "Len", "", 28f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
+            roadLenText.enableWordWrapping = false;
+
+            roadCostIconRt = R5UiKit.Rect(roadBarRt, "CostIcon");
+            Image coin = R5UiKit.IconNamed(roadCostIconRt, "coins", 32f * u, null);
+            coin.preserveAspect = true;
+            roadCostText = R5UiKit.Text(roadBarRt, "Cost", "", 28f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
+            roadCostText.enableWordWrapping = false;
+
+            roadTipText = R5UiKit.Text(roadBarRt, "Tip", "拖两端可调整，点其它格重选起点", 22f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            roadTipText.enableWordWrapping = false;
+            R5UiKit.Place(roadTipText.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, RoadBarPadL * u, 36f * u, contentW, 32f * u);
+
+            roadReasonText = R5UiKit.Text(roadBarRt, "Reason", "", 24f * u, R5Colors.Coral, TextAlignmentOptions.Left, false, true);
+            roadReasonText.enableWordWrapping = false;
+            roadReasonText.enableAutoSizing = true;
+            roadReasonText.fontSizeMin = 17f * u;
+            roadReasonText.fontSizeMax = 24f * u;
+            R5UiKit.Place(roadReasonText.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, RoadBarPadL * u, 36f * u, contentW, 32f * u);
+
+            roadBarRt.gameObject.SetActive(false);
+        }
+
+        private Vector2 RoadBarConfirmCenter()
+        {
+            float barLeft = (ui.Meta.W - RoadBarW * u) * 0.5f;
+            return new Vector2(barLeft + (RoadBarW - RoadBarPadR - RoadBarBtnHit * 0.5f) * u, roadBarBottom + 58f * u);
+        }
+
+        private Vector2 RoadBarCancelCenter()
+        {
+            Vector2 c = RoadBarConfirmCenter();
+            c.x -= (RoadBarBtnHit + 6f) * u;
+            return c;
+        }
+
+        public RectTransform RoadBarRect { get { return roadBarRt; } }
+
+        public bool RoadBarVisible { get { return roadBarRt != null && roadBarRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
+
+        public RectTransform CancelVisualRect { get { return cancelImgRt; } }
+        public RectTransform ConfirmVisualRect { get { return confirmImgRt; } }
+
+        private static void SetActiveSafe(GameObject go, bool on)
+        {
+            if (go != null && go.activeSelf != on) go.SetActive(on);
+        }
+
+        private void RefreshRoadBar()
+        {
+            if (roadBarRt == null) return;
+            bool has = roadHasStart && roadPath.Count > 0;
+            bool invalid = has && (!roadAllValid || roadAffordable < roadPath.Count);
+            string reason = invalid ? (roadReason ?? "") : "";
+            SetActiveSafe(roadHintText.gameObject, !has);
+            SetActiveSafe(roadLenIconRt.gameObject, has);
+            SetActiveSafe(roadLenText.gameObject, has);
+            SetActiveSafe(roadCostIconRt.gameObject, has);
+            SetActiveSafe(roadCostText.gameObject, has);
+            SetActiveSafe(roadTipText.gameObject, has && !invalid);
+            SetActiveSafe(roadReasonText.gameObject, has && invalid);
+            if (!has)
+            {
+                labelTextCache = "";
+                reasonCache = "";
+                return;
+            }
+            float cy = 74f * u;
+            float x = RoadBarPadL * u;
+            string lenStr = "长度 " + roadPath.Count + " 格";
+            if (roadLenText.text != lenStr) roadLenText.text = lenStr;
+            R5UiKit.Place(roadLenIconRt, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, cy, 26f * u, 26f * u);
+            x += 32f * u;
+            float lenW = roadLenText.GetPreferredValues(lenStr).x + 4f * u;
+            R5UiKit.Place(roadLenText.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, cy, lenW, 40f * u);
+            x += lenW + 26f * u;
+            string costStr = "总费用 " + R5Fmt.Num(RoadPrice);
+            if (roadCostText.text != costStr) roadCostText.text = costStr;
+            float coinW = roadCostIconRt.sizeDelta.x;
+            R5UiKit.Place(roadCostIconRt, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, cy, coinW, 32f * u);
+            x += coinW + 4f * u;
+            float costW = roadCostText.GetPreferredValues(costStr).x + 4f * u;
+            R5UiKit.Place(roadCostText.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, cy, costW, 40f * u);
+            roadCostText.color = invalid ? R5Colors.Coral : R5Colors.DeepInk;
+            if (roadReasonText.gameObject.activeSelf && roadReasonText.text != reason)
+            {
+                roadReasonText.text = string.IsNullOrEmpty(reason) ? "无法铺路" : reason;
+            }
+            float pulse = reasonPulse > 0f ? 1f + 0.06f * Mathf.Sin((0.3f - reasonPulse) / 0.3f * Mathf.PI * 3f) : 1f;
+            roadReasonText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+            labelTextCache = "道路 " + R5Fmt.Num(RoadPrice) + " " + roadPath.Count + " 格";
+            reasonCache = invalid ? reason : "";
         }
 
         // ============ router entry points
@@ -929,8 +1058,7 @@ namespace MobileUIR5
             {
                 RemainingAffordable = 0;
                 chipContinuous.active = true;
-                chipContinuous.label.text = !roadHasStart ? "点地面选起点，或按住拖动铺一段"
-                    : (roadPath.Count <= 1 ? "点地面可重选起点，或按住拖动铺一段" : "拖两端调整，点其它格重选起点，点 ✓ 铺路");
+                chipContinuous.label.text = "道路";
                 chipContinuous.bg.color = R5Colors.Teal;
                 chipContinuous.label.color = Color.white;
                 chipExit.active = true;
@@ -988,37 +1116,44 @@ namespace MobileUIR5
 
         private void RefreshActionButtons(float dt)
         {
+            bool roadModeNow = mode == Mode.Road;
+            if (roadBarRt != null && roadBarRt.gameObject.activeSelf != roadModeNow)
+                roadBarRt.gameObject.SetActive(roadModeNow);
+            if (roadModeNow)
+            {
+                // 道路模式：确认/取消固定在屏幕底部操作栏，不再跟随起点格
+                RefreshRoadBar();
+                bool has = roadHasStart && roadPath.Count > 0;
+                confirmInteractable = has && !roadDragging && roadAllValid && roadAffordable >= roadPath.Count;
+                float barHit = RoadBarBtnHit * u, barVis = RoadBarBtnVis * u;
+                PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, RoadBarConfirmCenter(), barHit, barVis, confirmInteractable);
+                PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, RoadBarCancelCenter(), barHit, barVis, true);
+                return;
+            }
+
             bool showButtons = false;
             Vector2 anchorLocal = Vector2.zero;
             bool hasAnchor = false;
             bool showConfirm = true;
             confirmInteractable = false;
 
-            if (mode == Mode.Place || mode == Mode.Road)
+            if (mode == Mode.Place)
             {
                 GridSystem grid = ui.Grid;
                 BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
-                bool hasCell = mode == Mode.Road ? roadHasStart : (ui.bm != null && ui.bm.HasPreview);
+                bool hasCell = ui.bm != null && ui.bm.HasPreview;
                 if (grid != null && data != null && hasCell)
                 {
-                    Vector2Int cell = mode == Mode.Road ? roadStart : ui.bm.PreviewCell;
-                    Vector2Int fp = mode == Mode.Road ? new Vector2Int(data.width, data.height) : ui.bm.PreviewFootprint;
+                    Vector2Int cell = ui.bm.PreviewCell;
+                    Vector2Int fp = ui.bm.PreviewFootprint;
                     if (FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, false, out anchorLocal))
                     {
                         hasAnchor = true;
                         showButtons = true;
                     }
                 }
-                if (mode == Mode.Place)
-                {
-                    showConfirm = !draggingFinger;
-                    confirmInteractable = ui.bm != null && ui.bm.PreviewCanBuild;
-                }
-                else
-                {
-                    showConfirm = !roadDragging && roadHasStart && roadPath.Count > 0;
-                    confirmInteractable = roadHasStart && roadPath.Count > 0 && roadAllValid && roadAffordable >= roadPath.Count;
-                }
+                showConfirm = !draggingFinger;
+                confirmInteractable = ui.bm != null && ui.bm.PreviewCanBuild;
             }
             else if (mode == Mode.Move)
             {
@@ -1046,12 +1181,11 @@ namespace MobileUIR5
             }
             float hit = ActionCirclePx * u;
             float offset = 90f * u;
-            CancelFollow(cancelRt, cancelGroup, anchorLocal + new Vector2(-offset, -offset * 0.72f), hit, true, true);
+            PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, anchorLocal + new Vector2(-offset, -offset * 0.72f), hit, hit, true);
             if (showConfirm)
             {
                 bool on = confirmInteractable;
-                ConfirmFollow(confirmRt, confirmGroup, anchorLocal + new Vector2(offset, -offset * 0.72f), hit, on);
-                if (!confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(true);
+                PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, anchorLocal + new Vector2(offset, -offset * 0.72f), hit, hit, on);
             }
             else if (confirmRt.gameObject.activeSelf)
             {
@@ -1059,20 +1193,13 @@ namespace MobileUIR5
             }
         }
 
-        private void CancelFollow(RectTransform rt, CanvasGroup cg, Vector2 local, float hit, bool visible, bool interactable)
+        private void PlaceActionCircle(RectTransform rt, CanvasGroup cg, RectTransform imgRt, Vector2 local, float hit, float vis, bool enabled)
         {
             if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
             Vector2 p = ClampToBounds(local, hit);
             R5UiKit.Place(rt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, p.x - hit * 0.5f, p.y - hit * 0.5f, hit, hit);
-            cg.alpha = 1f;
-            cg.blocksRaycasts = true;
-        }
-
-        private void ConfirmFollow(RectTransform rt, CanvasGroup cg, Vector2 local, float hit, bool valid)
-        {
-            Vector2 p = ClampToBounds(local, hit);
-            R5UiKit.Place(rt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, p.x - hit * 0.5f, p.y - hit * 0.5f, hit, hit);
-            cg.alpha = valid ? 1f : 0.5f;
+            if (imgRt != null) imgRt.sizeDelta = new Vector2(vis, vis);
+            cg.alpha = enabled ? 1f : 0.5f;
             cg.blocksRaycasts = true;
         }
 
@@ -1152,28 +1279,12 @@ namespace MobileUIR5
                     }
                 }
             }
-            else if (mode == Mode.Road && ui.bm != null && ui.bm.SelectedBuilding != null)
+            else if (mode == Mode.Road)
             {
-                BuildingData data = ui.bm.SelectedBuilding;
-                var grid = ui.Grid;
-                if (grid != null && roadHasStart && roadPath.Count > 0)
-                {
-                    Vector2Int c0 = roadPath[0];
-                    Vector2Int c1 = roadPath[roadPath.Count - 1];
-                    Vector2 a, b;
-                    if (FootprintAnchor(grid, c0.x, c0.y, data.width, data.height, true, out a) && FootprintAnchor(grid, c1.x, c1.y, data.width, data.height, true, out b))
-                    {
-                        anchorTop = new Vector2((a.x + b.x) * 0.5f, Mathf.Max(a.y, b.y));
-                        hasTop = true;
-                        showLabel = true;
-                        name = "道路";
-                        cost = R5Fmt.Num(RoadPrice);
-                        size = roadPath.Count + " 格";
-                        invalid = !roadAllValid;
-                        reason = invalid ? roadReason : "";
-                        if (invalid) costColor = R5Colors.Coral;
-                    }
-                }
+                // 道路信息与无效原因统一显示在底部操作栏，避免浮标遮挡起点周边网格
+                if (labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(false);
+                if (reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(false);
+                return;
             }
             else if (mode == Mode.Move && carrying && ui.bm != null)
             {
