@@ -1,7 +1,7 @@
 # R11.6.2-B 全建筑几何审计、前九日经营体验审查与第十日布局价值验证
 
 交付对象：Unity 6 项目「第十一日」（`D:\others\TapTapGameJam\11days_U6_R11`，Unity `6000.3.31f1`）。
-Git：分支 `experiment/r11-player-experience`，基线 `be5142e9`，本轮最终运行时提交 `11ea76bb`（后续交付物提交见文末 Git 记录）。
+Git：分支 `experiment/r11-player-experience`，基线 `be5142e9`，本轮最终运行时提交 `11ea76bb`，工具/数据集提交 `08512f5a`，已推送 `origin`；交付物回填提交见文末 Git 记录。
 构建：`Builds/Windows_Unity6/第十一日.exe`（Release，`第十一日.provenance.json` revision=`11ea76bb`，`dirty=true` 因未跟踪交付物与用户 `.vscode/settings.json` 未提交；未修改/未提交该用户文件）。
 本轮单 agent 完成，不启动其他 agent。所有 Release Player 运行使用独立 `-savedir`，80 个运行 `_run.json` 的真实存档 SHA-256 前后全部一致（`real_unchanged=true`）。未修改正式建筑 PNG/贴图/Prefab 美术内容/原画/图标/映射/校准参数，未修改经济数值/占地/价格/解锁/人口/收入/战斗参数与胜负条件，未接入 R11.6.2-A 未交付素材，未构建 Android。
 
@@ -14,7 +14,7 @@ Git：分支 `experiment/r11-player-experience`，基线 `be5142e9`，本轮最�
 - **八占位建筑 UI**：8/8 全流程通过（卡面/信息/预览/确认/施工/详情/存读档/移动/拆除 70% 退款）；8 个均无旋转按钮（需设计确认）；市场“容量+0”文案含糊；密集存档出现一次中心点击命中邻栋鱼铺。
 - **第十日**：10 策略 2 胜 8 负（balanced_c hp12.05、agriculture_c hp11.35 胜；其余 hp0 败，多为 fountain_destroyed）；同组成布局对可翻转胜负（concentrated 胜 vs dispersed 22 stranded→stalled；straight 胜 vs detour 32 stranded→stalled；single 34.45>multi 18.35；near 27.45>far 14.85）。
 - **程序缺陷**：UI 拒绝 32 次不计入 `failed_actions`；`last_status` 从未赋值；8 占位无旋转入口；`art01` 缺 `stilt_house`/`row_house` 绑定；旧夹具 20 条/112 格与 344 格广场冲突（已提供合法新夹具）；首战 0.47–2.84s 渲染尖峰复现未修复。
-- **回归**：EditMode 522/520/0/2 skip（与基线一致）；PlayMode 391/381/10 失败/0 跳过（与 R11.6.1 基线完全相同的 10 项历史失败，无新增）；R11.4 14 项、full9_r1161 86/0、新旧夹具战斗、collapse 35/0、cycles 18/0 全过；详见 `09_程序回归与性能/R1162B_回归测试摘要.md`。
+- **回归**：EditMode 522/520/0/2 skip（与基线一致）；PlayMode 391/381/10 失败/0 跳过（与 R11.6.1 基线完全相同的 10 项历史失败，无新增）；R11.4 14 项、新旧夹具战斗、collapse 35/0、cycles 18/0、build8 8/8 通过；`full9_r1161` 最终构建重跑在 day4 t=457 被整机低内存终止，未完成、不计通过（提交前构建 `batch8.out` 曾 86/0、1465.1s）；详见 `09_程序回归与性能/R1162B_回归测试摘要.md`。
 - **证据缺口**：真实鼠标键盘只覆盖入口/主菜单/序章/教程起始（D 类），完整九日自由经营、移动/拆除手感、断路/缺货/无人入住提示、夜间回放、解锁察觉度未验证；装饰的独立战斗贡献、人口非线性需更多种子。
 
 ## 逐条回答
@@ -69,6 +69,7 @@ Git：分支 `experiment/r11-player-experience`，基线 `be5142e9`，本轮最�
 6. 旋转中心/旋转手感：8 占位无旋转按钮；其他可旋转建筑未复测。
 7. 旧建筑主体覆盖率为 alpha bbox 代理，非语义分割；不能据此判“空底板”。
 8. 首战尖峰未做资源级 GPU/Shader profiler 拆分，只确认帧位与 Update 外耗时。
+9. `full9_r1161` 最终构建重跑未完成（后台任务被系统因整机内存低终止于 day4 t=457，未产出结果；按系统通知未自行重启）；提交前构建 `_r1162b/logs/batch8.out` 为 86/0、1465.1s，最终提交差异只在 `R5ScenarioRunner.R1162.cs`，不能替代最终构建复测。
 
 ## 本地完整记录与未上传内容
 
@@ -82,9 +83,16 @@ Git：分支 `experiment/r11-player-experience`，基线 `be5142e9`，本轮最�
 - 场景回归/三轮内存/首战尖峰：见 `09_程序回归与性能/R1162B_回归测试摘要.md` 与 `R1162B_首战尖峰定位.md`。
 - 构建 provenance：`Builds/Windows_Unity6/第十一日.provenance.json` revision=`11ea76bb`，dirty=true（原因见上）。
 - 试玩入口：9/9 通过场景验证（`_r1162b/launchers/verify_launchers.json`）：8 个存档入口 report 的 `t7 runtime ready` 与种子 day/t/funds/pop/buildings 逐一吻合（如自然第九日 day=9 t=960 funds=477.388 pop=150 b=242；繁荣 day=9 t=960 funds=1225.883 pop=502 b=303；防御 day=9 funds=483.633 pop=310 b=253；紧凑 day=9 funds=970.34 pop=266 b=219），全新入口进入新游戏 day=1；建筑检查入口进程存活并截图（std=45.2）。真实 `savegame.json`/`freebuild_layout.json` SHA-256 前后不变（`fe73c01a…`/`164346f3…`，mtime 保持 2026-12-24）；原脚本因把真实目录内 Unity 默认 `Player.log/Player-prev.log` 也计入而报 `real_save_unchanged=false`，已修正为只比对存档文件并留存 `real_save_hash_evidence.json`。
-- Git：PENDING_GIT
-- 云盘：PENDING_DRIVE
+- Git：运行时 `11ea76bb`；工具/数据集 `08512f5a`；交付物回填提交为 `origin/experiment/r11-player-experience` 当前 HEAD（本文件回填后提交，完整哈希见 `git log`）；均已推送 `origin/experiment/r11-player-experience`。
+- 云盘：`G:\我的云端硬盘\11days-review\02_开发任务\R11.6.2-B_建筑与经营审查_20261226_0255\`（00–10 子目录；payload 216 文件 / 51,644,130 字节 = 49.25 MiB；含 `MANIFEST.json` 共 217 文件 / 51,684,541 字节 = 49.29 MiB；上传后逐文件 SHA-256 核对）。
 
 ## 存储报告（交付后回填实测）
 
-PENDING_STORAGE
+- 云盘交付路径：`G:\我的云端硬盘\11days-review\02_开发任务\R11.6.2-B_建筑与经营审查_20261226_0255\`
+- 本次新增：216 个文件（不含 MANIFEST；含 MANIFEST 217 个），51,644,130 字节（49.25 MiB；含 MANIFEST 51,684,541 字节 / 49.29 MiB）
+- 本次替换或退役：0 文件 / 0 字节（新建任务目录，未删除、未修改任何历史交付包）
+- 本次净新增：216 文件 / 51,644,130 字节（49.25 MiB）
+- 当前任务目录总容量：216 文件 / 51,644,130 字节（49.25 MiB；与本次新增相同）
+- 本地完整记录与构建：`D:\others\TapTapGameJam\11days_U6_R11\_r1162b\`（80 个 `_run.json`、全部原始运行目录、日志、测试 XML、录像帧、完整 PNG/存档）；构建 `Builds\Windows_Unity6\`（未上传）
+- 磁盘剩余：D: 103.62 GiB，G: 6.39 GiB（上传前 2026-12-26 02:42 实测）
+- 未上传内容及原因：Unity Library/Temp/Logs/Obj/Bee 缓存、完整 Windows 构建、原始 PNG 序列与逐帧录像、完整种子存档与 `_r1162b` 原始记录、R11.6.1 历史已有素材、其他任务目录、Git 仓库副本；按存储规范不重复上传历史素材，评审包 49.29 MiB（含 MANIFEST）在 60 MiB 内。
