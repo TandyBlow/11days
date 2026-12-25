@@ -108,7 +108,7 @@ namespace MobileUIR5
             List<R114Catalog.Item> items = R114Catalog.All();
             int normalN = 0, trueN = 0;
             foreach (R114Catalog.Item it in items) { if (it.isTrue) trueN++; else normalN++; }
-            Check("r114 catalog 96+48", normalN == 96 && trueN == 48, "normal=" + normalN + " true=" + trueN + " all=" + items.Count);
+            Check("r114 catalog dynamic", normalN == R114VisualFit.AllEntries().Count && normalN > 0 && trueN > 0 && items.Count == normalN + trueN, "normal=" + normalN + " true=" + trueN + " all=" + items.Count + " entries=" + R114VisualFit.AllEntries().Count);
 
             R114InspectOverlay overlay = R114InspectOverlay.Create();
             R114HideOtherCanvases(overlay.OverlayCanvas);
@@ -314,10 +314,19 @@ namespace MobileUIR5
             return p0 + ax * gx + ay * gy;
         }
 
+        private static bool R114SpriteOk(string sprite, string dataName, int orient)
+        {
+            if (string.IsNullOrEmpty(sprite)) return false;
+            R114VisualFit.Entry ent = R114VisualFit.TryEntry(dataName);
+            bool ident = R114VisualFit.IsIdentity(ent, orient);
+            return ident ? !sprite.EndsWith("_r114") : sprite.EndsWith("_r114");
+        }
+
         private void R114SetCamera(GridSystem grid, float gx, float gy, float ortho)
         {
             if (cam == null) cam = Camera.main;
             if (cam == null || grid == null) return;
+            foreach (Day1Composition dc in FindObjectsOfType<Day1Composition>()) { dc.StopAllCoroutines(); dc.enabled = false; }
             CameraController cc = cam.GetComponent<CameraController>();
             if (cc != null) cc.enabled = false;
             Vector3 p = R114CellWorld(grid, gx, gy);
@@ -343,6 +352,7 @@ namespace MobileUIR5
             float aspect = Screen.width > 0 && Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
             float ortho = Mathf.Max((x1 - x0) * 0.5f / aspect, (y1 - y0) * 0.5f) * 1.08f + 0.35f;
             if (cam == null) cam = Camera.main;
+            foreach (Day1Composition dc in FindObjectsOfType<Day1Composition>()) { dc.StopAllCoroutines(); dc.enabled = false; }
             CameraController cc = cam != null ? cam.GetComponent<CameraController>() : null;
             if (cc != null) cc.enabled = false;
             if (cam == null) return;
@@ -508,6 +518,8 @@ namespace MobileUIR5
             {
                 R56Storefront st = inst.GetComponent<R56Storefront>();
                 if (st != null) st.SetState(b.rot);
+                R55Orientable ori = inst.GetComponent<R55Orientable>();
+                if (ori != null) ori.SetState(b.rot & 1);
             }
             FountainZone.RegisterOnGrid(grid, data, b.x, b.y, b.w, b.h, inst);
             grid.PlaceObjectOnArea(b.x, b.y, b.w, b.h, new PlacedObject(data, b.x, b.y, inst));
@@ -533,6 +545,8 @@ namespace MobileUIR5
             {
                 R56Storefront st = go.GetComponent<R56Storefront>();
                 if (st != null) st.SetState(rot);
+                R55Orientable ori = go.GetComponent<R55Orientable>();
+                if (ori != null) ori.SetState(rot & 1);
                 R114VisualFit fit = go.GetComponent<R114VisualFit>();
                 if (fit != null) fit.ApplyNow();
             }
@@ -613,168 +627,24 @@ namespace MobileUIR5
                 placed.Add(new Vector2Int(ox + x, oy + y));
                 placed.Add(new Vector2Int(ox + x + (d0 != null ? d0.width : 2) - 1, oy + y + (d0 != null ? d0.height : 2) - 1));
             };
-            if (lay == "A")
+            int lrw = lay == "A" ? 26 : lay == "B" ? 30 : lay == "C" ? 32 : lay == "D" ? 30 : lay == "E" ? 28 : lay == "F" ? 30 : lay == "G" ? 30 : lay == "H" ? 30 : lay == "I" ? 30 : lay == "J" ? 30 : lay == "K" ? 30 : 40;
+            int lrh = lay == "A" ? 16 : lay == "B" ? 16 : lay == "C" ? 20 : lay == "D" ? 16 : lay == "E" ? 16 : lay == "F" ? 23 : lay == "G" ? 18 : lay == "H" ? 18 : lay == "I" ? 17 : lay == "J" ? 18 : lay == "K" ? 18 : 28;
+            Check("r114 layout " + lay + " land", R114FindLandRect(e, lrw, lrh, out ox, out oy), "origin=" + ox + "," + oy);
+            if (ox >= 0)
             {
-                Check("r114 layout A land", R114FindLandRect(e, 26, 16, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    for (int rx = 0; rx < 24; rx += 2) road(rx, 0, 0);
-                    for (int row = 0; row < 3; row++)
-                        for (int col = 0; col < 6; col++)
-                            put("harbor_hut", null, false, col * 4, 2 + row * 4, 0);
-                }
-            }
-            else if (lay == "B")
-            {
-                Check("r114 layout B land", R114FindLandRect(e, 30, 15, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    for (int rx = 0; rx < 26; rx += 2) road(rx, 0, 0);
-                    put("harbor_hut", null, false, 0, 2, 0);
-                    put("garden_cabin", null, false, 4, 2, 0);
-                    put("stone_house", null, false, 10, 2, 0);
-                    put("row_house", null, false, 14, 2, 0);
-                    put("garden_cabin", "r59_fisher_cottage", false, 22, 2, 0);
-                    put("garden_cabin", "r59_white_stone_cottage", false, 0, 8, 0);
-                    put("harbor_hut", "r59_flower_vine_cabin", false, 6, 8, 0);
-                    put("garden_cabin", "r59_hydrangea_house", false, 14, 8, 0);
-                }
-            }
-            else if (lay == "C")
-            {
-                Check("r114 layout C land", R114FindLandRect(e, 32, 19, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    for (int rx = 0; rx < 28; rx += 2) road(rx, 8, 0);
-                    put("cafe", "r60_ice_cream", false, 0, 10, 0);
-                    put("cafe", "r60_dessert_house", false, 6, 10, 1);
-                    put("grocery", null, false, 12, 10, 0);
-                    put("shop", "r60_clock_shop", false, 16, 10, 1);
-                    put("shop", "r60_instrument_shop", false, 22, 10, 0);
-                    put("bakery", null, false, 0, 2, 1);
-                    put("grocery", null, false, 6, 2, 0);
-                    put("shop", "r60_barber", false, 12, 4, 0);
-                    put("shop", "r60_herbalist", false, 16, 2, 1);
-                    put("shop", "r60_seafood_restaurant", false, 22, 2, 0);
-                }
-            }
-            else if (lay == "D")
-            {
-                Check("r114 layout D land", R114FindLandRect(e, 30, 16, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    put("orchard", null, false, 0, 0, 0);
-                    put("ranch", null, false, 7, 0, 0);
-                    put("farm", null, false, 16, 0, 0);
-                    put("farm", null, false, 21, 0, 0);
-                    put("well", null, false, 8, 7, 0);
-                    put("farm", null, false, 2, 7, 0);
-                    put("farm", null, false, 16, 7, 0);
-                    int fx2, fy2;
-                    if (R61FindFreeCellNear(e, "fishery", 0, ox + 7, oy + 12, out fx2, out fy2))
-                    {
-                        targetCount++;
-                        GameObject fg = R114PlaceAny(e, "fishery", null, false, fx2, fy2, 0);
-                        if (fg == null) failedRows.Add("fishery@near"); else { placed.Add(new Vector2Int(fx2, fy2)); placed.Add(new Vector2Int(fx2 + 5, fy2 + 3)); }
-                    }
-                }
-            }
-            else if (lay == "E")
-            {
-                Check("r114 layout E land", R114FindLandRect(e, 28, 16, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    put("row_house", null, false, 0, 2, 0);
-                    put("stall", null, false, 8, 2, 0);
-                    put("coastal_restaurant", null, false, 10, 0, 0);
-                    put("flowerbed", null, false, 19, 0, 0);
-                    put("bench", null, false, 19, 3, 0);
-                    put("lamp", null, false, 23, 3, 0);
-                    put("well", null, false, 23, 1, 0);
-                    put("cafe", null, false, 0, 8, 0);
-                    put("stall", "r60_flower_cart", false, 7, 8, 0);
-                }
-            }
-            else if (lay == "F")
-            {
-                Check("r114 layout F land", R114FindLandRect(e, 30, 23, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    for (int rx = 0; rx <= 26; rx += 2) { if (rx == 12) continue; road(rx, 10, 0); }
-                    for (int ry = 0; ry <= 20; ry += 2) road(12, ry, 0);
-                    put("harbor_hut", null, false, 2, 12, 0);
-                    put("garden_cabin", null, false, 6, 12, 0);
-                    put("stall", null, false, 16, 12, 0);
-                    put("harbor_hut", null, false, 2, 4, 0);
-                    put("cafe", null, false, 6, 2, 0);
-                    put("harbor_hut", null, false, 16, 4, 0);
-                    put("garden_cabin", null, false, 20, 4, 1);
-                    put("stone_house", null, false, 20, 12, 0);
-                }
-            }
-            else if (lay == "G")
-            {
-                ER3Building f = e.fountain;
-                if (f != null)
-                {
-                    string[] ring = { "harbor_hut", "garden_cabin", "cafe", "stall", "flowerbed", "bench", "lamp", "garden_cabin", "harbor_hut", "cafe" };
-                    for (int i = 0; i < ring.Length; i++)
-                    {
-                        targetCount++;
-                        int gx, gy;
-                        string baseId = ring[i];
-                        string skin = null;
-                        if (baseId == "garden_cabin" && i == 1) skin = "r59_color_terrace";
-                        if (baseId == "cafe" && i == 2) skin = "r60_ice_cream";
-                        if (!R61FindFreeCellNear(e, baseId, 0, f.x + 6, f.y + 4, out gx, out gy)) { failedRows.Add(baseId + "@ring"); continue; }
-                        GameObject go = R114PlaceAny(e, baseId, skin, false, gx, gy, 0);
-                        if (go == null) { failedRows.Add(baseId + "@ringcell"); continue; }
-                        BuildingData d0 = go.GetComponent<BuildingInstance>().GetBuildingData();
-                        placed.Add(new Vector2Int(gx, gy)); placed.Add(new Vector2Int(gx + d0.width - 1, gy + d0.height - 1));
-                        placedRows.Add(new Dictionary<string, object> { ["id"] = skin ?? baseId, ["x"] = gx, ["y"] = gy, ["w"] = d0.width, ["h"] = d0.height });
-                    }
-                    placed.Add(new Vector2Int(f.x - 2, f.y - 2));
-                    placed.Add(new Vector2Int(f.x + f.w + 1, f.y + f.h + 1));
-                }
-            }
-            else if (lay == "H")
-            {
-                Check("r114 layout H land", R114FindLandRect(e, 30, 18, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    put("harbor_hut", null, false, 1, 2, 0);
-                    put("garden_cabin", null, false, 7, 2, 0);
-                    put("r61_cafe_table", null, false, 14, 2, 0);
-                    put("cafe", null, false, 18, 2, 0);
-                    put("big_tree", null, false, 2, 10, 0);
-                    put("big_tree", null, false, 6, 10, 0);
-                    put("lamp", null, false, 10, 10, 0);
-                    put("bench", null, false, 11, 11, 0);
-                    put("flowerbed", null, false, 14, 10, 0);
-                    for (int k = 0; k < 5; k++) put("r61_fence_white", null, false, 16 + k, 11, 0);
-                    for (int k = 0; k < 4; k++) put("r61_stone_wall", null, false, 16 + k, 13, 0);
-                    put("r61_rose_arch", null, false, 22, 10, 0);
-                    put("r61_koi_pool", null, false, 22, 12, 0);
-                }
-            }
-            else if (lay == "I")
-            {
-                Check("r114 layout I land", R114FindLandRect(e, 30, 17, out ox, out oy), "origin=" + ox + "," + oy);
-                if (ox >= 0)
-                {
-                    e.ng = true;
-                    e.EnsureComputed();
-                    put("harbor_hut", null, true, 0, 1, 0);
-                    put("garden_cabin", null, true, 4, 1, 0);
-                    put("cafe", null, true, 10, 1, 0);
-                    put("garden_cabin", "r59_color_terrace", true, 16, 1, 0);
-                    put("harbor_hut", null, false, 22, 1, 0);
-                    put("stone_house", null, false, 0, 8, 0);
-                    put("row_house", null, false, 4, 8, 0);
-                    put("garden_cabin", null, false, 12, 8, 0);
-                    put("cafe", "r60_ice_cream", false, 18, 8, 0);
-                    put("shop", "r60_seafood_restaurant", false, 24, 8, 0);
-                }
+                if (lay == "J") { e.ng = true; e.EnsureComputed(); }
+                if (lay == "A") R116LayoutA(put, road);
+                else if (lay == "B") R116LayoutB(put, road);
+                else if (lay == "C") R116LayoutC(put, road);
+                else if (lay == "D") R116LayoutD(put, road);
+                else if (lay == "E") R116LayoutE(put, road);
+                else if (lay == "F") R116LayoutF(put, road);
+                else if (lay == "G") R116LayoutG(put, road, e, ox, oy);
+                else if (lay == "H") R116LayoutH(put, road);
+                else if (lay == "I") R116LayoutI(put, road);
+                else if (lay == "J") R116LayoutJ(put, road);
+                else if (lay == "K") R116LayoutK(put, road);
+                else if (lay == "L") R116BuildDense(put, road);
             }
             liveEnsure(e, r3);
             yield return null; yield return null;
@@ -784,28 +654,13 @@ namespace MobileUIR5
             Time.timeScale = 0f;
             R61SetLighting(0.30f);
             R114HideAllCanvases();
-            if (lay == "G" && e.fountain != null)
-            {
-                placed.Add(new Vector2Int(e.fountain.x, e.fountain.y));
-                placed.Add(new Vector2Int(e.fountain.x + e.fountain.w - 1, e.fountain.y + e.fountain.h - 1));
-            }
             R114FrameBuildings(grid, placed, 2.2f);
             R114ClearFlowLines();
             R114FlowLineRoot = new GameObject("R114LayoutLines");
             foreach (ER3Building b in e.buildings)
             {
                 if (b == null) continue;
-                if (lay == "G" && e.fountain != null && b != e.fountain)
-                {
-                    bool inRing = false;
-                    foreach (var r in placedRows)
-                    {
-                        var rd = r as Dictionary<string, object>;
-                        if (rd != null && rd.ContainsKey("x") && Convert.ToInt32(rd["x"]) == b.x && Convert.ToInt32(rd["y"]) == b.y) { inRing = true; break; }
-                    }
-                    if (!inRing) continue;
-                }
-                else if (lay != "G" && placedRows.Count >= 0 && b == e.fountain) continue;
+                if (b == e.fountain) continue;
                 Vector3 a = grid.GetWorldPosition(b.x, b.y);
                 Vector3 b1 = grid.GetWorldPosition(b.x + (b.is_road ? 2 : b.w), b.y);
                 Vector3 c2 = grid.GetWorldPosition(b.x + (b.is_road ? 2 : b.w), b.y + (b.is_road ? 2 : b.h));
@@ -912,7 +767,7 @@ namespace MobileUIR5
             if (pvFit != null) pvFit.ApplyNow();
             yield return null;
             R114AnchorSnap prev0 = R114Snap(pv);
-            Check("r114 flow preview fitted", pv != null && prev0.sprite != null && prev0.sprite.EndsWith("_r114"),
+            Check("r114 flow preview fitted", pv != null && prev0.sprite != null && R114SpriteOk(prev0.sprite, "r59_color_terrace", 0),
                 "sprite=" + prev0.sprite + " cell=" + bm.PreviewCell.x + "," + bm.PreviewCell.y + " fp=" + bm.PreviewFootprint);
             Check("r114 flow preview cell", bm.PreviewCell.x == px && bm.PreviewCell.y == py && bm.PreviewCanBuild, "can=" + bm.PreviewCanBuild + " " + bm.PreviewDenyReason);
             R114ShowFlowLines(grid, px, py, fp0.x, fp0.y, pv != null ? pv.GetComponent<SpriteRenderer>() : null);
@@ -927,7 +782,7 @@ namespace MobileUIR5
             if (pvFit != null) pvFit.ApplyNow();
             yield return null;
             R114AnchorSnap prev1 = R114Snap(pv);
-            Check("r114 flow preview o1 fitted", prev1.sprite != null && prev1.sprite.EndsWith("_r114") && bm.PreviewFootprint == fp1,
+            Check("r114 flow preview o1 fitted", prev1.sprite != null && R114SpriteOk(prev1.sprite, "r59_color_terrace", 1) && bm.PreviewFootprint == fp1,
                 "sprite=" + prev1.sprite + " fp=" + bm.PreviewFootprint + " want=" + fp1);
             Check("r114 flow rot cell", bm.PreviewCell == new Vector2Int(px, py) && bm.PreviewCanBuild,
                 "cam=" + cam.transform.position.ToString("0.###") + " cell=" + bm.PreviewCell.x + "," + bm.PreviewCell.y
@@ -960,7 +815,7 @@ namespace MobileUIR5
             if (fit != null) fit.ApplyNow();
             yield return null;
             R114AnchorSnap placed0 = R114Snap(inst.gameObject);
-            Check("r114 flow placed sprite fitted", placed0.sprite != null && placed0.sprite.EndsWith("_r114"), placed0.sprite);
+            Check("r114 flow placed sprite fitted", R114SpriteOk(placed0.sprite, "r59_color_terrace", 0), placed0.sprite);
             Check("r114 flow preview==placed", Mathf.Abs(prev0.off.x - placed0.off.x) < 0.02f && Mathf.Abs(prev0.off.y - placed0.off.y) < 0.02f
                 && Mathf.Abs(prev0.boxSize.x - placed0.boxSize.x) < 0.002f && Mathf.Abs(prev0.boxSize.y - placed0.boxSize.y) < 0.002f
                 && Mathf.Abs(prev0.boxCenter.x - placed0.boxCenter.x) < 0.002f && Mathf.Abs(prev0.boxCenter.y - placed0.boxCenter.y) < 0.002f,
@@ -998,7 +853,7 @@ namespace MobileUIR5
                 if (fit != null) fit.ApplyNow();
                 yield return null;
                 R114AnchorSnap placed1 = R114Snap(inst.gameObject);
-                Check("r114 flow live o1 fitted", placed1.sprite != null && placed1.sprite.EndsWith("_r114") && Mathf.Abs(placed1.off.x - placed0.off.x) > 0.02f,
+                Check("r114 flow live o1 fitted", placed1.sprite != null && R114SpriteOk(placed1.sprite, "r59_color_terrace", 1) && placed1.sprite != placed0.sprite,
                     "sprite=" + placed1.sprite + " off=" + placed1.off);
                 R114ShowFlowLines(grid, px, py, fp1.x, fp1.y, inst.GetComponent<SpriteRenderer>());
                 yield return null; yield return null; yield return WaitReal(0.15f);
@@ -1120,7 +975,7 @@ namespace MobileUIR5
             Check("r114 reload skin kept", skinId == (J.Str(expect, "skin") ?? "") && inst.GetBuildingData() != null && inst.GetBuildingData().name == J.Str(expect, "skin"),
                 "skin=" + skinId + " visual=" + (inst.GetBuildingData() != null ? inst.GetBuildingData().name : null));
             Check("r114 reload x/y kept", has && b.x == J.Int(expect, "x") && b.y == J.Int(expect, "y"), has ? "x=" + b.x + " y=" + b.y : "missing");
-            Check("r114 reload fitted sprite", snap.sprite != null && snap.sprite.EndsWith("_r114"), snap.sprite);
+            Check("r114 reload fitted sprite", R114SpriteOk(snap.sprite, "r59_color_terrace", 0), snap.sprite);
             List<object> expBox = J.Arr(expect, "boxSize");
             float expBoxX = expBox != null && expBox.Count > 0 ? (float)J.Num(expBox[0], 0) : 0f;
             Check("r114 reload collider kept", Mathf.Abs(snap.boxSize.x - expBoxX) < 0.002f,

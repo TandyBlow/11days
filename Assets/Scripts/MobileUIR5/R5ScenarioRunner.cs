@@ -136,6 +136,8 @@ namespace MobileUIR5
                 case "r114_layouts": body = RunR114Layouts(); break;
                 case "r114_flow": body = RunR114Flow(); break;
                 case "r114_reload": body = RunR114Reload(); break;
+                case "r116_build": body = RunR116Build(); break;
+                case "r116_perf": body = RunR116Perf(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

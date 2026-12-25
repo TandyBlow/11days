@@ -185,3 +185,12 @@ _r11work/
 _r114/
 _r114_audit.log
 _r115/
+
+# R11.6 formal art round outputs (local only)
+_r116/
+Tools/r116/__pycache__/
+Tools/r116/out/build_run*.json
+Tools/r116/out/r115_visual_fit_backup.json
+Tools/r116/out/_r115_buildspec.cs
+Tools/r116/out/body_raw.json
+Tools/r116/out/scenarios_*.log

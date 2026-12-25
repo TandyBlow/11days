@@ -1,0 +1,1284 @@
+{
+ "schema": "r116-perf-static-1",
+ "normal_items": 96,
+ "unique_normal_sprites": 157,
+ "total_normal_sprite_mb_after": 1149.9,
+ "total_normal_sprite_mb_before": 1093.31,
+ "delta_mb": 56.59,
+ "icon_count": 23,
+ "icon_mb": 5.75,
+ "duplicate_sprite_paths": 0,
+ "new_sprites": 53,
+ "new_sprite_mb": 388.18,
+ "new_sprite_file_bytes": 39439018,
+ "new_sprite_dups": {
+  "Assets/Resources/R60/Sprites/r60_flower_cart_o0_np.png": [
+   "Assets/Resources/R60/Sprites/r60_flower_cart_o0.png"
+  ],
+  "Assets/Resources/R60/Sprites/r60_flower_cart_o1_np.png": [
+   "Assets/Resources/R60/Sprites/r60_flower_cart_o1.png"
+  ],
+  "Assets/Resources/R60/Sprites/r60_vegetable_stall_o0_np.png": [
+   "Assets/Resources/R60/Sprites/r60_vegetable_stall_o0.png"
+  ],
+  "Assets/Resources/R60/Sprites/r60_vegetable_stall_o1_np.png": [
+   "Assets/Resources/R60/Sprites/r60_vegetable_stall_o1.png"
+  ]
+ },
+ "new_sprite_sizes": [
+  [
+   1200,
+   1200
+  ]
+ ],
+ "new_sprite_meta": {
+  "ppu": [
+   "spritePixelsToUnits: 100"
+  ],
+  "max_size": [
+   "maxTextureSize: 2048"
+  ],
+  "compression": [
+   "textureCompression: 0"
+  ],
+  "mipmap": [
+   "enableMipMap: 1"
+  ],
+  "readable": [
+   "isReadable: 1"
+  ],
+  "android": {}
+ },
+ "icon_sizes": [
+  [
+   256,
+   256
+  ]
+ ],
+ "new_icon_meta": {
+  "max_size": [
+   "maxTextureSize: 2048"
+  ],
+  "compression": [
+   "textureCompression: 0"
+  ],
+  "mipmap": [
+   "enableMipMap: 0"
+  ]
+ },
+ "before_detail": [
+  {
+   "path": "Assets/Art/TownArt/Sprite_Commercial_05_01.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Commercial_06_01.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Resident_03_01.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Resident_04_01.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/apartment.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/clinic.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/clock_tower.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/fishery.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/market.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/orchard.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/ranch.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/well.png",
+   "before": {
+    "kind": "placeholder",
+    "w": 256,
+    "h": 256,
+    "sprites": [
+     "r3_placeholder_production_r114",
+     "r3_placeholder_public_r114",
+     "r3_placeholder_residence_r114"
+    ],
+    "items": [
+     "apartment",
+     "clinic",
+     "clock_tower",
+     "fishery",
+     "market",
+     "orchard",
+     "ranch",
+     "well"
+    ]
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R55/Sprites/r55_bench_2x1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v0_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v0_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v1_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v1_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v2_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v2_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v0_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v0_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v1_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v1_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v2_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v2_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v0_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v0_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v1_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v1_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v2_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v2_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_color_terrace_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_color_terrace_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_white_stone_cottage_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_white_stone_cottage_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_clock_shop_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_clock_shop_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_dessert_house_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_dessert_house_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_flower_cart_o0_np.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_flower_cart_o1_np.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_ice_cream_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_ice_cream_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_instrument_shop_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_instrument_shop_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_seafood_restaurant_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_seafood_restaurant_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_vegetable_stall_o0_np.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_vegetable_stall_o1_np.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_wine_bar_o0.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_wine_bar_o1.png",
+   "before": {
+    "kind": "old_art_assumed_1200x1200"
+   },
+   "after_w": 1200,
+   "after_h": 1200
+  }
+ ],
+ "placeholder_items_before": [
+  "apartment",
+  "clinic",
+  "clock_tower",
+  "fishery",
+  "market",
+  "orchard",
+  "ranch",
+  "well"
+ ],
+ "placeholder_sprites_before": [
+  "r3_placeholder_production_r114",
+  "r3_placeholder_public_r114",
+  "r3_placeholder_residence_r114"
+ ],
+ "new_sprite_list": [
+  {
+   "path": "Assets/Art/TownArt/Sprite_Commercial_05_01.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 578404,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Commercial_06_01.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1186965,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Resident_03_01.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 560744,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Art/TownArt/Sprite_Resident_04_01.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 440204,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/apartment.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1091353,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/clinic.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1001033,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/clock_tower.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 488182,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/fishery.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 397788,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/market.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 762048,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/orchard.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 684249,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/ranch.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 702437,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R116/Sprites/well.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 125306,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R55/Sprites/r55_bench_2x1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 84088,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v0_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1249273,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v0_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1240529,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v1_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1278990,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v1_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1270965,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v2_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1273503,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_cafe_v2_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1269560,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v0_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 621399,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v0_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 688658,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v1_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 654405,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v1_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 686203,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v2_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 634132,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_fish_shop_v2_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 672593,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v0_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 642189,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v0_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 639586,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v1_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 571463,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v1_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 570243,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v2_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 584004,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R56/Sprites/r56_flower_shop_v2_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 581837,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_color_terrace_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 768394,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_color_terrace_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 768125,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1097631,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1099158,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_white_stone_cottage_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 365405,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R59/Sprites/r59_white_stone_cottage_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 364626,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_clock_shop_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 574071,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_clock_shop_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 598754,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_dessert_house_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1050487,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_dessert_house_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1051285,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_flower_cart_o0_np.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 144932,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_flower_cart_o1_np.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 145806,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_ice_cream_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1123445,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_ice_cream_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1128699,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_instrument_shop_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 563540,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_instrument_shop_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 558165,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_seafood_restaurant_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1210621,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_seafood_restaurant_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1213141,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_vegetable_stall_o0_np.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 140083,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_vegetable_stall_o1_np.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 140178,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_wine_bar_o0.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1048419,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  },
+  {
+   "path": "Assets/Resources/R60/Sprites/r60_wine_bar_o1.png",
+   "w": 1200,
+   "h": 1200,
+   "file_bytes": 1051720,
+   "mb": 7.324,
+   "ppu": "spritePixelsToUnits: 100",
+   "max_size": "maxTextureSize: 2048",
+   "compression": "textureCompression: 0",
+   "mipmap": "enableMipMap: 1",
+   "readable": "isReadable: 1"
+  }
+ ]
+}

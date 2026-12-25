@@ -1,0 +1,607 @@
+[
+ {
+  "name": "catalog",
+  "scenario": "r114_catalog",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "layout_A",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "A"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_B",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "B"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_C",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "C"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_D",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "D"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_E",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "E"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_F",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "F"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_G",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "G"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_H",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "H"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_I",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "I"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_J",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "J"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_K",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "K"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "layout_L",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114layout",
+   "L"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "flow",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "save_name": "flow_save",
+  "timeout": 360
+ },
+ {
+  "name": "reload",
+  "scenario": "r114_reload",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "save_name": "flow_save",
+  "keep_save": true,
+  "timeout": 300
+ },
+ {
+  "name": "town_r8_before",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r8"
+  ],
+  "exe": "r115",
+  "seed": "_r114/historical_saves/r8",
+  "timeout": 360
+ },
+ {
+  "name": "town_r8_after",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r8"
+  ],
+  "seed": "_r114/historical_saves/r8",
+  "timeout": 360
+ },
+ {
+  "name": "town_r9_before",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r9"
+  ],
+  "exe": "r115",
+  "seed": "_r114/historical_saves/r9",
+  "timeout": 360
+ },
+ {
+  "name": "town_r9_after",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r9"
+  ],
+  "seed": "_r114/historical_saves/r9",
+  "timeout": 360
+ },
+ {
+  "name": "town_r10_before",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r10"
+  ],
+  "exe": "r115",
+  "seed": "_r114/historical_saves/r10",
+  "timeout": 360
+ },
+ {
+  "name": "town_r10_after",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "r10"
+  ],
+  "seed": "_r114/historical_saves/r10",
+  "timeout": 360
+ },
+ {
+  "name": "build_showcase",
+  "scenario": "r116_build",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r116mode",
+   "showcase"
+  ],
+  "save_name": "seed_showcase",
+  "publish_seed": "showcase",
+  "timeout": 420
+ },
+ {
+  "name": "build_dense",
+  "scenario": "r116_build",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r116mode",
+   "dense"
+  ],
+  "save_name": "seed_dense",
+  "publish_seed": "dense",
+  "timeout": 420
+ },
+ {
+  "name": "town_showcase",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "showcase"
+  ],
+  "seed": "_r116/seeds/showcase",
+  "timeout": 360
+ },
+ {
+  "name": "town_dense",
+  "scenario": "r114_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r114tag",
+   "dense"
+  ],
+  "seed": "_r116/seeds/dense",
+  "timeout": 360
+ },
+ {
+  "name": "flow_1920x1080",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "width": 1920,
+  "height": 1080,
+  "save_name": "flow_1920x1080",
+  "timeout": 360
+ },
+ {
+  "name": "flow_1600x720",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "width": 1600,
+  "height": 720,
+  "save_name": "flow_1600x720",
+  "timeout": 360
+ },
+ {
+  "name": "flow_1200x900",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "width": 1200,
+  "height": 900,
+  "save_name": "flow_1200x900",
+  "timeout": 360
+ },
+ {
+  "name": "battle_balanced",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "balanced_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/balanced",
+  "timeout": 420
+ },
+ {
+  "name": "battle_balanced_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "balanced_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/balanced",
+  "timeout": 420
+ },
+ {
+  "name": "battle_commercial",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "commercial_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/commercial",
+  "timeout": 420
+ },
+ {
+  "name": "battle_commercial_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "commercial_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/commercial",
+  "timeout": 420
+ },
+ {
+  "name": "battle_garden",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "garden_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/garden",
+  "timeout": 420
+ },
+ {
+  "name": "battle_garden_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "garden_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/garden",
+  "timeout": 420
+ },
+ {
+  "name": "battle_defense",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "defense_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/defense",
+  "timeout": 420
+ },
+ {
+  "name": "battle_defense_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "defense_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/defense",
+  "timeout": 420
+ },
+ {
+  "name": "battle_a",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "a_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/a",
+  "timeout": 420
+ },
+ {
+  "name": "battle_a_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "a_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/a",
+  "timeout": 420
+ },
+ {
+  "name": "battle_b",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "b_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/b",
+  "timeout": 420
+ },
+ {
+  "name": "battle_b_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "b_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/b",
+  "timeout": 420
+ },
+ {
+  "name": "battle_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "c_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "seed": "_r116/r10_saves/c",
+  "timeout": 420
+ },
+ {
+  "name": "battle_c_before",
+  "scenario": "r7_town",
+  "args": [
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": {
+   "town": "c_battle",
+   "mode": "battle",
+   "days": [],
+   "shots": [],
+   "stop": {}
+  },
+  "exe": "r115",
+  "seed": "_r116/r10_saves/c",
+  "timeout": 420
+ },
+ {
+  "name": "r116_perf",
+  "scenario": "r116_perf",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "day10_collapse_show",
+  "scenario": "r7_r8",
+  "args": [
+   "-r7Town",
+   "debug_CollapseStreet",
+   "-r8mode",
+   "show"
+  ],
+  "timeout": 360
+ },
+ {
+  "name": "day10_battle_full9",
+  "scenario": "r7_battle",
+  "args": [
+   "-r7Town",
+   "formal_natural_full9",
+   "-r7Speed",
+   "2",
+   "-r7Expect",
+   "victory",
+   "-r7ExpectEnding",
+   "good",
+   "-r7ExpectTitle",
+   "好结局"
+  ],
+  "timeout": 600
+ }
+]

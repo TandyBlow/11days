@@ -1,0 +1,54 @@
+﻿uid,id,batch,orient,variant,logical,threshold_deg,base_edge_dev_deg,front_angle_deg,front_n,front_verdict,left_angle_deg,left_n,left_verdict,wall_status,vertical_n,vertical_median_abs_deg,vertical_status,fence_stall_note,status,note
+A_r59_color_terrace_o0,r59_color_terrace,A,0,,6x6,3.0,0.0,-0.243,53,aligned,-3.471,31,occluded_unclear,partial_unclear,3,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+A_r59_color_terrace_o1,r59_color_terrace,A,1,,6x6,3.0,0.0,-3.243,30,occluded_unclear,-0.69,52,aligned,partial_unclear,4,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+A_r59_flower_vine_cabin_o0,r59_flower_vine_cabin,A,0,,6x6,3.0,0.0,2.583,32,aligned,-1.021,39,aligned,aligned,3,0.0,insufficient,,需要设计决定（空白底板）,
+A_r59_flower_vine_cabin_o1,r59_flower_vine_cabin,A,1,,6x6,3.0,0.0,-0.995,35,aligned,-0.303,34,aligned,aligned,1,0.0,insufficient,,需要设计决定（空白底板）,
+A_r59_white_stone_cottage_o0,r59_white_stone_cottage,A,0,,4x6,3.0,0.001,1.971,25,aligned,3.071,26,occluded_unclear,partial_unclear,1,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+A_r59_white_stone_cottage_o1,r59_white_stone_cottage,A,1,,6x4,3.0,0.001,-5.444,25,occluded_unclear,0.419,27,aligned,partial_unclear,0,,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+A_row_house_o0,row_house,A,0,,8x4,3.0,0.001,0.613,69,aligned,-1.521,26,aligned,aligned,0,,insufficient,,通过（主要墙脚可测边 ≤3°）,
+A_stone_house_o0,stone_house,A,0,,4x6,3.0,0.001,0.737,21,aligned,1.331,40,aligned,aligned,4,1.06,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_seafood_restaurant_o0,r60_seafood_restaurant,B,0,,8x6,3.0,0.001,-1.755,33,aligned,-1.199,24,aligned,aligned,2,1.04,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_seafood_restaurant_o1,r60_seafood_restaurant,B,1,,8x6,3.0,0.001,1.094,27,aligned,0.745,23,aligned,aligned,0,,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_coastal_restaurant_o0,coastal_restaurant,B,0,,8x6,3.0,0.001,0.855,56,aligned,-2.294,25,aligned,aligned,1,5.27,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_instrument_shop_o0,r60_instrument_shop,B,0,,6x4,3.0,0.001,-4.475,37,occluded_unclear,1.292,38,aligned,partial_unclear,3,0.94,insufficient,,需要设计决定（空白底板）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_instrument_shop_o1,r60_instrument_shop,B,1,,6x4,3.0,0.001,-1.738,41,aligned,0.784,37,aligned,aligned,5,0.82,insufficient,,需要设计决定（空白底板）,
+B_r60_clock_shop_o0,r60_clock_shop,B,0,,6x4,3.0,0.001,2.179,27,aligned,-5.359,23,occluded_unclear,partial_unclear,5,0.0,insufficient,,需要设计决定（空白底板）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_clock_shop_o1,r60_clock_shop,B,1,,6x4,3.0,0.001,-0.789,35,aligned,-1.73,39,aligned,aligned,7,0.0,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_wine_bar_o0,r60_wine_bar,B,0,,6x6,3.0,0.0,-0.983,43,aligned,3.583,20,occluded_unclear,partial_unclear,0,,insufficient,,需要设计决定（空白底板）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_wine_bar_o1,r60_wine_bar,B,1,,6x6,3.0,0.0,3.583,20,occluded_unclear,-0.983,43,aligned,partial_unclear,0,,insufficient,,需要设计决定（空白底板）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_dessert_house_o0,r60_dessert_house,B,0,,6x6,3.0,0.0,1.063,59,aligned,-0.806,60,aligned,aligned,7,0.0,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_dessert_house_o1,r60_dessert_house,B,1,,6x6,3.0,0.0,-0.528,58,aligned,-1.952,55,aligned,aligned,6,0.63,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_r60_ice_cream_o0,r60_ice_cream,B,0,,6x6,3.0,0.0,-9.172,35,occluded_unclear,2.571,27,aligned,partial_unclear,10,0.0,aligned,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_ice_cream_o1,r60_ice_cream,B,1,,6x6,3.0,0.0,-1.475,28,aligned,-6.453,35,occluded_unclear,partial_unclear,5,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_pottery_shop_o0,pottery_shop,B,0,,6x4,3.0,0.001,-0.602,40,aligned,0.416,27,aligned,aligned,0,,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_cafe_o0,cafe,B,0,,6x6,3.0,0.0,0.452,27,aligned,-4.418,40,occluded_unclear,partial_unclear,2,10.76,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_cafe_o1,cafe,B,1,,6x6,3.0,0.0,-3.926,41,occluded_unclear,-0.878,23,aligned,partial_unclear,1,0.95,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_cafe_v1_o0,cafe,B,0,v1,6x6,3.0,0.0,4.489,17,occluded_unclear,2.03,32,aligned,partial_unclear,4,4.93,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_cafe_v1_o1,cafe,B,1,v1,6x6,3.0,0.0,2.03,32,aligned,-0.318,18,aligned,aligned,1,9.13,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_cafe_v2_o0,cafe,B,0,v2,6x6,3.0,0.0,-2.299,23,aligned,-2.098,43,aligned,aligned,0,,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_cafe_v2_o1,cafe,B,1,v2,6x6,3.0,0.0,-4.234,44,occluded_unclear,-0.641,23,aligned,partial_unclear,1,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_o0,flower_shop,B,0,,4x4,3.0,0.001,1.744,28,aligned,3.74,37,occluded_unclear,partial_unclear,4,3.4,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_o1,flower_shop,B,1,,4x4,3.0,0.001,3.74,37,occluded_unclear,1.744,28,aligned,partial_unclear,8,4.62,unreliable_prop_lines,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_v1_o0,flower_shop,B,0,v1,4x4,3.0,0.001,-5.667,32,occluded_unclear,5.775,22,occluded_unclear,partial_unclear,1,11.48,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_v1_o1,flower_shop,B,1,v1,4x4,3.0,0.001,5.769,23,occluded_unclear,-5.667,32,occluded_unclear,partial_unclear,2,2.07,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_v2_o0,flower_shop,B,0,v2,4x4,3.0,0.001,-5.85,28,occluded_unclear,7.813,31,occluded_unclear,partial_unclear,4,10.58,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_flower_shop_v2_o1,flower_shop,B,1,v2,4x4,3.0,0.001,7.784,30,occluded_unclear,-6.095,28,occluded_unclear,partial_unclear,6,7.97,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_vegetable_stall_o0,r60_vegetable_stall,B,0,,2x2,5.0,0.01,-6.679,26,occluded_unclear,-4.824,16,aligned,partial_unclear,0,,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_vegetable_stall_o1,r60_vegetable_stall,B,1,,2x2,5.0,0.01,-4.888,14,aligned,-6.505,26,occluded_unclear,partial_unclear,0,,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_r60_flower_cart_o0,r60_flower_cart,B,0,,2x2,5.0,0.01,-1.959,11,aligned,-1.584,6,aligned,aligned,0,,insufficient,,通过（主要墙脚可测边 ≤5°）,
+B_r60_flower_cart_o1,r60_flower_cart,B,1,,2x2,5.0,0.01,-0.5,8,aligned,-7.234,10,occluded_unclear,partial_unclear,1,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_fish_shop_o0,fish_shop,B,0,,4x6,3.0,0.001,0.49,64,aligned,-1.165,40,aligned,aligned,6,0.0,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_fish_shop_o1,fish_shop,B,1,,4x6,3.0,0.001,-0.681,39,aligned,-2.716,61,aligned,aligned,8,1.02,aligned,,通过（主要墙脚可测边 ≤3°）,
+B_fish_shop_v1_o0,fish_shop,B,0,v1,4x6,3.0,0.001,-0.231,63,aligned,-3.608,75,occluded_unclear,partial_unclear,3,2.42,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_fish_shop_v1_o1,fish_shop,B,1,v1,4x6,3.0,0.001,-0.836,65,aligned,0.611,46,aligned,aligned,4,6.75,insufficient,,通过（主要墙脚可测边 ≤3°）,
+B_fish_shop_v2_o0,fish_shop,B,0,v2,4x6,3.0,0.001,-0.543,64,aligned,-3.139,40,occluded_unclear,partial_unclear,4,6.67,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+B_fish_shop_v2_o1,fish_shop,B,1,v2,4x6,3.0,0.001,-0.806,62,aligned,0.146,46,aligned,aligned,4,0.28,insufficient,,通过（主要墙脚可测边 ≤3°）,
+C_bench_o0,bench,C,0,,2x1,5.0,,,,furniture_feet,,,furniture_feet,feet_axis,0,,organic_n/a,"seat_axis=-2.02° (front 0.35° / back -4.35°, 阈值 5°)",通过（座椅方向 -2.02° ≤5°）,
+D_well_o0,well,D,0,,2x2,3.0,0.007,,,organic_n/a,,,organic_n/a,organic_na,0,,organic_n/a,,有机/曲面独立说明（底座边线 0.007°）,
+D_apartment_o0,apartment,D,0,,6x6,3.0,0.003,0.656,39,aligned,-2.566,22,aligned,aligned,3,0.82,insufficient,,通过（主要墙脚可测边 ≤3°）,
+D_clock_tower_o0,clock_tower,D,0,,4x4,3.0,0.002,5.731,8,occluded_unclear,0.777,16,aligned,partial_unclear,2,0.0,insufficient,,部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+D_ranch_o0,ranch,D,0,,8x6,5.0,0.002,-0.552,39,aligned,-1.544,29,aligned,aligned,1,0.0,insufficient,base_edge_dev=0.002° (栈道/围栏沿底座内缩 0.20 格),通过（主要墙脚可测边 ≤5°）,
+D_orchard_o0,orchard,D,0,,6x6,5.0,0.0,0.304,111,aligned,0.132,117,aligned,aligned,1,0.0,insufficient,base_edge_dev=0.000° (栈道/围栏沿底座内缩 0.20 格),通过（主要墙脚可测边 ≤5°）,
+D_fishery_o0,fishery,D,0,,6x4,5.0,0.001,-1.511,31,aligned,-8.084,11,occluded_unclear,partial_unclear,0,,insufficient,base_edge_dev=0.001° (栈道/围栏沿底座内缩 0.18 格),部分边无法可靠测量（可测边对齐，遮挡边目视未见倾斜）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+D_clinic_o0,clinic,D,0,,6x6,3.0,0.003,3.19,23,occluded_unclear,1.274,29,aligned,partial_unclear,1,9.78,insufficient,,需要设计决定（空白底板）,墙脚被门前花盆/花坛/台阶/货箱遮挡，反投影前沿拟合受附着物干扰（目视叠加复核未见可见倾斜）→ 该边无法可靠测量
+D_market_o0,market,D,0,,8x8,3.0,0.001,0.109,181,aligned,0.111,183,aligned,aligned,1,8.56,insufficient,,通过（主要墙脚可测边 ≤3°）,

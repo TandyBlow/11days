@@ -1,0 +1,20 @@
+VBCSCompilerServerWatchdog: watching VBCSCompiler (PID 22864)
+{
+  "success": true,
+  "command": "test",
+  "data": {
+    "projectPath": "D:\\others\\TapTapGameJam\\11days_U6_R11",
+    "output": "D:\\others\\TapTapGameJam\\11days_U6_R11\\_r116\\editmode_r116.xml",
+    "reports": {
+      "nunit": "D:\\others\\TapTapGameJam\\11days_U6_R11\\_r116\\editmode_r116.xml",
+      "junit": null
+    },
+    "coverage": {
+      "requested": false,
+      "enabled": false,
+      "output": null
+    }
+  },
+  "errors": [],
+  "warnings": []
+}
