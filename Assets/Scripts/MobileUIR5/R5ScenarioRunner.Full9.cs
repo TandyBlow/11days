@@ -806,10 +806,11 @@ namespace MobileUIR5
                 Vector2Int off = ui.bm.PreviewCell - new Vector2Int(tx, ty);
                 int ax = tx - off.x, ay = ty - off.y;
                 if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, new Vector2(0.32f, 0.55f));
+                yield return WaitReal(0.15f);
                 Vector2 fp2 = CellPx(ax, ay) - new Vector2(0f, foff);
-                ui.touch.InjectDown(61, fp2);
+                ui.touch.InjectDown(60, fp2);
                 yield return null; yield return null;
-                ui.touch.InjectUp(61, fp2);
+                ui.touch.InjectUp(60, fp2);
                 yield return WaitReal(0.35f);
             }
             if (!ui.bm.HasPreview || ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty)
