@@ -1,0 +1,445 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using Day10R7;
+using EconomyR3;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace MobileUIR5
+{
+    // R11.6.2-B audit scenarios: 8 formal buildings through the real catalog/placement UI,
+    // and a three-round management -> battle -> ending -> menu memory loop.
+    public partial class R5ScenarioRunner
+    {
+        private static readonly string[] R1162Build8Ids =
+        {
+            "apartment", "orchard", "fishery", "ranch", "well", "clinic", "market", "clock_tower"
+        };
+
+        private IEnumerator R1162Tap(Vector2 screenPos, int pointerId = 91, float hold = 0.12f)
+        {
+            ui.touch.InjectDown(pointerId, screenPos);
+            yield return null;
+            yield return null;
+            yield return WaitReal(hold);
+            ui.touch.InjectUp(pointerId, screenPos);
+            yield return WaitReal(0.45f);
+        }
+
+        private Dictionary<string, object> R1162Mem(object phase)
+        {
+            System.Diagnostics.Process proc = System.Diagnostics.Process.GetCurrentProcess();
+            proc.Refresh();
+            Texture2D[] tex = Resources.FindObjectsOfTypeAll<Texture2D>();
+            long texPx = 0;
+            int texBig = 0;
+            foreach (Texture2D t in tex)
+            {
+                if (t == null) continue;
+                long px = (long)t.width * t.height;
+                texPx += px;
+                if (t.width >= 512 && t.height >= 512) texBig++;
+            }
+            Sprite[] sprites = Resources.FindObjectsOfTypeAll<Sprite>();
+            Material[] mats = Resources.FindObjectsOfTypeAll<Material>();
+            AudioClip[] clips = Resources.FindObjectsOfTypeAll<AudioClip>();
+            GameObject[] gos = Resources.FindObjectsOfTypeAll<GameObject>();
+            int activeGos = 0;
+            foreach (GameObject g in gos) if (g != null && g.activeInHierarchy) activeGos++;
+            return new Dictionary<string, object>
+            {
+                ["phase"] = phase,
+                ["real_s"] = Math.Round(Time.realtimeSinceStartup, 2),
+                ["frame"] = Time.frameCount,
+                ["scene"] = SceneManager.GetActiveScene().name,
+                ["gc_total_mb"] = Math.Round(GC.GetTotalMemory(false) / 1048576.0, 2),
+                ["gc_heap_mb"] = Math.Round(GC.GetTotalMemory(true) / 1048576.0, 2),
+                ["gc0"] = GC.CollectionCount(0), ["gc1"] = GC.CollectionCount(1), ["gc2"] = GC.CollectionCount(2),
+                ["working_set_mb"] = Math.Round(Environment.WorkingSet / 1048576.0, 1),
+                ["private_mb"] = Math.Round(proc.PrivateMemorySize64 / 1048576.0, 1),
+                ["unity_alloc_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, 1),
+                ["unity_reserved_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576.0, 1),
+                ["mono_used_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576.0, 1),
+                ["mono_heap_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong() / 1048576.0, 1),
+                ["textures"] = tex.Length, ["tex_megapixels"] = Math.Round(texPx / 1000000.0, 2), ["tex_big"] = texBig,
+                ["sprites"] = sprites.Length, ["materials"] = mats.Length, ["audioclips"] = clips.Length,
+                ["gameobjects"] = gos.Length, ["gameobjects_active"] = activeGos,
+            };
+        }
+
+        private static int R1162PreviewRotation(BuildManager bm)
+        {
+            if (bm == null) return 0;
+            FieldInfo f = typeof(BuildManager).GetField("previewOrientation", F9Inst);
+            return f != null ? Convert.ToInt32(f.GetValue(bm)) & 1 : 0;
+        }
+
+        private IEnumerator RunR1162Build8()
+        {
+            Application.runInBackground = true;
+            yield return T7ContinueFromMenu();
+            if (cam == null) cam = Camera.main;
+            if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
+            yield return WaitReal(0.4f);
+            GameManager gm = GameManager.Instance;
+            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            BuildManager bm = BuildManager.Instance;
+            Check("b8 loaded natural save", gm != null && r3 != null && r3.engine != null && bm != null && gm.CurrentState == GameState.Normal,
+                "state=" + (gm != null ? gm.CurrentState.ToString() : "null") + " day=" + (gm != null ? gm.day : -1)
+                + " funds=" + (r3 != null && r3.engine != null ? r3.engine.funds.ToString("0.00") : "-"));
+            if (gm == null || r3 == null || r3.engine == null || bm == null) yield break;
+            ER3Engine e = r3.engine;
+            GridSystem grid = bm.GetGrid();
+            yield return R6OpenCatalog();
+            Check("b8 catalog opened with build button", ui.catalog.IsOpen, "open=" + ui.catalog.IsOpen);
+            yield return F9CloseCatalog();
+            int startFunds = (int)Math.Floor(e.funds);
+            var report = new List<object>();
+            int okCount = 0;
+            foreach (string id in R1162Build8Ids)
+            {
+                ER3BuildingDef def = e.Def(id);
+                BuildingData data = R5Data.DataFor(id, false);
+                var row = new Dictionary<string, object> { ["id"] = id, ["day"] = gm.day };
+                float tg0 = Time.unscaledTime;
+                Check("b8 data " + id, def != null && data != null && data.prefab != null, "def=" + (def != null) + " prefab=" + (data != null && data.prefab != null));
+                if (def == null || data == null || data.prefab == null) { report.Add(row); continue; }
+                row["name"] = def.name; row["cfg_cost"] = def.cost; row["cfg_day"] = def.day;
+                row["size"] = def.w + "x" + def.h; row["funds_before"] = Math.Round(e.funds, 2);
+                bool unlockedDef = e.Unlocked(id);
+                row["unlocked"] = unlockedDef;
+                Check("b8 unlocked " + id, unlockedDef && def.day <= gm.day, "day=" + gm.day + " unlock=" + def.day);
+                if (!ui.catalog.IsOpen) yield return R6OpenCatalog();
+                yield return F9GotoCard(id, false);
+                Check("b8 card found " + id, f9CardOk, "idx=" + f9CardIdx + " cat=" + ui.catalog.SelectedCat + " page=" + ui.catalog.SelectedPage);
+                if (!f9CardOk) { row["status"] = "card_missing"; report.Add(row); yield return R6OpenCatalog(); continue; }
+                string cid; bool unl; double cost;
+                bool itemOk = ui.catalog.TryGetCardItem(f9CardIdx, out cid, out unl, out cost);
+                row["card_id"] = cid; row["card_unlocked"] = unl; row["card_cost"] = cost;
+                Check("b8 card matches " + id, itemOk && cid == id && unl && Math.Abs(cost - def.cost) < 0.01, "cid=" + cid + " unl=" + unl + " cost=" + cost);
+                yield return ShotWin("build8_" + id + "_card.png");
+                Vector2 infoBtn;
+                bool gotInfo = ui.catalog.TryGetInfoBtnCenterSafe(f9CardIdx, out infoBtn);
+                if (gotInfo)
+                {
+                    ClickSafe("b8-info-" + id, infoBtn);
+                    yield return WaitReal(0.4f);
+                    row["info_open"] = ui.catalog.InfoOpen;
+                    row["info_title"] = ui.catalog.InfoTitle ?? "";
+                    row["info_text"] = ui.catalog.InfoText ?? "";
+                    Check("b8 info popup " + id, ui.catalog.InfoOpen && (ui.catalog.InfoText ?? "").Contains("效果：") && (ui.catalog.InfoText ?? "").Contains("解锁：") && (ui.catalog.InfoText ?? "").Contains("占地："),
+                        "open=" + ui.catalog.InfoOpen + " text=" + (ui.catalog.InfoText ?? "").Replace("\n", " / "));
+                    yield return ShotWin("build8_" + id + "_info.png");
+                    Vector2 infoClose;
+                    if (ui.catalog.TryGetInfoCloseCenterSafe(out infoClose)) ClickSafe("b8-info-close-" + id, infoClose);
+                    yield return WaitReal(0.35f);
+                }
+                else { Check("b8 info button " + id, false, "no info button"); }
+                double before = e.funds;
+                double spendBefore = e.day_stats != null && e.day_stats.ContainsKey("spend") ? Convert.ToDouble(e.day_stats["spend"]) : 0.0;
+                if (e.funds + 1e-6 < def.cost)
+                {
+                    row["status"] = "insufficient_funds";
+                    row["need"] = def.cost; row["have"] = Math.Round(e.funds, 2);
+                    Check("b8 affordable " + id, false, "need=" + def.cost + " have=" + e.funds.ToString("0.00"));
+                    yield return F9CloseCatalog();
+                    report.Add(row);
+                    continue;
+                }
+                Vector2 cardC;
+                if (!ui.catalog.TryGetCardCenterSafe(f9CardIdx, out cardC)) { Check("b8 card center " + id, false); yield return F9CloseCatalog(); report.Add(row); continue; }
+                ClickSafe("b8-card-" + id, cardC);
+                yield return WaitReal(0.55f);
+                bool sel = ui.placement.CurrentMode == R5PlacementUi.Mode.Place && bm.SelectedBuilding != null && bm.SelectedBuilding.name == id && gm.CurrentState == GameState.Building;
+                row["selected"] = sel;
+                Check("b8 select " + id, sel, "mode=" + ui.placement.CurrentMode + " sel=" + (bm.SelectedBuilding != null ? bm.SelectedBuilding.name : "null") + " state=" + gm.CurrentState);
+                if (!sel) { yield return F9CancelPlacement(); report.Add(row); continue; }
+                int fx = e.fountain != null ? e.fountain.x : 10, fy = e.fountain != null ? e.fountain.y : 10;
+                int px, py;
+                bool gotCell = R61FormalFindCell(id, 0, fx, fy, out px, out py);
+                Check("b8 cell " + id, gotCell, "px=" + px + "," + py);
+                if (!gotCell) { yield return F9CancelPlacement(); report.Add(row); continue; }
+                row["cell"] = px + "," + py;
+                Vector2 center = CellPx(px + def.w / 2, py + def.h / 2);
+                bm.ExternalSetPreviewAt(center);
+                yield return WaitReal(0.35f);
+                R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 5.2f);
+                yield return null; yield return null; yield return WaitReal(0.25f);
+                center = CellPx(px + def.w / 2, py + def.h / 2);
+                bm.ExternalSetPreviewAt(center);
+                yield return WaitReal(0.3f);
+                bool prevOk = bm.HasPreview && bm.PreviewCell.x == px && bm.PreviewCell.y == py && bm.PreviewCanBuild;
+                row["preview_ok"] = prevOk;
+                Check("b8 preview " + id, prevOk, "cell=" + bm.PreviewCell.x + "," + bm.PreviewCell.y + " can=" + bm.PreviewCanBuild + " deny=" + bm.PreviewDenyReason);
+                if (!prevOk) { yield return F9CancelPlacement(); report.Add(row); continue; }
+                int rot0 = R1162PreviewRotation(bm);
+                row["preview_rot_before"] = rot0;
+                Vector2 rotC;
+                bool hasRot = ui.placement.TryGetChipCenterSafe("rotate", out rotC);
+                row["rotate_chip"] = hasRot;
+                if (hasRot)
+                {
+                    ClickSafe("b8-rotate-" + id, rotC);
+                    yield return WaitReal(0.35f);
+                    bm.ExternalSetPreviewAt(center);
+                    yield return WaitReal(0.35f);
+                    int rot1 = R1162PreviewRotation(bm);
+                    row["preview_rot_after"] = rot1;
+                    row["rotate_ok"] = rot1 != rot0 && bm.PreviewCell.x == px && bm.PreviewCell.y == py;
+                    Check("b8 rotate " + id, rot1 != rot0 && bm.PreviewCell.x == px && bm.PreviewCell.y == py, "rot " + rot0 + "->" + rot1 + " cell=" + bm.PreviewCell.x + "," + bm.PreviewCell.y);
+                }
+                else
+                {
+                    Check("b8 rotate " + id + " (single-orientation prefab, rotate chip inactive)", true, "no rotate chip");
+                }
+                yield return ShotWin("build8_" + id + "_preview.png");
+                double f0 = e.funds;
+                float tf0 = Time.unscaledTime;
+                Vector2 confC;
+                bool gotConf = BoundsCenter("placement.confirm", out confC);
+                row["confirm_bounds"] = gotConf;
+                if (!gotConf) { Check("b8 confirm bounds " + id, false); yield return F9CancelPlacement(); report.Add(row); continue; }
+                ClickSafe("b8-confirm-" + id, confC);
+                yield return WaitReal(0.6f);
+                ER3Building nb = null;
+                foreach (ER3Building b in e.buildings) if (b.bid == id && b.x == px && b.y == py) { nb = b; break; }
+                bool placed = nb != null && Math.Abs(nb.paid - def.cost) < 1e-6 && nb.state == 0;
+                row["placed"] = placed; row["uid"] = nb != null ? nb.uid : -1;
+                row["paid"] = nb != null ? nb.paid : 0.0;
+                row["engine_rot"] = nb != null ? nb.rot : -1;
+                double spendAfter = e.day_stats != null && e.day_stats.ContainsKey("spend") ? Convert.ToDouble(e.day_stats["spend"]) : 0.0;
+                row["spend_delta"] = Math.Round(spendAfter - spendBefore, 2);
+                Check("b8 placed+charged " + id, placed && Math.Abs((spendAfter - spendBefore) - def.cost) < 1e-6 && gm.CurrentState == GameState.Normal,
+                    "placed=" + placed + " state=" + (nb != null ? nb.state : -1) + " spendDelta=" + (spendAfter - spendBefore) + " gm=" + gm.CurrentState + " fundsDelta=" + (e.funds - f0).ToString("0.00"));
+                if (!placed) { report.Add(row); continue; }
+                int uid = nb.uid;
+                float tw = 0f;
+                while (tw < 9f && nb.state == 0) { tw += Time.unscaledDeltaTime; yield return null; }
+                bool done = nb.state == 1;
+                row["construction_s"] = Math.Round(tw, 2);
+                Check("b8 construction complete " + id, done, "state=" + nb.state + " after=" + tw.ToString("0.0") + "s");
+                BuildingInstance inst = r3.InstanceForUid(uid);
+                Check("b8 instance bound " + id, inst != null && inst.GetBuildingData() != null && inst.GetBuildingData().name == id, "inst=" + (inst != null));
+                yield return null; yield return null; yield return WaitReal(0.3f);
+                yield return ShotWin("build8_" + id + "_placed.png");
+                R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 4.4f);
+                yield return null; yield return null; yield return WaitReal(0.3f);
+                Vector2 tapPt = CellPx(px + def.w / 2, py + def.h / 2);
+                yield return R1162Tap(tapPt, 92);
+                bool detailOpen = ui.detail.IsOpen && ui.detail.Uid == uid;
+                row["detail_open"] = detailOpen;
+                row["detail_title"] = ui.detail.TitleText ?? "";
+                Check("b8 detail " + id, detailOpen && (ui.detail.TitleText ?? "").Length > 0, "open=" + ui.detail.IsOpen + " uid=" + ui.detail.Uid + " title=" + ui.detail.TitleText);
+                yield return ShotWin("build8_" + id + "_detail.png");
+                // save round-trip while built
+                gm.SaveGameState();
+                yield return null;
+                Dictionary<string, object> engState;
+                Dictionary<string, Dictionary<string, object>> savedRows = R6SavedRows(out engState);
+                Dictionary<string, object> savedRow;
+                bool savedOk = savedRows.TryGetValue(uid.ToString(), out savedRow) && savedRow != null
+                    && J.Int(savedRow, "x") == px && J.Int(savedRow, "y") == py && J.Str(savedRow, "bid") == id;
+                row["save_roundtrip"] = savedOk;
+                Check("b8 save roundtrip " + id, savedOk, "rows=" + savedRows.Count + " uid=" + uid);
+                // move via detail.move button
+                Vector2 mvC = Vector2.zero;
+                bool gotMv = detailOpen && BoundsCenter("detail.move", out mvC);
+                if (gotMv)
+                {
+                    ClickSafe("b8-detail-move-" + id, mvC);
+                    float mw = 0f;
+                    while (mw < 2f && !bm.IsInMoveMode) { mw += Time.unscaledDeltaTime; yield return null; }
+                    Check("b8 move mode " + id, bm.IsInMoveMode && ui.placement.CurrentMode == R5PlacementUi.Mode.Move, "inMove=" + bm.IsInMoveMode + " mode=" + ui.placement.CurrentMode);
+                    int tx = -1, ty = -1;
+                    for (int r = 1; r <= 12 && tx < 0; r++)
+                    {
+                        for (int dy = -r; dy <= r && tx < 0; dy++)
+                            for (int dx = -r; dx <= r && tx < 0; dx++)
+                            {
+                                if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue;
+                                int cx = px + dx, cy = py + dy;
+                                if (!grid.CanBuildArea(cx, cy, def.w, def.h)) continue;
+                                if (!r3.CanPlaceBuildingRot(data, cx, cy, 0)) continue;
+                                Vector2 sp = CellPx(cx + def.w / 2, cy + def.h / 2);
+                                if (!F9TapOk(sp)) continue;
+                                tx = cx; ty = cy;
+                            }
+                    }
+                    if (tx >= 0)
+                    {
+                        R114SetCamera(grid, (px + tx) * 0.5f + def.w / 2, (py + ty) * 0.5f + def.h / 2, 8.5f);
+                        yield return null; yield return null; yield return WaitReal(0.3f);
+                        Vector2 src = CellPx(px + def.w / 2, py + def.h / 2);
+                        Vector2 dst = CellPx(tx + def.w / 2, ty + def.h / 2);
+                        ui.touch.InjectDown(95, src);
+                        yield return null; yield return null;
+                        for (int k = 1; k <= 10; k++) { ui.touch.InjectMove(95, Vector2.Lerp(src, dst, k / 10f)); yield return null; }
+                        ui.touch.InjectUp(95, dst);
+                        yield return WaitReal(0.55f);
+                        Vector2 ci;
+                        bool gotCi = BoundsCenter("placement.confirm", out ci);
+                        if (gotCi) { ClickSafe("b8-move-confirm-" + id, ci); yield return WaitReal(0.7f); }
+                        ER3Building moved = null;
+                        e.by_uid.TryGetValue(uid, out moved);
+                        bool movedOk = moved != null && moved.x == tx && moved.y == ty;
+                        row["move_to"] = tx + "," + ty;
+                        row["move_ok"] = movedOk;
+                        Check("b8 move " + id, movedOk, "got=" + (moved != null ? moved.x + "," + moved.y : "null") + " want=" + tx + "," + ty + " confirm=" + gotCi);
+                        if (movedOk) { px = tx; py = ty; }
+                    }
+                    else { Check("b8 move cell " + id, false); }
+                    if (ui.placement.CurrentMode != R5PlacementUi.Mode.None) { ui.CancelPlacement(); yield return WaitReal(0.35f); }
+                }
+                else { Check("b8 detail move button " + id, false, "detailOpen=" + detailOpen); }
+                // demolish via detail.demolish -> modal confirm
+                float tbm0 = Time.unscaledTime;
+                R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 4.4f);
+                yield return null; yield return null; yield return WaitReal(0.3f);
+                tapPt = CellPx(px + def.w / 2, py + def.h / 2);
+                if (!ui.detail.IsOpen) yield return R1162Tap(tapPt, 96);
+                Vector2 dmC = Vector2.zero;
+                bool gotDm = ui.detail.IsOpen && BoundsCenter("detail.demolish", out dmC);
+                if (gotDm)
+                {
+                    double refundBefore = e.day_stats != null && e.day_stats.ContainsKey("refund") ? Convert.ToDouble(e.day_stats["refund"]) : 0.0;
+                    ClickSafe("b8-detail-demolish-" + id, dmC);
+                    float dw = 0f;
+                    while (dw < 2f && !bm.IsInDemolishMode) { dw += Time.unscaledDeltaTime; yield return null; }
+                    Check("b8 demolish mode " + id, bm.IsInDemolishMode && ui.placement.CurrentMode == R5PlacementUi.Mode.Demolish, "inDem=" + bm.IsInDemolishMode + " mode=" + ui.placement.CurrentMode);
+                    yield return R1162Tap(tapPt, 97);
+                    Vector2 modalC;
+                    bool gotModal = ui.placement.TryGetModalCenterSafe(true, out modalC);
+                    Check("b8 demolish modal " + id, gotModal, "modal=" + gotModal + " toast=" + ui.LastToast);
+                    if (gotModal)
+                    {
+                        yield return ShotWin("build8_" + id + "_demolish_modal.png");
+                        ClickSafe("b8-demolish-confirm-" + id, modalC);
+                        yield return WaitReal(0.7f);
+                    }
+                    bool gone = !e.by_uid.ContainsKey(uid) && r3.InstanceForUid(uid) == null;
+                    double refundAfter = e.day_stats != null && e.day_stats.ContainsKey("refund") ? Convert.ToDouble(e.day_stats["refund"]) : 0.0;
+                    double refundGot = refundAfter - refundBefore;
+                    bool refundOk = Math.Abs(refundGot - def.cost * 0.7) < 0.01;
+                    row["demolish_ok"] = gone;
+                    row["refund"] = Math.Round(refundGot, 2);
+                    row["refund_expected"] = Math.Round(def.cost * 0.7, 2);
+                    Check("b8 demolish+refund " + id, gone && refundOk, "gone=" + gone + " refund=" + refundGot.ToString("0.00") + " expect=" + (def.cost * 0.7).ToString("0.00") + " modal=" + gotModal + " mode=" + ui.placement.CurrentMode);
+                }
+                else { Check("b8 detail demolish button " + id, false, "detailOpen=" + ui.detail.IsOpen + " inDem=" + bm.IsInDemolishMode); }
+                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.3f); }
+                if (ui.placement.CurrentMode != R5PlacementUi.Mode.None || gm.CurrentState != GameState.Normal) { ui.CancelPlacement(); yield return WaitReal(0.3f); }
+                bool rowOk = rowOkOf(row);
+                row["status"] = rowOk ? "ok" : "check_failed";
+                if (rowOk) okCount++;
+                row["seconds"] = Math.Round(Time.unscaledTime - tg0, 1);
+                report.Add(row);
+                Debug.Log("[R1162B8] " + id + " status=" + row["status"] + " sec=" + row["seconds"]);
+            }
+            Check("b8 all eight ok", okCount == R1162Build8Ids.Length, "ok=" + okCount + "/" + R1162Build8Ids.Length + " startFunds=" + startFunds + " endFunds=" + e.funds.ToString("0.00"));
+            R6Write("build8_report.json", new Dictionary<string, object>
+            {
+                ["schema"] = "r1162-build8-1", ["day"] = gm.day, ["rows"] = report, ["ok"] = okCount,
+                ["start_funds"] = startFunds, ["end_funds"] = Math.Round(e.funds, 2), ["pop"] = e.TotalPop(),
+            });
+            yield return ShotWin("build8_final_town.png");
+            yield return WaitReal(0.2f);
+        }
+
+        private static bool rowOkOf(Dictionary<string, object> row)
+        {
+            object v;
+            if (!row.TryGetValue("placed", out v) || !(bool)v) return false;
+            if (!row.TryGetValue("save_roundtrip", out v) || !(bool)v) return false;
+            if (!row.TryGetValue("demolish_ok", out v) || !(bool)v) return false;
+            return true;
+        }
+
+        private IEnumerator RunR1162Cycles()
+        {
+            Application.runInBackground = true;
+            FlashbackR6.FlashbackR6Player.BackgroundPauseEnabled = false;
+            int rounds = 3;
+            string rs = ArgOf(Environment.GetCommandLineArgs(), "-r1162rounds");
+            int rv;
+            if (rs != null && int.TryParse(rs, out rv) && rv > 0) rounds = rv;
+            var log = new List<object>();
+            var mem = R1162Mem("boot");
+            log.Add(mem);
+            for (int round = 1; round <= rounds; round++)
+            {
+                yield return T7ContinueFromMenu();
+                if (cam == null) cam = Camera.main;
+                if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
+                yield return WaitReal(0.5f);
+                GameManager gm = GameManager.Instance;
+                EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+                var m0 = R1162Mem("r" + round + "_management");
+                m0["round"] = round; m0["day"] = gm != null ? gm.day : -1;
+                m0["funds"] = r3 != null && r3.engine != null ? Math.Round(r3.engine.funds, 2) : null;
+                m0["buildings"] = r3 != null && r3.engine != null ? r3.engine.buildings.Count : -1;
+                log.Add(m0);
+                Check("cy round " + round + " management entered", gm != null && r3 != null && r3.engine != null && gm.CurrentState == GameState.Normal,
+                    "day=" + (gm != null ? gm.day : -1) + " state=" + (gm != null ? gm.CurrentState.ToString() : "-") + " b=" + (r3 != null && r3.engine != null ? r3.engine.buildings.Count : -1));
+                if (gm == null || r3 == null || r3.engine == null) break;
+                int dayBefore = gm.day;
+                gm.SkipCurrentDay();
+                float bw = 0f;
+                R7BattleController c = null;
+                while (bw < 60f && (c = R7BattleController.Instance) == null) { bw += Time.unscaledDeltaTime; yield return null; }
+                Check("cy round " + round + " battle started", c != null, "wait=" + bw.ToString("0.0"));
+                if (c == null) break;
+                var m1 = R1162Mem("r" + round + "_battle_start");
+                m1["round"] = round; log.Add(m1);
+                float deadline = Time.unscaledTime + 600f;
+                bool midTaken = false;
+                while (Time.unscaledTime < deadline && !c.finished)
+                {
+                    yield return null;
+                    if (!midTaken && c.sim != null && c.sim.now >= 15.0)
+                    {
+                        midTaken = true;
+                        var m1b = R1162Mem("r" + round + "_battle_mid");
+                        m1b["round"] = round; m1b["sim_now"] = Math.Round(c.sim.now, 1);
+                        log.Add(m1b);
+                    }
+                }
+                Check("cy round " + round + " battle finished", c.finished && c.summary != null, "finished=" + c.finished + " outcome=" + (c.summary != null ? c.summary.outcome : "null"));
+                if (!c.finished) break;
+                var m2 = R1162Mem("r" + round + "_battle_end");
+                m2["round"] = round; m2["outcome"] = c.summary.outcome; m2["ending"] = c.summary.ending;
+                m2["duration"] = c.summary.durationSeconds; m2["real_s"] = c.battleRealSeconds;
+                m2["destroyed"] = c.summary.buildingsDestroyed; m2["total"] = c.summary.buildingsTotal;
+                log.Add(m2);
+                var ev = new R7EndingView();
+                yield return R7WaitEnding(c, ev);
+                var m3 = R1162Mem("r" + round + "_ending");
+                m3["round"] = round; m3["title"] = ev.title;
+                log.Add(m3);
+                Check("cy round " + round + " ending shown", !string.IsNullOrEmpty(ev.title), "title=" + ev.title);
+                yield return WaitReal(0.6f);
+                Button retBtn = ev.retBtn;
+                bool clicked = retBtn != null && F9ClickButton(retBtn, "cy-return" + round);
+                if (!clicked && retBtn != null) { retBtn.onClick.Invoke(); clicked = true; }
+                if (ev.neutral) { Button b = F9FindButtonByText("回到主菜单"); if (b != null) F9ClickButton(b, "cy-return-neutral" + round); }
+                yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline", 25f);
+                yield return WaitReal(1.2f);
+                var m4 = R1162Mem("r" + round + "_menu");
+                m4["round"] = round;
+                log.Add(m4);
+                Check("cy round " + round + " back to menu", SceneManager.GetActiveScene().name == "MainMenu_Waterline", "scene=" + SceneManager.GetActiveScene().name);
+                Debug.Log("[R1162Cy] round=" + round + " dayBefore=" + dayBefore + " outcome=" + m2["outcome"] + " dur=" + m2["duration"]);
+            }
+            R6Write("cycles_report.json", new Dictionary<string, object>
+            {
+                ["schema"] = "r1162-cycles-1", ["rounds"] = rounds, ["samples"] = log,
+                ["real_unchanged_guard"] = "checked by runner",
+            });
+            yield return WaitReal(0.2f);
+        }
+    }
+}

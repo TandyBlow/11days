@@ -198,3 +198,6 @@ Tools/r116/out/scenarios_*.log
 # R11.6.1 local verification outputs
 _r1161/
 Tools/r1161/__pycache__/
+
+# R11.6.2-B local audit workspace
+_r1162b/

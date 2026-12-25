@@ -20,6 +20,8 @@ namespace MobileUIR5
         private Dictionary<string, object> t7Plan;
         private readonly List<object> t7ActionLog = new List<object>();
         private readonly List<object> t7DayEnter = new List<object>();
+        private readonly List<string> t7Archived = new List<string>();
+        private readonly HashSet<int> t7ArchivedDays = new HashSet<int>();
         private readonly List<string> t7Shots = new List<string>();
         private float t7T0;
         private bool t7CamDirty;
@@ -491,6 +493,9 @@ namespace MobileUIR5
             float saveRemaining = (float)J.Num(stop, "save_remaining", 15);
             var shotDone = new HashSet<int>();
             var actionsDone = new HashSet<int>();
+            var archiveDays = new HashSet<int>();
+            List<object> archList = J.Arr(stop, "archive_days");
+            if (archList != null) foreach (object ao in archList) archiveDays.Add((int)J.Num(ao));
             for (int g = 0; g < 8 && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow; g++)
             {
                 ui.CycleSpeed();
@@ -515,6 +520,13 @@ namespace MobileUIR5
                 if (!actionsDone.Contains(day))
                 {
                     actionsDone.Add(day);
+                    if (archiveDays.Contains(day) && t7ArchivedDays.Add(day))
+                    {
+                        gm.SaveGameState();
+                        string src = SaveManager.GetSaveFilePath();
+                        string dst = Path.Combine(outDir, "save_day" + day + ".json");
+                        if (File.Exists(src)) { File.Copy(src, dst, true); t7Archived.Add(dst); }
+                    }
                     t7DayEnter.Add(new Dictionary<string, object>
                     {
                         ["day"] = day, ["t"] = rt.engine.t, ["funds"] = Math.Round(rt.engine.funds, 2),
@@ -539,6 +551,16 @@ namespace MobileUIR5
                     double rem = gm.DayTimeRemaining;
                     gm.SaveGameState();
                     Debug.Log("[R7Town] stop day_end save day=" + day + " remaining=" + T7Inv(rem) + " t=" + rt.engine.t);
+                    yield break;
+                }
+                if (stopType == "day_end_battle" && day == stopDay && gm.DayTimeRemaining <= saveRemaining)
+                {
+                    T7WriteReport("management");
+                    wrote = true;
+                    double rem = gm.DayTimeRemaining;
+                    gm.SaveGameState();
+                    Debug.Log("[R7Town] day_end_battle save day=" + day + " remaining=" + T7Inv(rem) + " t=" + rt.engine.t);
+                    yield return T7BattleMode();
                     yield break;
                 }
                 bool didShot = false;
@@ -623,6 +645,7 @@ namespace MobileUIR5
                 ["save_file"] = SaveManager.GetSaveFilePath(),
                 ["action_log"] = t7ActionLog,
                 ["day_enter"] = t7DayEnter,
+                ["archived_saves"] = new List<string>(t7Archived),
                 ["shots"] = new List<string>(t7Shots),
                 ["checks"] = new List<string>(checks),
             };

@@ -1345,10 +1345,22 @@ namespace MobileUIR5
             yield return ShotWin("full9_04_town_day1.png");
 
             // build steps from plan (group straight contiguous road runs)
+            string planStr = Full9Plan;
+            string planPath = ArgOf(Environment.GetCommandLineArgs(), "-r7plan");
+            if (!string.IsNullOrEmpty(planPath) && File.Exists(planPath))
+            {
+                try
+                {
+                    Dictionary<string, object> pj = J.Obj(ER3Json.Parse(File.ReadAllText(planPath)));
+                    string alt = pj != null ? J.Str(pj, "full9", null) : null;
+                    if (!string.IsNullOrEmpty(alt)) { planStr = alt; Debug.Log("[R5Full9] plan from file " + planPath); }
+                }
+                catch (Exception ex) { Debug.LogWarning("[R5Full9] plan file parse failed: " + ex.Message); }
+            }
             var steps = new List<F9Step>();
             F9Step roadStep = null;
             int lastDx = 0, lastDy = 0;
-            foreach (string part in Full9Plan.Split(';'))
+            foreach (string part in planStr.Split(';'))
             {
                 string[] f = part.Split(',');
                 if (f.Length != 5) continue;
@@ -1391,7 +1403,7 @@ namespace MobileUIR5
                     steps.Add(st);
                 }
             }
-            Debug.Log("[R5Full9] steps=" + steps.Count + " items=" + Full9Plan.Split(';').Length + " ng=" + e.ng + " day=" + gm.day + " t=" + e.t);
+            Debug.Log("[R5Full9] steps=" + steps.Count + " items=" + planStr.Split(';').Length + " ng=" + e.ng + " day=" + gm.day + " t=" + e.t);
 
             var econDts = new List<float>();
             var transDts = new List<float>();
