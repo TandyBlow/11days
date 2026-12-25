@@ -738,6 +738,9 @@ namespace MobileUIR5
             BuildingData data = R5Data.DataFor(bid, false);
             if (data == null) { F9Fail(step, bid + " no data"); yield break; }
             int tx = it.x, ty = it.y;
+            // Tap cell = preview anchor cell; preview lands with its top-left at the tapped cell.
+            Vector2Int fpw = R56Storefront.Footprint(data, 0);
+            int ox = Mathf.Max(0, fpw.x / 2 - 1), oy = Mathf.Max(0, fpw.y / 2 - 1);
             if (!it.autoSlot)
             {
                 if (!r3.CanPlaceBuilding(data, tx, ty))
@@ -747,7 +750,7 @@ namespace MobileUIR5
                     F9Fail(step, bid + "@" + tx + "," + ty + " engine deny: " + why);
                     yield break;
                 }
-                yield return F9PanToCell(F9PlaceCellOk, tx, ty, new Vector2(0.32f, 0.55f));
+                yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, new Vector2(0.32f, 0.55f));
             }
             else
             {
@@ -759,7 +762,7 @@ namespace MobileUIR5
                     yield break;
                 }
                 tx = cx; ty = cy;
-                if (!F9PlaceCellOk(tx, ty)) yield return F9PanToCell(F9PlaceCellOk, tx, ty, new Vector2(0.32f, 0.55f));
+                if (!F9PlaceCellOk(tx + ox, ty + oy)) yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, new Vector2(0.32f, 0.55f));
                 if (!r3.CanPlaceBuilding(data, tx, ty)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             }
             if (!ui.catalog.IsOpen)
@@ -793,25 +796,20 @@ namespace MobileUIR5
                 yield return F9CloseCatalog();
                 yield break;
             }
-            if (!F9PlaceCellOk(tx, ty)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
-            float foff = 0.085f * Screen.height;
-            Vector2 fp = CellPx(tx, ty) - new Vector2(0f, foff);
-            ui.touch.InjectDown(60, fp);
-            yield return null; yield return null;
-            ui.touch.InjectUp(60, fp);
-            yield return WaitReal(0.35f);
-            // Preview is centered on the click cell; retry once at the offset cell.
-            if (ui.bm.HasPreview && (ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty))
+            int ax = tx + ox, ay = ty + oy;
+            if (!F9PlaceCellOk(ax, ay)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
+            for (int k = 0; k < 3; k++)
             {
-                Vector2Int off = ui.bm.PreviewCell - new Vector2Int(tx, ty);
-                int ax = tx - off.x, ay = ty - off.y;
                 if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, new Vector2(0.32f, 0.55f));
-                yield return WaitReal(0.15f);
-                Vector2 fp2 = CellPx(ax, ay) - new Vector2(0f, foff);
-                ui.touch.InjectDown(60, fp2);
+                Vector2 fp = CellPx(ax, ay);
+                ui.touch.InjectDown(60, fp);
                 yield return null; yield return null;
-                ui.touch.InjectUp(60, fp2);
+                ui.touch.InjectUp(60, fp);
                 yield return WaitReal(0.35f);
+                if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) break;
+                Vector2Int got = ui.bm.PreviewCell;
+                Debug.Log("[R5Full9] place retry " + bid + " tap=" + ax + "," + ay + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
+                ax += tx - got.x; ay += ty - got.y;
             }
             if (!ui.bm.HasPreview || ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty)
             {
