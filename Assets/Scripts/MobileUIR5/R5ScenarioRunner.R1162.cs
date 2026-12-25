@@ -441,5 +441,83 @@ namespace MobileUIR5
             });
             yield return WaitReal(0.2f);
         }
+
+        // 文件快照战斗：用于配对布局/分支实验，不经过正式经济入口。
+        private IEnumerator RunR1162BattleFile()
+        {
+            Application.runInBackground = true;
+            Time.timeScale = 0f;
+            string snapPath = ArgOf(Environment.GetCommandLineArgs(), "-r7snapfile");
+            Check("bf snap path", !string.IsNullOrEmpty(snapPath) && File.Exists(snapPath), snapPath ?? "null");
+            if (string.IsNullOrEmpty(snapPath) || !File.Exists(snapPath)) yield break;
+            float wait = 0f;
+            while (wait < 12f && (BuildManager.Instance == null || BuildManager.Instance.GetGrid() == null))
+            {
+                wait += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            GameManager gm = GameManager.Instance;
+            Day10.Snapshot snap = null;
+            string err = null;
+            try { snap = Day10.Snapshot.Load(File.ReadAllText(snapPath)); }
+            catch (Exception ex) { err = ex.Message; }
+            Check("bf snapshot parsed", snap != null, err ?? ("id=" + (snap != null ? snap.id : "") + " n=" + (snap != null ? snap.buildings.Count : 0)));
+            if (snap == null || gm == null) yield break;
+            var stats = new Dictionary<string, object> { ["source"] = "file:" + Path.GetFileName(snapPath) };
+            int spawned = R7FixtureTown.Build(snap, stats);
+            stats["file_spawned"] = spawned;
+            stats["file_buildings"] = snap.buildings.Count;
+            stats["file_population"] = snap.populationTotal ?? 0;
+            stats["file_plaza_cells"] = snap.plazaCellsFlat != null ? snap.plazaCellsFlat.Count : 0;
+            stats["file_heart"] = snap.hasHeartOfSea;
+            gm.day = 10;
+            gm.population = snap.populationTotal ?? 0;
+            gm.UpdateGameState(GameState.Finale);
+            var flowGo = new GameObject("[R7Day10Flow]");
+            var flow = flowGo.AddComponent<R7Day10Flow>();
+            flow.BeginWithSnapshot(snap, "file:" + snap.id, stats, false);
+            Time.timeScale = 1f;
+            R7BattleController c = null;
+            float w0 = Time.unscaledTime;
+            while (Time.unscaledTime - w0 < 45f && (c = R7BattleController.Instance) == null) yield return null;
+            Check("bf battle controller started", c != null, "state=" + gm.CurrentState);
+            if (c == null) { T7WriteReportDict("battle", T7BaseReport("battle_file_nocontroller")); yield break; }
+            bool shotA = false, shotB = false;
+            int maxViews = 0, maxFx = 0;
+            float deadline = Time.unscaledTime + 1300f;
+            while (Time.unscaledTime < deadline && !c.finished)
+            {
+                yield return null;
+                if (c.world != null)
+                {
+                    maxViews = Math.Max(maxViews, c.world.ActiveResidentViews);
+                    maxFx = Math.Max(maxFx, c.world.ActiveFxCount);
+                }
+                double now = c.sim != null ? c.sim.now : 0;
+                if (!shotA && now >= 8.0) { shotA = true; yield return R7Shot(c, "bf_01_start.png"); }
+                if (!shotB && now >= 45.0) { shotB = true; yield return R7Shot(c, "bf_02_mid.png"); }
+            }
+            Check("bf battle finished", c.finished && c.summary != null, "finished=" + c.finished + " real=" + Math.Round(Time.unscaledTime - w0, 1));
+            if (!c.finished) { T7WriteReportDict("battle", T7BaseReport("battle_file_timeout")); yield break; }
+            var ev = new R7EndingView();
+            yield return R7WaitEnding(c, ev);
+            string outcome = c.summary != null ? c.summary.outcome : c.sim.outcome;
+            string ending = c.summary != null ? c.summary.ending : "none";
+            Check("bf ending presented", !string.IsNullOrEmpty(ev.title), "title=" + ev.title + " outcome=" + outcome + " ending=" + ending);
+            yield return WaitReal(1.0f);
+            yield return R7Shot(c, "bf_03_ending.png");
+            Dictionary<string, object> rep = T7BaseReport("battle");
+            rep["file_snapshot"] = snapPath;
+            rep["file_stats"] = stats;
+            rep["battle"] = R7BattleReportSummary(c, maxViews, maxFx);
+            rep["ending"] = new Dictionary<string, object>
+            {
+                ["title"] = ev.title, ["body"] = ev.body, ["stats_left"] = ev.stats, ["stats_right"] = ev.stats2,
+                ["neutral"] = ev.neutral, ["outcome"] = outcome, ["ending"] = ending,
+            };
+            T7WriteReportDict("battle", rep);
+            yield return WaitReal(0.8f);
+            Debug.Log("[R1162] battlefile done outcome=" + outcome + " ending=" + ending);
+        }
     }
 }

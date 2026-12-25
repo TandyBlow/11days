@@ -843,6 +843,11 @@ namespace MobileUIR5
                 yield break;
             }
             yield return T7ManagementMode();
+            if (gm != null && (gm.day >= 10 || gm.CurrentState == GameState.Finale))
+            {
+                Time.timeScale = 1f;
+                yield return T7BattleMode();
+            }
         }
     }
 }
