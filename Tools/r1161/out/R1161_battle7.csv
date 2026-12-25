@@ -1,8 +1,8 @@
 ﻿town,outcome,ending,ending_scheme,duration_s,real_seconds,fountain_hp,fountain_max_hp,fountain_destroyed,buildings_total,destroyed,survived,heart_destroyed,art01_bound,art01_unbound,runtime_missing_keys,art03_loaded,art03_loads,pass,fail,rc,real_unchanged
-b7_a,defeat,bad,a4_destroy,101.267,154.8,0,200,True,56,50,6,False,46,10,"stilt_house:bind:SE,row_house:bind:SE",2,901,6,0,0,True
-b7_b,defeat,bad,a4_destroy,102.35,155.78,0,200,True,51,44,7,False,41,10,"stilt_house:bind:SE,row_house:bind:SE",23,123,6,0,0,True
-b7_balanced,victory,good,a4_destroy,105,158.45,23.6,200,False,61,49,12,False,57,4,row_house:bind:SE,3,2105,6,0,0,True
-b7_c,victory,good,a4_destroy,105,158.45,22.2,200,False,51,41,10,False,45,6,row_house:bind:SE,3,1701,6,0,0,True
-b7_commercial,victory,good,a4_destroy,105,159.45,25,200,False,69,51,18,False,59,10,row_house:bind:SE,4,947,6,0,0,True
-b7_defense,victory,good,a4_destroy,105,158.67,12.75,200,False,61,47,14,False,57,4,row_house:bind:SE,3,1343,6,0,0,True
-b7_garden,victory,good,a4_destroy,105,158.56,26.4,200,False,55,40,15,False,50,5,row_house:bind:SE,24,1522,6,0,0,True
+b7_a,defeat,bad,a4_destroy,101.267,154.63,0,200,True,56,50,6,False,46,10,"stilt_house:bind:SE,row_house:bind:SE",2,1036,6,0,0,True
+b7_b,defeat,bad,a4_destroy,101.483,154.85,0,200,True,51,46,5,False,41,10,"stilt_house:bind:SE,row_house:bind:SE",14,156,6,0,0,True
+b7_balanced,victory,good,a4_destroy,105,158.37,23.6,200,False,61,49,12,False,57,4,row_house:bind:SE,3,2486,6,0,0,True
+b7_c,victory,good,a4_destroy,105,158.37,22.2,200,False,51,41,10,False,45,6,row_house:bind:SE,3,2030,6,0,0,True
+b7_commercial,victory,good,a4_destroy,105,158.38,25,200,False,69,51,18,False,59,10,row_house:bind:SE,4,1237,6,0,0,True
+b7_defense,victory,good,a4_destroy,105,158.57,12.75,200,False,61,47,14,False,57,4,row_house:bind:SE,3,1756,6,0,0,True
+b7_garden,victory,good,a4_destroy,105,158.39,26.4,200,False,55,40,15,False,50,5,row_house:bind:SE,24,2215,6,0,0,True
