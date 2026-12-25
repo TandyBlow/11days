@@ -1752,6 +1752,8 @@ namespace Day10R7
             {
                 v.seqWanted = true;
                 if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 6);
+                // Collapse sequence owns the ruin frame; static ruin sprites do not exist for these buildings.
+                if (stage == "ruin") return;
             }
             else if (buildingArt != null && !v.heart && !string.IsNullOrEmpty(v.rid))
             {

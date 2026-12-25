@@ -442,8 +442,8 @@ public class R7Day10EditTests
             Assert.AreEqual(true, cov["manifestLoaded"]);
             Assert.AreEqual(true, cov["assetsPresent"]);
             Assert.AreEqual(7, cov["targets"]);
-            Assert.AreEqual(6, cov["bound"]);
-            Assert.AreEqual(1, cov["unbound"]);
+            Assert.AreEqual(7, cov["bound"]);
+            Assert.AreEqual(0, cov["unbound"]);
             Assert.Greater((int)cov["spritesFound"], 0);
             var cov60 = lib.Coverage(Load("debug_Town60"));
             Assert.AreEqual(60, cov60["targets"]);
@@ -587,5 +587,90 @@ public class R7Day10EditTests
             if (perf.buildings[bi].uid >= 5000 && lp.buildings[bi].slots.Length == 0) noSlots++;
         Assert.AreEqual(86, noSlots, "appended perf shops must never be reachable by natural attacks");
         Assert.AreEqual(146, lp.attackable.Count);
+    }
+
+    [Test]
+    public void Art03CollapseCache_OnDemandPrefetchInUseIdleRecycleAndReload()
+    {
+        var lib = new R7CollapseSequenceLibrary();
+        try
+        {
+            var clockA = lib.Find("r60_clock_shop", "SE");
+            var clockB = lib.Find("r60_clock_shop", "SW");
+            var tailorA = lib.Find("r60_tailor", "SE");
+            var houseA = lib.Find("r53_courtyard_house", "SE");
+            var houseB = lib.Find("r53_courtyard_house", "SE_B");
+            Assert.IsNotNull(clockA);
+            Assert.IsNotNull(clockB);
+            Assert.IsNotNull(tailorA);
+            Assert.IsNotNull(houseA);
+            Assert.IsNotNull(houseB);
+
+            // 1) on-demand load works before any collapse
+            Assert.IsNotNull(lib.GetFrame(clockA, 0));
+            Assert.AreEqual(1, lib.LoadedTextures);
+            Assert.IsFalse(lib.AnyUsed, "prefetch alone must not mark the cache as in use");
+
+            // 2) speculative prefetch survives short idle
+            lib.Touch(clockA, 0.0);
+            lib.ExpireIdle(0.5);
+            Assert.AreEqual(1, lib.LoadedTextures, "prefetch frame stays during short idle");
+
+            // 3) first collapse ends prefetch for unused sequences
+            lib.AddUser(tailorA);
+            Assert.IsTrue(lib.AnyUsed);
+            Assert.IsNotNull(lib.GetFrame(tailorA, 0));
+            lib.ExpireIdle(0.6);
+            Assert.AreEqual(1, lib.LoadedTextures, "unused prefetched sequences evicted once any collapse started");
+            Assert.IsTrue(lib.LoadedTextures == 1 && tailorA.textures.ContainsKey(0), "in-use collapse keeps its frames");
+            Assert.IsFalse(clockA.textures.ContainsKey(0), "prefetched frame of unused sequence released");
+
+            // 4) in-use frames are never evicted, even past idle
+            lib.Touch(tailorA, 0.0);
+            lib.ExpireIdle(60.0);
+            Assert.IsTrue(tailorA.textures.ContainsKey(0), "frames of a sequence with an active user stay resident");
+            Assert.IsNotNull(lib.GetFrame(tailorA, 32));
+            lib.ReleaseUser(tailorA);
+            Assert.AreEqual(1, lib.LoadedTextures, "released sequence keeps only the final frame resident");
+            Assert.IsTrue(tailorA.textures.ContainsKey(32));
+
+            // 5) final frame stays, non-final reloads on demand and is recycled again
+            Assert.IsNotNull(lib.GetFrame(tailorA, 10));
+            Assert.AreEqual(2, lib.LoadedTextures);
+            lib.ExpireIdle(8.1);
+            Assert.AreEqual(1, lib.LoadedTextures, "unused sequence frames recycled after idle");
+
+            // 6) reload after release
+            lib.AddUser(clockA);
+            Assert.IsNotNull(lib.GetFrame(clockA, 0));
+            Assert.IsNotNull(lib.GetFrame(clockA, 32));
+            Assert.AreEqual(3, lib.LoadedTextures);
+            lib.ReleaseUser(clockA);
+            Assert.AreEqual(2, lib.LoadedTextures, "each used sequence retains only its own final frame");
+
+            // 7) simultaneous collapses on two sequences keep both in use until each releases
+            lib.AddUser(houseA);
+            lib.AddUser(houseB);
+            Assert.IsNotNull(lib.GetFrame(houseA, 0));
+            Assert.IsNotNull(lib.GetFrame(houseB, 0));
+            int both = lib.LoadedTextures;
+            Assert.AreEqual(4, both);
+            lib.ReleaseUser(houseA);
+            Assert.IsTrue(lib.LoadedTextures <= both - 1, "releasing one simultaneous collapse recycles its non-final frames");
+            lib.ReleaseUser(houseB);
+
+            // 8) long-run cycles: resident frames never exceed distinct final frames
+            foreach (var s in new[] { clockB, tailorA, clockA, houseA, houseB })
+            {
+                lib.AddUser(s);
+                for (int i = 0; i < 8; i++) Assert.IsNotNull(lib.GetFrame(s, i * 3));
+                Assert.IsNotNull(lib.GetFrame(s, 32));
+                lib.ReleaseUser(s);
+                lib.ExpireIdle(0.1);
+            }
+            Assert.AreEqual(5, lib.LoadedTextures, "after 5 recycled collapses only 5 distinct final frames stay resident");
+            Assert.LessOrEqual(lib.LoadedTextures, 5);
+        }
+        finally { lib.Dispose(); }
     }
 }

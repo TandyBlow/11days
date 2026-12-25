@@ -31,6 +31,7 @@ namespace Day10R7
             public readonly Dictionary<int, Texture2D> textures = new Dictionary<int, Texture2D>();
             public readonly Dictionary<int, Sprite> sprites = new Dictionary<int, Sprite>();
             public int users;
+            public int uses;
             public bool pinned;
             public double lastTouch;
             public bool firstFramePresent;
@@ -548,7 +549,11 @@ namespace Day10R7
 
         public void Touch(Seq s, double viewTime) { if (s != null) s.lastTouch = viewTime; }
 
-        public void AddUser(Seq s) { if (s != null) s.users++; }
+        public void AddUser(Seq s) { if (s != null) { s.users++; s.uses++; anyUsed = true; } }
+
+        // True once any collapse has started; speculative prefetch frames end at that point.
+        public bool AnyUsed { get { return anyUsed; } }
+        bool anyUsed;
 
         public void ReleaseUser(Seq s)
         {
@@ -607,8 +612,11 @@ namespace Day10R7
             foreach (var s in seqs.Values)
             {
                 if (s.users > 0 || s.pinned || s.textures.Count == 0) continue;
-                if (viewTime - s.lastTouch < idle) continue;
                 if (s.textures.Count == 1 && s.textures.ContainsKey(s.LastIndex)) continue;
+                // Prefetch-only frames are speculative: drop them once any collapse has begun or after idle.
+                bool prefetchOnly = s.uses == 0;
+                double wait = (prefetchOnly && anyUsed) ? 0.0 : idle;
+                if (viewTime - s.lastTouch < wait) continue;
                 EvictNonFinal(s);
             }
         }

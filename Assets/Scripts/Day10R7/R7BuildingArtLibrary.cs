@@ -232,11 +232,23 @@ namespace Day10R7
             return null;
         }
 
+        // Base ids whose R56 visual skin list lives under a different manifest key.
+        static readonly Dictionary<string, string> StateMapAlias = new Dictionary<string, string>
+        {
+            { "fish_shop", "r56_fish_shop" },
+            { "flower_shop", "r56_flower_shop" },
+        };
+
         string ResolveSkin(string styleId, long uid)
         {
             if (string.IsNullOrEmpty(styleId)) return null;
             object v;
-            if (!StateMap.TryGetValue(styleId, out v)) return null;
+            if (!StateMap.TryGetValue(styleId, out v))
+            {
+                string alias;
+                if (StateMapAlias.TryGetValue(styleId, out alias)) StateMap.TryGetValue(alias, out v);
+            }
+            if (v == null) return null;
             string s = v as string;
             if (s != null) return s;
             var list = v as List<object>;
