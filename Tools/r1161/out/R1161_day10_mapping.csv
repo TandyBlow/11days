@@ -1,0 +1,29 @@
+﻿id,base_id,name,cat,state_map_own_key,resolve_path,before_runtime_missing,after_runtime_missing,r1161_change,art01_bound_before,art01_unbound_before,art01_bound_after,art01_unbound_after,remaining_missing,status,note
+r59_color_terrace,garden_cabin,花园木屋,residence,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）；开场演出 h,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；开场/午夜演出房屋遮罩不匹配
+r59_flower_vine_cabin,garden_cabin,花园木屋,residence,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）；开场演出 h,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；开场/午夜演出房屋遮罩不匹配
+r59_white_stone_cottage,stone_house,石砌民居,residence,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）；开场演出 h,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；开场/午夜演出房屋遮罩不匹配
+row_house,row_house,联排住宅,residence,no,none->fallback_dot,,,无改动,6,1,7,0,art:缺失 rid 绑定（ResolveRid 返回 null -> 战斗中使用 fallback 圆点废墟）；damaged/critical/ruin/ruin_,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；开场/午夜演出房屋遮罩不匹配
+stone_house,stone_house,石砌民居,residence,no,StableSkinForBase(r59_white_stone_cottage),,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）；开场演出 h,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；开场/午夜演出房屋遮罩不匹配
+r60_seafood_restaurant,coastal_restaurant,海滨餐厅,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+coastal_restaurant,coastal_restaurant,海滨餐厅,commerce,no,StableSkinForBase(r60_seafood_restaurant),,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_instrument_shop,pottery_shop,陶艺店,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_clock_shop,pottery_shop,陶艺店,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）；Art03 ,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟；需要重新制作倒塌序列
+r60_wine_bar,cafe,咖啡馆,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_dessert_house,bakery,面包坊,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_ice_cream,bakery,面包坊,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+pottery_shop,pottery_shop,陶艺店,commerce,no,"StableSkinForBase(r60_clock_shop,r60_instrument_shop)",,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+cafe,cafe,咖啡馆,commerce,no,"StableSkinForBase(r60_herbalist,r60_pottery,r60_wine_bar,r60_carpenter)",,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+flower_shop,flower_shop,花店,commerce,no,none->fallback_dot,,,StateMapAlias flower_shop->r56_flower_shop（ResolveSkin 回退）,6,1,7,0,art:缺失 rid 绑定（ResolveRid 返回 null -> 战斗中使用 fallback 圆点废墟）；damaged/critical/ruin/ruin_,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_vegetable_stall,stall,路边摊,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+r60_flower_cart,stall,路边摊,commerce,yes,stateMap,,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+fish_shop,fish_shop,鱼铺,commerce,no,none->fallback_dot,fish_shop:bind:SE,,StateMapAlias fish_shop->r56_fish_shop（ResolveSkin 回退）,6,1,7,0,art:缺失 rid 绑定（ResolveRid 返回 null -> 战斗中使用 fallback 圆点废墟）；damaged/critical/ruin/ruin_,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+bench,bench,长椅,scenery,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+well,well,水井,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+apartment,apartment,岛屿公寓,residence,no,"StableSkinForBase(r59_corner_apartment,r59_sea_breeze_apartment)",,,无改动,6,1,7,0,art:damaged/critical/ruin/ruin_smolder 贴图（现有素材基于旧原画生成，sourceSha 不匹配或绑定到其他旧建筑）,仍需美术重制,需要重新制作损伤贴图；需要重新制作废墟
+clock_tower,clock_tower,钟楼,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+ranch,ranch,牧场,production,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+orchard,orchard,果园,production,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+fishery,fishery,渔场,production,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+clinic,clinic,诊所,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+market,market,集市,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
+r53_courtyard_house,courtyard_house,庭院住宅,residence,r53_courtyard_house,stateMap,,,ruin 状态由 Art03 倒塌序列终帧负责（R7BattleWorld 跳过静态 ruin 查询）,6,1,7,0,,运行键已修复,3D 倒塌序列建筑

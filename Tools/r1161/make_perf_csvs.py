@@ -50,12 +50,18 @@ def main():
     rows = []
     rows += perf_rows("day10_battle_full9", "R11.6_before", os.path.join(BASE_RUNS, "day10_battle_full9", "r7_battle_report.json"),
                       "baseline R11.6 report has no per-spike detail")
-    rows += perf_rows("day10_battle_full9_shots", "R11.6.1", os.path.join(RUNS, "day10_battle_full9", "r7_battle_report.json"),
-                      "with R7Shot screenshots")
+    rows += perf_rows("day10_battle_full9_preclamp_shots", "R11.6.1_preclamp", os.path.join(RUNS, "day10_battle_full9_preclamp", "r7_battle_report.json"),
+                      "with R7Shot screenshots, before catch-up clamp")
     for i in range(1, 6):
-        rows += perf_rows("perf_battle_noshot_%d" % i, "R11.6.1",
+        rows += perf_rows("perf_battle_noshot_%d" % i, "R11.6.1_preclamp",
                           os.path.join(RUNS, "perf_battle_noshot_%d" % i, "r7_battle_report.json"),
-                          "shot-free, fixture formal_natural_full9, speed 2")
+                          "shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp")
+    for i in range(1, 4):
+        rows += perf_rows("perf_battle_clamp_%d" % i, "R11.6.1",
+                          os.path.join(RUNS, "perf_battle_clamp_%d" % i, "r7_battle_report.json"),
+                          "shot-free, after catch-up clamp")
+    rows += perf_rows("day10_battle_full9", "R11.6.1", os.path.join(RUNS, "day10_battle_full9", "r7_battle_report.json"),
+                      "with R7Shot screenshots, after catch-up clamp")
     path = os.path.join(OUT, "R1161_frame_spikes.csv")
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=SPIKE_COLS)
@@ -85,8 +91,10 @@ def main():
                "note": "dense town 92 buildings; texture figures are Unity profiler estimates"}
         mem.append(row)
     for run, build, base in (("day10_battle_full9", "R11.6_before", os.path.join(BASE_RUNS, "day10_battle_full9", "r7_battle_report.json")),
-                             ("day10_battle_full9_shots", "R11.6.1", os.path.join(RUNS, "day10_battle_full9", "r7_battle_report.json")),
-                             ("perf_battle_noshot_1", "R11.6.1", os.path.join(RUNS, "perf_battle_noshot_1", "r7_battle_report.json"))):
+                             ("day10_battle_full9_preclamp_shots", "R11.6.1_preclamp", os.path.join(RUNS, "day10_battle_full9_preclamp", "r7_battle_report.json")),
+                             ("day10_battle_full9", "R11.6.1", os.path.join(RUNS, "day10_battle_full9", "r7_battle_report.json")),
+                             ("perf_battle_noshot_1", "R11.6.1_preclamp", os.path.join(RUNS, "perf_battle_noshot_1", "r7_battle_report.json")),
+                             ("perf_battle_clamp_1", "R11.6.1", os.path.join(RUNS, "perf_battle_clamp_1", "r7_battle_report.json"))):
         r = jload(base)
         if not r:
             continue

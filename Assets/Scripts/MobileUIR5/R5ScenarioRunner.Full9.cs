@@ -800,6 +800,18 @@ namespace MobileUIR5
             yield return null; yield return null;
             ui.touch.InjectUp(60, fp);
             yield return WaitReal(0.35f);
+            // Preview is centered on the click cell; retry once at the offset cell.
+            if (ui.bm.HasPreview && (ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty))
+            {
+                Vector2Int off = ui.bm.PreviewCell - new Vector2Int(tx, ty);
+                int ax = tx - off.x, ay = ty - off.y;
+                if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, new Vector2(0.32f, 0.55f));
+                Vector2 fp2 = CellPx(ax, ay) - new Vector2(0f, foff);
+                ui.touch.InjectDown(61, fp2);
+                yield return null; yield return null;
+                ui.touch.InjectUp(61, fp2);
+                yield return WaitReal(0.35f);
+            }
             if (!ui.bm.HasPreview || ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty)
             {
                 F9Fail(step, bid + " preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);

@@ -112,6 +112,17 @@ namespace MobileUIR5
                 return false;
             }
             bm.ExternalSetPreviewAt(sp);
+            // Preview is centered on the click cell; shift the click by the measured offset once.
+            if (bm.HasPreview && (bm.PreviewCell.x != x || bm.PreviewCell.y != y))
+            {
+                Vector2Int off = bm.PreviewCell - new Vector2Int(x, y);
+                Vector2 sp2 = T7CellScreen(x - off.x, y - off.y);
+                if (sp2.x >= 2f && sp2.y >= 2f && sp2.x <= Screen.width - 2f && sp2.y <= Screen.height - 2f)
+                {
+                    sp = sp2;
+                    bm.ExternalSetPreviewAt(sp);
+                }
+            }
             if (!bm.HasPreview || bm.PreviewCell.x != x || bm.PreviewCell.y != y)
             {
                 Vector2Int pc = bm.PreviewCell;
@@ -274,6 +285,13 @@ namespace MobileUIR5
             yield return null;
             bm.ExternalUpdateCarry(st);
             Vector2Int got = bm.CarriedTarget;
+            if (got.x != tx || got.y != ty)
+            {
+                Vector2Int off = got - new Vector2Int(tx, ty);
+                st = cam.WorldToScreenPoint(T7GridToWorld(tx - off.x + 0.5f, ty - off.y + 0.5f));
+                bm.ExternalUpdateCarry(st);
+                got = bm.CarriedTarget;
+            }
             bool can = bm.PreviewCanBuild;
             string why = bm.PreviewDenyReason;
             if (got.x != tx || got.y != ty || !can)

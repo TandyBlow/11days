@@ -1,0 +1,8 @@
+﻿build,source,first_frame_s,baseline_textures,baseline_texture_mb,baseline_alloc_mb,baseline_mono_mb,catalog_items,catalog_total_ms,catalog_textures,catalog_texture_mb,dense_frames,dense_avg_ms,dense_max_ms,place_ms,place_frame_ms,demolish_ms,save_ms,save_bytes,final_textures,final_texture_mb,final_alloc_mb,final_mono_mb,note,art01_textures,art01_texture_mb,art03_peak_textures,art03_peak_mb,art03_loaded_textures,art03_total_loads,art03_evictions,day10_ws_mb,day10_sprites
+R11.6_before,r116_perf,5.3,258,1093.33,952.06,6.97,96,36.74,274,1166.82,120,6.941,9.431,0.44,3.87,1.06,24.17,72120,349,1292.43,1049.59,8.54,dense town 92 buildings; texture figures are Unity profiler estimates,,,,,,,,,
+R11.6.1,r116_perf,5.9,258,1093.33,952.06,6.98,96,52.3,274,1166.82,120,6.947,12.594,0.5,3.94,0.68,19.13,72118,349,1292.43,1049.61,8.65,dense town 92 buildings; texture figures are Unity profiler estimates,,,,,,,,,
+R11.6_before,day10_battle_full9,,452,61.9,,9540,,,,,,,,,,,,,452,61.9,,,day10 battle report,11,60.42,1,1.6,0,1,1,1288.3,452
+R11.6.1_preclamp,day10_battle_full9_preclamp_shots,,445,61,,47376,,,,,,,,,,,,,445,61,,,day10 battle report,12,65.92,1,1.6,0,1,1,1288.3,445
+R11.6.1,day10_battle_full9,,476,65.4,,9592,,,,,,,,,,,,,476,65.4,,,day10 battle report,12,65.92,1,1.6,0,1,1,1288.3,476
+R11.6.1_preclamp,perf_battle_noshot_1,,448,61.4,,42040,,,,,,,,,,,,,448,61.4,,,day10 battle report,12,65.92,1,1.6,0,1,1,1254.3,448
+R11.6.1,perf_battle_clamp_1,,476,65.4,,41916,,,,,,,,,,,,,476,65.4,,,day10 battle report,12,65.92,1,1.6,0,1,1,1254.3,476

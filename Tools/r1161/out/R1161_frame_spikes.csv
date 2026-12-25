@@ -1,0 +1,37 @@
+﻿row_type,run,build,frames,avg_ms,p50_ms,p95_ms,p99_ms,p999_ms,max_ms,over_16_67,over_33_33,over_50,over_100,over_500,init_ms,ws_mb,frame,real_s,ms,sim,views,fx,collapsing,art01_tex,art03_tex,steps,paused,sim_ms,world_ms,hud_ms,cam_ms,debug_ms,note
+run_summary,day10_battle_full9,R11.6_before,7189,7.27,,6.96,6.96,,1937.28,,3,,,,389.7,1288.3,,,,,,,,,,,,,,,,,baseline R11.6 report has no per-spike detail
+run_summary,day10_battle_full9_preclamp_shots,R11.6.1_preclamp,6953,7.52,6.94,6.95,13.89,49.92,2423.3,33,12,6,3,1,420,1288.3,,,,,,,,,,,,,,,,,"with R7Shot screenshots, before catch-up clamp"
+spike,day10_battle_full9_preclamp_shots,R11.6.1_preclamp,6953,7.52,,,,,2423.3,,,,,,,1288.3,5,0.727,2423.3,0.05,6,0,0,5,1,0,False,0,2,0,0.02,0,
+spike,day10_battle_full9_preclamp_shots,R11.6.1_preclamp,6953,7.52,,,,,2423.3,,,,,,,1288.3,11,0.886,111.12,5,6,21,0,8,1,1,False,0.03,16.34,0.01,0.02,0,
+spike,day10_battle_full9_preclamp_shots,R11.6.1_preclamp,6953,7.52,,,,,2423.3,,,,,,,1288.3,18,1.247,277.77,5.38,6,5,0,8,1,0,False,0,0.04,0.01,0.01,0,
+run_summary,perf_battle_noshot_1,R11.6.1_preclamp,7144,7.35,6.94,6.96,6.96,13.89,1791.46,6,4,3,3,2,431.2,1254.3,,,,,,,,,,,,,,,,,"shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp"
+spike,perf_battle_noshot_1,R11.6.1_preclamp,7144,7.35,,,,,1791.46,,,,,,,1254.3,1,0.692,687.39,0,6,0,0,1,1,1,False,4.64,28.17,1.36,0.36,0,
+spike,perf_battle_noshot_1,R11.6.1_preclamp,7144,7.35,,,,,1791.46,,,,,,,1254.3,2,0.712,1791.46,1.38,6,0,0,2,1,83,False,6.27,8.61,0.04,0.03,0,
+spike,perf_battle_noshot_1,R11.6.1_preclamp,7144,7.35,,,,,1791.46,,,,,,,1254.3,30,1.263,291.65,5.48,6,5,0,8,1,1,False,0.01,0.05,0,0.01,0,
+run_summary,perf_battle_noshot_2,R11.6.1_preclamp,7177,7.32,6.94,6.95,6.96,13.89,2340.02,3,3,2,2,1,431.6,1254.3,,,,,,,,,,,,,,,,,"shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp"
+spike,perf_battle_noshot_2,R11.6.1_preclamp,7177,7.32,,,,,2340.02,,,,,,,1254.3,7,0.745,2340.02,0.08,6,0,0,6,1,1,False,0.01,0.84,0,0.02,0,
+spike,perf_battle_noshot_2,R11.6.1_preclamp,7177,7.32,,,,,2340.02,,,,,,,1254.3,32,1.237,270.81,5.22,6,5,0,8,1,1,False,0.01,0.85,0,0.02,0,
+run_summary,perf_battle_noshot_3,R11.6.1_preclamp,7152,7.34,6.94,6.96,6.96,27.8,1652.59,8,7,3,3,2,431.6,1254.3,,,,,,,,,,,,,,,,,"shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp"
+spike,perf_battle_noshot_3,R11.6.1_preclamp,7152,7.34,,,,,1652.59,,,,,,,1254.3,1,0.676,687.4,0,6,0,0,1,1,0,False,0,24.42,1.4,0.35,0,
+spike,perf_battle_noshot_3,R11.6.1_preclamp,7152,7.34,,,,,1652.59,,,,,,,1254.3,6,0.726,1652.59,1.42,6,0,0,6,1,1,False,0.01,2.28,0.01,0.02,0,
+spike,perf_battle_noshot_3,R11.6.1_preclamp,7152,7.34,,,,,1652.59,,,,,,,1254.3,35,1.289,326.35,5.2,6,6,0,8,1,1,False,0.01,4.53,0.01,0.02,0,
+run_summary,perf_battle_noshot_4,R11.6.1_preclamp,7143,7.35,6.94,6.96,6.96,13.89,2541.33,4,3,3,2,1,423.9,1254.3,,,,,,,,,,,,,,,,,"shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp"
+spike,perf_battle_noshot_4,R11.6.1_preclamp,7143,7.35,,,,,2541.33,,,,,,,1254.3,3,0.698,2541.33,0.05,6,0,0,3,1,1,False,0.02,3.01,0.01,0.02,0,
+spike,perf_battle_noshot_4,R11.6.1_preclamp,7143,7.35,,,,,2541.33,,,,,,,1254.3,32,1.217,263.87,5.63,6,15,0,8,1,1,False,0.01,1.81,0.03,0.02,0,
+run_summary,perf_battle_noshot_5,R11.6.1_preclamp,7130,7.37,6.94,6.96,6.96,13.89,1972,5,4,3,3,2,448.4,1254.3,,,,,,,,,,,,,,,,,"shot-free, fixture formal_natural_full9, speed 2, before catch-up clamp"
+spike,perf_battle_noshot_5,R11.6.1_preclamp,7130,7.37,,,,,1972,,,,,,,1254.3,1,0.727,687.43,0.02,6,0,0,1,1,2,False,5.71,29.07,1.51,0.4,0,
+spike,perf_battle_noshot_5,R11.6.1_preclamp,7130,7.37,,,,,1972,,,,,,,1254.3,5,0.771,1972,1.43,6,0,0,5,1,1,False,0.01,2.33,0.01,0.03,0,
+spike,perf_battle_noshot_5,R11.6.1_preclamp,7130,7.37,,,,,1972,,,,,,,1254.3,29,1.278,291.62,5.8,6,17,0,8,1,0,False,0,0.07,0,0.01,0,
+run_summary,perf_battle_clamp_1,R11.6.1,7522,7.32,6.94,6.96,6.96,13.89,2492.78,4,2,2,2,1,416.5,1254.3,,,,,,,,,,,,,,,,,"shot-free, after catch-up clamp"
+spike,perf_battle_clamp_1,R11.6.1,7522,7.32,,,,,2492.78,,,,,,,1254.3,7,0.736,2492.78,0.08,6,0,0,6,1,1,False,0.01,0.9,0,0.02,0,
+spike,perf_battle_clamp_1,R11.6.1,7522,7.32,,,,,2492.78,,,,,,,1254.3,39,1.186,222.21,0.75,6,0,0,6,1,1,False,0.01,0.03,0,0.01,0,
+run_summary,perf_battle_clamp_2,R11.6.1,7520,7.24,6.94,6.96,6.96,13.89,1951.14,5,2,2,2,1,412.1,1254.3,,,,,,,,,,,,,,,,,"shot-free, after catch-up clamp"
+spike,perf_battle_clamp_2,R11.6.1,7520,7.24,,,,,1951.14,,,,,,,1254.3,3,0.657,1951.14,0.05,6,0,0,3,1,1,False,0.01,3.8,0.01,0.02,0,
+spike,perf_battle_clamp_2,R11.6.1,7520,7.24,,,,,1951.14,,,,,,,1254.3,44,1.163,208.31,0.83,6,0,0,6,1,0,False,0,0.04,0,0.01,0,
+run_summary,perf_battle_clamp_3,R11.6.1,7515,7.24,6.94,6.95,6.96,13.89,1381.78,4,3,3,3,2,413.4,1254.3,,,,,,,,,,,,,,,,,"shot-free, after catch-up clamp"
+spike,perf_battle_clamp_3,R11.6.1,7515,7.24,,,,,1381.78,,,,,,,1254.3,1,0.687,583.27,0,6,0,0,1,1,1,False,4.92,23.82,1.38,0.35,0,
+spike,perf_battle_clamp_3,R11.6.1,7515,7.24,,,,,1381.78,,,,,,,1254.3,5,0.729,1381.78,0.25,6,0,0,5,1,1,False,0.01,3.22,0.01,0.04,0,
+spike,perf_battle_clamp_3,R11.6.1,7515,7.24,,,,,1381.78,,,,,,,1254.3,38,1.179,222.23,0.9,6,0,0,6,1,1,False,0.01,2.4,0.01,0.02,0,
+run_summary,day10_battle_full9,R11.6.1,7477,7.28,6.94,6.96,6.96,13.89,2138.64,5,2,2,2,1,416.6,1288.3,,,,,,,,,,,,,,,,,"with R7Shot screenshots, after catch-up clamp"
+spike,day10_battle_full9,R11.6.1,7477,7.28,,,,,2138.64,,,,,,,1288.3,6,0.702,2138.64,0.07,6,0,0,6,1,1,False,0.01,3.77,0.01,0.03,0,
+spike,day10_battle_full9,R11.6.1,7477,7.28,,,,,2138.64,,,,,,,1288.3,41,1.18,229.16,0.77,6,0,0,6,1,1,False,0.01,2.2,0.01,0.02,0,
