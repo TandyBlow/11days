@@ -716,6 +716,7 @@ namespace MobileUIR5
             if (refund < 0)
             {
                 AudioManager.PlaySfx("error", 0.6f);
+                if (ui.bm != null) ui.bm.NoteR3Denied();
                 ui.Toast("喷泉无法拆除");
                 return;
             }
@@ -877,6 +878,7 @@ namespace MobileUIR5
                 {
                     reasonPulse = 0.3f;
                     AudioManager.PlaySfx("error", 0.5f);
+                    if (!string.IsNullOrEmpty(ui.bm.PreviewDenyReason)) ui.Toast(ui.bm.PreviewDenyReason);
                 }
                 overlayDirty = true;
             }
@@ -891,6 +893,7 @@ namespace MobileUIR5
                 {
                     AudioManager.PlaySfx("error", 0.5f);
                     reasonPulse = 0.3f;
+                    ui.bm.NoteR3Denied();
                     if (!string.IsNullOrEmpty(roadReason)) ui.Toast(roadReason);
                     return;
                 }
@@ -925,6 +928,7 @@ namespace MobileUIR5
                 {
                     AudioManager.PlaySfx("error", 0.5f);
                     reasonPulse = 0.3f;
+                    ui.bm.NoteR3Denied();
                     return;
                 }
                 bool ok = ui.bm.ExternalCommitCarry();
@@ -1002,6 +1006,7 @@ namespace MobileUIR5
                 lastLabelKey = "";
                 lastMode = want;
             }
+            UpdateEngineStatus();
             if (mode == Mode.Road && roadPath.Count > 0) roadMode = true;
             bool show = (mode != Mode.None || modalOpen) && ui.HudVisible && !ui.dayIntro.Visible;
             if (root.gameObject.activeSelf != show)
@@ -1038,6 +1043,23 @@ namespace MobileUIR5
                 }
             }
             if (reasonPulse > 0f) reasonPulse -= dt;
+        }
+
+        // 节奏埋点：放置/移动/拆除界面内区分攒钱与观察，退出后恢复默认统计
+        private void UpdateEngineStatus()
+        {
+            if (!R5Data.R3 || R5Data.Engine == null) return;
+            string st = null;
+            if (ui.Active && ui.bm != null && ui.bm.SelectedBuilding != null && (mode == Mode.Place || mode == Mode.Road))
+            {
+                double cost = R5Data.UnitCost(ui.bm.SelectedBuilding);
+                st = R5Data.Funds() + 1e-6 < cost ? "saving" : "observing";
+            }
+            else if (ui.Active && (mode == Mode.Move || mode == Mode.Demolish))
+            {
+                st = "observing";
+            }
+            R5Data.Engine.SetStatus(st);
         }
 
         private void AutoPan(float dt)

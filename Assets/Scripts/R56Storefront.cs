@@ -143,6 +143,8 @@ public class R56Storefront : MonoBehaviour
                 box.center = Orientation == 0 ? colliderCenter0 : colliderCenter1;
                 box.size = Orientation == 0 ? colliderSize0 : colliderSize1;
             }
+            IsometricSorter sorter61 = GetComponent<IsometricSorter>();
+            if (sorter61 != null) sorter61.UpdateSortOrder();
             return;
         }
         if (r60Mode || r59Mode)
@@ -168,16 +170,15 @@ public class R56Storefront : MonoBehaviour
                 lp.y = Orientation == 0 ? bubbleY0 : bubbleY1;
                 bubble.localPosition = lp;
             }
-            if (r59Mode)
-            {
-                IsometricSorter sorter = GetComponent<IsometricSorter>();
-                if (sorter != null) sorter.UpdateSortOrder();
-            }
+            IsometricSorter sorter = GetComponent<IsometricSorter>();
+            if (sorter != null) sorter.UpdateSortOrder();
             return;
         }
         // 直接换预生成精灵，不翻转二维平面
         Sprite sp2 = Resources.Load<Sprite>($"R56/Sprites/{spritePrefix}_v{Variant}_o{Orientation}");
         if (sp2 != null) sr.sprite = sp2;
         sr.flipX = false;
+        IsometricSorter sorter56 = GetComponent<IsometricSorter>();
+        if (sorter56 != null) sorter56.UpdateSortOrder();
     }
 }

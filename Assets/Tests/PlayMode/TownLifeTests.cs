@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 public class TownLifeTests
 {
     [UnityTest]
-    public IEnumerator TownLife_Spawns_Extra_Walkers_As_Population_Grows()
+    public IEnumerator TownLife_DoesNot_Spawn_Walkers_As_Population_Grows()
     {
         SceneManager.LoadScene("SampleScene");
         yield return null;
@@ -25,11 +25,11 @@ public class TownLifeTests
         gm.population = 10;
         yield return new WaitForSeconds(0.6f);
         int baseCount = Object.FindObjectsOfType<TownWalker>().Length;
-        Assert.AreEqual(7, baseCount, "基础居民数量不对");
+        Assert.AreEqual(0, baseCount, "TownLife 不应再自动生成居民复制体");
 
         gm.population = 35;
         yield return new WaitForSeconds(2.8f);
         int grown = Object.FindObjectsOfType<TownWalker>().Length;
-        Assert.Greater(grown, baseCount, "人口增长后没有增加居民");
+        Assert.AreEqual(0, grown, "人口增长后也不应生成居民复制体");
     }
 }

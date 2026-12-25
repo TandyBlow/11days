@@ -196,6 +196,7 @@ public static class R7BuildTool
         WriteR114Launchers(dir, exe);
         WriteR115Launchers(dir, exe);
         WriteR116Launchers(dir, exe);
+        WriteR117Launchers(dir, exe);
         Debug.Log("[R7Build] launchers written to " + dir);
     }
 
@@ -301,6 +302,79 @@ public static class R7BuildTool
             + "set \"PROF=%~dp0R11.6试玩存档\\R11.6试玩_建筑占地检查\"\r\n"
             + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
             + "start \"\" \"%~dp0" + exe + "\" -r115inspect -savedir \"%PROF%\"\r\n", new UTF8Encoding(false));
+    }
+
+    static void WriteR117SeedEntry(string dir, string exe, string seedName, string profile, string batName, string extraArgs = "")
+    {
+        File.WriteAllText(Path.Combine(dir, batName),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"SEED=%~dp0R11.7试玩存档\\" + seedName + "\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\" + profile + "\"\r\n"
+            + "if not exist \"%SEED%\\savegame.json\" (\r\n  echo 缺少存档种子\r\n  pause\r\n  exit /b 1\r\n)\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "copy /y \"%SEED%\\savegame.json\" \"%PROF%\\savegame.json\" >nul\r\n"
+            + "if exist \"%SEED%\\savegame.json.bak\" copy /y \"%SEED%\\savegame.json.bak\" \"%PROF%\\savegame.json.bak\" >nul\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\"" + extraArgs + " %*\r\n", new UTF8Encoding(false));
+    }
+
+    static void WriteR117Launchers(string dir, string exe)
+    {
+        string root = Path.GetDirectoryName(Application.dataPath);
+        string profileRoot = Path.Combine(dir, "R11.7试玩存档");
+        Directory.CreateDirectory(profileRoot);
+        string[,] seeds =
+        {
+            { "organic_day9", "seed_organic_day9" },
+            { "residence_c", "seed_highdensity" },
+            { "agriculture_c", "seed_agriculture_c" },
+        };
+        for (int i = 0; i < seeds.GetLength(0); i++)
+        {
+            string src = Path.Combine(root, "Tools", "r117", "seeds", seeds[i, 0]);
+            if (!Directory.Exists(src)) src = Path.Combine(root, "_r117", "seeds", seeds[i, 0]);
+            string seed = Path.Combine(profileRoot, seeds[i, 1]);
+            if (!Directory.Exists(src)) continue;
+            Directory.CreateDirectory(seed);
+            foreach (string n in new[] { "savegame.json", "savegame.json.bak", "ngplus.unlocked" })
+                if (File.Exists(Path.Combine(src, n))) File.Copy(Path.Combine(src, n), Path.Combine(seed, n), true);
+        }
+        Directory.CreateDirectory(Path.Combine(profileRoot, "R11.7_正式游戏"));
+        File.WriteAllText(Path.Combine(dir, "启动R11.7正式游戏.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\R11.7_正式游戏\"\r\n"
+            + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\" %*\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "试玩R11.7全新存档.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\R11.7_全新存档\"\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\" %*\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "试玩R11.7保留进度.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\R11.7_保留进度\"\r\n"
+            + "set \"SEED=%~dp0R11.7试玩存档\\seed_organic_day9\"\r\n"
+            + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
+            + "if not exist \"%PROF%\\savegame.json\" (\r\n"
+            + "  if exist \"%SEED%\\savegame.json\" copy /y \"%SEED%\\savegame.json\" \"%PROF%\\savegame.json\" >nul\r\n"
+            + ")\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\" %*\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "试玩R11.7通关后体验.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\R11.7_通关后体验\"\r\n"
+            + "if exist \"%PROF%\" rmdir /s /q \"%PROF%\"\r\n"
+            + "mkdir \"%PROF%\"\r\n"
+            + "type nul > \"%PROF%\\ngplus.unlocked\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -savedir \"%PROF%\" %*\r\n", new UTF8Encoding(false));
+        File.WriteAllText(Path.Combine(dir, "建筑检查R11.7.bat"),
+            "@echo off\r\nchcp 65001 >nul\r\ncd /d \"%~dp0\"\r\n"
+            + "set \"PROF=%~dp0R11.7试玩存档\\R11.7_全建筑检查\"\r\n"
+            + "if not exist \"%PROF%\" mkdir \"%PROF%\"\r\n"
+            + "start \"\" \"%~dp0" + exe + "\" -r115inspect -savedir \"%PROF%\" %*\r\n", new UTF8Encoding(false));
+        WriteR117SeedEntry(dir, exe, "seed_highdensity", "R11.7_高密度城镇操作检查", "试玩R11.7高密度城镇操作检查.bat");
+        WriteR117SeedEntry(dir, exe, "seed_organic_day9", "R11.7_第十日性能检查", "试玩R11.7第十日性能检查.bat",
+            " -r5scenario r7_battle -r7Town formal_natural_full9_r1162 -r5out \"%~dp0R11.7性能输出\"");
     }
 
     static void WriteR114Launchers(string dir, string exe)

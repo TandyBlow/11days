@@ -97,6 +97,7 @@ public class BuildManager : MonoBehaviour
         public Color rendererColor;
         public int sortingOrder;
         public int originState;
+        public int originOrientState;
         public int originW;
         public int originH;
         public Collider[] colliders;
@@ -529,12 +530,20 @@ public class BuildManager : MonoBehaviour
         PlaceBuildingInternal(at.x, at.y, continuous, true, true);
     }
 
+    private static void NoteR3Deny()
+    {
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+            && EconomyR3.EconomyR3Runtime.Instance.engine != null)
+            EconomyR3.EconomyR3Runtime.Instance.engine.NoteFailed();
+    }
+
     private void DenyAtPreview()
     {
         Vector3 at = grid != null ? grid.GetWorldPosition(previewPosition.x, previewPosition.y) : Vector3.zero;
         string reason = string.IsNullOrEmpty(PreviewDenyReason) ? DenyReasonForSelected(previewPosition.x, previewPosition.y) : PreviewDenyReason;
         FeedbackFx.Popup(at + Vector3.up * 0.35f, reason, new Color(1f, 0.62f, 0.45f));
         ShowHint(reason, true);
+        NoteR3Deny();
         DenyBuild();
     }
 
@@ -675,7 +684,7 @@ public class BuildManager : MonoBehaviour
             PushUndoSnapshot();
             roadDragUndoPushed = true;
         }
-        PlaceBuildingInternal(x, y, true, false, false);
+        if (!PlaceBuildingInternal(x, y, true, false, false)) return false;
         roadDragChanged = true;
         return true;
     }
@@ -832,6 +841,7 @@ public class BuildManager : MonoBehaviour
         {
             AudioManager.PlaySfx("error", 0.7f);
             FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.4f, "不能移动这栋建筑", new Color(1f, 0.62f, 0.5f));
+            NoteR3Deny();
             return;
         }
         Vector3 ground = Vector3.zero;
@@ -849,6 +859,7 @@ public class BuildManager : MonoBehaviour
             originX = placed.GetOriginX(),
             originY = placed.GetOriginY(),
             originState = carryStore != null ? carryStore.State : 0,
+            originOrientState = instance.GetComponent<R55Orientable>() != null ? instance.GetComponent<R55Orientable>().State : 0,
             originW = originFp.x,
             originH = originFp.y,
             grabCell = new Vector2Int(cx, cy),
@@ -940,9 +951,9 @@ public class BuildManager : MonoBehaviour
         if (c.flicker != null) c.flicker.enabled = true;
     }
 
-    private void CommitCarry()
+    private bool CommitCarry()
     {
-        if (carried == null) return;
+        if (carried == null) return false;
         CarriedBuilding c = carried;
         BuildingData data = c.instance.GetBuildingData();
         Vector2Int target = c.targetCell;
@@ -950,9 +961,10 @@ public class BuildManager : MonoBehaviour
             && !EconomyR3.EconomyR3Runtime.Instance.EngineMove(c.instance, target.x, target.y))
         {
             Debug.LogWarning("[R3] move rejected by engine: " + data.name + " -> " + target);
+            NoteR3Deny();
             CancelCarryInternal(true);
             ExitMoveMode();
-            return;
+            return false;
         }
         carried = null;
         PushExistingUndoSnapshot(c.before);
@@ -961,6 +973,7 @@ public class BuildManager : MonoBehaviour
         c.instance.transform.rotation = Quaternion.identity;
         FountainZone.RegisterOnGrid(grid, data, target.x, target.y, fp.x, fp.y, c.instance);
         RestoreCarriedVisual(c);
+        RefreshSortOrder(c.instance);
         c.instance.UpdateRoadConnectionStatus();
         if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
         NotifyNeighborsOfRoadPlacement(target.x, target.y, fp.x, fp.y);
@@ -979,6 +992,7 @@ public class BuildManager : MonoBehaviour
         ClearOccluders();
         isInMoveMode = false;
         HideGridVisual();
+        return true;
     }
 
     private void CancelCarryInternal(bool restore)
@@ -991,10 +1005,13 @@ public class BuildManager : MonoBehaviour
         {
             R56Storefront store = c.instance.GetComponent<R56Storefront>();
             if (store != null) store.SetState(c.originState);
+            R55Orientable po = c.instance.GetComponent<R55Orientable>();
+            if (po != null) po.SetState(c.originOrientState);
             c.instance.transform.position = grid.GetWorldPosition(c.originX, c.originY);
             c.instance.transform.rotation = Quaternion.identity;
             FountainZone.RegisterOnGrid(grid, data, c.originX, c.originY, c.originW, c.originH, c.instance);
             RestoreCarriedVisual(c);
+            RefreshSortOrder(c.instance);
             c.instance.UpdateRoadConnectionStatus();
             if (data.buildingType == BuildingType.Road) c.instance.RefreshRoadSprite();
             NotifyNeighborsOfRoadPlacement(c.originX, c.originY, c.originW, c.originH);
@@ -1006,6 +1023,11 @@ public class BuildManager : MonoBehaviour
         ClearHighlights();
         HideHint();
         ClearOccluders();
+    }
+
+    private static void RefreshSortOrder(BuildingInstance inst)
+    {
+        if (inst != null && inst.TryGetComponent(out IsometricSorter sorter)) sorter.UpdateSortOrder();
     }
 
     private static readonly Dictionary<Sprite, byte[]> alphaMasks = new Dictionary<Sprite, byte[]>();
@@ -1040,10 +1062,13 @@ public class BuildManager : MonoBehaviour
         solid = null;
         if (grid == null || Camera.main == null) return;
         if (!GroundPicker.TryScreenToGround(Camera.main, screenPosition, out Vector3 ground)) return;
+        grid.WorldToCellUnits(ground, out float tapX, out float tapY);
         BuildingInstance best = null;
         int bestOrder = int.MinValue;
+        bool bestOwns = false;
         BuildingInstance bestSolid = null;
         int bestSolidOrder = int.MinValue;
+        bool bestSolidOwns = false;
         foreach (PlacedObject placed in grid.GetAllPlacedObjects())
         {
             BuildingInstance inst = placed != null ? placed.GetInstance() : null;
@@ -1053,17 +1078,28 @@ public class BuildManager : MonoBehaviour
             BoxCollider box = inst.GetComponent<BoxCollider>();
             Bounds b = box != null ? box.bounds : sr.bounds;
             if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) continue;
-            if (sr.sortingOrder <= bestOrder && sr.sortingOrder <= bestSolidOrder) continue;
             if (!SpriteAlphaHit(sr, ground)) continue;
-            if (sr.sortingOrder > bestOrder)
+            // 命中优先级：占地格归属 > 排序层；避免邻栋屋檐抢走中心点击
+            bool owns = false;
+            BuildingData data = inst.GetBuildingData();
+            if (data != null)
             {
-                best = inst;
-                bestOrder = sr.sortingOrder;
+                Vector2Int fp = R56Storefront.FootprintOfInstance(inst, data);
+                grid.WorldToCellUnits(inst.transform.position, out float ix, out float iy);
+                int ax = Mathf.RoundToInt(ix), ay = Mathf.RoundToInt(iy);
+                owns = tapX >= ax && tapX < ax + fp.x && tapY >= ay && tapY < ay + fp.y;
             }
-            if (sr.sortingOrder > bestSolidOrder && inst.GetComponent<R54TreeVisual>() == null)
+            if (owns)
             {
-                bestSolid = inst;
-                bestSolidOrder = sr.sortingOrder;
+                if (!bestOwns || sr.sortingOrder > bestOrder) { best = inst; bestOrder = sr.sortingOrder; bestOwns = true; }
+                if (inst.GetComponent<R54TreeVisual>() == null && (!bestSolidOwns || sr.sortingOrder > bestSolidOrder))
+                { bestSolid = inst; bestSolidOrder = sr.sortingOrder; bestSolidOwns = true; }
+            }
+            else
+            {
+                if (!bestOwns && sr.sortingOrder > bestOrder) { best = inst; bestOrder = sr.sortingOrder; }
+                if (!bestSolidOwns && sr.sortingOrder > bestSolidOrder && inst.GetComponent<R54TreeVisual>() == null)
+                { bestSolid = inst; bestSolidOrder = sr.sortingOrder; }
             }
         }
         top = best;
@@ -1372,6 +1408,7 @@ public class BuildManager : MonoBehaviour
             // 只闪红不够：告诉玩家是越界还是已经占了
             FeedbackFx.Popup(grid.GetWorldPosition(x, y) + Vector3.up * 0.35f,
                 BuildDenyReason(x, y), new Color(1f, 0.62f, 0.45f));
+            NoteR3Deny();
             DenyBuild();
             return;
         }
@@ -1401,14 +1438,16 @@ public class BuildManager : MonoBehaviour
     }
 
     // 在指定网格坐标放置建筑
+    public void NoteR3Denied() { NoteR3Deny(); }
+
     private void PlaceBuilding(int startX, int startY)
     {
         PlaceBuildingInternal(startX, startY, false, true, true);
     }
 
-    private void PlaceBuildingInternal(int startX, int startY, bool forceContinuous, bool saveNow, bool pushUndo)
+    private bool PlaceBuildingInternal(int startX, int startY, bool forceContinuous, bool saveNow, bool pushUndo)
     {
-        if (selectedBuilding == null) return;
+        if (selectedBuilding == null) return false;
 
         // 先存一份：RequestEnterNormalMode() 会触发状态变化，
         // BuildManager 自己的 HandleGameStateChange 会把 selectedBuilding 置空。
@@ -1422,7 +1461,8 @@ public class BuildManager : MonoBehaviour
         {
             AudioManager.PlaySfx("error", 0.8f);
             FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f, FountainZone.DenyReason, new Color(1f, 0.55f, 0.45f));
-            return;
+            NoteR3Deny();
+            return false;
         }
 
         bool freeBuild = FreeBuildMode.Active;
@@ -1436,7 +1476,7 @@ public class BuildManager : MonoBehaviour
             FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f, "现金不足", new Color(1f, 0.55f, 0.45f));
             ExitBuildMode();
             GameManager.Instance.RequestEnterNormalMode();
-            return;
+            return false;
         }
         int r3Uid = -1;
         if (r3)
@@ -1448,9 +1488,10 @@ public class BuildManager : MonoBehaviour
                 FeedbackFx.Popup(placementPosition + Vector3.up * 0.5f,
                     EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(placingBuilding, startX, startY, PreviewState),
                     new Color(1f, 0.55f, 0.45f));
+                NoteR3Deny();
                 ExitBuildMode();
                 GameManager.Instance.RequestEnterNormalMode();
-                return;
+                return false;
             }
         }
         if (pushUndo) PushUndoSnapshot();
@@ -1591,6 +1632,7 @@ public class BuildManager : MonoBehaviour
         }
 
         if (saveNow) SaveCurrentStateNow();
+        return true;
     }
 
     private static string PlacementComment(BuildingData data)
@@ -1888,9 +1930,9 @@ public class BuildManager : MonoBehaviour
         return true;
     }
 
-    private void Demolish(PlacedObject placedObject)    {
+    private bool Demolish(PlacedObject placedObject)    {
         BuildingData data = placedObject.GetBuildingData();
-        if (data == null) return;
+        if (data == null) return false;
 
         int originX = placedObject.GetOriginX();
         int originY = placedObject.GetOriginY();
@@ -1907,8 +1949,9 @@ public class BuildManager : MonoBehaviour
             {
                 AudioManager.PlaySfx("error", 0.7f);
                 FeedbackFx.Popup(popupPosition, "无法拆除（喷泉/赠送建筑）", new Color(1f, 0.62f, 0.5f));
+                NoteR3Deny();
                 ClearDemolishCandidate();
-                return;
+                return false;
             }
             PushUndoSnapshot();
             ClearDemolishCandidate();
@@ -1932,7 +1975,7 @@ public class BuildManager : MonoBehaviour
             EconomyR3.EconomyR3Runtime.Instance.RefreshRoadSprites();
             Debug.Log($"拆除了 {data.buildingName}，返还 {r3Refund:0.##}。");
             SaveCurrentStateNow();
-            return;
+            return true;
         }
 
         // 正式游戏中喷泉是“海洋之心”的替换锚点；自由建造允许清空一切
@@ -1942,7 +1985,7 @@ public class BuildManager : MonoBehaviour
             AudioManager.PlaySfx("error", 0.7f);
             FeedbackFx.Popup(popupPosition, data.isSpecialReplacement ? "海洋之心无法拆除" : "喷泉无法拆除", new Color(1f, 0.62f, 0.5f));
             ClearDemolishCandidate();
-            return;
+            return false;
         }
 
         // 第一天全额返还：让新玩家敢拆敢试；自由建造不结算金钱
@@ -1982,6 +2025,7 @@ public class BuildManager : MonoBehaviour
 
         Debug.Log($"拆除了 {data.buildingName}，返还 {refund}。");
         SaveCurrentStateNow();
+        return true;
     }
 
     private void SetDemolishCandidate(PlacedObject placedObject)
@@ -2007,13 +2051,13 @@ public class BuildManager : MonoBehaviour
         BuildingData data = placedObject.GetBuildingData();
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
         {
-            if (EconomyR3.EconomyR3Runtime.Instance.IsGift(instance))
+            double refund = MobileUIR5.R5Data.RefundFor(instance);
+            if (refund < 0)
             {
                 HudDirector.Toast("喷泉无法拆除");
                 return;
             }
-            double rr = data.buildingType == BuildingType.Road ? 1.0 : 0.7;
-            HudDirector.Toast($"再点一次确认拆除 · 返还 {Mathf.RoundToInt((float)(data.cost * rr))} 金");
+            HudDirector.Toast($"再点一次确认拆除 · 返还 {Mathf.RoundToInt((float)refund)} 金");
             return;
         }
         if (data != null && data != fountainBuildingData && !data.isSpecialReplacement)
@@ -2642,8 +2686,7 @@ public class BuildManager : MonoBehaviour
             return false;
         }
         Vector2Int at = previewPosition;
-        PlaceBuildingInternal(at.x, at.y, continuous, true, true);
-        return true;
+        return PlaceBuildingInternal(at.x, at.y, continuous, true, true);
     }
 
     public void ExternalCancelBuild()
@@ -2677,6 +2720,7 @@ public class BuildManager : MonoBehaviour
                 denyReason = r3
                     ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(selectedBuilding, c.x, c.y)
                     : BuildDenyReasonFor(c.x, c.y, rw, rh);
+                if (r3) NoteR3Deny();
                 return 0;
             }
             if (!FreeBuildMode.Active) totalCost += MobileUIR5.R5Data.UnitCost(selectedBuilding);
@@ -2685,6 +2729,7 @@ public class BuildManager : MonoBehaviour
         {
             failedIndex = unique.Count - 1;
             denyReason = "现金不足";
+            if (r3) NoteR3Deny();
             return 0;
         }
         int placed = 0;
@@ -2700,6 +2745,7 @@ public class BuildManager : MonoBehaviour
             denyReason = EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
                 ? EconomyR3.EconomyR3Runtime.Instance.DenyReason(selectedBuilding, c.x, c.y)
                 : BuildDenyReasonFor(c.x, c.y, selectedBuilding.width, selectedBuilding.height);
+            if (r3) NoteR3Deny();
             break;
         }
         if (roadDragChanged) SaveCurrentStateNow();
@@ -2737,8 +2783,7 @@ public class BuildManager : MonoBehaviour
         CarriedBuilding c = carried;
         bool moved = c.targetCell.x != c.originX || c.targetCell.y != c.originY;
         if (!moved || !PreviewCanBuild) return false;
-        CommitCarry();
-        return true;
+        return CommitCarry();
     }
 
     public void ExternalCancelCarry()
@@ -2757,10 +2802,10 @@ public class BuildManager : MonoBehaviour
         {
             AudioManager.PlaySfx("error", 0.6f);
             FeedbackFx.Popup(instance.transform.position + Vector3.up * 0.45f, "喷泉无法拆除", new Color(1f, 0.62f, 0.5f));
+            NoteR3Deny();
             return false;
         }
-        Demolish(po);
-        return true;
+        return Demolish(po);
     }
 
     #endregion

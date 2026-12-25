@@ -4,7 +4,7 @@ import hashlib, json, os, re, shutil, sys, zipfile
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(r"D:/others/TapTapGameJam/11days_U6_R11")
+ROOT = Path(__file__).resolve().parents[2]
 G = Path(r"G:/我的云端硬盘/11days-review/02_开发任务")
 WORK = ROOT / "_r116" / "input"
 BATCH = {

@@ -274,6 +274,10 @@ namespace EconomyR3
             if (day_stats != null) DsInc("failed_actions");
         }
 
+        public void SetStatus(string s) { last_status = s; }
+
+        public void MarkActed() { acted_at = t; }
+
         public ER3Building BuildingAt(int x, int y)
         {
             if (x < 0 || y < 0 || x >= w || y >= h) return null;

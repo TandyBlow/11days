@@ -155,6 +155,7 @@ namespace MobileUIR5
             if (!bm.PreviewCanBuild)
             {
                 detail = "deny: " + bm.PreviewDenyReason;
+                bm.NoteR3Denied();
                 bm.ExternalCancelBuild();
                 return false;
             }
@@ -298,6 +299,7 @@ namespace MobileUIR5
             string why = bm.PreviewDenyReason;
             if (got.x != tx || got.y != ty || !can)
             {
+                if (!can) bm.NoteR3Denied();
                 bm.ExternalCancelCarry();
                 res.detail = "target=" + got.x + "," + got.y + " can=" + can + " reason=" + why;
                 yield break;
@@ -678,6 +680,10 @@ namespace MobileUIR5
                     ["day"] = e.day, ["t"] = e.t, ["funds"] = Math.Round(e.funds, 2), ["stock"] = Math.Round(e.stock, 2),
                     ["pop"] = e.TotalPop(), ["cap"] = Math.Round(e.cap, 2), ["buildings"] = e.buildings.Count,
                     ["actions"] = e.actions, ["failed_actions"] = e.failed_actions,
+                    ["last_status"] = e.last_status ?? "", ["acted_at"] = e.acted_at,
+                    ["saving_ticks"] = e.saving_ticks, ["observing_ticks"] = e.observing_ticks,
+                    ["idle_ticks"] = e.idle_ticks, ["cooldown_ticks"] = e.cooldown_ticks,
+                    ["wait_broke"] = e.wait_broke, ["wait_can_buy"] = e.wait_can_buy,
                     ["shortage_events"] = e.shortage_events, ["stockout_events"] = e.stockout_events,
                     ["restock_events"] = e.restock_events, ["waste_events"] = e.waste_events,
                 };

@@ -149,6 +149,15 @@ public class LightingTests
         yield return LoadGameScene();
         yield return new WaitForSecondsRealtime(2.5f);
 
+        if (IslandStyleR52.Available)
+        {
+            Assert.IsNull(Object.FindObjectOfType<StreetLanterns>(), "R52 岛面已停用旧灯柱");
+            var overlay = Object.FindObjectOfType<WindowGlowOverlay>();
+            Assert.IsNotNull(overlay, "R52 应以 WindowGlowOverlay 路灯光池替代灯柱");
+            Assert.Greater(overlay.RoadLampCount, 0, "R52 路灯光池未生成");
+            yield return null;
+            yield break;
+        }
         var lanterns = Object.FindObjectOfType<StreetLanterns>();
         Assert.IsNotNull(lanterns, "没有 StreetLanterns");
         Assert.Greater(lanterns.LampCount, 0, "道路上没有灯柱");

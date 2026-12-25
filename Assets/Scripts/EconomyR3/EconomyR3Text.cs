@@ -73,7 +73,14 @@ public static class EconomyR3Text
         {
             case "well": return "半径 " + d.radius + " · 附近农田产量" + Pct(d.well_bonus);
             case "clinic": return "半径 " + d.radius + " · 生活消耗 -" + (d.clinic_life_discount * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
-            case "market": return "半径 " + d.radius + " · 购物需求" + Pct(d.market_demand_bonus) + " · 容量+" + N(d.cap_bonus);
+            case "market":
+            {
+                double cap = d.cap_bonus > 0.0001 ? d.cap_bonus
+                    : (EconomyR3Mode.Config != null ? EconomyR3Mode.Config.rules.market_cap : 0);
+                string m = "半径 " + d.radius + " · 购物需求" + Pct(d.market_demand_bonus);
+                if (cap > 0.0001) m += " · 库存上限+" + N(cap);
+                return m;
+            }
             case "clock_tower": return "半径 " + d.radius + " · 住宅/农田" + Pct(d.clock_bonus);
             case "lookout": return "半径 " + d.radius + " · 商铺服务距离 +" + N(d.lookout_dist_bonus);
             default: return "半径 " + d.radius;

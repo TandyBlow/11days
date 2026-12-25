@@ -1264,7 +1264,8 @@ public class FinalePresentation : MonoBehaviour
         // 三个结局都先熄火再截岛景；坏结局留下废墟，好/真留下幸存城镇
         CalmWorldForEnding();
         yield return null;
-        yield return new WaitForEndOfFrame();
+        // batchmode 下 WaitForEndOfFrame 可能永不恢复；CaptureIsland 自带 cam.Render
+        yield return null;
         CaptureIsland();
 
         endingRoot.SetActive(true);

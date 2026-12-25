@@ -62,6 +62,15 @@ public class GroundLayerTests
             .FirstOrDefault(b => b.isActiveAndEnabled && b.GetBuildingData() != null
                 && b.GetBuildingData().buildingType == BuildingType.Residential && b.IsConnectedToRoad);
         Assert.IsNotNull(house, "初始布局没有连路的住宅");
+        if (IslandStyleR52.Available)
+        {
+            Assert.IsNull(house.transform.Find("DoorstepPath"), "R52 岛面已停用旧门前小径");
+            Assert.IsNull(Object.FindObjectOfType<DoorstepPaths>(), "R52 岛面不应生成 DoorstepPaths");
+            Assert.IsNotNull(Object.FindObjectOfType<IslandStyleR52>(), "R52 岛面样式对象缺失");
+            Assert.IsTrue(Object.FindObjectsOfType<SpriteRenderer>().Any(s => s.sprite != null && s.sprite.name == "island_r52_plate"),
+                "R52 岛面板缺失");
+            yield break;
+        }
         Transform path = house.transform.Find("DoorstepPath");
         Assert.IsNotNull(path, "连路住宅没有门前小径");
         Assert.IsTrue(path.gameObject.activeSelf, "门前小径被隐藏");
@@ -77,6 +86,13 @@ public class GroundLayerTests
         yield return LoadGameScene();
         BuildingInstance house = FindResidential();
         Assert.IsNotNull(house, "初始布局没有住宅");
+        if (IslandStyleR52.Available)
+        {
+            Assert.IsNull(house.transform.Find("EntranceApron"), "R52 岛面不应生成入口土台");
+            Assert.IsNull(house.GetComponent<GroundShadow>(), "R52 岛面住宅不应挂 GroundShadow");
+            Assert.IsNull(Object.FindObjectOfType<GroundShadow>(), "R52 岛面不应生成 GroundShadow");
+            yield break;
+        }
         Transform apron = house.transform.Find("EntranceApron");
         Assert.IsNotNull(apron, "住宅缺少门前土台");
         var sr = apron.GetComponent<SpriteRenderer>();
@@ -145,6 +161,12 @@ public class GroundLayerTests
         BuildingInstance built = Object.FindObjectsOfType<BuildingInstance>()
             .FirstOrDefault(b => b.isActiveAndEnabled && b.GetBuildingData() == data);
         Assert.IsNotNull(built, "新住宅没有落地");
+        if (IslandStyleR52.Available)
+        {
+            Assert.IsNull(built.transform.Find("EntranceApron"), "R52 岛面重建住宅不应生成入口土台");
+            Assert.IsNull(built.GetComponent<GroundShadow>(), "R52 岛面重建住宅不应挂 GroundShadow");
+            yield break;
+        }
         Assert.IsNotNull(built.transform.Find("EntranceApron"), "新住宅没有门前土台");
         yield return null;
     }

@@ -6,10 +6,6 @@ using UnityEngine.SceneManagement;
 public class TownLife : MonoBehaviour
 {
     private float scanTimer;
-    private float crowdTimer;
-    private int extraWalkers;
-    private Sprite villagerSprite;
-    private bool walkersSpawned;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -31,43 +27,6 @@ public class TownLife : MonoBehaviour
     {
         GameManager gm = GameManager.Instance;
         if (gm == null || gm.CurrentState != GameState.Normal) return;
-        if (!walkersSpawned && gm.day >= 2)
-        {
-            walkersSpawned = true;
-            Sprite sprite = Resources.Load<Sprite>("Town/villager");
-            villagerSprite = sprite;
-            if (sprite != null)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    var go = new GameObject("Villager" + i);
-                    go.AddComponent<TownWalker>().Init(sprite);
-                }
-                for (int i = 0; i < 2; i++)
-                {
-                    var go = new GameObject("Shopper" + i);
-                    go.AddComponent<TownWalker>().Init(sprite, true);
-                }
-                for (int i = 0; i < 2; i++)
-                {
-                    var go = new GameObject("Farmer" + i);
-                    go.AddComponent<TownWalker>().Init(sprite, false, true);
-                }
-            }
-        }
-        // 人口越多街上越热闹：每 10 人加 1 名居民，最多 4 名
-        crowdTimer -= Time.deltaTime;
-        if (crowdTimer <= 0f && walkersSpawned)
-        {
-            crowdTimer = 2.5f;
-            int target = Mathf.Clamp((gm.population - 10) / 10, 0, 4);
-            while (extraWalkers < target && villagerSprite != null)
-            {
-                var go = new GameObject("VillagerExtra" + extraWalkers);
-                go.AddComponent<TownWalker>().Init(villagerSprite);
-                extraWalkers++;
-            }
-        }
         scanTimer -= Time.deltaTime;
         if (scanTimer > 0f) return;
         scanTimer = 2f;

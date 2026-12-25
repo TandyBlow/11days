@@ -527,6 +527,7 @@ namespace EconomyR3
             string bid = BaseId(data);
             ER3Building b = engine.Place(bid, x, y, is_true: data.isTrueVersion, rot: rot);
             if (b == null) return -1;
+            engine.MarkActed();
             engine.EnsureComputed();
             return b.uid;
         }
@@ -564,6 +565,7 @@ namespace EconomyR3
             bool ok = engine.Move(uid, x, y, rot: rot);
             if (ok)
             {
+                engine.MarkActed();
                 engine.EnsureComputed();
                 SyncHud();
                 SyncAllVisuals();
@@ -579,6 +581,7 @@ namespace EconomyR3
             if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b)) return -1;
             if (b.is_gift) return -1;
             double refund = engine.Demolish(uid);
+            engine.MarkActed();
             byUid.Remove(uid);
             skinByUid.Remove(uid);
             if (inst != null) uidOf.Remove(inst);
@@ -596,6 +599,7 @@ namespace EconomyR3
             bool ok = engine.SetCrop(uid, crop);
             if (ok)
             {
+                engine.MarkActed();
                 engine.EnsureComputed();
                 SyncAllVisuals();
                 EconomyR3Api.RaiseStateChanged();
