@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 2908357389737336287}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 7.77, z: 0}
+  m_LocalPosition: {x: 0, y: 7.92, z: 0}
   m_LocalScale: {x: 2.5, y: 2.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34,6 +34,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3445415092974035205
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -49,6 +50,11 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -70,9 +76,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1391994683
   m_SortingLayer: 2
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 86de27a02d73b7e408ec9e1b6284a527, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -82,7 +90,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!1 &5496351156927470948
 GameObject:
@@ -123,6 +130,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7707171320126766204
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -138,6 +146,11 @@ SpriteRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 0
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -159,9 +172,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1391994683
   m_SortingLayer: 2
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: d1df4dcc21d2b364eb5921756d4bcba7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -171,7 +186,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!65 &920919385630152881
 BoxCollider:
@@ -192,8 +206,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 5.77, y: 5.69, z: 0.2}
-  m_Center: {x: 0.07500005, y: 2.825, z: 0}
+  m_Size: {x: 7.02, y: 5.81, z: 0.2}
+  m_Center: {x: 0.70000005, y: 2.9150002, z: 0}
 --- !u!114 &1121141930927836468
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -245,9 +259,13 @@ MonoBehaviour:
   variantCount: 1
   r60Mode: 1
   r60Stall: 0
-  colliderCenter0: {x: 0.07500005, y: 2.825, z: 0}
-  colliderSize0: {x: 5.77, y: 5.69, z: 0.2}
-  colliderCenter1: {x: -0.08500004, y: 2.825, z: 0}
-  colliderSize1: {x: 5.77, y: 5.69, z: 0.2}
-  bubbleY0: 7.77
-  bubbleY1: 7.77
+  colliderCenter0: {x: 0.70000005, y: 2.9150002, z: 0}
+  colliderSize0: {x: 7.02, y: 5.81, z: 0.2}
+  colliderCenter1: {x: 0.70000005, y: 2.9050002, z: 0}
+  colliderSize1: {x: 7.02, y: 5.79, z: 0.2}
+  bubbleY0: 7.92
+  bubbleY1: 7.9
+  r59Mode: 0
+  r59SwapFootprint: 0
+  r61Mode: 0
+  r61Autotile: 0

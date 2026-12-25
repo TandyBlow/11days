@@ -150,6 +150,86 @@
       "visualWidth": 2,
       "visualHeight": 2,
       "note": "保留R3道路预制体；表面与16态边缘由R54/R56道路着色器接管"
+    },
+    {
+      "id": "well",
+      "prefab": "R116/Prefabs/well",
+      "icon": "TownIcons/well",
+      "source": "R116",
+      "visualName": "水井 2×2",
+      "visualWidth": 2,
+      "visualHeight": 2,
+      "note": "逻辑2x2 与视觉2x2 一致"
+    },
+    {
+      "id": "apartment",
+      "prefab": "R116/Prefabs/apartment",
+      "icon": "TownIcons/apartment",
+      "source": "R116",
+      "visualName": "岛屿公寓 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑6x6 与视觉6x6 一致"
+    },
+    {
+      "id": "clock_tower",
+      "prefab": "R116/Prefabs/clock_tower",
+      "icon": "TownIcons/clock_tower",
+      "source": "R116",
+      "visualName": "钟楼 4×4",
+      "visualWidth": 4,
+      "visualHeight": 4,
+      "note": "逻辑4x4 与视觉4x4 一致"
+    },
+    {
+      "id": "ranch",
+      "prefab": "R116/Prefabs/ranch",
+      "icon": "TownIcons/ranch",
+      "source": "R116",
+      "visualName": "牧场 8×6",
+      "visualWidth": 8,
+      "visualHeight": 6,
+      "note": "逻辑8x6 与视觉8x6 一致"
+    },
+    {
+      "id": "orchard",
+      "prefab": "R116/Prefabs/orchard",
+      "icon": "TownIcons/orchard",
+      "source": "R116",
+      "visualName": "果园 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑6x6 与视觉6x6 一致"
+    },
+    {
+      "id": "fishery",
+      "prefab": "R116/Prefabs/fishery",
+      "icon": "TownIcons/fishery",
+      "source": "R116",
+      "visualName": "渔场 6×4",
+      "visualWidth": 6,
+      "visualHeight": 4,
+      "note": "逻辑6x4 与视觉6x4 一致"
+    },
+    {
+      "id": "clinic",
+      "prefab": "R116/Prefabs/clinic",
+      "icon": "TownIcons/clinic",
+      "source": "R116",
+      "visualName": "诊所 6×6",
+      "visualWidth": 6,
+      "visualHeight": 6,
+      "note": "逻辑6x6 与视觉6x6 一致"
+    },
+    {
+      "id": "market",
+      "prefab": "R116/Prefabs/market",
+      "icon": "TownIcons/market",
+      "source": "R116",
+      "visualName": "集市 8×8",
+      "visualWidth": 8,
+      "visualHeight": 8,
+      "note": "逻辑8x8 与视觉8x8 一致"
     }
   ]
 }
