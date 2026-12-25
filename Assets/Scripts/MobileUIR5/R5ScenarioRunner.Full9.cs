@@ -647,18 +647,23 @@ namespace MobileUIR5
             return p.x > 0.38f * sw && p.x < 0.62f * sw && p.y > 0.28f * sh && p.y < 0.54f * sh;
         }
 
-        // Cell center sits on the picker's x-boundary; nudge a quarter cell along +u.
-        private Vector2 F9TapPx(int x, int y)
+        // Screen point of grid corner (gx,gy): Centered preview maps gx - w/2 + 0.5 -> floor.
+        private Vector2 F9GridCornerPx(int gx, int gy)
         {
-            Vector2 p = CellPx(x, y);
-            return p + (CellPx(x + 1, y) - p) * 0.25f;
+            GridSystem g = ui.Grid;
+            Vector3 s = cam.WorldToScreenPoint(g.GetWorldPosition(gx, gy));
+            return new Vector2(s.x, s.y);
+        }
+
+        private bool F9TapOk(Vector2 p)
+        {
+            Vector2 finger = p - new Vector2(0f, 0.085f * Screen.height);
+            return F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger);
         }
 
         private bool F9PlaceCellOk(int x, int y)
         {
-            Vector2 p = F9TapPx(x, y);
-            Vector2 finger = p - new Vector2(0f, 0.085f * Screen.height);
-            return F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger);
+            return F9TapOk(CellPx(x, y));
         }
 
         private Vector2 F9FreeFrac()
@@ -819,30 +824,23 @@ namespace MobileUIR5
                 yield return F9CloseCatalog();
                 yield break;
             }
-            int ax = tx + ox, ay = ty + oy;
-            if (!F9PlaceCellOk(ax, ay)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
-            var tried = new HashSet<Vector2Int>();
-            for (int k = 0; k < 6; k++)
+            int baseGx = tx + fpw.x / 2, baseGy = ty + fpw.y / 2, sx = 0, sy = 0;
+            if (!F9PlaceCellOk(tx + ox, ty + oy)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
+            Func<int, int, bool> tapOk = (x, y) => F9TapOk(F9GridCornerPx(x, y));
+            for (int k = 0; k < 5; k++)
             {
-                if (tried.Contains(new Vector2Int(ax, ay)))
-                {
-                    int[] ddx = { 1, 0, 1, -1, 0, -1, 1, -1 };
-                    int[] ddy = { 0, 1, 1, 0, -1, -1, -1, 1 };
-                    for (int o = 0; o < 8; o++)
-                        if (!tried.Contains(new Vector2Int(ax + ddx[o], ay + ddy[o]))) { ax += ddx[o]; ay += ddy[o]; break; }
-                }
-                tried.Add(new Vector2Int(ax, ay));
-                if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, panT);
-                if (!F9PlaceCellOk(ax, ay)) continue;
-                Vector2 fp = F9TapPx(ax, ay);
+                int gx = baseGx + sx, gy = baseGy + sy;
+                if (!tapOk(gx, gy)) yield return F9PanToCell(tapOk, gx, gy, panT);
+                if (!tapOk(gx, gy)) { yield return WaitReal(0.2f); continue; }
+                Vector2 fp = F9GridCornerPx(gx, gy);
                 ui.touch.InjectDown(60, fp);
                 yield return null; yield return null;
                 ui.touch.InjectUp(60, fp);
                 yield return WaitReal(0.35f);
                 if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) break;
                 Vector2Int got = ui.bm.PreviewCell;
-                Debug.Log("[R5Full9] place retry " + bid + " tap=" + ax + "," + ay + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
-                ax += tx - got.x; ay += ty - got.y;
+                Debug.Log("[R5Full9] place retry " + bid + " corner=" + gx + "," + gy + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
+                sx += tx - got.x; sy += ty - got.y;
             }
             if (!ui.bm.HasPreview || ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty)
             {
