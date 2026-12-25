@@ -30,6 +30,7 @@ namespace MobileUIR5
             public bool roadRun, done, failed;
             public string kind = "";
             public float nextTryAt;
+            public int waits;
             public List<F9Item> items = new List<F9Item>();
         }
 
@@ -732,6 +733,7 @@ namespace MobileUIR5
             BuildingData data = R5Data.DataFor(bid, false);
             if (data == null || r3 == null || r3.engine == null) return false;
             ER3Engine e = r3.engine;
+            Vector2Int fpw = R56Storefront.Footprint(data, 0);
             float fcx = e.map.fountainX + 4f, fcy = e.map.fountainY + 4f;
             float best = float.MaxValue;
             for (int y = 6; y <= 96 - data.height; y++)
@@ -739,7 +741,8 @@ namespace MobileUIR5
                 for (int x = 8; x <= 72 - data.width; x++)
                 {
                     if (!r3.CanPlaceBuilding(data, x, y)) continue;
-                    if (!F9PlaceCellOk(x, y)) continue;
+                    // Tap corner must be free
+                    if (!F9TapOk(F9GridCornerPx(x + fpw.x / 2, y + fpw.y / 2))) continue;
                     float sc = Mathf.Abs(x + data.width * 0.5f - fcx) + Mathf.Abs(y + data.height * 0.5f - fcy);
                     if (sc < best) { best = sc; px = x; py = y; }
                 }
@@ -790,13 +793,19 @@ namespace MobileUIR5
                     yield break;
                 }
                 tx = cx; ty = cy;
-                if (!F9PlaceCellOk(tx + ox, ty + oy)) yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, panT);
+                int agx = tx + fpw.x / 2, agy = ty + fpw.y / 2;
+                if (!F9TapOk(F9GridCornerPx(agx, agy)))
+                    yield return F9PanToCell((x, y) => F9TapOk(F9GridCornerPx(x, y)), agx, agy, panT);
                 if (!r3.CanPlaceBuilding(data, tx, ty)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             }
             if (!ui.catalog.IsOpen)
             {
                 Vector2 bc;
-                if (!BoundsCenter("action.build", out bc)) { F9Fail(step, "no build button bounds"); yield break; }
+                if (!BoundsCenter("action.build", out bc))
+                {
+                    if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
+                    F9Fail(step, "no build button bounds"); yield break;
+                }
                 ClickSafe("build", bc);
                 yield return WaitReal(0.5f);
                 if (!ui.catalog.IsOpen) { F9Fail(step, "catalog did not open"); yield break; }
@@ -890,7 +899,11 @@ namespace MobileUIR5
             if (!ui.catalog.IsOpen)
             {
                 Vector2 bc;
-                if (!BoundsCenter("action.build", out bc)) { F9Fail(step, "road: no build button bounds"); yield break; }
+                if (!BoundsCenter("action.build", out bc))
+                {
+                    if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
+                    F9Fail(step, "road: no build button bounds"); yield break;
+                }
                 ClickSafe("build", bc);
                 yield return WaitReal(0.5f);
                 if (!ui.catalog.IsOpen) { F9Fail(step, "road: catalog did not open"); yield break; }
