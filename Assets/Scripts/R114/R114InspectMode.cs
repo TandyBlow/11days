@@ -254,11 +254,13 @@ public class R114InspectMode : MonoBehaviour
         float s = 1f, du = 0f, dv = 0f;
         if (!origView) R114VisualFit.MapFit(e.cfg, e.state & 1, out s, out du, out dv);
         int n = raw.Length / 2;
+        bool flip = e.sr != null && e.sr.flipX;
         var pts = new Vector2[n];
         for (int i = 0; i < n; i++)
         {
             float u = raw[i * 2] * s + du;
             float v = raw[i * 2 + 1] * s + dv;
+            if (flip) { float t = u; u = v; v = t; }
             pts[i] = new Vector2(e.gx + u, e.gy + v);
         }
         return pts;
@@ -403,8 +405,7 @@ public class R114InspectMode : MonoBehaviour
     private void RefreshSelectedFootprint()
     {
         if (selected == null) return;
-        Vector2Int fp = selected.store != null ? R56Storefront.Footprint(selected.data, selected.state)
-            : new Vector2Int(selected.data.width, selected.data.height);
+        Vector2Int fp = R56Storefront.Footprint(selected.data, selected.state);
         selected.fw = fp.x; selected.fh = fp.y;
     }
 

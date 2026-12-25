@@ -41,7 +41,8 @@ public class R56Storefront : MonoBehaviour
     {
         if (data == null) return Vector2Int.one;
         R56Storefront tmpl = Of(data.prefab);
-        if (tmpl != null && (tmpl.r59Mode || tmpl.r61Mode) && tmpl.r59SwapFootprint && (state & 1) == 1)
+        bool swap = tmpl != null ? ((tmpl.r59Mode || tmpl.r61Mode) && tmpl.r59SwapFootprint) : R55Orientable.Has(data.prefab);
+        if (swap && (state & 1) == 1)
             return new Vector2Int(data.height, data.width);
         return new Vector2Int(data.width, data.height);
     }
@@ -49,7 +50,9 @@ public class R56Storefront : MonoBehaviour
     public static Vector2Int FootprintOfInstance(BuildingInstance inst, BuildingData data)
     {
         R56Storefront store = inst != null ? inst.GetComponent<R56Storefront>() : null;
-        return Footprint(data, store != null ? store.State : 0);
+        if (store != null) return Footprint(data, store.State);
+        R55Orientable ori = inst != null ? inst.GetComponent<R55Orientable>() : null;
+        return Footprint(data, ori != null ? ori.State : 0);
     }
 
     public static bool Has(GameObject go)

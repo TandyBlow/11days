@@ -341,6 +341,11 @@ namespace EconomyR3
             {
                 R56Storefront store = inst.GetComponent<R56Storefront>();
                 if (store != null) store.SetState(b.rot);
+                else
+                {
+                    R55Orientable orient = inst.GetComponent<R55Orientable>();
+                    if (orient != null) orient.SetState(b.rot);
+                }
             }
             if (grid != null)
             {

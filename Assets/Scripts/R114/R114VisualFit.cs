@@ -24,6 +24,7 @@ public class R114VisualFit : MonoBehaviour
         public float scale1 = 1f, dx1, dy1;
         // R11.5
         public string cls;
+        public string origin;
         public bool needsRedraw;
         public float rawU0, rawV0, rawU1, rawV1;
         public float rawU01, rawV01, rawU11, rawV11;
@@ -349,6 +350,16 @@ public class R114VisualFit : MonoBehaviour
             bubble.localPosition = new Vector3(s * rawBubble.x + localOffset.x, s * rawBubble.y + localOffset.y, rawBubble.z);
         }
         // R55 路灯、喷泉等子节点只存在于对齐项，非恒等项不挂这些视觉组件。
+    }
+
+    private void OnDestroy()
+    {
+        if (appliedNonIdentity && fittedSprite != null && fittedSprite != rawSprite)
+        {
+            if (Application.isPlaying) Destroy(fittedSprite);
+            else DestroyImmediate(fittedSprite);
+        }
+        fittedSprite = null;
     }
 
     private void RestoreRaw(BuildingData data, int orient)

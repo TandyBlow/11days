@@ -312,7 +312,8 @@
    "tower_dmg": 12,
    "tower_interval": 1.5,
    "tower_range": 6,
-   "tower_text": "吸引6格内敌人"
+   "tower_text": "吸引6格内敌人",
+   "swap_footprint": true
   },
   {
    "id": "stilt_house",
@@ -2290,7 +2291,8 @@
    "tower_dmg": 0,
    "tower_interval": 0,
    "tower_range": 5,
-   "tower_text": "5格内撤离居民减伤15%"
+   "tower_text": "5格内撤离居民减伤15%",
+   "swap_footprint": true
   },
   {
    "id": "lamp",
