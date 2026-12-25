@@ -87,7 +87,7 @@ def main():
                                                       "max_wait", "waits_gt15")},
                    "min_at": min_at, "shots": shots, "stop": stop, "min_cash": MIN_CASH,
                    "actions_per_day": {str(d): len(v) for d, v in by_day.items()},
-                   "pack_stats": res["layout"].stats()}
+                   "pack_stats": res["layout"].stats(), "sim_daily": sm["daily"]}
         print("==", s, "plan", os.path.getsize(path), "B fin", round(sm["final_funds"], 2),
               "pop", sm["final_pop"], "place", sm["n_place"], "road", sm["n_road"], "decor", sm["n_decor"],
               "left", sm["left_primary"], sm["left_decor"], "items", sm["actions_items"])

@@ -265,7 +265,7 @@ namespace Day10R7
             int stepsRun = 0;
             if (!paused && !sim.ended)
             {
-                accum += udt * speed * oscale;
+                accum += Mathf.Min(udt, 0.1f) * speed * oscale;
                 long steps = (long)Math.Floor(accum / sim.dt + 1e-9);
                 if (steps > 0)
                 {
