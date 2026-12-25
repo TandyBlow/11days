@@ -507,8 +507,15 @@ namespace MobileUIR5
                 ui.CycleSpeed();
                 yield return null;
             }
-            while (ui == null || !ui.Active) yield return null;
+            float uiWait0 = Time.unscaledTime;
+            while ((ui == null || !ui.Active) && gm != null && gm.day < 10 && gm.CurrentState != GameState.Finale && Time.unscaledTime - uiWait0 < 20f) yield return null;
             Time.timeScale = 1f;
+            if (gm != null && (gm.day >= 10 || gm.CurrentState == GameState.Finale))
+            {
+                T7WriteReport("management");
+                Debug.Log("[R7Town] stopped before UI active day=" + gm.day + " state=" + gm.CurrentState);
+                yield break;
+            }
             bool wrote = false;
             float deadline = Time.unscaledTime + 4200f;
             while (Time.unscaledTime < deadline)

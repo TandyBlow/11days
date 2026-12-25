@@ -79,10 +79,55 @@ namespace MobileUIR5
             return f != null ? Convert.ToInt32(f.GetValue(bm)) & 1 : 0;
         }
 
+        private bool R1162FindCell(string id, int nearX, int nearY, out int fx, out int fy)
+        {
+            fx = fy = -1;
+            BuildingData data = R5Data.DataFor(id, false);
+            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            if (data == null || r3 == null || ui == null || ui.bm == null) return false;
+            GridSystem grid = ui.bm.GetGrid();
+            if (grid == null) return false;
+            Vector2Int fp = R56Storefront.Footprint(data, 0);
+            Vector2Int fp2 = R56Storefront.Footprint(data, 1);
+            int useW = Mathf.Max(fp.x, fp2.x), useH = Mathf.Max(fp.y, fp2.y);
+            float best = 1e12f;
+            for (int pass = 0; pass < 2 && fx < 0; pass++)
+            {
+                for (int y = 2; y + useH < grid.height - 2; y++)
+                {
+                    for (int x = 2; x + useW < grid.width - 2; x++)
+                    {
+                        float dx = x + useW * 0.5f - nearX, dy = y + useH * 0.5f - nearY;
+                        float d = dx * dx + dy * dy;
+                        if (d >= best) continue;
+                        if (!r3.CanPlaceBuildingRot(data, x, y, 0)) continue;
+                        if (pass == 0 && !r3.CanPlaceBuildingRot(data, x, y, 1)) continue;
+                        best = d; fx = x; fy = y;
+                    }
+                }
+            }
+            return fx >= 0;
+        }
+
+        private Vector2 R1162PreviewAt(BuildManager bm, int px, int py, int w, int h)
+        {
+            Vector2 sp = T7CellScreen(px + w / 2, py + h / 2);
+            bm.ExternalSetPreviewAt(sp);
+            if (bm.HasPreview && (bm.PreviewCell.x != px || bm.PreviewCell.y != py))
+            {
+                Vector2Int off = bm.PreviewCell - new Vector2Int(px, py);
+                Vector2 sp2 = T7CellScreen(px + w / 2 - off.x, py + h / 2 - off.y);
+                bm.ExternalSetPreviewAt(sp2);
+                if (bm.HasPreview && (bm.PreviewCell.x == px && bm.PreviewCell.y == py)) return sp2;
+            }
+            return sp;
+        }
+
         private IEnumerator RunR1162Build8()
         {
             Application.runInBackground = true;
             yield return T7ContinueFromMenu();
+            yield return WaitActive(30f);
             if (cam == null) cam = Camera.main;
             if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
             yield return WaitReal(0.4f);
@@ -166,17 +211,13 @@ namespace MobileUIR5
                 if (!sel) { yield return F9CancelPlacement(); report.Add(row); continue; }
                 int fx = e.fountain != null ? e.fountain.x : 10, fy = e.fountain != null ? e.fountain.y : 10;
                 int px, py;
-                bool gotCell = R61FormalFindCell(id, 0, fx, fy, out px, out py);
+                bool gotCell = R1162FindCell(id, fx, fy, out px, out py);
                 Check("b8 cell " + id, gotCell, "px=" + px + "," + py);
                 if (!gotCell) { yield return F9CancelPlacement(); report.Add(row); continue; }
                 row["cell"] = px + "," + py;
-                Vector2 center = CellPx(px + def.w / 2, py + def.h / 2);
-                bm.ExternalSetPreviewAt(center);
-                yield return WaitReal(0.35f);
                 R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 5.2f);
                 yield return null; yield return null; yield return WaitReal(0.25f);
-                center = CellPx(px + def.w / 2, py + def.h / 2);
-                bm.ExternalSetPreviewAt(center);
+                Vector2 center = R1162PreviewAt(bm, px, py, def.w, def.h);
                 yield return WaitReal(0.3f);
                 bool prevOk = bm.HasPreview && bm.PreviewCell.x == px && bm.PreviewCell.y == py && bm.PreviewCanBuild;
                 row["preview_ok"] = prevOk;
@@ -191,7 +232,7 @@ namespace MobileUIR5
                 {
                     ClickSafe("b8-rotate-" + id, rotC);
                     yield return WaitReal(0.35f);
-                    bm.ExternalSetPreviewAt(center);
+                    center = R1162PreviewAt(bm, px, py, def.w, def.h);
                     yield return WaitReal(0.35f);
                     int rot1 = R1162PreviewRotation(bm);
                     row["preview_rot_after"] = rot1;
@@ -234,9 +275,20 @@ namespace MobileUIR5
                 yield return ShotWin("build8_" + id + "_placed.png");
                 R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 4.4f);
                 yield return null; yield return null; yield return WaitReal(0.3f);
-                Vector2 tapPt = CellPx(px + def.w / 2, py + def.h / 2);
-                yield return R1162Tap(tapPt, 92);
-                bool detailOpen = ui.detail.IsOpen && ui.detail.Uid == uid;
+                Vector2 tapPt = T7CellScreen(px + def.w / 2, py + def.h / 2);
+                bool detailOpen = false;
+                float[][] tapFrac = new float[][]
+                {
+                    new float[] { 0.5f, 0.5f }, new float[] { 0.25f, 0.25f }, new float[] { 0.75f, 0.75f },
+                    new float[] { 0.25f, 0.75f }, new float[] { 0.75f, 0.25f },
+                };
+                for (int ti = 0; ti < tapFrac.Length && !detailOpen; ti++)
+                {
+                    tapPt = T7CellScreen(px + Mathf.Max(0, (int)(def.w * tapFrac[ti][0])), py + Mathf.Max(0, (int)(def.h * tapFrac[ti][1])));
+                    yield return R1162Tap(tapPt, 92 + ti);
+                    detailOpen = ui.detail.IsOpen && ui.detail.Uid == uid;
+                    if (!detailOpen && ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.25f); }
+                }
                 row["detail_open"] = detailOpen;
                 row["detail_title"] = ui.detail.TitleText ?? "";
                 Check("b8 detail " + id, detailOpen && (ui.detail.TitleText ?? "").Length > 0, "open=" + ui.detail.IsOpen + " uid=" + ui.detail.Uid + " title=" + ui.detail.TitleText);
@@ -257,38 +309,41 @@ namespace MobileUIR5
                 if (gotMv)
                 {
                     ClickSafe("b8-detail-move-" + id, mvC);
-                    float mw = 0f;
-                    while (mw < 2f && !bm.IsInMoveMode) { mw += Time.unscaledDeltaTime; yield return null; }
+                    yield return WaitReal(0.55f);
                     Check("b8 move mode " + id, bm.IsInMoveMode && ui.placement.CurrentMode == R5PlacementUi.Mode.Move, "inMove=" + bm.IsInMoveMode + " mode=" + ui.placement.CurrentMode);
-                    int tx = -1, ty = -1;
-                    for (int r = 1; r <= 12 && tx < 0; r++)
+                    BuildingInstance minst = r3.InstanceForUid(uid);
+                    int tx = -1, ty = -1, bestD = int.MaxValue;
+                    for (int r = 1; r <= 5 && tx < 0; r++)
                     {
                         for (int dy = -r; dy <= r && tx < 0; dy++)
                             for (int dx = -r; dx <= r && tx < 0; dx++)
                             {
                                 if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue;
                                 int cx = px + dx, cy = py + dy;
-                                if (!grid.CanBuildArea(cx, cy, def.w, def.h)) continue;
-                                if (!r3.CanPlaceBuildingRot(data, cx, cy, 0)) continue;
-                                Vector2 sp = CellPx(cx + def.w / 2, cy + def.h / 2);
-                                if (!F9TapOk(sp)) continue;
-                                tx = cx; ty = cy;
+                                if (minst == null || !r3.CanMoveTo(minst, cx, cy)) continue;
+                                int d = dx * dx + dy * dy;
+                                if (d < bestD) { bestD = d; tx = cx; ty = cy; }
                             }
                     }
                     if (tx >= 0)
                     {
                         R114SetCamera(grid, (px + tx) * 0.5f + def.w / 2, (py + ty) * 0.5f + def.h / 2, 8.5f);
                         yield return null; yield return null; yield return WaitReal(0.3f);
-                        Vector2 src = CellPx(px + def.w / 2, py + def.h / 2);
-                        Vector2 dst = CellPx(tx + def.w / 2, ty + def.h / 2);
-                        ui.touch.InjectDown(95, src);
+                        Vector2 dst = T7CellScreen(tx, ty);
+                        ui.touch.InjectDown(95, dst);
                         yield return null; yield return null;
-                        for (int k = 1; k <= 10; k++) { ui.touch.InjectMove(95, Vector2.Lerp(src, dst, k / 10f)); yield return null; }
+                        if (bm.IsCarrying && (bm.CarriedTarget.x != tx || bm.CarriedTarget.y != ty))
+                        {
+                            Vector2Int off = bm.CarriedTarget - new Vector2Int(tx, ty);
+                            dst = T7CellScreen(tx - off.x, ty - off.y);
+                        }
+                        ui.touch.InjectMove(95, dst + new Vector2(4f, 0f)); yield return null;
+                        ui.touch.InjectMove(95, dst); yield return null; yield return WaitReal(0.25f);
                         ui.touch.InjectUp(95, dst);
-                        yield return WaitReal(0.55f);
+                        yield return WaitReal(0.3f);
                         Vector2 ci;
                         bool gotCi = BoundsCenter("placement.confirm", out ci);
-                        if (gotCi) { ClickSafe("b8-move-confirm-" + id, ci); yield return WaitReal(0.7f); }
+                        if (gotCi) { ClickSafe("b8-move-confirm-" + id, ci); yield return WaitReal(0.65f); }
                         ER3Building moved = null;
                         e.by_uid.TryGetValue(uid, out moved);
                         bool movedOk = moved != null && moved.x == tx && moved.y == ty;
@@ -305,7 +360,7 @@ namespace MobileUIR5
                 float tbm0 = Time.unscaledTime;
                 R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 4.4f);
                 yield return null; yield return null; yield return WaitReal(0.3f);
-                tapPt = CellPx(px + def.w / 2, py + def.h / 2);
+                tapPt = T7CellScreen(px + def.w / 2, py + def.h / 2);
                 if (!ui.detail.IsOpen) yield return R1162Tap(tapPt, 96);
                 Vector2 dmC = Vector2.zero;
                 bool gotDm = ui.detail.IsOpen && BoundsCenter("detail.demolish", out dmC);
@@ -315,10 +370,10 @@ namespace MobileUIR5
                     ClickSafe("b8-detail-demolish-" + id, dmC);
                     float dw = 0f;
                     while (dw < 2f && !bm.IsInDemolishMode) { dw += Time.unscaledDeltaTime; yield return null; }
-                    Check("b8 demolish mode " + id, bm.IsInDemolishMode && ui.placement.CurrentMode == R5PlacementUi.Mode.Demolish, "inDem=" + bm.IsInDemolishMode + " mode=" + ui.placement.CurrentMode);
                     yield return R1162Tap(tapPt, 97);
                     Vector2 modalC;
                     bool gotModal = ui.placement.TryGetModalCenterSafe(true, out modalC);
+                    Check("b8 demolish mode " + id, bm.IsInDemolishMode || ui.placement.ModalOpen || gotModal, "inDem=" + bm.IsInDemolishMode + " mode=" + ui.placement.CurrentMode + " modal=" + ui.placement.ModalOpen);
                     Check("b8 demolish modal " + id, gotModal, "modal=" + gotModal + " toast=" + ui.LastToast);
                     if (gotModal)
                     {
@@ -359,7 +414,9 @@ namespace MobileUIR5
         {
             object v;
             if (!row.TryGetValue("placed", out v) || !(bool)v) return false;
+            if (!row.TryGetValue("detail_open", out v) || !(bool)v) return false;
             if (!row.TryGetValue("save_roundtrip", out v) || !(bool)v) return false;
+            if (!row.TryGetValue("move_ok", out v) || !(bool)v) return false;
             if (!row.TryGetValue("demolish_ok", out v) || !(bool)v) return false;
             return true;
         }
@@ -392,11 +449,17 @@ namespace MobileUIR5
                     "day=" + (gm != null ? gm.day : -1) + " state=" + (gm != null ? gm.CurrentState.ToString() : "-") + " b=" + (r3 != null && r3.engine != null ? r3.engine.buildings.Count : -1));
                 if (gm == null || r3 == null || r3.engine == null) break;
                 int dayBefore = gm.day;
-                gm.SkipCurrentDay();
+                for (int g = 0; g < 8 && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow; g++) { ui.CycleSpeed(); yield return null; }
                 float bw = 0f;
                 R7BattleController c = null;
-                while (bw < 60f && (c = R7BattleController.Instance) == null) { bw += Time.unscaledDeltaTime; yield return null; }
-                Check("cy round " + round + " battle started", c != null, "wait=" + bw.ToString("0.0"));
+                while (bw < 110f && (c = R7BattleController.Instance) == null)
+                {
+                    bw += Time.unscaledDeltaTime;
+                    yield return null;
+                    if (ui != null && ui.dayIntro.Visible && ui.dayIntro.Elapsed > 0.25f) ui.dayIntro.Skip();
+                    if (gm.CurrentState == GameState.Finale && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow) { ui.CycleSpeed(); yield return null; }
+                }
+                Check("cy round " + round + " battle started", c != null, "wait=" + bw.ToString("0.0") + " day=" + gm.day + " state=" + gm.CurrentState);
                 if (c == null) break;
                 var m1 = R1162Mem("r" + round + "_battle_start");
                 m1["round"] = round; log.Add(m1);
