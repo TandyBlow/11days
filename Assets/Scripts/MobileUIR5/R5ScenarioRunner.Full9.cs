@@ -825,7 +825,6 @@ namespace MobileUIR5
                 yield break;
             }
             int baseGx = tx + fpw.x / 2, baseGy = ty + fpw.y / 2, sx = 0, sy = 0;
-            if (!F9PlaceCellOk(tx + ox, ty + oy)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             Func<int, int, bool> tapOk = (x, y) => F9TapOk(F9GridCornerPx(x, y));
             for (int k = 0; k < 5; k++)
             {
