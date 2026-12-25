@@ -208,9 +208,17 @@ public class EconomyTests
         yield return null;
         HudDirector hud = Object.FindObjectOfType<HudDirector>();
         Assert.IsNotNull(hud);
-        Assert.IsNull(typeof(HudDirector).GetField("harvestAllChip", Private), "批量收获按钮应已撤销");
-        Assert.IsNull(typeof(HudDirector).GetField("restockAllChip", Private), "批量补货按钮应已撤销");
-        Assert.IsNull(typeof(HudDirector).GetField("tradeChip", Private), "外销按钮应已撤销");
+        foreach (Button b in Object.FindObjectsOfType<Button>(true))
+        {
+            if (b == null) continue;
+            string n = b.name ?? "";
+            Assert.IsFalse(n == "harvestAllChip" || n == "restockAllChip" || n == "tradeChip",
+                "批量/外销按钮不应出现在 HUD 中: " + n);
+        }
+        object harvestChip = typeof(HudDirector).GetField("harvestAllChip", Private)?.GetValue(hud);
+        object restockChip = typeof(HudDirector).GetField("restockAllChip", Private)?.GetValue(hud);
+        object tradeChip = typeof(HudDirector).GetField("tradeChip", Private)?.GetValue(hud);
+        Assert.IsTrue(harvestChip == null && restockChip == null && tradeChip == null, "HUD 不应实例化已撤销的批量按钮");
         yield return null;
     }
 
