@@ -31,10 +31,42 @@ namespace MobileUIR5
             yield return WaitReal(0.45f);
         }
 
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        private struct R1162Pmc
+        {
+            public uint cb; public uint PageFaultCount;
+            public UIntPtr PeakWorkingSetSize, WorkingSetSize;
+            public UIntPtr QuotaPeakPagedPoolUsage, QuotaPagedPoolUsage;
+            public UIntPtr QuotaPeakNonPagedPoolUsage, QuotaNonPagedPoolUsage;
+            public UIntPtr PagefileUsage, PeakPagefileUsage;
+        }
+
+        [System.Runtime.InteropServices.DllImport("psapi.dll", SetLastError = true)]
+        private static extern bool GetProcessMemoryInfo(IntPtr hProcess, out R1162Pmc counters, uint size);
+
+        private static void R1162WinMem(out double wsMb, out double privMb)
+        {
+            wsMb = 0; privMb = 0;
+            try
+            {
+                System.Diagnostics.Process proc = System.Diagnostics.Process.GetCurrentProcess();
+                R1162Pmc c;
+                c.cb = (uint)System.Runtime.InteropServices.Marshal.SizeOf(typeof(R1162Pmc));
+                if (GetProcessMemoryInfo(proc.Handle, out c, c.cb))
+                {
+                    wsMb = c.WorkingSetSize.ToUInt64() / 1048576.0;
+                    privMb = c.PagefileUsage.ToUInt64() / 1048576.0;
+                }
+            }
+            catch (Exception) { }
+        }
+
         private Dictionary<string, object> R1162Mem(object phase)
         {
             System.Diagnostics.Process proc = System.Diagnostics.Process.GetCurrentProcess();
             proc.Refresh();
+            double wsMb, privMb;
+            R1162WinMem(out wsMb, out privMb);
             Texture2D[] tex = Resources.FindObjectsOfTypeAll<Texture2D>();
             long texPx = 0;
             int texBig = 0;
@@ -60,8 +92,8 @@ namespace MobileUIR5
                 ["gc_total_mb"] = Math.Round(GC.GetTotalMemory(false) / 1048576.0, 2),
                 ["gc_heap_mb"] = Math.Round(GC.GetTotalMemory(true) / 1048576.0, 2),
                 ["gc0"] = GC.CollectionCount(0), ["gc1"] = GC.CollectionCount(1), ["gc2"] = GC.CollectionCount(2),
-                ["working_set_mb"] = Math.Round(Environment.WorkingSet / 1048576.0, 1),
-                ["private_mb"] = Math.Round(proc.PrivateMemorySize64 / 1048576.0, 1),
+                ["working_set_mb"] = Math.Round(wsMb, 1),
+                ["private_mb"] = Math.Round(privMb, 1),
                 ["unity_alloc_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576.0, 1),
                 ["unity_reserved_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576.0, 1),
                 ["mono_used_mb"] = Math.Round(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() / 1048576.0, 1),
@@ -313,7 +345,7 @@ namespace MobileUIR5
                     Check("b8 move mode " + id, bm.IsInMoveMode && ui.placement.CurrentMode == R5PlacementUi.Mode.Move, "inMove=" + bm.IsInMoveMode + " mode=" + ui.placement.CurrentMode);
                     BuildingInstance minst = r3.InstanceForUid(uid);
                     int tx = -1, ty = -1, bestD = int.MaxValue;
-                    for (int r = 1; r <= 5 && tx < 0; r++)
+                    for (int r = 1; r <= 18 && tx < 0; r++)
                     {
                         for (int dy = -r; dy <= r && tx < 0; dy++)
                             for (int dx = -r; dx <= r && tx < 0; dx++)
@@ -360,10 +392,17 @@ namespace MobileUIR5
                 float tbm0 = Time.unscaledTime;
                 R114SetCamera(grid, px + def.w * 0.5f, py + def.h * 0.5f, 4.4f);
                 yield return null; yield return null; yield return WaitReal(0.3f);
-                tapPt = T7CellScreen(px + def.w / 2, py + def.h / 2);
-                if (!ui.detail.IsOpen) yield return R1162Tap(tapPt, 96);
+                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.25f); }
+                bool demDetail = false;
+                for (int ti = 0; ti < tapFrac.Length && !demDetail; ti++)
+                {
+                    tapPt = T7CellScreen(px + Mathf.Max(0, (int)(def.w * tapFrac[ti][0])), py + Mathf.Max(0, (int)(def.h * tapFrac[ti][1])));
+                    yield return R1162Tap(tapPt, 96 + ti);
+                    demDetail = ui.detail.IsOpen && ui.detail.Uid == uid;
+                    if (!demDetail && ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.2f); }
+                }
                 Vector2 dmC = Vector2.zero;
-                bool gotDm = ui.detail.IsOpen && BoundsCenter("detail.demolish", out dmC);
+                bool gotDm = demDetail && BoundsCenter("detail.demolish", out dmC);
                 if (gotDm)
                 {
                     double refundBefore = e.day_stats != null && e.day_stats.ContainsKey("refund") ? Convert.ToDouble(e.day_stats["refund"]) : 0.0;
@@ -435,6 +474,7 @@ namespace MobileUIR5
             for (int round = 1; round <= rounds; round++)
             {
                 yield return T7ContinueFromMenu();
+                yield return WaitActive(30f);
                 if (cam == null) cam = Camera.main;
                 if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
                 yield return WaitReal(0.5f);
@@ -449,10 +489,14 @@ namespace MobileUIR5
                     "day=" + (gm != null ? gm.day : -1) + " state=" + (gm != null ? gm.CurrentState.ToString() : "-") + " b=" + (r3 != null && r3.engine != null ? r3.engine.buildings.Count : -1));
                 if (gm == null || r3 == null || r3.engine == null) break;
                 int dayBefore = gm.day;
+                Time.timeScale = 1f;
+                float uw0 = Time.unscaledTime;
+                while ((ui == null || !ui.Active) && gm.day < 10 && gm.CurrentState != GameState.Finale && Time.unscaledTime - uw0 < 20f) yield return null;
                 for (int g = 0; g < 8 && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow; g++) { ui.CycleSpeed(); yield return null; }
+                Debug.Log("[R1162Cy] pre-wait active=" + (ui != null && ui.Active) + " paused=" + (ui != null && ui.PausedNow) + " speedIdx=" + (ui != null ? ui.SpeedIndex : -1) + " ts=" + Time.timeScale + " rem=" + gm.DayTimeRemaining.ToString("0.0") + " state=" + gm.CurrentState);
                 float bw = 0f;
                 R7BattleController c = null;
-                while (bw < 110f && (c = R7BattleController.Instance) == null)
+                while (bw < 150f && (c = R7BattleController.Instance) == null)
                 {
                     bw += Time.unscaledDeltaTime;
                     yield return null;
