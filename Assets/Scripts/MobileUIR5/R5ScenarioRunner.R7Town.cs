@@ -479,9 +479,8 @@ namespace MobileUIR5
                 && GameManager.Instance.CurrentState == GameState.Normal, 30f);
             // hold the day timer during load so late-day saves do not roll over
             Time.timeScale = 0f;
-            yield return null;
-            yield return null;
-            for (int i = 0; i < 30 && ui != null && ui.dayIntro.Visible; i++)
+            yield return new WaitForSecondsRealtime(0.4f);
+            for (int i = 0; i < 40 && ui != null && ui.dayIntro.Visible; i++)
             {
                 ui.dayIntro.Skip();
                 yield return null;
