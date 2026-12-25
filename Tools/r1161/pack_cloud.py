@@ -16,7 +16,7 @@ RUNS = ROOT / "_r1161/runs"
 BASE_RUNS = ROOT / "_r116/runs"
 BUILD = ROOT / "Builds/Windows_Unity6"
 TS = sys.argv[1] if len(sys.argv) > 1 else time.strftime("%Y%m%d_%H%M")
-STG = ROOT / "_r1161/cloud/R11.6.1_方向经营与性能修复_" + TS
+STG = ROOT / ("_r1161/cloud/R11.6.1_方向经营与性能修复_" + TS)
 
 D0 = "01_方向测量与反例"
 D1 = "02_建筑占地复核"
@@ -142,6 +142,7 @@ def main():
     for f in sorted(glob.glob(str(OUT / "R1161_*"))):
         cp(f, STG / Path(f).name)
     cp(ROOT / "_r1161/README_R1161.md", STG / "README.md", must=True)
+    cp(ROOT / "_r1161/R1161_playmode_failures.md", STG / "R1161_playmode_failures.md", must=True)
     cp(OUT / "economy_summary.json", STG / "economy_summary.json")
     cp(OUT / "plans/plans_meta.json", STG / "plans_meta.json")
     # 01 orientation
@@ -219,7 +220,7 @@ def main():
     for f in sorted((RUNS / "day10_battle_full9").glob("*.png")):
         webp(f, STG / D7 / "battle_shots" / (f.stem + ".webp"))
     # 09 tests
-    for f in sorted(glob.glob(str(ROOT / "_r1161/*summary*.json"))) + sorted(glob.glob(str(ROOT / "_r1161/editmode/*.xml"))):
+    for f in sorted(glob.glob(str(ROOT / "_r1161/*summary*.json"))) + sorted(glob.glob(str(ROOT / "_r1161/editmode/*.xml"))) + sorted(glob.glob(str(ROOT / "_r1161/playmode/*.xml"))):
         cp(f, STG / D8 / Path(f).name)
     cp(ROOT / "_r1161/R1161_playmode_failures.md", STG / D8 / "R1161_playmode_failures.md")
     cp(RUNS / "_all.json", STG / D8 / "runs_all.json")
