@@ -647,11 +647,33 @@ namespace MobileUIR5
             return p.x > 0.38f * sw && p.x < 0.62f * sw && p.y > 0.28f * sh && p.y < 0.54f * sh;
         }
 
-        private bool F9PlaceCellOk(int x, int y)
+        // Cell center sits on the picker's x-boundary; nudge a quarter cell along +u.
+        private Vector2 F9TapPx(int x, int y)
         {
             Vector2 p = CellPx(x, y);
+            return p + (CellPx(x + 1, y) - p) * 0.25f;
+        }
+
+        private bool F9PlaceCellOk(int x, int y)
+        {
+            Vector2 p = F9TapPx(x, y);
             Vector2 finger = p - new Vector2(0f, 0.085f * Screen.height);
             return F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger);
+        }
+
+        private Vector2 F9FreeFrac()
+        {
+            float foff = 0.085f * Screen.height;
+            float[] xs = { 0.42f, 0.50f, 0.36f, 0.58f, 0.45f, 0.30f, 0.65f, 0.38f, 0.55f, 0.24f };
+            float[] ys = { 0.42f, 0.50f, 0.35f, 0.45f, 0.58f, 0.50f, 0.45f, 0.65f, 0.30f, 0.55f };
+            for (int i = 0; i < xs.Length; i++)
+            {
+                Vector2 p = new Vector2(Screen.width * xs[i], Screen.height * ys[i]);
+                Vector2 finger = p - new Vector2(0f, foff);
+                if (F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger))
+                    return new Vector2(xs[i], ys[i]);
+            }
+            return new Vector2(0.40f, 0.42f);
         }
 
         private bool F9RoadCellOk(int x, int y)
@@ -741,6 +763,7 @@ namespace MobileUIR5
             // Tap cell = preview anchor cell; preview lands with its top-left at the tapped cell.
             Vector2Int fpw = R56Storefront.Footprint(data, 0);
             int ox = Mathf.Max(0, fpw.x / 2 - 1), oy = Mathf.Max(0, fpw.y / 2 - 1);
+            Vector2 panT = F9FreeFrac();
             if (!it.autoSlot)
             {
                 if (!r3.CanPlaceBuilding(data, tx, ty))
@@ -750,7 +773,7 @@ namespace MobileUIR5
                     F9Fail(step, bid + "@" + tx + "," + ty + " engine deny: " + why);
                     yield break;
                 }
-                yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, new Vector2(0.32f, 0.55f));
+                yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, panT);
             }
             else
             {
@@ -762,7 +785,7 @@ namespace MobileUIR5
                     yield break;
                 }
                 tx = cx; ty = cy;
-                if (!F9PlaceCellOk(tx + ox, ty + oy)) yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, new Vector2(0.32f, 0.55f));
+                if (!F9PlaceCellOk(tx + ox, ty + oy)) yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, panT);
                 if (!r3.CanPlaceBuilding(data, tx, ty)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             }
             if (!ui.catalog.IsOpen)
@@ -798,10 +821,20 @@ namespace MobileUIR5
             }
             int ax = tx + ox, ay = ty + oy;
             if (!F9PlaceCellOk(ax, ay)) { yield return F9CancelPlacement(); step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
-            for (int k = 0; k < 3; k++)
+            var tried = new HashSet<Vector2Int>();
+            for (int k = 0; k < 6; k++)
             {
-                if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, new Vector2(0.32f, 0.55f));
-                Vector2 fp = CellPx(ax, ay);
+                if (tried.Contains(new Vector2Int(ax, ay)))
+                {
+                    int[] ddx = { 1, 0, 1, -1, 0, -1, 1, -1 };
+                    int[] ddy = { 0, 1, 1, 0, -1, -1, -1, 1 };
+                    for (int o = 0; o < 8; o++)
+                        if (!tried.Contains(new Vector2Int(ax + ddx[o], ay + ddy[o]))) { ax += ddx[o]; ay += ddy[o]; break; }
+                }
+                tried.Add(new Vector2Int(ax, ay));
+                if (!F9PlaceCellOk(ax, ay)) yield return F9PanToCell(F9PlaceCellOk, ax, ay, panT);
+                if (!F9PlaceCellOk(ax, ay)) continue;
+                Vector2 fp = F9TapPx(ax, ay);
                 ui.touch.InjectDown(60, fp);
                 yield return null; yield return null;
                 ui.touch.InjectUp(60, fp);
