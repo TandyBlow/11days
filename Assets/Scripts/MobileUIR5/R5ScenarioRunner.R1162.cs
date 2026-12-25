@@ -101,7 +101,9 @@ namespace MobileUIR5
             int startFunds = (int)Math.Floor(e.funds);
             var report = new List<object>();
             int okCount = 0;
-            foreach (string id in R1162Build8Ids)
+            string idsArg = ArgOf(Environment.GetCommandLineArgs(), "-r1162ids");
+            string[] buildIds = string.IsNullOrEmpty(idsArg) ? R1162Build8Ids : idsArg.Split(',');
+            foreach (string id in buildIds)
             {
                 ER3BuildingDef def = e.Def(id);
                 BuildingData data = R5Data.DataFor(id, false);
@@ -140,6 +142,9 @@ namespace MobileUIR5
                     yield return WaitReal(0.35f);
                 }
                 else { Check("b8 info button " + id, false, "no info button"); }
+                float fundWait0 = Time.unscaledTime;
+                while (gm.CurrentState == GameState.Normal && e.funds + 1e-6 < def.cost && Time.unscaledTime - fundWait0 < 50f) yield return null;
+                row["waited_for_funds_s"] = Math.Round(Time.unscaledTime - fundWait0, 1);
                 double before = e.funds;
                 double spendBefore = e.day_stats != null && e.day_stats.ContainsKey("spend") ? Convert.ToDouble(e.day_stats["spend"]) : 0.0;
                 if (e.funds + 1e-6 < def.cost)
@@ -340,7 +345,7 @@ namespace MobileUIR5
                 report.Add(row);
                 Debug.Log("[R1162B8] " + id + " status=" + row["status"] + " sec=" + row["seconds"]);
             }
-            Check("b8 all eight ok", okCount == R1162Build8Ids.Length, "ok=" + okCount + "/" + R1162Build8Ids.Length + " startFunds=" + startFunds + " endFunds=" + e.funds.ToString("0.00"));
+            Check("b8 all eight ok", okCount == buildIds.Length, "ok=" + okCount + "/" + buildIds.Length + " ids=" + string.Join(",", buildIds) + " startFunds=" + startFunds + " endFunds=" + e.funds.ToString("0.00"));
             R6Write("build8_report.json", new Dictionary<string, object>
             {
                 ["schema"] = "r1162-build8-1", ["day"] = gm.day, ["rows"] = report, ["ok"] = okCount,
