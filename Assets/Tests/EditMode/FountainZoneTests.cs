@@ -54,15 +54,18 @@ public class FountainZoneTests
     [Test]
     public void RotatedFootprint_CrossesPlaza()
     {
-        BuildingData terrace = Resources.Load<BuildingData>("R59/Buildings/r59_color_terrace");
-        Assert.IsNotNull(terrace, "r59_color_terrace 资产缺失");
-        Vector2Int fp0 = R56Storefront.Footprint(terrace, 0);
-        Vector2Int fp1 = R56Storefront.Footprint(terrace, 1);
-        Assert.AreEqual(new Vector2Int(6, 4), fp0);
-        Assert.AreEqual(new Vector2Int(4, 6), fp1);
-        // (20,43)：未旋转 6x4 在广场外，旋转后 4x6 伸入广场
-        Assert.IsFalse(FountainZone.HitsPlaza(20, 43, fp0.x, fp0.y));
-        Assert.IsTrue(FountainZone.HitsPlaza(20, 43, fp1.x, fp1.y));
+        R114Catalog.Item item = null;
+        foreach (R114Catalog.Item it in R114Catalog.All())
+            if (!it.isTrue && it.id == "r59_white_stone_cottage") { item = it; break; }
+        Assert.IsNotNull(item, "r59_white_stone_cottage 目录条目缺失");
+        BuildingData cottage = R114Catalog.DataFor(item);
+        Vector2Int fp0 = R56Storefront.Footprint(cottage, 0);
+        Vector2Int fp1 = R56Storefront.Footprint(cottage, 1);
+        Assert.AreEqual(new Vector2Int(4, 6), fp0);
+        Assert.AreEqual(new Vector2Int(6, 4), fp1);
+        // (17,51)处未旋转 4x6 在广场外，旋转后 6x4 触及广场
+        Assert.IsFalse(FountainZone.HitsPlaza(17, 51, fp0.x, fp0.y));
+        Assert.IsTrue(FountainZone.HitsPlaza(17, 51, fp1.x, fp1.y));
     }
 
     [Test]
