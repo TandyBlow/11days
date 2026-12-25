@@ -836,7 +836,7 @@ namespace MobileUIR5
             if (cam == null) cam = Camera.main;
             T7LoadPanLimits(cam != null ? cam.GetComponent<CameraController>() : null);
             Check("t7 runtime ready", gm != null && rt.engine != null, "day=" + gm.day + " t=" + rt.engine.t + " funds=" + T7Inv(rt.engine.funds) + " b=" + rt.engine.buildings.Count + " state=" + gm.CurrentState);
-            if (mode == "battle")
+            if (mode == "battle" || gm.day >= 10 || gm.CurrentState == GameState.Finale)
             {
                 Time.timeScale = 1f;
                 yield return T7BattleMode();
