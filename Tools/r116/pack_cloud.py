@@ -133,16 +133,22 @@ def main():
     except Exception:
         pass
     tex_rows = []
+    tex_map = {}
     for r in new_rows:
         rid = r['resource_id']
         m = map_by_id.get(rid, {})
-        tex_rows.append(dict(
-            texture=r['sprite_path'], resource_id=rid, orientation=r['orientation'], variant=r['variant'],
+        sk = 'o%s%s' % (r['orientation'], ('/' + r['variant']) if r['variant'] else '')
+        k = r['sprite_path']
+        if k in tex_map:
+            tex_map[k]['state_key'] += ' + ' + sk
+            continue
+        tex_map[k] = dict(
+            texture=k, resource_id=rid, orientation=r['orientation'], variant=r['variant'],
             logical='%sx%s' % (r['logical_w'], r['logical_h']),
             prefab=m.get('prefab', ''), catalog_icon=m.get('icon', ''),
             runtime_use='R56Storefront/R56 prefab SpriteRenderer；目录卡片与详情图标共用 TownIcons 图标',
-            state_key='o%s%s' % (r['orientation'], ('/' + r['variant']) if r['variant'] else ''),
-        ))
+            state_key=sk)
+        tex_rows.append(tex_map[k])
     with open(d1 / '53_贴图实际引用对应关系.csv', 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(tex_rows[0].keys())); w.writeheader()
         for r in tex_rows:
