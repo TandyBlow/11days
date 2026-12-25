@@ -8,13 +8,13 @@ public class R7Day10EditTests
 {
     static readonly string[] AllFixtures =
     {
-        "formal_natural_full9", "formal_natural_management", "formal_residential_dense",
+        "formal_natural_full9_r1162", "formal_natural_management", "formal_residential_dense",
         "formal_peripheral_residential", "formal_commerce_first", "formal_decoration_beautify",
         "debug_Town60", "debug_Town100",
     };
     static readonly string[] FormalFixtures =
     {
-        "formal_natural_full9", "formal_natural_management", "formal_residential_dense",
+        "formal_natural_full9_r1162", "formal_natural_management", "formal_residential_dense",
         "formal_peripheral_residential", "formal_commerce_first", "formal_decoration_beautify",
     };
 
@@ -90,7 +90,7 @@ public class R7Day10EditTests
             Assert.IsNotNull(s.terrain);
             Assert.AreEqual(100 * 130, s.terrain.Length);
         }
-        Snapshot full9 = Load("formal_natural_full9");
+        Snapshot full9 = Load("formal_natural_full9_r1162");
         int road = 0, roadCells = 0, res = 0, shop = 0, other = 0, deco = 0, r61 = 0;
         foreach (SnapshotBuilding b in full9.buildings)
         {
@@ -102,15 +102,15 @@ public class R7Day10EditTests
             string id = b.baseId ?? b.defId ?? "";
             if (id.StartsWith("r61_") || (b.defId ?? "").StartsWith("r61_")) r61++;
         }
-        Assert.AreEqual(56, full9.buildings.Count);
-        Assert.AreEqual(26, road);
-        Assert.AreEqual(104, roadCells);
-        Assert.AreEqual(2, res);
-        Assert.AreEqual(5, shop);
-        Assert.AreEqual(2, other);
-        Assert.AreEqual(21, deco);
-        Assert.AreEqual(16, full9.populationTotal);
-        Assert.AreEqual(0, r61);
+        Assert.AreEqual(297, full9.buildings.Count);
+        Assert.AreEqual(203, road);
+        Assert.AreEqual(812, roadCells);
+        Assert.AreEqual(16, res);
+        Assert.AreEqual(9, shop);
+        Assert.AreEqual(15, other);
+        Assert.AreEqual(54, deco);
+        Assert.AreEqual(198, full9.populationTotal);
+        Assert.AreEqual(26, r61);
         Assert.AreEqual(27, full9.fx);
         Assert.AreEqual(52, full9.fy);
         Assert.AreEqual(8, full9.fw);
@@ -207,7 +207,7 @@ public class R7Day10EditTests
         }
         Day10Config cfgF = Cfg(1000, false);
         cfgF.kiraHolyFireEnabled = cfgF.kiraAutoCast = false;
-        R7BattleSummary full = Run("formal_natural_full9", cfgF, out DestroySimulation fullSim);
+        R7BattleSummary full = Run("formal_natural_full9_r1162", cfgF, out DestroySimulation fullSim);
         Assert.AreEqual("normal", full.rawOutcome);
         Assert.AreEqual("victory", full.outcome);
         Assert.AreEqual("good", full.ending);
@@ -309,7 +309,7 @@ public class R7Day10EditTests
         Day10Config shortCfg = Cfg(1000, false);
         shortCfg.kiraHolyFireEnabled = shortCfg.kiraAutoCast = false;
         shortCfg.maxDurationSeconds = 5.0;
-        R7BattleSummary to = Run("formal_natural_full9", shortCfg, out DestroySimulation tSim);
+        R7BattleSummary to = Run("formal_natural_full9_r1162", shortCfg, out DestroySimulation tSim);
         Assert.AreEqual("timeout", to.rawOutcome);
         Assert.AreEqual("timeout", to.outcome);
         Assert.AreEqual("none", to.ending);
@@ -322,7 +322,7 @@ public class R7Day10EditTests
         const int seed = 1000;
         Day10Config cfgA = Cfg(seed, false);
         cfgA.kiraHolyFireEnabled = cfgA.kiraAutoCast = false;
-        DestroySimulation a = new DestroySimulation(Load("formal_natural_full9"), cfgA);
+        DestroySimulation a = new DestroySimulation(Load("formal_natural_full9_r1162"), cfgA);
         a.Run();
         a.FinalizeResult();
         string ha = a.ResultJsonString(false);
@@ -332,7 +332,7 @@ public class R7Day10EditTests
 
         Day10Config cfgB = Cfg(seed, false);
         cfgB.kiraHolyFireEnabled = cfgB.kiraAutoCast = false;
-        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), cfgB);
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9_r1162"), cfgB);
         b.BeginBattle();
         int[] chunks = { 1, 2, 7, 3, 50, 1, 777, 13 };
         int ci = 0;
@@ -356,11 +356,11 @@ public class R7Day10EditTests
         c1.kiraHolyFireEnabled = c1.kiraAutoCast = false;
         c2.kiraHolyFireEnabled = c2.kiraAutoCast = false;
         c3.kiraHolyFireEnabled = c3.kiraAutoCast = false;
-        DestroySimulation a1 = new DestroySimulation(Load("formal_natural_full9"), c1);
+        DestroySimulation a1 = new DestroySimulation(Load("formal_natural_full9_r1162"), c1);
         a1.Run(); a1.FinalizeResult();
-        DestroySimulation a2 = new DestroySimulation(Load("formal_natural_full9"), c2);
+        DestroySimulation a2 = new DestroySimulation(Load("formal_natural_full9_r1162"), c2);
         a2.Run(); a2.FinalizeResult();
-        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9"), c3);
+        DestroySimulation b = new DestroySimulation(Load("formal_natural_full9_r1162"), c3);
         b.Run(); b.FinalizeResult();
         Assert.AreEqual(a1.ResultJsonString(false), a2.ResultJsonString(false));
         Assert.AreEqual(Json.Str(a1.summary, "outcome", ""), Json.Str(b.summary, "outcome", ""));
@@ -425,6 +425,8 @@ public class R7Day10EditTests
             string stableStall = R7BuildingArtLibrary.StableSkinForBase("stall", 0);
             Assert.IsTrue(stableStall == "r60_fish_stall" || stableStall == "r60_flower_cart" || stableStall == "r60_lemonade_cart" || stableStall == "r60_vegetable_stall", stableStall);
             Assert.IsNull(R7BuildingArtLibrary.StableSkinForBase("no_base", 0));
+            Assert.AreEqual("r59_shell_cottage", lib.ResolveRid("stilt_house", 0, "stilt_house"));
+            Assert.AreEqual("r59_color_terrace", lib.ResolveRid("row_house", 0, "row_house"));
             Assert.IsNotNull(lib.ResolveRid("stall", 0, "stall"));
             Assert.IsNotNull(lib.ResolveRid(null, 3, "harbor_hut"));
 
@@ -438,11 +440,11 @@ public class R7Day10EditTests
             Assert.Greater(lib.LoadedTextureBytes, 0);
             Assert.IsNull(lib.Sprite("r56_cafe_v0", "no_such_state", "SE"));
 
-            var cov = lib.Coverage(Load("formal_natural_full9"));
+            var cov = lib.Coverage(Load("formal_natural_full9_r1162"));
             Assert.AreEqual(true, cov["manifestLoaded"]);
             Assert.AreEqual(true, cov["assetsPresent"]);
-            Assert.AreEqual(7, cov["targets"]);
-            Assert.AreEqual(7, cov["bound"]);
+            Assert.AreEqual(25, cov["targets"]);
+            Assert.AreEqual(25, cov["bound"]);
             Assert.AreEqual(0, cov["unbound"]);
             Assert.Greater((int)cov["spritesFound"], 0);
             var cov60 = lib.Coverage(Load("debug_Town60"));

@@ -153,7 +153,7 @@ public static class R116Installer
             GameObject root = PrefabUtility.LoadPrefabContents(TemplatePrefab);
             try
             {
-                root.name = "Town_r116_" + id;
+                root.name = id;
                 root.transform.localScale = new Vector3(RootScale, RootScale, 1f);
                 root.transform.rotation = Quaternion.identity;
                 SpriteRenderer sr = root.GetComponent<SpriteRenderer>();

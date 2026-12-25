@@ -43,6 +43,7 @@ namespace Day10R7
         class AsyncArt { public byte[] pixels; public int w, h; public bool ok; public double ms; }
         readonly Dictionary<string, Task<AsyncArt>> asyncJobs = new Dictionary<string, Task<AsyncArt>>();
         static readonly SemaphoreSlim AsyncGate = new SemaphoreSlim(2);
+        public int PendingCount => asyncJobs.Count;
         public int AsyncUploads { get; private set; }
         public int SyncLoads { get; private set; }
         public double AsyncUploadMsTotal { get; private set; }
@@ -237,6 +238,9 @@ namespace Day10R7
         {
             { "fish_shop", "r56_fish_shop" },
             { "flower_shop", "r56_flower_shop" },
+            // 旧住宅基础 ID 借同占地/同类 Art01 受损图，行型差异留待美术重制
+            { "stilt_house", "r59_shell_cottage" },
+            { "row_house", "r59_color_terrace" },
         };
 
         string ResolveSkin(string styleId, long uid)
@@ -326,7 +330,8 @@ namespace Day10R7
             {
                 if (asyncJobs.ContainsKey(path))
                 {
-                    if (!PumpOne(path)) asyncJobs.Remove(path);
+                    // 预取仍在解码时不要丢弃任务转同步读取，交给逐帧重试
+                    if (!PumpOne(path)) return null;
                     textures.TryGetValue(path, out tex);
                 }
             }
