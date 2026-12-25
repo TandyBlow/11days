@@ -1,0 +1,1947 @@
+{
+ "town": "beautify_c",
+ "mode": "new",
+ "days": [
+  {
+   "day": 1,
+   "actions": [
+    {
+     "op": "road",
+     "cells": [
+      [
+       30,
+       44
+      ],
+      [
+       32,
+       44
+      ],
+      [
+       34,
+       44
+      ],
+      [
+       36,
+       44
+      ],
+      [
+       38,
+       44
+      ],
+      [
+       40,
+       44
+      ],
+      [
+       42,
+       44
+      ]
+     ],
+     "at_remaining": 111.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       44,
+       44
+      ],
+      [
+       44,
+       46
+      ],
+      [
+       44,
+       48
+      ],
+      [
+       44,
+       50
+      ],
+      [
+       44,
+       52
+      ],
+      [
+       44,
+       54
+      ],
+      [
+       44,
+       56
+      ],
+      [
+       44,
+       58
+      ],
+      [
+       44,
+       60
+      ],
+      [
+       44,
+       62
+      ],
+      [
+       44,
+       64
+      ],
+      [
+       44,
+       66
+      ],
+      [
+       44,
+       68
+      ],
+      [
+       44,
+       70
+      ]
+     ],
+     "at_remaining": 111.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       44,
+       72
+      ],
+      [
+       44,
+       74
+      ],
+      [
+       44,
+       76
+      ],
+      [
+       44,
+       78
+      ]
+     ],
+     "at_remaining": 111.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       34,
+       80
+      ],
+      [
+       36,
+       80
+      ],
+      [
+       38,
+       80
+      ],
+      [
+       40,
+       80
+      ],
+      [
+       42,
+       80
+      ],
+      [
+       44,
+       80
+      ]
+     ],
+     "at_remaining": 111.2
+    },
+    {
+     "op": "place",
+     "bid": "farm",
+     "x": 38,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 110.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       46,
+       44
+      ],
+      [
+       48,
+       44
+      ],
+      [
+       50,
+       44
+      ],
+      [
+       52,
+       44
+      ],
+      [
+       54,
+       44
+      ],
+      [
+       56,
+       44
+      ],
+      [
+       58,
+       44
+      ],
+      [
+       60,
+       44
+      ],
+      [
+       62,
+       44
+      ]
+     ],
+     "at_remaining": 110.2
+    },
+    {
+     "op": "place",
+     "bid": "harbor_hut",
+     "x": 50,
+     "y": 46,
+     "rot": 0,
+     "at_remaining": 110.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       46,
+       80
+      ],
+      [
+       48,
+       80
+      ],
+      [
+       50,
+       80
+      ],
+      [
+       52,
+       80
+      ],
+      [
+       54,
+       80
+      ],
+      [
+       56,
+       80
+      ],
+      [
+       58,
+       80
+      ],
+      [
+       60,
+       80
+      ],
+      [
+       62,
+       80
+      ],
+      [
+       64,
+       80
+      ]
+     ],
+     "at_remaining": 110.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       64,
+       82
+      ],
+      [
+       64,
+       84
+      ],
+      [
+       64,
+       86
+      ],
+      [
+       64,
+       88
+      ]
+     ],
+     "at_remaining": 109.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       52,
+       90
+      ],
+      [
+       54,
+       90
+      ],
+      [
+       56,
+       90
+      ],
+      [
+       58,
+       90
+      ],
+      [
+       60,
+       90
+      ],
+      [
+       62,
+       90
+      ],
+      [
+       64,
+       90
+      ]
+     ],
+     "at_remaining": 109.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       66,
+       90
+      ],
+      [
+       68,
+       90
+      ],
+      [
+       70,
+       90
+      ],
+      [
+       72,
+       90
+      ],
+      [
+       74,
+       90
+      ],
+      [
+       76,
+       90
+      ],
+      [
+       78,
+       90
+      ],
+      [
+       80,
+       90
+      ]
+     ],
+     "at_remaining": 109.2
+    },
+    {
+     "op": "place",
+     "bid": "stall",
+     "x": 66,
+     "y": 92,
+     "rot": 0,
+     "at_remaining": 109.2
+    },
+    {
+     "op": "place",
+     "bid": "harbor_hut",
+     "x": 54,
+     "y": 46,
+     "rot": 0,
+     "at_remaining": 104.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 42,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 42.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 37,
+     "y": 84,
+     "rot": 0,
+     "at_remaining": 38.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 39,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 34.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 70,
+     "y": 61,
+     "rot": 0,
+     "at_remaining": 30.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 72,
+     "y": 64,
+     "rot": 0,
+     "at_remaining": 26.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 72,
+     "y": 65,
+     "rot": 0,
+     "at_remaining": 22.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 72,
+     "y": 66,
+     "rot": 0,
+     "at_remaining": 18.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 72,
+     "y": 67,
+     "rot": 0,
+     "at_remaining": 14.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 73,
+     "y": 66,
+     "rot": 0,
+     "at_remaining": 10.2
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "r61_wood_signpost",
+     "x": 52,
+     "y": 59,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 73,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 118.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_wood_signpost",
+     "x": 32,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 111.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 58,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 101.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 42,
+     "y": 85,
+     "rot": 0,
+     "at_remaining": 91.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 40,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 82.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 41,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 72.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 52,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 31.2
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "stall",
+     "x": 68,
+     "y": 92,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "farm",
+     "x": 58,
+     "y": 76,
+     "rot": 0,
+     "at_remaining": 98.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 68,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 55.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 69,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 49.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 72,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 43.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 74,
+     "y": 74,
+     "rot": 0,
+     "at_remaining": 36.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 74,
+     "y": 75,
+     "rot": 0,
+     "at_remaining": 30.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 75,
+     "y": 75,
+     "rot": 0,
+     "at_remaining": 24.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 76,
+     "y": 77,
+     "rot": 0,
+     "at_remaining": 17.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 52,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 10.2
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "r61_lemon_pot",
+     "x": 35,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 58,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 94.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       66,
+       80
+      ],
+      [
+       68,
+       80
+      ],
+      [
+       70,
+       80
+      ],
+      [
+       72,
+       80
+      ],
+      [
+       74,
+       80
+      ],
+      [
+       76,
+       80
+      ]
+     ],
+     "at_remaining": 70.2
+    },
+    {
+     "op": "place",
+     "bid": "farm",
+     "x": 72,
+     "y": 76,
+     "rot": 0,
+     "at_remaining": 70.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       44,
+       82
+      ],
+      [
+       44,
+       84
+      ],
+      [
+       44,
+       86
+      ]
+     ],
+     "at_remaining": 43.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 43,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 43.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 51,
+     "y": 79,
+     "rot": 0,
+     "at_remaining": 39.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 53,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 34.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 61,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 29.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 62,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 25.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 43,
+     "y": 87,
+     "rot": 0,
+     "at_remaining": 20.2
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 46,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 43,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 100.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 78,
+     "y": 84,
+     "rot": 0,
+     "at_remaining": 97.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 80,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 93.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 82,
+     "y": 89,
+     "rot": 0,
+     "at_remaining": 89.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 82,
+     "y": 90,
+     "rot": 0,
+     "at_remaining": 85.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 66,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 72.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       46,
+       70
+      ],
+      [
+       48,
+       70
+      ],
+      [
+       50,
+       70
+      ],
+      [
+       52,
+       70
+      ],
+      [
+       54,
+       70
+      ],
+      [
+       56,
+       70
+      ],
+      [
+       58,
+       70
+      ],
+      [
+       60,
+       70
+      ],
+      [
+       62,
+       70
+      ]
+     ],
+     "at_remaining": 55.2
+    },
+    {
+     "op": "place",
+     "bid": "farm",
+     "x": 58,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 55.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 60,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 39.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 61,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 36.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_red_mailbox",
+     "x": 54,
+     "y": 57,
+     "rot": 0,
+     "at_remaining": 32.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_lemon_pot",
+     "x": 70,
+     "y": 60,
+     "rot": 0,
+     "at_remaining": 29.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 52,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 25.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 72,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 15.2
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "r61_sunflower_bed",
+     "x": 34,
+     "y": 79,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_lemon_pot",
+     "x": 71,
+     "y": 61,
+     "rot": 0,
+     "at_remaining": 116.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_lemon_pot",
+     "x": 72,
+     "y": 63,
+     "rot": 0,
+     "at_remaining": 113.2
+    },
+    {
+     "op": "place",
+     "bid": "well",
+     "x": 70,
+     "y": 92,
+     "rot": 0,
+     "at_remaining": 101.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_red_mailbox",
+     "x": 68,
+     "y": 53,
+     "rot": 0,
+     "at_remaining": 95.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 54,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 92.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 56,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 89.2
+    },
+    {
+     "op": "place",
+     "bid": "well",
+     "x": 80,
+     "y": 92,
+     "rot": 0,
+     "at_remaining": 77.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 58,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 71.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 60,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 68.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       20,
+       70
+      ],
+      [
+       22,
+       70
+      ],
+      [
+       24,
+       70
+      ],
+      [
+       26,
+       70
+      ],
+      [
+       28,
+       70
+      ],
+      [
+       30,
+       70
+      ],
+      [
+       32,
+       70
+      ],
+      [
+       34,
+       70
+      ],
+      [
+       36,
+       70
+      ],
+      [
+       38,
+       70
+      ],
+      [
+       40,
+       70
+      ],
+      [
+       42,
+       70
+      ]
+     ],
+     "at_remaining": 52.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 28,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 52.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 62,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 38.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 66,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 35.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 68,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 32.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 34,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 25.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 70,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 12.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_garden_rocker",
+     "x": 51,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 9.2
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "r61_bike_rack",
+     "x": 42,
+     "y": 67,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       64,
+       44
+      ],
+      [
+       64,
+       46
+      ],
+      [
+       64,
+       48
+      ],
+      [
+       64,
+       50
+      ],
+      [
+       64,
+       52
+      ],
+      [
+       64,
+       54
+      ],
+      [
+       64,
+       56
+      ],
+      [
+       64,
+       58
+      ],
+      [
+       64,
+       60
+      ],
+      [
+       64,
+       62
+      ],
+      [
+       64,
+       64
+      ],
+      [
+       64,
+       66
+      ],
+      [
+       64,
+       68
+      ],
+      [
+       64,
+       70
+      ]
+     ],
+     "at_remaining": 111.2
+    },
+    {
+     "op": "place",
+     "bid": "garden_cabin",
+     "x": 66,
+     "y": 62,
+     "rot": 0,
+     "at_remaining": 111.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       66,
+       70
+      ],
+      [
+       68,
+       70
+      ],
+      [
+       70,
+       70
+      ]
+     ],
+     "at_remaining": 100.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_fence_white",
+     "x": 72,
+     "y": 70,
+     "rot": 0,
+     "at_remaining": 100.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_pot_plants",
+     "x": 72,
+     "y": 71,
+     "rot": 0,
+     "at_remaining": 99.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_hydrangea_bush",
+     "x": 63,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 97.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 72,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 94.2
+    },
+    {
+     "op": "place",
+     "bid": "bakery",
+     "x": 58,
+     "y": 46,
+     "rot": 0,
+     "at_remaining": 84.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 74,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 74.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 78,
+     "y": 96,
+     "rot": 0,
+     "at_remaining": 72.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 80,
+     "y": 96,
+     "rot": 0,
+     "at_remaining": 70.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_sunflower_bed",
+     "x": 54,
+     "y": 58,
+     "rot": 0,
+     "at_remaining": 68.2
+    },
+    {
+     "op": "place",
+     "bid": "orchard",
+     "x": 46,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 57.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_sunflower_bed",
+     "x": 66,
+     "y": 53,
+     "rot": 0,
+     "at_remaining": 48.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_sunflower_bed",
+     "x": 66,
+     "y": 52,
+     "rot": 0,
+     "at_remaining": 46.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 38,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 43.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_notice_board",
+     "x": 33,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 40.2
+    },
+    {
+     "op": "place",
+     "bid": "stone_house",
+     "x": 46,
+     "y": 46,
+     "rot": 0,
+     "at_remaining": 28.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 54,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 19.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       64,
+       72
+      ],
+      [
+       64,
+       74
+      ],
+      [
+       64,
+       76
+      ],
+      [
+       64,
+       78
+      ]
+     ],
+     "at_remaining": 16.2
+    },
+    {
+     "op": "place",
+     "bid": "big_tree",
+     "x": 62,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 16.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_garden_rocker",
+     "x": 43,
+     "y": 85,
+     "rot": 0,
+     "at_remaining": 13.2
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "grocery",
+     "x": 46,
+     "y": 52,
+     "rot": 0,
+     "at_remaining": 119.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_bike_rack",
+     "x": 40,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 111.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 58,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 108.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 52,
+     "y": 79,
+     "rot": 0,
+     "at_remaining": 105.2
+    },
+    {
+     "op": "place",
+     "bid": "orchard",
+     "x": 52,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 97.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 54,
+     "y": 62,
+     "rot": 0,
+     "at_remaining": 90.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 40,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 87.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 42,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 85.2
+    },
+    {
+     "op": "place",
+     "bid": "stone_house",
+     "x": 40,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 77.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_cafe_table",
+     "x": 42,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 69.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_lavender_field",
+     "x": 49,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 66.2
+    },
+    {
+     "op": "place",
+     "bid": "stone_house",
+     "x": 66,
+     "y": 56,
+     "rot": 0,
+     "at_remaining": 58.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 36,
+     "y": 82,
+     "rot": 0,
+     "at_remaining": 52.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_picnic_mat",
+     "x": 66,
+     "y": 54,
+     "rot": 0,
+     "at_remaining": 50.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 56,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 48.2
+    },
+    {
+     "op": "place",
+     "bid": "grocery",
+     "x": 46,
+     "y": 56,
+     "rot": 0,
+     "at_remaining": 38.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 62,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 32.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 46,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 30.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 62,
+     "y": 74,
+     "rot": 0,
+     "at_remaining": 28.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 62,
+     "y": 76,
+     "rot": 0,
+     "at_remaining": 26.2
+    },
+    {
+     "op": "place",
+     "bid": "grocery",
+     "x": 46,
+     "y": 60,
+     "rot": 0,
+     "at_remaining": 17.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 48,
+     "y": 89,
+     "rot": 0,
+     "at_remaining": 11.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_birdbath",
+     "x": 53,
+     "y": 63,
+     "rot": 0,
+     "at_remaining": 9.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 50,
+     "y": 89,
+     "rot": 0,
+     "at_remaining": 7.2
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "actions": [
+    {
+     "op": "place",
+     "bid": "fish_shop",
+     "x": 46,
+     "y": 64,
+     "rot": 0,
+     "at_remaining": 114.2
+    },
+    {
+     "op": "place",
+     "bid": "lamp",
+     "x": 45,
+     "y": 89,
+     "rot": 0,
+     "at_remaining": 108.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 66,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 106.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 68,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 104.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 70,
+     "y": 78,
+     "rot": 0,
+     "at_remaining": 102.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       44,
+       32
+      ],
+      [
+       44,
+       34
+      ],
+      [
+       44,
+       36
+      ],
+      [
+       44,
+       38
+      ],
+      [
+       44,
+       40
+      ],
+      [
+       44,
+       42
+      ]
+     ],
+     "at_remaining": 84.2
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       18,
+       30
+      ],
+      [
+       20,
+       30
+      ],
+      [
+       22,
+       30
+      ],
+      [
+       24,
+       30
+      ],
+      [
+       26,
+       30
+      ],
+      [
+       28,
+       30
+      ],
+      [
+       30,
+       30
+      ],
+      [
+       32,
+       30
+      ],
+      [
+       34,
+       30
+      ],
+      [
+       36,
+       30
+      ],
+      [
+       38,
+       30
+      ],
+      [
+       40,
+       30
+      ],
+      [
+       42,
+       30
+      ],
+      [
+       44,
+       30
+      ]
+     ],
+     "at_remaining": 84.2
+    },
+    {
+     "op": "place",
+     "bid": "courtyard_house",
+     "x": 28,
+     "y": 32,
+     "rot": 0,
+     "at_remaining": 84.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 76,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 78.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 78,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 77.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 78,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 75.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 80,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 74.2
+    },
+    {
+     "op": "place",
+     "bid": "flowerbed",
+     "x": 80,
+     "y": 94,
+     "rot": 0,
+     "at_remaining": 72.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 59,
+     "y": 68,
+     "rot": 0,
+     "at_remaining": 70.2
+    },
+    {
+     "op": "place",
+     "bid": "orchard",
+     "x": 66,
+     "y": 72,
+     "rot": 0,
+     "at_remaining": 65.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 42,
+     "y": 86,
+     "rot": 0,
+     "at_remaining": 60.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 41,
+     "y": 87,
+     "rot": 0,
+     "at_remaining": 58.2
+    },
+    {
+     "op": "place",
+     "bid": "courtyard_house",
+     "x": 36,
+     "y": 32,
+     "rot": 0,
+     "at_remaining": 44.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 62,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 39.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 44,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 38.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 48,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 36.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 50,
+     "y": 88,
+     "rot": 0,
+     "at_remaining": 35.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 68,
+     "y": 69,
+     "rot": 0,
+     "at_remaining": 33.2
+    },
+    {
+     "op": "place",
+     "bid": "clinic",
+     "x": 32,
+     "y": 24,
+     "rot": 0,
+     "at_remaining": 20.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_rose_arch",
+     "x": 72,
+     "y": 73,
+     "rot": 0,
+     "at_remaining": 18.2
+    },
+    {
+     "op": "place",
+     "bid": "r61_street_lamp",
+     "x": 52,
+     "y": 60,
+     "rot": 0,
+     "at_remaining": 16.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 63,
+     "y": 92,
+     "rot": 0,
+     "at_remaining": 14.2
+    },
+    {
+     "op": "place",
+     "bid": "bench",
+     "x": 68,
+     "y": 94,
+     "rot": 0,
+     "at_remaining": 13.2
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "day": 1,
+   "file": "beautify_c_d1_panorama.png",
+   "at_remaining": 9.2,
+   "cx": 50.0,
+   "cy": 65.0,
+   "ortho": 12.0,
+   "label": "day1 panorama"
+  },
+  {
+   "day": 3,
+   "file": "beautify_c_d3_panorama.png",
+   "at_remaining": 9.2,
+   "cx": 50.0,
+   "cy": 65.0,
+   "ortho": 12.0,
+   "label": "day3 panorama"
+  },
+  {
+   "day": 5,
+   "file": "beautify_c_d5_panorama.png",
+   "at_remaining": 14.2,
+   "cx": 50.0,
+   "cy": 65.0,
+   "ortho": 12.0,
+   "label": "day5 panorama"
+  },
+  {
+   "day": 7,
+   "file": "beautify_c_d7_panorama.png",
+   "at_remaining": 12.2,
+   "cx": 50.0,
+   "cy": 65.0,
+   "ortho": 12.0,
+   "label": "day7 panorama"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_panorama.png",
+   "at_remaining": 12.6,
+   "cx": 50.0,
+   "cy": 65.0,
+   "ortho": 12.0,
+   "label": "day9 panorama"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_residential.png",
+   "at_remaining": 12.0,
+   "cx": 59.0,
+   "cy": 55.57,
+   "ortho": 3.8,
+   "label": "day9 residential"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_commercial.png",
+   "at_remaining": 11.7,
+   "cx": 48.75,
+   "cy": 58.62,
+   "ortho": 3.8,
+   "label": "day9 commercial"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_fountain.png",
+   "at_remaining": 11.4,
+   "cx": 31.0,
+   "cy": 56.0,
+   "ortho": 3.2,
+   "label": "day9 fountain"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_farmland.png",
+   "at_remaining": 11.1,
+   "cx": 58.14,
+   "cy": 77.0,
+   "ortho": 4.0,
+   "label": "day9 farmland"
+  },
+  {
+   "day": 9,
+   "file": "beautify_c_d9_coast.png",
+   "at_remaining": 10.8,
+   "cx": 54.0,
+   "cy": 48.0,
+   "ortho": 4.0,
+   "label": "day9 coast"
+  }
+ ],
+ "stop": {
+  "type": "day_end_battle",
+  "day": 9,
+  "save_remaining": 0.5,
+  "archive_days": [
+   9
+  ]
+ }
+}

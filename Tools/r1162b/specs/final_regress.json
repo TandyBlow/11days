@@ -1,0 +1,253 @@
+[
+ {
+  "name": "r114_catalog",
+  "scenario": "r114_catalog",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 300
+ },
+ {
+  "name": "r114_flow",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 400,
+  "save_name": "r114_seq"
+ },
+ {
+  "name": "r114_reload",
+  "scenario": "r114_reload",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 300,
+  "save_name": "r114_seq",
+  "keep_save": true
+ },
+ {
+  "name": "r114_layout_A",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "A"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_B",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "B"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_C",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "C"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_D",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "D"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_E",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "E"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_F",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "F"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_G",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "G"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_H",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "H"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_I",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "I"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_J",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "J"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_K",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "K"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "r114_layout_L",
+  "scenario": "r114_layouts",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r114layout",
+   "L"
+  ],
+  "timeout": 300,
+  "save_name": "r114_layout_save"
+ },
+ {
+  "name": "day10_battle_full9_compat",
+  "scenario": "r7_battle",
+  "args": [
+   "-r7Town",
+   "formal_natural_full9",
+   "-r7Speed",
+   "2",
+   "-r7Expect",
+   "victory",
+   "-r7ExpectEnding",
+   "good"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "day10_battle_full9_r1162",
+  "scenario": "r7_battle",
+  "args": [
+   "-r7Town",
+   "formal_natural_full9_r1162",
+   "-r7Speed",
+   "2"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "collapse_show_r1161",
+  "scenario": "r7_r8",
+  "args": [
+   "-r7Town",
+   "debug_CollapseStreet",
+   "-r8mode",
+   "show"
+  ],
+  "timeout": 500
+ },
+ {
+  "name": "full9_r1161",
+  "scenario": "r7_full9",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "timeout": 2400,
+  "save_name": "full9_r1161_r1162b"
+ }
+]

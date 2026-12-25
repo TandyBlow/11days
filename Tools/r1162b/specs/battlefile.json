@@ -1,0 +1,557 @@
+[
+ {
+  "name": "pair_apartment_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/apartment_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_apartment_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/apartment_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_apartment_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/apartment_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_budget_defense",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/budget_defense.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_budget_economy",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/budget_economy.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clinic_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clinic_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clinic_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clinic_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clinic_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clinic_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clock_tower_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clock_tower_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clock_tower_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clock_tower_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_clock_tower_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/clock_tower_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_coastal_restaurant_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/coastal_restaurant_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_coastal_restaurant_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/coastal_restaurant_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_coastal_restaurant_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/coastal_restaurant_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_lookout_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/lookout_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_lookout_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/lookout_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_lookout_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/lookout_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_market_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/market_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_market_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/market_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_market_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/market_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_pottery_shop_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/pottery_shop_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_pottery_shop_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/pottery_shop_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_pottery_shop_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/pottery_shop_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_stilt_house_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/stilt_house_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_stilt_house_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/stilt_house_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_stilt_house_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/stilt_house_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_villa_A",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/villa_A.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_villa_B",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/villa_B.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "pair_villa_C",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/pairs/snaps/villa_C.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_conc_concentrated",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/conc_concentrated.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_conc_dispersed",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/conc_dispersed.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_def_far",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/def_far.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_def_near",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/def_near.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_entry_multi",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/entry_multi.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_entry_single",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/entry_single.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_route_detour",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/route_detour.json"
+  ],
+  "timeout": 420
+ },
+ {
+  "name": "lpair_route_straight",
+  "scenario": "r1162_battlefile",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r7Speed",
+   "3",
+   "-r7snapfile",
+   "D:/others/TapTapGameJam/11days_U6_R11/_r1162b/layoutpairs/route_straight.json"
+  ],
+  "timeout": 420
+ }
+]

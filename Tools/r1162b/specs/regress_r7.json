@@ -1,0 +1,39 @@
+[
+ {
+  "name": "day10_battle_full9_compat",
+  "scenario": "r7_battle",
+  "args": [
+   "-r7Town",
+   "formal_natural_full9",
+   "-r7Speed",
+   "2",
+   "-r7Expect",
+   "victory",
+   "-r7ExpectEnding",
+   "good"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "day10_battle_full9_r1162",
+  "scenario": "r7_battle",
+  "args": [
+   "-r7Town",
+   "formal_natural_full9_r1162",
+   "-r7Speed",
+   "2"
+  ],
+  "timeout": 900
+ },
+ {
+  "name": "collapse_show_r1161",
+  "scenario": "r7_r8",
+  "args": [
+   "-r7Town",
+   "debug_CollapseStreet",
+   "-r8mode",
+   "show"
+  ],
+  "timeout": 500
+ }
+]

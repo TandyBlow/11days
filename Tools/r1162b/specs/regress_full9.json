@@ -1,0 +1,12 @@
+[
+ {
+  "name": "full9_r1161",
+  "scenario": "r7_full9",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "timeout": 2400,
+  "save_name": "full9_r1161_r1162b"
+ }
+]

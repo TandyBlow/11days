@@ -1,0 +1,5 @@
+[
+ {"name":"resume_balanced","scenario":"r7_town","args":["-r61formal","1","-r72ignorefocus","-r10ignoreinput"],
+  "seed":"_r1161/saves/econ_balanced_save","timeout":900,
+  "plan":{"town":"balanced","mode":"continue","days":[],"shots":[],"stop":{"type":"day_end_battle","day":9,"save_remaining":0.5}}}
+]

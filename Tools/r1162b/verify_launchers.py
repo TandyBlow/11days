@@ -24,7 +24,8 @@ def sha(p):
 
 
 def real_hashes():
-    return {p.name: (p.stat().st_size, sha(p)) for p in sorted(REAL.glob("*")) if p.is_file()} if REAL.exists() else {}
+    keep = ("savegame.json", "savegame.json.bak", "freebuild_layout.json", "freebuild_saved.json", "ngplus.unlocked")
+    return {p.name: (p.stat().st_size, sha(p)) for p in sorted(REAL.glob("*")) if p.is_file() and p.name in keep} if REAL.exists() else {}
 
 
 def procs():

@@ -1,0 +1,44 @@
+[
+ {
+  "name": "build8_a",
+  "scenario": "r1162_build8",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r1162ids",
+   "well,orchard,fishery"
+  ],
+  "seed": "_r1162b/seeds_fix/organic_day9",
+  "timeout": 300
+ },
+ {
+  "name": "build8_b",
+  "scenario": "r1162_build8",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r1162ids",
+   "clinic,ranch,market"
+  ],
+  "seed": "_r1162b/seeds_fix/residence_c",
+  "timeout": 300
+ },
+ {
+  "name": "build8_c",
+  "scenario": "r1162_build8",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r1162ids",
+   "apartment,clock_tower"
+  ],
+  "seed": "_r1162b/seeds_fix/residence_c",
+  "timeout": 300
+ }
+]

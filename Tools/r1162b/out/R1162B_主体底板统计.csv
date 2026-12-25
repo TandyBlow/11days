@@ -1,0 +1,110 @@
+﻿resource_id,name,group,category,kind,sprite_path,logical,measured_w,measured_d,center_offset,max_overflow,iou,footprint_status,body_fill_semantic,compound_fill_semantic,blank_flags,proxy_bbox_fill,proxy_opaque_canvas_ratio,alpha_bbox_px,orientation_verdict,needs_redraw
+harbor_hut,海滨渔屋,residence,residence,base,Assets/Resources/R54/Sprites/r54_blue_house_6x6.png,4x4,4,4,0.0,0.0,0.9906,工程修复后通过,,,,0.561,0.233,1200x1200,aligned_with_unmeasured_edges,YES
+garden_cabin,花园木屋,residence,residence,base,Assets/Resources/R54/Sprites/r54_green_house_6x6.png,6x6,6,6,0.0,0.0,0.9878,工程修复后通过,,,,0.538,0.226,1200x1200,aligned,YES
+stone_house,石砌民居,residence,residence,base,Assets/Art/TownArt/Sprite_Resident_03_01.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.315,0.4556,,0.511,0.152,1200x1200,aligned_with_unmeasured_edges,YES
+stilt_house,高脚屋,residence,residence,base,Assets/Art/TownArt/Sprite_Resident_02_01.png,4x4,4,4,0.0,0.0,0.9953,工程修复后通过,,,,0.628,0.234,1200x1200,aligned,YES
+courtyard_house,庭院住宅,courtyard_house,residence,base,Assets/Resources/R53/Sprites/r53_warp04_8x8.png,8x8,8,8,0.0,0.0,0.9995,工程修复后通过,,,,0.554,0.429,1200x1200,aligned,YES
+row_house,联排住宅,residence,residence,base,Assets/Art/TownArt/Sprite_Resident_04_01.png,8x4,7.929,3.942,0.014,0.0,0.9767,已量化通过,0.378,0.378,,0.481,0.138,1200x1200,aligned_with_unmeasured_edges,YES
+villa,海滨别墅,residence,residence,base,Assets/Resources/R54/Sprites/r54_garden_house_8x8.png,8x8,8,8,0.0,0.0,0.999,工程修复后通过,,,,0.587,0.442,1200x1200,aligned_with_unmeasured_edges,YES
+apartment,岛屿公寓,residence,residence,base,Assets/Resources/R116/Sprites/apartment.png,6x6,5.938,5.942,0.009,0.0,0.9801,已量化通过,0.3101,0.5136,,0.593,0.31,1200x1200,aligned,YES
+stall,路边摊,open_stall,commerce,base,Assets/Art/TownArt/Sprite_Commercial_01_01.png,2x2,2,2,0.0,0.0,0.9958,工程修复后通过,,,,0.461,0.091,1200x1200,aligned,YES
+bakery,面包坊,commerce,commerce,base,Assets/Resources/R54/Sprites/r54_bakery_6x6.png,6x6,6,6,0.0,0.0,0.9804,工程修复后通过,,,,0.561,0.228,1200x1200,aligned,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v0_o0.png,4x4,4,4,0.0,0.0,0.9636,工程修复后通过,,,,0.688,0.186,1200x1200,aligned,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v0_o1.png,4x4,4,4,0.0,0.0,0.9639,工程修复后通过,,,,0.688,0.186,1200x1200,aligned_with_unmeasured_edges,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v1_o0.png,4x4,4,4,0.0,0.0,0.9636,工程修复后通过,,,,0.688,0.186,1200x1200,aligned,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v1_o1.png,4x4,4,4,0.0,0.0,0.9639,工程修复后通过,,,,0.688,0.186,1200x1200,aligned_with_unmeasured_edges,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v2_o0.png,4x4,4,4,0.0,0.0,0.9636,工程修复后通过,,,,0.688,0.186,1200x1200,aligned,
+grocery,杂货铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_grocery_v2_o1.png,4x4,4,4,0.0,0.0,0.9639,工程修复后通过,,,,0.688,0.186,1200x1200,aligned_with_unmeasured_edges,
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v0_o0.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4548,0.4671,,0.552,0.175,1200x1200,needs_art_review,YES
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v0_o1.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4875,0.5,,0.575,0.19,1200x1200,aligned,YES
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v1_o0.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4548,0.4671,,0.563,0.18,1200x1200,aligned_with_unmeasured_edges,YES
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v1_o1.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4875,0.5,,0.573,0.187,1200x1200,aligned,YES
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v2_o0.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4548,0.4671,,0.554,0.176,1200x1200,aligned_with_unmeasured_edges,YES
+fish_shop,鱼铺,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_fish_shop_v2_o1.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.4875,0.5,,0.567,0.186,1200x1200,aligned,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v0_o0.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.659,0.156,1200x1200,aligned_with_unmeasured_edges,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v0_o1.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.659,0.156,1200x1200,misaligned,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v1_o0.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.619,0.135,1200x1200,needs_art_review,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v1_o1.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.619,0.135,1200x1200,needs_art_review,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v2_o0.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.621,0.136,1200x1200,aligned_with_unmeasured_edges,YES
+flower_shop,花店,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_flower_shop_v2_o1.png,4x4,3.933,3.944,0.013,0.0,0.9694,已量化通过,0.4819,0.4969,,0.621,0.136,1200x1200,needs_art_review,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v0_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.651,0.382,1200x1200,aligned_with_unmeasured_edges,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v0_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.651,0.382,1200x1200,aligned_with_unmeasured_edges,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v1_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.673,0.377,1200x1200,aligned_with_unmeasured_edges,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v1_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.673,0.377,1200x1200,needs_art_review,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v2_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.649,0.373,1200x1200,needs_art_review,YES
+cafe,咖啡馆,commerce,commerce,base,Assets/Resources/R56/Sprites/r56_cafe_v2_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.1906,0.2923,,0.649,0.373,1200x1200,needs_art_review,YES
+pottery_shop,陶艺店,commerce,commerce,base,Assets/Art/TownArt/Sprite_Commercial_05_01.png,6x4,5.932,3.943,0.014,0.0,0.9747,已量化通过,0.3453,0.4492,,0.563,0.153,1200x1200,aligned,
+coastal_restaurant,海滨餐厅,restaurant,commerce,base,Assets/Art/TownArt/Sprite_Commercial_06_01.png,8x6,7.927,5.937,0.012,0.0,0.9806,已量化通过,0.192,0.5316,,0.552,0.343,1200x1200,needs_art_review,YES
+farm,农田,farm_ranch,production,base,Assets/Art/TownArt/Sprite_FarmLand_01_01.png,4x4,4,4,0.018,0.0,0.9836,已量化通过,,,,0.417,0.103,1200x1200,aligned,
+orchard,果园,farm_ranch,production,base,Assets/Resources/R116/Sprites/orchard.png,6x6,5.94,5.94,0.009,0.0,0.98,已量化通过,0.8711,0.8711,,0.559,0.192,1200x1200,aligned,YES
+fishery,渔场,farm_ranch,production,base,Assets/Resources/R116/Sprites/fishery.png,6x4,5.941,3.94,0.009,0.0,0.9752,已量化通过,0.085,0.8554,,0.537,0.099,1200x1200,aligned_with_unmeasured_edges,YES
+ranch,牧场,farm_ranch,production,base,Assets/Resources/R116/Sprites/ranch.png,8x6,7.944,5.94,0.009,0.0,0.9831,已量化通过,0.2091,0.8867,,0.475,0.19,1200x1200,needs_art_review,YES
+well,水井,public,public,base,Assets/Resources/R116/Sprites/well.png,2x2,1.5,1.44,0.0,0.0,0.54,已量化通过,0.1912,0.54,,0.462,0.023,1200x1200,not_applicable,YES
+clinic,诊所,clinic,public,base,Assets/Resources/R116/Sprites/clinic.png,6x6,5.939,5.941,0.01,0.0,0.98,需要设计决定,0.2256,0.3967,后 侧纯铺装留白 1.10 格 × 整边 6 格 = 6.6 格^2 (18%),0.6,0.283,1200x1200,needs_art_review,YES
+market,集市,public,public,base,Assets/Resources/R116/Sprites/market.png,8x8,7.934,7.935,0.007,0.0,0.9837,已量化通过,0.9264,0.9264,,0.5,0.221,1200x1200,aligned,YES
+clock_tower,钟楼,public,public,base,Assets/Resources/R116/Sprites/clock_tower.png,4x4,3.941,3.941,0.008,0.0,0.9707,已量化通过,0.1531,0.345,,0.447,0.116,1200x1200,aligned_with_unmeasured_edges,YES
+lookout,瞭望塔,public,public,base,Assets/Art/TownArt/Sprite_Decoration_04_01.png,4x4,4,4,0.0,0.0,0.9874,工程修复后通过,,,,0.353,0.135,1200x1200,aligned,
+r59_fisher_cottage,渔夫小屋,residence,residence,skin,Assets/Resources/R59/Sprites/r59_fisher_cottage_o0.png,4x4,4,4,0.0,0.0,0.9924,工程修复后通过,,,,0.579,0.068,1200x1200,aligned_with_unmeasured_edges,
+r59_fisher_cottage,渔夫小屋,residence,residence,skin,Assets/Resources/R59/Sprites/r59_fisher_cottage_o1.png,4x4,4,4,0.0,0.0,0.9924,工程修复后通过,,,,0.579,0.068,1200x1200,aligned,
+r59_shell_cottage,贝壳小屋,residence,residence,skin,Assets/Resources/R59/Sprites/r59_shell_cottage_o0.png,4x4,4,4,0.0,0.0,0.9824,工程修复后通过,,,,0.61,0.123,1200x1200,aligned,
+r59_shell_cottage,贝壳小屋,residence,residence,skin,Assets/Resources/R59/Sprites/r59_shell_cottage_o1.png,4x4,4,4,0.0,0.0,0.9824,工程修复后通过,,,,0.61,0.123,1200x1200,aligned,
+r59_flower_vine_cabin,花藤木屋 4×4,residence,residence,skin,Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,需要设计决定,0.3397,0.365,左 侧纯铺装留白 1.10 格 × 整边 6 格 = 6.6 格^2 (18%),0.612,0.282,1200x1200,aligned,YES
+r59_flower_vine_cabin,花藤木屋 4×4,residence,residence,skin,Assets/Resources/R59/Sprites/r59_flower_vine_cabin_o1.png,6x6,5.938,5.931,0.013,0.0,0.9784,需要设计决定,0.3397,0.365,前 侧纯铺装留白 1.10 格 × 整边 6 格 = 6.6 格^2 (18%),0.612,0.282,1200x1200,aligned,YES
+r59_hydrangea_house,绣球花宅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_hydrangea_house_o0.png,6x6,6,6,0.0,0.0,0.9944,工程修复后通过,,,,0.632,0.189,1200x1200,aligned,
+r59_hydrangea_house,绣球花宅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_hydrangea_house_o1.png,6x6,6,6,0.0,0.0,0.9944,工程修复后通过,,,,0.632,0.189,1200x1200,aligned_with_unmeasured_edges,
+r59_color_terrace,彩色联排屋 6×4,residence,residence,skin,Assets/Resources/R59/Sprites/r59_color_terrace_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.3365,0.6135,,0.537,0.207,1200x1200,aligned,YES
+r59_color_terrace,彩色联排屋 6×4,residence,residence,skin,Assets/Resources/R59/Sprites/r59_color_terrace_o1.png,6x6,5.938,5.931,0.013,0.0,0.9784,已量化通过,0.3365,0.6135,,0.537,0.207,1200x1200,aligned_with_unmeasured_edges,YES
+r59_white_stone_cottage,白石小屋 3×3,residence,residence,skin,Assets/Resources/R59/Sprites/r59_white_stone_cottage_o0.png,4x6,3.931,5.939,0.012,0.0,0.9729,已量化通过,0.2708,0.3719,,0.51,0.101,1200x1200,aligned_with_unmeasured_edges,YES
+r59_white_stone_cottage,白石小屋 3×3,residence,residence,skin,Assets/Resources/R59/Sprites/r59_white_stone_cottage_o1.png,6x4,5.939,3.931,0.013,0.0,0.9729,已量化通过,0.2708,0.3719,,0.51,0.101,1200x1200,misaligned,YES
+r59_duplex_house,双拼住宅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_duplex_house_o0.png,8x8,8,8,0.0,0.0,0.9667,工程修复后通过,,,,0.626,0.287,1200x1200,aligned_with_unmeasured_edges,
+r59_duplex_house,双拼住宅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_duplex_house_o1.png,8x8,8,8,0.0,0.0,0.9667,工程修复后通过,,,,0.626,0.287,1200x1200,aligned,
+r59_lemon_courtyard,柠檬庭院,courtyard_house,residence,skin,Assets/Resources/R59/Sprites/r59_lemon_courtyard_o0.png,8x8,8,8,0.0,0.0,0.9985,工程修复后通过,,,,0.637,0.275,1200x1200,aligned,
+r59_lemon_courtyard,柠檬庭院,courtyard_house,residence,skin,Assets/Resources/R59/Sprites/r59_lemon_courtyard_o1.png,8x8,8,8,0.0,0.0,0.9985,工程修复后通过,,,,0.637,0.275,1200x1200,aligned_with_unmeasured_edges,
+r59_grape_courtyard,葡萄藤小院,courtyard_house,residence,skin,Assets/Resources/R59/Sprites/r59_grape_courtyard_o0.png,8x8,8,8,0.0,0.0,0.9942,工程修复后通过,,,,0.656,0.282,1200x1200,aligned,
+r59_grape_courtyard,葡萄藤小院,courtyard_house,residence,skin,Assets/Resources/R59/Sprites/r59_grape_courtyard_o1.png,8x8,8,8,0.0,0.0,0.9942,工程修复后通过,,,,0.656,0.282,1200x1200,aligned,
+r59_sunflower_farmhouse,向日葵农舍,residence,residence,skin,Assets/Resources/R59/Sprites/r59_sunflower_farmhouse_o0.png,8x8,8,8,0.0,0.0,0.9804,工程修复后通过,,,,0.62,0.271,1200x1200,aligned,
+r59_sunflower_farmhouse,向日葵农舍,residence,residence,skin,Assets/Resources/R59/Sprites/r59_sunflower_farmhouse_o1.png,8x8,8,8,0.0,0.0,0.9804,工程修复后通过,,,,0.62,0.271,1200x1200,aligned_with_unmeasured_edges,
+r59_wisteria_villa,紫藤别墅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_wisteria_villa_o0.png,8x8,8,8,0.0,0.0,0.9953,工程修复后通过,,,,0.702,0.453,1200x1200,aligned,
+r59_wisteria_villa,紫藤别墅,residence,residence,skin,Assets/Resources/R59/Sprites/r59_wisteria_villa_o1.png,8x8,8,8,0.0,0.0,0.9953,工程修复后通过,,,,0.702,0.453,1200x1200,aligned_with_unmeasured_edges,
+r59_knight_manor,骑士宅邸,residence,residence,skin,Assets/Resources/R59/Sprites/r59_knight_manor_o0.png,8x8,8,8,0.0,0.0,0.9976,工程修复后通过,,,,0.632,0.568,1200x1200,aligned,
+r59_knight_manor,骑士宅邸,residence,residence,skin,Assets/Resources/R59/Sprites/r59_knight_manor_o1.png,8x8,8,8,0.0,0.0,0.9976,工程修复后通过,,,,0.632,0.568,1200x1200,aligned,
+r59_rose_manor,玫瑰庄园,residence,residence,skin,Assets/Resources/R59/Sprites/r59_rose_manor_o0.png,8x8,8,8,0.0,0.0,0.9979,工程修复后通过,,,,0.682,0.57,1200x1200,aligned,
+r59_rose_manor,玫瑰庄园,residence,residence,skin,Assets/Resources/R59/Sprites/r59_rose_manor_o1.png,8x8,8,8,0.0,0.0,0.9979,工程修复后通过,,,,0.682,0.57,1200x1200,aligned,
+r59_seaview_mansion,海景洋房,residence,residence,skin,Assets/Resources/R59/Sprites/r59_seaview_mansion_o0.png,8x8,8,8,0.0,0.0,0.9747,工程修复后通过,,,,0.663,0.566,1200x1200,aligned_with_unmeasured_edges,
+r59_seaview_mansion,海景洋房,residence,residence,skin,Assets/Resources/R59/Sprites/r59_seaview_mansion_o1.png,8x8,8,8,0.0,0.0,0.9747,工程修复后通过,,,,0.663,0.566,1200x1200,aligned,
+r59_corner_apartment,转角公寓,residence,residence,skin,Assets/Resources/R59/Sprites/r59_corner_apartment_o0.png,6x6,6,6,0.0,0.0,0.9964,工程修复后通过,,,,0.687,0.253,1200x1200,aligned_with_unmeasured_edges,
+r59_corner_apartment,转角公寓,residence,residence,skin,Assets/Resources/R59/Sprites/r59_corner_apartment_o1.png,6x6,6,6,0.0,0.0,0.9964,工程修复后通过,,,,0.687,0.253,1200x1200,aligned,
+r59_sea_breeze_apartment,海风公寓,residence,residence,skin,Assets/Resources/R59/Sprites/r59_sea_breeze_apartment_o0.png,6x6,6,6,0.0,0.0,0.9871,工程修复后通过,,,,0.659,0.229,1200x1200,aligned_with_unmeasured_edges,
+r59_sea_breeze_apartment,海风公寓,residence,residence,skin,Assets/Resources/R59/Sprites/r59_sea_breeze_apartment_o1.png,6x6,6,6,0.0,0.0,0.9871,工程修复后通过,,,,0.659,0.229,1200x1200,aligned_with_unmeasured_edges,
+r60_fish_stall,烤鱼摊,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_fish_stall_o0_np.png,2x2,2,2,0.0,0.0,0.8083,工程修复后通过,,,,0.748,0.031,1200x1200,misaligned,YES
+r60_fish_stall,烤鱼摊,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_fish_stall_o1_np.png,2x2,2,2,0.0,0.0,0.8083,工程修复后通过,,,,0.748,0.031,1200x1200,misaligned,YES
+r60_flower_cart,鲜花推车 2×2,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_flower_cart_o0_np.png,2x2,1.926,1.938,0.012,0.0,0.9333,已量化通过,0.3675,0.3675,,0.588,0.03,1200x1200,not_applicable,
+r60_flower_cart,鲜花推车 2×2,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_flower_cart_o1_np.png,2x2,1.926,1.938,0.012,0.0,0.9333,已量化通过,0.3675,0.3675,,0.588,0.03,1200x1200,aligned_with_unmeasured_edges,
+r60_lemonade_cart,柠檬汽水车,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_lemonade_cart_o0_np.png,2x2,2,2,0.0,0.0,0.8475,工程修复后通过,,,,0.649,0.033,1200x1200,misaligned,YES
+r60_lemonade_cart,柠檬汽水车,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_lemonade_cart_o1_np.png,2x2,2,2,0.0,0.0,0.8475,工程修复后通过,,,,0.649,0.033,1200x1200,misaligned,YES
+r60_vegetable_stall,蔬菜摊 2×2,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_vegetable_stall_o0_np.png,2x2,1.926,1.938,0.012,0.0,0.9333,已量化通过,0.4688,0.4688,,0.569,0.028,1200x1200,needs_art_review,YES
+r60_vegetable_stall,蔬菜摊 2×2,open_stall,commerce,skin,Assets/Resources/R60/Sprites/r60_vegetable_stall_o1_np.png,2x2,1.926,1.938,0.012,0.0,0.9333,已量化通过,0.4688,0.4688,,0.569,0.028,1200x1200,aligned_with_unmeasured_edges,YES
+r60_ice_cream,冰淇淋店 3×3,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_ice_cream_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.33,0.33,,0.616,0.331,1200x1200,needs_art_review,YES
+r60_ice_cream,冰淇淋店 3×3,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_ice_cream_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.33,0.33,,0.616,0.331,1200x1200,aligned_with_unmeasured_edges,YES
+r60_dessert_house,甜品屋 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_dessert_house_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.4803,0.4803,,0.602,0.296,1200x1200,aligned,
+r60_dessert_house,甜品屋 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_dessert_house_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,已量化通过,0.4803,0.4803,,0.602,0.296,1200x1200,aligned,
+r60_barber,理发店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_barber_o0.png,4x4,4,4,0.0,0.0,1.0,工程修复后通过,,,,0.647,0.085,1200x1200,aligned,
+r60_barber,理发店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_barber_o1.png,4x4,4,4,0.0,0.0,1.0,工程修复后通过,,,,0.647,0.085,1200x1200,aligned,
+r60_shell_souvenir,贝壳纪念品店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_shell_souvenir_o0.png,4x4,4,4,0.0,0.0,0.9923,工程修复后通过,,,,0.664,0.148,1200x1200,aligned,
+r60_shell_souvenir,贝壳纪念品店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_shell_souvenir_o1.png,4x4,4,4,0.0,0.0,0.9923,工程修复后通过,,,,0.664,0.148,1200x1200,aligned,
+r60_tailor,裁缝铺,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_tailor_o0.png,4x4,4,4,0.0,0.0,0.9747,工程修复后通过,,,,0.657,0.149,1200x1200,aligned,
+r60_tailor,裁缝铺,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_tailor_o1.png,4x4,4,4,0.0,0.0,0.9747,工程修复后通过,,,,0.657,0.149,1200x1200,aligned,
+r60_clock_shop,钟表店 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_clock_shop_o0.png,6x4,5.932,3.943,0.014,0.0,0.9747,需要设计决定,0.3073,0.3073,左 侧纯铺装留白 1.70 格 × 整边 4 格 = 6.8 格^2 (28%),0.528,0.158,1200x1200,misaligned,YES
+r60_clock_shop,钟表店 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_clock_shop_o1.png,6x4,5.932,3.943,0.014,0.0,0.9747,需要设计决定,0.375,0.375,,0.531,0.162,1200x1200,aligned,YES
+r60_instrument_shop,乐器店 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_instrument_shop_o0.png,6x4,5.932,3.943,0.014,0.0,0.9747,需要设计决定,0.3754,0.3754,左 侧纯铺装留白 1.10 格 × 整边 4 格 = 4.4 格^2 (18%),0.546,0.155,1200x1200,aligned,YES
+r60_instrument_shop,乐器店 4×4,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_instrument_shop_o1.png,6x4,5.932,3.943,0.014,0.0,0.9747,需要设计决定,0.385,0.385,左 侧纯铺装留白 1.10 格 × 整边 4 格 = 4.4 格^2 (18%),0.543,0.153,1200x1200,aligned_with_unmeasured_edges,YES
+r60_herbalist,药草店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_herbalist_o0.png,6x6,6,6,0.0,0.0,0.9934,工程修复后通过,,,,0.683,0.251,1200x1200,aligned_with_unmeasured_edges,
+r60_herbalist,药草店,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_herbalist_o1.png,6x6,6,6,0.0,0.0,0.9934,工程修复后通过,,,,0.683,0.251,1200x1200,aligned_with_unmeasured_edges,
+r60_pottery,陶器工坊,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_pottery_o0.png,6x6,6,6,0.0,0.0,0.9693,工程修复后通过,,,,0.657,0.218,1200x1200,aligned_with_unmeasured_edges,
+r60_pottery,陶器工坊,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_pottery_o1.png,6x6,6,6,0.0,0.0,0.9693,工程修复后通过,,,,0.657,0.218,1200x1200,aligned,
+r60_wine_bar,葡萄酒馆 5×5,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_wine_bar_o0.png,6x6,5.931,5.938,0.012,0.0,0.9784,需要设计决定,0.2033,0.216,后 侧纯铺装留白 1.60 格 × 整边 6 格 = 9.6 格^2 (27%)；左 侧纯铺装留白 1.50 格 × 整边 6 格 = 9.0 格^2 (25%),0.631,0.296,1200x1200,needs_art_review,YES
+r60_wine_bar,葡萄酒馆 5×5,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_wine_bar_o1.png,6x6,5.931,5.938,0.012,0.0,0.9784,需要设计决定,0.2033,0.216,前 侧纯铺装留白 1.50 格 × 整边 6 格 = 9.0 格^2 (25%)；右 侧纯铺装留白 1.60 格 × 整边 6 格 = 9.6 格^2 (27%),0.631,0.296,1200x1200,misaligned,YES
+r60_carpenter,木匠工坊,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_carpenter_o0.png,6x6,6,6,0.0,0.0,0.9789,工程修复后通过,,,,0.659,0.349,1200x1200,aligned,
+r60_carpenter,木匠工坊,commerce,commerce,skin,Assets/Resources/R60/Sprites/r60_carpenter_o1.png,6x6,6,6,0.0,0.0,0.9789,工程修复后通过,,,,0.659,0.349,1200x1200,aligned_with_unmeasured_edges,
+r60_seafood_restaurant,海鲜餐厅 6×6,restaurant,commerce,skin,Assets/Resources/R60/Sprites/r60_seafood_restaurant_o0.png,8x6,7.927,5.937,0.012,0.0,0.9806,已量化通过,0.2203,0.4297,,0.569,0.342,1200x1200,aligned,YES
+r60_seafood_restaurant,海鲜餐厅 6×6,restaurant,commerce,skin,Assets/Resources/R60/Sprites/r60_seafood_restaurant_o1.png,8x6,7.927,5.937,0.012,0.0,0.9806,已量化通过,0.1294,0.4297,,0.57,0.343,1200x1200,misaligned,YES

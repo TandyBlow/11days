@@ -1,0 +1,50 @@
+[
+ {
+  "name": "fix_new_residence_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "_r1162b/seeds_fix/residence_c",
+  "plan": {
+   "town": "residence_c",
+   "mode": "continue",
+   "days": [],
+   "shots": [],
+   "stop": {
+    "type": "day_end_battle",
+    "day": 9,
+    "save_remaining": 5.0,
+    "archive_days": []
+   }
+  },
+  "timeout": 600
+ },
+ {
+  "name": "fix_new_agriculture_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "_r1162b/seeds_fix/agriculture_c",
+  "plan": {
+   "town": "agriculture_c",
+   "mode": "continue",
+   "days": [],
+   "shots": [],
+   "stop": {
+    "type": "day_end_battle",
+    "day": 9,
+    "save_remaining": 5.0,
+    "archive_days": []
+   }
+  },
+  "timeout": 600
+ }
+]

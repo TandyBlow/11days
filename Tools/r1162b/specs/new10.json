@@ -1,0 +1,122 @@
+[
+ {
+  "name": "new_balanced_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_balanced_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_residence_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_residence_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_commercial_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_commercial_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_agriculture_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_agriculture_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_compact_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_compact_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_beautify_c",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_beautify_c.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_defense",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_defense.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_organic",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_organic.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_expansion",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_expansion.json",
+  "timeout": 1800
+ },
+ {
+  "name": "new_mixed_city",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_mixed_city.json",
+  "timeout": 1800
+ }
+]

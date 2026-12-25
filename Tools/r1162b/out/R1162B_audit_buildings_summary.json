@@ -1,0 +1,6428 @@
+{
+ "old_audit": {
+  "harbor_hut@o0": {
+   "uid": "harbor_hut@o0",
+   "sprite": "Assets/Resources/R54/Sprites/r54_blue_house_6x6.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.664,
+   "edges": {
+    "front": {
+     "deg": -0.664,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.45",
+     "line_uv": [
+      [
+       0.042,
+       0.063
+      ],
+      [
+       5.924,
+       0.018
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.193,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.36",
+     "line_uv": [
+      [
+       0.002,
+       0.18
+      ],
+      [
+       0.004,
+       5.914
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.47,
+    "length_px": 3121.0,
+    "n": 97,
+    "evidence": "near-vertical LSD n=97 L=3121px weighted-median |dev|=0.47"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "_r1162b/orient/old_overlays/harbor_hut_o0.jpg",
+   "body_hint": [
+    0.008,
+    0.029,
+    5.954,
+    5.919
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），并与 R54 build_houses 打包目标 cells 复核",
+   "base_dir_deg": 0.0
+  },
+  "garden_cabin@o0": {
+   "uid": "garden_cabin@o0",
+   "sprite": "Assets/Resources/R54/Sprites/r54_green_house_6x6.png",
+   "verdict": "aligned",
+   "error": 1.717,
+   "edges": {
+    "front": {
+     "deg": -0.175,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.94",
+     "line_uv": [
+      [
+       0.13,
+       0.201
+      ],
+      [
+       5.969,
+       0.17
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.271,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.41",
+     "line_uv": [
+      [
+       0.279,
+       0.751
+      ],
+      [
+       0.284,
+       5.944
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -1.717,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=59",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.39,
+    "length_px": 3554.1,
+    "n": 106,
+    "evidence": "near-vertical LSD n=106 L=3554px weighted-median |dev|=0.39"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "_r1162b/orient/old_overlays/garden_cabin_o0.jpg",
+   "body_hint": [
+    0.049,
+    0.015,
+    6.097,
+    5.989
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），并与 R54 build_houses 打包目标 cells 复核",
+   "base_dir_deg": 0.0
+  },
+  "stilt_house@o0": {
+   "uid": "stilt_house@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_Resident_02_01.png",
+   "verdict": "aligned",
+   "error": 0.33,
+   "edges": {
+    "front": {
+     "deg": -0.183,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.18",
+     "line_uv": [
+      [
+       0.037,
+       0.003
+      ],
+      [
+       3.976,
+       -0.003
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.311,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.11",
+     "line_uv": [
+      [
+       -0.029,
+       1.173
+      ],
+      [
+       -0.011,
+       3.968
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.33,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=52",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.58,
+    "length_px": 11667.3,
+    "n": 277,
+    "evidence": "near-vertical LSD n=277 L=11667px weighted-median |dev|=0.58"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "_r1162b/orient/old_overlays/stilt_house_o0.jpg",
+   "body_hint": [
+    -0.001,
+    0.016,
+    4.018,
+    4.016
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "courtyard_house@o0": {
+   "uid": "courtyard_house@o0",
+   "sprite": "Assets/Resources/R53/Sprites/r53_warp04_8x8.png",
+   "verdict": "aligned",
+   "error": 0.946,
+   "edges": {
+    "front": {
+     "deg": -0.221,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.40",
+     "line_uv": [
+      [
+       -0.011,
+       0.044
+      ],
+      [
+       7.53,
+       -0.012
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.097,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.47",
+     "line_uv": [
+      [
+       -0.073,
+       0.405
+      ],
+      [
+       -0.048,
+       8.043
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.946,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=91",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.35,
+    "length_px": 8174.0,
+    "n": 213,
+    "evidence": "near-vertical LSD n=213 L=8174px weighted-median |dev|=0.35"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "_r1162b/orient/old_overlays/courtyard_house_o0.jpg",
+   "body_hint": [
+    -0.011,
+    -0.009,
+    8.193,
+    8.191
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率）；庭院植物外沿计入接地轮廓",
+   "base_dir_deg": 0.0
+  },
+  "villa@o0": {
+   "uid": "villa@o0",
+   "sprite": "Assets/Resources/R54/Sprites/r54_garden_house_8x8.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.853,
+   "edges": {
+    "front": {
+     "deg": -0.853,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.21",
+     "line_uv": [
+      [
+       0.144,
+       0.303
+      ],
+      [
+       7.923,
+       0.202
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.385,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=2.15",
+     "line_uv": [
+      [
+       -0.07,
+       0.37
+      ],
+      [
+       0.06,
+       7.93
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-9.35, lsd_tls=+8.52, gradient=-0.10",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.2,
+    "length_px": 8741.8,
+    "n": 234,
+    "evidence": "near-vertical LSD n=234 L=8742px weighted-median |dev|=0.20"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "_r1162b/orient/old_overlays/illa_o0.jpg",
+   "body_hint": [
+    0.087,
+    0.097,
+    8.031,
+    8.049
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），并与 R54 build_houses 打包目标 cells 复核",
+   "base_dir_deg": 0.0
+  },
+  "stall@o0": {
+   "uid": "stall@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_Commercial_01_01.png",
+   "verdict": "aligned",
+   "error": 1.415,
+   "edges": {
+    "front": {
+     "deg": -0.055,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.43",
+     "line_uv": [
+      [
+       0.024,
+       0.004
+      ],
+      [
+       3.547,
+       -0.014
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.578,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.47",
+     "line_uv": [
+      [
+       0.125,
+       0.01
+      ],
+      [
+       0.143,
+       3.711
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -1.415,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls) spread=1.00",
+     "line_uv": [
+      [
+       8.242,
+       0.152
+      ],
+      [
+       8.204,
+       1.283
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "misaligned",
+    "median_abs_deg": 2.85,
+    "length_px": 1579.6,
+    "n": 57,
+    "evidence": "near-vertical LSD n=57 L=1580px weighted-median |dev|=2.85"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.012,
+    0.011,
+    4.013,
+    4.029
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "bakery@o0": {
+   "uid": "bakery@o0",
+   "sprite": "Assets/Resources/R54/Sprites/r54_bakery_6x6.png",
+   "verdict": "aligned",
+   "error": 2.049,
+   "edges": {
+    "front": {
+     "deg": -0.27,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.06",
+     "line_uv": [
+      [
+       0.017,
+       0.001
+      ],
+      [
+       5.996,
+       -0.024
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.095,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.37",
+     "line_uv": [
+      [
+       0.044,
+       0.005
+      ],
+      [
+       0.028,
+       5.949
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -2.049,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=53",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.27,
+    "length_px": 4407.7,
+    "n": 118,
+    "evidence": "near-vertical LSD n=118 L=4408px weighted-median |dev|=0.27"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.009,
+    0.005,
+    6.072,
+    5.949
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），并与 R54 build_houses 打包目标 cells 复核",
+   "base_dir_deg": 0.0
+  },
+  "grocery@o0": {
+   "uid": "grocery@o0v2",
+   "sprite": "Assets/Resources/R56/Sprites/r56_grocery_v2_o0.png",
+   "verdict": "aligned",
+   "error": 1.498,
+   "edges": {
+    "front": {
+     "deg": 0.039,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.38",
+     "line_uv": [
+      [
+       0.009,
+       0.07
+      ],
+      [
+       3.917,
+       0.088
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.054,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.73",
+     "line_uv": [
+      [
+       0.094,
+       0.027
+      ],
+      [
+       0.087,
+       4.074
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 1.498,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-9.01",
+     "line_uv": [
+      [
+       4.07,
+       0.224
+      ],
+      [
+       4.118,
+       2.325
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.26,
+    "length_px": 6122.0,
+    "n": 152,
+    "evidence": "near-vertical LSD n=152 L=6122px weighted-median |dev|=0.26"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.009,
+    0.013,
+    3.958,
+    4.111
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；同一商铺 v0/v1/v2 三个外观变体复用同一底图，实测底座轮廓一致（≤0.02 格）",
+   "base_dir_deg": 0.0
+  },
+  "grocery@o1": {
+   "uid": "grocery@o1v2",
+   "sprite": "Assets/Resources/R56/Sprites/r56_grocery_v2_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.122,
+   "edges": {
+    "front": {
+     "deg": 0.011,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.63",
+     "line_uv": [
+      [
+       0.018,
+       0.098
+      ],
+      [
+       4.065,
+       0.107
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.122,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.22",
+     "line_uv": [
+      [
+       0.09,
+       0.016
+      ],
+      [
+       0.073,
+       3.927
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-3.76, gradient=+1.52",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.25,
+    "length_px": 6092.1,
+    "n": 153,
+    "evidence": "near-vertical LSD n=153 L=6092px weighted-median |dev|=0.25"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.006,
+    0.016,
+    4.103,
+    3.965
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；同一商铺 v0/v1/v2 三个外观变体复用同一底图，实测底座轮廓一致（≤0.02 格）；朝向 1 为独立渲染图",
+   "base_dir_deg": 0.0
+  },
+  "farm@o0": {
+   "uid": "farm@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_FarmLand_01_01.png",
+   "verdict": "aligned",
+   "error": 0.867,
+   "edges": {
+    "front": {
+     "deg": -0.232,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.36",
+     "line_uv": [
+      [
+       0.026,
+       0.025
+      ],
+      [
+       3.936,
+       0.022
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.098,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.87",
+     "line_uv": [
+      [
+       0.07,
+       0.453
+      ],
+      [
+       0.035,
+       3.678
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.867,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-3.27",
+     "line_uv": [
+      [
+       4.03,
+       0.053
+      ],
+      [
+       4.122,
+       3.996
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.84,
+    "length_px": 3509.2,
+    "n": 105,
+    "evidence": "near-vertical LSD n=105 L=3509px weighted-median |dev|=1.84"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.025,
+    0.033,
+    3.993,
+    3.999
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "lookout@o0": {
+   "uid": "lookout@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_Decoration_04_01.png",
+   "verdict": "aligned",
+   "error": 0.476,
+   "edges": {
+    "front": {
+     "deg": -0.199,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.34",
+     "line_uv": [
+      [
+       0.008,
+       0.012
+      ],
+      [
+       3.884,
+       0.011
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.076,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.92",
+     "line_uv": [
+      [
+       0.07,
+       0.056
+      ],
+      [
+       0.041,
+       3.964
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.476,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.39",
+     "line_uv": [
+      [
+       8.032,
+       0.124
+      ],
+      [
+       8.017,
+       2.529
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.64,
+    "length_px": 2207.0,
+    "n": 57,
+    "evidence": "near-vertical LSD n=57 L=2207px weighted-median |dev|=0.64"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "_r1162b/orient/old_overlays/lookout_o0.jpg",
+   "body_hint": [
+    -0.009,
+    0.017,
+    4.047,
+    4.022
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "big_tree@o0": {
+   "uid": "big_tree@o0",
+   "sprite": "Assets/Resources/R55/TreeSprites/r55_tree_broadleaf_2x2_0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 54.0,
+    "n": 2,
+    "evidence": "near-vertical LSD too few (n=2 L=54px < 120)"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.45,
+    -0.34,
+    0.39,
+    0.5
+   ],
+   "basis": "PNG 底轮廓：树干基部中心 (-0.03,0.08)，基部半径 0.42 格；底部接触点贴锚点",
+   "base_dir_deg": 93.759
+  },
+  "flowerbed@o0": {
+   "uid": "flowerbed@o0",
+   "sprite": "Assets/Resources/R55/Sprites/r55_flowerbed_daisy_2x2.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.1,
+   "edges": {
+    "front": {
+     "deg": -0.079,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=26",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.1,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=27",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.39,
+    "length_px": 320.6,
+    "n": 11,
+    "evidence": "near-vertical LSD n=11 L=321px weighted-median |dev|=1.39"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.495,
+    -0.495,
+    2.995,
+    2.995
+   ],
+   "basis": "PNG 底轮廓拟合圆：x 425–774px(349px→r=1.745 格)，圆心 (1.25,1.25)",
+   "base_dir_deg": 93.742
+  },
+  "lamp@o0": {
+   "uid": "lamp@o0",
+   "sprite": "Assets/Resources/R55/Sprites/r55_lamp_1x1.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.83,
+    "length_px": 1613.0,
+    "n": 26,
+    "evidence": "near-vertical LSD n=26 L=1613px weighted-median |dev|=0.83"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.14,
+    -0.13,
+    0.44,
+    0.45
+   ],
+   "basis": "PNG 底轮廓拟合圆：底座 r=0.29 格，底点贴锚点；灯头列底像素在 y≈703px 属高位",
+   "base_dir_deg": 93.774
+  },
+  "fountain@o0": {
+   "uid": "fountain@o0",
+   "sprite": "Assets/Resources/R55/Fountain/r55_fountain_base.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 1.48,
+   "edges": {
+    "front": {
+     "deg": 1.48,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=-3.69",
+     "line_uv": [
+      [
+       4.014,
+       -0.067
+      ],
+      [
+       4.98,
+       -0.059
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -1.0,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=37",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_tls=-2.96, gradient=+1.74",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 2.44,
+    "length_px": 600.2,
+    "n": 22,
+    "evidence": "near-vertical LSD n=22 L=600px weighted-median |dev|=2.44"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.02,
+    0.02,
+    8.0,
+    8.0
+   ],
+   "basis": "PNG 底轮廓拟合圆：x 201–999px(798px→r=3.99 格)，底点 (593,1066) → 圆心 (4.01,4.01)",
+   "base_dir_deg": 93.746
+  },
+  "heart_of_sea@o0": {
+   "uid": "heart_of_sea@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_Decoration_03_01.png",
+   "verdict": "aligned",
+   "error": 0.421,
+   "edges": {
+    "front": {
+     "deg": 0.04,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.00",
+     "line_uv": [
+      [
+       0.016,
+       0.026
+      ],
+      [
+       7.984,
+       0.032
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.02,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.17",
+     "line_uv": [
+      [
+       0.077,
+       0.009
+      ],
+      [
+       0.062,
+       8.002
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.421,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.90",
+     "line_uv": [
+      [
+       16.151,
+       0.228
+      ],
+      [
+       16.014,
+       8.021
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.08,
+    "length_px": 8820.6,
+    "n": 275,
+    "evidence": "near-vertical LSD n=275 L=8821px weighted-median |dev|=1.08"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.016,
+    0.009,
+    8.013,
+    8.035
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "road@o0": {
+   "uid": "road@o0",
+   "sprite": "Assets/Art/TownArt/Sprite_Road_01_01.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.101,
+   "edges": {
+    "front": {
+     "deg": -0.079,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.48",
+     "line_uv": [
+      [
+       0.039,
+       0.193
+      ],
+      [
+       2.035,
+       0.181
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.101,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.52",
+     "line_uv": [
+      [
+       0.108,
+       0.04
+      ],
+      [
+       0.104,
+       2.005
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-1.47, lsd_tls=+8.21, gradient=+3.65",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 18.2,
+    "n": 1,
+    "evidence": "near-vertical LSD too few (n=1 L=18px < 120)"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.033,
+    0.04,
+    2.034,
+    2.041
+   ],
+   "basis": "PNG 底边接地线 RANSAC 拟合（±0.5 斜率），1 格 = 70.7107px，锚点 (600,1150)；row_house/pottery_shop/coastal_restaurant 因门廊台阶使拟合退化，改按 bbox 宽 566–568px(=4.0 格菱形) + 目视确认",
+   "base_dir_deg": 0.0
+  },
+  "r59_fisher_cottage@o0": {
+   "uid": "r59_fisher_cottage@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_fisher_cottage_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.333,
+   "edges": {
+    "front": {
+     "deg": -0.333,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.61",
+     "line_uv": [
+      [
+       -0.003,
+       0.076
+      ],
+      [
+       2.982,
+       0.055
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.147,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.35",
+     "line_uv": [
+      [
+       0.011,
+       0.008
+      ],
+      [
+       0.01,
+       2.96
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-12.09, gradient=-2.94",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.28,
+    "length_px": 3195.9,
+    "n": 89,
+    "evidence": "near-vertical LSD n=89 L=3196px weighted-median |dev|=0.28"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0036,
+    0.0078,
+    3.0204,
+    3.0088
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_fisher_cottage@o1": {
+   "uid": "r59_fisher_cottage@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_fisher_cottage_o1.png",
+   "verdict": "aligned",
+   "error": 1.97,
+   "edges": {
+    "front": {
+     "deg": -0.051,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.10",
+     "line_uv": [
+      [
+       0.008,
+       0.036
+      ],
+      [
+       2.69,
+       0.031
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.142,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.77",
+     "line_uv": [
+      [
+       0.053,
+       -0.004
+      ],
+      [
+       0.062,
+       2.99
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 1.97,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=36",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.3,
+    "length_px": 3208.0,
+    "n": 88,
+    "evidence": "near-vertical LSD n=88 L=3208px weighted-median |dev|=0.30"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0078,
+    -0.0036,
+    3.0088,
+    3.0204
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_shell_cottage@o0": {
+   "uid": "r59_shell_cottage@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_shell_cottage_o0.png",
+   "verdict": "aligned",
+   "error": 0.921,
+   "edges": {
+    "front": {
+     "deg": 0.765,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=2.09",
+     "line_uv": [
+      [
+       -0.011,
+       0.071
+      ],
+      [
+       3.928,
+       0.069
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.076,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.22",
+     "line_uv": [
+      [
+       0.017,
+       -0.011
+      ],
+      [
+       0.022,
+       4.009
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.921,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-7.59",
+     "line_uv": [
+      [
+       3.997,
+       0.04
+      ],
+      [
+       3.885,
+       3.305
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.12,
+    "length_px": 4510.3,
+    "n": 99,
+    "evidence": "near-vertical LSD n=99 L=4510px weighted-median |dev|=0.12"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0106,
+    -0.0106,
+    3.9634,
+    4.0344
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_shell_cottage@o1": {
+   "uid": "r59_shell_cottage@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_shell_cottage_o1.png",
+   "verdict": "aligned",
+   "error": 0.681,
+   "edges": {
+    "front": {
+     "deg": -0.681,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.76",
+     "line_uv": [
+      [
+       -0.011,
+       0.045
+      ],
+      [
+       4.0,
+       0.04
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.142,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+3.38",
+     "line_uv": [
+      [
+       0.05,
+       -0.011
+      ],
+      [
+       0.051,
+       3.937
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.014,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.86",
+     "line_uv": [
+      [
+       8.047,
+       0.067
+      ],
+      [
+       8.034,
+       0.934
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.12,
+    "length_px": 4495.0,
+    "n": 98,
+    "evidence": "near-vertical LSD n=98 L=4495px weighted-median |dev|=0.12"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0106,
+    -0.0106,
+    4.0344,
+    3.9634
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_hydrangea_house@o0": {
+   "uid": "r59_hydrangea_house@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_hydrangea_house_o0.png",
+   "verdict": "aligned",
+   "error": 2.049,
+   "edges": {
+    "front": {
+     "deg": 0.066,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.24",
+     "line_uv": [
+      [
+       -0.009,
+       0.014
+      ],
+      [
+       4.986,
+       0.014
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.056,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.16",
+     "line_uv": [
+      [
+       0.025,
+       -0.016
+      ],
+      [
+       0.03,
+       4.951
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -2.049,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=45",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.25,
+    "length_px": 5419.7,
+    "n": 121,
+    "evidence": "near-vertical LSD n=121 L=5420px weighted-median |dev|=0.25"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0087,
+    -0.0161,
+    5.0043,
+    4.9689
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_hydrangea_house@o1": {
+   "uid": "r59_hydrangea_house@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_hydrangea_house_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.026,
+   "edges": {
+    "front": {
+     "deg": -0.002,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.13",
+     "line_uv": [
+      [
+       -0.016,
+       0.05
+      ],
+      [
+       4.942,
+       0.046
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.026,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.11",
+     "line_uv": [
+      [
+       -0.009,
+       -0.009
+      ],
+      [
+       -0.005,
+       4.995
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+8.34, lsd_tls=-7.80, gradient=-0.18",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 5457.3,
+    "n": 121,
+    "evidence": "near-vertical LSD n=121 L=5457px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0161,
+    -0.0087,
+    4.9689,
+    5.0043
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_duplex_house@o0": {
+   "uid": "r59_duplex_house@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_duplex_house_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.057,
+   "edges": {
+    "front": {
+     "deg": -0.054,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.20",
+     "line_uv": [
+      [
+       -0.006,
+       0.137
+      ],
+      [
+       6.071,
+       0.118
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.057,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.21",
+     "line_uv": [
+      [
+       0.084,
+       0.004
+      ],
+      [
+       0.087,
+       5.888
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+9.54, gradient=+0.08",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.14,
+    "length_px": 10965.5,
+    "n": 216,
+    "evidence": "near-vertical LSD n=216 L=10966px weighted-median |dev|=0.14"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.006,
+    0.0036,
+    6.099,
+    5.9056
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_duplex_house@o1": {
+   "uid": "r59_duplex_house@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_duplex_house_o1.png",
+   "verdict": "aligned",
+   "error": 2.397,
+   "edges": {
+    "front": {
+     "deg": 0.072,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.27",
+     "line_uv": [
+      [
+       0.004,
+       0.102
+      ],
+      [
+       5.879,
+       0.104
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.064,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.20",
+     "line_uv": [
+      [
+       0.081,
+       -0.001
+      ],
+      [
+       0.1,
+       6.08
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 2.397,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-3.20",
+     "line_uv": [
+      [
+       11.619,
+       -0.292
+      ],
+      [
+       11.669,
+       0.526
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.14,
+    "length_px": 11014.2,
+    "n": 217,
+    "evidence": "near-vertical LSD n=217 L=11014px weighted-median |dev|=0.14"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0036,
+    -0.006,
+    5.9056,
+    6.099
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_lemon_courtyard@o0": {
+   "uid": "r59_lemon_courtyard@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_lemon_courtyard_o0.png",
+   "verdict": "aligned",
+   "error": 0.089,
+   "edges": {
+    "front": {
+     "deg": -0.057,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.10",
+     "line_uv": [
+      [
+       -0.014,
+       0.058
+      ],
+      [
+       5.945,
+       0.056
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.027,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.22",
+     "line_uv": [
+      [
+       0.037,
+       -0.005
+      ],
+      [
+       0.041,
+       5.974
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.089,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=62",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.3,
+    "length_px": 4020.6,
+    "n": 125,
+    "evidence": "near-vertical LSD n=125 L=4021px weighted-median |dev|=0.30"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0141,
+    -0.0048,
+    5.9919,
+    6.0102
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_lemon_courtyard@o1": {
+   "uid": "r59_lemon_courtyard@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_lemon_courtyard_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.036,
+   "edges": {
+    "front": {
+     "deg": -0.008,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.19",
+     "line_uv": [
+      [
+       -0.005,
+       0.062
+      ],
+      [
+       5.965,
+       0.059
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.036,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.11",
+     "line_uv": [
+      [
+       0.036,
+       -0.014
+      ],
+      [
+       0.038,
+       5.954
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-11.46, gradient=+2.28",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.3,
+    "length_px": 4058.2,
+    "n": 127,
+    "evidence": "near-vertical LSD n=127 L=4058px weighted-median |dev|=0.30"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0048,
+    -0.0141,
+    6.0102,
+    5.9919
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_grape_courtyard@o0": {
+   "uid": "r59_grape_courtyard@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_grape_courtyard_o0.png",
+   "verdict": "aligned",
+   "error": 2.088,
+   "edges": {
+    "front": {
+     "deg": -0.017,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.02",
+     "line_uv": [
+      [
+       0.003,
+       0.09
+      ],
+      [
+       5.963,
+       0.087
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.029,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.01",
+     "line_uv": [
+      [
+       0.077,
+       0.007
+      ],
+      [
+       0.08,
+       5.987
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -2.088,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=51",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.27,
+    "length_px": 5855.9,
+    "n": 159,
+    "evidence": "near-vertical LSD n=159 L=5856px weighted-median |dev|=0.27"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0027,
+    0.0067,
+    5.9887,
+    6.0277
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_grape_courtyard@o1": {
+   "uid": "r59_grape_courtyard@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_grape_courtyard_o1.png",
+   "verdict": "aligned",
+   "error": 0.155,
+   "edges": {
+    "front": {
+     "deg": 0.011,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.04",
+     "line_uv": [
+      [
+       0.007,
+       0.099
+      ],
+      [
+       5.978,
+       0.098
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.031,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.10",
+     "line_uv": [
+      [
+       0.068,
+       0.003
+      ],
+      [
+       0.069,
+       5.972
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.155,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=56",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.27,
+    "length_px": 5846.9,
+    "n": 159,
+    "evidence": "near-vertical LSD n=159 L=5847px weighted-median |dev|=0.27"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0067,
+    0.0027,
+    6.0277,
+    5.9887
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_sunflower_farmhouse@o0": {
+   "uid": "r59_sunflower_farmhouse@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_sunflower_farmhouse_o0.png",
+   "verdict": "aligned",
+   "error": 0.922,
+   "edges": {
+    "front": {
+     "deg": 0.021,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.10",
+     "line_uv": [
+      [
+       -0.003,
+       0.071
+      ],
+      [
+       6.022,
+       0.068
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.057,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.10",
+     "line_uv": [
+      [
+       0.053,
+       0.007
+      ],
+      [
+       0.052,
+       5.91
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.922,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=46",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.26,
+    "length_px": 12400.0,
+    "n": 315,
+    "evidence": "near-vertical LSD n=315 L=12400px weighted-median |dev|=0.26"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.003,
+    0.0068,
+    6.06,
+    5.9508
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_sunflower_farmhouse@o1": {
+   "uid": "r59_sunflower_farmhouse@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_sunflower_farmhouse_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.025,
+   "edges": {
+    "front": {
+     "deg": -0.012,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.05",
+     "line_uv": [
+      [
+       0.007,
+       0.068
+      ],
+      [
+       5.901,
+       0.069
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.025,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.09",
+     "line_uv": [
+      [
+       0.053,
+       -0.001
+      ],
+      [
+       0.052,
+       6.031
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-9.31, gradient=+0.12",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.25,
+    "length_px": 12379.8,
+    "n": 314,
+    "evidence": "near-vertical LSD n=314 L=12380px weighted-median |dev|=0.25"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0068,
+    -0.003,
+    5.9508,
+    6.06
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_wisteria_villa@o0": {
+   "uid": "r59_wisteria_villa@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_wisteria_villa_o0.png",
+   "verdict": "aligned",
+   "error": 0.126,
+   "edges": {
+    "front": {
+     "deg": 0.126,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.23",
+     "line_uv": [
+      [
+       -0.002,
+       0.092
+      ],
+      [
+       6.937,
+       0.095
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.01,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.11",
+     "line_uv": [
+      [
+       0.115,
+       -0.011
+      ],
+      [
+       0.108,
+       6.986
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.079,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=70",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 13155.9,
+    "n": 288,
+    "evidence": "near-vertical LSD n=288 L=13156px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0019,
+    -0.0111,
+    6.9751,
+    6.9989
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_wisteria_villa@o1": {
+   "uid": "r59_wisteria_villa@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_wisteria_villa_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.099,
+   "edges": {
+    "front": {
+     "deg": 0.051,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.00",
+     "line_uv": [
+      [
+       -0.011,
+       0.12
+      ],
+      [
+       6.977,
+       0.127
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.099,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.26",
+     "line_uv": [
+      [
+       0.081,
+       -0.002
+      ],
+      [
+       0.078,
+       6.946
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+3.50, gradient=+0.48",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 13194.7,
+    "n": 291,
+    "evidence": "near-vertical LSD n=291 L=13195px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0111,
+    -0.0019,
+    6.9989,
+    6.9751
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_knight_manor@o0": {
+   "uid": "r59_knight_manor@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_knight_manor_o0.png",
+   "verdict": "aligned",
+   "error": 0.105,
+   "edges": {
+    "front": {
+     "deg": 0.105,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.58",
+     "line_uv": [
+      [
+       0.013,
+       0.138
+      ],
+      [
+       7.97,
+       0.133
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.022,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.07",
+     "line_uv": [
+      [
+       0.155,
+       0.01
+      ],
+      [
+       0.16,
+       7.984
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.104,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=76",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.28,
+    "length_px": 15299.4,
+    "n": 384,
+    "evidence": "near-vertical LSD n=384 L=15299px weighted-median |dev|=0.28"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0126,
+    0.0099,
+    8.0006,
+    8.0169
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_knight_manor@o1": {
+   "uid": "r59_knight_manor@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_knight_manor_o1.png",
+   "verdict": "aligned",
+   "error": 0.633,
+   "edges": {
+    "front": {
+     "deg": 0.019,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.12",
+     "line_uv": [
+      [
+       0.01,
+       0.18
+      ],
+      [
+       7.976,
+       0.177
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.133,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.60",
+     "line_uv": [
+      [
+       0.111,
+       0.013
+      ],
+      [
+       0.116,
+       7.979
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.633,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=66",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.29,
+    "length_px": 15199.2,
+    "n": 385,
+    "evidence": "near-vertical LSD n=385 L=15199px weighted-median |dev|=0.29"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0099,
+    0.0126,
+    8.0169,
+    8.0006
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_rose_manor@o0": {
+   "uid": "r59_rose_manor@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_rose_manor_o0.png",
+   "verdict": "aligned",
+   "error": 0.09,
+   "edges": {
+    "front": {
+     "deg": -0.026,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.06",
+     "line_uv": [
+      [
+       0.003,
+       0.079
+      ],
+      [
+       7.965,
+       0.077
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.026,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.11",
+     "line_uv": [
+      [
+       0.092,
+       -0.005
+      ],
+      [
+       0.098,
+       7.949
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.09,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=62",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.22,
+    "length_px": 20318.2,
+    "n": 494,
+    "evidence": "near-vertical LSD n=494 L=20318px weighted-median |dev|=0.22"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0029,
+    -0.0054,
+    7.9989,
+    8.0076
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_rose_manor@o1": {
+   "uid": "r59_rose_manor@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_rose_manor_o1.png",
+   "verdict": "aligned",
+   "error": 0.094,
+   "edges": {
+    "front": {
+     "deg": -0.036,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.01",
+     "line_uv": [
+      [
+       -0.005,
+       0.122
+      ],
+      [
+       7.941,
+       0.116
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.008,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.15",
+     "line_uv": [
+      [
+       0.058,
+       0.003
+      ],
+      [
+       0.057,
+       7.974
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.094,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=69",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.22,
+    "length_px": 20231.2,
+    "n": 493,
+    "evidence": "near-vertical LSD n=493 L=20231px weighted-median |dev|=0.22"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0054,
+    0.0029,
+    8.0076,
+    7.9989
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_seaview_mansion@o0": {
+   "uid": "r59_seaview_mansion@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_seaview_mansion_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.139,
+   "edges": {
+    "front": {
+     "deg": 0.139,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.51",
+     "line_uv": [
+      [
+       -0.008,
+       0.168
+      ],
+      [
+       8.078,
+       0.16
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.089,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.13",
+     "line_uv": [
+      [
+       0.112,
+       0.003
+      ],
+      [
+       0.125,
+       7.885
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-12.10, lsd_tls=+11.15, gradient=-0.19",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.23,
+    "length_px": 15263.5,
+    "n": 309,
+    "evidence": "near-vertical LSD n=309 L=15263px weighted-median |dev|=0.23"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.008,
+    0.0029,
+    8.092,
+    7.8979
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_seaview_mansion@o1": {
+   "uid": "r59_seaview_mansion@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_seaview_mansion_o1.png",
+   "verdict": "aligned",
+   "error": 0.614,
+   "edges": {
+    "front": {
+     "deg": 0.064,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.36",
+     "line_uv": [
+      [
+       0.003,
+       0.156
+      ],
+      [
+       7.877,
+       0.143
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.182,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.46",
+     "line_uv": [
+      [
+       0.134,
+       -0.001
+      ],
+      [
+       0.142,
+       8.086
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.614,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-7.70",
+     "line_uv": [
+      [
+       7.879,
+       0.077
+      ],
+      [
+       8.034,
+       8.089
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.23,
+    "length_px": 15209.1,
+    "n": 308,
+    "evidence": "near-vertical LSD n=308 L=15209px weighted-median |dev|=0.23"
+   },
+   "logical": [
+    8,
+    8
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0029,
+    -0.008,
+    7.8979,
+    8.092
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_corner_apartment@o0": {
+   "uid": "r59_corner_apartment@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_corner_apartment_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.034,
+   "edges": {
+    "front": {
+     "deg": -0.034,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.07",
+     "line_uv": [
+      [
+       0.004,
+       0.084
+      ],
+      [
+       4.984,
+       0.08
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.001,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.21",
+     "line_uv": [
+      [
+       0.058,
+       0.006
+      ],
+      [
+       0.062,
+       4.959
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-10.12, lsd_tls=+10.23, gradient=-0.02",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.29,
+    "length_px": 9710.1,
+    "n": 284,
+    "evidence": "near-vertical LSD n=284 L=9710px weighted-median |dev|=0.29"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0036,
+    0.0058,
+    5.0116,
+    4.9958
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_corner_apartment@o1": {
+   "uid": "r59_corner_apartment@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_corner_apartment_o1.png",
+   "verdict": "aligned",
+   "error": 0.389,
+   "edges": {
+    "front": {
+     "deg": -0.008,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.12",
+     "line_uv": [
+      [
+       0.006,
+       0.078
+      ],
+      [
+       4.95,
+       0.077
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.021,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.14",
+     "line_uv": [
+      [
+       0.059,
+       0.006
+      ],
+      [
+       0.063,
+       4.993
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.389,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=1.20",
+     "line_uv": [
+      [
+       10.231,
+       0.498
+      ],
+      [
+       10.222,
+       1.0
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.29,
+    "length_px": 9762.9,
+    "n": 286,
+    "evidence": "near-vertical LSD n=286 L=9763px weighted-median |dev|=0.29"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0058,
+    0.0036,
+    4.9958,
+    5.0116
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_sea_breeze_apartment@o0": {
+   "uid": "r59_sea_breeze_apartment@o0",
+   "sprite": "Assets/Resources/R59/Sprites/r59_sea_breeze_apartment_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.236,
+   "edges": {
+    "front": {
+     "deg": -0.236,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.41",
+     "line_uv": [
+      [
+       -0.002,
+       0.078
+      ],
+      [
+       5.024,
+       0.069
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.089,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.27",
+     "line_uv": [
+      [
+       0.065,
+       0.002
+      ],
+      [
+       0.069,
+       4.945
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-5.11, lsd_tls=+4.85, gradient=-0.23",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.2,
+    "length_px": 14098.1,
+    "n": 342,
+    "evidence": "near-vertical LSD n=342 L=14098px weighted-median |dev|=0.20"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0026,
+    0.0018,
+    5.0364,
+    4.9758
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r59_sea_breeze_apartment@o1": {
+   "uid": "r59_sea_breeze_apartment@o1",
+   "sprite": "Assets/Resources/R59/Sprites/r59_sea_breeze_apartment_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.134,
+   "edges": {
+    "front": {
+     "deg": -0.008,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.17",
+     "line_uv": [
+      [
+       0.002,
+       0.09
+      ],
+      [
+       4.936,
+       0.086
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.134,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.41",
+     "line_uv": [
+      [
+       0.039,
+       -0.003
+      ],
+      [
+       0.052,
+       5.033
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-9.87, lsd_tls=+2.73, gradient=-0.06",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.22,
+    "length_px": 14116.1,
+    "n": 342,
+    "evidence": "near-vertical LSD n=342 L=14116px weighted-median |dev|=0.22"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0018,
+    -0.0026,
+    4.9758,
+    5.0364
+   ],
+   "basis": "R59 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_fish_stall@o0": {
+   "uid": "r60_fish_stall@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_fish_stall_o0_np.png",
+   "verdict": "misaligned",
+   "error": 6.484,
+   "edges": {
+    "front": {
+     "deg": -6.484,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=28",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    },
+    "left": {
+     "deg": -1.773,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -1.25,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=25",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.55,
+    "length_px": 634.8,
+    "n": 24,
+    "evidence": "near-vertical LSD n=24 L=635px weighted-median |dev|=0.55"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r60_fish_stall_o0.jpg",
+   "body_hint": [
+    0.005,
+    0.011,
+    2.061,
+    1.981
+   ],
+   "basis": "R60 np 精灵（默认运行时去外沿铺地）：tool Tools/r60/finalize_sprites.py 的 CUT_POLY 折线以上保留区域投影到地图平面；cols 采样 × 0.0005 精度",
+   "base_dir_deg": -107.328
+  },
+  "r60_fish_stall@o1": {
+   "uid": "r60_fish_stall@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_fish_stall_o1_np.png",
+   "verdict": "misaligned",
+   "error": 7.181,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": -5.629,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+11.38",
+     "line_uv": [
+      [
+       0.291,
+       0.397
+      ],
+      [
+       0.236,
+       0.976
+      ]
+     ],
+     "method_verdict": "misaligned"
+    },
+    "right": {
+     "deg": 7.181,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=16",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.55,
+    "length_px": 614.9,
+    "n": 23,
+    "evidence": "near-vertical LSD n=23 L=615px weighted-median |dev|=0.55"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r60_fish_stall_o1.jpg",
+   "body_hint": [
+    0.011,
+    0.005,
+    1.981,
+    2.061
+   ],
+   "basis": "R60 np 精灵（默认运行时去外沿铺地）：tool Tools/r60/finalize_sprites.py 的 CUT_POLY 折线以上保留区域投影到地图平面；cols 采样 × 0.0005 精度",
+   "base_dir_deg": -162.672
+  },
+  "r60_lemonade_cart@o0": {
+   "uid": "r60_lemonade_cart@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_lemonade_cart_o0_np.png",
+   "verdict": "misaligned",
+   "error": 5.965,
+   "edges": {
+    "front": {
+     "deg": -0.781,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=26",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.071,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=22",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 5.965,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=17",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.36,
+    "length_px": 930.9,
+    "n": 33,
+    "evidence": "near-vertical LSD n=33 L=931px weighted-median |dev|=0.36"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r60_lemonade_cart_o0.jpg",
+   "body_hint": [
+    -0.003,
+    -0.011,
+    2.041,
+    1.99
+   ],
+   "basis": "R60 np 精灵（默认运行时去外沿铺地）：tool Tools/r60/finalize_sprites.py 的 CUT_POLY 折线以上保留区域投影到地图平面；cols 采样 × 0.0005 精度",
+   "base_dir_deg": 0.0
+  },
+  "r60_lemonade_cart@o1": {
+   "uid": "r60_lemonade_cart@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_lemonade_cart_o1_np.png",
+   "verdict": "misaligned",
+   "error": 6.145,
+   "edges": {
+    "front": {
+     "deg": 6.145,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=24",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    },
+    "left": {
+     "deg": 1.127,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=25",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 5.561,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=14",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.36,
+    "length_px": 913.6,
+    "n": 32,
+    "evidence": "near-vertical LSD n=32 L=914px weighted-median |dev|=0.36"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r60_lemonade_cart_o1.jpg",
+   "body_hint": [
+    -0.011,
+    -0.003,
+    1.99,
+    2.041
+   ],
+   "basis": "R60 np 精灵（默认运行时去外沿铺地）：tool Tools/r60/finalize_sprites.py 的 CUT_POLY 折线以上保留区域投影到地图平面；cols 采样 × 0.0005 精度",
+   "base_dir_deg": 90.0
+  },
+  "r60_barber@o0": {
+   "uid": "r60_barber@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_barber_o0.png",
+   "verdict": "aligned",
+   "error": 0.961,
+   "edges": {
+    "front": {
+     "deg": 0.036,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.51",
+     "line_uv": [
+      [
+       0.004,
+       0.033
+      ],
+      [
+       3.007,
+       0.022
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.102,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.26",
+     "line_uv": [
+      [
+       0.049,
+       -0.004
+      ],
+      [
+       0.053,
+       3.001
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.961,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=24",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.22,
+    "length_px": 4272.3,
+    "n": 105,
+    "evidence": "near-vertical LSD n=105 L=4272px weighted-median |dev|=0.22"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0035,
+    -0.0036,
+    3.0085,
+    3.0014
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_barber@o1": {
+   "uid": "r60_barber@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_barber_o1.png",
+   "verdict": "aligned",
+   "error": 0.263,
+   "edges": {
+    "front": {
+     "deg": -0.087,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.19",
+     "line_uv": [
+      [
+       -0.004,
+       0.047
+      ],
+      [
+       2.999,
+       0.047
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.057,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.26",
+     "line_uv": [
+      [
+       -0.006,
+       0.004
+      ],
+      [
+       0.005,
+       3.008
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.263,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=26",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.22,
+    "length_px": 4315.6,
+    "n": 106,
+    "evidence": "near-vertical LSD n=106 L=4316px weighted-median |dev|=0.22"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0036,
+    0.0035,
+    3.0014,
+    3.0085
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_shell_souvenir@o0": {
+   "uid": "r60_shell_souvenir@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_shell_souvenir_o0.png",
+   "verdict": "aligned",
+   "error": 0.295,
+   "edges": {
+    "front": {
+     "deg": -0.068,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.26",
+     "line_uv": [
+      [
+       0.014,
+       0.039
+      ],
+      [
+       4.006,
+       0.041
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.127,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.44",
+     "line_uv": [
+      [
+       0.07,
+       0.005
+      ],
+      [
+       0.093,
+       4.03
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.295,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=38",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.13,
+    "length_px": 4164.1,
+    "n": 89,
+    "evidence": "near-vertical LSD n=89 L=4164px weighted-median |dev|=0.13"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0141,
+    0.0056,
+    4.0081,
+    4.0306
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_shell_souvenir@o1": {
+   "uid": "r60_shell_souvenir@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_shell_souvenir_o1.png",
+   "verdict": "aligned",
+   "error": 0.247,
+   "edges": {
+    "front": {
+     "deg": -0.247,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.55",
+     "line_uv": [
+      [
+       0.006,
+       0.131
+      ],
+      [
+       4.031,
+       0.109
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.086,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.37",
+     "line_uv": [
+      [
+       0.022,
+       0.022
+      ],
+      [
+       0.026,
+       4.008
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.057,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=39",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.13,
+    "length_px": 4167.9,
+    "n": 89,
+    "evidence": "near-vertical LSD n=89 L=4168px weighted-median |dev|=0.13"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0056,
+    0.0141,
+    4.0306,
+    4.0081
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_tailor@o0": {
+   "uid": "r60_tailor@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_tailor_o0.png",
+   "verdict": "aligned",
+   "error": 0.784,
+   "edges": {
+    "front": {
+     "deg": -0.014,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.17",
+     "line_uv": [
+      [
+       0.004,
+       0.046
+      ],
+      [
+       4.064,
+       0.039
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.109,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.53",
+     "line_uv": [
+      [
+       0.004,
+       -0.002
+      ],
+      [
+       0.029,
+       3.915
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.784,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.19",
+     "line_uv": [
+      [
+       8.068,
+       0.121
+      ],
+      [
+       8.086,
+       1.249
+      ]
+     ],
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 4488.9,
+    "n": 109,
+    "evidence": "near-vertical LSD n=109 L=4489px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0035,
+    -0.0018,
+    4.0715,
+    3.9632
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_tailor@o1": {
+   "uid": "r60_tailor@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_tailor_o1.png",
+   "verdict": "aligned",
+   "error": 2.003,
+   "edges": {
+    "front": {
+     "deg": -0.06,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.60",
+     "line_uv": [
+      [
+       -0.001,
+       0.064
+      ],
+      [
+       3.906,
+       0.042
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.051,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.14",
+     "line_uv": [
+      [
+       0.011,
+       0.003
+      ],
+      [
+       0.021,
+       4.071
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 2.003,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=36",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 4453.4,
+    "n": 108,
+    "evidence": "near-vertical LSD n=108 L=4453px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    4,
+    4
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0018,
+    0.0035,
+    3.9632,
+    4.0715
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_herbalist@o0": {
+   "uid": "r60_herbalist@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_herbalist_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.116,
+   "edges": {
+    "front": {
+     "deg": 0.116,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.24",
+     "line_uv": [
+      [
+       -0.0,
+       0.011
+      ],
+      [
+       4.997,
+       0.033
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.056,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.18",
+     "line_uv": [
+      [
+       0.028,
+       0.002
+      ],
+      [
+       0.043,
+       4.96
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+10.19, gradient=-0.00",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.35,
+    "length_px": 6340.8,
+    "n": 161,
+    "evidence": "near-vertical LSD n=161 L=6341px weighted-median |dev|=0.35"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0,
+    0.002,
+    5.023,
+    4.992
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_herbalist@o1": {
+   "uid": "r60_herbalist@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_herbalist_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.124,
+   "edges": {
+    "front": {
+     "deg": -0.054,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.18",
+     "line_uv": [
+      [
+       0.002,
+       0.073
+      ],
+      [
+       4.951,
+       0.059
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.124,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.30",
+     "line_uv": [
+      [
+       0.043,
+       0.0
+      ],
+      [
+       0.017,
+       4.991
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+3.77, gradient=+0.14",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.35,
+    "length_px": 6303.6,
+    "n": 159,
+    "evidence": "near-vertical LSD n=159 L=6304px weighted-median |dev|=0.35"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.002,
+    -0.0,
+    4.992,
+    5.023
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_pottery@o0": {
+   "uid": "r60_pottery@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_pottery_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.095,
+   "edges": {
+    "front": {
+     "deg": -0.005,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.09",
+     "line_uv": [
+      [
+       -0.004,
+       0.009
+      ],
+      [
+       5.08,
+       0.013
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.095,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.59",
+     "line_uv": [
+      [
+       0.068,
+       -0.01
+      ],
+      [
+       0.055,
+       4.918
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+10.19, gradient=+0.40",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.55,
+    "length_px": 3565.5,
+    "n": 100,
+    "evidence": "near-vertical LSD n=100 L=3565px weighted-median |dev|=0.55"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0035,
+    -0.0105,
+    5.0805,
+    4.9175
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_pottery@o1": {
+   "uid": "r60_pottery@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_pottery_o1.png",
+   "verdict": "aligned",
+   "error": 0.207,
+   "edges": {
+    "front": {
+     "deg": -0.0,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.69",
+     "line_uv": [
+      [
+       -0.011,
+       0.052
+      ],
+      [
+       4.91,
+       0.072
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.041,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.05",
+     "line_uv": [
+      [
+       0.0,
+       -0.003
+      ],
+      [
+       -0.005,
+       5.081
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.207,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=40",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.55,
+    "length_px": 3532.7,
+    "n": 99,
+    "evidence": "near-vertical LSD n=99 L=3533px weighted-median |dev|=0.55"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0105,
+    -0.0035,
+    4.9175,
+    5.0805
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_carpenter@o0": {
+   "uid": "r60_carpenter@o0",
+   "sprite": "Assets/Resources/R60/Sprites/r60_carpenter_o0.png",
+   "verdict": "aligned",
+   "error": 0.647,
+   "edges": {
+    "front": {
+     "deg": -0.049,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.17",
+     "line_uv": [
+      [
+       -0.003,
+       0.017
+      ],
+      [
+       5.923,
+       0.001
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.038,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.22",
+     "line_uv": [
+      [
+       0.018,
+       -0.01
+      ],
+      [
+       0.001,
+       6.048
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.647,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=73",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.54,
+    "length_px": 11088.8,
+    "n": 265,
+    "evidence": "near-vertical LSD n=265 L=11089px weighted-median |dev|=0.54"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0027,
+    -0.0099,
+    5.9293,
+    6.0501
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r60_carpenter@o1": {
+   "uid": "r60_carpenter@o1",
+   "sprite": "Assets/Resources/R60/Sprites/r60_carpenter_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.038,
+   "edges": {
+    "front": {
+     "deg": 0.038,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.01",
+     "line_uv": [
+      [
+       -0.01,
+       0.029
+      ],
+      [
+       6.039,
+       0.033
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.028,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.09",
+     "line_uv": [
+      [
+       -0.02,
+       -0.001
+      ],
+      [
+       -0.023,
+       5.929
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+3.24, gradient=+0.38",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.53,
+    "length_px": 11098.4,
+    "n": 266,
+    "evidence": "near-vertical LSD n=266 L=11098px weighted-median |dev|=0.53"
+   },
+   "logical": [
+    6,
+    6
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.0099,
+    -0.0027,
+    6.0501,
+    5.9293
+   ],
+   "basis": "R60 原画制作 meta：底面直边拟合 ext_left_cells(深)/ext_right_cells(宽)/anchor_err_cells(前角)（PNG 复核在噪声内）",
+   "base_dir_deg": 0.0
+  },
+  "r61_rose_arch@o0": {
+   "uid": "r61_rose_arch@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_rose_arch_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.16,
+    "length_px": 1141.5,
+    "n": 25,
+    "evidence": "near-vertical LSD n=25 L=1141px weighted-median |dev|=0.16"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    0.6
+   ],
+   "basis": "目视标注：左柱脚在锚点、右柱脚在 (2,0) 前角；底轮廓外侧像素为花藤高位投影",
+   "base_dir_deg": 0.0
+  },
+  "r61_rose_arch@o1": {
+   "uid": "r61_rose_arch@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_rose_arch_o1.png",
+   "verdict": "misaligned",
+   "error": 6.424,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": 6.424,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=13",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.18,
+    "length_px": 1121.7,
+    "n": 25,
+    "evidence": "near-vertical LSD n=25 L=1122px weighted-median |dev|=0.18"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_rose_arch_o1.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.6,
+    2.0
+   ],
+   "basis": "目视标注：左柱脚在锚点、右柱脚在 (2,0) 前角；底轮廓外侧像素为花藤高位投影",
+   "base_dir_deg": 0.0
+  },
+  "r61_wisteria_trellis@o0": {
+   "uid": "r61_wisteria_trellis@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_wisteria_trellis_o0.png",
+   "verdict": "needs_art_review",
+   "error": 4.402,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": 4.402,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=14",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.175,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=13",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.89,
+    "length_px": 459.9,
+    "n": 18,
+    "evidence": "near-vertical LSD n=18 L=460px weighted-median |dev|=0.89"
+   },
+   "logical": [
+    3,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_wisteria_trellis_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.8,
+    2.0
+   ],
+   "basis": "目视标注：立柱底脚分布于菱形四角，最近右柱 (2.34,0.16)、底柱在锚点",
+   "base_dir_deg": 0.0
+  },
+  "r61_wisteria_trellis@o1": {
+   "uid": "r61_wisteria_trellis@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_wisteria_trellis_o1.png",
+   "verdict": "misaligned",
+   "error": 5.068,
+   "edges": {
+    "front": {
+     "deg": 5.068,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=14",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": 1.689,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=24",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.45,
+    "length_px": 463.6,
+    "n": 18,
+    "evidence": "near-vertical LSD n=18 L=464px weighted-median |dev|=1.45"
+   },
+   "logical": [
+    2,
+    3
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_wisteria_trellis_o1.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    2.8
+   ],
+   "basis": "目视标注：立柱底脚分布于菱形四角，最近右柱 (2.34,0.16)、底柱在锚点",
+   "base_dir_deg": 0.0
+  },
+  "r61_hydrangea_bush@o0": {
+   "uid": "r61_hydrangea_bush@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_hydrangea_bush_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 2.544,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": 2.544,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 0,
+    "n": 0,
+    "evidence": "near-vertical LSD too few (n=0 L=0px < 120)"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "basis": "目视标注：灌木根团/花丛接地范围约占满 1×1；底轮廓植被外沿超出部分按枝叶处理",
+   "base_dir_deg": 0.0
+  },
+  "r61_sunflower_bed@o0": {
+   "uid": "r61_sunflower_bed@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_sunflower_bed_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.204,
+   "edges": {
+    "front": {
+     "deg": -0.204,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.52",
+     "line_uv": [
+      [
+       0.093,
+       -0.032
+      ],
+      [
+       2.0,
+       -0.03
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.25,
+    "length_px": 513.9,
+    "n": 20,
+    "evidence": "near-vertical LSD n=20 L=514px weighted-median |dev|=1.25"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    1.0
+   ],
+   "basis": "R61 meta edge 模式：右底边拟合 errR=0.0，花圃土台贴合 2×1 菱形；左侧花盘高位外伸出底轮廓",
+   "base_dir_deg": 0.0
+  },
+  "r61_sunflower_bed@o1": {
+   "uid": "r61_sunflower_bed@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_sunflower_bed_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 0.244,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": 0.244,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.77",
+     "line_uv": [
+      [
+       -0.046,
+       0.102
+      ],
+      [
+       -0.047,
+       1.885
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.179,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.19,
+    "length_px": 493.8,
+    "n": 20,
+    "evidence": "near-vertical LSD n=20 L=494px weighted-median |dev|=1.19"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.0,
+    2.0
+   ],
+   "basis": "R61 meta edge 模式：右底边拟合 errR=0.0，花圃土台贴合 2×1 菱形；左侧花盘高位外伸出底轮廓",
+   "base_dir_deg": 0.0
+  },
+  "r61_lavender_field@o0": {
+   "uid": "r61_lavender_field@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_lavender_field_o0.png",
+   "verdict": "needs_art_review",
+   "error": 3.538,
+   "edges": {
+    "front": {
+     "deg": -3.538,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=22",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -1.062,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=25",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -2.554,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=21",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 18.9,
+    "n": 1,
+    "evidence": "near-vertical LSD too few (n=1 L=19px < 120)"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_laender_field_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    2.0
+   ],
+   "basis": "目视+底轮廓：花田土台/低垄贴合 2×2 菱形，四角植被外溢属作物叶穗",
+   "base_dir_deg": 0.0
+  },
+  "r61_pot_plants@o0": {
+   "uid": "r61_pot_plants@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_pot_plants_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 26.5,
+    "n": 1,
+    "evidence": "near-vertical LSD too few (n=1 L=27px < 120)"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "basis": "目视标注：三只陶盆落地于 1×1 菱形内；v=1.62 的底轮廓点为高位叶片投影",
+   "base_dir_deg": 0.0
+  },
+  "r61_fence_white@o0": {
+   "uid": "r61_fence_white@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_fence_white_m0.png",
+   "verdict": "needs_art_review",
+   "error": 4.01,
+   "edges": {
+    "front": {
+     "deg": 4.01,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.15,
+    "length_px": 803.9,
+    "n": 19,
+    "evidence": "near-vertical LSD n=19 L=804px weighted-median |dev|=0.15"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_fence_white_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.35,
+    0.95,
+    0.9
+   ],
+   "basis": "目视+底轮廓：栅栏基座沿单元前缘带状分布，底轮廓 v 0.49–0.87 / u -0.05–0.71",
+   "base_dir_deg": 0.0
+  },
+  "r61_lemon_pot@o0": {
+   "uid": "r61_lemon_pot@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_lemon_pot_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 40.0,
+    "n": 2,
+    "evidence": "near-vertical LSD too few (n=2 L=40px < 120)"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.85,
+    0.85
+   ],
+   "basis": "PNG 底轮廓实测花盆落地范围 0.85×0.84；树冠高位不计",
+   "base_dir_deg": 0.0
+  },
+  "r61_red_mailbox@o0": {
+   "uid": "r61_red_mailbox@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_red_mailbox_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.15,
+    "length_px": 543.9,
+    "n": 8,
+    "evidence": "near-vertical LSD n=8 L=544px weighted-median |dev|=0.15"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.42,
+    0.42
+   ],
+   "basis": "PNG 底轮廓实测底座 0.42×0.42",
+   "base_dir_deg": 0.0
+  },
+  "r61_wood_signpost@o0": {
+   "uid": "r61_wood_signpost@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_wood_signpost_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.25,
+    "length_px": 276.4,
+    "n": 9,
+    "evidence": "near-vertical LSD n=9 L=276px weighted-median |dev|=0.25"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.35,
+    0.35
+   ],
+   "basis": "目视+底轮廓：立柱脚贴锚点，牌面在高度方向",
+   "base_dir_deg": 0.0
+  },
+  "r61_notice_board@o0": {
+   "uid": "r61_notice_board@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_notice_board_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.56,
+    "length_px": 896.9,
+    "n": 25,
+    "evidence": "near-vertical LSD n=25 L=897px weighted-median |dev|=0.56"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    0.55
+   ],
+   "basis": "目视标注：两只木柱脚分别位于锚点 (0,0) 与右角 (2,0)；屋檐高位投影 u 达 1.86/v 1.70",
+   "base_dir_deg": 0.0
+  },
+  "r61_notice_board@o1": {
+   "uid": "r61_notice_board@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_notice_board_o1.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+13.71, gradient=-1.30",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.56,
+    "length_px": 896.9,
+    "n": 25,
+    "evidence": "near-vertical LSD n=25 L=897px weighted-median |dev|=0.56"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.55,
+    2.0
+   ],
+   "basis": "目视标注：两只木柱脚分别位于锚点 (0,0) 与右角 (2,0)；屋檐高位投影 u 达 1.86/v 1.70",
+   "base_dir_deg": 0.0
+  },
+  "r61_drinking_fountain@o0": {
+   "uid": "r61_drinking_fountain@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_drinking_fountain_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-5.53, lsd_tls=+15.19",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.24,
+    "length_px": 152.5,
+    "n": 5,
+    "evidence": "near-vertical LSD n=5 L=153px weighted-median |dev|=0.24"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "basis": "目视标注：石墙+水盆落地范围在 1×1 内，出水口/花藤外伸",
+   "base_dir_deg": 0.0
+  },
+  "r61_bike_rack@o0": {
+   "uid": "r61_bike_rack@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_bike_rack_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 2.704,
+   "edges": {
+    "front": {
+     "deg": 1.257,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -2.704,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=16",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.16,
+    "length_px": 400.1,
+    "n": 11,
+    "evidence": "near-vertical LSD n=11 L=400px weighted-median |dev|=0.16"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.27,
+    -0.24,
+    1.64,
+    0.97
+   ],
+   "basis": "PNG 底轮廓硬接地范围（排除两轴同时越界的悬空投影）：u -0.27..1.64 / v -0.24..0.97",
+   "base_dir_deg": 0.0
+  },
+  "r61_bike_rack@o1": {
+   "uid": "r61_bike_rack@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_bike_rack_o1.png",
+   "verdict": "misaligned",
+   "error": 7.564,
+   "edges": {
+    "front": {
+     "deg": -1.562,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=16",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -6.995,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    },
+    "right": {
+     "deg": -7.564,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=18",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.16,
+    "length_px": 400.1,
+    "n": 11,
+    "evidence": "near-vertical LSD n=11 L=400px weighted-median |dev|=0.16"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_bike_rack_o1.jpg",
+   "body_hint": [
+    -0.24,
+    -0.27,
+    0.97,
+    1.64
+   ],
+   "basis": "PNG 底轮廓硬接地范围（排除两轴同时越界的悬空投影）：u -0.27..1.64 / v -0.24..0.97",
+   "base_dir_deg": 0.0
+  },
+  "r61_street_lamp@o0": {
+   "uid": "r61_street_lamp@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_street_lamp_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.17,
+    "length_px": 1617.9,
+    "n": 30,
+    "evidence": "near-vertical LSD n=30 L=1618px weighted-median |dev|=0.17"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.42,
+    0.42
+   ],
+   "basis": "PNG 底轮廓：灯杆底座 0.42×0.42 贴锚点；灯头列底像素在 y≈703(高位)",
+   "base_dir_deg": 0.0
+  },
+  "r61_news_kiosk@o0": {
+   "uid": "r61_news_kiosk@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_news_kiosk_o0.png",
+   "verdict": "misaligned",
+   "error": 5.974,
+   "edges": {
+    "front": {
+     "deg": 0.168,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.10",
+     "line_uv": [
+      [
+       -0.0,
+       0.003
+      ],
+      [
+       1.847,
+       0.01
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.094,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.86",
+     "line_uv": [
+      [
+       -0.03,
+       -0.0
+      ],
+      [
+       -0.038,
+       1.419
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -5.974,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=20",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.11,
+    "length_px": 3777.8,
+    "n": 100,
+    "evidence": "near-vertical LSD n=100 L=3778px weighted-median |dev|=1.11"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_news_kiosk_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    2.0
+   ],
+   "basis": "目视+R61 meta edge 拟合：亭身基座八边形落在 2×2 菱形内；海报架外伸至 u -0.36",
+   "base_dir_deg": 0.0
+  },
+  "r61_stone_wall@o0": {
+   "uid": "r61_stone_wall@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_stone_wall_m0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 1.103,
+   "edges": {
+    "front": {
+     "deg": 1.103,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.31,
+    "length_px": 142.6,
+    "n": 4,
+    "evidence": "near-vertical LSD n=4 L=143px weighted-median |dev|=0.31"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.35,
+    0.95,
+    0.9
+   ],
+   "basis": "目视+底轮廓：矮墙基座沿单元带状分布，底轮廓 v 0.37–1.0 / u -0.04..1.4（高位部分为墙体投影）",
+   "base_dir_deg": 0.0
+  },
+  "r61_cafe_table@o0": {
+   "uid": "r61_cafe_table@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_cafe_table_o0.png",
+   "verdict": "aligned",
+   "error": 2.398,
+   "edges": {
+    "front": {
+     "deg": -2.398,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.746,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=13",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.45,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.76,
+    "length_px": 471.6,
+    "n": 16,
+    "evidence": "near-vertical LSD n=16 L=472px weighted-median |dev|=1.76"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.9,
+    1.5
+   ],
+   "basis": "目视标注：桌脚+两椅脚位于 2×2 菱形前半（约 1.9×1.5），后半留空合理",
+   "base_dir_deg": 0.0
+  },
+  "r61_clothesline@o0": {
+   "uid": "r61_clothesline@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_clothesline_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.73,
+    "length_px": 1766.3,
+    "n": 42,
+    "evidence": "near-vertical LSD n=42 L=1766px weighted-median |dev|=1.73"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.23,
+    -0.17,
+    2.42,
+    0.62
+   ],
+   "basis": "目视+底轮廓：两根木柱脚 (0.23,0.62) 与 (2.42,-0.17)，连线略斜，右柱超出右角",
+   "base_dir_deg": 0.0
+  },
+  "r61_clothesline@o1": {
+   "uid": "r61_clothesline@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_clothesline_o1.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 2.634,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": -2.634,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=19",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.73,
+    "length_px": 1788.6,
+    "n": 42,
+    "evidence": "near-vertical LSD n=42 L=1789px weighted-median |dev|=1.73"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.17,
+    0.23,
+    0.62,
+    2.42
+   ],
+   "basis": "目视+底轮廓：两根木柱脚 (0.23,0.62) 与 (2.42,-0.17)，连线略斜，右柱超出右角",
+   "base_dir_deg": 0.0
+  },
+  "r61_picnic_mat@o0": {
+   "uid": "r61_picnic_mat@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_picnic_mat_o0.png",
+   "verdict": "aligned",
+   "error": 0.595,
+   "edges": {
+    "front": {
+     "deg": 0.595,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.74",
+     "line_uv": [
+      [
+       0.048,
+       -0.047
+      ],
+      [
+       2.0,
+       -0.039
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.368,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.25",
+     "line_uv": [
+      [
+       -0.003,
+       0.0
+      ],
+      [
+       -0.001,
+       1.917
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.126,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=21",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 19.1,
+    "n": 1,
+    "evidence": "near-vertical LSD too few (n=1 L=19px < 120)"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    2.0
+   ],
+   "basis": "R61 meta edge 模式：四边拟合 inlier 121×4，errL -0.0022 / errR 0.0",
+   "base_dir_deg": 0.0
+  },
+  "r61_wooden_swing@o0": {
+   "uid": "r61_wooden_swing@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_wooden_swing_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "misaligned",
+    "median_abs_deg": 7.84,
+    "length_px": 716.7,
+    "n": 17,
+    "evidence": "near-vertical LSD n=17 L=717px weighted-median |dev|=7.84"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    2.0
+   ],
+   "basis": "PNG 底轮廓实测：硬接地 u -0.06..1.85 / v -0.01..2.14（右后立柱脚略越 0.14，在容差内）",
+   "base_dir_deg": 0.0
+  },
+  "r61_kids_slide@o0": {
+   "uid": "r61_kids_slide@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_kids_slide_o0.png",
+   "verdict": "needs_art_review",
+   "error": 4.936,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": -4.764,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=17",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -4.936,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=16",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.28,
+    "length_px": 1952.5,
+    "n": 55,
+    "evidence": "near-vertical LSD n=55 L=1952px weighted-median |dev|=0.28"
+   },
+   "logical": [
+    3,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_kids_slide_o0.jpg",
+   "body_hint": [
+    -0.18,
+    -1.32,
+    2.38,
+    0.93
+   ],
+   "basis": "PNG 底轮廓硬接地范围：滑梯出口 (0.3,0.6)、梯脚 (1.81,-1.36) 明显越出 3×2 菱形",
+   "base_dir_deg": 0.0
+  },
+  "r61_kids_slide@o1": {
+   "uid": "r61_kids_slide@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_kids_slide_o1.png",
+   "verdict": "needs_art_review",
+   "error": 4.275,
+   "edges": {
+    "front": {
+     "deg": -4.275,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=17",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-12.74, lsd_tls=+16.91, gradient=-4.04",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.28,
+    "length_px": 1948.8,
+    "n": 55,
+    "evidence": "near-vertical LSD n=55 L=1949px weighted-median |dev|=0.28"
+   },
+   "logical": [
+    2,
+    3
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_kids_slide_o1.jpg",
+   "body_hint": [
+    -1.32,
+    -0.18,
+    0.93,
+    2.38
+   ],
+   "basis": "PNG 底轮廓硬接地范围：滑梯出口 (0.3,0.6)、梯脚 (1.81,-1.36) 明显越出 3×2 菱形",
+   "base_dir_deg": 0.0
+  },
+  "r61_seesaw@o0": {
+   "uid": "r61_seesaw@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_seesaw_o0.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-9.11, gradient=+2.59",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 2.48,
+    "length_px": 127.7,
+    "n": 6,
+    "evidence": "near-vertical LSD n=6 L=128px weighted-median |dev|=2.48"
+   },
+   "logical": [
+    2,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.04,
+    -0.36,
+    2.02,
+    0.81
+   ],
+   "basis": "PNG 底轮廓硬接地范围：u -0.04..2.02 / v -0.36..0.81，右端轮胎越出 2×1",
+   "base_dir_deg": 0.0
+  },
+  "r61_seesaw@o1": {
+   "uid": "r61_seesaw@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_seesaw_o1.png",
+   "verdict": "insufficient_evidence",
+   "error": null,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+9.11, gradient=+0.36",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+8.91, gradient=-7.49",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "misaligned",
+    "median_abs_deg": 2.71,
+    "length_px": 146.5,
+    "n": 7,
+    "evidence": "near-vertical LSD n=7 L=147px weighted-median |dev|=2.71"
+   },
+   "logical": [
+    1,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.36,
+    -0.04,
+    0.81,
+    2.02
+   ],
+   "basis": "PNG 底轮廓硬接地范围：u -0.04..2.02 / v -0.36..0.81，右端轮胎越出 2×1",
+   "base_dir_deg": 0.0
+  },
+  "r61_outdoor_easel@o0": {
+   "uid": "r61_outdoor_easel@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_outdoor_easel_o0.png",
+   "verdict": "misaligned",
+   "error": 6.063,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+7.29, lsd_tls=+15.51",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": -6.063,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "misaligned",
+    "median_abs_deg": 4.25,
+    "length_px": 775.9,
+    "n": 18,
+    "evidence": "near-vertical LSD n=18 L=776px weighted-median |dev|=4.25"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_outdoor_easel_o0.jpg",
+   "body_hint": [
+    -0.19,
+    -0.3,
+    0.96,
+    1.53
+   ],
+   "basis": "PNG 底轮廓硬接地范围：u -0.19..0.96 / v -0.30..1.53（后撑脚到 v=1.53，画箱到 v=-0.30）",
+   "base_dir_deg": 0.0
+  },
+  "r61_garden_rocker@o0": {
+   "uid": "r61_garden_rocker@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_garden_rocker_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 1.397,
+   "edges": {
+    "front": {
+     "deg": -1.397,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+5.67",
+     "line_uv": [
+      [
+       0.196,
+       0.176
+      ],
+      [
+       0.718,
+       0.154
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.67,
+    "length_px": 522.7,
+    "n": 18,
+    "evidence": "near-vertical LSD n=18 L=523px weighted-median |dev|=0.67"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.24,
+    -0.09,
+    1.21,
+    0.95
+   ],
+   "basis": "PNG 底轮廓硬接地范围：u -0.24..1.21 / v -0.09..0.95，底轨长 1.45 格",
+   "base_dir_deg": 0.0
+  },
+  "r61_octagon_gazebo@o0": {
+   "uid": "r61_octagon_gazebo@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_octagon_gazebo_o0.png",
+   "verdict": "needs_art_review",
+   "error": 3.975,
+   "edges": {
+    "front": {
+     "deg": -3.079,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+4.60",
+     "line_uv": [
+      [
+       0.932,
+       -0.158
+      ],
+      [
+       1.809,
+       -0.215
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 3.975,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-3.14",
+     "line_uv": [
+      [
+       -0.424,
+       0.981
+      ],
+      [
+       -0.354,
+       1.833
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=+10.12, gradient=+3.99",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.3,
+    "length_px": 2495.4,
+    "n": 79,
+    "evidence": "near-vertical LSD n=79 L=2495px weighted-median |dev|=0.30"
+   },
+   "logical": [
+    3,
+    3
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_octagon_gazebo_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    3.0,
+    3.0
+   ],
+   "basis": "PNG 底轮廓拟合：亭台八边形切角≈0.84 格内切于 3×3（x 432–760→宽 4.64 格），台阶至锚点",
+   "base_dir_deg": 0.0
+  },
+  "r61_waterlily_pond@o0": {
+   "uid": "r61_waterlily_pond@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_waterlily_pond_o0.png",
+   "verdict": "aligned",
+   "error": 0.411,
+   "edges": {
+    "front": {
+     "deg": 0.411,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.83",
+     "line_uv": [
+      [
+       -0.0,
+       -0.007
+      ],
+      [
+       2.434,
+       -0.007
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": -0.003,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.02",
+     "line_uv": [
+      [
+       -0.004,
+       -0.0
+      ],
+      [
+       -0.005,
+       2.986
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 0.036,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=32",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "misaligned",
+    "median_abs_deg": 5.12,
+    "length_px": 1174.8,
+    "n": 42,
+    "evidence": "near-vertical LSD n=42 L=1175px weighted-median |dev|=5.12"
+   },
+   "logical": [
+    3,
+    3
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    3.0,
+    3.0
+   ],
+   "basis": "R61 meta edge 模式：两底边 errL 0.0 / errR -0.004，池岸贴合 3×3 菱形",
+   "base_dir_deg": 0.0
+  },
+  "r61_stone_well@o0": {
+   "uid": "r61_stone_well@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_stone_well_o0.png",
+   "verdict": "needs_art_review",
+   "error": 4.7,
+   "edges": {
+    "front": {
+     "deg": -1.147,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 4.7,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=16",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -2.592,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.29,
+    "length_px": 388.3,
+    "n": 13,
+    "evidence": "near-vertical LSD n=13 L=388px weighted-median |dev|=0.29"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_stone_well_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.6,
+    1.6
+   ],
+   "basis": "目视标注：石井圆台底座半径≈0.8 格、贴锚点，占 2×2 前半；底轮廓 u 1.89/v 1.75 为棚顶投影",
+   "base_dir_deg": 0.0
+  },
+  "r61_angel_statue@o0": {
+   "uid": "r61_angel_statue@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_angel_statue_o0.png",
+   "verdict": "misaligned",
+   "error": 12.784,
+   "edges": {
+    "front": {
+     "deg": -6.004,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-0.78",
+     "line_uv": [
+      [
+       0.029,
+       0.268
+      ],
+      [
+       1.17,
+       0.144
+      ]
+     ],
+     "method_verdict": "misaligned"
+    },
+    "left": {
+     "deg": -5.639,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+10.95",
+     "line_uv": [
+      [
+       0.175,
+       0.016
+      ],
+      [
+       0.072,
+       1.105
+      ]
+     ],
+     "method_verdict": "misaligned"
+    },
+    "right": {
+     "deg": 12.784,
+     "state": "ok",
+     "conf": "medium",
+     "evidence": "lsd_angle_vote single-source L=162px n=3",
+     "line_uv": [
+      [
+       1.748,
+       1.047
+      ],
+      [
+       1.793,
+       1.249
+      ]
+     ],
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 2.47,
+    "length_px": 845.9,
+    "n": 28,
+    "evidence": "near-vertical LSD n=28 L=846px weighted-median |dev|=2.47"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_angel_statue_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.35,
+    1.35
+   ],
+   "basis": "目视标注：基座约 1.35×1.35 贴锚点；底轮廓 u 2.57 为花丛/翅膀高位投影",
+   "base_dir_deg": 0.0
+  },
+  "r61_sundial@o0": {
+   "uid": "r61_sundial@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_sundial_o0.png",
+   "verdict": "misaligned",
+   "error": 9.501,
+   "edges": {
+    "front": {
+     "deg": null,
+     "state": "ins",
+     "conf": "conflict",
+     "evidence": "measurement conflict: lsd_angle_vote=-2.95, lsd_tls=+9.46",
+     "line_uv": null,
+     "method_verdict": "needs_art_review"
+    },
+    "left": {
+     "deg": 9.501,
+     "state": "ok",
+     "conf": "medium",
+     "evidence": "lsd_angle_vote single-source L=75px n=3",
+     "line_uv": [
+      [
+       0.389,
+       0.13
+      ],
+      [
+       0.458,
+       0.542
+      ]
+     ],
+     "method_verdict": "misaligned"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.37,
+    "length_px": 155.0,
+    "n": 4,
+    "evidence": "near-vertical LSD n=4 L=155px weighted-median |dev|=0.37"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_sundial_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    0.55,
+    0.7
+   ],
+   "basis": "PNG 底轮廓硬接地范围 0.55×0.70",
+   "base_dir_deg": 0.0
+  },
+  "r61_windmill@o0": {
+   "uid": "r61_windmill@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_windmill_o0.png",
+   "verdict": "misaligned",
+   "error": 7.242,
+   "edges": {
+    "front": {
+     "deg": 2.178,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=15",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 7.242,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=14",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    },
+    "right": {
+     "deg": -5.618,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=13",
+     "line_uv": null,
+     "method_verdict": "misaligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 0.98,
+    "length_px": 1093.8,
+    "n": 33,
+    "evidence": "near-vertical LSD n=33 L=1094px weighted-median |dev|=0.98"
+   },
+   "logical": [
+    2,
+    2
+   ],
+   "overlay": "_r1162b/orient/old_overlays/r61_windmill_o0.jpg",
+   "body_hint": [
+    0.0,
+    0.0,
+    1.6,
+    1.6
+   ],
+   "basis": "目视标注：塔身石砌基座约 1.6 格贴锚点；底轮廓 u 3.25/v 2.88 为叶片/花丛高位",
+   "base_dir_deg": 0.0
+  },
+  "r61_birdbath@o0": {
+   "uid": "r61_birdbath@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_birdbath_o0.png",
+   "verdict": "aligned_with_unmeasured_edges",
+   "error": 2.886,
+   "edges": {
+    "front": {
+     "deg": 2.886,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    },
+    "right": {
+     "deg": null,
+     "state": "ins",
+     "conf": "none",
+     "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+     "line_uv": null,
+     "method_verdict": "insufficient_evidence"
+    }
+   },
+   "vertical": {
+    "verdict": "insufficient_evidence",
+    "median_abs_deg": null,
+    "length_px": 0,
+    "n": 0,
+    "evidence": "near-vertical LSD too few (n=0 L=0px < 120)"
+   },
+   "logical": [
+    1,
+    1
+   ],
+   "overlay": "",
+   "body_hint": [
+    -0.16,
+    -0.16,
+    0.93,
+    0.81
+   ],
+   "basis": "PNG 底轮廓硬接地范围：u -0.16..0.93 / v -0.16..0.81",
+   "base_dir_deg": 0.0
+  },
+  "r61_koi_pool@o0": {
+   "uid": "r61_koi_pool@o0",
+   "sprite": "Assets/Resources/R61/Sprites/r61_koi_pool_o0.png",
+   "verdict": "aligned",
+   "error": 2.048,
+   "edges": {
+    "front": {
+     "deg": 0.068,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.10",
+     "line_uv": [
+      [
+       0.0,
+       -0.026
+      ],
+      [
+       2.195,
+       -0.026
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.308,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.44",
+     "line_uv": [
+      [
+       0.023,
+       -0.0
+      ],
+      [
+       0.025,
+       2.0
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": 2.048,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=12",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.0,
+    "length_px": 201.2,
+    "n": 7,
+    "evidence": "near-vertical LSD n=7 L=201px weighted-median |dev|=1.00"
+   },
+   "logical": [
+    3,
+    2
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    3.0,
+    2.0
+   ],
+   "basis": "R61 meta edge 模式：两底边 errL 0.0 / errR -0.006，池体贴合 3×2 菱形",
+   "base_dir_deg": 0.0
+  },
+  "r61_koi_pool@o1": {
+   "uid": "r61_koi_pool@o1",
+   "sprite": "Assets/Resources/R61/Sprites/r61_koi_pool_o1.png",
+   "verdict": "aligned",
+   "error": 0.131,
+   "edges": {
+    "front": {
+     "deg": -0.127,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.36",
+     "line_uv": [
+      [
+       -0.0,
+       0.005
+      ],
+      [
+       2.0,
+       0.007
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "left": {
+     "deg": 0.131,
+     "state": "ok",
+     "conf": "high",
+     "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.16",
+     "line_uv": [
+      [
+       0.003,
+       -0.0
+      ],
+      [
+       0.01,
+       2.204
+      ]
+     ],
+     "method_verdict": "aligned"
+    },
+    "right": {
+     "deg": -0.013,
+     "state": "ok",
+     "conf": "low",
+     "evidence": "gradient single-source L=0px n=37",
+     "line_uv": null,
+     "method_verdict": "aligned"
+    }
+   },
+   "vertical": {
+    "verdict": "aligned",
+    "median_abs_deg": 1.0,
+    "length_px": 201.2,
+    "n": 7,
+    "evidence": "near-vertical LSD n=7 L=201px weighted-median |dev|=1.00"
+   },
+   "logical": [
+    2,
+    3
+   ],
+   "overlay": "",
+   "body_hint": [
+    0.0,
+    0.0,
+    2.0,
+    3.0
+   ],
+   "basis": "R61 meta edge 模式：两底边 errL 0.0 / errR -0.006，池体贴合 3×2 菱形",
+   "base_dir_deg": 0.0
+  }
+ },
+ "summary": {
+  "normal_rows": 158,
+  "all_rows": 258,
+  "verdicts_normal": {
+   "aligned_with_unmeasured_edges": 37,
+   "aligned": 49,
+   "needs_art_review": 13,
+   "misaligned": 9,
+   "not_applicable": 50
+  },
+  "verdicts_unique_sprite": {
+   "aligned_with_unmeasured_edges": 35,
+   "aligned": 47,
+   "needs_art_review": 13,
+   "misaligned": 9,
+   "not_applicable": 50
+  }
+ }
+}

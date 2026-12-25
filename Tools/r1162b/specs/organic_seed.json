@@ -1,0 +1,14 @@
+[
+ {
+  "name": "organic_seed",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r1162b/out/plans/plan_organic.json",
+  "timeout": 1800
+ }
+]

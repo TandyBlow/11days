@@ -1,0 +1,71 @@
+[
+ {
+  "name": "resume_commercial",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "_r1161/saves/econ_commercial_save",
+  "plan": {
+   "town": "commercial",
+   "mode": "continue",
+   "days": [],
+   "shots": [],
+   "stop": {
+    "type": "day_end_battle",
+    "day": 9,
+    "save_remaining": 0.5
+   }
+  },
+  "timeout": 900
+ },
+ {
+  "name": "resume_residence",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "_r1161/saves/econ_residence_save",
+  "plan": {
+   "town": "residence",
+   "mode": "continue",
+   "days": [],
+   "shots": [],
+   "stop": {
+    "type": "day_end_battle",
+    "day": 9,
+    "save_remaining": 0.5
+   }
+  },
+  "timeout": 900
+ },
+ {
+  "name": "resume_compact",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "_r1161/saves/econ_compact_save",
+  "plan": {
+   "town": "compact",
+   "mode": "continue",
+   "days": [],
+   "shots": [],
+   "stop": {
+    "type": "day_end_battle",
+    "day": 9,
+    "save_remaining": 0.5
+   }
+  },
+  "timeout": 900
+ }
+]
