@@ -63,25 +63,36 @@ namespace Day10R7
         private int fpsWindowFrames;
         public float fpsCurrent;
         public float frameMsCurrent;
-
-        void Awake()
-        {
-            Instance = this;
-        }
+        private GameObject prepCover;
+        private float prepStartT;
+        private Dictionary<string, object> prepReport = new Dictionary<string, object>();
 
         void OnDestroy()
         {
+            if (prepCover != null) Destroy(prepCover);
             drawRec.Dispose(); batchRec.Dispose(); setpassRec.Dispose(); triRec.Dispose();
             if (Instance == this) Instance = null;
+        }
+
+        void CreatePrepCover()
+        {
+            prepCover = new GameObject("[R7PrepCover]");
+            Canvas canvas = prepCover.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 65;
+            UnityEngine.UI.Image img = new GameObject("Black").AddComponent<UnityEngine.UI.Image>();
+            img.transform.SetParent(prepCover.transform, false);
+            img.color = Color.black;
+            img.raycastTarget = false;
+            RectTransform rt = img.rectTransform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
         }
 
         public void Initialize(D10.Snapshot snapshot, D10.Day10Config config, string descriptor,
             Dictionary<string, object> stats, bool autoPause)
         {
-            var swInit = System.Diagnostics.Stopwatch.StartNew();
-            perfRealT0 = Time.realtimeSinceStartup;
-            perfSpikes.Clear(); perfFirstFrames.Clear(); rawFrameMs.Clear();
-            perfFrameIndex = 0; perfPrevSections = null;
+            prepStartT = Time.realtimeSinceStartup;
             snap = snapshot;
             cfg = config;
             snapshotDescriptor = descriptor ?? "";
@@ -92,12 +103,15 @@ namespace Day10R7
             sim = new D10.DestroySimulation(snap, cfg);
             eventCursor = 0;
             accum = 0;
-            gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
-            memStart = GC.GetTotalMemory(false);
-            drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
-            batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
-            setpassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
-            triRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            CreatePrepCover();
+            StartCoroutine(InitRoutine());
+        }
+
+        // R11.7: 先让黑幕渲染一帧，再把重负载搭景与预热放到黑幕后面，避免首战卡顿。
+        System.Collections.IEnumerator InitRoutine()
+        {
+            yield return null;
+            var swBuild = System.Diagnostics.Stopwatch.StartNew();
             world = gameObject.AddComponent<R7BattleWorld>();
             world.Initialize(this, snap, sim, cfg);
             hud = gameObject.AddComponent<R7Hud>();
@@ -118,9 +132,50 @@ namespace Day10R7
             }
             if (!openingRequested) StartMarchBattle();
             DrainEvents();
-            initMs = (float)swInit.Elapsed.TotalMilliseconds;
+            initMs = (float)swBuild.Elapsed.TotalMilliseconds;
+            yield return null;
+            int warmFrames = 1;
+            float maxWarmMs = 0f;
+            int pumped = 0;
+            int maxWarm = openingRequested ? 2 : 12;
+            for (int i = 0; i < maxWarm && world != null; i++)
+            {
+                float f0 = Time.realtimeSinceStartup;
+                yield return null;
+                float dt = (Time.realtimeSinceStartup - f0) * 1000f;
+                if (dt > maxWarmMs) maxWarmMs = dt;
+                warmFrames++;
+                if (openingRequested) continue;
+                int n = world.PrewarmStep();
+                pumped += n;
+                if (WorldPrewarmDone(n)) break;
+            }
+            if (prepCover != null) { Destroy(prepCover); prepCover = null; }
+            perfRealT0 = Time.realtimeSinceStartup;
+            perfSpikes.Clear(); perfFirstFrames.Clear(); rawFrameMs.Clear();
+            perfFrameIndex = 0; perfPrevSections = null;
+            gc0 = GC.CollectionCount(0); gc1 = GC.CollectionCount(1); gc2 = GC.CollectionCount(2);
+            memStart = GC.GetTotalMemory(false);
+            drawRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            batchRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
+            setpassRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            triRec = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            prepReport = new Dictionary<string, object>
+            {
+                ["cover_ms"] = Math.Round((perfRealT0 - prepStartT) * 1000.0, 1),
+                ["build_ms"] = Math.Round((double)initMs, 1),
+                ["warm_frames"] = warmFrames,
+                ["warm_max_ms"] = Math.Round((double)maxWarmMs, 1),
+                ["prewarm_uploads"] = pumped,
+            };
+            Instance = this;
             initialized = true;
-            Debug.Log("[R7] battle init ms=" + Math.Round(initMs, 1));
+            Debug.Log("[R7] battle init ms=" + Math.Round(initMs, 1) + " prep=" + D10.Json.Write(prepReport, false));
+        }
+
+        bool WorldPrewarmDone(int pumped)
+        {
+            return pumped == 0 && world != null && world.PrewarmPending == 0;
         }
 
         public void SetPaused(bool p)
@@ -432,6 +487,7 @@ namespace Day10R7
                 ["r9_camera"] = cameraDirector != null ? cameraDirector.Report() : null,
                 ["realSeconds"] = Math.Round(battleRealSeconds, 2),
                 ["speed_at_end"] = speed,
+                ["prep"] = prepReport,
                 ["perf"] = new Dictionary<string, object>
                 {
                     ["frames"] = frameMs.Count,

@@ -76,6 +76,7 @@ namespace MobileUIR5
                 ["art03"] = c.report != null && c.report.ContainsKey("art03") ? c.report["art03"] : (c.world != null ? c.world.CollapseReport() : null),
                 ["realSeconds"] = Math.Round(c.battleRealSeconds, 2),
                 ["perf"] = c.report.ContainsKey("perf") ? c.report["perf"] : null,
+                ["prep"] = c.report.ContainsKey("prep") ? c.report["prep"] : null,
                 ["snapshot_stats"] = c.snapshotStats,
             };
             return r;

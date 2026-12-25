@@ -2310,6 +2310,17 @@ namespace Day10R7
 
         // ============================================================ tick
 
+        public int PrewarmPending => buildingArt != null ? buildingArt.PendingCount : 0;
+
+        // R11.7: 黑幕期间预热首帧纹理与居民贴图，不推进模拟。
+        public int PrewarmStep()
+        {
+            int n = buildingArt != null ? buildingArt.PumpAsync(1) : 0;
+            if (!r72Opening && !streetWatch && allRes.Count > 0)
+                TickResidents(0, sim != null ? sim.now : 0, false);
+            return n;
+        }
+
         public void Tick(double viewTime, double simNow, bool running, float speed, int events)
         {
             EnsureFountainVisual();

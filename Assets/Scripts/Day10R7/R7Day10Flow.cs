@@ -139,6 +139,7 @@ namespace Day10R7
 
         IEnumerator IntroRoutine()
         {
+            while (controller != null && !controller.initialized) yield return null;
             Camera cam = Camera.main;
             CameraController cc = cam != null ? cam.GetComponent<CameraController>() : null;
             if (cam != null && controller != null && controller.snap != null)

@@ -186,9 +186,9 @@ public class R7Day10PlayTests
             Assert.IsTrue(art01.AssetsPresent, art01.Note);
             Assert.AreEqual(52, art01.Buildings.Count);
             Assert.IsNotNull(art01.Sprite("r56_cafe_v0", "critical", "SE"));
-            var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9"));
-            Assert.AreEqual(7, cov["targets"]);
-            Assert.AreEqual(7, cov["bound"]);
+            var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9_r1162"));
+            Assert.AreEqual(25, cov["targets"]);
+            Assert.AreEqual(25, cov["bound"]);
         }
         finally { art01.Dispose(); }
         var art03 = new R7CollapseSequenceLibrary();
@@ -214,8 +214,13 @@ public class R7Day10PlayTests
     {
         yield return LoadSampleWithR3();
         R7Day10Flow.StartLive();
-        yield return null;
-        yield return null;
+        // R11.7：首战改为黑幕内异步预热，等待控制器就绪后再断言。
+        float ready = 15f;
+        while (ready > 0f && (R7BattleController.Instance == null || !R7BattleController.Instance.initialized))
+        {
+            ready -= Time.unscaledDeltaTime;
+            yield return null;
+        }
         R7Day10Flow flow = R7Day10Flow.Instance;
         R7BattleController ctl = R7BattleController.Instance;
         Assert.IsNotNull(flow, "flow missing");
@@ -237,12 +242,17 @@ public class R7Day10PlayTests
     public IEnumerator FocusLossAutoPausesWhenEnabled()
     {
         yield return LoadSampleWithR3();
-        Snapshot snap = R7TownSnapshotBuilder.LoadFixture("formal_natural_full9");
+        Snapshot snap = R7TownSnapshotBuilder.LoadFixture("formal_natural_full9_r1162");
         var flowGo = new GameObject("[R7Day10FlowTest]");
         R7Day10Flow flow = flowGo.AddComponent<R7Day10Flow>();
         flow.BeginWithSnapshot(snap, "fixture_test", new Dictionary<string, object>(), false);
-        yield return null;
-        yield return null;
+        // R11.7：首战改为黑幕内异步预热，等待控制器就绪后再断言。
+        float ready = 15f;
+        while (ready > 0f && (R7BattleController.Instance == null || !R7BattleController.Instance.initialized))
+        {
+            ready -= Time.unscaledDeltaTime;
+            yield return null;
+        }
         R7BattleController ctl = R7BattleController.Instance;
         Assert.IsNotNull(flow, "flow missing");
         Assert.IsNotNull(ctl, "controller missing");
