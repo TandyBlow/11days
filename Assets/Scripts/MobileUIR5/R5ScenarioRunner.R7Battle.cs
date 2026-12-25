@@ -14,6 +14,7 @@ namespace MobileUIR5
     {
         private IEnumerator R7Shot(R7BattleController c, string file)
         {
+            if (R7Day10Mode.ArgValue("-r7noshots") == "1") yield break;
             if (c != null) c.suspendPerf = true;
             yield return ShotWin(file);
             if (c != null) c.suspendPerf = false;

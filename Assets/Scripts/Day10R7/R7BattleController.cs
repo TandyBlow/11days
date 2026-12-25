@@ -48,6 +48,12 @@ namespace Day10R7
         private int frameCount;
         private float maxFrameMs;
         private readonly List<float> frameMs = new List<float>();
+        private readonly List<float> rawFrameMs = new List<float>();
+        private readonly List<Dictionary<string, object>> perfSpikes = new List<Dictionary<string, object>>();
+        private readonly List<Dictionary<string, object>> perfFirstFrames = new List<Dictionary<string, object>>();
+        private float perfRealT0;
+        private int perfFrameIndex;
+        private Dictionary<string, object> perfPrevSections;
         private int gc0, gc1, gc2;
         private long memStart;
         private ProfilerRecorder drawRec, batchRec, setpassRec, triRec;
@@ -73,6 +79,9 @@ namespace Day10R7
             Dictionary<string, object> stats, bool autoPause)
         {
             var swInit = System.Diagnostics.Stopwatch.StartNew();
+            perfRealT0 = Time.realtimeSinceStartup;
+            perfSpikes.Clear(); perfFirstFrames.Clear(); rawFrameMs.Clear();
+            perfFrameIndex = 0; perfPrevSections = null;
             snap = snapshot;
             cfg = config;
             snapshotDescriptor = descriptor ?? "";
@@ -190,11 +199,30 @@ namespace Day10R7
             {
                 if (!suspendPerf)
                 {
-                    if (udt * 1000f > 150f)
+                    float msRaw = udt * 1000f;
+                    rawFrameMs.Add(msRaw);
+                    var ent = new Dictionary<string, object>
                     {
-                        Debug.Log("[R7Perf] spike ms=" + Math.Round(udt * 1000.0, 1) + " sim=" + Math.Round(sim != null ? sim.now : 0, 2)
-                            + " views=" + (world != null ? world.ActiveResidentViews : 0) + " fx=" + (world != null ? world.ActiveFxCount : 0));
+                        ["frame"] = perfFrameIndex,
+                        ["real_s"] = Math.Round(Time.realtimeSinceStartup - perfRealT0, 3),
+                        ["ms"] = Math.Round((double)msRaw, 2),
+                        ["sim"] = Math.Round(sim != null ? sim.now : 0, 2),
+                        ["views"] = world != null ? world.ActiveResidentViews : 0,
+                        ["fx"] = world != null ? world.ActiveFxCount : 0,
+                        ["collapsing"] = world != null ? world.ActiveCollapseCount : 0,
+                        ["art01_tex"] = world != null ? world.Art01LoadedTextures : 0,
+                        ["art03_tex"] = world != null && world.collapseSeq != null ? world.collapseSeq.LoadedTextures : 0,
+                    };
+                    if (perfPrevSections != null) foreach (var kv in perfPrevSections) ent[kv.Key] = kv.Value;
+                    if (msRaw > 100f)
+                    {
+                        perfSpikes.Add(ent);
+                        Debug.Log("[R7Perf] spike ms=" + Math.Round((double)msRaw, 1) + " sim=" + Math.Round(sim != null ? sim.now : 0, 2)
+                            + " views=" + (world != null ? world.ActiveResidentViews : 0) + " fx=" + (world != null ? world.ActiveFxCount : 0)
+                            + " sections=" + (perfPrevSections != null ? D10.Json.Write(perfPrevSections, false) : "{}"));
                     }
+                    if (perfFrameIndex < 8) perfFirstFrames.Add(ent);
+                    perfFrameIndex++;
                     frameMs.Add(Mathf.Min(udt * 1000f, 500f));
                     if (udt * 1000f > maxFrameMs) maxFrameMs = udt * 1000f;
                     frameAccum += udt; frameCount++;
@@ -232,7 +260,9 @@ namespace Day10R7
                 return;
             }
             if (finished) return;
+            long pT0 = System.Diagnostics.Stopwatch.GetTimestamp();
             double viewTime = sim.now;
+            int stepsRun = 0;
             if (!paused && !sim.ended)
             {
                 accum += udt * speed * oscale;
@@ -241,16 +271,31 @@ namespace Day10R7
                 {
                     accum -= steps * sim.dt;
                     if (accum < 0) accum = 0;
-                    for (long si = 0; si < steps && !sim.ended; si++) sim.AdvanceOneTick();
+                    for (long si = 0; si < steps && !sim.ended; si++) { sim.AdvanceOneTick(); stepsRun++; }
                     DrainEvents();
                 }
                 viewTime = sim.now;
             }
+            long pT1 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (sim.ended && !finalizing) BeginFinalize();
             world.Tick(viewTime, sim.now, !paused && !sim.ended, paused ? 0f : speed * oscale, eventsSeen);
+            long pT2 = System.Diagnostics.Stopwatch.GetTimestamp();
             hud.Tick();
+            long pT3 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (cameraDirector != null) cameraDirector.Tick();
+            long pT4 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (debug != null) debug.Tick();
+            long pT5 = System.Diagnostics.Stopwatch.GetTimestamp();
+            perfPrevSections = new Dictionary<string, object>
+            {
+                ["steps"] = stepsRun,
+                ["paused"] = paused,
+                ["sim_ms"] = Math.Round((pT1 - pT0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
+                ["world_ms"] = Math.Round((pT2 - pT1) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
+                ["hud_ms"] = Math.Round((pT3 - pT2) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
+                ["cam_ms"] = Math.Round((pT4 - pT3) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
+                ["debug_ms"] = Math.Round((pT5 - pT4) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
+            };
         }
 
         void DrainEvents()
@@ -421,6 +466,19 @@ namespace Day10R7
                     ["art03_texture_est_mb"] = world != null && world.collapseSeq != null ? Math.Round(world.collapseSeq.LoadedTextureBytes / 1048576.0, 2) : 0,
                     ["art03_peak_textures"] = world != null && world.collapseSeq != null ? world.collapseSeq.PeakTextures : 0,
                     ["art03_peak_texture_mb"] = world != null && world.collapseSeq != null ? Math.Round(world.collapseSeq.PeakTextureBytes / 1048576.0, 2) : 0,
+                    ["raw_frames"] = rawFrameMs.Count,
+                    ["p50_ms"] = rawFrameMs.Count > 0 ? Math.Round(Percentile(rawFrameMs, 0.5f), 2) : 0,
+                    ["raw_p95_ms"] = rawFrameMs.Count > 0 ? Math.Round(Percentile(rawFrameMs, 0.95f), 2) : 0,
+                    ["raw_p99_ms"] = rawFrameMs.Count > 0 ? Math.Round(Percentile(rawFrameMs, 0.99f), 2) : 0,
+                    ["raw_p999_ms"] = rawFrameMs.Count > 0 ? Math.Round(Percentile(rawFrameMs, 0.999f), 2) : 0,
+                    ["raw_max_ms"] = rawFrameMs.Count > 0 ? Math.Round((double)maxFrameMs, 2) : 0,
+                    ["over_16_67ms"] = CountOver(rawFrameMs, 16.67f),
+                    ["over_33_33ms"] = CountOver(rawFrameMs, 33.33f),
+                    ["over_50ms"] = CountOver(rawFrameMs, 50f),
+                    ["over_100ms"] = CountOver(rawFrameMs, 100f),
+                    ["over_500ms"] = CountOver(rawFrameMs, 500f),
+                    ["spikes_gt100"] = perfSpikes,
+                    ["first_frames"] = perfFirstFrames,
                 },
                 ["snapshot_stats"] = snapshotStats
             };
