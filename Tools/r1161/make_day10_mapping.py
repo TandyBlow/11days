@@ -55,7 +55,7 @@ def main():
             "status": "仍需美术重制" if (c.get("needs_remake") == "yes") else ("运行键已修复" if mb and not ma else "正常"),
             "note": c.get("classification", ""),
         })
-    extra = {
+    rows.append({
         "id": "r53_courtyard_house", "base_id": "courtyard_house", "name": "庭院住宅", "cat": "residence",
         "state_map_own_key": "r53_courtyard_house", "resolve_path": "stateMap",
         "before_runtime_missing": ",".join(k for k in miss_b if k.startswith("r53_courtyard_house:")),
@@ -63,9 +63,19 @@ def main():
         "r1161_change": "ruin 状态由 Art03 倒塌序列终帧负责（R7BattleWorld 跳过静态 ruin 查询）",
         "art01_bound_before": a1b.get("bound"), "art01_unbound_before": a1b.get("unbound"),
         "art01_bound_after": a1a.get("bound"), "art01_unbound_after": a1a.get("unbound"),
-        "remaining_missing": "", "status": "运行键已修复", "note": "3D 倒塌序列建筑",
-    }
-    rows.append(extra)
+        "remaining_missing": "", "status": "运行键已修复", "note": "3D 倒塌序列建筑（Art03）",
+    })
+    rows.append({
+        "id": "stilt_house", "base_id": "stilt_house", "name": "高脚屋", "cat": "residence",
+        "state_map_own_key": "no", "resolve_path": "none->fallback_dot",
+        "before_runtime_missing": "stilt_house:bind:SE（R10 七镇中放置 stilt_house 的城镇）",
+        "after_runtime_missing": "stilt_house:bind:SE（R10 七镇复跑同）",
+        "r1161_change": "无改动（沿用旧原画 Sprite_Resident_02_01.png，不在 27 个新 id 内）",
+        "art01_bound_before": a1b.get("bound"), "art01_unbound_before": a1b.get("unbound"),
+        "art01_bound_after": a1a.get("bound"), "art01_unbound_after": a1a.get("unbound"),
+        "remaining_missing": "art:缺 Art01 损伤/临界/废墟（fallback 圆点废墟）与 Art03 倒塌序列；旧遮罩 base_ta_resident_02 SE(warn/open/empty)",
+        "status": "仍需美术重制", "note": "蓝顶高窄住宅；旧原画保留，补第十日素材",
+    })
     path = os.path.join(OUT, "R1161_day10_mapping.csv")
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

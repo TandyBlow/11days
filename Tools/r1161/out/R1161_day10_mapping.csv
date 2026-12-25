@@ -26,4 +26,5 @@ orchard,orchard,果园,production,no,none->fallback_dot,,,无改动,6,1,7,0,,正
 fishery,fishery,渔场,production,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
 clinic,clinic,诊所,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
 market,market,集市,public,no,none->fallback_dot,,,无改动,6,1,7,0,,正常,无需损伤表现
-r53_courtyard_house,courtyard_house,庭院住宅,residence,r53_courtyard_house,stateMap,,,ruin 状态由 Art03 倒塌序列终帧负责（R7BattleWorld 跳过静态 ruin 查询）,6,1,7,0,,运行键已修复,3D 倒塌序列建筑
+r53_courtyard_house,courtyard_house,庭院住宅,residence,r53_courtyard_house,stateMap,,,ruin 状态由 Art03 倒塌序列终帧负责（R7BattleWorld 跳过静态 ruin 查询）,6,1,7,0,,运行键已修复,3D 倒塌序列建筑（Art03）
+stilt_house,stilt_house,高脚屋,residence,no,none->fallback_dot,stilt_house:bind:SE（R10 七镇中放置 stilt_house 的城镇）,stilt_house:bind:SE（R10 七镇复跑同）,无改动（沿用旧原画 Sprite_Resident_02_01.png，不在 27 个新 id 内）,6,1,7,0,art:缺 Art01 损伤/临界/废墟（fallback 圆点废墟）与 Art03 倒塌序列；旧遮罩 base_ta_resident_02 SE(warn/open/empty),仍需美术重制,蓝顶高窄住宅；旧原画保留，补第十日素材

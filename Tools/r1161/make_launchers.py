@@ -60,7 +60,7 @@ def main():
       f'set "PROF=%~dp0{STORE.name}\\R11.6.1试玩_建筑占地检查"\nif not exist "%PROF%" mkdir "%PROF%"\nstart "" "%~dp0第十一日.exe" -r115inspect -savedir "%PROF%"\n')
     for d in (3, 6, 9):
         if natural[d]:
-            w("试玩R11.6.1自然进度_第%d天.bat" % d, seed_bat("", "R11.6.1试玩_自然进度_第%d天" % d, "seed_natural_day%d" % d, "natural"))
+            w("试玩R11.6.1自然经营第%d日.bat" % d, seed_bat("", "R11.6.1试玩_自然进度_第%d天" % d, "seed_natural_day%d" % d, "natural"))
     print("launchers written:", sorted(p.name for p in BUILD.glob("*R11.6.1*.bat")))
 
 

@@ -7,6 +7,7 @@ ROOT = Path(r"D:/others/TapTapGameJam/11days_U6_R11")
 BUILD = ROOT / "Builds/Windows_Unity6"
 OUT = ROOT / "_r1161/launchers"
 OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(ROOT / "Tools/r57"))
 REAL = Path(os.path.expanduser(r"~\AppData\LocalLow\玉振翼工作室\第十一日"))
 user32 = ctypes.windll.user32
 user32.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
@@ -71,10 +72,46 @@ BATS = [
     ('试玩R11.6.1高密度城镇.bat', 'R11.6.1试玩存档\R11.6.1试玩_高密度城镇', 'savegame.json'),
     ('试玩R11.6.1新建筑展示.bat', 'R11.6.1试玩存档\R11.6.1试玩_新建筑展示', 'savegame.json'),
     ('建筑占地检查R11.6.1.bat', 'R11.6.1试玩存档\R11.6.1试玩_建筑占地检查', None),
-    ('试玩R11.6.1自然进度_第3天.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第3天', 'savegame.json'),
-    ('试玩R11.6.1自然进度_第6天.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第6天', 'savegame.json'),
-    ('试玩R11.6.1自然进度_第9天.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第9天', 'savegame.json'),
+    ('试玩R11.6.1自然经营第3日.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第3天', 'savegame.json'),
+    ('试玩R11.6.1自然经营第6日.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第6天', 'savegame.json'),
+    ('试玩R11.6.1自然经营第9日.bat', 'R11.6.1试玩存档\R11.6.1试玩_自然进度_第9天', 'savegame.json'),
 ]
+
+
+def find_hwnd(pid):
+    found = []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_bool, wt.HWND, wt.LPARAM)
+    def cb(hwnd, lp):
+        p = wt.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+        if p.value == pid:
+            r = wt.RECT()
+            user32.GetClientRect(hwnd, ctypes.byref(r))
+            if r.right - r.left > 200 and r.bottom - r.top > 200:
+                found.append(hwnd)
+        return True
+
+    user32.EnumWindows(cb, 0)
+    return found[0] if found else None
+
+
+def grab(pid, path):
+    hwnd = find_hwnd(pid)
+    if not hwnd:
+        return False, 'no window'
+    try:
+        from win_cap import capture_client
+        im = capture_client(hwnd)
+        if im is None:
+            return False, 'PrintWindow failed'
+        im.save(path)
+        px = im.resize((64, 36)).convert('L')
+        vals = list(px.getdata())
+        std = (sum((v - sum(vals) / len(vals)) ** 2 for v in vals) / len(vals)) ** 0.5
+        return True, 'std=%.1f mean=%.1f' % (std, sum(vals) / len(vals))
+    except Exception as e:
+        return False, str(e)
 
 
 def main():
@@ -95,17 +132,28 @@ def main():
                     pid = p['ProcessId']; cmd = p.get('CommandLine') or ''; break
             if pid:
                 break
-        time.sleep(7.0)
+        time.sleep(8.0)
         alive = pid is not None and any(p['ProcessId'] == pid for p in procs())
+        shot_path = OUT / (bat[:-4] + '.png')
+        shot_ok, shot_info = (grab(pid, str(shot_path)) if alive else (False, 'not alive'))
+        save_day = None
+        if alive and prof and '自然进度_第' in prof:
+            try:
+                sp = BUILD / prof / 'savegame.json'
+                save_day = json.load(open(sp, encoding='utf-8-sig')).get('day')
+            except Exception:
+                pass
         closed = close_pid(pid) if pid else False
         time.sleep(0.8)
         prof_dir = BUILD / prof if prof else None
         prof_ok = True if prof_dir is None else prof_dir.exists()
         must_ok = True if (prof_dir is None or must is None) else (prof_dir / must).exists()
-        ok = alive and prof_ok and must_ok and (prof is None or ('-savedir' in cmd and prof in cmd))
-        rec = {'bat': bat, 'pid': pid, 'started': pid is not None, 'alive_after_7s': alive, 'closed_gracefully': closed,
+        day_ok = True if save_day is None else (save_day == int(prof.split('_第')[1].split('天')[0]))
+        ok = alive and prof_ok and must_ok and day_ok and shot_ok and (prof is None or ('-savedir' in cmd and prof in cmd))
+        rec = {'bat': bat, 'pid': pid, 'started': pid is not None, 'alive_after_8s': alive, 'closed_gracefully': closed,
                'command_line': cmd, 'profile_dir_ok': prof_ok, 'required_file_ok': must_ok,
-               'profile': prof, 'seconds_to_start': round(time.time() - t0 - 7.0, 1) if pid else None, 'ok': ok}
+               'profile': prof, 'save_day': save_day, 'shot_ok': shot_ok, 'shot_info': shot_info,
+               'seconds_to_start': round(time.time() - t0 - 8.0, 1) if pid else None, 'ok': ok}
         rows.append(rec)
         print(json.dumps(rec, ensure_ascii=False), flush=True)
     after = real_hashes()
