@@ -473,12 +473,12 @@ namespace MobileUIR5
             int sday = F9IntProp(mc, "SavedDay");
             Check("t7 menu continue visible", mc != null && has && cont, "has=" + has + " cont=" + cont + " day=" + sday);
             if (mc == null || !has || !cont) yield break;
+            // hold the day timer during load so late-day saves do not roll over
+            Time.timeScale = 0f;
             F9Call(mc, "ClickButton", 0);
             yield return F9Wait(() => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null
                 && EconomyR3Runtime.Instance != null && EconomyR3Runtime.Instance.engine != null
                 && GameManager.Instance.CurrentState == GameState.Normal, 30f);
-            // hold the day timer during load so late-day saves do not roll over
-            Time.timeScale = 0f;
             yield return new WaitForSecondsRealtime(0.4f);
             for (int i = 0; i < 40 && ui != null && ui.dayIntro.Visible; i++)
             {
