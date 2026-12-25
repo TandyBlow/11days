@@ -13,8 +13,8 @@ from sim_core import load_data, make_sim, coverage, EPS  # noqa: E402
 import pack  # noqa: E402
 
 ROAD_CELL_COST = 5.0
-PLAZA_CX, PLAZA_CY = 15.5, 27.75
-TUT_BLOCK = (TUT_ROAD[0] // 2, TUT_ROAD[1] // 2)
+PLAZA_CX, PLAZA_CY = 15.5, 28.0
+TUT_BLOCKS = {((TUT_ROAD[0] + dx) // 2, (TUT_ROAD[1] + dy) // 2) for dx in (0, 1) for dy in (0, 1)}
 CAT_RANK_A = {"residence": 1, "commerce": 2, "production": 3, "public": 4, "scenery": 5}
 RANK_P = {"residence": 1, "commerce": 2, "production": 3, "public": 4}
 CAT_RANK_B = {"residence": 1, "commerce": 3, "production": 2, "public": 4, "scenery": 5}
@@ -35,7 +35,7 @@ def _adjacent_blocks(t, x, y, w, h):
 
 def build_items(t):
     """Returns (items, unconnected_road_ops). Road ops and buildings with dict-ref prereqs."""
-    road_blocks = set(t.roads) - {TUT_BLOCK}
+    road_blocks = set(t.roads) - TUT_BLOCKS
     inter = set(b for b in road_blocks if b[0] in pack.ROAD_COLS and b[1] in pack.ROAD_ROWS)
     plain = road_blocks - inter
     ops = []

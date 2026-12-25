@@ -1,0 +1,889 @@
+{
+ "balanced": {
+  "summary": {
+   "final_funds": 613.85,
+   "final_pop": 386,
+   "n_place": 112,
+   "n_road": 33,
+   "n_decor": 52,
+   "actions_items": 145,
+   "left_primary": 31,
+   "left_decor": 23,
+   "total_wait": 1058,
+   "max_wait": 83,
+   "waits_gt15": 21
+  },
+  "min_at": {
+   "1": 16.2,
+   "2": 26.2,
+   "3": 31.2,
+   "4": 8.2,
+   "5": 9.2,
+   "6": 17.2,
+   "7": 11.2,
+   "8": 10.2,
+   "9": 7.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "balanced_d1_panorama.png",
+    "at_remaining": 15.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "balanced_d3_panorama.png",
+    "at_remaining": 30.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "balanced_d5_panorama.png",
+    "at_remaining": 8.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "balanced_d7_panorama.png",
+    "at_remaining": 10.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_panorama.png",
+    "at_remaining": 6.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_residential.png",
+    "at_remaining": 6.0,
+    "cx": 50.78,
+    "cy": 60.67,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_commercial.png",
+    "at_remaining": 5.7,
+    "cx": 41.5,
+    "cy": 39.9,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_fountain.png",
+    "at_remaining": 5.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_farmland.png",
+    "at_remaining": 5.1,
+    "cx": 54.08,
+    "cy": 74.69,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "balanced_d9_coast.png",
+    "at_remaining": 4.8,
+    "cx": 76.0,
+    "cy": 94.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 19,
+   "2": 6,
+   "3": 10,
+   "4": 10,
+   "5": 18,
+   "6": 21,
+   "7": 17,
+   "8": 24,
+   "9": 20
+  },
+  "pack_stats": {
+   "used": 2852,
+   "cats": {
+    "commerce": 484,
+    "residence": 1696,
+    "production": 468,
+    "public": 48,
+    "scenery": 156
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 162
+  }
+ },
+ "residence": {
+  "summary": {
+   "final_funds": 1184.25,
+   "final_pop": 712,
+   "n_place": 94,
+   "n_road": 35,
+   "n_decor": 36,
+   "actions_items": 129,
+   "left_primary": 23,
+   "left_decor": 12,
+   "total_wait": 1055,
+   "max_wait": 51,
+   "waits_gt15": 27
+  },
+  "min_at": {
+   "1": 44.2,
+   "2": 7.2,
+   "3": 8.2,
+   "4": 20.2,
+   "5": 12.2,
+   "6": 7.2,
+   "7": 16.2,
+   "8": 15.2,
+   "9": 12.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "residence_d1_panorama.png",
+    "at_remaining": 43.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "residence_d3_panorama.png",
+    "at_remaining": 7.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "residence_d5_panorama.png",
+    "at_remaining": 11.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "residence_d7_panorama.png",
+    "at_remaining": 15.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_panorama.png",
+    "at_remaining": 11.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_residential.png",
+    "at_remaining": 11.0,
+    "cx": 39.17,
+    "cy": 34.75,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_commercial.png",
+    "at_remaining": 10.7,
+    "cx": 30.0,
+    "cy": 43.0,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_fountain.png",
+    "at_remaining": 10.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_farmland.png",
+    "at_remaining": 10.1,
+    "cx": 58.86,
+    "cy": 77.0,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "residence_d9_coast.png",
+    "at_remaining": 9.8,
+    "cx": 76.0,
+    "cy": 94.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 16,
+   "2": 9,
+   "3": 6,
+   "4": 10,
+   "5": 17,
+   "6": 13,
+   "7": 18,
+   "8": 17,
+   "9": 23
+  },
+  "pack_stats": {
+   "used": 2996,
+   "cats": {
+    "commerce": 92,
+    "residence": 2492,
+    "production": 264,
+    "public": 40,
+    "scenery": 108
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 127
+  }
+ },
+ "commercial": {
+  "summary": {
+   "final_funds": 1182.64,
+   "final_pop": 406,
+   "n_place": 128,
+   "n_road": 31,
+   "n_decor": 64,
+   "actions_items": 159,
+   "left_primary": 33,
+   "left_decor": 26,
+   "total_wait": 1053,
+   "max_wait": 66,
+   "waits_gt15": 21
+  },
+  "min_at": {
+   "1": 30.2,
+   "2": 37.2,
+   "3": 8.2,
+   "4": 7.2,
+   "5": 8.2,
+   "6": 18.2,
+   "7": 9.2,
+   "8": 11.2,
+   "9": 13.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "commercial_d1_panorama.png",
+    "at_remaining": 29.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "commercial_d3_panorama.png",
+    "at_remaining": 7.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "commercial_d5_panorama.png",
+    "at_remaining": 7.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "commercial_d7_panorama.png",
+    "at_remaining": 8.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_panorama.png",
+    "at_remaining": 12.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_residential.png",
+    "at_remaining": 12.0,
+    "cx": 13.55,
+    "cy": 62.73,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_commercial.png",
+    "at_remaining": 11.7,
+    "cx": 17.83,
+    "cy": 34.75,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_fountain.png",
+    "at_remaining": 11.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_farmland.png",
+    "at_remaining": 11.1,
+    "cx": 42.1,
+    "cy": 76.3,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "commercial_d9_coast.png",
+    "at_remaining": 10.8,
+    "cx": 76.0,
+    "cy": 94.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 18,
+   "2": 5,
+   "3": 9,
+   "4": 13,
+   "5": 22,
+   "6": 20,
+   "7": 24,
+   "8": 26,
+   "9": 22
+  },
+  "pack_stats": {
+   "used": 2764,
+   "cats": {
+    "commerce": 668,
+    "residence": 1420,
+    "production": 432,
+    "public": 48,
+    "scenery": 196
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 181
+  }
+ },
+ "agriculture": {
+  "summary": {
+   "final_funds": 378.73,
+   "final_pop": 202,
+   "n_place": 111,
+   "n_road": 36,
+   "n_decor": 36,
+   "actions_items": 147,
+   "left_primary": 24,
+   "left_decor": 12,
+   "total_wait": 1058,
+   "max_wait": 67,
+   "waits_gt15": 26
+  },
+  "min_at": {
+   "1": 19.2,
+   "2": 42.2,
+   "3": 9.2,
+   "4": 11.2,
+   "5": 9.2,
+   "6": 12.2,
+   "7": 15.2,
+   "8": 20.2,
+   "9": 8.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "agriculture_d1_panorama.png",
+    "at_remaining": 18.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "agriculture_d3_panorama.png",
+    "at_remaining": 8.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "agriculture_d5_panorama.png",
+    "at_remaining": 8.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "agriculture_d7_panorama.png",
+    "at_remaining": 14.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_panorama.png",
+    "at_remaining": 7.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_residential.png",
+    "at_remaining": 7.0,
+    "cx": 33.7,
+    "cy": 38.2,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_commercial.png",
+    "at_remaining": 6.7,
+    "cx": 10.83,
+    "cy": 39.67,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_fountain.png",
+    "at_remaining": 6.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_farmland.png",
+    "at_remaining": 6.1,
+    "cx": 54.46,
+    "cy": 62.71,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "agriculture_d9_coast.png",
+    "at_remaining": 5.8,
+    "cx": 76.0,
+    "cy": 90.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 20,
+   "2": 5,
+   "3": 12,
+   "4": 17,
+   "5": 26,
+   "6": 16,
+   "7": 15,
+   "8": 22,
+   "9": 14
+  },
+  "pack_stats": {
+   "used": 2636,
+   "cats": {
+    "commerce": 472,
+    "residence": 904,
+    "production": 1104,
+    "public": 48,
+    "scenery": 108
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 146
+  }
+ },
+ "compact": {
+  "summary": {
+   "final_funds": 1497.47,
+   "final_pop": 828,
+   "n_place": 69,
+   "n_road": 36,
+   "n_decor": 0,
+   "actions_items": 105,
+   "left_primary": 19,
+   "left_decor": 0,
+   "total_wait": 1056,
+   "max_wait": 51,
+   "waits_gt15": 28
+  },
+  "min_at": {
+   "1": 11.2,
+   "2": 27.2,
+   "3": 32.2,
+   "4": 14.2,
+   "5": 12.2,
+   "6": 13.2,
+   "7": 12.2,
+   "8": 15.2,
+   "9": 11.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "compact_d1_panorama.png",
+    "at_remaining": 10.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "compact_d3_panorama.png",
+    "at_remaining": 31.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "compact_d5_panorama.png",
+    "at_remaining": 11.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "compact_d7_panorama.png",
+    "at_remaining": 11.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_panorama.png",
+    "at_remaining": 10.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_residential.png",
+    "at_remaining": 10.0,
+    "cx": 58.45,
+    "cy": 57.36,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_commercial.png",
+    "at_remaining": 9.7,
+    "cx": 38.0,
+    "cy": 68.0,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_fountain.png",
+    "at_remaining": 9.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_farmland.png",
+    "at_remaining": 9.1,
+    "cx": 58.86,
+    "cy": 77.0,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "compact_d9_coast.png",
+    "at_remaining": 8.8,
+    "cx": 76.0,
+    "cy": 90.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 16,
+   "2": 7,
+   "3": 4,
+   "4": 10,
+   "5": 16,
+   "6": 9,
+   "7": 14,
+   "8": 10,
+   "9": 19
+  },
+  "pack_stats": {
+   "used": 2724,
+   "cats": {
+    "commerce": 268,
+    "residence": 2128,
+    "production": 288,
+    "public": 40
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 87
+  }
+ },
+ "beautify": {
+  "summary": {
+   "final_funds": 1061.99,
+   "final_pop": 452,
+   "n_place": 174,
+   "n_road": 31,
+   "n_decor": 127,
+   "actions_items": 205,
+   "left_primary": 15,
+   "left_decor": 23,
+   "total_wait": 1051,
+   "max_wait": 67,
+   "waits_gt15": 21
+  },
+  "min_at": {
+   "1": 13.2,
+   "2": 10.2,
+   "3": 9.2,
+   "4": 11.2,
+   "5": 24.2,
+   "6": 10.2,
+   "7": 7.2,
+   "8": 7.2,
+   "9": 11.2
+  },
+  "shots": [
+   {
+    "day": 1,
+    "file": "beautify_d1_panorama.png",
+    "at_remaining": 12.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day1 panorama"
+   },
+   {
+    "day": 3,
+    "file": "beautify_d3_panorama.png",
+    "at_remaining": 8.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day3 panorama"
+   },
+   {
+    "day": 5,
+    "file": "beautify_d5_panorama.png",
+    "at_remaining": 23.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day5 panorama"
+   },
+   {
+    "day": 7,
+    "file": "beautify_d7_panorama.png",
+    "at_remaining": 6.2,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day7 panorama"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_panorama.png",
+    "at_remaining": 10.6,
+    "cx": 50.0,
+    "cy": 65.0,
+    "ortho": 12.0,
+    "label": "day9 panorama"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_residential.png",
+    "at_remaining": 10.0,
+    "cx": 56.8,
+    "cy": 48.9,
+    "ortho": 3.8,
+    "label": "day9 residential"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_commercial.png",
+    "at_remaining": 9.7,
+    "cx": 4.67,
+    "cy": 53.67,
+    "ortho": 3.8,
+    "label": "day9 commercial"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_fountain.png",
+    "at_remaining": 9.4,
+    "cx": 31.0,
+    "cy": 56.0,
+    "ortho": 3.2,
+    "label": "day9 fountain"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_farmland.png",
+    "at_remaining": 9.1,
+    "cx": 58.14,
+    "cy": 77.0,
+    "ortho": 4.0,
+    "label": "day9 farmland"
+   },
+   {
+    "day": 9,
+    "file": "beautify_d9_coast.png",
+    "at_remaining": 8.8,
+    "cx": 76.0,
+    "cy": 94.0,
+    "ortho": 4.0,
+    "label": "day9 coast"
+   }
+  ],
+  "stop": {
+   "type": "day_end",
+   "day": 9,
+   "save_remaining": 0.5
+  },
+  "min_cash": 6.0,
+  "actions_per_day": {
+   "1": 27,
+   "2": 6,
+   "3": 9,
+   "4": 15,
+   "5": 22,
+   "6": 25,
+   "7": 27,
+   "8": 31,
+   "9": 43
+  },
+  "pack_stats": {
+   "used": 2176,
+   "cats": {
+    "commerce": 264,
+    "residence": 1272,
+    "production": 244,
+    "public": 40,
+    "scenery": 356
+   },
+   "road_cells": 1036,
+   "roads": 259,
+   "buildings": 206
+  }
+ }
+}

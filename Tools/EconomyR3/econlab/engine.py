@@ -555,18 +555,7 @@ class Sim:
                 if v >= 0:
                     root.add(i)
         elif self.fountain is not None:
-            f = self.fountain
-            seeds = []
-            for xx in range(f.x, f.x + f.w):
-                if f.y - 1 >= 0 and ra[(f.y - 1) * W + xx] >= 0:
-                    seeds.append((f.y - 1) * W + xx)
-                if f.y + f.h < H and ra[(f.y + f.h) * W + xx] >= 0:
-                    seeds.append((f.y + f.h) * W + xx)
-            for yy in range(f.y, f.y + f.h):
-                if f.x - 1 >= 0 and ra[yy * W + f.x - 1] >= 0:
-                    seeds.append(yy * W + f.x - 1)
-                if f.x + f.w < W and ra[yy * W + f.x + f.w] >= 0:
-                    seeds.append(yy * W + f.x + f.w)
+            seeds = self._root_seed_indices(self.fountain)
             dq = deque()
             for i in seeds:
                 if i not in root:
@@ -624,6 +613,22 @@ class Sim:
             else:
                 b.accessible = True
         self.adj_road = adj_all
+
+    def _root_seed_indices(self, f):
+        W, H = self.w, self.h
+        ra = self.road_at
+        seeds = []
+        for xx in range(f.x, f.x + f.w):
+            if f.y - 1 >= 0 and ra[(f.y - 1) * W + xx] >= 0:
+                seeds.append((f.y - 1) * W + xx)
+            if f.y + f.h < H and ra[(f.y + f.h) * W + xx] >= 0:
+                seeds.append((f.y + f.h) * W + xx)
+        for yy in range(f.y, f.y + f.h):
+            if f.x - 1 >= 0 and ra[yy * W + f.x - 1] >= 0:
+                seeds.append(yy * W + f.x - 1)
+            if f.x + f.w < W and ra[yy * W + f.x + f.w] >= 0:
+                seeds.append(yy * W + f.x + f.w)
+        return seeds
 
     def _road_adj_live(self, b):
         """实时判断建筑是否与喷泉连通道路相邻（避免仅依赖缓存的 adj_road）。"""

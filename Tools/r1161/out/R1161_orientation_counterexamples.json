@@ -1,0 +1,143 @@
+{
+ "total": 17,
+ "passed": 17,
+ "failed": 0,
+ "cases": [
+  {
+   "name": "01 aligned_baseline",
+   "expected": "aligned",
+   "got": "aligned",
+   "ok": true
+  },
+  {
+   "name": "02 aligned_within_threshold_2deg",
+   "expected": "aligned",
+   "got": "aligned",
+   "ok": true
+  },
+  {
+   "name": "03 misaligned_5deg_was_occluded",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  },
+  {
+   "name": "04 misaligned_negative_4deg",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  },
+  {
+   "name": "05 fully_occluded_with_annotation",
+   "expected": "occluded",
+   "got": "occluded",
+   "ok": true
+  },
+  {
+   "name": "06 no_evidence_no_occlusion_note",
+   "expected": "insufficient_evidence",
+   "got": "insufficient_evidence",
+   "ok": true
+  },
+  {
+   "name": "07 low_coverage_short_segment_insufficient",
+   "expected": "insufficient_evidence",
+   "got": "insufficient_evidence",
+   "ok": true
+  },
+  {
+   "name": "08 threshold_boundary_2p9_aligned",
+   "expected": "aligned",
+   "got": "aligned",
+   "ok": true
+  },
+  {
+   "name": "09 threshold_boundary_3p1_misaligned",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  },
+  {
+   "name": "10 occluder_line_not_used_as_evidence",
+   "expected": "occluded",
+   "got": "occluded",
+   "ok": true
+  },
+  {
+   "name": "11 vertical_upright",
+   "expected": "aligned",
+   "got": "aligned",
+   "ok": true
+  },
+  {
+   "name": "12 vertical_tilted",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  },
+  {
+   "name": "13 organic_cylinder_not_applicable",
+   "expected": "not_applicable",
+   "got": "not_applicable",
+   "ok": true
+  },
+  {
+   "name": "14 legacy_misaligned_is_occluded",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  },
+  {
+   "name": "15 legacy_aligned_occluder_is_occluded",
+   "expected": "occluded",
+   "got": "occluded",
+   "ok": true
+  },
+  {
+   "name": "16 partial_occlusion_reliable_visible_part",
+   "expected": "aligned",
+   "got": "aligned",
+   "ok": true
+  },
+  {
+   "name": "17 side_edge_v_misaligned",
+   "expected": "misaligned",
+   "got": "misaligned",
+   "ok": true
+  }
+ ],
+ "legacy_counterexamples": [
+  {
+   "name": "legacy_misaligned_5deg",
+   "legacy_verdict": "occluded_unclear",
+   "expect": "occluded_unclear",
+   "ok": true,
+   "angle": 5.0,
+   "n": 40
+  },
+  {
+   "name": "legacy_occluder_0deg",
+   "legacy_verdict": "aligned",
+   "expect": "aligned",
+   "ok": true,
+   "angle": 0.2,
+   "n": 40
+  },
+  {
+   "name": "legacy_low_n_0deg",
+   "legacy_verdict": "aligned",
+   "expect": "aligned",
+   "ok": true,
+   "angle": 0.1,
+   "n": 3
+  },
+  {
+   "name": "legacy_misaligned_neg_4deg",
+   "legacy_verdict": "occluded_unclear",
+   "expect": "occluded_unclear",
+   "ok": true,
+   "angle": -4.0,
+   "n": 40
+  }
+ ]
+}

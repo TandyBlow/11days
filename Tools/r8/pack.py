@@ -6,13 +6,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from layout import Town, load_grid, load_defs, INTERIOR, FX, FY, FW, FH  # noqa: E402
+from layout import Town, load_grid, load_defs, INTERIOR, PLAZA_CELLS  # noqa: E402
 
-ROAD_ROWS = [15, 20, 25, 30, 35, 40, 45]
-ROAD_COLS = [4, 12, 22, 32]
-PLAZA_CX, PLAZA_CY = 15.5, 27.75
+ROAD_ROWS = [15, 22, 35, 40, 45]
+ROAD_COLS = [4, 9, 22, 32]
+PLAZA_CX, PLAZA_CY = 31.0, 56.0
 NEED_ROAD = ("residence", "commerce")
-PLAZA_CELLS = set((x, y) for x in range(FX - 1, FX + FW + 1) for y in range(FY - 1, FY + FH + 1))
 CORE_D = 13.0
 MID_D = 17.5
 RECIPES = {
@@ -78,6 +77,72 @@ STRATEGIES = {
                   ("r61_waterlily_pond", 1), ("r61_octagon_gazebo", 1), ("r61_stone_well", 1),
                   ("r61_pot_plants", 8), ("r61_fence_white", 10), ("r61_sunflower_bed", 4),
                   ("r61_lemon_pot", 4), ("r61_birdbath", 2), ("r61_koi_pool", 1), ("r61_windmill", 1)],
+    },
+    "residence": {
+        "fishery": 2,
+        "queues": {
+            "production": [("orchard", 2), ("ranch", 1), ("farm", 6)],
+            "shop_core": [("bakery", 2), ("grocery", 4), ("fish_shop", 2), ("stall", 2)],
+            "shop_mid": [("cafe", 1), ("flower_shop", 1)],
+            "res_early": [("garden_cabin", 18), ("stone_house", 10), ("harbor_hut", 6)],
+            "res_big": [("courtyard_house", 22), ("villa", 4), ("row_house", 10)],
+            "public_big": [("market", 1), ("clinic", 1)],
+            "public_small": [("clock_tower", 1), ("lookout", 1)],
+            "well": [("well", 2)],
+        },
+        "decor": [("big_tree", 10), ("flowerbed", 8), ("bench", 6), ("lamp", 6), ("r61_pot_plants", 6),
+                  ("r61_hydrangea_bush", 6), ("r61_fence_white", 6)],
+    },
+    "agriculture": {
+        "fishery": 6,
+        "queues": {
+            "production": [("orchard", 8), ("ranch", 6), ("farm", 24)],
+            "shop_core": [("bakery", 3), ("grocery", 6), ("fish_shop", 4), ("stall", 4)],
+            "shop_mid": [("cafe", 2), ("coastal_restaurant", 1), ("flower_shop", 2)],
+            "res_early": [("garden_cabin", 6), ("harbor_hut", 4), ("stone_house", 4)],
+            "res_big": [("row_house", 4), ("courtyard_house", 6)],
+            "public_big": [("market", 1), ("clinic", 1)],
+            "public_small": [("clock_tower", 1), ("lookout", 1)],
+            "well": [("well", 4)],
+        },
+        "decor": [("big_tree", 8), ("flowerbed", 6), ("bench", 4), ("lamp", 6), ("r61_fence_white", 12),
+                  ("r61_hydrangea_bush", 6), ("r61_lavender_field", 2), ("r61_sunflower_bed", 2),
+                  ("r61_stone_well", 1), ("r61_windmill", 1)],
+    },
+    "compact": {
+        "fishery": 3,
+        "queues": {
+            "production": [("orchard", 2), ("ranch", 1), ("farm", 6)],
+            "shop_core": [("bakery", 3), ("grocery", 8), ("fish_shop", 4), ("stall", 4)],
+            "shop_mid": [("cafe", 3), ("coastal_restaurant", 1), ("flower_shop", 3), ("pottery_shop", 1)],
+            "res_early": [("harbor_hut", 6), ("garden_cabin", 8), ("stone_house", 10)],
+            "res_big": [("row_house", 14), ("courtyard_house", 16), ("apartment", 2), ("villa", 1)],
+            "public_big": [("market", 1), ("clinic", 1)],
+            "public_small": [("clock_tower", 1), ("lookout", 1)],
+            "well": [("well", 2)],
+        },
+        "decor": [],
+    },
+    "beautify": {
+        "fishery": 1,
+        "queues": {
+            "production": [("orchard", 3), ("ranch", 1), ("farm", 4)],
+            "shop_core": [("bakery", 1), ("grocery", 3), ("fish_shop", 1), ("stall", 2)],
+            "shop_mid": [("cafe", 2), ("flower_shop", 3), ("pottery_shop", 1)],
+            "res_early": [("garden_cabin", 8), ("stone_house", 3), ("harbor_hut", 2)],
+            "res_big": [("villa", 4), ("courtyard_house", 8), ("row_house", 3)],
+            "public_big": [("market", 1), ("clinic", 1)],
+            "public_small": [("clock_tower", 1), ("lookout", 1)],
+            "well": [("well", 2)],
+        },
+        "decor": [("big_tree", 14), ("flowerbed", 16), ("bench", 12), ("lamp", 12), ("r61_hydrangea_bush", 14),
+                  ("r61_lavender_field", 4), ("r61_rose_arch", 6), ("r61_wisteria_trellis", 2),
+                  ("r61_garden_rocker", 2), ("r61_wooden_swing", 2), ("r61_picnic_mat", 6),
+                  ("r61_waterlily_pond", 1), ("r61_octagon_gazebo", 1), ("r61_stone_well", 1),
+                  ("r61_pot_plants", 12), ("r61_fence_white", 12), ("r61_sunflower_bed", 4),
+                  ("r61_lemon_pot", 4), ("r61_birdbath", 2), ("r61_koi_pool", 1), ("r61_windmill", 1),
+                  ("r61_street_lamp", 8), ("r61_cafe_table", 6), ("r61_notice_board", 1),
+                  ("r61_bike_rack", 2), ("r61_red_mailbox", 2), ("r61_wood_signpost", 2)],
     },
 }
 

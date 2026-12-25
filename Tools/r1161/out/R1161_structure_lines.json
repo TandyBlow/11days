@@ -1,0 +1,10508 @@
+{
+ "A_r59_color_terrace_o0": {
+  "uid": "A_r59_color_terrace_o0",
+  "id": "r59_color_terrace",
+  "batch": "A",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_color_terrace_o0.png",
+  "body": [
+   0.8,
+   2.85,
+   5.55,
+   5.4
+  ],
+  "basis": "三户门廊/墙脚线目视标注（前院花坛/水池占 v<2.85）；后墙被屋顶遮挡，按进深 2.55 格估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.8,
+      2.85
+     ],
+     [
+      5.55,
+      2.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 0.04480684962577637,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 43,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.045,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=43",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.045
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.8,
+      2.85
+     ],
+     [
+      0.8,
+      5.4
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -6.363,
+      "length": 782.3,
+      "coverage": 1.0,
+      "n": 18,
+      "line_uv": [
+       [
+        1.942,
+        2.977
+       ],
+       [
+        1.661,
+        5.496
+       ]
+      ],
+      "line_px": [
+       [
+        526.8,
+        976.1
+       ],
+       [
+        328.9,
+        896.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.788,
+      "length": 387.9,
+      "coverage": 0.735,
+      "n": 9,
+      "line_uv": [
+       [
+        0.841,
+        2.852
+       ],
+       [
+        0.717,
+        5.396
+       ]
+      ],
+      "line_px": [
+       [
+        457.8,
+        1019.4
+       ],
+       [
+        269.2,
+        933.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -3.0611287996641803,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 31,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -2.925,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-6.36",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.841,
+      2.852
+     ],
+     [
+      0.717,
+      5.396
+     ]
+    ],
+    "line_px": [
+     [
+      457.8,
+      1019.4
+     ],
+     [
+      269.2,
+      933.9
+     ]
+    ],
+    "error_deg": -2.925
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 三户门廊/墙脚线目视标注（前院花坛/水池占 v<2.85）；后墙被屋顶遮挡，按进深 2.55 格估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.12,
+   "length_px": 9088.5,
+   "n": 174,
+   "evidence": "near-vertical LSD n=174 L=9088px weighted-median |dev|=0.12"
+  },
+  "verdict": "aligned"
+ },
+ "A_r59_color_terrace_o1": {
+  "uid": "A_r59_color_terrace_o1",
+  "id": "r59_color_terrace",
+  "batch": "A",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_color_terrace_o1.png",
+  "body": [
+   2.85,
+   0.8,
+   5.4,
+   5.55
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）；同 o0 依据",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.85,
+      0.8
+     ],
+     [
+      5.4,
+      0.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 6.373,
+      "length": 783.8,
+      "coverage": 1.0,
+      "n": 18,
+      "line_uv": [
+       [
+        2.84,
+        0.889
+       ],
+       [
+        5.359,
+        1.17
+       ]
+      ],
+      "line_px": [
+       [
+        738.0,
+        1018.2
+       ],
+       [
+        896.1,
+        919.2
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.789,
+      "length": 387.9,
+      "coverage": 0.254,
+      "n": 9,
+      "line_uv": [
+       [
+        2.852,
+        0.849
+       ],
+       [
+        5.396,
+        0.725
+       ]
+      ],
+      "line_px": [
+       [
+        741.6,
+        1019.1
+       ],
+       [
+        930.3,
+        933.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -2.8911719747331883,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 32,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -2.84,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+6.37",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.852,
+      0.849
+     ],
+     [
+      5.396,
+      0.725
+     ]
+    ],
+    "line_px": [
+     [
+      741.6,
+      1019.1
+     ],
+     [
+      930.3,
+      933.6
+     ]
+    ],
+    "error_deg": -2.84
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.85,
+      0.8
+     ],
+     [
+      2.85,
+      5.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -8.718,
+      "length": 100.9,
+      "coverage": 0.185,
+      "n": 4,
+      "line_uv": [
+       [
+        3.024,
+        2.534
+       ],
+       [
+        2.716,
+        4.542
+       ]
+      ],
+      "line_px": [
+       [
+        634.7,
+        953.5
+       ],
+       [
+        470.8,
+        893.4
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.03338431284237104,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 48,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=-8.72, gradient=+0.03",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.13,
+   "length_px": 9082.1,
+   "n": 173,
+   "evidence": "near-vertical LSD n=173 L=9082px weighted-median |dev|=0.13"
+  },
+  "verdict": "needs_art_review"
+ },
+ "A_r59_flower_vine_cabin_o0": {
+  "uid": "A_r59_flower_vine_cabin_o0",
+  "id": "r59_flower_vine_cabin",
+  "batch": "A",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_flower_vine_cabin_o0.png",
+  "body": [
+   1.6,
+   1.65,
+   5.25,
+   5.0
+  ],
+  "basis": "门廊台基/墙脚目视标注；后侧被花架遮挡，按左墙基线延长估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.6,
+      1.65
+     ],
+     [
+      5.25,
+      1.65
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 2.571433433296257,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 34,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 2.571,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=34",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 2.571
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.6,
+      1.65
+     ],
+     [
+      1.6,
+      5.0
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 11.317,
+      "length": 424.5,
+      "coverage": 0.359,
+      "n": 8,
+      "line_uv": [
+       [
+        2.828,
+        1.404
+       ],
+       [
+        3.059,
+        2.56
+       ]
+      ],
+      "line_px": [
+       [
+        700.7,
+        1000.4
+       ],
+       [
+        635.3,
+        951.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -1.825,
+      "length": 384.2,
+      "coverage": 0.34,
+      "n": 9,
+      "line_uv": [
+       [
+        1.654,
+        1.652
+       ],
+       [
+        1.566,
+        4.411
+       ]
+      ],
+      "line_px": [
+       [
+        600.1,
+        1033.1
+       ],
+       [
+        398.8,
+        938.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.18353426694298292,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 36,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -1.004,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+11.32",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.654,
+      1.652
+     ],
+     [
+      1.566,
+      4.411
+     ]
+    ],
+    "line_px": [
+     [
+      600.1,
+      1033.1
+     ],
+     [
+      398.8,
+      938.7
+     ]
+    ],
+    "error_deg": -1.004
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 门廊台基/墙脚目视标注；后侧被花架遮挡，按左墙基线延长估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.27,
+   "length_px": 6198.4,
+   "n": 148,
+   "evidence": "near-vertical LSD n=148 L=6198px weighted-median |dev|=0.27"
+  },
+  "verdict": "aligned"
+ },
+ "A_r59_flower_vine_cabin_o1": {
+  "uid": "A_r59_flower_vine_cabin_o1",
+  "id": "r59_flower_vine_cabin",
+  "batch": "A",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_flower_vine_cabin_o1.png",
+  "body": [
+   1.65,
+   1.6,
+   5.0,
+   5.25
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）；同 o0 依据",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.65,
+      1.6
+     ],
+     [
+      5.0,
+      1.6
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -11.197,
+      "length": 488.6,
+      "coverage": 0.355,
+      "n": 10,
+      "line_uv": [
+       [
+        2.044,
+        3.589
+       ],
+       [
+        3.188,
+        3.363
+       ]
+      ],
+      "line_px": [
+       [
+        490.7,
+        950.9
+       ],
+       [
+        587.6,
+        918.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.857,
+      "length": 297.2,
+      "coverage": 0.357,
+      "n": 10,
+      "line_uv": [
+       [
+        1.649,
+        1.618
+       ],
+       [
+        4.38,
+        1.707
+       ]
+      ],
+      "line_px": [
+       [
+        602.2,
+        1034.5
+       ],
+       [
+        789.1,
+        934.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.13851810977831866,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 37,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.859,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-11.20",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.649,
+      1.618
+     ],
+     [
+      4.38,
+      1.707
+     ]
+    ],
+    "line_px": [
+     [
+      602.2,
+      1034.5
+     ],
+     [
+      789.1,
+      934.8
+     ]
+    ],
+    "error_deg": 0.859
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.65,
+      1.6
+     ],
+     [
+      1.65,
+      5.25
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": 0.145,
+      "length": 87.8,
+      "coverage": 0.174,
+      "n": 3,
+      "line_uv": [
+       [
+        1.388,
+        3.67
+       ],
+       [
+        1.392,
+        5.251
+       ]
+      ],
+      "line_px": [
+       [
+        438.6,
+        971.2
+       ],
+       [
+        327.2,
+        915.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.09483668472744078,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 27,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.025,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=0.24",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.388,
+      3.67
+     ],
+     [
+      1.392,
+      5.251
+     ]
+    ],
+    "line_px": [
+     [
+      438.6,
+      971.2
+     ],
+     [
+      327.2,
+      915.1
+     ]
+    ],
+    "error_deg": 0.025
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.26,
+   "length_px": 6189.1,
+   "n": 146,
+   "evidence": "near-vertical LSD n=146 L=6189px weighted-median |dev|=0.26"
+  },
+  "verdict": "aligned"
+ },
+ "A_r59_white_stone_cottage_o0": {
+  "uid": "A_r59_white_stone_cottage_o0",
+  "id": "r59_white_stone_cottage",
+  "batch": "A",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_white_stone_cottage_o0.png",
+  "body": [
+   1.0,
+   2.0,
+   3.5,
+   4.6
+  ],
+  "basis": "前墙/左墙墙脚目视标注（前院围栏/花坛占 v≈1.1..2.0）；后墙被屋面遮挡，按左墙基线延长估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      3.5,
+      2.0
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 0.21116341594258187,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 20,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.211,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=20",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.211
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.0,
+      2.0
+     ],
+     [
+      1.0,
+      4.6
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 7.99,
+      "length": 95.0,
+      "coverage": 0.212,
+      "n": 3,
+      "line_uv": [
+       [
+        1.389,
+        2.619
+       ],
+       [
+        1.465,
+        3.16
+       ]
+      ],
+      "line_px": [
+       [
+        513.1,
+        1008.3
+       ],
+       [
+        480.2,
+        986.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -4.82,
+      "length": 174.8,
+      "coverage": 0.133,
+      "n": 6,
+      "line_uv": [
+       [
+        1.115,
+        2.01
+       ],
+       [
+        0.927,
+        4.238
+       ]
+      ],
+      "line_px": [
+       [
+        536.8,
+        1039.5
+       ],
+       [
+        365.9,
+        967.4
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.5089276967288942,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+7.99, lsd_tls=-4.82, gradient=+0.51",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 前墙/左墙墙脚目视标注（前院围栏/花坛占 v≈1.1..2.0）；后墙被屋面遮挡，按左墙基线延长估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.35,
+   "length_px": 1629.2,
+   "n": 46,
+   "evidence": "near-vertical LSD n=46 L=1629px weighted-median |dev|=0.35"
+  },
+  "verdict": "needs_art_review"
+ },
+ "A_r59_white_stone_cottage_o1": {
+  "uid": "A_r59_white_stone_cottage_o1",
+  "id": "r59_white_stone_cottage",
+  "batch": "A",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\r59_white_stone_cottage_o1.png",
+  "body": [
+   2.0,
+   1.0,
+   4.6,
+   3.5
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换，6×4 镜像地面）；同 o0 依据",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.0,
+      1.0
+     ],
+     [
+      4.6,
+      1.0
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -7.91,
+      "length": 245.2,
+      "coverage": 0.457,
+      "n": 7,
+      "line_uv": [
+       [
+        2.18,
+        2.299
+       ],
+       [
+        3.976,
+        2.05
+       ]
+      ],
+      "line_px": [
+       [
+        591.6,
+        991.6
+       ],
+       [
+        736.2,
+        937.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -8.437,
+      "length": 266.5,
+      "coverage": 0.305,
+      "n": 8,
+      "line_uv": [
+       [
+        2.01,
+        1.068
+       ],
+       [
+        4.197,
+        0.743
+       ]
+      ],
+      "line_px": [
+       [
+        666.6,
+        1041.2
+       ],
+       [
+        844.2,
+        975.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 3.0433261137035976,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -8.174,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+3.04",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.18,
+      2.299
+     ],
+     [
+      3.976,
+      2.05
+     ]
+    ],
+    "line_px": [
+     [
+      591.6,
+      991.6
+     ],
+     [
+      736.2,
+      937.0
+     ]
+    ],
+    "error_deg": -8.174
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.0,
+      1.0
+     ],
+     [
+      2.0,
+      3.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -0.42050643086480816,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 23,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.421,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=23",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -0.421
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.35,
+   "length_px": 1629.2,
+   "n": 46,
+   "evidence": "near-vertical LSD n=46 L=1629px weighted-median |dev|=0.35"
+  },
+  "verdict": "misaligned"
+ },
+ "A_row_house_o0": {
+  "uid": "A_row_house_o0",
+  "id": "row_house",
+  "batch": "A",
+  "logical": [
+   8,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\row_house.png",
+  "body": [
+   1.2,
+   1.15,
+   7.1,
+   3.2
+  ],
+  "basis": "前墙石基与左山墙墙脚目视标注；后墙被屋顶遮挡，按进深 2.0 格估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.2,
+      1.15
+     ],
+     [
+      7.1,
+      1.15
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -12.488,
+      "length": 448.3,
+      "coverage": 0.378,
+      "n": 7,
+      "line_uv": [
+       [
+        1.771,
+        2.608
+       ],
+       [
+        4.068,
+        2.099
+       ]
+      ],
+      "line_px": [
+       [
+        540.8,
+        995.2
+       ],
+       [
+        739.2,
+        932.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.128,
+      "length": 912.0,
+      "coverage": 0.369,
+      "n": 26,
+      "line_uv": [
+       [
+        1.2,
+        1.133
+       ],
+       [
+        7.1,
+        1.146
+       ]
+      ],
+      "line_px": [
+       [
+        604.8,
+        1067.5
+       ],
+       [
+        1021.0,
+        858.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.0601543328785429,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 61,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.094,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-12.49",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.2,
+      1.133
+     ],
+     [
+      7.1,
+      1.146
+     ]
+    ],
+    "line_px": [
+     [
+      604.8,
+      1067.5
+     ],
+     [
+      1021.0,
+      858.5
+     ]
+    ],
+    "error_deg": 0.094
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.2,
+      1.15
+     ],
+     [
+      1.2,
+      3.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 4.359,
+      "length": 386.3,
+      "coverage": 0.439,
+      "n": 8,
+      "line_uv": [
+       [
+        2.128,
+        2.229
+       ],
+       [
+        2.196,
+        3.124
+       ]
+      ],
+      "line_px": [
+       [
+        592.9,
+        996.0
+       ],
+       [
+        534.4,
+        961.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -1.767,
+      "length": 808.8,
+      "coverage": 0.976,
+      "n": 25,
+      "line_uv": [
+       [
+        1.234,
+        1.151
+       ],
+       [
+        1.171,
+        3.199
+       ]
+      ],
+      "line_px": [
+       [
+        605.9,
+        1065.7
+       ],
+       [
+        456.6,
+        995.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -6.983804204508021,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+4.36, lsd_tls=-1.77, gradient=-6.98",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 前墙石基与左山墙墙脚目视标注；后墙被屋顶遮挡，按进深 2.0 格估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.16,
+   "length_px": 3755.8,
+   "n": 99,
+   "evidence": "near-vertical LSD n=99 L=3756px weighted-median |dev|=0.16"
+  },
+  "verdict": "needs_art_review"
+ },
+ "A_stone_house_o0": {
+  "uid": "A_stone_house_o0",
+  "id": "stone_house",
+  "batch": "A",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-A_住宅重绘_20261225\\stone_house.png",
+  "body": [
+   1.35,
+   2.05,
+   3.75,
+   5.2
+  ],
+  "basis": "前墙/左墙墙脚与花园台基目视标注（0.5 格网格图与 uv 反投影复核）；后墙被遮挡，按侧墙基线与进深对称估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.35,
+      2.05
+     ],
+     [
+      3.75,
+      2.05
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 0.033295039584673405,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 18,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.033,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=18",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.033
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.35,
+      2.05
+     ],
+     [
+      1.35,
+      5.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 8.94,
+      "length": 129.8,
+      "coverage": 0.211,
+      "n": 4,
+      "line_uv": [
+       [
+        1.944,
+        4.231
+       ],
+       [
+        2.046,
+        4.879
+       ]
+      ],
+      "line_px": [
+       [
+        438.2,
+        931.7
+       ],
+       [
+        399.6,
+        905.2
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 5.688,
+      "length": 153.1,
+      "coverage": 0.21,
+      "n": 4,
+      "line_uv": [
+       [
+        1.195,
+        3.026
+       ],
+       [
+        1.39,
+        4.983
+       ]
+      ],
+      "line_px": [
+       [
+        470.5,
+        1000.8
+       ],
+       [
+        345.9,
+        924.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.3736186544606515,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 40,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+8.94, lsd_tls=+5.69, gradient=-0.37",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 前墙/左墙墙脚与花园台基目视标注（0.5 格网格图与 uv 反投影复核）；后墙被遮挡，按侧墙基线与进深对称估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.21,
+   "length_px": 3277.6,
+   "n": 90,
+   "evidence": "near-vertical LSD n=90 L=3278px weighted-median |dev|=0.21"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_r60_seafood_restaurant_o0": {
+  "uid": "B_r60_seafood_restaurant_o0",
+  "id": "r60_seafood_restaurant",
+  "batch": "B",
+  "logical": [
+   8,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_seafood_restaurant_o0.png",
+  "body": [
+   1.6,
+   2.85,
+   6.1,
+   5.2
+  ],
+  "basis": "餐馆墙脚与前院围栏/露台目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.6,
+      2.85
+     ],
+     [
+      6.1,
+      2.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": 0.332,
+      "length": 281.3,
+      "coverage": 0.162,
+      "n": 11,
+      "line_uv": [
+       [
+        1.6,
+        2.872
+       ],
+       [
+        5.736,
+        2.896
+       ]
+      ],
+      "line_px": [
+       [
+        510.0,
+        991.9
+       ],
+       [
+        800.8,
+        844.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.4497859037228498,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 34,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.559,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=1.78",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.6,
+      2.872
+     ],
+     [
+      5.736,
+      2.896
+     ]
+    ],
+    "line_px": [
+     [
+      510.0,
+      991.9
+     ],
+     [
+      800.8,
+      844.8
+     ]
+    ],
+    "error_deg": -0.559
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.6,
+      2.85
+     ],
+     [
+      1.6,
+      5.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 3.056,
+      "length": 88.1,
+      "coverage": 0.471,
+      "n": 4,
+      "line_uv": [
+       [
+        3.215,
+        2.991
+       ],
+       [
+        3.285,
+        4.297
+       ]
+      ],
+      "line_px": [
+       [
+        615.9,
+        930.6
+       ],
+       [
+        528.4,
+        881.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.136,
+      "length": 185.0,
+      "coverage": 0.386,
+      "n": 9,
+      "line_uv": [
+       [
+        1.647,
+        3.033
+       ],
+       [
+        1.652,
+        5.2
+       ]
+      ],
+      "line_px": [
+       [
+        502.0,
+        984.5
+       ],
+       [
+        349.2,
+        907.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.6008624493168918,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 28,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.264,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (gradient+lsd_angle_vote+lsd_tls) vs outlier ",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 1.264
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 餐馆墙脚与前院围栏/露台目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.43,
+   "length_px": 7947.7,
+   "n": 212,
+   "evidence": "near-vertical LSD n=212 L=7948px weighted-median |dev|=0.43"
+  },
+  "verdict": "aligned"
+ },
+ "B_r60_seafood_restaurant_o1": {
+  "uid": "B_r60_seafood_restaurant_o1",
+  "id": "r60_seafood_restaurant",
+  "batch": "B",
+  "logical": [
+   8,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_seafood_restaurant_o1.png",
+  "body": [
+   4.2,
+   2.8,
+   6.9,
+   5.1
+  ],
+  "basis": "换朝向重新定位版：右后餐馆墙脚与前院围栏目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      4.2,
+      2.8
+     ],
+     [
+      6.9,
+      2.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -8.108,
+      "length": 89.9,
+      "coverage": 0.19,
+      "n": 4,
+      "line_uv": [
+       [
+        6.131,
+        2.913
+       ],
+       [
+        6.87,
+        2.808
+       ]
+      ],
+      "line_px": [
+       [
+        827.5,
+        830.3
+       ],
+       [
+        887.2,
+        807.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.6425722599561685,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 22,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=-8.11, gradient=+2.64",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      4.2,
+      2.8
+     ],
+     [
+      4.2,
+      5.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 5.8447385976720065,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 20,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 5.845,
+    "confidence": "low",
+    "verdict": "misaligned",
+    "evidence": "gradient single-source L=0px n=20",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 5.845
+   },
+   "right": {
+    "edge": "right",
+    "family": "v",
+    "hint": [
+     [
+      6.9,
+      2.8
+     ],
+     [
+      6.9,
+      5.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -1.6316782079008663,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 16,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -1.632,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=16",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -1.632
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 换朝向重新定位版：右后餐馆墙脚与前院围栏目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.37,
+   "length_px": 8141.3,
+   "n": 216,
+   "evidence": "near-vertical LSD n=216 L=8141px weighted-median |dev|=0.37"
+  },
+  "verdict": "misaligned"
+ },
+ "B_coastal_restaurant_o0": {
+  "uid": "B_coastal_restaurant_o0",
+  "id": "coastal_restaurant",
+  "batch": "B",
+  "logical": [
+   8,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/Sprite_Commercial_06_01.png",
+  "body": [
+   1.55,
+   3.3,
+   6.4,
+   5.2
+  ],
+  "basis": "餐馆墙脚与前院围栏/露台目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.55,
+      3.3
+     ],
+     [
+      6.4,
+      3.3
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -4.646,
+      "length": 261.4,
+      "coverage": 0.39,
+      "n": 10,
+      "line_uv": [
+       [
+        3.537,
+        7.023
+       ],
+       [
+        6.682,
+        6.768
+       ]
+      ],
+      "line_px": [
+       [
+        353.5,
+        776.6
+       ],
+       [
+        593.9,
+        674.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.301,
+      "length": 282.6,
+      "coverage": 0.152,
+      "n": 11,
+      "line_uv": [
+       [
+        1.553,
+        3.385
+       ],
+       [
+        6.396,
+        3.191
+       ]
+      ],
+      "line_px": [
+       [
+        470.5,
+        975.4
+       ],
+       [
+        826.6,
+        811.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.3117041732579216,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 35,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -3.474,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+0.31",
+    "occlusion": "",
+    "line_uv": [
+     [
+      3.537,
+      7.023
+     ],
+     [
+      6.682,
+      6.768
+     ]
+    ],
+    "line_px": [
+     [
+      353.5,
+      776.6
+     ],
+     [
+      593.9,
+      674.5
+     ]
+    ],
+    "error_deg": -3.474
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.55,
+      3.3
+     ],
+     [
+      1.55,
+      5.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 2.582,
+      "length": 150.7,
+      "coverage": 0.457,
+      "n": 6,
+      "line_uv": [
+       [
+        3.193,
+        3.226
+       ],
+       [
+        3.248,
+        4.439
+       ]
+      ],
+      "line_px": [
+       [
+        597.7,
+        923.1
+       ],
+       [
+        515.8,
+        878.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -1.18,
+      "length": 130.4,
+      "coverage": 0.371,
+      "n": 6,
+      "line_uv": [
+       [
+        1.655,
+        3.302
+       ],
+       [
+        1.616,
+        5.201
+       ]
+      ],
+      "line_px": [
+       [
+        483.6,
+        974.7
+       ],
+       [
+        346.5,
+        909.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.20966651147673,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 22,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 2.396,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-1.18",
+    "occlusion": "",
+    "line_uv": [
+     [
+      3.193,
+      3.226
+     ],
+     [
+      3.248,
+      4.439
+     ]
+    ],
+    "line_px": [
+     [
+      597.7,
+      923.1
+     ],
+     [
+      515.8,
+      878.3
+     ]
+    ],
+    "error_deg": 2.396
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 餐馆墙脚与前院围栏/露台目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.4,
+   "length_px": 9522.3,
+   "n": 251,
+   "evidence": "near-vertical LSD n=251 L=9522px weighted-median |dev|=0.40"
+  },
+  "verdict": "misaligned"
+ },
+ "B_r60_instrument_shop_o0": {
+  "uid": "B_r60_instrument_shop_o0",
+  "id": "r60_instrument_shop",
+  "batch": "B",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_instrument_shop_o0.png",
+  "body": [
+   1.6,
+   1.2,
+   5.0,
+   3.85
+  ],
+  "basis": "左墙与前拱形店面墙脚目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.6,
+      1.2
+     ],
+     [
+      5.0,
+      1.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -5.446,
+      "length": 274.8,
+      "coverage": 0.533,
+      "n": 8,
+      "line_uv": [
+       [
+        2.161,
+        2.652
+       ],
+       [
+        4.297,
+        2.449
+       ]
+      ],
+      "line_px": [
+       [
+        565.3,
+        979.8
+       ],
+       [
+        730.7,
+        911.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.567,
+      "length": 546.9,
+      "coverage": 0.253,
+      "n": 17,
+      "line_uv": [
+       [
+        1.6,
+        1.154
+       ],
+       [
+        4.999,
+        1.12
+       ]
+      ],
+      "line_px": [
+       [
+        631.5,
+        1052.6
+       ],
+       [
+        874.3,
+        933.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.956697619818112,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 31,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.195,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-5.45",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.6,
+      1.154
+     ],
+     [
+      4.999,
+      1.12
+     ]
+    ],
+    "line_px": [
+     [
+      631.5,
+      1052.6
+     ],
+     [
+      874.3,
+      933.6
+     ]
+    ],
+    "error_deg": 0.195
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.6,
+      1.2
+     ],
+     [
+      1.6,
+      3.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.106,
+      "length": 340.5,
+      "coverage": 0.539,
+      "n": 11,
+      "line_uv": [
+       [
+        3.252,
+        1.684
+       ],
+       [
+        3.255,
+        3.114
+       ]
+      ],
+      "line_px": [
+       [
+        710.9,
+        975.5
+       ],
+       [
+        610.0,
+        924.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.093,
+      "length": 360.9,
+      "coverage": 0.623,
+      "n": 15,
+      "line_uv": [
+       [
+        1.601,
+        1.2
+       ],
+       [
+        1.652,
+        3.849
+       ]
+      ],
+      "line_px": [
+       [
+        628.4,
+        1051.0
+       ],
+       [
+        444.6,
+        955.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.8733406003012223,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 44,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.357,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+lsd_angle_vote+gradient) vs outlier ",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.601,
+      1.2
+     ],
+     [
+      1.652,
+      3.849
+     ]
+    ],
+    "line_px": [
+     [
+      628.4,
+      1051.0
+     ],
+     [
+      444.6,
+      955.5
+     ]
+    ],
+    "error_deg": 1.357
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙与前拱形店面墙脚目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.42,
+   "length_px": 4960.1,
+   "n": 123,
+   "evidence": "near-vertical LSD n=123 L=4960px weighted-median |dev|=0.42"
+  },
+  "verdict": "aligned"
+ },
+ "B_r60_instrument_shop_o1": {
+  "uid": "B_r60_instrument_shop_o1",
+  "id": "r60_instrument_shop",
+  "batch": "B",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_instrument_shop_o1.png",
+  "body": [
+   1.6,
+   1.1,
+   4.9,
+   3.9
+  ],
+  "basis": "换朝向重新定位版：左门墙与右琴窗墙脚目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.6,
+      1.1
+     ],
+     [
+      4.9,
+      1.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -2.849,
+      "length": 557.5,
+      "coverage": 0.462,
+      "n": 9,
+      "line_uv": [
+       [
+        3.253,
+        2.64
+       ],
+       [
+        4.776,
+        2.564
+       ]
+      ],
+      "line_px": [
+       [
+        643.4,
+        941.6
+       ],
+       [
+        756.4,
+        890.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.053,
+      "length": 535.0,
+      "coverage": 0.503,
+      "n": 12,
+      "line_uv": [
+       [
+        1.6,
+        1.095
+       ],
+       [
+        4.899,
+        1.156
+       ]
+      ],
+      "line_px": [
+       [
+        635.7,
+        1054.7
+       ],
+       [
+        864.7,
+        935.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.879527446346933,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 43,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.966,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-2.85",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.6,
+      1.095
+     ],
+     [
+      4.899,
+      1.156
+     ]
+    ],
+    "line_px": [
+     [
+      635.7,
+      1054.7
+     ],
+     [
+      864.7,
+      935.9
+     ]
+    ],
+    "error_deg": 1.966
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.6,
+      1.1
+     ],
+     [
+      1.6,
+      3.9
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 3.3,
+      "length": 292.3,
+      "coverage": 0.753,
+      "n": 12,
+      "line_uv": [
+       [
+        3.014,
+        1.018
+       ],
+       [
+        3.175,
+        3.809
+       ]
+      ],
+      "line_px": [
+       [
+        741.1,
+        1007.4
+       ],
+       [
+        555.2,
+        903.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.058,
+      "length": 263.7,
+      "coverage": 0.641,
+      "n": 10,
+      "line_uv": [
+       [
+        1.601,
+        1.1
+       ],
+       [
+        1.525,
+        3.22
+       ]
+      ],
+      "line_px": [
+       [
+        635.4,
+        1054.5
+       ],
+       [
+        480.1,
+        982.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.3848163564800753,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 36,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.837,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+3.30",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.601,
+      1.1
+     ],
+     [
+      1.525,
+      3.22
+     ]
+    ],
+    "line_px": [
+     [
+      635.4,
+      1054.5
+     ],
+     [
+      480.1,
+      982.2
+     ]
+    ],
+    "error_deg": -0.837
+   },
+   "right": {
+    "edge": "right",
+    "family": "v",
+    "hint": [
+     [
+      4.9,
+      1.1
+     ],
+     [
+      4.9,
+      3.9
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 11.267,
+      "length": 60.1,
+      "coverage": 0.177,
+      "n": 2,
+      "line_uv": [
+       [
+        8.417,
+        2.514
+       ],
+       [
+        8.512,
+        2.991
+       ]
+      ],
+      "line_px": [
+       [
+        1017.5,
+        763.5
+       ],
+       [
+        990.4,
+        743.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.0660165032590548,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 29,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+11.27, gradient=+0.07",
+    "occlusion": ""
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 换朝向重新定位版：左门墙与右琴窗墙脚目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.32,
+   "length_px": 4684.4,
+   "n": 110,
+   "evidence": "near-vertical LSD n=110 L=4684px weighted-median |dev|=0.32"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_r60_clock_shop_o0": {
+  "uid": "B_r60_clock_shop_o0",
+  "id": "r60_clock_shop",
+  "batch": "B",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_clock_shop_o0.png",
+  "body": [
+   2.2,
+   1.35,
+   5.15,
+   3.85
+  ],
+  "basis": "左墙墙脚（齿轮窗侧）与门廊台阶基线目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.2,
+      1.35
+     ],
+     [
+      5.15,
+      1.35
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -5.2341692288488755,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 23,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -5.234,
+    "confidence": "low",
+    "verdict": "misaligned",
+    "evidence": "gradient single-source L=0px n=23",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -5.234
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.2,
+      1.35
+     ],
+     [
+      2.2,
+      3.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 13.368,
+      "length": 134.2,
+      "coverage": 0.574,
+      "n": 4,
+      "line_uv": [
+       [
+        3.292,
+        1.592
+       ],
+       [
+        3.615,
+        2.949
+       ]
+      ],
+      "line_px": [
+       [
+        720.2,
+        977.3
+       ],
+       [
+        647.1,
+        917.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -6.895,
+      "length": 134.2,
+      "coverage": 0.4,
+      "n": 4,
+      "line_uv": [
+       [
+        2.152,
+        1.846
+       ],
+       [
+        1.981,
+        3.259
+       ]
+      ],
+      "line_px": [
+       [
+        621.6,
+        1008.7
+       ],
+       [
+        509.6,
+        964.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.23529454182700738,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 24,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+13.37, lsd_tls=-6.89, gradient=-0.24",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙墙脚（齿轮窗侧）与门廊台阶基线目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.31,
+   "length_px": 4093.2,
+   "n": 117,
+   "evidence": "near-vertical LSD n=117 L=4093px weighted-median |dev|=0.31"
+  },
+  "verdict": "misaligned"
+ },
+ "B_r60_clock_shop_o1": {
+  "uid": "B_r60_clock_shop_o1",
+  "id": "r60_clock_shop",
+  "batch": "B",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_clock_shop_o1.png",
+  "body": [
+   1.4,
+   1.3,
+   5.0,
+   3.8
+  ],
+  "basis": "换朝向重新定位版：左墙（钟面/门）与前齿轮窗墙脚目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.4,
+      1.3
+     ],
+     [
+      5.0,
+      1.3
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -0.268,
+      "length": 214.6,
+      "coverage": 0.127,
+      "n": 8,
+      "line_uv": [
+       [
+        1.4,
+        1.293
+       ],
+       [
+        5.0,
+        1.276
+       ]
+      ],
+      "line_px": [
+       [
+        607.6,
+        1054.8
+       ],
+       [
+        863.3,
+        928.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 1.1179699730994328,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 34,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.425,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=1.39",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.4,
+      1.293
+     ],
+     [
+      5.0,
+      1.276
+     ]
+    ],
+    "line_px": [
+     [
+      607.6,
+      1054.8
+     ],
+     [
+      863.3,
+      928.1
+     ]
+    ],
+    "error_deg": 0.425
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.4,
+      1.3
+     ],
+     [
+      1.4,
+      3.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.297,
+      "length": 182.4,
+      "coverage": 0.339,
+      "n": 7,
+      "line_uv": [
+       [
+        2.997,
+        1.308
+       ],
+       [
+        2.992,
+        2.284
+       ]
+      ],
+      "line_px": [
+       [
+        719.4,
+        997.8
+       ],
+       [
+        650.0,
+        963.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.102,
+      "length": 263.7,
+      "coverage": 0.459,
+      "n": 11,
+      "line_uv": [
+       [
+        1.506,
+        1.3
+       ],
+       [
+        1.502,
+        3.8
+       ]
+      ],
+      "line_px": [
+       [
+        614.6,
+        1050.8
+       ],
+       [
+        437.5,
+        962.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.5364421524074365,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 41,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.645,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.43",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.997,
+      1.308
+     ],
+     [
+      2.992,
+      2.284
+     ]
+    ],
+    "line_px": [
+     [
+      719.4,
+      997.8
+     ],
+     [
+      650.0,
+      963.5
+     ]
+    ],
+    "error_deg": -0.645
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 换朝向重新定位版：左墙（钟面/门）与前齿轮窗墙脚目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.34,
+   "length_px": 4351.1,
+   "n": 120,
+   "evidence": "near-vertical LSD n=120 L=4351px weighted-median |dev|=0.34"
+  },
+  "verdict": "aligned"
+ },
+ "B_r60_wine_bar_o0": {
+  "uid": "B_r60_wine_bar_o0",
+  "id": "r60_wine_bar",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_wine_bar_o0.png",
+  "body": [
+   2.0,
+   1.5,
+   5.05,
+   3.9
+  ],
+  "basis": "左墙墙脚与前墙基线目视标注（前排酒桶占 v≈1.4..1.9，墙脚在其后）；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.0,
+      1.5
+     ],
+     [
+      5.05,
+      1.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -5.822,
+      "length": 297.6,
+      "coverage": 0.51,
+      "n": 11,
+      "line_uv": [
+       [
+        2.187,
+        3.332
+       ],
+       [
+        3.902,
+        3.157
+       ]
+      ],
+      "line_px": [
+       [
+        519.0,
+        954.9
+       ],
+       [
+        652.7,
+        900.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 2.156,
+      "length": 352.7,
+      "coverage": 0.504,
+      "n": 13,
+      "line_uv": [
+       [
+        1.999,
+        1.528
+       ],
+       [
+        3.729,
+        1.593
+       ]
+      ],
+      "line_px": [
+       [
+        633.3,
+        1025.3
+       ],
+       [
+        751.1,
+        961.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.349166052565204,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 44,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-5.82, lsd_tls=+2.16, gradient=-1.35",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.0,
+      1.5
+     ],
+     [
+      2.0,
+      3.9
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.573,
+      "length": 124.8,
+      "coverage": 0.18,
+      "n": 5,
+      "line_uv": [
+       [
+        3.804,
+        1.55
+       ],
+       [
+        3.777,
+        2.532
+       ]
+      ],
+      "line_px": [
+       [
+        759.4,
+        960.7
+       ],
+       [
+        688.0,
+        926.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 6.571416597877807,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 23,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-1.57, gradient=+6.57",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙墙脚与前墙基线目视标注（前排酒桶占 v≈1.4..1.9，墙脚在其后）；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.8,
+   "length_px": 5563.0,
+   "n": 165,
+   "evidence": "near-vertical LSD n=165 L=5563px weighted-median |dev|=0.80"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_r60_wine_bar_o1": {
+  "uid": "B_r60_wine_bar_o1",
+  "id": "r60_wine_bar",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_wine_bar_o1.png",
+  "body": [
+   1.5,
+   2.0,
+   3.9,
+   5.05
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.5,
+      2.0
+     ],
+     [
+      3.9,
+      2.0
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 1.387,
+      "length": 119.0,
+      "coverage": 0.183,
+      "n": 5,
+      "line_uv": [
+       [
+        1.458,
+        3.752
+       ],
+       [
+        2.441,
+        3.775
+       ]
+      ],
+      "line_px": [
+       [
+        437.8,
+        965.8
+       ],
+       [
+        505.7,
+        930.2
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 12.855,
+      "length": 123.5,
+      "coverage": 0.132,
+      "n": 5,
+      "line_uv": [
+       [
+        1.507,
+        1.969
+       ],
+       [
+        2.442,
+        2.183
+       ]
+      ],
+      "line_px": [
+       [
+        567.3,
+        1027.1
+       ],
+       [
+        618.4,
+        986.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 6.626765027808041,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 24,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+1.39, lsd_tls=+12.86, gradient=+6.63",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.5,
+      2.0
+     ],
+     [
+      1.5,
+      5.05
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 5.981,
+      "length": 346.6,
+      "coverage": 0.476,
+      "n": 11,
+      "line_uv": [
+       [
+        2.782,
+        1.866
+       ],
+       [
+        2.962,
+        3.585
+       ]
+      ],
+      "line_px": [
+       [
+        664.8,
+        985.7
+       ],
+       [
+        555.9,
+        918.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 4.567,
+      "length": 348.3,
+      "coverage": 0.265,
+      "n": 11,
+      "line_uv": [
+       [
+        1.501,
+        2.0
+       ],
+       [
+        1.639,
+        3.728
+       ]
+      ],
+      "line_px": [
+       [
+        564.7,
+        1026.2
+       ],
+       [
+        452.3,
+        960.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.3604206223570867,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 43,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 5.274,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=-1.36",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.782,
+      1.866
+     ],
+     [
+      2.962,
+      3.585
+     ]
+    ],
+    "line_px": [
+     [
+      664.8,
+      985.7
+     ],
+     [
+      555.9,
+      918.5
+     ]
+    ],
+    "error_deg": 5.274
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.68,
+   "length_px": 5747.7,
+   "n": 170,
+   "evidence": "near-vertical LSD n=170 L=5748px weighted-median |dev|=0.68"
+  },
+  "verdict": "misaligned"
+ },
+ "B_r60_dessert_house_o0": {
+  "uid": "B_r60_dessert_house_o0",
+  "id": "r60_dessert_house",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_dessert_house_o0.png",
+  "body": [
+   0.7,
+   1.2,
+   5.25,
+   5.0
+  ],
+  "basis": "左墙与前墙墙脚目视标注；后墙被遮挡，按进深 3.8 格估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.7,
+      1.2
+     ],
+     [
+      5.25,
+      1.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.923,
+      "length": 230.8,
+      "coverage": 0.291,
+      "n": 10,
+      "line_uv": [
+       [
+        3.325,
+        2.422
+       ],
+       [
+        5.23,
+        2.453
+       ]
+      ],
+      "line_px": [
+       [
+        663.8,
+        946.8
+       ],
+       [
+        796.4,
+        878.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.65,
+      "length": 488.7,
+      "coverage": 0.609,
+      "n": 20,
+      "line_uv": [
+       [
+        0.7,
+        1.212
+       ],
+       [
+        5.249,
+        1.264
+       ]
+      ],
+      "line_px": [
+       [
+        563.8,
+        1082.4
+       ],
+       [
+        881.8,
+        919.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.757038542519434,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 53,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.443,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=2.11",
+    "occlusion": "",
+    "line_uv": [
+     [
+      3.325,
+      2.422
+     ],
+     [
+      5.23,
+      2.453
+     ]
+    ],
+    "line_px": [
+     [
+      663.8,
+      946.8
+     ],
+     [
+      796.4,
+      878.4
+     ]
+    ],
+    "error_deg": 1.443
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.7,
+      1.2
+     ],
+     [
+      0.7,
+      5.0
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.333,
+      "length": 245.0,
+      "coverage": 0.314,
+      "n": 10,
+      "line_uv": [
+       [
+        1.408,
+        1.204
+       ],
+       [
+        1.401,
+        2.398
+       ]
+      ],
+      "line_px": [
+       [
+        614.4,
+        1057.6
+       ],
+       [
+        529.5,
+        1015.7
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.705,
+      "length": 683.7,
+      "coverage": 0.513,
+      "n": 23,
+      "line_uv": [
+       [
+        0.681,
+        1.2
+       ],
+       [
+        0.728,
+        5.0
+       ]
+      ],
+      "line_px": [
+       [
+        563.3,
+        1083.5
+       ],
+       [
+        298.0,
+        947.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.22914267459908372,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 56,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.048,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.04",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.408,
+      1.204
+     ],
+     [
+      1.401,
+      2.398
+     ]
+    ],
+    "line_px": [
+     [
+      614.4,
+      1057.6
+     ],
+     [
+      529.5,
+      1015.7
+     ]
+    ],
+    "error_deg": 0.048
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙与前墙墙脚目视标注；后墙被遮挡，按进深 3.8 格估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.46,
+   "length_px": 9550.3,
+   "n": 250,
+   "evidence": "near-vertical LSD n=250 L=9550px weighted-median |dev|=0.46"
+  },
+  "verdict": "aligned"
+ },
+ "B_r60_dessert_house_o1": {
+  "uid": "B_r60_dessert_house_o1",
+  "id": "r60_dessert_house",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_dessert_house_o1.png",
+  "body": [
+   1.2,
+   0.7,
+   5.0,
+   5.25
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.2,
+      0.7
+     ],
+     [
+      5.0,
+      0.7
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.439,
+      "length": 277.9,
+      "coverage": 0.317,
+      "n": 11,
+      "line_uv": [
+       [
+        1.195,
+        1.39
+       ],
+       [
+        2.399,
+        1.399
+       ]
+      ],
+      "line_px": [
+       [
+        586.2,
+        1058.6
+       ],
+       [
+        670.7,
+        1015.7
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.865,
+      "length": 780.7,
+      "coverage": 0.729,
+      "n": 24,
+      "line_uv": [
+       [
+        1.2,
+        0.678
+       ],
+       [
+        4.999,
+        0.735
+       ]
+      ],
+      "line_px": [
+       [
+        636.9,
+        1083.6
+       ],
+       [
+        901.5,
+        947.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.06623197552138652,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 54,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.413,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.93",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.195,
+      1.39
+     ],
+     [
+      2.399,
+      1.399
+     ]
+    ],
+    "line_px": [
+     [
+      586.2,
+      1058.6
+     ],
+     [
+      670.7,
+      1015.7
+     ]
+    ],
+    "error_deg": 0.413
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.2,
+      0.7
+     ],
+     [
+      1.2,
+      5.25
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.048,
+      "length": 211.3,
+      "coverage": 0.293,
+      "n": 9,
+      "line_uv": [
+       [
+        2.602,
+        3.359
+       ],
+       [
+        2.567,
+        5.275
+       ]
+      ],
+      "line_px": [
+       [
+        546.5,
+        939.3
+       ],
+       [
+        408.5,
+        872.8
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.002,
+      "length": 463.9,
+      "coverage": 0.594,
+      "n": 19,
+      "line_uv": [
+       [
+        1.193,
+        0.7
+       ],
+       [
+        1.273,
+        5.249
+       ]
+      ],
+      "line_px": [
+       [
+        634.9,
+        1083.1
+       ],
+       [
+        318.9,
+        919.4
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.2071726503861364,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 57,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.72,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+lsd_angle_vote+gradient) vs outlier ",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.193,
+      0.7
+     ],
+     [
+      1.273,
+      5.249
+     ]
+    ],
+    "line_px": [
+     [
+      634.9,
+      1083.1
+     ],
+     [
+      318.9,
+      919.4
+     ]
+    ],
+    "error_deg": 0.72
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.43,
+   "length_px": 9435.6,
+   "n": 251,
+   "evidence": "near-vertical LSD n=251 L=9436px weighted-median |dev|=0.43"
+  },
+  "verdict": "aligned"
+ },
+ "B_r60_ice_cream_o0": {
+  "uid": "B_r60_ice_cream_o0",
+  "id": "r60_ice_cream",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_ice_cream_o0.png",
+  "body": [
+   1.15,
+   1.2,
+   4.75,
+   4.5
+  ],
+  "basis": "左墙与前墙墙脚目视标注；后墙被花藤/屋面遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.15,
+      1.2
+     ],
+     [
+      4.75,
+      1.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -10.598,
+      "length": 232.4,
+      "coverage": 0.295,
+      "n": 7,
+      "line_uv": [
+       [
+        4.077,
+        3.288
+       ],
+       [
+        5.105,
+        3.096
+       ]
+      ],
+      "line_px": [
+       [
+        655.8,
+        889.6
+       ],
+       [
+        742.1,
+        860.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.695,
+      "length": 711.9,
+      "coverage": 0.853,
+      "n": 22,
+      "line_uv": [
+       [
+        1.151,
+        1.115
+       ],
+       [
+        4.751,
+        1.158
+       ]
+      ],
+      "line_px": [
+       [
+        602.6,
+        1069.9
+       ],
+       [
+        854.0,
+        941.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.289567973467706,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 39,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-10.60, lsd_tls=+0.69, gradient=-4.29",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.15,
+      1.2
+     ],
+     [
+      1.15,
+      4.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.817,
+      "length": 260.5,
+      "coverage": 0.243,
+      "n": 11,
+      "line_uv": [
+       [
+        2.176,
+        1.233
+       ],
+       [
+        2.145,
+        2.2
+       ]
+      ],
+      "line_px": [
+       [
+        666.7,
+        1029.5
+       ],
+       [
+        596.1,
+        996.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 3.329,
+      "length": 247.2,
+      "coverage": 0.174,
+      "n": 10,
+      "line_uv": [
+       [
+        1.078,
+        1.204
+       ],
+       [
+        1.146,
+        2.368
+       ]
+      ],
+      "line_px": [
+       [
+        591.1,
+        1069.3
+       ],
+       [
+        513.6,
+        1025.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 5.349294250685654,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 27,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 4.339,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-1.82",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.078,
+      1.204
+     ],
+     [
+      1.146,
+      2.368
+     ]
+    ],
+    "line_px": [
+     [
+      591.1,
+      1069.3
+     ],
+     [
+      513.6,
+      1025.8
+     ]
+    ],
+    "error_deg": 4.339
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙与前墙墙脚目视标注；后墙被花藤/屋面遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.34,
+   "length_px": 8820.0,
+   "n": 178,
+   "evidence": "near-vertical LSD n=178 L=8820px weighted-median |dev|=0.34"
+  },
+  "verdict": "misaligned"
+ },
+ "B_r60_ice_cream_o1": {
+  "uid": "B_r60_ice_cream_o1",
+  "id": "r60_ice_cream",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r60_ice_cream_o1.png",
+  "body": [
+   1.2,
+   1.15,
+   4.5,
+   4.75
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.2,
+      1.15
+     ],
+     [
+      4.5,
+      1.15
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 1.757,
+      "length": 246.4,
+      "coverage": 0.265,
+      "n": 10,
+      "line_uv": [
+       [
+        1.17,
+        2.113
+       ],
+       [
+        2.144,
+        2.143
+       ]
+      ],
+      "line_px": [
+       [
+        533.4,
+        1033.9
+       ],
+       [
+        600.1,
+        998.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.683,
+      "length": 234.2,
+      "coverage": 0.255,
+      "n": 9,
+      "line_uv": [
+       [
+        1.203,
+        1.056
+       ],
+       [
+        2.151,
+        1.084
+       ]
+      ],
+      "line_px": [
+       [
+        610.4,
+        1070.1
+       ],
+       [
+        675.5,
+        1035.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 5.1894285453877025,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 28,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.72,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+5.19",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.17,
+      2.113
+     ],
+     [
+      2.144,
+      2.143
+     ]
+    ],
+    "line_px": [
+     [
+      533.4,
+      1033.9
+     ],
+     [
+      600.1,
+      998.4
+     ]
+    ],
+    "error_deg": 1.72
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.2,
+      1.15
+     ],
+     [
+      1.2,
+      4.75
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 10.278,
+      "length": 196.8,
+      "coverage": 0.403,
+      "n": 3,
+      "line_uv": [
+       [
+        2.446,
+        0.924
+       ],
+       [
+        2.739,
+        2.542
+       ]
+      ],
+      "line_px": [
+       [
+        707.6,
+        1030.9
+       ],
+       [
+        613.9,
+        963.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.785,
+      "length": 715.6,
+      "coverage": 0.708,
+      "n": 22,
+      "line_uv": [
+       [
+        1.106,
+        1.151
+       ],
+       [
+        1.155,
+        4.751
+       ]
+      ],
+      "line_px": [
+       [
+        596.8,
+        1070.2
+       ],
+       [
+        345.8,
+        941.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -7.313177801370382,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 43,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+10.28, lsd_tls=+0.79, gradient=-7.31",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.35,
+   "length_px": 8764.6,
+   "n": 183,
+   "evidence": "near-vertical LSD n=183 L=8765px weighted-median |dev|=0.35"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_pottery_shop_o0": {
+  "uid": "B_pottery_shop_o0",
+  "id": "pottery_shop",
+  "batch": "B",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/Sprite_Commercial_05_01.png",
+  "body": [
+   0.85,
+   1.6,
+   5.1,
+   3.55
+  ],
+  "basis": "窑炉与店面墙脚目视标注（前排陶罐/展台占 v≈1.15..1.6）；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.85,
+      1.6
+     ],
+     [
+      5.1,
+      1.6
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -2.198,
+      "length": 232.0,
+      "coverage": 0.152,
+      "n": 10,
+      "line_uv": [
+       [
+        0.849,
+        1.58
+       ],
+       [
+        4.861,
+        1.426
+       ]
+      ],
+      "line_px": [
+       [
+        548.3,
+        1064.1
+       ],
+       [
+        842.9,
+        927.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -3.5872429142236855,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 33,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -2.893,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=1.39",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.849,
+      1.58
+     ],
+     [
+      4.861,
+      1.426
+     ]
+    ],
+    "line_px": [
+     [
+      548.3,
+      1064.1
+     ],
+     [
+      842.9,
+      927.7
+     ]
+    ],
+    "error_deg": -2.893
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.85,
+      1.6
+     ],
+     [
+      0.85,
+      3.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.136,
+      "length": 436.6,
+      "coverage": 1.0,
+      "n": 6,
+      "line_uv": [
+       [
+        1.84,
+        1.602
+       ],
+       [
+        1.836,
+        3.552
+       ]
+      ],
+      "line_px": [
+       [
+        616.8,
+        1028.3
+       ],
+       [
+        478.6,
+        959.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.227,
+      "length": 480.4,
+      "coverage": 1.0,
+      "n": 8,
+      "line_uv": [
+       [
+        0.919,
+        1.6
+       ],
+       [
+        0.927,
+        3.55
+       ]
+      ],
+      "line_px": [
+       [
+        551.9,
+        1060.9
+       ],
+       [
+        414.6,
+        991.7
+       ]
+      ]
+     }
+    ],
+    "measured_deg": 0.045,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls) spread=0.36",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.84,
+      1.602
+     ],
+     [
+      1.836,
+      3.552
+     ]
+    ],
+    "line_px": [
+     [
+      616.8,
+      1028.3
+     ],
+     [
+      478.6,
+      959.5
+     ]
+    ],
+    "error_deg": 0.045
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 窑炉与店面墙脚目视标注（前排陶罐/展台占 v≈1.15..1.6）；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.44,
+   "length_px": 1715.4,
+   "n": 50,
+   "evidence": "near-vertical LSD n=50 L=1715px weighted-median |dev|=0.44"
+  },
+  "verdict": "aligned"
+ },
+ "B_cafe_o0": {
+  "uid": "B_cafe_o0",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v0_o0.png",
+  "body": [
+   1.45,
+   1.45,
+   3.7,
+   4.5
+  ],
+  "basis": "左墙/前墙墙脚目视标注（露台桌椅/伞占 u≈3.7..4.9）；后墙被屋顶遮挡，按进深 3.05 格估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      3.7,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.007,
+      "length": 130.4,
+      "coverage": 0.288,
+      "n": 6,
+      "line_uv": [
+       [
+        2.19,
+        2.699
+       ],
+       [
+        3.721,
+        2.672
+       ]
+      ],
+      "line_px": [
+       [
+        564.0,
+        977.2
+       ],
+       [
+        674.2,
+        924.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -3.952,
+      "length": 254.4,
+      "coverage": 0.368,
+      "n": 12,
+      "line_uv": [
+       [
+        1.449,
+        1.429
+       ],
+       [
+        3.688,
+        1.274
+       ]
+      ],
+      "line_px": [
+       [
+        601.4,
+        1048.3
+       ],
+       [
+        770.7,
+        974.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.11315057437556145,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 24,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.56,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-3.95",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.19,
+      2.699
+     ],
+     [
+      3.721,
+      2.672
+     ]
+    ],
+    "line_px": [
+     [
+      564.0,
+      977.2
+     ],
+     [
+      674.2,
+      924.0
+     ]
+    ],
+    "error_deg": -0.56
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      4.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 11.718,
+      "length": 252.6,
+      "coverage": 0.364,
+      "n": 5,
+      "line_uv": [
+       [
+        2.089,
+        2.935
+       ],
+       [
+        2.374,
+        4.308
+       ]
+      ],
+      "line_px": [
+       [
+        540.2,
+        972.4
+       ],
+       [
+        463.2,
+        913.7
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -6.852,
+      "length": 274.5,
+      "coverage": 0.364,
+      "n": 8,
+      "line_uv": [
+       [
+        1.663,
+        2.871
+       ],
+       [
+        1.467,
+        4.502
+       ]
+      ],
+      "line_px": [
+       [
+        514.5,
+        989.7
+       ],
+       [
+        385.4,
+        939.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.087945719404216,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 39,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+11.72, lsd_tls=-6.85, gradient=-4.09",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左墙/前墙墙脚目视标注（露台桌椅/伞占 u≈3.7..4.9）；后墙被屋顶遮挡，按进深 3.05 格估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.37,
+   "length_px": 8639.6,
+   "n": 243,
+   "evidence": "near-vertical LSD n=243 L=8640px weighted-median |dev|=0.37"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_cafe_o1": {
+  "uid": "B_cafe_o1",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v0_o1.png",
+  "body": [
+   1.45,
+   1.45,
+   4.5,
+   3.7
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      4.5,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -11.379,
+      "length": 274.3,
+      "coverage": 0.416,
+      "n": 6,
+      "line_uv": [
+       [
+        3.6,
+        4.11
+       ],
+       [
+        4.979,
+        3.832
+       ]
+      ],
+      "line_px": [
+       [
+        564.0,
+        877.4
+       ],
+       [
+        681.1,
+        838.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -7.502,
+      "length": 236.8,
+      "coverage": 0.428,
+      "n": 6,
+      "line_uv": [
+       [
+        2.88,
+        1.685
+       ],
+       [
+        4.503,
+        1.471
+       ]
+      ],
+      "line_px": [
+       [
+        684.5,
+        988.6
+       ],
+       [
+        814.4,
+        938.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.099957736716481,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 38,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-11.38, lsd_tls=-7.50, gradient=-4.10",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      3.7
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.177,
+      "length": 84.5,
+      "coverage": 0.122,
+      "n": 4,
+      "line_uv": [
+       [
+        2.576,
+        3.24
+       ],
+       [
+        2.575,
+        3.703
+       ]
+      ],
+      "line_px": [
+       [
+        553.1,
+        944.4
+       ],
+       [
+        520.2,
+        928.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -3.525,
+      "length": 247.8,
+      "coverage": 0.238,
+      "n": 12,
+      "line_uv": [
+       [
+        1.449,
+        1.45
+       ],
+       [
+        1.311,
+        3.691
+       ]
+      ],
+      "line_px": [
+       [
+        599.9,
+        1047.5
+       ],
+       [
+        431.7,
+        973.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.22547708533276434,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.201,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-3.52",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.576,
+      3.24
+     ],
+     [
+      2.575,
+      3.703
+     ]
+    ],
+    "line_px": [
+     [
+      553.1,
+      944.4
+     ],
+     [
+      520.2,
+      928.0
+     ]
+    ],
+    "error_deg": -0.201
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.4,
+   "length_px": 8735.4,
+   "n": 244,
+   "evidence": "near-vertical LSD n=244 L=8735px weighted-median |dev|=0.40"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_cafe_v1_o0": {
+  "uid": "B_cafe_v1_o0",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v1_o0.png",
+  "body": [
+   1.45,
+   1.45,
+   3.7,
+   4.5
+  ],
+  "basis": "同 v0 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      3.7,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -0.583,
+      "length": 90.4,
+      "coverage": 0.132,
+      "n": 4,
+      "line_uv": [
+       [
+        1.451,
+        1.581
+       ],
+       [
+        1.971,
+        1.575
+       ]
+      ],
+      "line_px": [
+       [
+        590.9,
+        1042.8
+       ],
+       [
+        628.0,
+        1024.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.08456764606423199,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 19,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.334,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=0.50",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.451,
+      1.581
+     ],
+     [
+      1.971,
+      1.575
+     ]
+    ],
+    "line_px": [
+     [
+      590.9,
+      1042.8
+     ],
+     [
+      628.0,
+      1024.6
+     ]
+    ],
+    "error_deg": -0.334
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      4.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 7.696,
+      "length": 135.8,
+      "coverage": 0.251,
+      "n": 4,
+      "line_uv": [
+       [
+        2.895,
+        1.255
+       ],
+       [
+        2.996,
+        2.007
+       ]
+      ],
+      "line_px": [
+       [
+        715.9,
+        1003.3
+       ],
+       [
+        669.9,
+        973.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.853,
+      "length": 350.2,
+      "coverage": 0.284,
+      "n": 9,
+      "line_uv": [
+       [
+        1.637,
+        1.459
+       ],
+       [
+        1.485,
+        4.502
+       ]
+      ],
+      "line_px": [
+       [
+        612.5,
+        1040.5
+       ],
+       [
+        386.7,
+        938.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 1.2759860627054054,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 34,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+7.70, lsd_tls=-2.85, gradient=+1.28",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.38,
+   "length_px": 8888.1,
+   "n": 214,
+   "evidence": "near-vertical LSD n=214 L=8888px weighted-median |dev|=0.38"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_cafe_v1_o1": {
+  "uid": "B_cafe_v1_o1",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v1_o1.png",
+  "body": [
+   1.45,
+   1.45,
+   4.5,
+   3.7
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      4.5,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -12.214,
+      "length": 237.2,
+      "coverage": 0.225,
+      "n": 5,
+      "line_uv": [
+       [
+        4.387,
+        4.1
+       ],
+       [
+        5.043,
+        3.958
+       ]
+      ],
+      "line_px": [
+       [
+        620.3,
+        849.9
+       ],
+       [
+        676.7,
+        831.8
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.371,
+      "length": 330.9,
+      "coverage": 0.42,
+      "n": 9,
+      "line_uv": [
+       [
+        1.458,
+        1.642
+       ],
+       [
+        4.503,
+        1.516
+       ]
+      ],
+      "line_px": [
+       [
+        587.0,
+        1040.4
+       ],
+       [
+        811.2,
+        937.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 1.2759860627054054,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 34,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-12.21, lsd_tls=-2.37, gradient=+1.28",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      3.7
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": 2.464,
+      "length": 113.3,
+      "coverage": 0.158,
+      "n": 5,
+      "line_uv": [
+       [
+        1.583,
+        1.444
+       ],
+       [
+        1.679,
+        3.69
+       ]
+      ],
+      "line_px": [
+       [
+        609.8,
+        1043.0
+       ],
+       [
+        457.8,
+        960.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.08456764606423199,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 19,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=+2.46, gradient=-0.08",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.36,
+   "length_px": 8770.9,
+   "n": 211,
+   "evidence": "near-vertical LSD n=211 L=8771px weighted-median |dev|=0.36"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_cafe_v2_o0": {
+  "uid": "B_cafe_v2_o0",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v2_o0.png",
+  "body": [
+   1.45,
+   1.45,
+   3.7,
+   4.5
+  ],
+  "basis": "同 v0 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      3.7,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -2.742,
+      "length": 167.8,
+      "coverage": 0.245,
+      "n": 7,
+      "line_uv": [
+       [
+        1.445,
+        1.35
+       ],
+       [
+        3.69,
+        1.242
+       ]
+      ],
+      "line_px": [
+       [
+        606.7,
+        1051.2
+       ],
+       [
+        773.1,
+        975.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -3.2558335099244453,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 19,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -2.999,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=0.51",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.445,
+      1.35
+     ],
+     [
+      3.69,
+      1.242
+     ]
+    ],
+    "line_px": [
+     [
+      606.7,
+      1051.2
+     ],
+     [
+      773.1,
+      975.6
+     ]
+    ],
+    "error_deg": -2.999
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      4.5
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 10.571,
+      "length": 466.4,
+      "coverage": 0.605,
+      "n": 7,
+      "line_uv": [
+       [
+        2.066,
+        2.317
+       ],
+       [
+        2.439,
+        4.316
+       ]
+      ],
+      "line_px": [
+       [
+        582.2,
+        995.0
+       ],
+       [
+        467.3,
+        911.2
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -2.673,
+      "length": 476.9,
+      "coverage": 0.605,
+      "n": 9,
+      "line_uv": [
+       [
+        1.605,
+        1.457
+       ],
+       [
+        1.463,
+        4.501
+       ]
+      ],
+      "line_px": [
+       [
+        610.5,
+        1041.7
+       ],
+       [
+        385.2,
+        939.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.800596497241511,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 47,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -3.737,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+10.57",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.605,
+      1.457
+     ],
+     [
+      1.463,
+      4.501
+     ]
+    ],
+    "line_px": [
+     [
+      610.5,
+      1041.7
+     ],
+     [
+      385.2,
+      939.1
+     ]
+    ],
+    "error_deg": -3.737
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.34,
+   "length_px": 9732.3,
+   "n": 235,
+   "evidence": "near-vertical LSD n=235 L=9732px weighted-median |dev|=0.34"
+  },
+  "verdict": "misaligned"
+ },
+ "B_cafe_v2_o1": {
+  "uid": "B_cafe_v2_o1",
+  "id": "cafe",
+  "batch": "B",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_cafe_v2_o1.png",
+  "body": [
+   1.45,
+   1.45,
+   4.5,
+   3.7
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      4.5,
+      1.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -10.529,
+      "length": 489.0,
+      "coverage": 0.611,
+      "n": 10,
+      "line_uv": [
+       [
+        2.907,
+        3.951
+       ],
+       [
+        4.896,
+        3.582
+       ]
+      ],
+      "line_px": [
+       [
+        526.2,
+        907.5
+       ],
+       [
+        692.9,
+        850.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -1.505,
+      "length": 464.0,
+      "coverage": 0.492,
+      "n": 11,
+      "line_uv": [
+       [
+        1.453,
+        1.574
+       ],
+       [
+        4.501,
+        1.494
+       ]
+      ],
+      "line_px": [
+       [
+        591.5,
+        1043.0
+       ],
+       [
+        812.7,
+        938.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.2664580062922814,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 50,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-10.53, lsd_tls=-1.50, gradient=-4.27",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.45,
+      1.45
+     ],
+     [
+      1.45,
+      3.7
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -3.15,
+      "length": 139.9,
+      "coverage": 0.216,
+      "n": 6,
+      "line_uv": [
+       [
+        1.354,
+        1.445
+       ],
+       [
+        1.23,
+        3.688
+       ]
+      ],
+      "line_px": [
+       [
+        593.6,
+        1051.1
+       ],
+       [
+        426.2,
+        976.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 6.7088885203751385,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 18,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=-3.15, gradient=+6.71",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.37,
+   "length_px": 9614.8,
+   "n": 232,
+   "evidence": "near-vertical LSD n=232 L=9615px weighted-median |dev|=0.37"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_flower_shop_o0": {
+  "uid": "B_flower_shop_o0",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v0_o0.png",
+  "body": [
+   0.45,
+   0.98,
+   3.45,
+   3.55
+  ],
+  "basis": "温室玻璃墙脚/店面前台与右侧石墙墙脚目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      3.45,
+      0.98
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.18,
+      "length": 75.5,
+      "coverage": 0.227,
+      "n": 3,
+      "line_uv": [
+       [
+        0.468,
+        1.872
+       ],
+       [
+        1.443,
+        1.852
+       ]
+      ],
+      "line_px": [
+       [
+        500.7,
+        1067.2
+       ],
+       [
+        571.0,
+        1033.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 3.5317517452740854,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 24,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-1.18, gradient=+3.53",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      0.45,
+      3.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.565,
+      "length": 304.2,
+      "coverage": 0.388,
+      "n": 11,
+      "line_uv": [
+       [
+        0.9,
+        2.547
+       ],
+       [
+        0.91,
+        3.545
+       ]
+      ],
+      "line_px": [
+       [
+        483.5,
+        1028.1
+       ],
+       [
+        413.6,
+        992.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.534,
+      "length": 388.7,
+      "coverage": 0.437,
+      "n": 15,
+      "line_uv": [
+       [
+        0.445,
+        0.98
+       ],
+       [
+        0.469,
+        3.55
+       ]
+      ],
+      "line_px": [
+       [
+        562.2,
+        1099.6
+       ],
+       [
+        382.2,
+        1007.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 4.882472950654661,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 30,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.549,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+4.88",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.9,
+      2.547
+     ],
+     [
+      0.91,
+      3.545
+     ]
+    ],
+    "line_px": [
+     [
+      483.5,
+      1028.1
+     ],
+     [
+      413.6,
+      992.5
+     ]
+    ],
+    "error_deg": 0.549
+   },
+   "right": {
+    "edge": "right",
+    "family": "v",
+    "hint": [
+     [
+      3.45,
+      0.98
+     ],
+     [
+      3.45,
+      3.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 2.2940242281175185,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 22,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 2.294,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=22",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 2.294
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 温室玻璃墙脚/店面前台与右侧石墙墙脚目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.25,
+   "length_px": 3180.6,
+   "n": 73,
+   "evidence": "near-vertical LSD n=73 L=3181px weighted-median |dev|=0.25"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_flower_shop_o1": {
+  "uid": "B_flower_shop_o1",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v0_o1.png",
+  "body": [
+   0.98,
+   0.45,
+   3.55,
+   3.45
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      3.55,
+      0.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.618,
+      "length": 317.7,
+      "coverage": 0.381,
+      "n": 13,
+      "line_uv": [
+       [
+        2.578,
+        1.021
+       ],
+       [
+        3.556,
+        1.011
+       ]
+      ],
+      "line_px": [
+       [
+        710.1,
+        1022.8
+       ],
+       [
+        780.0,
+        988.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 5.861,
+      "length": 395.7,
+      "coverage": 0.392,
+      "n": 17,
+      "line_uv": [
+       [
+        1.001,
+        0.241
+       ],
+       [
+        3.545,
+        0.502
+       ]
+      ],
+      "line_px": [
+       [
+        653.8,
+        1106.1
+       ],
+       [
+        815.2,
+        1006.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 4.882472950654661,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 30,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 5.372,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=-0.62",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.001,
+      0.241
+     ],
+     [
+      3.545,
+      0.502
+     ]
+    ],
+    "line_px": [
+     [
+      653.8,
+      1106.1
+     ],
+     [
+      815.2,
+      1006.9
+     ]
+    ],
+    "error_deg": 5.372
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      0.98,
+      3.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": 11.913,
+      "length": 73.4,
+      "coverage": 0.191,
+      "n": 3,
+      "line_uv": [
+       [
+        0.815,
+        0.485
+       ],
+       [
+        1.049,
+        1.595
+       ]
+      ],
+      "line_px": [
+       [
+        623.3,
+        1104.1
+       ],
+       [
+        561.4,
+        1056.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 3.5317517452740854,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 24,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=+11.91, gradient=+3.53",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.26,
+   "length_px": 3218.5,
+   "n": 78,
+   "evidence": "near-vertical LSD n=78 L=3218px weighted-median |dev|=0.26"
+  },
+  "verdict": "misaligned"
+ },
+ "B_flower_shop_v1_o0": {
+  "uid": "B_flower_shop_v1_o0",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v1_o0.png",
+  "body": [
+   0.45,
+   0.98,
+   3.45,
+   3.55
+  ],
+  "basis": "同 v0 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      3.45,
+      0.98
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.758,
+      "length": 78.3,
+      "coverage": 0.348,
+      "n": 3,
+      "line_uv": [
+       [
+        2.129,
+        1.473
+       ],
+       [
+        3.172,
+        1.487
+       ]
+      ],
+      "line_px": [
+       [
+        646.4,
+        1022.6
+       ],
+       [
+        719.2,
+        985.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -18.58,
+      "length": 77.8,
+      "coverage": 0.226,
+      "n": 3,
+      "line_uv": [
+       [
+        0.948,
+        1.23
+       ],
+       [
+        2.347,
+        0.759
+       ]
+      ],
+      "line_px": [
+       [
+        580.1,
+        1073.0
+       ],
+       [
+        712.2,
+        1040.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.110284577572142,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 25,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+0.76, lsd_tls=-18.58, gradient=-5.11",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      0.45,
+      3.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -3.088,
+      "length": 407.6,
+      "coverage": 0.547,
+      "n": 15,
+      "line_uv": [
+       [
+        1.114,
+        2.181
+       ],
+       [
+        1.038,
+        3.582
+       ]
+      ],
+      "line_px": [
+       [
+        524.6,
+        1033.5
+       ],
+       [
+        420.1,
+        986.7
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 5.333,
+      "length": 449.5,
+      "coverage": 0.575,
+      "n": 17,
+      "line_uv": [
+       [
+        0.267,
+        0.997
+       ],
+       [
+        0.505,
+        3.545
+       ]
+      ],
+      "line_px": [
+       [
+        548.4,
+        1105.3
+       ],
+       [
+        385.0,
+        1006.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.05988636053476777,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 25,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-3.09, lsd_tls=+5.33, gradient=+0.06",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.24,
+   "length_px": 2601.2,
+   "n": 55,
+   "evidence": "near-vertical LSD n=55 L=2601px weighted-median |dev|=0.24"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_flower_shop_v1_o1": {
+  "uid": "B_flower_shop_v1_o1",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v1_o1.png",
+  "body": [
+   0.98,
+   0.45,
+   3.55,
+   3.45
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      3.55,
+      0.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 3.042,
+      "length": 371.4,
+      "coverage": 0.573,
+      "n": 15,
+      "line_uv": [
+       [
+        2.062,
+        0.737
+       ],
+       [
+        3.531,
+        0.815
+       ]
+      ],
+      "line_px": [
+       [
+        693.7,
+        1051.0
+       ],
+       [
+        792.0,
+        996.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 5.478,
+      "length": 421.4,
+      "coverage": 0.57,
+      "n": 16,
+      "line_uv": [
+       [
+        0.999,
+        0.253
+       ],
+       [
+        3.546,
+        0.497
+       ]
+      ],
+      "line_px": [
+       [
+        652.8,
+        1105.7
+       ],
+       [
+        815.6,
+        1007.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.05988636053476777,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 25,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 4.26,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+0.06",
+    "occlusion": "",
+    "line_uv": [
+     [
+      2.062,
+      0.737
+     ],
+     [
+      3.531,
+      0.815
+     ]
+    ],
+    "line_px": [
+     [
+      693.7,
+      1051.0
+     ],
+     [
+      792.0,
+      996.3
+     ]
+    ],
+    "error_deg": 4.26
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      0.98,
+      3.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": -16.63,
+      "length": 80.0,
+      "coverage": 0.148,
+      "n": 3,
+      "line_uv": [
+       [
+        1.233,
+        0.903
+       ],
+       [
+        0.784,
+        2.409
+       ]
+      ],
+      "line_px": [
+       [
+        623.3,
+        1074.5
+       ],
+       [
+        485.1,
+        1037.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.110284577572142,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 25,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_tls=-16.63, gradient=-5.11",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.28,
+   "length_px": 2499.6,
+   "n": 54,
+   "evidence": "near-vertical LSD n=54 L=2500px weighted-median |dev|=0.28"
+  },
+  "verdict": "misaligned"
+ },
+ "B_flower_shop_v2_o0": {
+  "uid": "B_flower_shop_v2_o0",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v2_o0.png",
+  "body": [
+   0.45,
+   0.98,
+   3.45,
+   3.55
+  ],
+  "basis": "同 v0 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      3.45,
+      0.98
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -2.222,
+      "length": 87.5,
+      "coverage": 0.105,
+      "n": 3,
+      "line_uv": [
+       [
+        3.187,
+        2.298
+       ],
+       [
+        3.501,
+        2.286
+       ]
+      ],
+      "line_px": [
+       [
+        662.8,
+        956.1
+       ],
+       [
+        685.9,
+        945.4
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.647515063014433,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 29,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-2.22, gradient=-5.65",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.45,
+      0.98
+     ],
+     [
+      0.45,
+      3.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -2.51,
+      "length": 340.3,
+      "coverage": 0.534,
+      "n": 14,
+      "line_uv": [
+       [
+        1.105,
+        2.206
+       ],
+       [
+        1.045,
+        3.576
+       ]
+      ],
+      "line_px": [
+       [
+        522.1,
+        1032.9
+       ],
+       [
+        421.0,
+        986.6
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -1.147,
+      "length": 343.5,
+      "coverage": 0.466,
+      "n": 14,
+      "line_uv": [
+       [
+        0.504,
+        0.981
+       ],
+       [
+        0.452,
+        3.55
+       ]
+      ],
+      "line_px": [
+       [
+        566.2,
+        1097.5
+       ],
+       [
+        381.0,
+        1008.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 7.3441107282577915,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 27,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -1.829,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=+7.34",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.105,
+      2.206
+     ],
+     [
+      1.045,
+      3.576
+     ]
+    ],
+    "line_px": [
+     [
+      522.1,
+      1032.9
+     ],
+     [
+      421.0,
+      986.6
+     ]
+    ],
+    "error_deg": -1.829
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.37,
+   "length_px": 2293.2,
+   "n": 49,
+   "evidence": "near-vertical LSD n=49 L=2293px weighted-median |dev|=0.37"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_flower_shop_v2_o1": {
+  "uid": "B_flower_shop_v2_o1",
+  "id": "flower_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_flower_shop_v2_o1.png",
+  "body": [
+   0.98,
+   0.45,
+   3.55,
+   3.45
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      3.55,
+      0.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 2.405,
+      "length": 371.2,
+      "coverage": 0.56,
+      "n": 16,
+      "line_uv": [
+       [
+        2.098,
+        0.759
+       ],
+       [
+        3.534,
+        0.82
+       ]
+      ],
+      "line_px": [
+       [
+        694.7,
+        1049.0
+       ],
+       [
+        792.0,
+        996.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.8,
+      "length": 359.9,
+      "coverage": 0.342,
+      "n": 14,
+      "line_uv": [
+       [
+        0.98,
+        0.466
+       ],
+       [
+        3.55,
+        0.43
+       ]
+      ],
+      "line_px": [
+       [
+        636.3,
+        1098.9
+       ],
+       [
+        820.6,
+        1009.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 6.282058797145236,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+2.40, lsd_tls=-0.80, gradient=+6.28",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.98,
+      0.45
+     ],
+     [
+      0.98,
+      3.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 1.089,
+      "length": 91.6,
+      "coverage": 0.196,
+      "n": 3,
+      "line_uv": [
+       [
+        1.907,
+        2.846
+       ],
+       [
+        1.918,
+        3.432
+       ]
+      ],
+      "line_px": [
+       [
+        533.6,
+        982.0
+       ],
+       [
+        492.9,
+        960.8
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -4.085,
+      "length": 148.9,
+      "coverage": 0.126,
+      "n": 4,
+      "line_uv": [
+       [
+        1.247,
+        0.767
+       ],
+       [
+        1.055,
+        3.455
+       ]
+      ],
+      "line_px": [
+       [
+        634.0,
+        1078.8
+       ],
+       [
+        430.3,
+        990.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.647515063014433,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 29,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -4.866,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+1.09",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.247,
+      0.767
+     ],
+     [
+      1.055,
+      3.455
+     ]
+    ],
+    "line_px": [
+     [
+      634.0,
+      1078.8
+     ],
+     [
+      430.3,
+      990.5
+     ]
+    ],
+    "error_deg": -4.866
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.38,
+   "length_px": 2308.3,
+   "n": 49,
+   "evidence": "near-vertical LSD n=49 L=2308px weighted-median |dev|=0.38"
+  },
+  "verdict": "misaligned"
+ },
+ "B_r60_vegetable_stall_o0": {
+  "uid": "B_r60_vegetable_stall_o0",
+  "id": "r60_vegetable_stall",
+  "batch": "B",
+  "logical": [
+   2,
+   2
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/B/sprites/r60_vegetable_stall_o0_np.png",
+  "body": [
+   0.35,
+   0.45,
+   1.85,
+   1.7
+  ],
+  "basis": "摊位木柱与菜箱接地目视标注（矮家具，无遮挡）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.35,
+      0.45
+     ],
+     [
+      1.85,
+      0.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -8.358,
+      "length": 291.9,
+      "coverage": 0.838,
+      "n": 9,
+      "line_uv": [
+       [
+        0.556,
+        1.36
+       ],
+       [
+        1.787,
+        1.179
+       ]
+      ],
+      "line_px": [
+       [
+        543.2,
+        1082.3
+       ],
+       [
+        643.0,
+        1045.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.361,
+      "length": 291.9,
+      "coverage": 0.672,
+      "n": 9,
+      "line_uv": [
+       [
+        0.423,
+        0.562
+       ],
+       [
+        1.68,
+        0.555
+       ]
+      ],
+      "line_px": [
+       [
+        590.1,
+        1115.2
+       ],
+       [
+        679.6,
+        1071.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.713757862602517,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 31,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-8.36, lsd_tls=-0.36, gradient=-5.71",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.35,
+      0.45
+     ],
+     [
+      0.35,
+      1.7
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.645,
+      "length": 139.7,
+      "coverage": 0.815,
+      "n": 5,
+      "line_uv": [
+       [
+        0.486,
+        0.448
+       ],
+       [
+        0.5,
+        1.626
+       ]
+      ],
+      "line_px": [
+       [
+        602.7,
+        1116.9
+       ],
+       [
+        520.4,
+        1074.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -4.374,
+      "length": 124.1,
+      "coverage": 0.384,
+      "n": 4,
+      "line_uv": [
+       [
+        0.296,
+        0.446
+       ],
+       [
+        0.222,
+        1.413
+       ]
+      ],
+      "line_px": [
+       [
+        589.4,
+        1123.8
+       ],
+       [
+        515.8,
+        1092.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -3.2423750903003277,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 16,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -3.808,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+gradient) vs outlier lsd_angle_vote=+0.65",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.296,
+      0.446
+     ],
+     [
+      0.222,
+      1.413
+     ]
+    ],
+    "line_px": [
+     [
+      589.4,
+      1123.8
+     ],
+     [
+      515.8,
+      1092.2
+     ]
+    ],
+    "error_deg": -3.808
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.35,
+   "length_px": 502.9,
+   "n": 11,
+   "evidence": "near-vertical LSD n=11 L=503px weighted-median |dev|=0.35"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_r60_vegetable_stall_o1": {
+  "uid": "B_r60_vegetable_stall_o1",
+  "id": "r60_vegetable_stall",
+  "batch": "B",
+  "logical": [
+   2,
+   2
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/B/sprites/r60_vegetable_stall_o1_np.png",
+  "body": [
+   0.45,
+   0.35,
+   1.7,
+   1.85
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.45,
+      0.35
+     ],
+     [
+      1.7,
+      0.35
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.776,
+      "length": 139.7,
+      "coverage": 0.807,
+      "n": 5,
+      "line_uv": [
+       [
+        0.453,
+        0.537
+       ],
+       [
+        1.621,
+        0.521
+       ]
+      ],
+      "line_px": [
+       [
+        594.1,
+        1115.0
+       ],
+       [
+        677.8,
+        1074.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -4.623,
+      "length": 124.0,
+      "coverage": 0.644,
+      "n": 4,
+      "line_uv": [
+       [
+        0.446,
+        0.306
+       ],
+       [
+        1.404,
+        0.228
+       ]
+      ],
+      "line_px": [
+       [
+        609.9,
+        1123.4
+       ],
+       [
+        683.2,
+        1092.3
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.40701755927102556,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 16,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.184,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+gradient) vs outlier lsd_tls=-4.62",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.453,
+      0.537
+     ],
+     [
+      1.621,
+      0.521
+     ]
+    ],
+    "line_px": [
+     [
+      594.1,
+      1115.0
+     ],
+     [
+      677.8,
+      1074.3
+     ]
+    ],
+    "error_deg": -0.184
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.45,
+      0.35
+     ],
+     [
+      0.45,
+      1.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 8.449,
+      "length": 293.1,
+      "coverage": 0.838,
+      "n": 9,
+      "line_uv": [
+       [
+        0.824,
+        0.376
+       ],
+       [
+        1.007,
+        1.606
+       ]
+      ],
+      "line_px": [
+       [
+        631.7,
+        1107.6
+       ],
+       [
+        557.6,
+        1057.6
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.166,
+      "length": 312.6,
+      "coverage": 0.782,
+      "n": 10,
+      "line_uv": [
+       [
+        0.55,
+        0.432
+       ],
+       [
+        0.547,
+        1.689
+       ]
+      ],
+      "line_px": [
+       [
+        608.4,
+        1115.3
+       ],
+       [
+        519.2,
+        1071.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -5.720602352866263,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 31,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+8.45, lsd_tls=-0.17, gradient=-5.72",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.35,
+   "length_px": 502.9,
+   "n": 11,
+   "evidence": "near-vertical LSD n=11 L=503px weighted-median |dev|=0.35"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_r60_flower_cart_o0": {
+  "uid": "B_r60_flower_cart_o0",
+  "id": "r60_flower_cart",
+  "batch": "B",
+  "logical": [
+   2,
+   2
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/B/sprites/r60_flower_cart_o0_np.png",
+  "body": [
+   0.45,
+   0.55,
+   1.85,
+   1.6
+  ],
+  "basis": "花车四柱/车轮接地目视标注（矮家具，无遮挡）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "short flower cart: no wall baseline; ground contact measured in footprint audit"
+   },
+   "left": {
+    "edge": "left",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "short flower cart: no wall baseline; ground contact measured in footprint audit"
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "short flower cart: no wall baseline; ground contact measured in footprint audit"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "insufficient_evidence",
+   "median_abs_deg": null,
+   "length_px": 82.6,
+   "n": 4,
+   "evidence": "near-vertical LSD too few (n=4 L=83px < 120)"
+  },
+  "verdict": "not_applicable"
+ },
+ "B_r60_flower_cart_o1": {
+  "uid": "B_r60_flower_cart_o1",
+  "id": "r60_flower_cart",
+  "batch": "B",
+  "logical": [
+   2,
+   2
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/B/sprites/r60_flower_cart_o1_np.png",
+  "body": [
+   0.55,
+   0.45,
+   1.6,
+   1.85
+  ],
+  "basis": "o1 为 o0 水平镜像（u↔v 交换）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.55,
+      0.45
+     ],
+     [
+      1.6,
+      0.45
+     ]
+    ],
+    "sources": [],
+    "measured_deg": null,
+    "confidence": "none",
+    "verdict": "insufficient_evidence",
+    "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.55,
+      0.45
+     ],
+     [
+      0.55,
+      1.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 0.019648738897633272,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 12,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.02,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=12",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.02
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "insufficient_evidence",
+   "median_abs_deg": null,
+   "length_px": 63.9,
+   "n": 3,
+   "evidence": "near-vertical LSD too few (n=3 L=64px < 120)"
+  },
+  "verdict": "aligned_with_unmeasured_edges"
+ },
+ "B_fish_shop_o0": {
+  "uid": "B_fish_shop_o0",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v0_o0.png",
+  "body": [
+   0.6,
+   1.1,
+   3.55,
+   4.8
+  ],
+  "basis": "左石墙墙脚与前柜台/鱼箱接地点目视标注；后墙被遮挡，按左墙基线延长估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      3.55,
+      1.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.14,
+      "length": 804.7,
+      "coverage": 1.0,
+      "n": 18,
+      "line_uv": [
+       [
+        0.597,
+        2.222
+       ],
+       [
+        3.547,
+        2.229
+       ]
+      ],
+      "line_px": [
+       [
+        485.1,
+        1050.3
+       ],
+       [
+        693.2,
+        945.8
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.48,
+      "length": 774.5,
+      "coverage": 0.675,
+      "n": 17,
+      "line_uv": [
+       [
+        0.6,
+        1.107
+       ],
+       [
+        3.55,
+        1.132
+       ]
+      ],
+      "line_px": [
+       [
+        564.2,
+        1089.7
+       ],
+       [
+        771.0,
+        984.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.53309271803633,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 68,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.384,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.39",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.597,
+      2.222
+     ],
+     [
+      3.547,
+      2.229
+     ]
+    ],
+    "line_px": [
+     [
+      485.1,
+      1050.3
+     ],
+     [
+      693.2,
+      945.8
+     ]
+    ],
+    "error_deg": 0.384
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      0.6,
+      4.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 4.136,
+      "length": 361.2,
+      "coverage": 0.531,
+      "n": 10,
+      "line_uv": [
+       [
+        0.957,
+        2.153
+       ],
+       [
+        1.144,
+        4.728
+       ]
+      ],
+      "line_px": [
+       [
+        515.5,
+        1040.0
+       ],
+       [
+        346.6,
+        942.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.919,
+      "length": 382.9,
+      "coverage": 0.565,
+      "n": 13,
+      "line_uv": [
+       [
+        0.52,
+        1.103
+       ],
+       [
+        0.644,
+        4.799
+       ]
+      ],
+      "line_px": [
+       [
+        558.8,
+        1092.6
+       ],
+       [
+        306.2,
+        957.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.0975317776814033,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 54,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 3.027,
+    "confidence": "high",
+    "verdict": "misaligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls) vs outlier gradient=-1.10",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.957,
+      2.153
+     ],
+     [
+      1.144,
+      4.728
+     ]
+    ],
+    "line_px": [
+     [
+      515.5,
+      1040.0
+     ],
+     [
+      346.6,
+      942.4
+     ]
+    ],
+    "error_deg": 3.027
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左石墙墙脚与前柜台/鱼箱接地点目视标注；后墙被遮挡，按左墙基线延长估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.25,
+   "length_px": 4755.3,
+   "n": 121,
+   "evidence": "near-vertical LSD n=121 L=4755px weighted-median |dev|=0.25"
+  },
+  "verdict": "misaligned"
+ },
+ "B_fish_shop_o1": {
+  "uid": "B_fish_shop_o1",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v0_o1.png",
+  "body": [
+   0.6,
+   1.05,
+   3.6,
+   4.95
+  ],
+  "basis": "换朝向重新定位版：左墙/前柜台目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      3.6,
+      1.05
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.685,
+      "length": 426.0,
+      "coverage": 1.0,
+      "n": 7,
+      "line_uv": [
+       [
+        0.612,
+        2.036
+       ],
+       [
+        3.611,
+        2.0
+       ]
+      ],
+      "line_px": [
+       [
+        499.3,
+        1056.4
+       ],
+       [
+        713.9,
+        951.6
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.745,
+      "length": 410.9,
+      "coverage": 0.358,
+      "n": 6,
+      "line_uv": [
+       [
+        0.6,
+        1.015
+       ],
+       [
+        3.599,
+        0.976
+       ]
+      ],
+      "line_px": [
+       [
+        570.6,
+        1092.9
+       ],
+       [
+        785.5,
+        988.2
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.6173366426271305,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 49,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.682,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.13",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.612,
+      2.036
+     ],
+     [
+      3.611,
+      2.0
+     ]
+    ],
+    "line_px": [
+     [
+      499.3,
+      1056.4
+     ],
+     [
+      713.9,
+      951.6
+     ]
+    ],
+    "error_deg": -0.682
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      0.6,
+      4.95
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 0.508,
+      "length": 138.2,
+      "coverage": 0.216,
+      "n": 7,
+      "line_uv": [
+       [
+        1.009,
+        3.16
+       ],
+       [
+        1.025,
+        4.946
+       ]
+      ],
+      "line_px": [
+       [
+        447.9,
+        1002.6
+       ],
+       [
+        322.7,
+        938.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.424,
+      "length": 235.0,
+      "coverage": 0.326,
+      "n": 12,
+      "line_uv": [
+       [
+        0.573,
+        1.05
+       ],
+       [
+        0.544,
+        4.95
+       ]
+      ],
+      "line_px": [
+       [
+        566.3,
+        1092.6
+       ],
+       [
+        288.5,
+        955.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -2.4079843099136964,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 68,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.775,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+lsd_angle_vote+gradient) vs outlier ",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.573,
+      1.05
+     ],
+     [
+      0.544,
+      4.95
+     ]
+    ],
+    "line_px": [
+     [
+      566.3,
+      1092.6
+     ],
+     [
+      288.5,
+      955.8
+     ]
+    ],
+    "error_deg": -0.775
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 换朝向重新定位版：左墙/前柜台目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.23,
+   "length_px": 5619.6,
+   "n": 138,
+   "evidence": "near-vertical LSD n=138 L=5620px weighted-median |dev|=0.23"
+  },
+  "verdict": "aligned"
+ },
+ "B_fish_shop_v1_o0": {
+  "uid": "B_fish_shop_v1_o0",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v1_o0.png",
+  "body": [
+   0.6,
+   1.1,
+   3.55,
+   4.8
+  ],
+  "basis": "同 v0 底图几何（变体仅换色）",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      3.55,
+      1.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.418,
+      "length": 817.8,
+      "coverage": 1.0,
+      "n": 19,
+      "line_uv": [
+       [
+        0.608,
+        2.198
+       ],
+       [
+        3.558,
+        2.176
+       ]
+      ],
+      "line_px": [
+       [
+        487.6,
+        1050.8
+       ],
+       [
+        697.7,
+        947.3
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.448,
+      "length": 868.6,
+      "coverage": 0.679,
+      "n": 20,
+      "line_uv": [
+       [
+        0.6,
+        1.114
+       ],
+       [
+        3.55,
+        1.091
+       ]
+      ],
+      "line_px": [
+       [
+        563.7,
+        1089.4
+       ],
+       [
+        773.9,
+        985.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.3757271982338922,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 60,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.414,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.07",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.608,
+      2.198
+     ],
+     [
+      3.558,
+      2.176
+     ]
+    ],
+    "line_px": [
+     [
+      487.6,
+      1050.8
+     ],
+     [
+      697.7,
+      947.3
+     ]
+    ],
+    "error_deg": -0.414
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      0.6,
+      4.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 5.211,
+      "length": 652.0,
+      "coverage": 0.756,
+      "n": 19,
+      "line_uv": [
+       [
+        0.865,
+        1.978
+       ],
+       [
+        1.118,
+        4.753
+       ]
+      ],
+      "line_px": [
+       [
+        521.3,
+        1049.5
+       ],
+       [
+        343.0,
+        942.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.467,
+      "length": 690.9,
+      "coverage": 0.807,
+      "n": 24,
+      "line_uv": [
+       [
+        0.597,
+        1.1
+       ],
+       [
+        0.627,
+        4.8
+       ]
+      ],
+      "line_px": [
+       [
+        564.4,
+        1090.0
+       ],
+       [
+        305.0,
+        958.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -3.329013236579002,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 76,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+5.21, lsd_tls=+0.47, gradient=-3.33",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.37,
+   "length_px": 2949.1,
+   "n": 74,
+   "evidence": "near-vertical LSD n=74 L=2949px weighted-median |dev|=0.37"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_fish_shop_v1_o1": {
+  "uid": "B_fish_shop_v1_o1",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v1_o1.png",
+  "body": [
+   0.6,
+   1.05,
+   3.6,
+   4.95
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      3.6,
+      1.05
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.51,
+      "length": 394.2,
+      "coverage": 1.0,
+      "n": 6,
+      "line_uv": [
+       [
+        0.61,
+        2.141
+       ],
+       [
+        3.609,
+        2.114
+       ]
+      ],
+      "line_px": [
+       [
+        491.7,
+        1052.8
+       ],
+       [
+        705.7,
+        947.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.885103675350708,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 70,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.698,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+gradient) spread=0.38",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.61,
+      2.141
+     ],
+     [
+      3.609,
+      2.114
+     ]
+    ],
+    "line_px": [
+     [
+      491.7,
+      1052.8
+     ],
+     [
+      705.7,
+      947.6
+     ]
+    ],
+    "error_deg": -0.698
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      0.6,
+      4.95
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_tls",
+      "angle": 0.234,
+      "length": 217.3,
+      "coverage": 0.151,
+      "n": 10,
+      "line_uv": [
+       [
+        0.554,
+        1.05
+       ],
+       [
+        0.57,
+        4.95
+       ]
+      ],
+      "line_px": [
+       [
+        564.9,
+        1093.3
+       ],
+       [
+        290.3,
+        954.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.2361461751612162,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 46,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.235,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_tls+gradient) spread=0.00",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.554,
+      1.05
+     ],
+     [
+      0.57,
+      4.95
+     ]
+    ],
+    "line_px": [
+     [
+      564.9,
+      1093.3
+     ],
+     [
+      290.3,
+      954.8
+     ]
+    ],
+    "error_deg": 0.235
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.26,
+   "length_px": 3110.4,
+   "n": 73,
+   "evidence": "near-vertical LSD n=73 L=3110px weighted-median |dev|=0.26"
+  },
+  "verdict": "aligned"
+ },
+ "B_fish_shop_v2_o0": {
+  "uid": "B_fish_shop_v2_o0",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v2_o0.png",
+  "body": [
+   0.6,
+   1.1,
+   3.55,
+   4.8
+  ],
+  "basis": "同 v0 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      3.55,
+      1.1
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.265,
+      "length": 867.3,
+      "coverage": 1.0,
+      "n": 21,
+      "line_uv": [
+       [
+        0.605,
+        2.214
+       ],
+       [
+        3.555,
+        2.2
+       ]
+      ],
+      "line_px": [
+       [
+        486.2,
+        1050.3
+       ],
+       [
+        695.8,
+        946.5
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.228,
+      "length": 876.1,
+      "coverage": 0.732,
+      "n": 21,
+      "line_uv": [
+       [
+        0.6,
+        1.107
+       ],
+       [
+        3.55,
+        1.096
+       ]
+      ],
+      "line_px": [
+       [
+        564.1,
+        1089.6
+       ],
+       [
+        773.6,
+        985.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.5473076703310218,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 68,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.347,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.32",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.605,
+      2.214
+     ],
+     [
+      3.555,
+      2.2
+     ]
+    ],
+    "line_px": [
+     [
+      486.2,
+      1050.3
+     ],
+     [
+      695.8,
+      946.5
+     ]
+    ],
+    "error_deg": -0.347
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.1
+     ],
+     [
+      0.6,
+      4.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 3.876,
+      "length": 503.2,
+      "coverage": 0.622,
+      "n": 16,
+      "line_uv": [
+       [
+        0.887,
+        1.672
+       ],
+       [
+        1.097,
+        4.766
+       ]
+      ],
+      "line_px": [
+       [
+        544.5,
+        1059.5
+       ],
+       [
+        340.5,
+        942.7
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.08,
+      "length": 515.4,
+      "coverage": 0.612,
+      "n": 19,
+      "line_uv": [
+       [
+        0.575,
+        1.1
+       ],
+       [
+        0.58,
+        4.8
+       ]
+      ],
+      "line_px": [
+       [
+        562.9,
+        1090.8
+       ],
+       [
+        301.6,
+        959.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -4.511208158976754,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 51,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=+3.88, lsd_tls=+0.08, gradient=-4.51",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.31,
+   "length_px": 4110.8,
+   "n": 98,
+   "evidence": "near-vertical LSD n=98 L=4111px weighted-median |dev|=0.31"
+  },
+  "verdict": "needs_art_review"
+ },
+ "B_fish_shop_v2_o1": {
+  "uid": "B_fish_shop_v2_o1",
+  "id": "fish_shop",
+  "batch": "B",
+  "logical": [
+   4,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/B/sprites/r56_fish_shop_v2_o1.png",
+  "body": [
+   0.6,
+   1.05,
+   3.6,
+   4.95
+  ],
+  "basis": "同 v0 o1 底图几何",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      3.6,
+      1.05
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.77,
+      "length": 409.2,
+      "coverage": 1.0,
+      "n": 7,
+      "line_uv": [
+       [
+        0.615,
+        2.139
+       ],
+       [
+        3.614,
+        2.099
+       ]
+      ],
+      "line_px": [
+       [
+        492.2,
+        1052.6
+       ],
+       [
+        707.2,
+        948.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": -0.11,
+      "length": 423.6,
+      "coverage": 0.344,
+      "n": 7,
+      "line_uv": [
+       [
+        0.6,
+        1.053
+       ],
+       [
+        3.6,
+        1.047
+       ]
+      ],
+      "line_px": [
+       [
+        568.0,
+        1091.6
+       ],
+       [
+        780.5,
+        985.7
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.80155196634433,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 67,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.561,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=0.69",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.615,
+      2.139
+     ],
+     [
+      3.614,
+      2.099
+     ]
+    ],
+    "line_px": [
+     [
+      492.2,
+      1052.6
+     ],
+     [
+      707.2,
+      948.0
+     ]
+    ],
+    "error_deg": -0.561
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.6,
+      1.05
+     ],
+     [
+      0.6,
+      4.95
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -0.32813335497307117,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 40,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.328,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=40",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -0.328
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.29,
+   "length_px": 4475.6,
+   "n": 100,
+   "evidence": "near-vertical LSD n=100 L=4476px weighted-median |dev|=0.29"
+  },
+  "verdict": "aligned"
+ },
+ "C_bench_o0": {
+  "uid": "C_bench_o0",
+  "id": "bench",
+  "batch": "C",
+  "logical": [
+   2,
+   1
+  ],
+  "threshold_deg": 5.0,
+  "src": "G:\\我的云端硬盘\\11days-review\\02_开发任务\\R11.6-C_长椅重绘_20261225\\r55_bench_2x1.png",
+  "body": [
+   0.031,
+   0.142,
+   1.85,
+   0.752
+  ],
+  "basis": "四只椅脚最低不透明像素实测：(0.031,0.752)(0.193,0.142)(1.713,0.624)(1.850,0.152)；椅脚凸包 0.89 格²，座面朝 -v",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "bench feet axis measured in footprint audit (seat axis -2.02deg <= 5deg)"
+   },
+   "left": {
+    "edge": "left",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "bench feet axis measured in footprint audit (seat axis -2.02deg <= 5deg)"
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "bench feet axis measured in footprint audit (seat axis -2.02deg <= 5deg)"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "insufficient_evidence",
+   "median_abs_deg": null,
+   "length_px": 74.5,
+   "n": 3,
+   "evidence": "near-vertical LSD too few (n=3 L=75px < 120)"
+  },
+  "verdict": "not_applicable"
+ },
+ "D_well_o0": {
+  "uid": "D_well_o0",
+  "id": "well",
+  "batch": "D",
+  "logical": [
+   2,
+   2
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/D/well.png",
+  "body": [
+   0.5,
+   0.5,
+   1.4,
+   1.35
+  ],
+  "basis": "井台圆柱底座（≈0.9 格径）与外围花坛石沿目视标注；矮构筑物无遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "well: curved cylinder; base footprint line 0.007deg in footprint audit"
+   },
+   "left": {
+    "edge": "left",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "well: curved cylinder; base footprint line 0.007deg in footprint audit"
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "well: curved cylinder; base footprint line 0.007deg in footprint audit"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.41,
+   "length_px": 236.4,
+   "n": 7,
+   "evidence": "near-vertical LSD n=7 L=236px weighted-median |dev|=0.41"
+  },
+  "verdict": "not_applicable"
+ },
+ "D_apartment_o0": {
+  "uid": "D_apartment_o0",
+  "id": "apartment",
+  "batch": "D",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/D/apartment.png",
+  "body": [
+   1.35,
+   2.45,
+   5.2,
+   5.35
+  ],
+  "basis": "左/前墙脚与花坛边界目视标注；后墙被遮挡，按建筑方形体量估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.35,
+      2.45
+     ],
+     [
+      5.2,
+      2.45
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 0.34181386244879114,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 37,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.342,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=37",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.342
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.35,
+      2.45
+     ],
+     [
+      1.35,
+      5.35
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -0.18911661414704783,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 27,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.189,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=27",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -0.189
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左/前墙脚与花坛边界目视标注；后墙被遮挡，按建筑方形体量估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.39,
+   "length_px": 9146.8,
+   "n": 244,
+   "evidence": "near-vertical LSD n=244 L=9147px weighted-median |dev|=0.39"
+  },
+  "verdict": "aligned"
+ },
+ "D_clock_tower_o0": {
+  "uid": "D_clock_tower_o0",
+  "id": "clock_tower",
+  "batch": "D",
+  "logical": [
+   4,
+   4
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/D/clock_tower.png",
+  "body": [
+   1.5,
+   1.55,
+   2.9,
+   3.3
+  ],
+  "basis": "钟楼左/前墙脚与前院花坛目视标注；后墙被遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      1.5,
+      1.55
+     ],
+     [
+      2.9,
+      1.55
+     ]
+    ],
+    "sources": [],
+    "measured_deg": null,
+    "confidence": "none",
+    "verdict": "insufficient_evidence",
+    "evidence": "no reliable structure line (lsd vote/tls/gradient below threshold)",
+    "occlusion": ""
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      1.5,
+      1.55
+     ],
+     [
+      1.5,
+      3.3
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 2.7966786644963593,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 14,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 2.797,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=14",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 2.797
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 钟楼左/前墙脚与前院花坛目视标注；后墙被遮挡"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.43,
+   "length_px": 2046.4,
+   "n": 50,
+   "evidence": "near-vertical LSD n=50 L=2046px weighted-median |dev|=0.43"
+  },
+  "verdict": "aligned_with_unmeasured_edges"
+ },
+ "D_ranch_o0": {
+  "uid": "D_ranch_o0",
+  "id": "ranch",
+  "batch": "D",
+  "logical": [
+   8,
+   6
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/D/ranch.png",
+  "body": [
+   2.2,
+   2.6,
+   5.85,
+   5.35
+  ],
+  "basis": "谷仓墙脚目视标注（后墙被遮挡）；木围栏沿地块边缘内缩 ≈0.2 格，入口在南侧围栏中段",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.2,
+      2.6
+     ],
+     [
+      5.85,
+      2.6
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -1.0629281956261603,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 32,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -1.063,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=32",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -1.063
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.2,
+      2.6
+     ],
+     [
+      2.2,
+      5.35
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -3.9673437694494487,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 22,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -3.967,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=22",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -3.967
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 谷仓墙脚目视标注（后墙被遮挡）；木围栏沿地块边缘内缩 ≈0.2 格，入口在南侧围栏中段"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.34,
+   "length_px": 3315.5,
+   "n": 92,
+   "evidence": "near-vertical LSD n=92 L=3316px weighted-median |dev|=0.34"
+  },
+  "verdict": "aligned"
+ },
+ "D_orchard_o0": {
+  "uid": "D_orchard_o0",
+  "id": "orchard",
+  "batch": "D",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/D/orchard.png",
+  "body": [
+   0.2,
+   0.2,
+   5.8,
+   5.8
+  ],
+  "basis": "白色栅栏沿地块边缘内缩 ≈0.2 格（栅栏顶投影偏 +0.2），前侧中央设门；树冠/木箱为经营设施",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      5.8,
+      0.2
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 1.926,
+      "length": 843.4,
+      "coverage": 1.0,
+      "n": 9,
+      "line_uv": [
+       [
+        0.205,
+        0.066
+       ],
+       [
+        5.798,
+        0.254
+       ]
+      ],
+      "line_px": [
+       [
+        609.8,
+        1140.4
+       ],
+       [
+        992.0,
+        936.0
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.417,
+      "length": 829.0,
+      "coverage": 0.153,
+      "n": 8,
+      "line_uv": [
+       [
+        0.203,
+        0.061
+       ],
+       [
+        5.8,
+        0.199
+       ]
+      ],
+      "line_px": [
+       [
+        610.1,
+        1140.7
+       ],
+       [
+        996.0,
+        937.9
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 0.09538397582722914,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 125,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.146,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.83",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.205,
+      0.066
+     ],
+     [
+      5.798,
+      0.254
+     ]
+    ],
+    "line_px": [
+     [
+      609.8,
+      1140.4
+     ],
+     [
+      992.0,
+      936.0
+     ]
+    ],
+    "error_deg": 1.146
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.2,
+      0.2
+     ],
+     [
+      0.2,
+      5.8
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.62,
+      "length": 921.6,
+      "coverage": 1.0,
+      "n": 7,
+      "line_uv": [
+       [
+        0.476,
+        0.208
+       ],
+       [
+        0.318,
+        5.803
+       ]
+      ],
+      "line_px": [
+       [
+        619.0,
+        1125.8
+       ],
+       [
+        212.1,
+        933.6
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.86,
+      "length": 959.9,
+      "coverage": 1.0,
+      "n": 9,
+      "line_uv": [
+       [
+        0.051,
+        0.205
+       ],
+       [
+        0.232,
+        5.799
+       ]
+      ],
+      "line_px": [
+       [
+        589.1,
+        1141.0
+       ],
+       [
+        206.4,
+        936.8
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -0.10622488595477551,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 112,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.045,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (gradient+lsd_angle_vote+lsd_tls) vs outlier ",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 0.045
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.53,
+   "length_px": 3113.0,
+   "n": 91,
+   "evidence": "near-vertical LSD n=91 L=3113px weighted-median |dev|=0.53"
+  },
+  "verdict": "aligned"
+ },
+ "D_fishery_o0": {
+  "uid": "D_fishery_o0",
+  "id": "fishery",
+  "batch": "D",
+  "logical": [
+   6,
+   4
+  ],
+  "threshold_deg": 5.0,
+  "src": "_r116/input/D/fishery.png",
+  "body": [
+   0.85,
+   2.55,
+   2.55,
+   3.75
+  ],
+  "basis": "渔屋墙脚目视标注；木栈道边缘沿地块内缩 ≈0.18 格；两处鱼池与渔获台为生产设施",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.85,
+      2.55
+     ],
+     [
+      2.55,
+      2.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.646,
+      "length": 309.2,
+      "coverage": 0.748,
+      "n": 5,
+      "line_uv": [
+       [
+        1.31,
+        5.335
+       ],
+       [
+        2.581,
+        5.321
+       ]
+      ],
+      "line_px": [
+       [
+        315.4,
+        915.1
+       ],
+       [
+        406.3,
+        870.6
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.841,
+      "length": 372.8,
+      "coverage": 0.748,
+      "n": 8,
+      "line_uv": [
+       [
+        1.102,
+        2.581
+       ],
+       [
+        2.548,
+        2.627
+       ]
+      ],
+      "line_px": [
+       [
+        495.4,
+        1019.8
+       ],
+       [
+        594.3,
+        967.0
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": -1.9344754734222327,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 33,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.246,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_angle_vote+lsd_tls+gradient) vs outlier ",
+    "occlusion": "",
+    "line_uv": [
+     [
+      1.31,
+      5.335
+     ],
+     [
+      2.581,
+      5.321
+     ]
+    ],
+    "line_px": [
+     [
+      315.4,
+      915.1
+     ],
+     [
+      406.3,
+      870.6
+     ]
+    ],
+    "error_deg": -0.246
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.85,
+      2.55
+     ],
+     [
+      0.85,
+      3.75
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -0.241,
+      "length": 69.9,
+      "coverage": 0.385,
+      "n": 4,
+      "line_uv": [
+       [
+        1.571,
+        2.894
+       ],
+       [
+        1.567,
+        3.753
+       ]
+      ],
+      "line_px": [
+       [
+        506.5,
+        992.1
+       ],
+       [
+        445.5,
+        961.9
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 17.76,
+      "length": 158.1,
+      "coverage": 0.809,
+      "n": 7,
+      "line_uv": [
+       [
+        0.53,
+        2.653
+       ],
+       [
+        0.878,
+        3.741
+       ]
+      ],
+      "line_px": [
+       [
+        449.9,
+        1037.5
+       ],
+       [
+        397.6,
+        986.7
+       ]
+      ]
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-0.24, lsd_tls=+17.76",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.75,
+   "length_px": 788.6,
+   "n": 28,
+   "evidence": "near-vertical LSD n=28 L=789px weighted-median |dev|=0.75"
+  },
+  "verdict": "needs_art_review"
+ },
+ "D_clinic_o0": {
+  "uid": "D_clinic_o0",
+  "id": "clinic",
+  "batch": "D",
+  "logical": [
+   6,
+   6
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/D/clinic.png",
+  "body": [
+   2.35,
+   1.55,
+   5.2,
+   4.4
+  ],
+  "basis": "左门廊墙与右绿十字墙脚目视标注；后墙被遮挡，按方形体量（2.85×2.85）估计",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      2.35,
+      1.55
+     ],
+     [
+      5.2,
+      1.55
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": 3.409257264115184,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 21,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 3.409,
+    "confidence": "low",
+    "verdict": "misaligned",
+    "evidence": "gradient single-source L=0px n=21",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": 3.409
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      2.35,
+      1.55
+     ],
+     [
+      2.35,
+      4.4
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -5.868,
+      "length": 669.8,
+      "coverage": 0.884,
+      "n": 17,
+      "line_uv": [
+       [
+        4.887,
+        1.811
+       ],
+       [
+        4.631,
+        4.303
+       ]
+      ],
+      "line_px": [
+       [
+        817.5,
+        913.2
+       ],
+       [
+        623.2,
+        834.1
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.643,
+      "length": 668.9,
+      "coverage": 0.759,
+      "n": 19,
+      "line_uv": [
+       [
+        2.246,
+        1.553
+       ],
+       [
+        2.328,
+        4.401
+       ]
+      ],
+      "line_px": [
+       [
+        649.0,
+        1015.7
+       ],
+       [
+        453.4,
+        912.1
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 7.1477883116234455,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 26,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": null,
+    "confidence": "conflict",
+    "verdict": "needs_art_review",
+    "evidence": "measurement conflict: lsd_angle_vote=-5.87, lsd_tls=+1.64, gradient=+7.15",
+    "occlusion": ""
+   },
+   "right": {
+    "edge": "right",
+    "family": "v",
+    "hint": [
+     [
+      5.2,
+      1.55
+     ],
+     [
+      5.2,
+      4.4
+     ]
+    ],
+    "sources": [
+     {
+      "method": "gradient",
+      "angle": -0.7826993813492954,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 19,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": -0.783,
+    "confidence": "low",
+    "verdict": "aligned",
+    "evidence": "gradient single-source L=0px n=19",
+    "occlusion": "",
+    "line_uv": null,
+    "line_px": null,
+    "error_deg": -0.783
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "occluded",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "annotated occluder; not measured",
+    "occlusion": "manual annotation: 左门廊墙与右绿十字墙脚目视标注；后墙被遮挡，按方形体量（2.85×2.85）估计"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.26,
+   "length_px": 6886.5,
+   "n": 169,
+   "evidence": "near-vertical LSD n=169 L=6886px weighted-median |dev|=0.26"
+  },
+  "verdict": "misaligned"
+ },
+ "D_market_o0": {
+  "uid": "D_market_o0",
+  "id": "market",
+  "batch": "D",
+  "logical": [
+   8,
+   8
+  ],
+  "threshold_deg": 3.0,
+  "src": "_r116/input/D/market.png",
+  "body": [
+   0.15,
+   0.15,
+   7.85,
+   7.85
+  ],
+  "basis": "集市广场铺面满铺 8×8；四座摊位与中央树池接地目视标注，通道宽 ≈1.1–1.5 格；无遮挡",
+  "edges": {
+   "front": {
+    "edge": "front",
+    "family": "u",
+    "hint": [
+     [
+      0.15,
+      0.15
+     ],
+     [
+      7.85,
+      0.15
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": 1.434,
+      "length": 1806.0,
+      "coverage": 1.0,
+      "n": 28,
+      "line_uv": [
+       [
+        0.151,
+        0.125
+       ],
+       [
+        7.846,
+        0.317
+       ]
+      ],
+      "line_px": [
+       [
+        601.8,
+        1140.3
+       ],
+       [
+        1132.3,
+        861.4
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 1.027,
+      "length": 1771.9,
+      "coverage": 1.0,
+      "n": 26,
+      "line_uv": [
+       [
+        0.151,
+        0.087
+       ],
+       [
+        7.849,
+        0.224
+       ]
+      ],
+      "line_px": [
+       [
+        604.6,
+        1141.6
+       ],
+       [
+        1139.1,
+        864.6
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.242962148592252,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 135,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 1.568,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "multi-method agree (lsd_angle_vote+lsd_tls+gradient) spread=1.22",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.151,
+      0.125
+     ],
+     [
+      7.846,
+      0.317
+     ]
+    ],
+    "line_px": [
+     [
+      601.8,
+      1140.3
+     ],
+     [
+      1132.3,
+      861.4
+     ]
+    ],
+    "error_deg": 1.568
+   },
+   "left": {
+    "edge": "left",
+    "family": "v",
+    "hint": [
+     [
+      0.15,
+      0.15
+     ],
+     [
+      0.15,
+      7.85
+     ]
+    ],
+    "sources": [
+     {
+      "method": "lsd_angle_vote",
+      "angle": -1.527,
+      "length": 1722.2,
+      "coverage": 1.0,
+      "n": 22,
+      "line_uv": [
+       [
+        0.519,
+        0.16
+       ],
+       [
+        0.314,
+        7.854
+       ]
+      ],
+      "line_px": [
+       [
+        625.4,
+        1126.0
+       ],
+       [
+        66.8,
+        861.2
+       ]
+      ]
+     },
+     {
+      "method": "lsd_tls",
+      "angle": 0.904,
+      "length": 1612.1,
+      "coverage": 1.0,
+      "n": 21,
+      "line_uv": [
+       [
+        0.075,
+        0.151
+       ],
+       [
+        0.197,
+        7.849
+       ]
+      ],
+      "line_px": [
+       [
+        594.6,
+        1142.0
+       ],
+       [
+        58.9,
+        865.5
+       ]
+      ]
+     },
+     {
+      "method": "gradient",
+      "angle": 2.216901567524564,
+      "length": 0.0,
+      "coverage": 0.0,
+      "n": 149,
+      "line_uv": null,
+      "line_px": null
+     }
+    ],
+    "measured_deg": 0.531,
+    "confidence": "high",
+    "verdict": "aligned",
+    "evidence": "agreeing subset (lsd_tls+lsd_angle_vote+gradient) vs outlier ",
+    "occlusion": "",
+    "line_uv": [
+     [
+      0.075,
+      0.151
+     ],
+     [
+      0.197,
+      7.849
+     ]
+    ],
+    "line_px": [
+     [
+      594.6,
+      1142.0
+     ],
+     [
+      58.9,
+      865.5
+     ]
+    ],
+    "error_deg": 0.531
+   },
+   "right": {
+    "edge": "right",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "right edge not annotated in R11.6 manual hints"
+   },
+   "back": {
+    "edge": "back",
+    "verdict": "not_applicable",
+    "measured_deg": null,
+    "confidence": "none",
+    "evidence": "back edge not annotated with occluder"
+   }
+  },
+  "vertical": {
+   "verdict": "aligned",
+   "median_abs_deg": 0.56,
+   "length_px": 1852.5,
+   "n": 54,
+   "evidence": "near-vertical LSD n=54 L=1853px weighted-median |dev|=0.56"
+  },
+  "verdict": "aligned"
+ }
+}

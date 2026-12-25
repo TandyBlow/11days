@@ -11,14 +11,21 @@ CFG_PATH = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "r2_rec_config
 R61_PATH = os.path.join(ROOT, "Assets", "Resources", "R61", "r61_decoration_economy.json")
 
 FX, FY, FW, FH = 27, 52, 8, 8
-INTERIOR_OFFSETS = [(4, 0), (2, 1), (3, 1), (4, 1), (5, 1), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2),
-                    (0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (0, 4), (1, 4), (2, 4), (3, 4), (1, 5), (2, 5)]
-INTERIOR = set((FX + dx, FY + dy) for dx, dy in INTERIOR_OFFSETS)
-PLAZA_CELLS = set((x, y) for x in range(FX, FX + FW) for y in range(FY, FY + FH))
+
+
+def _in_disc(x, y):
+    dx = x - 31 if x > 31 else (31 - (x + 1) if 31 > x + 1 else 0)
+    dy = y - 56 if y > 56 else (56 - (y + 1) if 56 > y + 1 else 0)
+    return dx * dx + dy * dy < 100
+
+
+# R11.3 FountainZone: 344-cell disc ban; road start shares an edge with the outer plaza edge.
+PLAZA_CELLS = set((x, y) for x in range(19, 43) for y in range(43, 68) if _in_disc(x, y))
+INTERIOR = PLAZA_CELLS
 # real tutorial placements produced by DriveEntryFlow (road first, then harbor_hut / stall via F9PlaceReal)
-TUT_ROAD = (26, 50)
-TUT_STALL = (28, 51)
-TUT_HUT = (28, 47)
+TUT_ROAD = (25, 44)
+TUT_STALL = (27, 44)
+TUT_HUT = (26, 40)
 
 
 def load_grid():
@@ -86,7 +93,9 @@ class Town:
         self.tutorial = [("road", TUT_ROAD[0], TUT_ROAD[1], road_w, road_h),
                          ("stall", TUT_STALL[0], TUT_STALL[1], self.defs["stall"]["w"], self.defs["stall"]["h"]),
                          ("harbor_hut", TUT_HUT[0], TUT_HUT[1], self.defs["harbor_hut"]["w"], self.defs["harbor_hut"]["h"])]
-        self.roads.add((TUT_ROAD[0] // 2, TUT_ROAD[1] // 2))
+        for dx in range(0, road_w, 2):
+            for dy in range(0, road_h, 2):
+                self.roads.add(((TUT_ROAD[0] + dx) // 2, (TUT_ROAD[1] + dy) // 2))
         for bid, x, y, bw, bh in self.tutorial:
             self.mark_cells(rect_cells(x, y, bw, bh))
             if bid != "road":
@@ -138,12 +147,12 @@ class Town:
     def road_seed_blocks(self):
         seeds = set()
         for mx, my in self.roads:
-            cells = rect_cells(2 * mx, 2 * my, 2, 2)
-            for (x, y) in cells:
-                if (y == FY - 1 and FX <= x < FX + FW) or (y == FY + FH and FX <= x < FX + FW) \
-                        or (x == FX - 1 and FY <= y < FY + FH) or (x == FX + FW and FY <= y < FY + FH):
-                    seeds.add((mx, my))
-                    break
+            for dx in (0, 1):
+                for dy in (0, 1):
+                    cx, cy = 2 * mx + dx, 2 * my + dy
+                    if any((cx + a, cy + b) in PLAZA_CELLS for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        seeds.add((mx, my))
+                        break
         return seeds
 
     def road_components(self):
@@ -222,7 +231,7 @@ if __name__ == "__main__":
     cfg, defs = load_defs()
     t = Town(w, h, grid, defs)
     t.add_tutorial()
-    t.build_streets(rows=[15, 20, 25, 30, 35, 40, 45], cols=[4, 12, 22, 32])
+    t.build_streets(rows=[15, 22, 35, 40, 45], cols=[4, 9, 22, 32])
     drop = t.fix_roads()
     print("dropped disconnected road blocks:", len(drop))
     print(t.ascii())

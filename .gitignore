@@ -194,3 +194,7 @@ Tools/r116/out/r115_visual_fit_backup.json
 Tools/r116/out/_r115_buildspec.cs
 Tools/r116/out/body_raw.json
 Tools/r116/out/scenarios_*.log
+
+# R11.6.1 local verification outputs
+_r1161/
+Tools/r1161/__pycache__/

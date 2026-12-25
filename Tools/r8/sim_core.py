@@ -16,9 +16,17 @@ MAP_PATH = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "real_map_r55.
 CFG_PATH = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "r2_rec_config.json")
 R61_PATH = os.path.join(ROOT, "Assets", "Resources", "R61", "r61_decoration_economy.json")
 FX, FY, FW, FH = 27, 52, 8, 8
-INTERIOR_OFFSETS = [(4, 0), (2, 1), (3, 1), (4, 1), (5, 1), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2),
-                    (0, 3), (1, 3), (2, 3), (3, 3), (4, 3), (0, 4), (1, 4), (2, 4), (3, 4), (1, 5), (2, 5)]
-INTERIOR = set((FX + dx, FY + dy) for dx, dy in INTERIOR_OFFSETS)
+
+
+def _in_disc(x, y):
+    dx = x - 31 if x > 31 else (31 - (x + 1) if 31 > x + 1 else 0)
+    dy = y - 56 if y > 56 else (56 - (y + 1) if 56 > y + 1 else 0)
+    return dx * dx + dy * dy < 100
+
+
+# R11.3 FountainZone parity: 344-cell plaza disc.
+PLAZA_CELLS = set((x, y) for x in range(19, 43) for y in range(43, 68) if _in_disc(x, y))
+INTERIOR = PLAZA_CELLS
 
 
 def load_map():
@@ -81,22 +89,20 @@ _orig_clear_cells = Sim._clear_cells
 
 def _set_cells(self, b, uid):
     if b.bid == "fountain":
-        for dx, dy in INTERIOR_OFFSETS:
-            if dx < b.w and dy < b.h:
-                i = (b.y + dy) * self.w + b.x + dx
-                if self.occ[i] < 0:
-                    self.occ[i] = uid
+        for (x, y) in PLAZA_CELLS:
+            i = y * self.w + x
+            if self.occ[i] < 0:
+                self.occ[i] = uid
         return
     _orig_set_cells(self, b, uid)
 
 
 def _clear_cells(self, b):
     if b.bid == "fountain":
-        for dx, dy in INTERIOR_OFFSETS:
-            if dx < b.w and dy < b.h:
-                i = (b.y + dy) * self.w + b.x + dx
-                if self.occ[i] == b.uid:
-                    self.occ[i] = -1
+        for (x, y) in PLAZA_CELLS:
+            i = y * self.w + x
+            if self.occ[i] == b.uid:
+                self.occ[i] = -1
         return
     _orig_clear_cells(self, b)
 
@@ -115,6 +121,22 @@ def _can_place(self, bid, x, y, ignore_uid=None):
 Sim.can_place = _can_place
 Sim._set_cells = _set_cells
 Sim._clear_cells = _clear_cells
+
+
+def _root_seed_indices(self, f):
+    ra = self.road_at
+    W, H = self.w, self.h
+    seeds = set()
+    for (x, y) in PLAZA_CELLS:
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if 0 <= nx < W and 0 <= ny < H:
+                i = ny * W + nx
+                if ra[i] >= 0:
+                    seeds.add(i)
+    return sorted(seeds)
+
+
+Sim._root_seed_indices = _root_seed_indices
 
 
 def make_sim(data=None, playthrough=1, init_fountain=True):
