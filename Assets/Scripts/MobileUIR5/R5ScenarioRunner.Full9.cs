@@ -14,7 +14,7 @@ namespace MobileUIR5
     // r5_full9: release-build normal-speed nine-day run driven through the real R5 UI.
     public partial class R5ScenarioRunner
     {
-        private const string Full9Plan = "0,garden_cabin,18,44,0;0,road,24,50,0;0,road,22,50,0;0,road,32,50,0;0,road,34,50,0;0,road,36,50,0;0,road,38,50,0;0,road,38,48,0;0,road,38,46,0;0,road,38,44,0;0,road,38,42,0;0,road,38,40,0;0,road,38,38,0;0,road,38,36,0;0,road,38,34,0;0,road,38,32,0;0,road,38,30,0;0,road,38,28,0;0,road,38,26,0;0,road,38,24,0;0,road,38,52,0;0,road,38,54,0;0,road,38,56,0;0,road,38,58,0;0,road,38,60,0;0,road,38,62,0;0,farm,40,46,0;0,farm,18,52,0;0,stall,40,25,0;120,flowerbed,44,46,0;120,bench,30,45,0;120,lamp,30,46,0;120,bakery,32,60,0;120,grocery,40,36,0;360,fish_shop,34,24,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;1060,flower_shop,40,27,0";
+        private const string Full9Plan = "0,road,23,44,0;0,road,21,44,0;0,road,19,44,0;0,road,17,44,0;0,road,15,44,0;0,road,13,44,0;0,road,11,44,0;0,road,9,44,0;0,road,7,44,0;0,road,5,44,0;0,road,29,44,0;0,road,31,44,0;0,road,33,44,0;0,road,35,44,0;0,road,37,44,0;0,garden_cabin,18,38,0;0,farm,10,40,0;0,farm,11,46,0;120,grocery,15,46,0;120,orchard,4,38,0;120,stone_house,5,46,0;120,well,21,46,0;120,flowerbed,1,46,0;120,bench,36,46,0;240,fish_shop,36,38,0;240,lamp,22,48,0;360,flower_shop,40,40,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0";
 
         private class F9Item
         {
@@ -322,6 +322,19 @@ namespace MobileUIR5
             return rt2.engine.buildings.Count == before + 1;
         }
 
+        // Road start must share an edge with the 344-cell plaza disc (R11.3 rule).
+        private static bool F9RectTouchesPlaza(int x, int y, int w, int h)
+        {
+            for (int dx = 0; dx < w; dx++)
+                for (int dy = 0; dy < h; dy++)
+                {
+                    int cx = x + dx, cy = y + dy;
+                    if (FountainZone.IsPlazaCell(cx, cy)) continue;
+                    if (FountainZone.IsAdjacentToPlaza(cx, cy)) return true;
+                }
+            return false;
+        }
+
         private static bool F9RectAdjacent(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2)
         {
             bool ox = x1 < x2 + w2 && x1 + w1 > x2;
@@ -372,14 +385,21 @@ namespace MobileUIR5
             yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "beach", 6f);
             yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "usual", 6f);
+            yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9IsChoice(dir) && F9ChoiceVisible(dir), 6f);
             F9Choose(dir, 0);
             yield return F9Wait(() => F9Line(dir) == "answerA", 6f);
             yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "answerA2", 6f);
+            yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "intro", 6f);
             yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "intro2", 6f);
+            yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Cg(dir) == 2 && F9Line(dir) == "hand", 12f);
-            yield return F9CompleteLineWait(dir, 12f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Cg(dir) == 2 && F9Line(dir) == "hand2" && F9Fully(dir), 12f);
             yield return ShotWin(ngTry ? "full9_11_ng_prologue_hand.png" : "full9_01_prologue_hand.png");
             F9ClickPrologue(dir, F9HandPoint(dir));
             yield return F9Wait(() => F9Cg(dir) == 3 && F9Line(dir) == "view", 12f);
@@ -387,6 +407,8 @@ namespace MobileUIR5
             yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "dream", 6f);
             yield return ShotWin(ngTry ? "full9_12_ng_prologue_cloud.png" : "full9_02_prologue_cloud.png");
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "dream2", 6f);
             yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "invite", 6f);
             yield return F9CompleteLineWait(dir, 8f);
@@ -464,7 +486,7 @@ namespace MobileUIR5
                     for (int x = 20; x <= 42; x++)
                     {
                         if (x + roadData.width > e2.w || y + roadData.height > e2.h) continue;
-                        if (!F9RectAdjacent(x, y, roadData.width, roadData.height, e2.map.fountainX, e2.map.fountainY, 8, 8)) continue;
+                        if (!F9RectTouchesPlaza(x, y, roadData.width, roadData.height)) continue;
                         if (!rt2.CanPlaceBuilding(roadData, x, y)) continue;
                         if (ui.touch.IsOverUi(CellPx(x, y))) continue;
                         rx = x; ry = y; break;
