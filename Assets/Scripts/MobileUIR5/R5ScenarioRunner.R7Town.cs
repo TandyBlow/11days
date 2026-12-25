@@ -477,9 +477,16 @@ namespace MobileUIR5
             yield return F9Wait(() => SceneManager.GetActiveScene().name == "SampleScene" && GameManager.Instance != null
                 && EconomyR3Runtime.Instance != null && EconomyR3Runtime.Instance.engine != null
                 && GameManager.Instance.CurrentState == GameState.Normal, 30f);
-            yield return WaitActive(25f);
-            yield return T7SkipIntro();
-            yield return WaitReal(0.3f);
+            // hold the day timer during load so late-day saves do not roll over
+            Time.timeScale = 0f;
+            yield return null;
+            yield return null;
+            for (int i = 0; i < 30 && ui != null && ui.dayIntro.Visible; i++)
+            {
+                ui.dayIntro.Skip();
+                yield return null;
+                yield return null;
+            }
         }
 
         private IEnumerator T7ManagementMode()
@@ -501,6 +508,8 @@ namespace MobileUIR5
                 ui.CycleSpeed();
                 yield return null;
             }
+            while (ui == null || !ui.Active) yield return null;
+            Time.timeScale = 1f;
             bool wrote = false;
             float deadline = Time.unscaledTime + 4200f;
             while (Time.unscaledTime < deadline)
@@ -830,6 +839,7 @@ namespace MobileUIR5
             Check("t7 runtime ready", gm != null && rt.engine != null, "day=" + gm.day + " t=" + rt.engine.t + " funds=" + T7Inv(rt.engine.funds) + " b=" + rt.engine.buildings.Count + " state=" + gm.CurrentState);
             if (mode == "battle")
             {
+                Time.timeScale = 1f;
                 yield return T7BattleMode();
                 yield break;
             }
