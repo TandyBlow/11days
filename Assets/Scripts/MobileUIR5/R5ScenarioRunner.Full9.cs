@@ -14,7 +14,7 @@ namespace MobileUIR5
     // r5_full9: release-build normal-speed nine-day run driven through the real R5 UI.
     public partial class R5ScenarioRunner
     {
-        private const string Full9Plan = "0,road,23,44,0;0,road,21,44,0;0,road,19,44,0;0,road,17,44,0;0,road,15,44,0;0,road,13,44,0;0,road,11,44,0;0,road,9,44,0;0,road,7,44,0;0,road,5,44,0;0,road,29,44,0;0,road,31,44,0;0,road,33,44,0;0,road,35,44,0;0,road,37,44,0;0,garden_cabin,18,38,0;0,farm,10,40,0;0,farm,11,46,0;120,grocery,15,46,0;120,orchard,4,38,0;120,stone_house,5,46,0;120,well,21,46,0;120,flowerbed,1,46,0;120,bench,36,46,0;240,fish_shop,36,38,0;240,lamp,22,48,0;360,flower_shop,40,40,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0";
+        private const string Full9Plan = "0,road,23,44,0;0,road,21,44,0;0,road,19,44,0;0,road,17,44,0;0,road,15,44,0;0,road,13,44,0;0,road,11,44,0;0,road,9,44,0;0,road,7,44,0;0,road,5,44,0;0,road,29,44,0;0,road,31,44,0;0,road,33,44,0;0,road,35,44,0;0,road,37,44,0;0,road,39,44,0;0,garden_cabin,18,38,0;0,farm,10,40,0;0,farm,11,46,0;120,grocery,15,46,0;120,orchard,4,38,0;120,stone_house,5,46,0;120,well,21,46,0;120,flowerbed,1,46,0;120,bench,36,46,0;240,fish_shop,36,38,0;240,lamp,22,48,0;360,flower_shop,40,40,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0;600,T,0,0,0";
 
         private class F9Item
         {

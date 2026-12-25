@@ -32,7 +32,7 @@ namespace Day10R7
                     ["cellSize"] = 0.2, ["originX"] = -4.1, ["originY"] = -12.422, ["rotationDeg"] = 45.0, ["scaleY"] = 0.5
                 },
                 ["fountain"] = new Dictionary<string, object> { ["id"] = "fountain", ["x"] = 27, ["y"] = 52, ["w"] = 8, ["h"] = 8 },
-                ["plaza"] = new Dictionary<string, object> { ["source"] = "fallback_r55_ellipse" },
+                ["plaza"] = new Dictionary<string, object> { ["source"] = "fountain_zone_r11_3", ["cells"] = Cells(FountainZone.PlazaCells) },
                 ["plazaKeepOut"] = new Dictionary<string, object> { ["cells"] = Cells(FountainZone.InteriorCells) },
                 ["buildings"] = new List<object>()
             };
