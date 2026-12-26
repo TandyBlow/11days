@@ -19,8 +19,8 @@
   },
   {
    "path": "R120_实验结论.md",
-   "bytes": 32467,
-   "sha256": "04afd2bf3686daca4d34c69b4c8d44d237a8c415360ee2686585db60926310ea"
+   "bytes": 32634,
+   "sha256": "b89bcd2ad2993542d25a6d61a52fcb08e0000d455159cc5bac5567f0e0ee5cd4"
   },
   {
    "path": "R120_建筑价值.csv",
@@ -69,8 +69,8 @@
   },
   {
    "path": "00_实验结论与推荐方案/R120_实验结论.md",
-   "bytes": 32467,
-   "sha256": "04afd2bf3686daca4d34c69b4c8d44d237a8c415360ee2686585db60926310ea"
+   "bytes": 32634,
+   "sha256": "b89bcd2ad2993542d25a6d61a52fcb08e0000d455159cc5bac5567f0e0ee5cd4"
   },
   {
    "path": "00_实验结论与推荐方案/R120_推荐配置.json",
@@ -439,8 +439,8 @@
   },
   {
    "path": "07_建造决策案例/R120_决策案例摘要.csv",
-   "bytes": 1784,
-   "sha256": "3b238637fde2e030d3a604ad386d94c90bc8d9eb3042fcf378f7a9128c002746"
+   "bytes": 2494,
+   "sha256": "869fc76aaa52cc518d8f59332b114780a72a516bbdf894a5c2e830413169e4da"
   },
   {
    "path": "07_建造决策案例/README.md",
@@ -673,7 +673,7 @@
    "sha256": "69ed676844b1c2896a8cbc081218c57e5e0761b192e9385de76bf0dc9186f20e"
   }
  ],
- "file_count": 134,
- "total_bytes": 3348122,
- "total_mib": 3.19
+ "file_count": 135,
+ "total_bytes": 3372404,
+ "total_mib": 3.22
 }
