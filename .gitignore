@@ -215,3 +215,11 @@ Tools/r120/__pycache__/
 Tools/r120/cs/bin/
 Tools/r120/cs/obj/
 Tools/r120/results/pkg/
+
+# R12.0.1 local experiment workspace
+_r1201/
+Tools/r1201/__pycache__/
+Tools/r1201/r1201lib/__pycache__/
+Tools/r1201/tests/__pycache__/
+Tools/r1201/cs/bin/
+Tools/r1201/cs/obj/

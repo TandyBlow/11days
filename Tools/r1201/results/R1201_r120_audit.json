@@ -1,0 +1,1386 @@
+{
+ "schema": "r1201-phase0-audit-1",
+ "r120_branch": "experiment/r12-economy-lab",
+ "r120_baseline_head": "25131d6d2358e61c4dd02897cddbc29fbf3cfe89",
+ "total_rows": 5146,
+ "total_valid_nine_day_runs": 14938,
+ "phase_counts": {
+  "ablation": {
+   "rows": 768,
+   "kinds": {
+    "strategy": 768
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 768,
+   "errors": 0
+  },
+  "baseline_plans": {
+   "rows": 10,
+   "kinds": {
+    "fixed_plan": 10
+   },
+   "seeds": [
+    1101
+   ],
+   "unique_seed_count": 1,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 10,
+   "errors": 0
+  },
+  "daily": {
+   "rows": 864,
+   "kinds": {
+    "daily": 864
+   },
+   "seeds": [
+    1101
+   ],
+   "unique_seed_count": 1,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 96,
+   "errors": 0
+  },
+  "designs": {
+   "rows": 80,
+   "kinds": {
+    "strategy": 80
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 80,
+   "errors": 0
+  },
+  "fixed": {
+   "rows": 60,
+   "kinds": {
+    "fixed_plan": 60
+   },
+   "seeds": [
+    1101
+   ],
+   "unique_seed_count": 1,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 60,
+   "errors": 0
+  },
+  "freq": {
+   "rows": 60,
+   "kinds": {
+    "strategy": 60
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 60,
+   "errors": 0
+  },
+  "m1": {
+   "rows": 960,
+   "kinds": {
+    "strategy": 960
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 960,
+   "errors": 0
+  },
+  "m2": {
+   "rows": 448,
+   "kinds": {
+    "strategy": 448
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 32,
+   "valid_nine_day_runs": 448,
+   "errors": 0
+  },
+  "m2_roads": {
+   "rows": 117,
+   "kinds": {
+    "strategy": 117
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 117,
+   "errors": 0
+  },
+  "m3": {
+   "rows": 160,
+   "kinds": {
+    "strategy": 160
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 160,
+   "errors": 0
+  },
+  "m3_overrides": {
+   "rows": 32,
+   "kinds": {
+    "strategy": 32
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 32,
+   "errors": 0
+  },
+  "m3paired": {
+   "rows": 432,
+   "kinds": {
+    "paired": 432
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 432,
+   "errors": 0
+  },
+  "m4": {
+   "rows": 320,
+   "kinds": {
+    "strategy": 256,
+    "redev_variant": 64
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 320,
+   "errors": 0
+  },
+  "m5": {
+   "rows": 128,
+   "kinds": {
+    "strategy": 128
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 128,
+   "errors": 0
+  },
+  "redev_scheme": {
+   "rows": 16,
+   "kinds": {
+    "redev_scheme": 16
+   },
+   "seeds": [
+    1201,
+    1202
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 16,
+   "errors": 0
+  },
+  "search": {
+   "rows": 42,
+   "kinds": {
+    "search": 42
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 9612,
+   "errors": 0
+  },
+  "search_extra": {
+   "rows": 9,
+   "kinds": {
+    "search": 9
+   },
+   "seeds": [
+    1101,
+    1102,
+    1103
+   ],
+   "unique_seed_count": 3,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 999,
+   "errors": 0
+  },
+  "skill": {
+   "rows": 160,
+   "kinds": {
+    "strategy": 160
+   },
+   "seeds": [
+    1101,
+    1102
+   ],
+   "unique_seed_count": 2,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 160,
+   "errors": 0
+  },
+  "validation_holdout": {
+   "rows": 480,
+   "kinds": {
+    "strategy": 480
+   },
+   "seeds": [
+    2201,
+    2202,
+    2203,
+    3301,
+    3302,
+    3303
+   ],
+   "unique_seed_count": 6,
+   "duplicate_job_keys": 0,
+   "valid_nine_day_runs": 480,
+   "errors": 0
+  }
+ },
+ "duplicates": {
+  "m2": {
+   "duplicate_jobs": 32,
+   "examples": [
+    {
+     "key": "{\"config\": \"m2_C_r20\", \"flags\": {\"m2\": \"C\"}, \"kind\": \"strategy\", \"params\": {\"m2\": {\"range\": 20}}, \"phase\": \"m2\", \"seed\": 1101, \"strategy\": \"balanced\"}",
+     "count": 2
+    },
+    {
+     "key": "{\"config\": \"m2_C_r20\", \"flags\": {\"m2\": \"C\"}, \"kind\": \"strategy\", \"params\": {\"m2\": {\"range\": 20}}, \"phase\": \"m2\", \"seed\": 1102, \"strategy\": \"balanced\"}",
+     "count": 2
+    },
+    {
+     "key": "{\"config\": \"m2_C_r20\", \"flags\": {\"m2\": \"C\"}, \"kind\": \"strategy\", \"params\": {\"m2\": {\"range\": 20}}, \"phase\": \"m2\", \"seed\": 1101, \"strategy\": \"residence\"}",
+     "count": 2
+    }
+   ]
+  }
+ },
+ "m2_dedup": {
+  "m2_C_r20_rows": 80,
+  "m2_C_r20_unique": 48,
+  "raw_funds_mean": 19264.271,
+  "dedup_funds_mean": 19119.329,
+  "raw_pop_mean": 682.5,
+  "dedup_pop_mean": 685.229
+ },
+ "leakage": {
+  "train_seeds_used": [
+   1101,
+   1102,
+   1103
+  ],
+  "train_seeds_used_count": 3,
+  "unexpected_train_phase_seeds": [],
+  "validation_holdout_seeds": [
+   2201,
+   2202,
+   2203,
+   3301,
+   3302,
+   3303
+  ],
+  "holdout_seeds": [
+   3301,
+   3302,
+   3303
+  ],
+  "seed_overlap_train_valid_holdout": [],
+  "search_used_only_train_seeds": true,
+  "holdout_only_in_validation_phase": true
+ },
+ "skill_table": {
+  "skill_extreme": {
+   "n": 32,
+   "all_strategies_funds_mean": 21298.88,
+   "all_strategies_pop_mean": 655.781,
+   "balanced_funds_mean": 36752.155,
+   "balanced_pop_mean": 816.0,
+   "balanced_actions_mean": 328.5,
+   "balanced_coverage_mean": 0.842,
+   "balanced_runs": [
+    {
+     "seed": 1101,
+     "funds": 37689.38,
+     "pop": 776,
+     "actions": 330
+    },
+    {
+     "seed": 1102,
+     "funds": 35814.93,
+     "pop": 856,
+     "actions": 327
+    }
+   ]
+  },
+  "skill_first_time": {
+   "n": 32,
+   "all_strategies_funds_mean": 6786.716,
+   "all_strategies_pop_mean": 251.125,
+   "balanced_funds_mean": 6595.395,
+   "balanced_pop_mean": 258.0,
+   "balanced_actions_mean": 67.0,
+   "balanced_coverage_mean": 0.236,
+   "balanced_runs": [
+    {
+     "seed": 1101,
+     "funds": 6706.35,
+     "pop": 258,
+     "actions": 67
+    },
+    {
+     "seed": 1102,
+     "funds": 6484.44,
+     "pop": 258,
+     "actions": 67
+    }
+   ]
+  },
+  "skill_ng_defender": {
+   "n": 32,
+   "all_strategies_funds_mean": 16493.06,
+   "all_strategies_pop_mean": 642.688,
+   "balanced_funds_mean": 34241.555,
+   "balanced_pop_mean": 965.0,
+   "balanced_actions_mean": 195.0,
+   "balanced_coverage_mean": 0.728,
+   "balanced_runs": [
+    {
+     "seed": 1101,
+     "funds": 35459.94,
+     "pop": 912,
+     "actions": 195
+    },
+    {
+     "seed": 1102,
+     "funds": 33023.17,
+     "pop": 1018,
+     "actions": 195
+    }
+   ]
+  },
+  "skill_novice": {
+   "n": 32,
+   "all_strategies_funds_mean": 12959.913,
+   "all_strategies_pop_mean": 261.375,
+   "balanced_funds_mean": 13085.125,
+   "balanced_pop_mean": 261.0,
+   "balanced_actions_mean": 111.0,
+   "balanced_coverage_mean": 0.337,
+   "balanced_runs": [
+    {
+     "seed": 1101,
+     "funds": 13083.85,
+     "pop": 264,
+     "actions": 111
+    },
+    {
+     "seed": 1102,
+     "funds": 13086.4,
+     "pop": 258,
+     "actions": 111
+    }
+   ]
+  },
+  "skill_optimizer": {
+   "n": 32,
+   "all_strategies_funds_mean": 17487.712,
+   "all_strategies_pop_mean": 683.031,
+   "balanced_funds_mean": 40831.455,
+   "balanced_pop_mean": 963.0,
+   "balanced_actions_mean": 199.5,
+   "balanced_coverage_mean": 0.732,
+   "balanced_runs": [
+    {
+     "seed": 1101,
+     "funds": 38534.03,
+     "pop": 872,
+     "actions": 199
+    },
+    {
+     "seed": 1102,
+     "funds": 43128.88,
+     "pop": 1054,
+     "actions": 200
+    }
+   ]
+  }
+ },
+ "cheap_spam": {
+  "rows": [
+   {
+    "seed": 1101,
+    "final_funds": 6.75,
+    "final_pop": 6,
+    "actions": 31,
+    "failed_actions": 0,
+    "policy_fails": 0,
+    "coverage": 0.115,
+    "final_buildings": 71,
+    "counts": {
+     "stall": 1,
+     "harbor_hut": 1,
+     "farm": 21
+    }
+   },
+   {
+    "seed": 1102,
+    "final_funds": 6.75,
+    "final_pop": 6,
+    "actions": 31,
+    "failed_actions": 0,
+    "policy_fails": 0,
+    "coverage": 0.115,
+    "final_buildings": 71,
+    "counts": {
+     "stall": 1,
+     "harbor_hut": 1,
+     "farm": 21
+    }
+   },
+   {
+    "seed": 1103,
+    "final_funds": 21.75,
+    "final_pop": 6,
+    "actions": 30,
+    "failed_actions": 0,
+    "policy_fails": 0,
+    "coverage": 0.1125,
+    "final_buildings": 68,
+    "counts": {
+     "stall": 1,
+     "harbor_hut": 1,
+     "farm": 21
+    }
+   }
+  ],
+  "mean_funds": 11.75,
+  "mean_pop": 6.0,
+  "mean_actions": 30.667,
+  "mean_failed": 0.0,
+  "mean_policy_fails": 0.0,
+  "explanation": "cheapest unlocked non-road building is farm(69) before harbor_hut(83); strategy buys 21 farms with zero income and never saves for a residence; pop=6 is the tutorial harbor_hut only; failed_actions=0 and policy_fails=0 -> strategy choice weakness, not planner failure."
+ },
+ "accounting_table": [
+  {
+   "strategy": "balanced",
+   "n": 3,
+   "funds_mean": 36756.983,
+   "income_mean": 85031.65,
+   "net_assets_est_mean": 71324.85,
+   "residual_est_mean": 34567.867,
+   "pop_mean": 991.333,
+   "coverage_mean": 0.722,
+   "rank_net_assets": 1,
+   "rank_funds": 1,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "district",
+   "n": 3,
+   "funds_mean": 34763.647,
+   "income_mean": 79344.647,
+   "net_assets_est_mean": 66723.947,
+   "residual_est_mean": 31960.3,
+   "pop_mean": 1024.0,
+   "coverage_mean": 0.732,
+   "rank_net_assets": 2,
+   "rank_funds": 2,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "redevelopment",
+   "n": 3,
+   "funds_mean": 31396.557,
+   "income_mean": 80286.89,
+   "net_assets_est_mean": 66387.39,
+   "residual_est_mean": 34990.833,
+   "pop_mean": 984.333,
+   "coverage_mean": 0.716,
+   "rank_net_assets": 3,
+   "rank_funds": 3,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "commercial",
+   "n": 3,
+   "funds_mean": 28948.547,
+   "income_mean": 78030.88,
+   "net_assets_est_mean": 64088.78,
+   "residual_est_mean": 35140.233,
+   "pop_mean": 718.0,
+   "coverage_mean": 0.732,
+   "rank_net_assets": 4,
+   "rank_funds": 5,
+   "rank_change_net_vs_funds": 1
+  },
+  {
+   "strategy": "residence",
+   "n": 3,
+   "funds_mean": 29968.383,
+   "income_mean": 69604.05,
+   "net_assets_est_mean": 58443.95,
+   "residual_est_mean": 28475.567,
+   "pop_mean": 1131.667,
+   "coverage_mean": 0.645,
+   "rank_net_assets": 5,
+   "rank_funds": 4,
+   "rank_change_net_vs_funds": -1
+  },
+  {
+   "strategy": "defense",
+   "n": 3,
+   "funds_mean": 11512.74,
+   "income_mean": 74181.07,
+   "net_assets_est_mean": 56166.173,
+   "residual_est_mean": 44653.433,
+   "pop_mean": 810.667,
+   "coverage_mean": 0.723,
+   "rank_net_assets": 6,
+   "rank_funds": 12,
+   "rank_change_net_vs_funds": 6
+  },
+  {
+   "strategy": "combo",
+   "n": 3,
+   "funds_mean": 14709.527,
+   "income_mean": 68965.863,
+   "net_assets_est_mean": 53428.06,
+   "residual_est_mean": 38718.533,
+   "pop_mean": 890.0,
+   "coverage_mean": 0.666,
+   "rank_net_assets": 7,
+   "rank_funds": 10,
+   "rank_change_net_vs_funds": 3
+  },
+  {
+   "strategy": "premium",
+   "n": 3,
+   "funds_mean": 18430.063,
+   "income_mean": 64573.397,
+   "net_assets_est_mean": 51487.997,
+   "residual_est_mean": 33057.933,
+   "pop_mean": 836.0,
+   "coverage_mean": 0.719,
+   "rank_net_assets": 8,
+   "rank_funds": 7,
+   "rank_change_net_vs_funds": -1
+  },
+  {
+   "strategy": "compact",
+   "n": 3,
+   "funds_mean": 24900.97,
+   "income_mean": 57655.637,
+   "net_assets_est_mean": 48534.837,
+   "residual_est_mean": 23633.867,
+   "pop_mean": 880.667,
+   "coverage_mean": 0.544,
+   "rank_net_assets": 9,
+   "rank_funds": 6,
+   "rank_change_net_vs_funds": -3
+  },
+  {
+   "strategy": "expansion",
+   "n": 3,
+   "funds_mean": 17716.097,
+   "income_mean": 56907.097,
+   "net_assets_est_mean": 45894.897,
+   "residual_est_mean": 28178.8,
+   "pop_mean": 1065.333,
+   "coverage_mean": 0.688,
+   "rank_net_assets": 10,
+   "rank_funds": 8,
+   "rank_change_net_vs_funds": -2
+  },
+  {
+   "strategy": "beautify",
+   "n": 3,
+   "funds_mean": 17355.803,
+   "income_mean": 54899.47,
+   "net_assets_est_mean": 44362.97,
+   "residual_est_mean": 27007.167,
+   "pop_mean": 664.667,
+   "coverage_mean": 0.598,
+   "rank_net_assets": 11,
+   "rank_funds": 9,
+   "rank_change_net_vs_funds": -2
+  },
+  {
+   "strategy": "road_exploit",
+   "n": 3,
+   "funds_mean": 14024.55,
+   "income_mean": 23608.55,
+   "net_assets_est_mean": 21432.45,
+   "residual_est_mean": 7407.9,
+   "pop_mean": 396.0,
+   "coverage_mean": 0.475,
+   "rank_net_assets": 12,
+   "rank_funds": 11,
+   "rank_change_net_vs_funds": -1
+  },
+  {
+   "strategy": "mixed_city",
+   "n": 3,
+   "funds_mean": 767.14,
+   "income_mean": 26068.14,
+   "net_assets_est_mean": 19165.94,
+   "residual_est_mean": 18398.8,
+   "pop_mean": 492.667,
+   "coverage_mean": 0.538,
+   "rank_net_assets": 13,
+   "rank_funds": 13,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "agriculture",
+   "n": 3,
+   "funds_mean": 305.003,
+   "income_mean": 18616.67,
+   "net_assets_est_mean": 13873.77,
+   "residual_est_mean": 13568.767,
+   "pop_mean": 167.333,
+   "coverage_mean": 0.638,
+   "rank_net_assets": 14,
+   "rank_funds": 14,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "organic",
+   "n": 3,
+   "funds_mean": 35.297,
+   "income_mean": 4380.297,
+   "net_assets_est_mean": 3674.897,
+   "residual_est_mean": 3639.6,
+   "pop_mean": 26.0,
+   "coverage_mean": 0.214,
+   "rank_net_assets": 15,
+   "rank_funds": 15,
+   "rank_change_net_vs_funds": 0
+  },
+  {
+   "strategy": "cheap_spam",
+   "n": 3,
+   "funds_mean": 11.75,
+   "income_mean": 1042.75,
+   "net_assets_est_mean": 1251.05,
+   "residual_est_mean": 1239.3,
+   "pop_mean": 6.0,
+   "coverage_mean": 0.114,
+   "rank_net_assets": 16,
+   "rank_funds": 16,
+   "rank_change_net_vs_funds": 0
+  }
+ ],
+ "redevelopment": {
+  "n_states": 14,
+  "states": [
+   "redev_s1201_d2",
+   "redev_s1201_d3",
+   "redev_s1201_d4",
+   "redev_s1201_d5",
+   "redev_s1201_d6",
+   "redev_s1201_d7",
+   "redev_s1201_d8",
+   "redev_s1202_d2",
+   "redev_s1202_d3",
+   "redev_s1202_d4",
+   "redev_s1202_d5",
+   "redev_s1202_d6",
+   "redev_s1202_d7",
+   "redev_s1202_d8"
+  ],
+  "n_rows": 112,
+  "variant_table": {
+   "maintain": {
+    "n": 14,
+    "gain_mean": 0.0,
+    "gain_median": 0.0,
+    "gain_min": 0.0,
+    "gain_max": 0.0,
+    "op_success_n": 0
+   },
+   "expand": {
+    "n": 14,
+    "gain_mean": 1566.516,
+    "gain_median": 353.275,
+    "gain_min": -5317.72,
+    "gain_max": 12251.75,
+    "op_success_n": 14
+   },
+   "move1": {
+    "n": 14,
+    "gain_mean": -268.077,
+    "gain_median": -315.69,
+    "gain_min": -5423.08,
+    "gain_max": 3693.14,
+    "op_success_n": 14
+   },
+   "swap2": {
+    "n": 14,
+    "gain_mean": 53.916,
+    "gain_median": 0.0,
+    "gain_min": -3954.69,
+    "gain_max": 4772.58,
+    "op_success_n": 12
+   },
+   "rebuild_road": {
+    "n": 14,
+    "gain_mean": 142.954,
+    "gain_median": 0.0,
+    "gain_min": -320.0,
+    "gain_max": 2321.36,
+    "op_success_n": 2
+   },
+   "replace_low_high": {
+    "n": 14,
+    "gain_mean": 0.0,
+    "gain_median": 0.0,
+    "gain_min": 0.0,
+    "gain_max": 0.0,
+    "op_success_n": 0
+   },
+   "local_replan": {
+    "n": 14,
+    "gain_mean": -878.851,
+    "gain_median": -184.085,
+    "gain_min": -15701.4,
+    "gain_max": 8691.15,
+    "op_success_n": 14
+   },
+   "major_replan": {
+    "n": 14,
+    "gain_mean": -1569.275,
+    "gain_median": -28.395,
+    "gain_min": -11890.01,
+    "gain_max": 7879.67,
+    "op_success_n": 14
+   }
+  },
+  "replace_low_high_successes": 0,
+  "state_time_note": "target_t = day*120 ticks; at that point sim.day == day+1 (end of day / start of next), so labels d2..d8 mean start of Day 3..9 (a state labelled d8 is the Day-9 start snapshot).",
+  "fairness": {
+   "same_continuation_policy": "all variants continue with balanced strategy, same seed, until t=1080",
+   "same_remaining_time": true,
+   "budget": "intervention costs deducted from funds; expand uses extra budget<=600",
+   "issues": [
+    "expand helper uses a fresh TownStrategy seed=77 while continuation uses the state seed",
+    "move1/local/major move helpers pick farthest building + first legal slot, not evaluated best",
+    "apply_batch(count_action=False) does not consume an order -> moves have lower action opportunity cost",
+    "replace_low_high places a larger building at the old footprint -> 0/14 success",
+    "only 14 states (2 seeds x 7 days), no coverage-bracket stratification, no artificial high-coverage states"
+   ]
+  }
+ },
+ "battle": {
+  "n_snapshots": 34,
+  "n_battle_rows": 170,
+  "battle_seeds": [
+   20261217,
+   20261218,
+   20261219,
+   20261220,
+   20261221
+  ],
+  "n_battle_seeds": 5,
+  "rows_per_snapshot": [
+   5
+  ],
+  "outcome_counts": {
+   "normal": 75,
+   "bad": 85,
+   "stalled": 5,
+   "invalid": 5
+  },
+  "snapshot_flags": {
+   "apartment_has_apartments": 0,
+   "same_buildings_counts": {
+    "r120_same_buildings_straight": {
+     "fountain": 1,
+     "road": 17,
+     "stall": 4,
+     "harbor_hut": 4,
+     "farm": 2,
+     "grocery": 1,
+     "well": 1
+    },
+    "r120_same_buildings_ring": {
+     "fountain": 1,
+     "road": 74,
+     "stall": 5,
+     "harbor_hut": 4,
+     "farm": 2,
+     "bakery": 1,
+     "stone_house": 2,
+     "grocery": 1,
+     "well": 1,
+     "clinic": 1,
+     "market": 1
+    },
+    "r120_same_buildings_snake": {
+     "fountain": 1,
+     "road": 79,
+     "stall": 5,
+     "harbor_hut": 4,
+     "farm": 2,
+     "bakery": 1,
+     "stone_house": 2,
+     "grocery": 1,
+     "well": 1,
+     "clinic": 1,
+     "market": 1
+    }
+   },
+   "zero_residence_outcomes": {
+    "invalid": 5
+   },
+   "road_break_critical_outcomes": {
+    "stalled": 5
+   },
+   "road_break_critical_validate_errors": [
+    13
+   ]
+  },
+  "ci_examples": {
+   "balanced_1_of_5": {
+    "k": 1,
+    "n": 5,
+    "rate": 0.2,
+    "lo": 0.0362,
+    "hi": 0.6245
+   },
+   "defense_3_of_5": {
+    "k": 3,
+    "n": 5,
+    "rate": 0.6,
+    "lo": 0.2307,
+    "hi": 0.8824
+   },
+   "mixed_5_of_5": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "lo": 0.5655,
+    "hi": 1.0
+   },
+   "zero_residence_invalid_5_of_5": {
+    "k": 5,
+    "n": 5,
+    "rate": 1.0,
+    "lo": 0.5655,
+    "hi": 1.0
+   }
+  },
+  "note": "same 5 battle seeds reused across all 34 snapshots (paired design); a win-rate estimate from 5 seeds has a 95% Wilson CI of roughly +-0.4 around 0.5."
+ },
+ "config_mix": {
+  "recommended_json_m3_overrides": [
+   "coastal_restaurant",
+   "pottery_shop",
+   "stilt_house",
+   "villa"
+  ],
+  "actual_design_B_data_scheme_overrides": [
+   "apartment",
+   "clinic",
+   "clock_tower",
+   "coastal_restaurant",
+   "lookout",
+   "market",
+   "pottery_shop",
+   "stilt_house",
+   "villa"
+  ],
+  "extra_overrides_in_R120_runs": [
+   "apartment",
+   "clinic",
+   "clock_tower",
+   "lookout",
+   "market"
+  ],
+  "recommended_flags": {
+   "m1": true,
+   "m2": "C",
+   "m3": false,
+   "m4": true,
+   "m5": false,
+   "revenue_boost": 0.0
+  },
+  "design_cfgs": {
+   "design_B": {
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": false,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "data_scheme": "E",
+    "n": 48,
+    "funds_mean": 21142.32,
+    "income_mean": 56389.08
+   },
+   "design_C": {
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": false,
+     "m4": true,
+     "m5": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m5": {
+      "terrain": true,
+      "growth": true,
+      "growth_mode": "days"
+     }
+    },
+    "data_scheme": "E",
+    "n": 32,
+    "funds_mean": 29945.54,
+    "income_mean": 67802.39
+   }
+  },
+  "holdout_cfgs": {
+   "ho_baseline": {
+    "flags": {},
+    "params": {},
+    "data_scheme": null,
+    "seeds": [
+     2201,
+     2202,
+     2203,
+     3301,
+     3302,
+     3303
+    ],
+    "n": 96
+   },
+   "ho_design_B": {
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": false,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "data_scheme": "E",
+    "seeds": [
+     2201,
+     2202,
+     2203,
+     3301,
+     3302,
+     3303
+    ],
+    "n": 96
+   },
+   "ho_design_C": {
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": false,
+     "m4": true,
+     "m5": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m5": {
+      "terrain": true,
+      "growth": true,
+      "growth_mode": "days"
+     }
+    },
+    "data_scheme": "E",
+    "seeds": [
+     2201,
+     2202,
+     2203,
+     3301,
+     3302,
+     3303
+    ],
+    "n": 96
+   },
+   "ho_full_ablation": {
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "data_scheme": "E",
+    "seeds": [
+     2201,
+     2202,
+     2203,
+     3301,
+     3302,
+     3303
+    ],
+    "n": 96
+   },
+   "ho_design_A": {
+    "flags": {
+     "m2": "C",
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "data_scheme": null,
+    "seeds": [
+     2201,
+     2202,
+     2203,
+     3301,
+     3302,
+     3303
+    ],
+    "n": 96
+   }
+  },
+  "finding": "R12.0 design_B / ho_design_B used data_scheme='E' (9 overrides incl. apartment cost 1350, clinic/market/clock_tower/lookout radii) while R120_推荐配置.json lists only 4 overrides (stilt_house, villa, pottery_shop, coastal_restaurant) and marks m3.enabled=false. Corrected B1 applies only the 4 overrides."
+ },
+ "coverage": {
+  "map": {
+   "w": 100,
+   "h": 130,
+   "land": 5073,
+   "plaza_cells": 344,
+   "plaza_land": 344,
+   "legal_buildable": 4729,
+   "water": 3791,
+   "rock": 4136,
+   "terrain_hash": "0ea767c63fd0"
+  },
+  "denominator": 4729,
+  "terrain_land": 5073,
+  "plaza_land_excluded": 344,
+  "water_cells": 3791,
+  "rock_cells": 4136,
+  "all_legal_cells_coverable": true,
+  "coverable_cells": 4729,
+  "uncoverable_cells": 0,
+  "legal_2x2_blocks": 4492,
+  "formula": "coverage_total = occupied legal cells / 4729 (LAND minus 344 plaza cells); water/rock/fountain plaza are excluded; all 4729 cells belong to at least one legal footprint.",
+  "r120_usage": "metrics.coverage uses the same 4729 denominator; extras.coverage_target_run threshold hard-codes 4729.0 which equals legal_buildable (verified).",
+  "note_high_coverage": "Only 25 building shapes; the largest legal rectangles near coasts are smaller than 8x8, so >80% coverage in 9 days is naturally rare (R12.0: 0/10 target runs reached 75%)."
+ },
+ "parity_rerun": {
+  "parity12": {
+   "total": 12,
+   "passed": 12,
+   "failed": 0,
+   "validateErrors": []
+  },
+  "realmap5": {
+   "total": 5,
+   "passed": 5,
+   "failed": 0,
+   "validateErrors": []
+  },
+  "parity12_cases": {
+   "r120_broken_road": true,
+   "r120_day9_full": true,
+   "r120_demolish": true,
+   "r120_insufficient_funds": true,
+   "r120_many_commerce": true,
+   "r120_many_residences": true,
+   "r120_move": true,
+   "r120_ngplus_true": true,
+   "r120_normal": true,
+   "r120_road_rebuild": true,
+   "r120_stock_overflow": true,
+   "r120_stock_shortage": true
+  },
+  "r1162b_replay": [
+   {
+    "strategy": "balanced_c",
+    "py_final_funds": 779.89,
+    "real_final_funds": 1074.48,
+    "py_pop": 416,
+    "real_pop": 416,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 35.93,
+    "py_failed": 0,
+    "real_deny": 1
+   },
+   {
+    "strategy": "residence_c",
+    "py_final_funds": 1230.14,
+    "real_final_funds": 1738.78,
+    "py_pop": 946,
+    "real_pop": 946,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 35.02,
+    "py_failed": 0,
+    "real_deny": 1
+   },
+   {
+    "strategy": "commercial_c",
+    "py_final_funds": 718.11,
+    "real_final_funds": 1104.36,
+    "py_pop": 406,
+    "real_pop": 406,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 37.19,
+    "py_failed": 0,
+    "real_deny": 1
+   },
+   {
+    "strategy": "agriculture_c",
+    "py_final_funds": 788.77,
+    "real_final_funds": 744.8,
+    "py_pop": 428,
+    "real_pop": 360,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 4.08,
+    "py_failed": 0,
+    "real_deny": 7
+   },
+   {
+    "strategy": "compact_c",
+    "py_final_funds": 727.87,
+    "real_final_funds": 909.06,
+    "py_pop": 498,
+    "real_pop": 446,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 17.76,
+    "py_failed": 0,
+    "real_deny": 2
+   },
+   {
+    "strategy": "beautify_c",
+    "py_final_funds": 571.58,
+    "real_final_funds": 602.79,
+    "py_pop": 194,
+    "real_pop": 194,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 31.21,
+    "py_failed": 0,
+    "real_deny": 0
+   },
+   {
+    "strategy": "defense",
+    "py_final_funds": 1147.62,
+    "real_final_funds": 1219.9,
+    "py_pop": 562,
+    "real_pop": 562,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 72.29,
+    "py_failed": 0,
+    "real_deny": 0
+   },
+   {
+    "strategy": "organic",
+    "py_final_funds": 589.36,
+    "real_final_funds": 787.88,
+    "py_pop": 474,
+    "real_pop": 198,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 1.9,
+    "py_failed": 0,
+    "real_deny": 19
+   },
+   {
+    "strategy": "expansion",
+    "py_final_funds": 680.84,
+    "real_final_funds": 1136.74,
+    "py_pop": 526,
+    "real_pop": 526,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 44.65,
+    "py_failed": 0,
+    "real_deny": 1
+   },
+   {
+    "strategy": "mixed_city",
+    "py_final_funds": 250.53,
+    "real_final_funds": 267.23,
+    "py_pop": 128,
+    "real_pop": 128,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 16.7,
+    "py_failed": 0,
+    "real_deny": 0
+   }
+  ]
+ },
+ "baseline_runs": {
+  "n_jobs": 336,
+  "n_rows": 336,
+  "n_valid": 336,
+  "n_errors": 0,
+  "errors": []
+ },
+ "baseline_compare": {
+  "B0": {
+   "n": 144,
+   "funds_mean": 17151.485,
+   "income_mean": 51450.999,
+   "net_assets_mean": 42380.994,
+   "pop_mean": 684.25,
+   "coverage_mean": 0.591,
+   "served_mean": 460.596,
+   "actions_mean": 176.333,
+   "combo_mean": 0.0
+  },
+  "B1": {
+   "n": 144,
+   "funds_mean": 19971.525,
+   "income_mean": 55514.522,
+   "net_assets_mean": 46054.065,
+   "pop_mean": 684.514,
+   "coverage_mean": 0.593,
+   "served_mean": 524.583,
+   "actions_mean": 177.993,
+   "combo_mean": 0.736
+  },
+  "B1_r120_orig": {
+   "n": 48,
+   "funds_mean": 21142.318,
+   "income_mean": 56389.075,
+   "net_assets_mean": 47017.384,
+   "pop_mean": 687.688,
+   "coverage_mean": 0.594,
+   "served_mean": 527.998,
+   "actions_mean": 179.125,
+   "combo_mean": 0.729
+  },
+  "B1_vs_B0": {
+   "pairs": 144,
+   "funds_uplift_pct": 16.44,
+   "income_uplift_pct": 7.9,
+   "net_assets_uplift_pct": 8.67,
+   "paired_funds_diff": {
+    "n": 144,
+    "mean": 2820.04,
+    "lo": 1738.348,
+    "hi": 3925.464,
+    "p_positive": 1.0
+   },
+   "paired_net_assets_diff": {
+    "n": 144,
+    "mean": 3673.071,
+    "lo": 2513.965,
+    "hi": 4896.447,
+    "p_positive": 1.0
+   },
+   "by_split": {
+    "train": {
+     "pairs": 48,
+     "funds_uplift_pct": 15.37,
+     "funds_mean_b0": 17600.191,
+     "funds_mean_b1": 20306.002
+    },
+    "valid": {
+     "pairs": 48,
+     "funds_uplift_pct": 19.26,
+     "funds_mean_b0": 16972.873,
+     "funds_mean_b1": 20242.045
+    },
+    "holdout": {
+     "pairs": 48,
+     "funds_uplift_pct": 14.72,
+     "funds_mean_b0": 16881.39,
+     "funds_mean_b1": 19366.527
+    }
+   }
+  },
+  "B1_vs_B1_r120_orig": {
+   "pairs": 48,
+   "funds_mean_B1": 20306.002,
+   "funds_mean_orig": 21142.318,
+   "funds_diff_pct": -3.96
+  }
+ }
+}
