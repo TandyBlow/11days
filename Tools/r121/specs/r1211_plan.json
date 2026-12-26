@@ -1,0 +1,10 @@
+[
+ {
+  "name": "r1211_plan_1600x900",
+  "scenario": "r1211_plan",
+  "timeout": 300,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day9"
+ }
+]

@@ -89,7 +89,8 @@ namespace MobileUIR5
             if (Mathf.Abs(lastU - ui.Meta.u) > 0.0001f) Layout(ui.Meta);
             bool show = ui.Active && ui.HudVisible && !ui.dayIntro.Visible
                 && !ui.catalog.IsOpen && !ui.detail.IsOpen
-                && ui.placement.CurrentMode == R5PlacementUi.Mode.None;
+                && ui.placement.CurrentMode == R5PlacementUi.Mode.None
+                && (ui.planUi == null || !ui.planUi.Active);
             if (root.gameObject.activeSelf != show && group.alpha <= 0.01f)
             {
                 // keep active for fade-out; only toggle alpha below

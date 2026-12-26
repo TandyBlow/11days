@@ -27,6 +27,7 @@ namespace MobileUIR5
         public R5Catalog catalog;
         public R5Detail detail;
         public R5PlacementUi placement;
+        public R5PlanUi planUi;
         public R5KiraWidget kira;
         public R5ActionBar actionBar;
         public R5DayIntro dayIntro;
@@ -212,6 +213,7 @@ namespace MobileUIR5
             kira = new R5KiraWidget(this);
             actionBar = new R5ActionBar(this);
             placement = new R5PlacementUi(this);
+            planUi = new R5PlanUi(this);
             detail = new R5Detail(this);
             catalog = new R5Catalog(this);
             dayIntro = new R5DayIntro(this);
@@ -279,6 +281,7 @@ namespace MobileUIR5
             kira.Layout(meta);
             actionBar.Layout(meta);
             placement.Layout(meta);
+            planUi.Layout(meta);
             detail.Layout(meta);
             catalog.Layout(meta);
             dayIntro.Layout(meta);
@@ -446,6 +449,7 @@ namespace MobileUIR5
             kira.Tick(dt);
             actionBar.Tick(dt);
             placement.Tick(dt);
+            planUi.Tick(dt);
             detail.Tick(dt);
             catalog.Tick(dt);
             overlay.Tick();
@@ -637,6 +641,7 @@ namespace MobileUIR5
                 if (R5Data.R3) EconomyR3Api.RaiseSelection(-1);
             }
             if (placement.ModalOpen) placement.CloseDemolishModal();
+            if (planUi != null) planUi.ForceClose();
             overlay.ClearAll();
             dayIntro.HideImmediate();
             pendingDayStart = -1;
@@ -678,6 +683,7 @@ namespace MobileUIR5
         public bool OnMapPointerDown(Vector2 pos)
         {
             if (!Active) return false;
+            if (planUi != null && planUi.AcceptsMapPointer()) return planUi.OnMapDown(pos);
             if (placement.AcceptsMapPointer())
             {
                 placement.OnMapDown(pos);
@@ -689,6 +695,12 @@ namespace MobileUIR5
         public void OnMapPointerDrag(Vector2 pos, Vector2 delta)
         {
             if (!Active) return;
+            if (planUi != null && planUi.AcceptsMapPointer())
+            {
+                if (planUi.OnMapDrag(pos, delta)) return;
+                if (CameraCtrl != null) CameraCtrl.ExternalPan(delta);
+                return;
+            }
             if (placement.AcceptsMapPointer())
             {
                 placement.OnMapDrag(pos, delta);
@@ -702,6 +714,11 @@ namespace MobileUIR5
         public void OnMapPointerUp(Vector2 pos, bool canceled)
         {
             if (!Active) return;
+            if (planUi != null && planUi.AcceptsMapPointer())
+            {
+                planUi.OnMapUp(pos);
+                return;
+            }
             if (placement.AcceptsMapPointer())
             {
                 placement.OnMapUp(pos);
@@ -711,6 +728,7 @@ namespace MobileUIR5
         public void OnMapTap(Vector2 pos)
         {
             if (!Active) return;
+            if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnMapTap(pos); return; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return; }
             if (kira.PanelOpen) { kira.ClosePanel(); return; }
             if (placement.AcceptsMapPointer()) { placement.OnMapTap(pos); return; }
@@ -723,6 +741,7 @@ namespace MobileUIR5
         public void HandleRightClick()
         {
             if (!Active) return;
+            if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnCancel(); return; }
             if (placement.ModalOpen || placement.CurrentMode != R5PlacementUi.Mode.None)
             {
                 placement.HandleBack();
@@ -739,6 +758,7 @@ namespace MobileUIR5
             if (!Active) return false;
             if (dayIntro.Visible) { dayIntro.Skip(); return true; }
             if (PausedNow) { Resume(); return true; }
+            if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnCancel(); return true; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return true; }
             if (placement.ModalOpen || placement.CurrentMode != R5PlacementUi.Mode.None)
             {
@@ -755,6 +775,7 @@ namespace MobileUIR5
         public void OnBuildButton()
         {
             if (!Active || !HudVisible) return;
+            if (planUi != null && planUi.Active) return;
             if (placement.CurrentMode != R5PlacementUi.Mode.None) return;
             if (detail.IsOpen) detail.Close();
             topBar.ClosePopover();
@@ -766,6 +787,7 @@ namespace MobileUIR5
         public void OnMoveButton()
         {
             if (!Active || !HudVisible || bm == null) return;
+            if (planUi != null && planUi.Active) return;
             if (placement.CurrentMode != R5PlacementUi.Mode.None) return;
             if (catalog.IsOpen) catalog.Close();
             if (detail.IsOpen) detail.Close();
@@ -778,6 +800,7 @@ namespace MobileUIR5
         public void OnDemolishButton()
         {
             if (!Active || !HudVisible || bm == null) return;
+            if (planUi != null && planUi.Active) return;
             if (placement.CurrentMode != R5PlacementUi.Mode.None) return;
             if (catalog.IsOpen) catalog.Close();
             if (detail.IsOpen) detail.Close();
@@ -998,6 +1021,7 @@ namespace MobileUIR5
             kira.CollectBounds(list, safeRoot);
             actionBar.CollectBounds(list, safeRoot);
             placement.CollectBounds(list, safeRoot);
+            if (planUi != null) planUi.CollectBounds(list, safeRoot);
             detail.CollectBounds(list, safeRoot);
             catalog.CollectBounds(list, safeRoot);
             dayIntro.CollectBounds(list, safeRoot);

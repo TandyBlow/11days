@@ -20,6 +20,10 @@ namespace EconomyR3
         public EconomyR3Panel panel;
         public string notice = "";
         public string lastNotice = "";
+        // R12.1.1 multi-building plan draft; editing freezes the economy until confirm/cancel.
+        public ER3PlanDraft planDraft;
+        public static bool PlanFreeze { get; private set; }
+        public bool PlanActive => planDraft != null;
         public int lastSettledDay;
         public int mapMismatches = -1;
         // Test/replay hook invoked right after each engine tick; null in normal play.
@@ -184,7 +188,7 @@ namespace EconomyR3
             if (gm == null || engine == null) return;
             if (Time.timeScale > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
                 && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave
-                && Time.frameCount != skipAdvanceFrame)
+                && !PlanActive && Time.frameCount != skipAdvanceFrame)
             {
                 AdvanceRealtime(Time.deltaTime);
             }
@@ -215,7 +219,7 @@ namespace EconomyR3
 
         public void AdvanceRealtime(double dt)
         {
-            if (engine == null || dt <= 0) return;
+            if (engine == null || dt <= 0 || PlanActive) return;
             clock.totalTime += dt * clock.speed;
             int target = (int)Math.Floor(clock.totalTime + 1e-6);
             GameManager gm = GameManager.Instance;
@@ -617,6 +621,97 @@ namespace EconomyR3
             inst.PlayPlacementPop();
         }
 
+        // ------------------------------------------------------------------ R12.1.1 plan draft API
+
+        public bool BeginPlan()
+        {
+            if (engine == null || planDraft != null) return false;
+            GameManager gm = GameManager.Instance;
+            if (gm != null && gm.CurrentState != GameState.Normal) return false;
+            planDraft = new ER3PlanDraft(engine);
+            PlanFreeze = true;
+            return true;
+        }
+
+        public void CancelPlan()
+        {
+            if (planDraft == null) return;
+            planDraft.Cancel();
+            planDraft = null;
+            PlanFreeze = false;
+            SyncHud();
+            SyncAllVisuals();
+            EconomyR3Api.RaiseStateChanged();
+        }
+
+        public Dictionary<string, object> PreviewPlan()
+        {
+            if (planDraft == null) return null;
+            return planDraft.Preview();
+        }
+
+        public bool PlanUndo()
+        {
+            return planDraft != null && planDraft.Undo();
+        }
+
+        public Dictionary<string, object> CommitPlan()
+        {
+            if (planDraft == null || engine == null) return null;
+            var changed = planDraft.ChangedMoves();
+            var olds = new List<int[]>();
+            foreach (var m in changed)
+                if (engine.by_uid.TryGetValue(m.uid, out var b)) olds.Add(new[] { m.uid, b.x, b.y, b.w, b.h });
+            var res = planDraft.Commit();
+            if (res != null && J.Bool(res, "committed"))
+            {
+                ApplyPlanVisuals(olds);
+                planDraft = null;
+                PlanFreeze = false;
+                engine.MarkActed();
+                SyncComboFeedback(true);
+                SyncHud();
+                SyncAllVisuals();
+                RefreshRoadSprites();
+                EconomyR3Api.RaiseStateChanged();
+                if (GameManager.Instance != null) GameManager.Instance.SaveGameState();
+            }
+            return res;
+        }
+
+        // Move building instances on the live grid to match committed engine positions.
+        private void ApplyPlanVisuals(List<int[]> olds)
+        {
+            var bm = BuildManager.Instance;
+            var grid = bm != null ? bm.GetGrid() : null;
+            if (grid == null) return;
+            var moved = new List<ER3Building>();
+            foreach (var o in olds)
+                if (engine.by_uid.TryGetValue(o[0], out var b)) moved.Add(b);
+            foreach (var o in olds) grid.ClearObjectArea(o[1], o[2], o[3], o[4]);
+            foreach (var b in moved)
+            {
+                if (!byUid.TryGetValue(b.uid, out var inst) || inst == null) continue;
+                var data = inst.GetBuildingData();
+                if (data == null) continue;
+                inst.transform.position = grid.GetWorldPosition(b.x, b.y);
+                inst.transform.rotation = Quaternion.identity;
+                var store = inst.GetComponent<R56Storefront>();
+                if (store != null) store.SetState(b.rot);
+                else
+                {
+                    var orient = inst.GetComponent<R55Orientable>();
+                    if (orient != null) orient.SetState(b.rot);
+                }
+                FountainZone.RegisterOnGrid(grid, data, b.x, b.y, b.w, b.h, inst);
+                var sorter = inst.GetComponent<IsometricSorter>();
+                if (sorter != null) sorter.UpdateSortOrder();
+                inst.UpdateRoadConnectionStatus();
+                if (b.is_road) inst.RefreshRoadSprite();
+            }
+            GameManager.Instance?.RecalculatePopulation();
+        }
+
         // ------------------------------------------------------------------ save / restore
 
         public void FillSaveData(SaveData data)
@@ -669,6 +764,8 @@ namespace EconomyR3
         public bool PreLoad(SaveData data, out SaveData restored)
         {
             restored = data;
+            planDraft = null;
+            PlanFreeze = false;
             skinByUid.Clear();
             comboKeysPrev = null;
             if (data == null) return false;

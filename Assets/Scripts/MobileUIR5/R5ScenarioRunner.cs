@@ -144,6 +144,8 @@ namespace MobileUIR5
                 case "r1162_battlefile": body = RunR1162BattleFile(); break;
                 case "r1171_perf": body = RunR1171Perf(); break;
                 case "r121_perf": body = RunR121Perf(); break;
+                case "r1211_plan": body = RunR1211Plan(); break;
+                case "r1211_reload": body = RunR1211Reload(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

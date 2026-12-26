@@ -139,6 +139,20 @@ namespace EconomyR3
                     current[m.uid] = new ER3PlanMove { uid = m.uid, x = m.x, y = m.y, rot = m.rot & 1 };
         }
 
+        // Copy actions into an independent draft (used for transient drag previews).
+        public ER3PlanDraft Fork()
+        {
+            var d = new ER3PlanDraft(engine);
+            foreach (var a in actions)
+            {
+                var na = new ER3PlanAction { kind = a.kind };
+                foreach (var m in a.moves) na.moves.Add(m.Clone());
+                d.actions.Add(na);
+            }
+            d.Rebuild();
+            return d;
+        }
+
         public Dictionary<string, object> Preview() { return engine != null ? engine.PreviewPlan(this) : null; }
         public Dictionary<string, object> Commit() { return engine != null ? engine.CommitPlan(this) : null; }
     }

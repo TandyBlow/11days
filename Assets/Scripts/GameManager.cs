@@ -241,6 +241,11 @@ public class GameManager : MonoBehaviour
 
         if (CurrentState != GameState.Normal) return;
         if (DawnChoicePending) return;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.PlanFreeze)
+        {
+            OnTimeUpdated?.Invoke(dayTimer, dayDuration);
+            return;
+        }
         dayTimer -= Time.deltaTime;
         OnTimeUpdated?.Invoke(dayTimer, dayDuration);
 
