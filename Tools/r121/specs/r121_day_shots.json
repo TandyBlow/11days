@@ -1,0 +1,62 @@
+[
+ {
+  "name": "r121_day3_shot",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day3_shots.json",
+  "timeout": 220,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day3"
+ },
+ {
+  "name": "r121_day5_shot",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day5_shots.json",
+  "timeout": 220,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day5"
+ },
+ {
+  "name": "r121_day7_shot",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day7_shots.json",
+  "timeout": 220,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day7"
+ },
+ {
+  "name": "r121_day9_shot",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day9_shots.json",
+  "timeout": 220,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day9"
+ }
+]

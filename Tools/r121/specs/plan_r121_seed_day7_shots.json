@@ -1,0 +1,20 @@
+{
+ "town": "r121_seed_day7",
+ "mode": "continue",
+ "days": [],
+ "shots": [
+  {
+   "day": 7,
+   "file": "r121_seed_day7_overview.png",
+   "cx": 50,
+   "cy": 65,
+   "ortho": 14,
+   "at_remaining": 999
+  }
+ ],
+ "stop": {
+  "type": "day_end",
+  "day": 7,
+  "save_remaining": 110.0
+ }
+}

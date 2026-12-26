@@ -1,0 +1,32 @@
+[
+ {
+  "name": "seed_res_c",
+  "scenario": "r7_town",
+  "fresh_save": true,
+  "plan": "Tools/r121/specs/plan_seed_residence_c.json",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 2400,
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "name": "seed_bal_c",
+  "scenario": "r7_town",
+  "fresh_save": true,
+  "plan": "Tools/r121/specs/plan_seed_balanced_c.json",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 2400,
+  "width": 1280,
+  "height": 720
+ }
+]

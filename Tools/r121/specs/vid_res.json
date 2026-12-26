@@ -1,0 +1,22 @@
+[
+ {
+  "name": "r121_vid_res",
+  "scenario": "r5_res",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5ressizes",
+   "1600x900,1920x1080,1600x720,1200x900",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_res",
+   "-r5fps",
+   "10"
+  ],
+  "fresh_save": true,
+  "timeout": 200,
+  "width": 1600,
+  "height": 720
+ }
+]

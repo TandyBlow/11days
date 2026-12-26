@@ -34,7 +34,7 @@ def main():
         "seed_day5": RUNS / "seed_res_c" / "save_day5.json",
         "seed_day7": RUNS / "seed_res_c" / "save_day7.json",
         "seed_day9": RUNS / "seed_res_c" / "save_day9.json",
-        "seed_highdensity": RUNS / "seed_res_c" / "savegame.json",
+        "seed_highdensity": RUNS / "seed_res_c" / "save_day9.json",
         "seed_combos": RUNS / "seed_res_c" / "save_day9.json",
         "seed_relocation": RUNS / "seed_bal_c" / "save_day9.json",
     }

@@ -1,0 +1,17 @@
+[
+ {
+  "name": "r121_player_d_new",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_new_day1.json",
+  "timeout": 300,
+  "width": 1600,
+  "height": 900,
+  "fresh_save": true
+ }
+]

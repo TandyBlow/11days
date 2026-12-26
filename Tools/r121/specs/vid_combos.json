@@ -1,0 +1,21 @@
+[
+ {
+  "name": "r121_vid_combos",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_combos",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_combos_shots.json",
+  "timeout": 200,
+  "width": 1920,
+  "height": 1080,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_combos"
+ }
+]

@@ -40,6 +40,24 @@ def real_hashes():
     return {p.name: (p.stat().st_size, sha(p)) for p in sorted(REAL.glob("*")) if p.is_file()}
 
 
+k32 = ctypes.windll.kernel32
+k32.OpenProcess.restype = wt.HANDLE
+k32.QueryFullProcessImageNameW.argtypes = [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
+k32.CloseHandle.argtypes = [wt.HANDLE]
+
+
+def pid_image(pid):
+    h = k32.OpenProcess(0x1000, False, pid)
+    if not h:
+        return ""
+    try:
+        buf = ctypes.create_unicode_buffer(1024)
+        n = wt.DWORD(1024)
+        return buf.value if k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)) else ""
+    finally:
+        k32.CloseHandle(h)
+
+
 def find_game_hwnd():
     res = []
 
@@ -50,6 +68,10 @@ def find_game_hwnd():
         cls = ctypes.create_unicode_buffer(64)
         user32.GetClassNameW(hwnd, cls, 64)
         if cls.value.startswith("UnityWndClass"):
+            pid = wt.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if not pid_image(pid.value).endswith("第十一日.exe"):
+                return True
             r = wt.RECT()
             user32.GetClientRect(hwnd, ctypes.byref(r))
             if r.right - r.left > 400 and r.bottom - r.top > 300:

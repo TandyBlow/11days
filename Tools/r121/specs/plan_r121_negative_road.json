@@ -1,0 +1,40 @@
+{
+ "town": "r121_neg_road",
+ "mode": "continue",
+ "days": [
+  {
+   "day": 9,
+   "actions": [
+    {
+     "op": "road",
+     "cells": [
+      [
+       2,
+       8
+      ],
+      [
+       30,
+       54
+      ]
+     ],
+     "at_remaining": 115.0
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "day": 9,
+   "file": "r121_neg_road.png",
+   "cx": 32,
+   "cy": 54,
+   "ortho": 6,
+   "at_remaining": 112.0
+  }
+ ],
+ "stop": {
+  "type": "day_end",
+  "day": 9,
+  "save_remaining": 110.0
+ }
+}

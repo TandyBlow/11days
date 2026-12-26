@@ -1,0 +1,105 @@
+{
+ "town": "r121_relocate",
+ "mode": "continue",
+ "days": [
+  {
+   "day": 9,
+   "actions": [
+    {
+     "op": "move",
+     "bid": "harbor_hut",
+     "from": [
+      26,
+      40
+     ],
+     "to": [
+      26,
+      36
+     ],
+     "at_remaining": 115.0
+    },
+    {
+     "op": "move",
+     "bid": "harbor_hut",
+     "from": [
+      26,
+      36
+     ],
+     "to": [
+      26,
+      32
+     ],
+     "at_remaining": 111.0
+    },
+    {
+     "op": "place",
+     "bid": "stall",
+     "x": 26,
+     "y": 30,
+     "rot": 0,
+     "at_remaining": 107.0
+    },
+    {
+     "op": "demolish",
+     "bid": "stall",
+     "x": 26,
+     "y": 30,
+     "at_remaining": 103.0
+    },
+    {
+     "op": "road",
+     "cells": [
+      [
+       2,
+       8
+      ],
+      [
+       4,
+       8
+      ]
+     ],
+     "at_remaining": 99.0
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "day": 9,
+   "file": "r121_reloc_overview.png",
+   "cx": 50,
+   "cy": 65,
+   "ortho": 14,
+   "at_remaining": 116.0
+  },
+  {
+   "day": 9,
+   "file": "r121_reloc_move1.png",
+   "cx": 28.0,
+   "cy": 34.0,
+   "ortho": 3.2,
+   "at_remaining": 109.0
+  },
+  {
+   "day": 9,
+   "file": "r121_reloc_move2.png",
+   "cx": 28.0,
+   "cy": 34.0,
+   "ortho": 3.2,
+   "at_remaining": 101.0
+  },
+  {
+   "day": 9,
+   "file": "r121_reloc_road.png",
+   "cx": 28.0,
+   "cy": 34.0,
+   "ortho": 3.2,
+   "at_remaining": 93.0
+  }
+ ],
+ "stop": {
+  "type": "day_end",
+  "day": 9,
+  "save_remaining": 1.0
+ }
+}

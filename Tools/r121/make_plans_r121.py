@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 STORE = ROOT / "Builds/Windows_Unity6/R12.1试玩存档"
 SPECS = ROOT / "Tools/r121/specs"
 CFG = {b["id"]: b for b in json.load(open(ROOT / "Assets/Resources/EconomyR3/r2_rec_config.json", encoding="utf-8-sig"))["buildings"]}
+for d in json.load(open(ROOT / "Assets/Resources/R61/r61_decoration_economy.json", encoding="utf-8-sig"))["entries"]:
+    CFG.setdefault(d["id"], {"w": d["w"], "h": d["h"], "swap_footprint": d.get("swap_footprint", False), "cost": d.get("price", 0)})
 OV = {"stilt_house": {"cost": 330}, "villa": {"income": 300}, "pottery_shop": {"price": 46}, "coastal_restaurant": {"sales": 24}}
 MAPM = json.load(open(ROOT / "Assets/Resources/EconomyR3/real_map_r55.json", encoding="utf-8-sig"))
 W, H = MAPM["w"], MAPM["h"]
@@ -170,7 +172,7 @@ def main():
         e = load_engine(STORE / name / "savegame.json")
         plan3 = {"town": "r121_" + name, "mode": "continue", "days": [],
                  "shots": [{"day": day, "file": "r121_" + name + "_overview.png", "cx": 50, "cy": 65, "ortho": 14, "at_remaining": 999}],
-                 "stop": {"type": "day_start", "day": day}}
+                 "stop": {"type": "day_end", "day": day, "save_remaining": 110.0}}
         (SPECS / ("plan_r121_" + name + "_shots.json")).write_text(json.dumps(plan3, ensure_ascii=False, indent=1), encoding="utf-8")
         print(name, "day", e["day"], "buildings", len(e["buildings"]), "funds", round(e["funds"], 2), "moves_today", e.get("moves_today"), "rebated", e.get("combo_rebated_combos"))
 

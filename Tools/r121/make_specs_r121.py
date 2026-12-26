@@ -47,7 +47,7 @@ res_specs = []
 for w, h in res_names:
     p = {"town": "r121_res_%dx%d" % (w, h), "mode": "continue", "days": [],
          "shots": [{"day": 9, "file": "r121_res_%dx%d.png" % (w, h), "cx": 50, "cy": 65, "ortho": 14, "at_remaining": 999}],
-         "stop": {"type": "day_start", "day": 9}}
+         "stop": {"type": "day_end", "day": 9, "save_remaining": 110.0}}
     fn = "Tools/r121/specs/plan_r121_res_%dx%d.json" % (w, h)
     (ROOT / fn).write_text(json.dumps(p, ensure_ascii=False, indent=1), encoding="utf-8")
     res_specs.append(town("r121_res_%dx%d" % (w, h), STORE + "/seed_day9", fn, 220, w, h))
@@ -55,6 +55,6 @@ write("r121_res4.json", res_specs)
 
 # UI regression scenarios
 write("r121_regress.json", [
-    {"name": "r121_r5res", "scenario": "r5_res", "args": COMMON, "fresh_save": True, "timeout": 400},
+    {"name": "r121_r5res", "scenario": "r5_res", "args": COMMON + ["-r5ressizes", "1600x900,1920x1080,1600x720,1200x900"], "fresh_save": True, "timeout": 400},
     {"name": "r121_catalog", "scenario": "r114_catalog", "args": COMMON, "seed": STORE + "/seed_combos", "timeout": 400},
 ])

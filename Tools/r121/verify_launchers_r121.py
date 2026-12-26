@@ -246,7 +246,25 @@ def main():
     (OUT / "verify_launchers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     ok = 0
     for r in res:
-        good = bool(r.get("saw_proc") if "inspect" in (r.get("bat") or "") else (not r.get("fails") and r.get("report") and r["report"].get("fail") == 0))
+        rep = r.get("report") or {}
+        checks = [c for c in (rep.get("checks") or []) if c.startswith("FAIL")]
+        if r.get("bat", "").endswith("通关后.bat"):
+            # ngplus flag intentionally disables the "fresh save has no completion flag" probe
+            checks = [c for c in checks if "fresh save has no completion flag" not in c]
+        good = bool(rep) and not checks and r.get("save_in_profile", True)
+        if r.get("expect") and "day" in r["expect"]:
+            good = good and r["engine"].get("day") == r["expect"].get("day")
+        if r.get("expect") and "buildings" in r["expect"]:
+            good = good and r["engine"].get("buildings") == r["expect"].get("buildings")
+        if r.get("bat", "").endswith("全新存档.bat"):
+            good = good and bool(r.get("wiped_old_seed"))
+        if r.get("bat", "").endswith("通关后.bat"):
+            good = good and bool(r.get("ngplus_file"))
+            try:
+                sv = json.loads((profdir("R12.1_通关后") / "savegame.json").read_text(encoding="utf-8-sig"))
+                good = good and json.loads(sv["economyR3State"])["engine"].get("playthrough") == 2
+            except Exception:
+                good = False
         if r.get("bat", "").endswith("建筑占地检查.bat"):
             good = bool(r.get("saw_proc")) and bool(r.get("profile_dir"))
         if good:

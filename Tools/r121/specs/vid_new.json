@@ -1,0 +1,20 @@
+[
+ {
+  "name": "r121_vid_new",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_new",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_new_day1.json",
+  "timeout": 200,
+  "width": 1920,
+  "height": 1080
+ }
+]

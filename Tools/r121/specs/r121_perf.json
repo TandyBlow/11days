@@ -1,0 +1,38 @@
+[
+ {
+  "name": "r121_perf_242",
+  "scenario": "r121_perf",
+  "seed": "_r1171/saves/r1171_perf_save",
+  "args": [
+   "-r121sizes",
+   "50,100,242,303,400,500",
+   "-r121reps",
+   "5"
+  ],
+  "timeout": 600
+ },
+ {
+  "name": "r121_perf_303",
+  "scenario": "r121_perf",
+  "seed": "_r1171/saves/shots_highdensity_save",
+  "args": [
+   "-r121sizes",
+   "50,100,242,303,400,500",
+   "-r121reps",
+   "5"
+  ],
+  "timeout": 600
+ },
+ {
+  "name": "r121_perf_87",
+  "scenario": "r121_perf",
+  "seed": "Builds/Windows_Unity6/R11.7.1试玩存档/seed_showcase",
+  "args": [
+   "-r121sizes",
+   "50,100,242,303,400,500",
+   "-r121reps",
+   "5"
+  ],
+  "timeout": 600
+ }
+]

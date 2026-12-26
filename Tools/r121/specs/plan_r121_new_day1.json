@@ -1,0 +1,20 @@
+{
+ "town": "r121_new_day1",
+ "mode": "new",
+ "days": [],
+ "shots": [
+  {
+   "day": 1,
+   "file": "r121_new_day1.png",
+   "cx": 50,
+   "cy": 65,
+   "ortho": 14,
+   "at_remaining": 112.0
+  }
+ ],
+ "stop": {
+  "type": "day_end",
+  "day": 1,
+  "save_remaining": 105.0
+ }
+}

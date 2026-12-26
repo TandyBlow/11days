@@ -1,0 +1,28 @@
+[
+ {
+  "name": "r121_r5res",
+  "scenario": "r5_res",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5ressizes",
+   "1600x900,1920x1080,1600x720,1200x900"
+  ],
+  "fresh_save": true,
+  "timeout": 400
+ },
+ {
+  "name": "r121_catalog",
+  "scenario": "r114_catalog",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_combos",
+  "timeout": 400
+ }
+]

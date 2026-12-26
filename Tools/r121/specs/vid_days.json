@@ -1,0 +1,78 @@
+[
+ {
+  "name": "r121_vid_day3",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_day3",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day3_shots.json",
+  "timeout": 150,
+  "width": 1200,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day3"
+ },
+ {
+  "name": "r121_vid_day5",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_day5",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day5_shots.json",
+  "timeout": 150,
+  "width": 1200,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day5"
+ },
+ {
+  "name": "r121_vid_day7",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_day7",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day7_shots.json",
+  "timeout": 150,
+  "width": 1200,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day7"
+ },
+ {
+  "name": "r121_vid_day9",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r5frames",
+   "D:\\others\\TapTapGameJam\\11days_r117\\_r121_staging\\vid_day9",
+   "-r5fps",
+   "10"
+  ],
+  "plan": "Tools/r121/specs/plan_r121_seed_day9_shots.json",
+  "timeout": 150,
+  "width": 1200,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day9"
+ }
+]
