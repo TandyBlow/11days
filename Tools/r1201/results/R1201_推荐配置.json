@@ -1,0 +1,145 @@
+{
+ "schema": "r1201-recommended-config-2",
+ "note": "R12.0.1 模拟实验推荐规则（仅实验结论，未改正式游戏）。B1 为保留基线；B9 为留出集唯一正点估计的试接入候选，但 CI 跨 0，需扩样。",
+ "base": "B1",
+ "base_overrides": {
+  "stilt_house": {
+   "cost": 330,
+   "coast_pop": 5
+  },
+  "villa": {
+   "income": 300
+  },
+  "pottery_shop": {
+   "price": 46
+  },
+  "coastal_restaurant": {
+   "sales": 24
+  }
+ },
+ "flags": {
+  "m1": true,
+  "m2": "C",
+  "m3": false,
+  "m4": true
+ },
+ "params": {
+  "m1": {
+   "trigger": "C",
+   "c_dist": 12,
+   "stack_mode": "independent_cap"
+  },
+  "m2": {
+   "range": 20,
+   "halflife": 10.0,
+   "decay": "exp"
+  },
+  "m4": {
+   "move_scheme": "C",
+   "fee_after_quota": 0.05
+  }
+ },
+ "evidence": {
+  "economy_rows_valid": 6600,
+  "holdout_n_per_config": 120,
+  "holdout_B1_minus_B0": {
+   "final_funds": 3123.8,
+   "net_assets": 4076.3,
+   "effective_served": 70.1
+  },
+  "holdout_B9_minus_B1": {
+   "final_funds": 384.9,
+   "ci95": [
+    -101.9,
+    887.5
+   ],
+   "net_assets": 301.2,
+   "effective_served": -1.4
+  },
+  "holdout_B2_minus_B1": {
+   "final_funds": -1654.9,
+   "ci95": [
+    -2467.6,
+    -768.5
+   ],
+   "effective_served": -33.9
+  },
+  "holdout_B4_minus_B1": {
+   "final_funds": -44.8,
+   "effective_served": -7.9,
+   "ci95_served": [
+    -12.2,
+    -3.7
+   ]
+  },
+  "files": [
+   "R1201_joint.csv",
+   "R1201_joint_paired.csv",
+   "R1201_joint_battles_agg.csv"
+  ]
+ },
+ "trial_additions": {
+  "candidate": "B9",
+  "mods": {
+   "combos_rule": "C6"
+  },
+  "battle_rule": "T1",
+  "memory_effect": "F5 durability only",
+  "params": {
+   "battle_T1_base": 6,
+   "battle_T1_pop_coef": 0.35,
+   "F5_durability_weight": 0.25
+  },
+  "status": "small-scope trial only; holdout funds CI crosses 0; expand seeds 30+ before formal adoption"
+ },
+ "attack_scaling": {
+  "rule": "T1",
+  "formula": "target = 6 + 0.35 * current_pop",
+  "joint_battle_win_rate": 0.6312,
+  "joint_battle_ci95": [
+   0.5872,
+   0.6732
+  ],
+  "joint_battle_n": 480,
+  "joint_states": 12,
+  "joint_seeds_per_state": 40,
+  "fallback": "0 reachable residences -> phantom residence + road stub hosts base attackers; zero-road adds a road stub",
+  "fallback_issue": "base 6 on empty town gives 100% win; recommend testing base 20-30 (untested in C#)",
+  "not_recommended": [
+   "T0/T0_raw (joint win 27.3%, too harsh at high pop)",
+   "T2/T3/T7 (too flat/easy)",
+   "T4/T5/T6 (over-punish high historical population in artificial scans)"
+  ]
+ },
+ "memory_effects": {
+  "rule": "F5_durability",
+  "strength": 1.0,
+  "components": [
+   "memory building durability dmg x 1/(1+0.25*mem_w)",
+   "optional local F3/F4 auras (no win-rate threshold flip, +alive buildings)"
+  ],
+  "retention": "completed_plus_function (completed events permanent; ongoing functions vanish when building removed)",
+  "not_recommended": [
+   "F2 global damage (100% win)",
+   "F8 fountain budget (100% win)",
+   "F10 mixed (100% win in Phase 7 and Phase 9 B7/B8)"
+  ],
+  "joint_battle_win_rate_F5": 0.6312,
+  "joint_alive_buildings_F5": 17.3
+ },
+ "not_recommended": {
+  "needs_system_B2": "holdout final_funds -1654.9 (CI all negative), effective_served -33.9",
+  "building_differentiation_B4_B10": "holdout funds -44.8, effective_served -7.9 significant negative, pop -12.6",
+  "full_stack_B8": "holdout funds -441.5, effective_served -31.2 significant negative",
+  "new_combos_C2_B3": "holdout funds +444 but CI -476..+1385; triggers 7.08 combos/run",
+  "agri_dual_inventory_A4_A5": "Phase 4 A5 -15.5% funds, penalty 806"
+ },
+ "building_differentiation": "deferred (not recommended in joint holdout)",
+ "needs_system": null,
+ "new_combos": "C6 district-level only via B9 (trial); C2/C4 deferred",
+ "lean_alternative": "B9 (B1 + C6 district combo + T1 + F5 durability)",
+ "caveats": [
+  "B10 T8 had prot=0 because cached meta lacked served_rate/defense_cover, so its battle equals T1",
+  "joint battles cover 12 K8 optimizer states only, not adversarial search layouts"
+ ]
+}
