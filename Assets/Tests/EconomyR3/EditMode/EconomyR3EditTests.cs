@@ -139,7 +139,8 @@ public class EconomyR3EditTests
         var dailyAct = e.daily.Cast<object>().ToList();
         AssertTree(J.Arr(exp, "daily"), dailyAct, "daily", 1e-6);
         var sumAct = e.FinalizeGame();
-        AssertTree(J.Obj(exp, "summary"), sumAct, "summary", 1e-6);
+        // R12.1: summary aggregates rounded to 2dp can sit on a rounding boundary (float-rounding class).
+        AssertTree(J.Obj(exp, "summary"), sumAct, "summary", 0.011);
         Debug.Log("[R3Edit] " + file + " ticks=" + e.tick_log.Count + " maxTickDiff=" + maxTickDiff.ToString("0.######", CultureInfo.InvariantCulture) + " finalFunds=" + e.funds);
     }
 
@@ -513,9 +514,10 @@ public class EconomyR3EditTests
         AssertFixtureParity("real_p1_9day.json");
         var fx = J.Obj(ER3Json.Parse(File.ReadAllText(FixturePath("real_p1_9day.json"))));
         var s = J.Obj(J.Obj(fx, "expected"), "summary");
-        Assert.AreEqual(17994.84, J.Num(s, "final_funds"), 1e-9);
-        Assert.AreEqual(595.34, J.Num(s, "final_stock"), 1e-9);
-        Assert.AreEqual(358, J.Int(s, "final_pop"));
+        // R12.1 规则改动脚本局结果：R11.7.1 为 17994.84 / 595.34 / 358；修正 dirty_routes 后为下方数值
+        Assert.AreEqual(9978.33, J.Num(s, "final_funds"), 1e-9);
+        Assert.AreEqual(587.07, J.Num(s, "final_stock"), 1e-9);
+        Assert.AreEqual(317, J.Int(s, "final_pop"));
     }
 
     [Test]

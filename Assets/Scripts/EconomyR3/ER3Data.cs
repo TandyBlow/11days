@@ -189,6 +189,7 @@ namespace EconomyR3
         public string schema = "", version = "", versionLabel = "";
         public Dictionary<string, object> source;
         public ER3Rules rules = new ER3Rules();
+        public ER3R12Rules r12;
         public List<ER3CropDef> crops = new List<ER3CropDef>();
         public Dictionary<string, ER3CropDef> cropById = new Dictionary<string, ER3CropDef>();
         public List<ER3BuildingDef> buildings = new List<ER3BuildingDef>();

@@ -474,51 +474,8 @@ namespace EconomyR3
         {
             if (engine == null || data == null) return "无法建造";
             string bid = BaseId(data);
-            var def = engine.Def(bid);
-            if (def == null) return "未知建筑";
-            ER3Engine.Footprint(def, rot, out int bw, out int bh);
-            if (x < 0 || y < 0 || x + bw > engine.w || y + bh > engine.h) return "超出地图范围";
-            if (bid != "fountain" && FountainZone.HitsPlaza(x, y, bw, bh)) return FountainZone.DenyReason;
-            if (def.limit > 0)
-            {
-                int n = 0;
-                foreach (var b in engine.buildings) if (b.bid == bid && b.uid != ignoreUid) n++;
-                if (n >= def.limit) return "已达到数量上限";
-            }
-            bool shallowBlocked = false, waterOnlyIssue = false;
-            int waterN = 0, landN = 0, shallowN = 0;
-            for (int yy = y; yy < y + bh; yy++)
-                for (int xx = x; xx < x + bw; xx++)
-                {
-                    int i = yy * engine.w + xx;
-                    if (engine.occ[i] >= 0 && engine.occ[i] != ignoreUid) return "这里已经有建筑";
-                    byte c = engine.cells[i];
-                    if (c == ER3Map.ROCK) return "岩石不可建造";
-                    if (bid == "fishery")
-                    {
-                        if (c == ER3Map.SEA) waterN++;
-                        else if (c == ER3Map.SHALLOW) { shallowN++; waterN++; }
-                        else landN++;
-                    }
-                    else if (bid == "road") { if (c != ER3Map.LAND) return "道路只能建在草地"; }
-                    else if (def.shallow_ok) { if (c == ER3Map.SEA) { waterOnlyIssue = true; } }
-                    else if (c != ER3Map.LAND) { shallowBlocked = true; if (c == ER3Map.SHALLOW) waterOnlyIssue = true; }
-                }
-            if (bid == "fishery" && (waterN == 0 || (landN == 0 && shallowN == 0)))
-                return waterN == 0 ? "渔场需要临水" : "渔场需要靠岸（不能全在水里）";
-            if (waterOnlyIssue) return "深水区不可建造";
-            if (shallowBlocked) return "需要平坦草地（浅滩仅高脚屋/渔场可用）";
-            if (data.isTrueVersion)
-            {
-                if (!engine.TrueAllowed(bid)) return "仅二周目可建真建筑";
-            }
-            else if (!engine.Unlocked(bid)) return "未解锁";
-            if (ignoreUid < 0)
-            {
-                double cost = engine.UnitCost(bid, data.isTrueVersion) ?? 0.0;
-                if (engine.funds + ER3Engine.EPS < cost) return "现金不足";
-            }
-            return "无法建造";
+            if (engine.Def(bid) == null) return "未知建筑";
+            return engine.PlaceDenyReason(bid, x, y, rot, data.isTrueVersion, ignoreUid) ?? "无法建造";
         }
 
         public int EnginePlace(BuildingData data, int x, int y, int rot = 0)
@@ -538,7 +495,22 @@ namespace EconomyR3
             if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b) || b.is_gift) return false;
             int rot = InstanceRotation(inst, b);
             if (b.x == x && b.y == y && b.rot == rot) return true;
+            double fee = engine.MoveFeeFor(b);
+            if (fee > 0 && engine.funds + ER3Engine.EPS < fee) return false;
             return engine.CanPlace(b.bid, x, y, uid, rot);
+        }
+
+        public string MoveDenyReason(BuildingInstance inst, int x, int y)
+        {
+            int uid = UidFor(inst);
+            if (engine == null || uid < 0 || !engine.by_uid.TryGetValue(uid, out var b)) return "无法移动";
+            if (b.is_gift) return "不能移动这栋建筑";
+            int rot = InstanceRotation(inst, b);
+            string deny = engine.PlaceDenyReason(b.bid, x, y, rot, b.is_true, uid);
+            if (deny != null) return deny;
+            double fee = engine.MoveFeeFor(b);
+            if (fee > 0 && engine.funds + ER3Engine.EPS < fee) return "现金不足（搬迁费 " + fee.ToString("0.##") + "）";
+            return "无法移动";
         }
 
         private static int InstanceRotation(BuildingInstance inst, ER3Building b)
@@ -565,6 +537,8 @@ namespace EconomyR3
             bool ok = engine.Move(uid, x, y, rot: rot);
             if (ok)
             {
+                if (engine.last_move_fee > 0)
+                    HudDirector.Toast("搬迁 " + b.d.name + "：花费 " + engine.last_move_fee.ToString("0.##") + " · 今日免费搬迁剩余 " + engine.FreeMovesLeft);
                 engine.MarkActed();
                 engine.EnsureComputed();
                 SyncHud();

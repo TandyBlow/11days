@@ -73,6 +73,13 @@ public static class EconomyR3Mode
             var errs = config.Validate();
             if (errs.Count > 0) throw new EconomyR3.ER3Exception("r2_rec config invalid: " + string.Join("; ", errs.ToArray()));
             R61DecorationEconomy.ApplyToConfig(config);
+            var r12ta = Resources.Load<TextAsset>("EconomyR3/r12_rules");
+            if (r12ta != null)
+            {
+                var r12 = EconomyR3.ER3R12Rules.FromJson(r12ta.text);
+                r12.ApplyOverrides(config);
+                config.r12 = r12;
+            }
             var errs2 = config.Validate();
             if (errs2.Count > 0) throw new EconomyR3.ER3Exception("r2_rec config invalid after R61: " + string.Join("; ", errs2.ToArray()));
             return config;

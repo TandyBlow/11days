@@ -93,7 +93,36 @@ namespace EconomyR3
                     ["event_counts"] = new Dictionary<string, int>(trigger_events),
                 },
                 ["events"] = CloneObj(events),
+                ["r12"] = ExportR12State(),
             };
+        }
+
+        public Dictionary<string, object> ExportR12State()
+        {
+            var claimed = new List<string>(combo_rebated_combos);
+            claimed.Sort(StringComparer.Ordinal);
+            return new Dictionary<string, object>
+            {
+                ["moves_today"] = moves_today, ["moves_total"] = moves_total,
+                ["move_fee_total"] = move_fee_total, ["combo_rebate_total"] = combo_rebate_total,
+                ["combo_rebated_combos"] = claimed,
+                ["r12_flow"] = CloneObj(r12_flow),
+                ["last_move_fee"] = last_move_fee,
+            };
+        }
+
+        public void RestoreR12State(object o)
+        {
+            var d = o as Dictionary<string, object>;
+            if (d == null) return;
+            moves_today = J.Int(d, "moves_today");
+            moves_total = J.Int(d, "moves_total");
+            move_fee_total = J.Num(d, "move_fee_total");
+            combo_rebate_total = J.Num(d, "combo_rebate_total");
+            last_move_fee = J.Num(d, "last_move_fee");
+            combo_rebated_combos = new HashSet<string>(ToSortedList(d.ContainsKey("combo_rebated_combos") ? d["combo_rebated_combos"] : null));
+            var fl = J.Obj(d, "r12_flow");
+            if (fl != null) foreach (var kv in fl) r12_flow[kv.Key] = J.Num(kv.Value);
         }
 
         static Dictionary<string, double> ToDoubleMap(object o)
@@ -261,6 +290,7 @@ namespace EconomyR3
             sim.dirty = true;
             sim.dirty_routes = true;
             sim.min_entry = sim.CalcMinEntry();
+            if (state.ContainsKey("r12")) sim.RestoreR12State(state["r12"]);
             sim.Recompute();
             if (sim.fountain != null) sim.min_entry = sim.CalcMinEntry();
             return sim;

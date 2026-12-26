@@ -153,6 +153,7 @@ namespace EconomyR3
                 var d = b.d;
                 bool cst = coast[b.uid];
                 bool acc = b.accessible;
+                b.effects.Clear();
                 var contrib = new List<ER3EffectSource>();
                 double sp = SceneryPoints(b, scn_sources, curve, contrib);
                 var eff = b.effects;
@@ -360,6 +361,7 @@ namespace EconomyR3
             {
                 var d = b.d;
                 bool cst = coast[b.uid];
+                b.effects.Clear();
                 var contrib = new List<ER3EffectSource>();
                 double sp = SceneryPoints(b, scn_sources, curve, contrib);
                 var eff = b.effects;
@@ -514,6 +516,7 @@ namespace EconomyR3
             {
                 var d = b.d;
                 var eff = b.effects;
+                b.effects.Clear();
                 b.sources.Clear();
                 double clock_rate = 1.0;
                 foreach (var ck in clocks)
@@ -1046,6 +1049,7 @@ namespace EconomyR3
             foreach (var s in b.sources)
                 srcList.Add(new Dictionary<string, object> { ["key"] = s.key, ["uid"] = s.uid, ["bid"] = s.bid, ["value"] = s.value });
             res["sources"] = srcList;
+            if (R12) AddR12Explain(uid, res);
             return res;
         }
     }

@@ -180,7 +180,11 @@ namespace EconomyR3
 
         public static Dictionary<string, object> BuildingDetail(int uid)
         {
-            var e = Engine;
+            return BuildingDetail(Engine, uid);
+        }
+
+        public static Dictionary<string, object> BuildingDetail(ER3Engine e, int uid)
+        {
             if (e == null) return null;
             e.EnsureComputed();
             var res = e.ExplainBuilding(uid);
@@ -194,6 +198,16 @@ namespace EconomyR3
             res["remaining_construct"] = b.state == 0 ? Math.Max(0.0, b.finish_at - e.t) : 0.0;
             res["is_placeholder"] = IsPlaceholder(e, b);
             res["crops"] = CropList(e);
+            var st = e.StatusOf(uid);
+            res["status_code"] = st["code"]; res["status_text"] = st["label"];
+            res["status_detail"] = st["detail"]; res["status_problem"] = st["problem"];
+            res["combos_active"] = e.ActiveCombosFor(uid);
+            res["combo_options"] = e.ComboOptionsFor(uid);
+            res["stock"] = Math.Round(e.stock, 2); res["cap_total"] = e.cap;
+            res["stock_ok"] = e.stock > ER3Engine.EPS;
+            res["move_fee_next"] = Math.Round(e.NextMoveFee(uid), 2);
+            res["free_moves_left"] = e.FreeMovesLeft;
+            res["service_list"] = ServiceList(e, b);
             if (b.d.cat == "commerce")
             {
                 int cust = 0; double custPop = 0;
@@ -221,6 +235,33 @@ namespace EconomyR3
                 res["pop_breakdown_named"] = PopBreakdown(e, b);
             }
             return res;
+        }
+
+        static List<object> ServiceList(ER3Engine e, ER3Building b)
+        {
+            var l = new List<object>();
+            if (b.d.cat == "residence")
+            {
+                if (e.routes.TryGetValue(b.uid, out var rl) && rl != null)
+                    foreach (var it in rl)
+                        if (e.by_uid.TryGetValue(it[1], out var s))
+                            l.Add(new Dictionary<string, object> { ["uid"] = s.uid, ["bid"] = s.bid, ["name"] = s.d.name, ["dist"] = it[0] });
+            }
+            else if (b.d.cat == "commerce")
+            {
+                foreach (var kv in e.routes)
+                {
+                    if (!e.by_uid.TryGetValue(kv.Key, out var r) || r.state != 1 || !r.accessible) continue;
+                    foreach (var it in kv.Value)
+                        if (it[1] == b.uid)
+                        {
+                            l.Add(new Dictionary<string, object> { ["uid"] = r.uid, ["bid"] = r.bid, ["name"] = r.d.name, ["dist"] = it[0], ["pop"] = (int)r.b.pop });
+                            break;
+                        }
+                }
+                l.Sort((x, y) => J.Int(J.Obj(x), "dist").CompareTo(J.Int(J.Obj(y), "dist")));
+            }
+            return l;
         }
 
         static List<object> PopBreakdown(ER3Engine e, ER3Building b)

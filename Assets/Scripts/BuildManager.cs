@@ -916,8 +916,7 @@ public class BuildManager : MonoBehaviour
                             : (grid.CanBuildArea(tx, ty, fp.x, fp.y) && !FountainZone.HitsInterior(tx, ty, fp.x, fp.y)));
         PreviewCanBuild = valid;
         PreviewDenyReason = valid ? null : (r3
-            ? EconomyR3.EconomyR3Runtime.Instance.DenyReasonRot(data, tx, ty,
-                InstanceStoreState(carried.instance, data), EconomyR3.EconomyR3Runtime.Instance.UidFor(carried.instance))
+            ? EconomyR3.EconomyR3Runtime.Instance.MoveDenyReason(carried.instance, tx, ty)
             : BuildDenyReasonFor(tx, ty, fp.x, fp.y));
         ApplyCarryTint(valid);
         UpdatePlacementHighlight(tx, ty, fp.x, fp.y);

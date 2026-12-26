@@ -144,6 +144,7 @@ namespace EconomyR3
             this.cells = map.cells;
             this.wdist = map.waterDist;
             this.rules = config.rules;
+            this.r12 = config.r12;
             this.ng = playthrough == 2;
             this.ledger_on = ledger;
             this.ledger = ledger ? new List<Dictionary<string, object>>() : null;
@@ -307,6 +308,7 @@ namespace EconomyR3
                 if (b.bid == "fountain" && b.state == 1) c += rules.fountain_cap;
                 if (b.bid == "market" && b.state == 1) c += rules.market_cap;
             }
+            if (R12) c += combo_cap_bonus;
             return c;
         }
 
@@ -615,6 +617,8 @@ namespace EconomyR3
             Footprint(b.d, newRot, out int nw, out int nh);
             if (b.x == x && b.y == y && b.rot == newRot && b.w == nw && b.h == nh) return false;
             if (!CanPlace(b.bid, x, y, uid, newRot)) return false;
+            double fee = R12 ? MoveFeeFor(b) : 0.0;
+            if (fee > 0 && funds + EPS < fee) return false;
             if (b.is_road) UnregisterRoad(b);
             ClearCells(b);
             b.x = x; b.y = y; b.rot = newRot; b.w = nw; b.h = nh;
@@ -627,6 +631,21 @@ namespace EconomyR3
             }
             b.moved_at = t;
             EventCount("move");
+            if (R12)
+            {
+                if (fee > 0)
+                {
+                    funds -= fee;
+                    DsAdd("spend", fee);
+                    DsMapAdd("spend_by_type", "move", fee);
+                    LedgerAdd("move", -fee, 0, b.bid);
+                    r12_flow["move_fee"] += fee;
+                    move_fee_total += fee;
+                }
+                moves_today++;
+                moves_total++;
+                last_move_fee = fee;
+            }
             if (!quiet) { actions++; DsInc("actions"); }
             dirty = true;
             if (b.is_road || b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
@@ -888,14 +907,23 @@ namespace EconomyR3
 
         public void Recompute()
         {
+            // R12.1: road adjacency feeds combos and public auras for every category, so any layout change recomputes it.
+            if (R12) dirty_routes = true;
             if (dirty_routes)
             {
                 ComputeRoads();
+                R12Prepass();
                 ComputeBuffs();
-                ComputeRoutes();
+                if (R12) { RecomputePublicR12(); ApplyComboRewards(); ComputeRoutesR12(); }
+                else ComputeRoutes();
                 dirty_routes = false;
             }
-            else ComputeBuffs();
+            else
+            {
+                R12Prepass();
+                ComputeBuffs();
+                if (R12) { RecomputePublicR12(); ApplyComboRewards(); }
+            }
             dirty = false;
         }
 
@@ -1051,6 +1079,12 @@ namespace EconomyR3
             double refund_goods = 0.0;
             var stockout_uids = new HashSet<int>();
             double sold_tick = 0.0;
+            if (R12)
+            {
+                sold_tick = TickShoppingR12(res_list, shops, night, dt, ref f_stock, ref f_funds, ref refund_goods, stockout_uids, ds, fl);
+            }
+            else
+            {
             foreach (var r in res_list)
             {
                 double dem = r.b.demand_ps * dt;
@@ -1098,6 +1132,7 @@ namespace EconomyR3
                     fl["demand_unsold"] += dem;
                     DsAdd("unsold", dem);
                 }
+            }
             }
             foreach (int suid in stockout_uids)
             {
@@ -1284,6 +1319,7 @@ namespace EconomyR3
                 NewDayStats();
                 min_entry = CalcMinEntry();
             }
+            if (R12) moves_today = 0;
             return row;
         }
 

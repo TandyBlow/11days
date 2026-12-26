@@ -157,12 +157,19 @@ public class R11_3PlazaNetworkTests
         Assert.IsNotNull(house);
         e.EnsureComputed();
         Assert.IsTrue(house.accessible && grocery.accessible);
+        // R12.1 M2-C：商店固定服务范围 20 格道路距离，跨广场到西侧杂货店实测 24 格，超出范围不再有路线。
         for (int i = 0; i < 10; i++) e.Tick();
-        Assert.IsTrue(e.routes.TryGetValue(house.uid, out var list) && list.Count > 0, "跨广场应有购物路径");
+        Assert.IsFalse(e.routes.ContainsKey(house.uid), "超出 20 格范围的跨广场店铺不应产生路线");
+        // 同侧商铺仍沿同一路网服务，距离为真实道路步数
+        var near = e.Place("stall", 41, 54, free: true, active: true);
+        Assert.IsNotNull(near);
+        e.EnsureComputed();
+        Assert.IsTrue(e.routes.TryGetValue(house.uid, out var list) && list.Count > 0, "同侧商铺应有购物路径");
         int dist = -1;
-        foreach (int[] p in list) if (p[1] == grocery.uid) dist = p[0];
-        Assert.GreaterOrEqual(dist, 15, "跨广场距离应有真实成本，不能瞬移");
-        Assert.LessOrEqual(dist, 24, "距离在商铺服务半径内");
+        foreach (int[] p in list) if (p[1] == near.uid) dist = p[0];
+        Assert.GreaterOrEqual(dist, 1, "购物路径应有真实道路距离，不能瞬移");
+        Assert.LessOrEqual(dist, 20, "距离在固定服务范围内");
+        Assert.IsFalse(list.Exists(p => p[1] == grocery.uid), "西侧杂货店超出 20 格不应出现在路线里");
         Assert.Greater(e.TotalPop(), 0);
     }
 
