@@ -1,0 +1,11 @@
+[
+ {
+  "name": "r1211_perf_1600x900",
+  "scenario": "r1211_perf",
+  "args": ["-r1211reps", "20"],
+  "timeout": 420,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1试玩存档/seed_day9"
+ }
+]

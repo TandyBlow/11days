@@ -1,0 +1,38 @@
+[
+ {
+  "name": "r1211_verify_day9",
+  "scenario": "r1211_verify_seed",
+  "args": ["-r1211mode", "day9"],
+  "timeout": 120,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1.1试玩存档/seed_day9"
+ },
+ {
+  "name": "r1211_verify_highdensity",
+  "scenario": "r1211_verify_seed",
+  "args": ["-r1211mode", "highdensity", "-r1211minb", "320"],
+  "timeout": 120,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1.1试玩存档/seed_highdensity"
+ },
+ {
+  "name": "r1211_verify_combos",
+  "scenario": "r1211_verify_seed",
+  "args": ["-r1211mode", "combos", "-r1211comboid", "farm_workshop", "-r1211bid", "pottery_shop", "-r1211x", "32", "-r1211y", "76"],
+  "timeout": 120,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1.1试玩存档/seed_combos"
+ },
+ {
+  "name": "r1211_verify_relocation",
+  "scenario": "r1211_verify_seed",
+  "args": ["-r1211mode", "relocation"],
+  "timeout": 180,
+  "width": 1600,
+  "height": 900,
+  "seed": "Builds/Windows_Unity6/R12.1.1试玩存档/seed_relocation"
+ }
+]

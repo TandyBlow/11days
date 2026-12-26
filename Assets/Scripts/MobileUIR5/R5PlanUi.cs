@@ -41,6 +41,7 @@ namespace MobileUIR5
         private readonly HashSet<int> selected = new HashSet<int>();
         private int swapFirstUid = -1;
         private bool pressing;
+        private bool pressedWasSelected;
         private int pressUid = -1;
         private bool dragging;
         private Vector2 downScreen;
@@ -50,8 +51,14 @@ namespace MobileUIR5
         private readonly Dictionary<int, ER3PlanMove> dragBase = new Dictionary<int, ER3PlanMove>();
         private int dragDdx, dragDdy;
         private Vector2Int dragPrimary;
-        private float lastPvAt = -99f;
+        private int lastPvFrame = -1;
+        private bool previewDirty = true;
         private string summaryCache = "", detailCache = "", hintCache = "";
+
+        // Perf telemetry read by the R12.1.1 player scenario.
+        public static readonly List<double> PreviewTimes = new List<double>();
+        public static int PreviewVersion;
+        public static void ResetTelemetry() { PreviewTimes.Clear(); PreviewVersion = 0; }
 
         private static EconomyR3Runtime rt => EconomyR3Runtime.Instance;
 
@@ -133,7 +140,8 @@ namespace MobileUIR5
             }
             barRt.gameObject.SetActive(false);
             summaryCache = detailCache = hintCache = "";
-            lastPvAt = -99f;
+            previewDirty = true;
+            lastPvFrame = -1;
         }
 
         private Button FindButton(string key)
@@ -168,7 +176,7 @@ namespace MobileUIR5
                 ForceClose();
                 return;
             }
-            if (rt != null) rt.CancelPlan();
+            if (rt != null) { rt.CancelPlan(); RestoreDraftVisuals(); }
             CleanupUi();
             ui.Toast("已取消整套方案");
         }
@@ -183,6 +191,7 @@ namespace MobileUIR5
         private void CleanupUi()
         {
             pressing = dragging = false;
+            pressedWasSelected = false;
             pressUid = -1;
             MultiOn = SwapOn = false;
             selected.Clear();
@@ -311,9 +320,11 @@ namespace MobileUIR5
             if (uid < 0 || SwapOn || !hasCell) return true;
             ER3PlanMove p0;
             if (rt.planDraft == null || !rt.planDraft.TryPosOf(uid, out p0)) return true;
+            pressedWasSelected = false;
             if (MultiOn)
             {
-                if (!selected.Contains(uid)) selected.Add(uid);
+                pressedWasSelected = selected.Contains(uid);
+                if (!pressedWasSelected) selected.Add(uid);
             }
             dragUids.Clear(); dragBase.Clear();
             if (MultiOn)
@@ -369,6 +380,7 @@ namespace MobileUIR5
             dragPrimary = new Vector2Int(tx, ty);
             ApplyDragVisuals();
             ShowDragOverlay();
+            previewDirty = true;
             RefreshPreview(false);
             return true;
         }
@@ -430,6 +442,7 @@ namespace MobileUIR5
             }
             pressing = false; Pressing = false;
             dragging = false; Dragging = false;
+            pressedWasSelected = false;
             pressUid = -1;
             dragUids.Clear(); dragBase.Clear(); dragDdx = dragDdy = 0;
             if (ui.overlay != null) ui.overlay.ClearStatic();
@@ -473,7 +486,8 @@ namespace MobileUIR5
             }
             else if (MultiOn)
             {
-                if (!selected.Add(uid)) selected.Remove(uid);
+                if (pressedWasSelected) selected.Remove(uid);
+                pressedWasSelected = false;
                 AudioManager.PlaySfx("ui_click", 0.4f);
                 RefreshPreview(true);
             }
@@ -555,11 +569,16 @@ namespace MobileUIR5
         private void RefreshPreview(bool force)
         {
             if (rt == null || rt.planDraft == null) return;
-            float now = Time.unscaledTime;
-            if (!force && now - lastPvAt < 0.08f) return;
-            lastPvAt = now;
+            if (!force && (!previewDirty || Time.frameCount == lastPvFrame)) return;
+            lastPvFrame = Time.frameCount;
+            previewDirty = false;
             var d = TransientDraft();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             var pv = d != null ? d.Preview() : null;
+            sw.Stop();
+            if (dragging || (rt.planDraft != null && rt.planDraft.HasActions))
+                PreviewTimes.Add(sw.Elapsed.TotalMilliseconds);
+            PreviewVersion++;
             LastPreview = pv;
             string s, det;
             BuildSummary(pv, out s, out det);

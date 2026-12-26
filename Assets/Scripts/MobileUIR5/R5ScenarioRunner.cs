@@ -86,7 +86,9 @@ namespace MobileUIR5
             bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r7_r73" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
                 || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave"
                 || scenario == "r61_formal_reload" || scenario == "r114_town" || scenario == "r114_reload"
-                || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf";
+                || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
+                || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
+                || scenario == "r1211_make_save" || scenario == "r1211_verify_seed";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -146,6 +148,9 @@ namespace MobileUIR5
                 case "r121_perf": body = RunR121Perf(); break;
                 case "r1211_plan": body = RunR1211Plan(); break;
                 case "r1211_reload": body = RunR1211Reload(); break;
+                case "r1211_perf": body = RunR1211Perf(); break;
+                case "r1211_make_save": body = RunR1211MakeSave(); break;
+                case "r1211_verify_seed": body = RunR1211VerifySeed(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

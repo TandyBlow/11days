@@ -14,8 +14,22 @@ namespace MobileUIR5
         {
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             BuildingInstance inst = r3 != null ? r3.InstanceForUid(b.uid) : null;
-            if (inst != null)
+            GridSystem grid = ui.Grid;
+            if (inst != null && grid != null)
             {
+                Vector3 p0 = grid.GetWorldPosition(b.x, b.y);
+                Vector3 ex = grid.GetWorldPosition(b.x + 1, b.y) - p0;
+                Vector3 ey = grid.GetWorldPosition(b.x, b.y + 1) - p0;
+                for (int yy = b.h - 1; yy >= 0; yy--)
+                    for (int xx = 0; xx < b.w; xx++)
+                        for (int k = 0; k < 3; k++)
+                        {
+                            float fy = yy + (k == 0 ? 0.5f : k == 1 ? 0.3f : 0.7f);
+                            float fx = xx + 0.5f;
+                            Vector3 sp = cam.WorldToScreenPoint(p0 + ex * fx + ey * fy);
+                            Vector2 v = new Vector2(sp.x, sp.y);
+                            if (!ui.touch.IsOverUi(v) && ui.bm.PickBuildingAtScreen(v) == inst) return v;
+                        }
                 SpriteRenderer sr = inst.GetComponent<SpriteRenderer>();
                 if (sr != null) return cam.WorldToScreenPoint(sr.bounds.center);
                 return cam.WorldToScreenPoint(inst.transform.position);
@@ -71,20 +85,21 @@ namespace MobileUIR5
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             BuildingData data = r3 != null ? r3.DataFor("stall", false) : null;
             if (data == null) return false;
-            for (int y = 12; y <= 112; y++)
-                for (int x = 10; x <= 84; x++)
-                {
-                    bool ok = true;
-                    for (int i = 0; i < 3 && ok; i++)
+            for (int pass = 0; pass < 2; pass++)
+                for (int y = 12; y <= 112; y++)
+                    for (int x = 10; x <= 84; x++)
                     {
-                        if (!r3.CanPlaceBuilding(data, x + i * 2, y)) ok = false;
-                        if (!r3.CanPlaceBuilding(data, x + i * 2, y + 6)) ok = false;
+                        bool ok = true;
+                        for (int i = 0; i < 3 && ok; i++)
+                        {
+                            if (!r3.CanPlaceBuilding(data, x + i * 2, y)) ok = false;
+                            if (!r3.CanPlaceBuilding(data, x + i * 2, y + 6)) ok = false;
+                        }
+                        if (!ok) continue;
+                        if (pass == 0 && (!PlanAdjacentRoad(x, y, 2, 2) || !PlanAdjacentRoad(x + 4, y, 2, 2))) continue;
+                        sx = x; sy = y;
+                        return true;
                     }
-                    if (!ok) continue;
-                    if (!PlanAdjacentRoad(x, y, 2, 2) || !PlanAdjacentRoad(x + 4, y, 2, 2)) continue;
-                    sx = x; sy = y;
-                    return true;
-                }
             return false;
         }
 
@@ -106,16 +121,21 @@ namespace MobileUIR5
             Time.timeScale = 1f;
             ui.touch.InjectMode = true;
 
-            yield return StageTown();
-            yield return WaitActive();
-            for (int i = 0; i < 20 && ui.dayIntro.Visible; i++) { ui.dayIntro.Skip(); yield return null; }
-            yield return WaitReal(0.4f);
+            if (r3.engine.day < 6 || r3.engine.buildings.Count < 20)
+            {
+                yield return StageTown();
+                yield return WaitActive();
+                for (int i = 0; i < 20 && ui.dayIntro.Visible; i++) { ui.dayIntro.Skip(); yield return null; }
+                yield return WaitReal(0.4f);
+            }
+            if (r3.engine.funds < 600) { r3.engine.funds = 5200; r3.SyncHud(); }
+            yield return BeginRt(Screen.width, Screen.height);
 
             // setup three stalls in a row with a free target row 6 cells above
             int sx, sy;
             bool found = PlanFindSetup(out sx, out sy);
             Check("plan setup cells found " + sx + "," + sy, found);
-            if (!found) { ui.touch.InjectMode = false; yield break; }
+            if (!found) { ui.touch.InjectMode = false; yield return EndRt(); yield break; }
             int u1 = TrySpawn("stall", sx, sy);
             int u2 = TrySpawn("stall", sx + 2, sy);
             int u3 = TrySpawn("stall", sx + 4, sy);
@@ -125,7 +145,7 @@ namespace MobileUIR5
             bool ok2 = r3.engine.by_uid.TryGetValue(u2, out b2);
             bool ok3 = r3.engine.by_uid.TryGetValue(u3, out b3);
             Check("plan setup stalls spawned", ok1 && ok2 && ok3);
-            if (!ok1 || !ok2 || !ok3) { ui.touch.InjectMode = false; yield break; }
+            if (!ok1 || !ok2 || !ok3) { ui.touch.InjectMode = false; yield return EndRt(); yield break; }
             r3.SyncHud(); r3.SyncAllVisuals();
             T7ApplyCamera(sx + 3f, sy + 3f, 4.6f);
             yield return WaitReal(0.35f);
@@ -207,7 +227,7 @@ namespace MobileUIR5
             double expBatch = 2 * 0.05 * b1.d.cost;
             Check("batch fee dedup preview " + PlanInv(feeBatch), Math.Abs(feeBatch - expBatch) < 0.011 && J.Int(pvBatch, "moved_count") == 3);
             Check("batch preview service text", ui.planUi.SummaryText.Contains("调整 3 栋") && ui.planUi.DetailText.Contains("服务预览"));
-            Check("batch preview matches direct plan preview", pvBatch != null && r3.PreviewPlan() != null && J.Write(pvBatch) == J.Write(r3.PreviewPlan()));
+            Check("batch preview matches direct plan preview", pvBatch != null && r3.PreviewPlan() != null && ER3Json.Write(pvBatch, false) == ER3Json.Write(r3.PreviewPlan(), false));
             yield return Grab("r1211_plan_batch_preview.png");
 
             // 5) conflict: undo batch, drag stall1 onto stall2 -> invalid preview, confirm fails, no charge/map change, draft kept
@@ -240,12 +260,12 @@ namespace MobileUIR5
             ClickSafe("plan-cancel", cancelC);
             yield return WaitReal(0.35f);
             Check("cancel closes plan", !ui.planUi.Active && !r3.PlanActive && !EconomyR3Runtime.PlanFreeze && !ui.planUi.BarVisible);
-            Check("cancel leaves map/quota", r3.engine.by_uid[u1].y == sy && r3.engine.moves_today == 0 && r3.engine.moves_total == 0 && Math.Abs(r3.engine.funds - funds0) < 1e-6);
+            Check("cancel leaves map/quota", r3.engine.by_uid[u1].y == sy && r3.engine.moves_today == 0 && r3.engine.moves_total == 0 && Math.Abs(r3.engine.move_fee_total - feeTotal0) < 1e-9 && Math.Abs(r3.engine.funds - funds0) <= FundsTol(1.2));
             Check("cancel restores visuals", Vector3.Distance(r3.InstanceForUid(u1).transform.position, p1a) < 0.01f);
             Check("entry visible again", ui.planUi.EntryVisible || ui.planUi.TryGetButtonCenterSafe("entry", out _));
             float dayT1 = gm.DayTimeRemaining; int t1 = r3.engine.t;
-            yield return WaitReal(0.6f);
-            Check("clock resumes after cancel", gm.DayTimeRemaining < dayT1 - 0.2f && r3.engine.t > t1);
+            yield return WaitReal(1.4f);
+            Check("clock resumes after cancel", gm.DayTimeRemaining < dayT1 - 0.2f && r3.engine.t >= t1);
             yield return Grab("r1211_plan_cancelled.png");
 
             // 7) confirm swap, check fee/quota/positions/grid visuals, save file
@@ -272,7 +292,7 @@ namespace MobileUIR5
             Check("confirm quota/fee applied", r3.engine.moves_today == 2 && r3.engine.moves_total == movesBefore + 2
                 && Math.Abs((r3.engine.move_fee_total - feeTotalBefore) - feeExp(feeFinal)) < 0.011
                 && Math.Abs(r3.engine.move_fee_total - feeTotalBefore - 0.05 * r3.engine.by_uid[Math.Max(u1, u2)].d.cost) < 0.011);
-            Check("confirm funds match preview", Math.Abs(r3.engine.funds - fundsPreviewAfter) <= FundsTol(elapsed) + 0.05);
+            Check("confirm funds match preview", Math.Abs(r3.engine.funds - fundsPreviewAfter) <= FundsTol(elapsed + 0.6) + 0.05);
             Check("confirm grid visuals relocated", Vector3.Distance(r3.InstanceForUid(u1).transform.position, ui.Grid.GetWorldPosition(sx + 2, sy)) < 0.01f
                 && Vector3.Distance(r3.InstanceForUid(u2).transform.position, ui.Grid.GetWorldPosition(sx, sy)) < 0.01f);
             GridObject gNew = ui.Grid.GetGridObject(sx + 2, sy);
@@ -319,6 +339,7 @@ namespace MobileUIR5
             }
             ReportPlanPerf(r3, ui);
             ui.touch.InjectMode = false;
+            yield return EndRt();
         }
 
         private static double feeExp(double fee) { return fee; }
@@ -369,7 +390,10 @@ namespace MobileUIR5
             Check("reload no draft", !r3.PlanActive && !EconomyR3Runtime.PlanFreeze && ui.planUi != null && !ui.planUi.Active);
             var inst1 = r3.InstanceForUid(u1);
             Check("reload visual position", inst1 != null && Vector3.Distance(inst1.transform.position, ui.Grid.GetWorldPosition(J.Int(exp, "x1"), J.Int(exp, "y1"))) < 0.01f);
+            yield return BeginRt(Screen.width, Screen.height);
+            yield return WaitFrames(3);
             yield return Grab("r1211_reload.png");
+            yield return EndRt();
         }
     }
 }

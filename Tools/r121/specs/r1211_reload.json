@@ -1,0 +1,11 @@
+[
+ {
+  "name": "r1211_reload_1600x900",
+  "scenario": "r1211_reload",
+  "args": ["-r1211expect", "D:\\others\\TapTapGameJam\\11days_r117\\_r1171\\runs\\r1211_plan_1600x900\\r1211_expected.json"],
+  "timeout": 180,
+  "width": 1600,
+  "height": 900,
+  "seed": "_r1171/saves/r1211_plan_1600x900_save"
+ }
+]

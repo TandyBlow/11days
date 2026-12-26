@@ -402,10 +402,19 @@ namespace EconomyR3
             res["moves"] = moveRows;
             if (!ok) return res;
 
+            bool pt = PreviewTimingEnabled;
+            long t0 = pt ? PtNow() : 0;
             var clone = CloneLight();
+            long t1 = pt ? PtNow() : 0;
+            if (pt) PtCloneMs += PtMs(t0, t1);
             clone.PlanApplyRaw(changed, false, null);
+            long t2 = pt ? PtNow() : 0;
+            if (pt) PtMutateMs += PtMs(t1, t2);
             clone.dirty = true; clone.dirty_routes = true;
+            PtPhasesOn = pt;
             clone.Recompute();
+            PtPhasesOn = false;
+            long t3 = pt ? PtNow() : 0;
             double rebate = clone.combo_rebate_total - combo_rebate_total;
             if (rebate < 0) rebate = 0;
             res["combo_rebate_after"] = Math.Round(rebate, 4);
@@ -441,6 +450,12 @@ namespace EconomyR3
             }
             res["road_newly_connected"] = newly;
             res["road_disconnected"] = lost;
+            if (pt)
+            {
+                PtFillMs += PtMs(t3, PtNow());
+                PtTotalMs += PtMs(t0, PtNow());
+                PtSamples++;
+            }
             return res;
         }
 
