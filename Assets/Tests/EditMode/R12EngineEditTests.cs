@@ -619,4 +619,46 @@ public class R12EngineEditTests
         Assert.AreEqual(f0, e.funds, 1e-9, "road buy/demolish is cash neutral, no hidden bonus");
         Assert.AreEqual(0.0, e.r12_flow["combo_rebate"], 1e-9);
     }
+
+    [Test]
+    public void R12_Move_ConstructionIdentityOrientation_AndDemolishRefunds()
+    {
+        var e = Flat(day: 9);
+        RoadRow(e, 41, 63);
+        var row = e.Place("stone_house", 45, 58);
+        Assert.IsNotNull(row);
+        Assert.AreEqual(0, row.state, "new building is under construction");
+        int uid = row.uid; double paid = row.paid; double finish = row.finish_at;
+        Assert.AreEqual(4, row.w); Assert.AreEqual(6, row.h);
+        Assert.IsTrue(e.Move(uid, 45, 64, rot: 1), "move constructing building with rotation");
+        Assert.AreEqual(uid, row.uid, "uid preserved");
+        Assert.AreEqual(uid, e.by_uid[uid].uid, "registry preserved");
+        Assert.AreEqual(0, row.state, "construction state preserved");
+        Assert.AreEqual(finish, row.finish_at, 1e-9, "finish time preserved");
+        Assert.AreEqual(paid, row.paid, 1e-9, "paid cost preserved");
+        Assert.AreEqual(1, row.rot, "orientation preserved");
+        Assert.AreEqual(6, row.w); Assert.AreEqual(4, row.h, "rotated footprint applied");
+        Assert.AreEqual(-1, e.occ[58 * e.w + 45], "old cells cleared");
+        Assert.AreEqual(uid, e.occ[64 * e.w + 45], "new cells occupied by same uid");
+        RoadRow(e, 41, 51, 62);
+        Assert.IsNotNull(e.Place("road", 41, 58, quiet: true));
+        Assert.IsNotNull(e.Place("road", 41, 60, quiet: true));
+        e.EnsureComputed();
+        e.Run(6);
+        Assert.AreEqual(1, row.state, "construction completes at original finish time");
+        e.EnsureComputed();
+        Assert.IsTrue(row.accessible, "moved building serves from new cell");
+        var tmp = e.Place("harbor_hut", 55, 64);
+        Assert.IsNotNull(tmp);
+        double p2 = tmp.paid; double f = e.funds;
+        double refund = e.Demolish(tmp.uid);
+        Assert.AreEqual(0.7 * p2, refund, 1e-9, "building demolition refunds 70%");
+        Assert.AreEqual(f + refund, e.funds, 1e-6);
+        var road = e.Place("road", 41, 64, quiet: true);
+        Assert.IsNotNull(road);
+        double f2 = e.funds;
+        double rr = e.Demolish(road.uid);
+        Assert.AreEqual(5.0, rr, 1e-9, "road demolition refunds 100%");
+        Assert.AreEqual(f2 + rr, e.funds, 1e-6);
+    }
 }
