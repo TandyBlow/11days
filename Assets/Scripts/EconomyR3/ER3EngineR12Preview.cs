@@ -197,6 +197,7 @@ namespace EconomyR3
 
         public ER3Engine CloneLight()
         {
+            CloneCount++;
             var c = new ER3Engine(map, config, ng ? 2 : 1, false, init_fountain: false);
             c.t = t; c.day = day; c.funds = funds; c.stock = stock; c.cap = cap;
             c.next_uid = next_uid; c.actions = actions; c.failed_actions = failed_actions;

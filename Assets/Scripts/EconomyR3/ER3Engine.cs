@@ -57,6 +57,7 @@ namespace EconomyR3
     {
         public const double EPS = 1e-9;
         public const int INF = 1000000000;
+        public static int RecomputeCount, CloneCount;
 
         public ER3Map map;
         public ER3Config config;
@@ -907,6 +908,7 @@ namespace EconomyR3
 
         public void Recompute()
         {
+            RecomputeCount++;
             // R12.1: road adjacency feeds combos and public auras for every category, so any layout change recomputes it.
             if (R12) dirty_routes = true;
             if (dirty_routes)
