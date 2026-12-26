@@ -1,0 +1,524 @@
+{
+ "r120_normal": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 3101.38,
+   "final_stock": 331.89,
+   "final_pop": 32.0,
+   "total_income": 5059.38,
+   "total_spend": 2758.0,
+   "total_refund": 0.0,
+   "total_sold": 175.74,
+   "total_unsold": 34.69,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 3101.38,
+   "final_stock": 331.89,
+   "final_pop": 32.0,
+   "total_income": 5059.38,
+   "total_spend": 2758.0,
+   "total_refund": 0.0,
+   "total_sold": 175.74,
+   "total_unsold": 34.69,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_insufficient_funds": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 628.0,
+   "final_stock": 144.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 172.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 628.0,
+   "final_stock": 144.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 172.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_broken_road": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 574.0,
+   "final_stock": 156.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 226.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 574.0,
+   "final_stock": 156.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 226.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_stock_shortage": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 3375.67,
+   "final_stock": 70.18,
+   "final_pop": 48.0,
+   "total_income": 1326.67,
+   "total_spend": 951.0,
+   "total_refund": 0.0,
+   "total_sold": 29.3,
+   "total_unsold": 37.72,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 3375.67,
+   "final_stock": 70.18,
+   "final_pop": 48.0,
+   "total_income": 1326.67,
+   "total_spend": 951.0,
+   "total_refund": 0.0,
+   "total_sold": 29.3,
+   "total_unsold": 37.72,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_stock_overflow": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 2545.0,
+   "final_stock": 384.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 455.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 2545.0,
+   "final_stock": 384.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 455.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_many_residences": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 5894.67,
+   "final_stock": 167.38,
+   "final_pop": 48.0,
+   "total_income": 2238.67,
+   "total_spend": 1344.0,
+   "total_refund": 0.0,
+   "total_sold": 47.3,
+   "total_unsold": 65.79,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 5894.67,
+   "final_stock": 167.38,
+   "final_pop": 48.0,
+   "total_income": 2238.67,
+   "total_spend": 1344.0,
+   "total_refund": 0.0,
+   "total_sold": 47.3,
+   "total_unsold": 65.79,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_many_commerce": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 4347.9,
+   "final_stock": 135.25,
+   "final_pop": 20.0,
+   "total_income": 1401.9,
+   "total_spend": 2054.0,
+   "total_refund": 0.0,
+   "total_sold": 50.75,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 4347.9,
+   "final_stock": 135.25,
+   "final_pop": 20.0,
+   "total_income": 1401.9,
+   "total_spend": 2054.0,
+   "total_refund": 0.0,
+   "total_sold": 50.75,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_move": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 723.56,
+   "final_stock": 168.24,
+   "final_pop": 10.0,
+   "total_income": 350.46,
+   "total_spend": 426.9,
+   "total_refund": 0.0,
+   "total_sold": 5.76,
+   "total_unsold": 13.33,
+   "combo_count": 0,
+   "move_fee": 6.9
+  },
+  "b1": {
+   "final_funds": 723.56,
+   "final_stock": 168.24,
+   "final_pop": 10.0,
+   "total_income": 350.46,
+   "total_spend": 426.9,
+   "total_refund": 0.0,
+   "total_sold": 5.76,
+   "total_unsold": 13.33,
+   "combo_count": 0,
+   "move_fee": 6.9
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_demolish": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 729.01,
+   "final_stock": 181.77,
+   "final_pop": 6.0,
+   "total_income": 284.01,
+   "total_spend": 572.0,
+   "total_refund": 217.0,
+   "total_sold": 5.13,
+   "total_unsold": 12.75,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 729.01,
+   "final_stock": 181.77,
+   "final_pop": 6.0,
+   "total_income": 284.01,
+   "total_spend": 572.0,
+   "total_refund": 217.0,
+   "total_sold": 5.13,
+   "total_unsold": 12.75,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_road_rebuild": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 805.92,
+   "final_stock": 264.88,
+   "final_pop": 10.0,
+   "total_income": 519.92,
+   "total_spend": 519.0,
+   "total_refund": 5.0,
+   "total_sold": 5.13,
+   "total_unsold": 29.17,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 805.92,
+   "final_stock": 264.88,
+   "final_pop": 10.0,
+   "total_income": 519.92,
+   "total_spend": 519.0,
+   "total_refund": 5.0,
+   "total_sold": 5.13,
+   "total_unsold": 29.17,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_day9_full": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 6860.69,
+   "final_stock": 592.98,
+   "final_pop": 42.0,
+   "total_income": 8353.69,
+   "total_spend": 9493.0,
+   "total_refund": 0.0,
+   "total_sold": 278.45,
+   "total_unsold": 33.2,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 6860.69,
+   "final_stock": 592.98,
+   "final_pop": 42.0,
+   "total_income": 8353.69,
+   "total_spend": 9493.0,
+   "total_refund": 0.0,
+   "total_sold": 278.45,
+   "total_unsold": 33.2,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "r120_ngplus_true": {
+  "type": "r1201_parity_case",
+  "r121": {
+   "final_funds": 1068.58,
+   "final_stock": 144.7,
+   "final_pop": 20.0,
+   "total_income": 896.58,
+   "total_spend": 628.0,
+   "total_refund": 0.0,
+   "total_sold": 29.3,
+   "total_unsold": 1.41,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 1068.58,
+   "final_stock": 144.7,
+   "final_pop": 20.0,
+   "total_income": 896.58,
+   "total_spend": 628.0,
+   "total_refund": 0.0,
+   "total_sold": 29.3,
+   "total_unsold": 1.41,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "combo_country_market_antifarm": {
+  "type": "combo_rebate_antifarm",
+  "r121": {
+   "final_funds": 18498.1,
+   "final_stock": 515.4,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 1702.0,
+   "total_refund": 200.1,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 1,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 18505.0,
+   "final_stock": 515.4,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 1702.0,
+   "total_refund": 207.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 1,
+   "move_fee": 0.0
+  },
+  "classification": "intended_anti_farm_rule_change",
+  "expect": "anti_farm"
+ },
+ "combo_last_placed_production": {
+  "type": "dirty_routes_detection",
+  "r121": {
+   "final_funds": 19352.0,
+   "final_stock": 184.8,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 648.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 1,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 19352.0,
+   "final_stock": 180.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 648.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "simulator_gap_fix_dirty_routes",
+  "expect": "dirty_routes_fix"
+ },
+ "combo_expiry_on_production_move": {
+  "type": "dirty_routes_detection",
+  "r121": {
+   "final_funds": 19352.0,
+   "final_stock": 210.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 648.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 19352.0,
+   "final_stock": 217.2,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 648.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 1,
+   "move_fee": 0.0
+  },
+  "classification": "simulator_gap_fix_dirty_routes",
+  "expect": "dirty_routes_fix"
+ },
+ "move_fee_quota_and_rollover": {
+  "type": "move_fee",
+  "r121": {
+   "final_funds": 19817.55,
+   "final_stock": 120.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 182.45,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 3.45
+  },
+  "b1": {
+   "final_funds": 19817.55,
+   "final_stock": 120.0,
+   "final_pop": 0.0,
+   "total_income": 0.0,
+   "total_spend": 182.45,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 3.45
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "data_overrides_build_and_operate": {
+  "type": "data_overrides",
+  "r121": {
+   "final_funds": 15912.2,
+   "final_stock": 109.88,
+   "final_pop": 12.0,
+   "total_income": 354.2,
+   "total_spend": 4442.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 25.3,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 15912.2,
+   "final_stock": 109.88,
+   "final_pop": 12.0,
+   "total_income": 354.2,
+   "total_spend": 4442.0,
+   "total_refund": 0.0,
+   "total_sold": 0.0,
+   "total_unsold": 25.3,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ },
+ "ngplus_true_and_normal_mix": {
+  "type": "ngplus_true",
+  "r121": {
+   "final_funds": 19613.22,
+   "final_stock": 242.67,
+   "final_pop": 6.0,
+   "total_income": 214.22,
+   "total_spend": 601.0,
+   "total_refund": 0.0,
+   "total_sold": 10.27,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "b1": {
+   "final_funds": 19613.22,
+   "final_stock": 242.67,
+   "final_pop": 6.0,
+   "total_income": 214.22,
+   "total_spend": 601.0,
+   "total_refund": 0.0,
+   "total_sold": 10.27,
+   "total_unsold": 0.0,
+   "combo_count": 0,
+   "move_fee": 0.0
+  },
+  "classification": "exact",
+  "expect": "exact"
+ }
+}

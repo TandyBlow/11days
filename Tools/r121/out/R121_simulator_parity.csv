@@ -1,0 +1,181 @@
+﻿scenario,scenario_type,ticks,metric,metric_label,r121,b1_simulator,diff,tolerance,classification,expect,note
+r120_normal,r1201_parity_case,1080,final_funds,现金,3101.38,3101.38,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,final_stock,库存,331.89,331.89,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,final_pop,人口,32.0,32.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,total_income,总收入,5059.38,5059.38,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,total_spend,总支出,2758.0,2758.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,total_sold,总销量,175.74,175.74,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,total_unsold,未售出,34.69,34.69,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_normal,r1201_parity_case,1080,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_normal）
+r120_insufficient_funds,r1201_parity_case,150,final_funds,现金,628.0,628.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,final_stock,库存,144.0,144.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,final_pop,人口,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,total_income,总收入,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,total_spend,总支出,172.0,172.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,total_sold,总销量,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_insufficient_funds,r1201_parity_case,150,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_insufficient_funds）
+r120_broken_road,r1201_parity_case,200,final_funds,现金,574.0,574.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,final_stock,库存,156.0,156.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,final_pop,人口,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,total_income,总收入,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,total_spend,总支出,226.0,226.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,total_sold,总销量,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_broken_road,r1201_parity_case,200,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_broken_road）
+r120_stock_shortage,r1201_parity_case,300,final_funds,现金,3375.67,3375.67,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,final_stock,库存,70.18,70.18,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,final_pop,人口,48.0,48.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,total_income,总收入,1326.67,1326.67,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,total_spend,总支出,951.0,951.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,total_sold,总销量,29.3,29.3,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,total_unsold,未售出,37.72,37.72,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_shortage,r1201_parity_case,300,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_shortage）
+r120_stock_overflow,r1201_parity_case,360,final_funds,现金,2545.0,2545.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,final_stock,库存,384.0,384.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,final_pop,人口,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,total_income,总收入,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,total_spend,总支出,455.0,455.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,total_sold,总销量,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_stock_overflow,r1201_parity_case,360,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_stock_overflow）
+r120_many_residences,r1201_parity_case,480,final_funds,现金,5894.67,5894.67,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,final_stock,库存,167.38,167.38,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,final_pop,人口,48.0,48.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,total_income,总收入,2238.67,2238.67,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,total_spend,总支出,1344.0,1344.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,total_sold,总销量,47.3,47.3,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,total_unsold,未售出,65.79,65.79,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_residences,r1201_parity_case,480,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_residences）
+r120_many_commerce,r1201_parity_case,480,final_funds,现金,4347.9,4347.9,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,final_stock,库存,135.25,135.25,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,final_pop,人口,20.0,20.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,total_income,总收入,1401.9,1401.9,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,total_spend,总支出,2054.0,2054.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,total_sold,总销量,50.75,50.75,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_many_commerce,r1201_parity_case,480,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_many_commerce）
+r120_move,r1201_parity_case,300,final_funds,现金,723.56,723.56,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,final_stock,库存,168.24,168.24,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,final_pop,人口,10.0,10.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,total_income,总收入,350.46,350.46,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,total_spend,总支出,426.9,426.9,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,total_sold,总销量,5.76,5.76,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,total_unsold,未售出,13.33,13.33,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_move,r1201_parity_case,300,move_fee,搬迁费,6.9,6.9,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_move）
+r120_demolish,r1201_parity_case,400,final_funds,现金,729.01,729.01,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,final_stock,库存,181.77,181.77,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,final_pop,人口,6.0,6.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,total_income,总收入,284.01,284.01,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,total_spend,总支出,572.0,572.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,total_refund,总返还,217.0,217.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,total_sold,总销量,5.13,5.13,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,total_unsold,未售出,12.75,12.75,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_demolish,r1201_parity_case,400,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_demolish）
+r120_road_rebuild,r1201_parity_case,480,final_funds,现金,805.92,805.92,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,final_stock,库存,264.88,264.88,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,final_pop,人口,10.0,10.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,total_income,总收入,519.92,519.92,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,total_spend,总支出,519.0,519.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,total_refund,总返还,5.0,5.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,total_sold,总销量,5.13,5.13,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,total_unsold,未售出,29.17,29.17,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_road_rebuild,r1201_parity_case,480,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_road_rebuild）
+r120_day9_full,r1201_parity_case,1080,final_funds,现金,6860.69,6860.69,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,final_stock,库存,592.98,592.98,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,final_pop,人口,42.0,42.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,total_income,总收入,8353.69,8353.69,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,total_spend,总支出,9493.0,9493.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,total_sold,总销量,278.45,278.45,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,total_unsold,未售出,33.2,33.2,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_day9_full,r1201_parity_case,1080,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_day9_full）
+r120_ngplus_true,r1201_parity_case,300,final_funds,现金,1068.58,1068.58,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,final_stock,库存,144.7,144.7,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,final_pop,人口,20.0,20.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,total_income,总收入,896.58,896.58,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,total_spend,总支出,628.0,628.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,total_sold,总销量,29.3,29.3,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,total_unsold,未售出,1.41,1.41,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,combo_count,组合数,0,0,0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+r120_ngplus_true,r1201_parity_case,300,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,沿用 R12.0.1 B1 旧 fixture 场景脚本（r120_ngplus_true）
+combo_country_market_antifarm,combo_rebate_antifarm,260,final_funds,现金,18498.1,18505.0,-6.9,0.011,intended_anti_farm_rule_change,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,final_stock,库存,515.4,515.4,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,final_pop,人口,0.0,0.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,total_income,总收入,0.0,0.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,total_spend,总支出,1702.0,1702.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,total_refund,总返还,200.1,207.0,-6.9,0.011,intended_anti_farm_rule_change,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,total_sold,总销量,0.0,0.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,combo_count,组合数,1,1,0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_country_market_antifarm,combo_rebate_antifarm,260,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,anti_farm,B1 模拟器按建筑 uid 付组合返还（拆后重建再铺路触发重算会再付 6.9），R12.1 每种组合只返一次（有意反刷取修正）。
+combo_last_placed_production,dirty_routes_detection,220,final_funds,现金,19352.0,19352.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,final_stock,库存,184.8,180.0,4.8,0.011,simulator_gap_fix_dirty_routes,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,final_pop,人口,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,total_income,总收入,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,total_spend,总支出,648.0,648.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,total_refund,总返还,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,total_sold,总销量,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,combo_count,组合数,1,0,1,0.011,simulator_gap_fix_dirty_routes,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_last_placed_production,dirty_routes_detection,220,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑最后放置：B1 模拟器未置 dirty_routes，组合漏判；R12.1 每次重算路网并识别组合。
+combo_expiry_on_production_move,dirty_routes_detection,220,final_funds,现金,19352.0,19352.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,final_stock,库存,210.0,217.2,-7.2,0.011,simulator_gap_fix_dirty_routes,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,final_pop,人口,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,total_income,总收入,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,total_spend,总支出,648.0,648.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,total_refund,总返还,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,total_sold,总销量,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,combo_count,组合数,0,1,-1,0.011,simulator_gap_fix_dirty_routes,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+combo_expiry_on_production_move,dirty_routes_detection,220,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,dirty_routes_fix,生产建筑移出组合距离：B1 模拟器路网未重算导致组合未失效；R12.1 正确失效并撤销奖励。
+move_fee_quota_and_rollover,move_fee,150,final_funds,现金,19817.55,19817.55,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,final_stock,库存,120.0,120.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,final_pop,人口,0.0,0.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,total_income,总收入,0.0,0.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,total_spend,总支出,182.45,182.45,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,total_sold,总销量,0.0,0.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,combo_count,组合数,0,0,0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+move_fee_quota_and_rollover,move_fee,150,move_fee,搬迁费,3.45,3.45,0.0,0.011,exact,exact,每日首次免费，同日第二次收 5% 造价；次日重置免费额度。
+data_overrides_build_and_operate,data_overrides,260,final_funds,现金,15912.2,15912.2,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,final_stock,库存,109.88,109.88,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,final_pop,人口,12.0,12.0,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,total_income,总收入,354.2,354.2,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,total_spend,总支出,4442.0,4442.0,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,total_sold,总销量,0.0,0.0,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,total_unsold,未售出,25.3,25.3,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,combo_count,组合数,0,0,0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+data_overrides_build_and_operate,data_overrides,260,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,4 项数据覆盖（高脚屋 330/coast_pop 5、别墅 300、陶艺店 46、海鲜餐厅 24）：B1 与 R12.1 同时加载。
+ngplus_true_and_normal_mix,ngplus_true,260,final_funds,现金,19613.22,19613.22,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,final_stock,库存,242.67,242.67,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,final_pop,人口,6.0,6.0,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,total_income,总收入,214.22,214.22,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,total_spend,总支出,601.0,601.0,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,total_refund,总返还,0.0,0.0,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,total_sold,总销量,10.27,10.27,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,total_unsold,未售出,0.0,0.0,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,combo_count,组合数,0,0,0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
+ngplus_true_and_normal_mix,ngplus_true,260,move_fee,搬迁费,0.0,0.0,0.0,0.011,exact,exact,二周目真建筑与普通建筑混建：真建筑计入组合且造价倍率一致。
