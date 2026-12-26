@@ -238,6 +238,14 @@ namespace EconomyR3
                 if (nb.bid == "fountain") c.fountain = nb;
             }
             c.min_entry = CalcMinEntry();
+            c.road_version = road_version;
+            if (PreviewCacheEnabled)
+            {
+                if (planBfsCache == null) planBfsCache = new ER3BfsCache();
+                if (planRouteCache == null) planRouteCache = new ER3RouteCache();
+                c.planBfsCache = planBfsCache;
+                c.planRouteCache = planRouteCache;
+            }
             c.dirty = true; c.dirty_routes = true;
             c.Recompute();
             return c;
@@ -392,7 +400,11 @@ namespace EconomyR3
                 res["ok"] = false; res["deny_reason"] = deny;
                 return res;
             }
+            bool pt = PreviewTimingEnabled;
+            long t0 = pt ? PtNow() : 0;
             var clone = CloneLight();
+            long t1 = pt ? PtNow() : 0;
+            if (pt) PtCloneMs += PtMs(t0, t1);
             var placed = clone.Place(bid, x, y, is_true: isTrue, rot: rot);
             if (placed == null)
             {
@@ -402,7 +414,13 @@ namespace EconomyR3
             // 预览按完工后状态估算（施工中不参与组合/服务判定）
             placed.state = 1; placed.finish_at = clone.t;
             clone.dirty = true; clone.dirty_routes = true;
+            long t2 = pt ? PtNow() : 0;
+            if (pt) PtMutateMs += PtMs(t1, t2);
+            PtPhasesOn = pt;
             clone.EnsureComputed();
+            PtPhasesOn = false;
+            long t3 = pt ? PtNow() : 0;
+            if (pt) PtSamples++;
             res["ok"] = true;
             res["cost"] = UnitCost(bid, isTrue) ?? 0.0;
             FillDelta(this, clone, res);
@@ -414,6 +432,7 @@ namespace EconomyR3
                 if (od != null && !J.Bool(od, "active") && J.Int(od, "missing_count", 99) <= 1) hints.Add(od);
             }
             res["combo_hints"] = hints;
+            if (pt) { PtFillMs += PtMs(t3, PtNow()); PtTotalMs += PtMs(t0, PtNow()); }
             return res;
         }
 
@@ -431,13 +450,24 @@ namespace EconomyR3
             string deny = PlaceDenyReason(b.bid, x, y, newRot, b.is_true, uid);
             if (deny == null && fee > 0 && funds + EPS < fee) deny = "现金不足（搬迁费 " + fee.ToString("0.##") + "）";
             if (deny != null) { res["ok"] = false; res["deny_reason"] = deny; res["fee"] = Math.Round(fee, 2); return res; }
+            bool pt = PreviewTimingEnabled;
+            long p0 = pt ? PtNow() : 0;
             var clone = CloneLight();
-            if (!clone.Move(uid, x, y, rot: newRot))
+            long p1 = pt ? PtNow() : 0;
+            if (pt) PtCloneMs += PtMs(p0, p1);
+            bool moved = clone.Move(uid, x, y, rot: newRot);
+            long p2 = pt ? PtNow() : 0;
+            if (pt) PtMutateMs += PtMs(p1, p2);
+            if (!moved)
             {
                 res["ok"] = false; res["deny_reason"] = "无法移动";
                 return res;
             }
+            PtPhasesOn = pt;
             clone.EnsureComputed();
+            PtPhasesOn = false;
+            long p3 = pt ? PtNow() : 0;
+            if (pt) PtSamples++;
             res["ok"] = true;
             res["fee"] = Math.Round(fee, 2);
             res["free_moves_left_after"] = clone.FreeMovesLeft;
@@ -449,6 +479,7 @@ namespace EconomyR3
             };
             FillDelta(this, clone, res);
             FillCandidate(clone, uid, res, true);
+            if (pt) { PtFillMs += PtMs(p3, PtNow()); PtTotalMs += PtMs(p0, PtNow()); }
             return res;
         }
 

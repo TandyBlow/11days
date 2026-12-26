@@ -60,8 +60,8 @@ namespace EconomyR3
             }
         }
 
-        // Road BFS starting from the building's adjacent root-road cells; plaza cells are walkable.
-        int[] RoadBfsFromAdj(List<int> adj, int limit)
+        // Legacy uncached BFS; kept as the reference for cache tests.
+        int[] RoadBfsFromAdjLegacy(List<int> adj, int limit)
         {
             int n = w * h;
             var dist = new int[n];
@@ -499,6 +499,15 @@ namespace EconomyR3
         }
 
         void ComputeRoutesR12()
+        {
+            if (PreviewCacheEnabled && planRouteCache != null && planBfsCache != null && inRoot != null)
+                ComputeRoutesR12Cached();
+            else
+                ComputeRoutesR12Legacy();
+        }
+
+        // Legacy uncached route allocation for R12; kept as the reference for cache tests.
+        public void ComputeRoutesR12Legacy()
         {
             var newRoutes = new Dictionary<int, List<int[]>>();
             route_weights = new Dictionary<int, double[]>();

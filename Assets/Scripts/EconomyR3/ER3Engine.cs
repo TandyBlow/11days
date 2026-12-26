@@ -483,6 +483,7 @@ namespace EconomyR3
                 }
             }
             if (state == 0 && !is_road) PushPending(finish, uid);
+            if (is_road || bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (is_road || d.cat == "residence" || d.cat == "commerce" || bid == "lookout") dirty_routes = true;
             return b;
@@ -606,6 +607,7 @@ namespace EconomyR3
             EventCount("demolish");
             if (b.paid > 0) LedgerAdd("refund", refund, 0, b.bid);
             if (!quiet) { actions++; DsInc("actions"); }
+            if (b.is_road || b.bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (b.is_road || b == fountain || b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
             return refund;
@@ -648,6 +650,7 @@ namespace EconomyR3
                 last_move_fee = fee;
             }
             if (!quiet) { actions++; DsInc("actions"); }
+            if (b.is_road || b.bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (b.is_road || b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
             return true;
@@ -909,22 +912,43 @@ namespace EconomyR3
         public void Recompute()
         {
             RecomputeCount++;
+            bool pt = PreviewTimingEnabled && PtPhasesOn;
+            long t0 = pt ? PtNow() : 0, t1;
             // R12.1: road adjacency feeds combos and public auras for every category, so any layout change recomputes it.
             if (R12) dirty_routes = true;
             if (dirty_routes)
             {
                 ComputeRoads();
+                if (pt) { t1 = PtNow(); PtRoadsMs += PtMs(t0, t1); t0 = t1; }
                 R12Prepass();
+                if (pt) { t1 = PtNow(); PtCombosMs += PtMs(t0, t1); t0 = t1; }
                 ComputeBuffs();
-                if (R12) { RecomputePublicR12(); ApplyComboRewards(); ComputeRoutesR12(); }
+                if (pt) { t1 = PtNow(); PtBuffsMs += PtMs(t0, t1); t0 = t1; }
+                if (R12)
+                {
+                    RecomputePublicR12();
+                    if (pt) { t1 = PtNow(); PtPublicMs += PtMs(t0, t1); t0 = t1; }
+                    ApplyComboRewards();
+                    if (pt) { t1 = PtNow(); PtRewardsMs += PtMs(t0, t1); t0 = t1; }
+                    ComputeRoutesR12();
+                    if (pt) { t1 = PtNow(); PtRoutesMs += PtMs(t0, t1); t0 = t1; }
+                }
                 else ComputeRoutes();
                 dirty_routes = false;
             }
             else
             {
                 R12Prepass();
+                if (pt) { t1 = PtNow(); PtCombosMs += PtMs(t0, t1); t0 = t1; }
                 ComputeBuffs();
-                if (R12) { RecomputePublicR12(); ApplyComboRewards(); }
+                if (pt) { t1 = PtNow(); PtBuffsMs += PtMs(t0, t1); t0 = t1; }
+                if (R12)
+                {
+                    RecomputePublicR12();
+                    if (pt) { t1 = PtNow(); PtPublicMs += PtMs(t0, t1); t0 = t1; }
+                    ApplyComboRewards();
+                    if (pt) { t1 = PtNow(); PtRewardsMs += PtMs(t0, t1); t0 = t1; }
+                }
             }
             dirty = false;
         }
