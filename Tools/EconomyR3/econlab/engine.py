@@ -1,4 +1,5 @@
 """空间经营模拟核心：占地、道路、服务、生产消费与逐秒结算。"""
+from . import fountain_zone as fz
 import heapq
 import math
 from collections import deque
@@ -264,6 +265,8 @@ class Sim:
             n = sum(1 for b in self.buildings if b.bid == bid and b.uid != ignore_uid)
             if n >= d["limit"]:
                 return False
+        if bid != "fountain" and fz.hits_plaza(x, y, w, h):
+            return False
         cat = d["cat"]
         occ = self.occ
         cells = self.cells
@@ -618,16 +621,13 @@ class Sim:
         W, H = self.w, self.h
         ra = self.road_at
         seeds = []
-        for xx in range(f.x, f.x + f.w):
-            if f.y - 1 >= 0 and ra[(f.y - 1) * W + xx] >= 0:
-                seeds.append((f.y - 1) * W + xx)
-            if f.y + f.h < H and ra[(f.y + f.h) * W + xx] >= 0:
-                seeds.append((f.y + f.h) * W + xx)
-        for yy in range(f.y, f.y + f.h):
-            if f.x - 1 >= 0 and ra[yy * W + f.x - 1] >= 0:
-                seeds.append(yy * W + f.x - 1)
-            if f.x + f.w < W and ra[yy * W + f.x + f.w] >= 0:
-                seeds.append(yy * W + f.x + f.w)
+        for x in range(fz.CENTER_X - fz.RADIUS - 2, fz.CENTER_X + fz.RADIUS + 2):
+            for y in range(fz.CENTER_Y - fz.RADIUS - 2, fz.CENTER_Y + fz.RADIUS + 2):
+                if x < 0 or y < 0 or x >= W or y >= H:
+                    continue
+                i = y * W + x
+                if ra[i] >= 0 and (fz.is_plaza_cell(x, y) or fz.is_adjacent_to_plaza(x, y)):
+                    seeds.append(i)
         return seeds
 
     def _road_adj_live(self, b):
@@ -1053,29 +1053,6 @@ class Sim:
         if shops:
             W, H = self.w, self.h
             ra = self.road_at
-            # 喷泉广场作为路网枢纽：广场周边道路格之间可穿越喷泉（约 8 格）
-            hub = set()
-            f = self.fountain
-            if f is not None:
-                for xx in range(f.x, f.x + f.w):
-                    if f.y - 1 >= 0:
-                        i = (f.y - 1) * W + xx
-                        if ra[i] >= 0 and i in root:
-                            hub.add(i)
-                    if f.y + f.h < H:
-                        i = (f.y + f.h) * W + xx
-                        if ra[i] >= 0 and i in root:
-                            hub.add(i)
-                for yy in range(f.y, f.y + f.h):
-                    if f.x - 1 >= 0:
-                        i = yy * W + f.x - 1
-                        if ra[i] >= 0 and i in root:
-                            hub.add(i)
-                    if f.x + f.w < W:
-                        i = yy * W + f.x + f.w
-                        if ra[i] >= 0 and i in root:
-                            hub.add(i)
-            hub_jump = 8
             dget = dict.get
             shop_maps = []
             for s in shops:
@@ -1094,36 +1071,28 @@ class Sim:
                         if dget(dist, i) != di:
                             continue
                         nd = di + 1
-                        if di in (0, 8) or (nd <= limit and i in hub):
-                            pass
-                        if i in hub and di + hub_jump <= limit:
-                            ndh = di + hub_jump
-                            for hc in hub:
-                                if ndh < dget(dist, hc, INF):
-                                    dist[hc] = ndh
-                                    buckets[ndh].append(hc)
                         if nd > limit:
                             continue
                         x = i % W
                         y = i // W
                         if x > 0:
                             j = i - 1
-                            if j in root and nd < dget(dist, j, INF):
+                            if (j in root or fz.is_plaza_cell(x - 1, y)) and nd < dget(dist, j, INF):
                                 dist[j] = nd
                                 buckets[nd].append(j)
                         if x + 1 < W:
                             j = i + 1
-                            if j in root and nd < dget(dist, j, INF):
+                            if (j in root or fz.is_plaza_cell(x + 1, y)) and nd < dget(dist, j, INF):
                                 dist[j] = nd
                                 buckets[nd].append(j)
                         if y > 0:
                             j = i - W
-                            if j in root and nd < dget(dist, j, INF):
+                            if (j in root or fz.is_plaza_cell(x, y - 1)) and nd < dget(dist, j, INF):
                                 dist[j] = nd
                                 buckets[nd].append(j)
                         if y + 1 < H:
                             j = i + W
-                            if j in root and nd < dget(dist, j, INF):
+                            if (j in root or fz.is_plaza_cell(x, y + 1)) and nd < dget(dist, j, INF):
                                 dist[j] = nd
                                 buckets[nd].append(j)
                 shop_maps.append((s.uid, sdist, dist))

@@ -15,7 +15,7 @@ sys.path.insert(0, HERE)
 
 import gen_fixtures
 import gen_place
-from econlab import data as edata, versions
+from econlab import data as edata, versions, fountain_zone as fz
 from econlab.engine import Sim
 from econlab.maps import GameMap
 
@@ -142,21 +142,28 @@ def anchor_ok(m, ax, ay):
         return False
     if not (ax + 2 <= fx or ax >= fx + fw or ay + 2 <= fy or ay >= fy + fh):
         return False
+    if fz.hits_plaza(ax, ay, 2, 2):
+        return False
     return all(m.cells[(ay + dy) * W + ax + dx] == 0 for dx in (0, 1) for dy in (0, 1))
+
+
+ROWS = {6, 18, 34, 50, 66, 82, 94, 110}
+COLS = {6, 22, 38, 54, 70, 86}
 
 
 def find_base_anchor(m):
     W, H = m.w, m.h
-    fx, fy = m.fountain_pos
+    hits = []
     for ay in range(0, H - 1, 2):
         for ax in range(0, W - 1, 2):
             if not anchor_ok(m, ax, ay):
                 continue
-            side_x = (ax + 2 == fx or ax == fx + 8) and not (ay + 2 <= fy or ay >= fy + 8)
-            side_y = (ay + 2 == fy or ay == fy + 8) and not (ax + 2 <= fx or ax >= fx + 8)
-            if side_x or side_y:
-                return (ax, ay)
-    raise RuntimeError("no fountain-touching road anchor")
+            if any(fz.is_adjacent_to_plaza(ax + dx, ay + dy) for dx in (0, 1) for dy in (0, 1)):
+                hits.append((ax, ay))
+    for ax, ay in hits:
+        if ay in ROWS or ax in COLS:
+            return (ax, ay)
+    raise RuntimeError("no fountain-touching road anchor on street grid")
 
 
 def build_planned(case):
@@ -178,9 +185,7 @@ def build_planned(case):
                 comp.add(nb)
                 q.append(nb)
     # sparse street lines (16-cell spacing) inside the component
-    rows = {6, 18, 34, 50, 66, 82, 94, 110}
-    cols = {6, 22, 38, 54, 70, 86}
-    cand = {a for a in comp if a[1] in rows or a[0] in cols}
+    cand = {a for a in comp if a[1] in ROWS or a[0] in COLS}
     planned = {base}
     q = deque([base])
     while q:

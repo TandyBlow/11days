@@ -52,7 +52,9 @@ public class EconomyR3EditTests
         }
         double de = Convert.ToDouble(exp, CultureInfo.InvariantCulture);
         double da = Convert.ToDouble(act, CultureInfo.InvariantCulture);
-        Assert.LessOrEqual(Math.Abs(de - da), tol, path + " exp=" + de + " act=" + da);
+        // 3 位小数取整的 *_by_type 映射：两引擎浮点累加末位差可跨舍入边界，容差为 1 个末位
+        double eff = path.IndexOf("_by_type.", StringComparison.Ordinal) >= 0 ? Math.Max(tol, 0.0011) : tol;
+        Assert.LessOrEqual(Math.Abs(de - da), eff, path + " exp=" + de + " act=" + da);
     }
 
     static ER3Engine NewEngine(int playthrough, Dictionary<string, object> setup = null)
@@ -506,19 +508,17 @@ public class EconomyR3EditTests
     }
 
     [Test]
-    [Ignore("R11.3 广场禁建规则变更：旧 fixture 的道路/建筑落在喷泉广场内，保留作历史数据")]
     public void FixtureReplay_RealP1_MatchesPython()
     {
         AssertFixtureParity("real_p1_9day.json");
         var fx = J.Obj(ER3Json.Parse(File.ReadAllText(FixturePath("real_p1_9day.json"))));
         var s = J.Obj(J.Obj(fx, "expected"), "summary");
-        Assert.AreEqual(11191.07, J.Num(s, "final_funds"), 1e-9);
-        Assert.AreEqual(593.32, J.Num(s, "final_stock"), 1e-9);
-        Assert.AreEqual(338, J.Int(s, "final_pop"));
+        Assert.AreEqual(17994.84, J.Num(s, "final_funds"), 1e-9);
+        Assert.AreEqual(595.34, J.Num(s, "final_stock"), 1e-9);
+        Assert.AreEqual(358, J.Int(s, "final_pop"));
     }
 
     [Test]
-    [Ignore("R11.3 广场禁建规则变更：旧 fixture 的道路/建筑落在喷泉广场内，保留作历史数据")]
     public void FixtureReplay_RealAll32_MatchesPython()
     {
         AssertFixtureParity("real_all32.json");
