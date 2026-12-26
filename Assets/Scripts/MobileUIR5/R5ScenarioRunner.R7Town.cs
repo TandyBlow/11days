@@ -618,11 +618,15 @@ namespace MobileUIR5
                     yield return new WaitForSecondsRealtime(0.25f);
                 }
             }
+            float light = (float)J.Num(s, "light", -1);
+            if (light >= 0f) R61SetLighting(Mathf.Clamp01(light));
             T7ApplyCamera(cx, cy, ortho);
             yield return null;
             yield return null;
+            if (light >= 0f) { yield return null; yield return WaitReal(0.3f); }
             yield return ShotWin(file);
             t7Shots.Add(file);
+            if (light >= 0f) R61SetLighting(-1f);
         }
 
         private List<object> T7BuildingRows()
