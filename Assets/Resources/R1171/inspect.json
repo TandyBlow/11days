@@ -1,0 +1,188 @@
+{
+ "entries": [
+  {
+   "id": "villa",
+   "name": "",
+   "decision": "rejected_upscale_cap",
+   "summary": "不接入：接地 5.95x5.95（宽/深 -25.7%、IoU 0.474），需放大 1.346 超 4/3 上限；原画仅覆盖 6x6 庭院 -> 美术按 8x8 重绘",
+   "metrics": "W -25.7% D -25.7% 中心 1.802 越界 0.247 IoU 0.474 | 墙体 2.61° 屋顶 0.00° | aligned | rejected_upscale_cap",
+   "new0": "villa_o0.png",
+   "old0": "villa_o0.png"
+  },
+  {
+   "id": "r60_wine_bar",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "r60_wine_bar_o0: 接入（等比 0.9965 + 锚点平移居中，零越界：宽 +0.0%、深 -0.7%）：o0；墙体 <=1.32°；檐口 -3.7° 备注 || r60_wine_bar_o1: 接入（等比 0.9965 + 锚点平移居中，零越界：宽 -0.7%、深 +0.0%）：o1；镜像一致；檐口 +3.7° 备注",
+   "metrics": "r60_wine_bar_o0: W +0.4% D -0.3% 中心 0.113 越界 0.084 IoU 0.949 墙体 1.32° 屋顶 3.71° aligned || r60_wine_bar_o1: W -0.3% D +0.4% 中心 0.113 越界 0.084 IoU 0.949 墙体 1.32° 屋顶 3.71° aligned",
+   "new0": "r60_wine_bar_o0.png",
+   "old0": "r60_wine_bar_o0.png",
+   "new1": "r60_wine_bar_o1.png",
+   "old1": "r60_wine_bar_o1.png"
+  },
+  {
+   "id": "flower_shop",
+   "name": "",
+   "decision": "held_roof_skew",
+   "summary": "flower_shop_v0_o0: 暂缓：屋顶檐口 -13.5°（3.36 格长）+ 侧檐/棚 +7.3° -> 需美术重绘屋顶 || flower_shop_v0_o1: 暂缓：镜像后檐口 +13.5° -> 需美术重绘屋顶 || flower_shop_v1_o0: 暂缓：左墙脚 +3.82°（待复核）、左侧线 +9.2°（1.91 格）>5°；檐口 -3.0° || flower_shop_v1_o1: 暂缓：镜像一致（+3.82°/+9.2°） || flower_shop_v2_o0: 暂缓：几何通过（墙体 <=1.4°、檐口 -2.4°），宽 +4.8% 需等比 0.988+平移（缩放后宽 +3.5%、深 -1.2%）；v0/v1/v2 共用同一 visual_fit 条目无法单独拟合 -> 需美术按 4.00x4.00 重导出或下轮加按变体拟合 || flower_shop_v2_o1: 暂缓：镜像一致（宽 +4.8% 需等比 0.988）",
+   "metrics": "flower_shop_v0_o0: W +0.3% D -0.4% 中心 0.094 越界 0.070 IoU 0.935 墙体 1.24° 屋顶 13.53° misaligned || flower_shop_v0_o1: W -0.4% D +0.3% 中心 0.094 越界 0.070 IoU 0.935 墙体 1.24° 屋顶 13.53° misaligned || flower_shop_v1_o0: W +3.6% D -1.1% 中心 0.069 越界 0.138 IoU 0.946 墙体 3.82° 屋顶 3.56° needs_review || flower_shop_v1_o1: W -1.1% D +3.6% 中心 0.069 越界 0.138 IoU 0.946 墙体 3.82° 屋顶 3.56° needs_review || flower_shop_v2_o0: W +4.8% D +0.0% 中心 0.015 越界 0.110 IoU 0.951 墙体 1.74° 屋顶 2.41° aligned || flower_shop_v2_o1: W +0.0% D +4.8% 中心 0.015 越界 0.110 IoU 0.951 墙体 1.43° 屋顶 2.41° aligned",
+   "new0": "flower_shop_v0_o0.png",
+   "old0": "flower_shop_v0_o0.png",
+   "new1": "flower_shop_v0_o1.png",
+   "old1": "flower_shop_v0_o1.png"
+  },
+  {
+   "id": "clinic",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "接入（等比 0.9965 + 锚点平移居中，零越界：宽 +0.0%、深 -0.7%）：墙体 <=2.30°；檐口 -6.3° 备注；花坛/围墙取代空白铺装",
+   "metrics": "W +0.3% D -0.4% 中心 0.150 越界 0.105 IoU 0.932 | 墙体 2.30° 屋顶 7.09° | needs_review | installed_with_fit",
+   "new0": "clinic_o0.png",
+   "old0": "clinic_o0.png"
+  },
+  {
+   "id": "r60_fish_stall",
+   "name": "",
+   "decision": "held_aspect_conflict_zero_spill",
+   "summary": "r60_fish_stall_o0: 暂缓（需重绘）：无铺装图接地 2.122x1.978（宽 +6.1%、深 -1.1%）；等比缩到 2x2 占地内 s=0.942 则深 -6.8% 超 5%，均衡缩放 s=0.975 虽 ±5% 内但越界 0.035 格（破坏有效地面零越界/相邻重叠 0）-> 美术将接地宽度收窄到 2.00 || r60_fish_stall_o1: 暂缓（需重绘）：镜像 1.978x2.122（宽 -1.1%、深 +6.1%）；同上",
+   "metrics": "r60_fish_stall_o0: W +6.1% D -1.1% 中心 0.013 越界 0.068 IoU 0.934 墙体 1.23° 屋顶 1.70° aligned || r60_fish_stall_o1: W -1.1% D +6.1% 中心 0.013 越界 0.068 IoU 0.934 墙体 1.23° 屋顶 1.70° aligned",
+   "new0": "r60_fish_stall_o0.png",
+   "old0": "r60_fish_stall_o0.png",
+   "new1": "r60_fish_stall_o1.png",
+   "old1": "r60_fish_stall_o1.png"
+  },
+  {
+   "id": "r60_lemonade_cart",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "r60_lemonade_cart_o0: 接入（等比 0.9416 + 锚点平移居中，零越界：宽 +0.0%、深 -4.8%）：o0；无铺装 np 图；结构线 <=2.33°；棚檐 -1.76/-0.97/-0.05° 备注 || r60_lemonade_cart_o1: 接入（等比 0.9416 + 锚点平移居中，零越界：宽 -4.8%、深 -0.0%）：o1；镜像一致；棚檐 +1.76/+0.95/+0.05° 备注",
+   "metrics": "r60_lemonade_cart_o0: W +6.2% D +1.1% 中心 0.028 越界 0.087 IoU 0.933 墙体 2.33° 屋顶 1.76° aligned || r60_lemonade_cart_o1: W +1.1% D +6.2% 中心 0.028 越界 0.087 IoU 0.933 墙体 2.30° 屋顶 1.76° aligned",
+   "new0": "r60_lemonade_cart_o0.png",
+   "old0": "r60_lemonade_cart_o0.png",
+   "new1": "r60_lemonade_cart_o1.png",
+   "old1": "r60_lemonade_cart_o1.png"
+  },
+  {
+   "id": "r60_clock_shop",
+   "name": "",
+   "decision": "rejected_aspect",
+   "summary": "r60_clock_shop_o0: 不接入：方向全部 <=2.6° 合格，但接地 6.46x3.54（宽 +7.7%、深 -11.6%、IoU 0.824），等比不可行（宽需 0.928、深需 1.13）-> 美术收窄 0.46 格、加深 0.46 格 || r60_clock_shop_o1: 不接入：左墙脚 +14.4~+18.5°（3.12 格）>5° + 接地 9.75x4.72（宽 +16.0%、深 -23.5%、IoU 0.684）-> 美术重绘 o1（底板 -0.23° 正确，墙体与 o0 不一致）",
+   "metrics": "r60_clock_shop_o0: W +7.7% D -11.6% 中心 0.316 越界 0.423 IoU 0.824 墙体 2.64° 屋顶 2.45° aligned || r60_clock_shop_o1: W +16.0% D -23.5% 中心 0.598 越界 0.850 IoU 0.684 墙体 18.51° 屋顶 1.50° misaligned",
+   "new0": "r60_clock_shop_o0.png",
+   "old0": "r60_clock_shop_o0.png",
+   "new1": "r60_clock_shop_o1.png",
+   "old1": "r60_clock_shop_o1.png"
+  },
+  {
+   "id": "r60_instrument_shop",
+   "name": "",
+   "decision": "rejected_aspect",
+   "summary": "r60_instrument_shop_o0: 不接入：方向 <=3.0° 合格，但接地 6.34x3.66（宽 +5.7%、深 -8.6%、IoU 0.872），等比不可行（宽需 0.946、深需 1.094）-> 美术收窄 0.34 格、加深 0.34 格 || r60_instrument_shop_o1: 不接入：左墙脚 +16.5~+17.5° >5° + 接地（宽 +14.3%、深 -21.4%、IoU 0.661）-> 美术重绘 o1（前墙 -0.67° 正确）",
+   "metrics": "r60_instrument_shop_o0: W +5.7% D -8.6% 中心 0.215 越界 0.288 IoU 0.872 墙体 3.00° 屋顶 2.50° aligned || r60_instrument_shop_o1: W +14.3% D -21.4% 中心 0.648 越界 0.824 IoU 0.661 墙体 17.51° 屋顶 1.36° misaligned",
+   "new0": "r60_instrument_shop_o0.png",
+   "old0": "r60_instrument_shop_o0.png",
+   "new1": "r60_instrument_shop_o1.png",
+   "old1": "r60_instrument_shop_o1.png"
+  },
+  {
+   "id": "r60_seafood_restaurant",
+   "name": "",
+   "decision": "held_pair_orientation",
+   "summary": "r60_seafood_restaurant_o0: 暂缓（可修）：墙体 <=2.0°、屋脊 +0.42°，接地 7.49x5.90 可用等比 1.017-1.05 + 平移修复；但成对 o1 主体方向 +20° 失败 -> o0/o1 成对保留旧图 || r60_seafood_restaurant_o1: 不接入：左墙脚 +20.0~+22.3°（4.31 格）>5° + 接地 9.75x4.40（宽 +21.9%、深 -26.6%、IoU 0.614）-> 美术重绘 o1",
+   "metrics": "r60_seafood_restaurant_o0: W -6.4% D -1.6% 中心 0.545 越界 0.269 IoU 0.828 墙体 1.99° 屋顶 1.62° aligned || r60_seafood_restaurant_o1: W +21.9% D -26.6% 中心 1.073 越界 1.596 IoU 0.614 墙体 22.33° 屋顶 0.73° misaligned",
+   "new0": "r60_seafood_restaurant_o0.png",
+   "old0": "r60_seafood_restaurant_o0.png",
+   "new1": "r60_seafood_restaurant_o1.png",
+   "old1": "r60_seafood_restaurant_o1.png"
+  },
+  {
+   "id": "courtyard_house",
+   "name": "",
+   "decision": "rejected_aspect",
+   "summary": "不接入：接地 7.64x6.62（宽 -4.5%、深 -17.3%、IoU 0.687），等比无可行区间（宽需 <=1.055、深需 >=1.105）-> 美术加深 1.4 格重绘",
+   "metrics": "W -4.5% D -17.3% 中心 1.011 越界 0.358 IoU 0.687 | 墙体 2.49° 屋顶 0.00° | aligned | rejected_aspect",
+   "new0": "courtyard_house_o0.png",
+   "old0": "courtyard_house_o0.png"
+  },
+  {
+   "id": "stilt_house",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "接入（等比 0.9965 + 锚点平移居中，零越界：宽 -0.0%、深 -0.7%）：单朝向 4x4；墙体 <=2.07°；屋顶檐口 -3.9° 待复核；甲板左侧栏杆 +7.6~+11.1° 待下一轮美术修正",
+   "metrics": "W +0.3% D -0.4% 中心 0.092 越界 0.085 IoU 0.938 | 墙体 2.07° 屋顶 4.92° | aligned | installed_with_fit",
+   "new0": "stilt_house_o0.png",
+   "old0": "stilt_house_o0.png"
+  },
+  {
+   "id": "r60_ice_cream",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "r60_ice_cream_o0: 接入（等比 1.0000 + 锚点平移居中，零越界：宽 +0.0%、深 -0.0%）：o0；墙体 <=2.14°；檐口 -5.3~-5.6° 备注 || r60_ice_cream_o1: 接入（等比 1.0000 + 锚点平移居中，零越界：宽 +0.0%、深 -0.0%）：o1；镜像一致；檐口 +5.3~+5.4° 备注",
+   "metrics": "r60_ice_cream_o0: W +0.0% D +0.0% 中心 0.132 越界 0.116 IoU 0.942 墙体 2.14° 屋顶 5.56° needs_review || r60_ice_cream_o1: W +0.0% D +0.0% 中心 0.132 越界 0.116 IoU 0.942 墙体 2.18° 屋顶 5.43° needs_review",
+   "new0": "r60_ice_cream_o0.png",
+   "old0": "r60_ice_cream_o0.png",
+   "new1": "r60_ice_cream_o1.png",
+   "old1": "r60_ice_cream_o1.png"
+  },
+  {
+   "id": "cafe",
+   "name": "",
+   "decision": "held_roof_skew",
+   "summary": "cafe_v2_o0: 暂缓：屋顶檐口 -10.7°、屋脊 -8.0°（墙体 <=2.2°、占地通过）-> 需美术重绘屋顶方向 || cafe_v2_o1: 暂缓：镜像后檐口 +10.7°、屋脊 +10.6° -> 需美术重绘屋顶方向",
+   "metrics": "cafe_v2_o0: W +0.4% D -0.3% 中心 0.114 越界 0.105 IoU 0.948 墙体 2.17° 屋顶 12.32° misaligned || cafe_v2_o1: W -0.3% D +0.4% 中心 0.114 越界 0.105 IoU 0.948 墙体 2.06° 屋顶 12.32° misaligned",
+   "new0": "cafe_v2_o0.png",
+   "old0": "cafe_v2_o0.png",
+   "new1": "cafe_v2_o1.png",
+   "old1": "cafe_v2_o1.png"
+  },
+  {
+   "id": "garden_cabin",
+   "name": "",
+   "decision": "installed_with_fit",
+   "summary": "接入（等比 0.9931 + 锚点平移居中，零越界：宽 +0.0%、深 -1.4%）：墙体 <=2.07°；檐口 -6.0° 备注",
+   "metrics": "W +0.7% D -0.7% 中心 0.104 越界 0.095 IoU 0.952 | 墙体 2.07° 屋顶 6.00° | needs_review | installed_with_fit",
+   "new0": "garden_cabin_o0.png",
+   "old0": "garden_cabin_o0.png"
+  },
+  {
+   "id": "r59_white_stone_cottage",
+   "name": "",
+   "decision": "rejected_aspect",
+   "summary": "r59_white_stone_cottage_o0: 不接入：接地 3.59x6.53（宽 -10.2%、深 +8.8%、IoU 0.830），等比不可行（宽需 >=1.05、深需 <=0.96）；檐口 +4.3~+8.9° -> 美术重绘（宽加 0.41 格、深减 0.53 格） || r59_white_stone_cottage_o1: 不接入：镜像 6.53x3.59（宽 +8.8%、深 -10.2%）-> 与 o0 一并重绘",
+   "metrics": "r59_white_stone_cottage_o0: W -10.2% D +8.8% 中心 0.269 越界 0.438 IoU 0.830 墙体 2.14° 屋顶 8.86° misaligned || r59_white_stone_cottage_o1: W +8.8% D -10.2% 中心 0.269 越界 0.438 IoU 0.830 墙体 2.14° 屋顶 2.73° aligned",
+   "new0": "r59_white_stone_cottage_o0.png",
+   "old0": "r59_white_stone_cottage_o0.png",
+   "new1": "r59_white_stone_cottage_o1.png",
+   "old1": "r59_white_stone_cottage_o1.png"
+  },
+  {
+   "id": "fish_shop",
+   "name": "",
+   "decision": "rejected_appearance_and_aspect",
+   "summary": "fish_shop_v0_o0: 不接入：接地 3.58x6.45（宽 -10.4%、深 +7.5%、IoU 0.845），等比不可行；檐口 +9.5~+10.6° -> 美术重绘（宽加 0.42 格、深减 0.45 格，檐口归零） || fish_shop_v0_o1: 不接入：o1 外观与 o0 不匹配（o0 蓝顶 / o1 赤陶顶）+ 接地 4.83x6.87（宽 -20.8%、深 +14.5%、IoU 0.607）-> 美术重绘 o1",
+   "metrics": "fish_shop_v0_o0: W -10.4% D +7.5% 中心 0.253 越界 0.370 IoU 0.845 墙体 1.55° 屋顶 10.61° misaligned || fish_shop_v0_o1: W -20.8% D +14.5% 中心 0.914 越界 1.248 IoU 0.607 墙体 0.71° 屋顶 1.13° aligned",
+   "new0": "fish_shop_v0_o0.png",
+   "old0": "fish_shop_v0_o0.png",
+   "new1": "fish_shop_v0_o1.png",
+   "old1": "fish_shop_v0_o1.png"
+  },
+  {
+   "id": "coastal_restaurant",
+   "name": "",
+   "decision": "held_zero_spill_iou_conflict",
+   "summary": "暂缓（约束冲突）：贴合占地零越界 s=1.0127 -> 宽 -4.2%、深 +0.0%、IoU 0.879 < 0.90；原均衡 s=1.035 虽 IoU 0.913 但越界 0.065 格（破坏零越界/相邻重叠 0）-> 美术修正接地面四边形；单朝向；墙体 <=2.68°、屋脊 <=3.24° 合格；接地面斜 2.4° 备注",
+   "metrics": "W -5.4% D -1.3% 中心 0.565 越界 0.308 IoU 0.791 | 墙体 2.68° 屋顶 3.24° | aligned | held_zero_spill_iou_conflict",
+   "new0": "coastal_restaurant_o0.png",
+   "old0": "coastal_restaurant_o0.png"
+  },
+  {
+   "id": "harbor_hut",
+   "name": "",
+   "decision": "rejected_aspect",
+   "summary": "不接入：方向 <=3.0° 合格，但接地 4.56x3.44（宽 +14.1%、深 -14.1%、IoU 0.744）-> 美术收窄 0.56 格、加深 0.56 格",
+   "metrics": "W +14.1% D -14.1% 中心 0.416 越界 0.376 IoU 0.744 | 墙体 2.44° 屋顶 3.03° | aligned | rejected_aspect",
+   "new0": "harbor_hut_o0.png",
+   "old0": "harbor_hut_o0.png"
+  }
+ ]
+}
