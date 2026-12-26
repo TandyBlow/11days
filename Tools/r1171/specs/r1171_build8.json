@@ -1,0 +1,16 @@
+[
+ {
+  "name": "build8_r1171",
+  "scenario": "r1162_build8",
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_showcase",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r1162ids",
+   "stilt_house,garden_cabin,clinic"
+  ],
+  "timeout": 400
+ }
+]

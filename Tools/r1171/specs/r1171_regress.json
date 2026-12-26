@@ -1,0 +1,47 @@
+[
+ {
+  "name": "r114_catalog",
+  "scenario": "r114_catalog",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 300
+ },
+ {
+  "name": "r114_flow",
+  "scenario": "r114_flow",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 400,
+  "save_name": "r114_seq"
+ },
+ {
+  "name": "r114_reload",
+  "scenario": "r114_reload",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "timeout": 300,
+  "save_name": "r114_seq",
+  "keep_save": true
+ },
+ {
+  "name": "full9_r1161",
+  "scenario": "r7_full9",
+  "args": [
+   "-r61formal",
+   "1"
+  ],
+  "timeout": 2400
+ }
+]

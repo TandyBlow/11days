@@ -1,0 +1,106 @@
+[
+ {
+  "name": "shots_ng",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Tools\\r1171\\seeds\\seed_showcase_ng",
+  "plan": {
+   "town": "shots_ng",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "ng_overview.png",
+     "cx": 27,
+     "cy": 36,
+     "ortho": 7,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_garden.png",
+     "cx": 12,
+     "cy": 49,
+     "ortho": 1.8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_stilt.png",
+     "cx": 24,
+     "cy": 44,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_wine_old.png",
+     "cx": 15,
+     "cy": 34,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_wine_new.png",
+     "cx": 47,
+     "cy": 31,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_ice_old.png",
+     "cx": 21,
+     "cy": 19,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_ice_new.png",
+     "cx": 48,
+     "cy": 15,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_clinic_old.png",
+     "cx": 31,
+     "cy": 36,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_clinic_new.png",
+     "cx": 42,
+     "cy": 48,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "ng_lemonade.png",
+     "cx": 8,
+     "cy": 15,
+     "ortho": 1.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ }
+]

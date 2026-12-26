@@ -1,0 +1,242 @@
+[
+ {
+  "name": "old_shots_showcase",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_showcase",
+  "plan": {
+   "town": "shots_showcase",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "sc_overview.png",
+     "cx": 27,
+     "cy": 36,
+     "ortho": 7,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_zoom.png",
+     "cx": 27,
+     "cy": 36,
+     "ortho": 3.2,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_garden.png",
+     "cx": 12,
+     "cy": 49,
+     "ortho": 1.8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_stilt.png",
+     "cx": 24,
+     "cy": 44,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_wine_old.png",
+     "cx": 15,
+     "cy": 34,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_wine_new.png",
+     "cx": 47,
+     "cy": 31,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_ice_old.png",
+     "cx": 21,
+     "cy": 19,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_ice_new.png",
+     "cx": 48,
+     "cy": 15,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_clinic_old.png",
+     "cx": 31,
+     "cy": 36,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_clinic_new.png",
+     "cx": 42,
+     "cy": 48,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_lemonade.png",
+     "cx": 8,
+     "cy": 15,
+     "ortho": 1.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ },
+ {
+  "name": "old_shots_highdensity",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_highdensity",
+  "plan": {
+   "town": "shots_highdensity",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "hd_overview.png",
+     "cx": 28,
+     "cy": 56,
+     "ortho": 8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "hd_plaza.png",
+     "cx": 31,
+     "cy": 56,
+     "ortho": 2.4,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "hd_garden_row.png",
+     "cx": 13,
+     "cy": 56,
+     "ortho": 1.8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "hd_stilt1.png",
+     "cx": 4,
+     "cy": 74,
+     "ortho": 1.5,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "hd_stilt2.png",
+     "cx": 36,
+     "cy": 66,
+     "ortho": 1.5,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "hd_mix.png",
+     "cx": 30,
+     "cy": 38,
+     "ortho": 2.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ },
+ {
+  "name": "old_shots_organic",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_organic_day9",
+  "plan": {
+   "town": "shots_organic",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "org_overview.png",
+     "cx": 40,
+     "cy": 60,
+     "ortho": 8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_stilt.png",
+     "cx": 46,
+     "cy": 86,
+     "ortho": 1.5,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_garden1.png",
+     "cx": 50,
+     "cy": 48,
+     "ortho": 2.2,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_garden2.png",
+     "cx": 66,
+     "cy": 72,
+     "ortho": 2.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ }
+]

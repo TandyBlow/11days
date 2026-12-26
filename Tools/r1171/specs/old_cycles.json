@@ -1,0 +1,17 @@
+[
+ {
+  "name": "old_cycles_r1171",
+  "scenario": "r1162_cycles",
+  "args": [
+   "-r7",
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput",
+   "-r1162rounds",
+   "3"
+  ],
+  "seed": "_r1162b/seeds_fix/organic_day9",
+  "timeout": 1500
+ }
+]

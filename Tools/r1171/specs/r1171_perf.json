@@ -1,0 +1,15 @@
+[
+ {
+  "name": "r1171_perf",
+  "scenario": "r1171_perf",
+  "args": [
+   "-r7",
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_day10ready",
+  "timeout": 900
+ }
+]

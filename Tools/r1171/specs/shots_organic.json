@@ -1,0 +1,58 @@
+[
+ {
+  "name": "shots_organic",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_organic_day9",
+  "plan": {
+   "town": "shots_organic",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "org_overview.png",
+     "cx": 40,
+     "cy": 60,
+     "ortho": 8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_stilt.png",
+     "cx": 46,
+     "cy": 86,
+     "ortho": 1.5,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_garden1.png",
+     "cx": 50,
+     "cy": 48,
+     "ortho": 2.2,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "org_garden2.png",
+     "cx": 66,
+     "cy": 72,
+     "ortho": 2.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ }
+]

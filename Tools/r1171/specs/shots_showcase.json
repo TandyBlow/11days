@@ -1,0 +1,114 @@
+[
+ {
+  "name": "shots_showcase",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_showcase",
+  "plan": {
+   "town": "shots_showcase",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "sc_overview.png",
+     "cx": 27,
+     "cy": 36,
+     "ortho": 7,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_zoom.png",
+     "cx": 27,
+     "cy": 36,
+     "ortho": 3.2,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_garden.png",
+     "cx": 12,
+     "cy": 49,
+     "ortho": 1.8,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_stilt.png",
+     "cx": 24,
+     "cy": 44,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_wine_old.png",
+     "cx": 15,
+     "cy": 34,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_wine_new.png",
+     "cx": 47,
+     "cy": 31,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_ice_old.png",
+     "cx": 21,
+     "cy": 19,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_ice_new.png",
+     "cx": 48,
+     "cy": 15,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_clinic_old.png",
+     "cx": 31,
+     "cy": 36,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_clinic_new.png",
+     "cx": 42,
+     "cy": 48,
+     "ortho": 1.6,
+     "day": 9,
+     "at_remaining": 999
+    },
+    {
+     "file": "sc_lemonade.png",
+     "cx": 8,
+     "cy": 15,
+     "ortho": 1.4,
+     "day": 9,
+     "at_remaining": 999
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 300
+ }
+]

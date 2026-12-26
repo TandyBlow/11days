@@ -1,0 +1,104 @@
+[
+ {
+  "name": "shots_highdensity_lit",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_highdensity",
+  "plan": {
+   "town": "shots_highdensity_lit",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "hd_day.png",
+     "cx": 20,
+     "cy": 55,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.3
+    },
+    {
+     "file": "hd_dusk.png",
+     "cx": 20,
+     "cy": 55,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.68
+    },
+    {
+     "file": "hd_night.png",
+     "cx": 20,
+     "cy": 55,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.95
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 200
+ },
+ {
+  "name": "shots_showcase_lit",
+  "scenario": "r7_town",
+  "args": [
+   "-r61formal",
+   "1",
+   "-r72ignorefocus",
+   "-r10ignoreinput"
+  ],
+  "seed": "D:\\others\\TapTapGameJam\\11days_r117\\Builds\\Windows_Unity6\\R11.7.1试玩存档\\seed_showcase",
+  "plan": {
+   "town": "shots_showcase_lit",
+   "mode": "continue",
+   "days": [],
+   "shots": [
+    {
+     "file": "sc_day.png",
+     "cx": 28,
+     "cy": 40,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.3
+    },
+    {
+     "file": "sc_dusk.png",
+     "cx": 28,
+     "cy": 40,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.68
+    },
+    {
+     "file": "sc_night.png",
+     "cx": 28,
+     "cy": 40,
+     "ortho": 3.0,
+     "day": 9,
+     "at_remaining": 999,
+     "light": 0.95
+    }
+   ],
+   "stop": {
+    "type": "day_end",
+    "day": 9,
+    "save_remaining": 1.0
+   }
+  },
+  "timeout": 200
+ }
+]
