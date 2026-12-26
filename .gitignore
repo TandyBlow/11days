@@ -204,3 +204,7 @@ _r1162b/
 
 # R11.7 local verification workspace
 _r117/
+
+# R11.7.1 local verification workspace
+_r1171/
+Tools/r1171/__pycache__/
