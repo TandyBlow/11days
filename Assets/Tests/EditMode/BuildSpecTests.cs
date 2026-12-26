@@ -673,8 +673,23 @@ public class BuildSpecTests
             Assert.AreEqual(m.visualWidth, bd.width, m.id + " 逻辑宽/视觉宽不一致");
             Assert.AreEqual(m.visualHeight, bd.height, m.id + " 逻辑深/视觉深不一致");
             R114VisualFit.Entry e = byId[m.id];
-            Assert.IsTrue(IsIdentity(e, 0), m.id + " 新美术应为恒等运行时参数");
-            Assert.IsTrue(e.status == "passed" || e.status == "needs_design_decision", m.id + " 新美术状态异常 " + e.status);
+            bool refit = e.status == "fixed_and_passed" && (e.basis ?? "").StartsWith("R11.7.1", StringComparison.Ordinal);
+            if (refit)
+            {
+                // R11.7.1 返修稿：允许等比缩放贴合占地 + 锚点平移，但必须实际通过规则且零越界
+                List<Vector2> rawPoly = FlatToPoly(e.groundPoly0);
+                float fdu = 3.5355339f * e.dx + 7.0710678f * e.dy;
+                float fdv = -3.5355339f * e.dx + 7.0710678f * e.dy;
+                Metrics rm = Evaluate(TransformPoly(rawPoly, e.scale, fdu, fdv), e.logicalW, e.logicalH, e.cls);
+                Assert.IsTrue(Passes(rm, e.cls), m.id + " R11.7.1 拟合未通过占地规则");
+                Assert.LessOrEqual(e.scale, MaxUpscale + 1e-4f, m.id + " R11.7.1 拟合超放大上限");
+                Assert.LessOrEqual(rm.maxOverflow, 0.004f, m.id + " R11.7.1 拟合越出逻辑占地");
+            }
+            else
+            {
+                Assert.IsTrue(IsIdentity(e, 0), m.id + " 新美术应为恒等运行时参数");
+                Assert.IsTrue(e.status == "passed" || e.status == "needs_design_decision", m.id + " 新美术状态异常 " + e.status);
+            }
             SpriteRenderer sr = prefab.GetComponent<SpriteRenderer>();
             Assert.IsNotNull(sr != null ? sr.sprite : null, m.id + " prefab 缺少 Sprite");
             Assert.AreEqual(1200, sr.sprite.texture.width, m.id + " 新 prefab 贴图尺寸");
