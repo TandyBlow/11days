@@ -1,0 +1,7 @@
+﻿rule,loop,placed_members,combo_after_place,rebate_first,rebate_total,rebate_extra_from_loops,memory_first,memory_total,memory_extra,repeat_farm_risk
+C1,move_cycle,3,1,151.8,151.8,0.0,0,0,0,0
+C1,demolish_rebuild_cycle,3,1,151.8,172.5,20.7,0,0,0,1
+C1,build_once_control,3,1,151.8,151.8,0.0,0,0,0,0
+C7,move_cycle,3,1,151.8,151.8,0.0,1,1,0,0
+C7,demolish_rebuild_cycle,3,1,151.8,172.5,20.7,1,1,0,1
+C7,build_once_control,3,1,151.8,151.8,0.0,1,1,0,0

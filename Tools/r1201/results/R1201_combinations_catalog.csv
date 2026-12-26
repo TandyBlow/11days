@@ -1,0 +1,33 @@
+﻿combo_id,name,source,members,member_cats,all_members_exist,rewards,reward_score,shared_ge2_with,visual_prop_suggestion,runnable,status
+afternoon_garden,午后花园,r120_original,cafe;flower_shop;bench,commerce;commerce;scenery,1,"{""price_shop"": 0.12, ""sales_shop"": 0.08}",0.2,"floral_street(cafe,flower_shop)",咖啡杯旗 + 花架拱门 + 遮阳棚,1,existing
+seafood_street,海鲜街,r120_original,fish_shop;coastal_restaurant;fishery,commerce;commerce;production,1,"{""price_shop"": 0.1, ""prod_prod"": 0.1, ""sales_shop"": 0.15}",0.35,"fishing_market(fish_shop,fishery)",鱼形招牌 + 蓝色遮阳布 + 渔网挂饰,1,existing
+sweet_corner,甜蜜街角,r120_original,orchard;bakery;stall,production;commerce;commerce,1,"{""cap"": 30.0, ""price_shop"": 0.08, ""prod_prod"": 0.08, ""sales_shop"": 0.15}",30.31,,甜点灯箱 + 糖果条纹棚,1,existing
+cozy_community,温馨社区,r120_original,row_house;flowerbed;lamp,residence;scenery;scenery,1,"{""income_res"": 0.08, ""pop_res"": 0.05}",0.13,,花箱窗台 + 暖黄窗灯,1,existing
+music_plaza,音乐广场,r120_original,clock_tower;pottery_shop;cafe,public;commerce;commerce,1,"{""price_shop"": 0.08, ""range_public"": 3.0}",3.08,,音符地贴 + 陶罐摆件,1,existing
+country_market,乡村集市,r120_original,farm;ranch;market,production;production;public,1,"{""build_rebate"": 0.1, ""prod_prod"": 0.12, ""sales_shop"": 0.1}",0.32,,木牌坊 + 谷仓门饰,1,existing
+care_community,疗养社区,r120_original,clinic;well;big_tree,public;public;scenery,1,"{""income_res"": 0.05, ""pop_res"": 0.04, ""range_public"": 3.0}",3.09,,白十字小旗 + 绿植围栏,1,existing
+fishing_market,渔港市集,r120_original,fishery;fish_shop;stall,production;commerce;commerce,1,"{""price_shop"": 0.12, ""prod_prod"": 0.08}",0.2,"seafood_street(fish_shop,fishery)",浮标串 + 鱼篓,1,existing
+farm_workshop,田园工坊,r120_original,farm;orchard;pottery_shop,production;production;commerce,1,"{""price_shop"": 0.1, ""prod_prod"": 0.1, ""well_all_prod"": 1.0}",0.7,"waterside_farm(farm,orchard)",陶罐架 + 麦穗装饰,1,existing
+floral_street,花语商街,r120_original,flower_shop;flowerbed;cafe,commerce;scenery;commerce,1,"{""flowerbed_all_shop"": 1.0, ""price_shop"": 0.1}",0.6,"afternoon_garden(cafe,flower_shop)",花环门 + 花箱,1,existing
+night_alley,夜色小径,r120_original,lamp;stall;coastal_restaurant,scenery;commerce;commerce,1,"{""night_shop"": 0.15, ""price_shop"": 0.05}",0.2,,灯笼串 + 暖色串灯,1,existing
+garden_class,学园角,r120_original,big_tree;bench;garden_cabin,scenery;scenery;residence,1,"{""demand_res"": 0.05, ""income_res"": 0.1}",0.15,,木栅栏 + 黑板告示,1,existing
+sea_breeze_villa,海风别墅区,r120_original,villa;stilt_house;r61_rose_arch,residence;residence;scenery,1,"{""income_res"": 0.1}",0.1,,白色矮墙 + 海贝挂饰,1,existing
+artisan_lane,工匠里,r120_original,pottery_shop;bakery;stone_house,commerce;commerce;residence,1,"{""cap"": 20.0, ""price_shop"": 0.08, ""sales_shop"": 0.08}",20.16,,手作木牌 + 面包篮,1,existing
+view_terrace,观景高台,r120_original,lookout;clock_tower;big_tree,public;public;scenery,1,"{""price_shop"": 0.05, ""range_public"": 2.0, ""shop_dist"": 2.0}",4.05,,望远镜牌 + 观景栏杆,1,existing
+waterside_farm,水岸农场,r120_original,farm;well;orchard,production;public;production,1,"{""cap"": 25.0, ""prod_prod"": 0.15}",25.15,"farm_workshop(farm,orchard)",水车模型 + 稻草堆,1,existing
+coastal_retreat,海岸露台,r1201_new_candidate,villa;stilt_house;lookout,residence;residence;public,1,"{""income_res"": 0.08, ""price_shop"": 0.05}",0.13,"sea_breeze_villa(stilt_house,villa)",露台遮阳伞 + 蓝色栏杆,1,candidate
+old_town_gate,老城门口,r1201_new_candidate,clock_tower;row_house;pottery_shop,public;residence;commerce,1,"{""income_res"": 0.05, ""price_shop"": 0.08}",0.13,"music_plaza(clock_tower,pottery_shop)",石拱门牌 + 灯笼,1,candidate
+picnic_garden,野餐花园,r1201_new_candidate,garden_cabin;r61_picnic_mat;big_tree,residence;scenery;scenery,1,"{""demand_res"": 0.04, ""income_res"": 0.08}",0.12,"garden_class(big_tree,garden_cabin)",野餐篮地垫 + 小花圃,1,candidate
+village_green,田园风车,r1201_new_candidate,farm;r61_windmill;bench,production;scenery;scenery,1,"{""income_res"": 0.03, ""prod_prod"": 0.1}",0.13,,小风车 + 木围栏,1,candidate
+craft_street,手作小街,r1201_new_candidate,pottery_shop;flower_shop;r61_outdoor_easel,commerce;commerce;scenery,1,"{""price_shop"": 0.08, ""sales_shop"": 0.08}",0.16,,画架 + 陶罐陈列,1,candidate
+harbor_home,渔港人家,r1201_new_candidate,harbor_hut;fish_shop;r61_stone_wall,residence;commerce;scenery,1,"{""income_res"": 0.06, ""sales_shop"": 0.08}",0.14,,矮石墙 + 鱼干架,1,candidate
+night_market,夜市灯火,r1201_new_candidate,market;stall;lamp,public;commerce;scenery,1,"{""night_shop"": 0.1, ""sales_shop"": 0.12}",0.22,"night_alley(lamp,stall)",市场棚 + 摊位灯串,1,candidate
+stone_terrace,石屋小院,r1201_new_candidate,stone_house;courtyard_house;r61_stone_well,residence;residence;scenery,1,"{""demand_res"": 0.05, ""income_res"": 0.06}",0.11,,石井 + 石墙围合,1,candidate
+music_lane,乐器小街,r1201_missing_catalog_candidate,instrument_shop(缺失);cafe;pottery_shop,missing,0,{},0.0,,,0,missing_building
+watch_square,钟表广场,r1201_missing_catalog_candidate,watch_shop(缺失);clock_tower;pottery_shop,missing,0,{},0.0,,,0,missing_building
+reading_corner,读书角,r1201_missing_catalog_candidate,book_shop(缺失);cafe;bench,missing,0,{},0.0,,,0,missing_building
+tea_garden,茶座花园,r1201_missing_catalog_candidate,tea_house(缺失);garden_cabin;bench,missing,0,{},0.0,,,0,missing_building
+building:instrument_shop,instrument_shop,catalog_gap,instrument_shop,missing,0,{},0.0,,,0,not_in_formal_catalog
+building:watch_shop,watch_shop,catalog_gap,watch_shop,missing,0,{},0.0,,,0,not_in_formal_catalog
+building:book_shop,book_shop,catalog_gap,book_shop,missing,0,{},0.0,,,0,not_in_formal_catalog
+building:tea_house,tea_house,catalog_gap,tea_house,missing,0,{},0.0,,,0,not_in_formal_catalog
