@@ -40,6 +40,7 @@ namespace EconomyR3
         private float visualSyncAt;
         private int pendingSettleNoticeDay = -1;
         private int skipAdvanceFrame = -1;
+        private HashSet<string> comboKeysPrev;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -402,10 +403,34 @@ namespace EconomyR3
             prevState.Clear();
         }
 
+        // Announce newly formed combos with toast, sfx and gold sparkle on members.
+        private void SyncComboFeedback(bool announce)
+        {
+            if (engine == null) return;
+            var cur = new HashSet<string>();
+            foreach (var inst in engine.combo_instances)
+            {
+                string key = (string)inst["combo"] + ":" + string.Join(",", (List<int>)inst["uids"]);
+                if (!cur.Add(key)) continue;
+                if (!announce || comboKeysPrev == null || comboKeysPrev.Contains(key)) continue;
+                string name = (string)inst["name"], effect = "";
+                if (engine.r12 != null && engine.r12.comboById.TryGetValue((string)inst["combo"], out var def)) effect = def.effect;
+                HudDirector.Toast("组合“" + name + "”成型！" + effect);
+                AudioManager.PlaySfx("harvest", 0.7f);
+                foreach (int u in (List<int>)inst["uids"])
+                {
+                    if (!byUid.TryGetValue(u, out var inst2) || inst2 == null) continue;
+                    FeedbackFx.Crystal(inst2.transform.position + Vector3.up * 0.4f, new Color(1f, 0.82f, 0.35f, 0.95f), 5, 0.55f);
+                }
+            }
+            comboKeysPrev = cur;
+        }
+
         public void SyncAllVisuals()
         {
             if (engine == null) return;
             if (perfProbe) sw.Restart();
+            SyncComboFeedback(true);
             foreach (var b in engine.buildings)
             {
                 if (!byUid.TryGetValue(b.uid, out var inst) || inst == null) continue;
@@ -486,6 +511,7 @@ namespace EconomyR3
             if (b == null) return -1;
             engine.MarkActed();
             engine.EnsureComputed();
+            SyncComboFeedback(true);
             return b.uid;
         }
 
@@ -541,6 +567,7 @@ namespace EconomyR3
                     HudDirector.Toast("搬迁 " + b.d.name + "：花费 " + engine.last_move_fee.ToString("0.##") + " · 今日免费搬迁剩余 " + engine.FreeMovesLeft);
                 engine.MarkActed();
                 engine.EnsureComputed();
+                SyncComboFeedback(true);
                 SyncHud();
                 SyncAllVisuals();
                 EconomyR3Api.RaiseStateChanged();
@@ -561,6 +588,7 @@ namespace EconomyR3
             if (inst != null) uidOf.Remove(inst);
             prevState.Remove(uid);
             engine.EnsureComputed();
+            SyncComboFeedback(true);
             SyncHud();
             SyncAllVisuals();
             EconomyR3Api.RaiseStateChanged();
@@ -642,6 +670,7 @@ namespace EconomyR3
         {
             restored = data;
             skinByUid.Clear();
+            comboKeysPrev = null;
             if (data == null) return false;
             if (string.IsNullOrEmpty(data.economyR3State))
             {

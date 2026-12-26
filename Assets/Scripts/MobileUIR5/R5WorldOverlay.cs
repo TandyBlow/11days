@@ -204,16 +204,16 @@ namespace MobileUIR5
 
         // -------- preview
 
-        public void ShowPlacementPreview(GridSystem grid, BuildingData data, Vector2Int cell, bool valid, bool roadMode, List<Vector2Int> roadCells, List<Vector2Int> roadInvalidCells, bool showEntrance, int footprintW = 0, int footprintH = 0)
+        public void ShowPlacementPreview(GridSystem grid, BuildingData data, Vector2Int cell, bool valid, bool roadMode, List<Vector2Int> roadCells, List<Vector2Int> roadInvalidCells, bool showEntrance, int footprintW = 0, int footprintH = 0, Color? accent = null, List<int> highlightUids = null)
         {
             staticMesh.Clear();
             if (grid == null || data == null) return;
             float u = ui.Meta.u;
             int w = footprintW > 0 ? footprintW : data.width;
             int h = footprintH > 0 ? footprintH : data.height;
-            Color okLine = R5Colors.MintLine;
+            Color okLine = accent ?? R5Colors.MintLine;
             Color badLine = R5Colors.Coral;
-            Color okFill = new Color(0.56f, 0.95f, 0.72f, 0.20f);
+            Color okFill = accent.HasValue ? new Color(accent.Value.r, accent.Value.g, accent.Value.b, 0.22f) : new Color(0.56f, 0.95f, 0.72f, 0.20f);
             Color badFill = new Color(1f, 0.44f, 0.35f, 0.24f);
             Color gridLine = new Color(1f, 1f, 1f, 0.30f);
             Color gridFill = new Color(1f, 1f, 1f, 0.07f);
@@ -279,7 +279,18 @@ namespace MobileUIR5
                 }
             }
 
-            AddOutline(pa, pb, pc, pd, 4f * u, valid ? okLine : badLine);
+            AddOutline(pa, pb, pc, pd, (accent.HasValue ? 5f : 4f) * u, valid ? okLine : badLine);
+            if (valid && accent.HasValue && highlightUids != null && highlightUids.Count > 0)
+            {
+                ER3Engine e = R5Data.Engine;
+                if (e != null)
+                    foreach (int hu in highlightUids)
+                    {
+                        ER3Building hb;
+                        if (!e.by_uid.TryGetValue(hu, out hb)) continue;
+                        AddSelectionTo(staticMesh, grid, hb.x, hb.y, hb.w, hb.h, 3f * u, okLine, new Color(okLine.r, okLine.g, okLine.b, 0.14f));
+                    }
+            }
             float brLen = 26f * u;
             float brW = 5.5f * u;
             AddCornerPair(pa, pb, pd, brLen, brW, Color.white);
@@ -431,17 +442,28 @@ namespace MobileUIR5
             AddSelectionTo(pulseMesh, grid, b.x, b.y, b.w, b.h, 4f * ui.Meta.u, R5Colors.Coral, new Color(1f, 0.44f, 0.35f, 0.24f));
         }
 
-        public void ShowMoveTarget(GridSystem grid, int x, int y, int w, int h, bool valid)
+        public void ShowMoveTarget(GridSystem grid, int x, int y, int w, int h, bool valid, Color? accent = null, List<int> highlightUids = null)
         {
             staticMesh.Clear();
             if (grid == null) return;
             Vector2 a, b, c, d;
             if (!CellQuad(grid, x, y, w, h, out a, out b, out c, out d)) return;
             float u = ui.Meta.u;
-            Color line = valid ? R5Colors.MintLine : R5Colors.Coral;
-            Color fill = valid ? new Color(0.56f, 0.95f, 0.72f, 0.20f) : new Color(1f, 0.44f, 0.35f, 0.24f);
+            Color line = valid ? (accent ?? R5Colors.MintLine) : R5Colors.Coral;
+            Color fill = valid ? (accent.HasValue ? new Color(accent.Value.r, accent.Value.g, accent.Value.b, 0.22f) : new Color(0.56f, 0.95f, 0.72f, 0.20f)) : new Color(1f, 0.44f, 0.35f, 0.24f);
             staticMesh.AddQuad(a, b, c, d, fill);
-            AddOutline(a, b, c, d, 4f * u, line);
+            AddOutline(a, b, c, d, (accent.HasValue ? 5f : 4f) * u, line);
+            if (valid && accent.HasValue && highlightUids != null && highlightUids.Count > 0)
+            {
+                ER3Engine e = R5Data.Engine;
+                if (e != null)
+                    foreach (int hu in highlightUids)
+                    {
+                        ER3Building hb;
+                        if (!e.by_uid.TryGetValue(hu, out hb)) continue;
+                        AddSelectionTo(staticMesh, grid, hb.x, hb.y, hb.w, hb.h, 3f * u, line, new Color(line.r, line.g, line.b, 0.14f));
+                    }
+            }
             AddCornerPair(a, b, d, 24f * u, 5f * u, Color.white);
             AddCornerPair(b, a, c, 24f * u, 5f * u, Color.white);
             AddCornerPair(c, b, d, 24f * u, 5f * u, Color.white);

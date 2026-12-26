@@ -34,6 +34,16 @@ namespace MobileUIR5
         private Image reasonBg;
         private TextMeshProUGUI reasonText;
         private float reasonPulse;
+        private RectTransform infoRt;
+        private Image infoBg;
+        private TextMeshProUGUI infoText;
+        private string previewInfoKey = "";
+        private string previewInfoCache = "";
+        private float lastPreviewAt = -99f;
+        private Dictionary<string, object> lastPv;
+        private string lastPvScope = "";
+        private static readonly Color GoldAccent = new Color(1f, 0.78f, 0.25f, 1f);
+        public string PreviewInfoText { get { return infoRt != null && infoRt.gameObject.activeSelf ? previewInfoCache : ""; } }
 
         // chips
         private RectTransform chipsRt;
@@ -207,6 +217,20 @@ namespace MobileUIR5
             reasonText.fontSizeMax = 26f * u;
             reasonRt.gameObject.SetActive(false);
 
+            // preview info bubble (status / combo / move fee)
+            infoRt = R5UiKit.Rect(root, "PreviewInfo");
+            R5UiKit.Place(infoRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, 460f * u, 54f * u);
+            infoBg = R5UiKit.Sliced(infoRt, "placement", 0.8f * u, Color.white, false);
+            infoText = R5UiKit.Text(infoRt, "Text", "", 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            infoText.rectTransform.anchorMin = Vector2.zero; infoText.rectTransform.anchorMax = Vector2.one;
+            infoText.rectTransform.offsetMin = new Vector2(16f * u, 4f * u); infoText.rectTransform.offsetMax = new Vector2(-16f * u, -4f * u);
+            infoText.enableWordWrapping = false;
+            infoText.overflowMode = TextOverflowModes.Ellipsis;
+            infoText.enableAutoSizing = true;
+            infoText.fontSizeMin = 15f * u;
+            infoText.fontSizeMax = 22f * u;
+            infoRt.gameObject.SetActive(false);
+
             // road bottom action bar
             BuildRoadBar(m);
 
@@ -233,6 +257,11 @@ namespace MobileUIR5
             prevOverlayKey = "";
             selectedKey = "";
             lastLabelKey = "";
+            previewInfoKey = "";
+            previewInfoCache = "";
+            lastPreviewAt = -99f;
+            lastPv = null;
+            lastPvScope = "";
             RefreshChips();
         }
 
@@ -1345,6 +1374,7 @@ namespace MobileUIR5
                 // 道路信息与无效原因统一显示在底部操作栏，避免浮标遮挡起点周边网格
                 if (labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(false);
                 if (reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(false);
+                HidePreviewInfo();
                 return;
             }
             else if (mode == Mode.Move && carrying && ui.bm != null)
@@ -1370,6 +1400,7 @@ namespace MobileUIR5
             {
                 if (labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(false);
                 if (reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(false);
+                HidePreviewInfo();
                 return;
             }
             if (!labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(true);
@@ -1427,6 +1458,64 @@ namespace MobileUIR5
             float ly = Mathf.Clamp(anchorTop.y + 18f * u, 10f * u, ui.Meta.H - contentH - 10f * u);
             labelRt.anchoredPosition = new Vector2(lx, ly);
 
+            // preview info bubble above label (only on valid, unchanged cell; throttled while dragging)
+            string infoShown = "";
+            if (!invalid && R5Data.R3 && ui.bm != null)
+            {
+                EconomyR3Runtime rt = EconomyR3Runtime.Instance;
+                ER3Engine eng = R5Data.Engine;
+                if (rt != null && eng != null)
+                {
+                    string stKey = eng.t + "," + Mathf.RoundToInt((float)(R5Data.Funds() * 100.0)) + "," + eng.buildings.Count + "," + eng.combo_instances.Count;
+                    if (mode == Mode.Place && ui.bm.SelectedBuilding != null)
+                    {
+                        BuildingData pdata = ui.bm.SelectedBuilding;
+                        Vector2Int pc = ui.bm.PreviewCell, pfp = ui.bm.PreviewFootprint;
+                        int prot = (pdata.width == pfp.y && pdata.height == pfp.x && pdata.width != pdata.height) ? 1 : 0;
+                        string scope = "P|" + pdata.name + "|" + pc.x + "," + pc.y + "|" + pfp.x + "x" + pfp.y;
+                        string key = scope + "|" + (pdata.isTrueVersion ? 1 : 0) + "|" + stKey;
+                        infoShown = QueryPreviewInfo(key, draggingFinger, scope, () =>
+                        {
+                            var pv = EconomyR3Api.PreviewPlace(rt.BaseId(pdata), pc.x, pc.y, prot, pdata.isTrueVersion);
+                            lastPv = pv;
+                            lastPvScope = scope;
+                            return pv != null && J.Bool(pv, "ok") ? BuildPlaceInfoText(pv) : "";
+                        });
+                    }
+                    else if (mode == Mode.Move && lastCarryInstance != null)
+                    {
+                        int muid = rt.UidFor(lastCarryInstance);
+                        Vector2Int mt = ui.bm.CarriedTarget, mfp = ui.bm.CarriedFootprint;
+                        BuildingData mdata = lastCarryInstance.GetBuildingData();
+                        if (muid >= 0 && mdata != null)
+                        {
+                            int mrot = (mdata.width == mfp.y && mdata.height == mfp.x && mdata.width != mdata.height) ? 1 : 0;
+                            string scope = "M|" + muid + "|" + mt.x + "," + mt.y + "|" + mfp.x + "x" + mfp.y;
+                            string key = scope + "|" + stKey;
+                            infoShown = QueryPreviewInfo(key, draggingFinger, scope, () =>
+                            {
+                                var pv = EconomyR3Api.PreviewMove(muid, mt.x, mt.y, mrot);
+                                lastPv = pv;
+                                lastPvScope = scope;
+                                return pv != null && J.Bool(pv, "ok") ? BuildMoveInfoText(pv) : "";
+                            });
+                        }
+                    }
+                }
+            }
+            if (!string.IsNullOrEmpty(infoShown) && infoRt != null)
+            {
+                if (!infoRt.gameObject.activeSelf) infoRt.gameObject.SetActive(true);
+                if (infoText.text != infoShown) infoText.text = infoShown;
+                float ih = infoShown.IndexOf('\n') >= 0 ? 84f * u : 54f * u;
+                infoRt.sizeDelta = new Vector2(labelW, ih);
+                float iy = Mathf.Min(ly + contentH + 8f * u, ui.Meta.H - ih - 10f * u);
+                infoRt.anchoredPosition = new Vector2(lx, iy);
+                infoBg.color = (lastPv != null && J.Arr(lastPv, "combos_new") != null && J.Arr(lastPv, "combos_new").Count > 0)
+                    ? new Color(1f, 0.93f, 0.72f, 0.97f) : new Color(1f, 1f, 1f, 0.96f);
+            }
+            else HidePreviewInfo();
+
             // reason chip
             reasonCache = reason;
             if (!string.IsNullOrEmpty(reason))
@@ -1448,6 +1537,116 @@ namespace MobileUIR5
             {
                 reasonRt.gameObject.SetActive(false);
             }
+        }
+
+        private void HidePreviewInfo()
+        {
+            if (infoRt != null && infoRt.gameObject.activeSelf) infoRt.gameObject.SetActive(false);
+            previewInfoCache = "";
+            lastPv = null;
+            lastPvScope = "";
+        }
+
+        private string QueryPreviewInfo(string key, bool dragging, string scope, System.Func<string> run)
+        {
+            if (key == previewInfoKey) return previewInfoCache;
+            if (dragging && previewInfoCache.Length > 0 && Time.unscaledTime - lastPreviewAt < 0.08f) return previewInfoCache;
+            lastPreviewAt = Time.unscaledTime;
+            previewInfoKey = key;
+            previewInfoCache = run() ?? "";
+            return previewInfoCache;
+        }
+
+        public void NoteCarryStart(BuildingInstance inst)
+        {
+            lastCarryInstance = inst;
+        }
+
+        private static List<int> ComboUids(Dictionary<string, object> pv)
+        {
+            var l = new List<int>();
+            var nc = J.Arr(pv, "combos_new");
+            if (nc == null) return l;
+            foreach (var o in nc)
+            {
+                var us = J.Arr(J.Obj(o), "uids");
+                if (us == null) continue;
+                foreach (var u in us) l.Add((int)J.Num(u));
+            }
+            return l;
+        }
+
+        private static string Pct(double v) => (v * 100.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+        private static void AppendCandidateSummary(System.Text.StringBuilder sb, Dictionary<string, object> pv)
+        {
+            sb.Append("：").Append(J.Str(pv, "status_text", "正常营业"));
+            string det = J.Str(pv, "status_detail", "");
+            if (!string.IsNullOrEmpty(det)) sb.Append("（").Append(det).Append("）");
+            string cat = J.Str(pv, "cat", "");
+            if (cat == "residence")
+                sb.Append(" · 收入 ").Append(R5Fmt.Num2(J.Num(pv, "income_per_min"))).Append("/分 · 人口 ").Append(J.Int(pv, "pop")).Append(" · 商店 ").Append(J.Int(pv, "shops_count")).Append(" 家");
+            else if (cat == "commerce")
+                sb.Append(" · 收入 ").Append(R5Fmt.Num2(J.Num(pv, "income_per_min"))).Append("/分 · 售价 ").Append(R5Fmt.Num2(J.Num(pv, "price"))).Append(" · 顾客 ").Append(J.Int(pv, "customer_residences")).Append(" 户");
+            else if (cat == "production")
+                sb.Append(" · 产出 ").Append(R5Fmt.Num2(J.Num(pv, "output_per_min"))).Append("/分 · 周期 ").Append(R5Fmt.Num2(J.Num(pv, "cycle"))).Append(" 秒");
+        }
+
+        private static void AppendComboSummary(System.Text.StringBuilder sb, Dictionary<string, object> pv)
+        {
+            var nc = J.Arr(pv, "combos_new");
+            if (nc != null && nc.Count > 0)
+            {
+                var c0 = J.Obj(nc[0]);
+                sb.Append("\n新组合“").Append(J.Str(c0, "name", "")).Append("”：").Append(J.Str(c0, "effect", ""));
+                if (nc.Count > 1) sb.Append(" 等 ").Append(nc.Count).Append(" 个");
+                return;
+            }
+            var hints = J.Arr(pv, "combo_hints");
+            if (hints != null)
+            {
+                foreach (var ho in hints)
+                {
+                    var ho2 = J.Obj(ho);
+                    if (ho2 == null || J.Int(ho2, "missing_count", 99) != 1) continue;
+                    var ml = J.Arr(ho2, "missing");
+                    string miss = ml != null && ml.Count > 0 ? ml[0] as string : "";
+                    sb.Append("\n可凑“").Append(J.Str(ho2, "name", "")).Append("”：还差 ").Append(miss).Append(" · ").Append(J.Str(ho2, "effect", ""));
+                    break;
+                }
+            }
+        }
+
+        private static string BuildPlaceInfoText(Dictionary<string, object> pv)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("建成后");
+            AppendCandidateSummary(sb, pv);
+            double capDelta = J.Num(pv, "cap_after") - J.Num(pv, "cap_before");
+            if (capDelta > 0.5) sb.Append(" · 容量+").Append(capDelta.ToString("0", System.Globalization.CultureInfo.InvariantCulture));
+            AppendComboSummary(sb, pv);
+            return sb.ToString();
+        }
+
+        private static string BuildMoveInfoText(Dictionary<string, object> pv)
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("搬迁后");
+            AppendCandidateSummary(sb, pv);
+            double fee = J.Num(pv, "fee");
+            sb.Append("\n").Append(fee > 1e-9 ? "搬迁费 " + R5Fmt.Num2(fee) + " 金" : "今日首次免费");
+            sb.Append(" · 今日剩余免费 ").Append(J.Int(pv, "free_moves_left_after")).Append(" 次");
+            var nc = J.Arr(pv, "combos_new");
+            if (nc != null && nc.Count > 0)
+                sb.Append(" · 新组合“").Append(J.Str(J.Obj(nc[0]), "name", "")).Append("”");
+            var aff = J.Arr(pv, "affected");
+            if (aff != null && aff.Count > 0)
+            {
+                var a0 = J.Obj(aff[0]);
+                string kind = J.Str(a0, "kind", "income_per_min");
+                sb.Append(" · ").Append(J.Str(a0, "name", "")).Append(" ").Append(R5Fmt.Num2(J.Num(a0, "before"))).Append("→").Append(R5Fmt.Num2(J.Num(a0, "after"))).Append(kind == "output_per_min" ? " 产/分" : " 金/分");
+            }
+            return sb.ToString();
         }
 
         private string RoadAccessWarning(Vector2Int cell, BuildingData data, Vector2Int fp)
@@ -1474,11 +1673,18 @@ namespace MobileUIR5
                 bool valid = ui.bm.PreviewCanBuild;
                 bool has = ui.bm.HasPreview;
                 Vector2Int fp = ui.bm.PreviewFootprint;
-                string key = "p" + cell.x + "," + cell.y + "|" + fp.x + "x" + fp.y + "|" + valid + "|" + has;
+                string pscope = "P|" + ui.bm.SelectedBuilding.name + "|" + cell.x + "," + cell.y + "|" + fp.x + "x" + fp.y;
+                bool hasPv = lastPv != null && lastPvScope == pscope;
+                var pNew = hasPv ? J.Arr(lastPv, "combos_new") : null;
+                bool pCombo = pNew != null && pNew.Count > 0;
+                Color? pAccent = valid && hasPv ? (pCombo ? (Color?)GoldAccent : R5Colors.Teal) : null;
+                List<int> pUids = pCombo ? ComboUids(lastPv) : null;
+                string key = "p" + cell.x + "," + cell.y + "|" + fp.x + "x" + fp.y + "|" + valid + "|" + has
+                    + "|" + (valid ? (pCombo ? "g" : "t") : "x") + "|" + (pUids != null ? string.Join(",", pUids) : "");
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;
-                    if (has) ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, false, null, null, true, fp.x, fp.y);
+                    if (has) ui.overlay.ShowPlacementPreview(grid, ui.bm.SelectedBuilding, cell, valid, false, null, null, true, fp.x, fp.y, pAccent, pUids);
                     else ui.overlay.ClearStatic();
                 }
             }
@@ -1512,11 +1718,19 @@ namespace MobileUIR5
                 Vector2Int t = ui.bm.CarriedTarget;
                 bool valid = ui.bm.PreviewCanBuild;
                 Vector2Int fp = ui.bm.CarriedFootprint;
-                string key = "m" + t.x + "," + t.y + "|" + fp.x + "x" + fp.y + "|" + valid;
+                int muid = R5Data.R3 && EconomyR3Runtime.Instance != null && lastCarryInstance != null ? EconomyR3Runtime.Instance.UidFor(lastCarryInstance) : -1;
+                string mscope = "M|" + muid + "|" + t.x + "," + t.y + "|" + fp.x + "x" + fp.y;
+                bool hasPv = lastPv != null && lastPvScope == mscope;
+                var mNew = hasPv ? J.Arr(lastPv, "combos_new") : null;
+                bool mCombo = mNew != null && mNew.Count > 0;
+                Color? mAccent = valid && hasPv ? (mCombo ? (Color?)GoldAccent : R5Colors.Teal) : null;
+                List<int> mUids = mCombo ? ComboUids(lastPv) : null;
+                string key = "m" + t.x + "," + t.y + "|" + fp.x + "x" + fp.y + "|" + valid
+                    + "|" + (valid ? (mCombo ? "g" : "t") : "x") + "|" + (mUids != null ? string.Join(",", mUids) : "");
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;
-                    ui.overlay.ShowMoveTarget(grid, t.x, t.y, fp.x, fp.y, valid);
+                    ui.overlay.ShowMoveTarget(grid, t.x, t.y, fp.x, fp.y, valid, mAccent, mUids);
                 }
             }
             else if (mode == Mode.Move && !carrying && prevOverlayKey != "clear")

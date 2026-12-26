@@ -914,6 +914,7 @@ namespace MobileUIR5
                 ? (Vector2)cam.WorldToScreenPoint(inst.transform.position)
                 : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             if (!bm.ExternalBeginCarry(inst, sp)) Toast("这座建筑无法移动");
+            else placement.NoteCarryStart(inst);
         }
 
         public void BeginDemolishFromDetail(BuildingInstance inst)

@@ -319,6 +319,24 @@ namespace EconomyR3
             }
         }
 
+        public static Dictionary<string, object> RoadInspection()
+        {
+            var e = Engine;
+            return e != null ? e.RoadInspection() : null;
+        }
+
+        public static Dictionary<string, object> PreviewPlace(string bid, int x, int y, int rot = 0, bool isTrue = false)
+        {
+            var e = Engine;
+            return e != null ? e.PreviewPlace(bid, x, y, rot, isTrue) : null;
+        }
+
+        public static Dictionary<string, object> PreviewMove(int uid, int x, int y, int rot = -1)
+        {
+            var e = Engine;
+            return e != null ? e.PreviewMove(uid, x, y, rot) : null;
+        }
+
         public static Dictionary<string, object> Day10Snapshot()
         {
             var rt = EconomyR3Runtime.Instance;

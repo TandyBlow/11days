@@ -409,6 +409,13 @@ namespace EconomyR3
             res["cost"] = UnitCost(bid, isTrue) ?? 0.0;
             FillDelta(this, clone, res);
             FillCandidate(clone, placed.uid, res, true);
+            var hints = new List<object>();
+            foreach (var o in clone.ComboOptionsFor(placed.uid))
+            {
+                var od = J.Obj(o);
+                if (od != null && !J.Bool(od, "active") && J.Int(od, "missing_count", 99) <= 1) hints.Add(od);
+            }
+            res["combo_hints"] = hints;
             return res;
         }
 

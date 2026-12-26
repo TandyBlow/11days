@@ -471,6 +471,28 @@ namespace MobileUIR5
             return string.IsNullOrEmpty(text) ? label : label + "  " + text;
         }
 
+        private static void AddInspectLines(List<string> lines, string label, List<object> items, ref int issues)
+        {
+            if (items == null || items.Count == 0) return;
+            issues += items.Count;
+            var sb = new StringBuilder(label + " " + items.Count + " 处：");
+            int n = Mathf.Min(items.Count, 5);
+            for (int i = 0; i < n; i++)
+            {
+                var it = J.Obj(items[i]);
+                if (it == null) continue;
+                if (i > 0) sb.Append("、");
+                string nm = J.Str(it, "name", "");
+                if (string.IsNullOrEmpty(nm) && it.ContainsKey("x")) nm = "道路(" + J.Int(it, "x") + "," + J.Int(it, "y") + ")";
+                if (string.IsNullOrEmpty(nm)) nm = J.Str(it, "bid", "建筑");
+                string dt = J.Str(it, "detail", "");
+                if (!string.IsNullOrEmpty(dt)) nm += "（" + dt + "）";
+                sb.Append(nm);
+            }
+            if (items.Count > n) sb.Append(" 等");
+            lines.Add(sb.ToString());
+        }
+
         private void RefreshData(bool force, bool rebuild)
         {
             if (uid < 0 && legacyTarget == null) return;
@@ -485,6 +507,8 @@ namespace MobileUIR5
             bool isGift = false, isTrue = false, isFarm = false, constructing = false;
             string cropId = "";
             string effectText = "";
+            string statusText = "", statusDetail = "", statusCode = "";
+            bool statusProblem = false;
             noteText = "";
             specs.Clear();
             int currentDay = R5Data.CurrentDay();
@@ -499,6 +523,10 @@ namespace MobileUIR5
                 effectText = J.Str(d, "effect_text", "");
                 string cat = J.Str(d, "cat");
                 bool accessible = J.Bool(d, "accessible");
+                statusText = J.Str(d, "status_text", "");
+                statusDetail = J.Str(d, "status_detail", "");
+                statusCode = J.Str(d, "status_code", "");
+                statusProblem = J.Bool(d, "status_problem", false);
                 if (constructing)
                 {
                     status = "施工中";
@@ -534,6 +562,13 @@ namespace MobileUIR5
                     status = "营业中";
                     chipCol = R5Colors.Mint;
                     chipInk = R5Colors.Hex("1E6B3A");
+                }
+                if (R5Data.R3 && !string.IsNullOrEmpty(statusText) && !(isGift && !constructing))
+                {
+                    status = statusText;
+                    if (constructing) { chipCol = R5Colors.PaperShade; chipInk = R5Colors.DeepInk; }
+                    else if (statusProblem) { chipCol = R5Colors.Coral; chipInk = Color.white; }
+                    else { chipCol = R5Colors.Mint; chipInk = R5Colors.Hex("1E6B3A"); }
                 }
                 if (string.IsNullOrEmpty(effectText) && R5Data.R3)
                 {
@@ -689,6 +724,89 @@ namespace MobileUIR5
                 {
                     AddRow("connected", "连通状态", accessible ? "已连通喷泉" : "未连通喷泉", false, null, false, accessible ? R5Colors.DeepInk : R5Colors.CoralDark);
                     AddRow("anomaly", "异常", accessible ? "无" : "未连通喷泉路网", false, null, false, accessible ? R5Colors.DeepInk : R5Colors.CoralDark);
+                    ER3Engine engRoad = R5Data.Engine;
+                    if (engRoad != null)
+                    {
+                        var insp = engRoad.RoadInspection();
+                        var il = new List<string>();
+                        int issues = 0;
+                        AddInspectLines(il, "未接入路网", J.Arr(insp, "unconnected"), ref issues);
+                        AddInspectLines(il, "未连通道路", J.Arr(insp, "road_cuts"), ref issues);
+                        AddInspectLines(il, "附近无商店", J.Arr(insp, "no_shops"), ref issues);
+                        AddInspectLines(il, "附近无住宅", J.Arr(insp, "no_residences"), ref issues);
+                        AddInspectLines(il, "距离过远", J.Arr(insp, "too_far"), ref issues);
+                        AddInspectLines(il, "商店客满", J.Arr(insp, "shops_full"), ref issues);
+                        AddInspectLines(il, "客流偏低", J.Arr(insp, "low_traffic"), ref issues);
+                        if (il.Count == 0) il.Add("路网与服务正常");
+                        AddRow("road_inspect", "路网诊断", issues > 0 ? issues + " 处待处理" : "正常", true, il, false, issues > 0 ? R5Colors.CoralDark : R5Colors.DeepInk);
+                    }
+                }
+                if (R5Data.R3)
+                {
+                    var activeCombos = J.Arr(d, "combos_active") ?? J.Arr(d, "combos");
+                    if (activeCombos != null && activeCombos.Count > 0)
+                    {
+                        var cl = new List<string>();
+                        foreach (var o in activeCombos)
+                        {
+                            var co = J.Obj(o);
+                            if (co == null) continue;
+                            string line = J.Str(co, "name", J.Str(co, "id", ""));
+                            string eff = J.Str(co, "effect", "");
+                            if (!string.IsNullOrEmpty(eff)) line += "：" + eff;
+                            cl.Add(line);
+                        }
+                        AddRow("combos_active", "已成型组合", activeCombos.Count + " 个", true, cl, false, R5Colors.Teal);
+                    }
+                    var opts = J.Arr(d, "combo_options");
+                    if (opts != null)
+                    {
+                        var hl = new List<string>();
+                        foreach (var o in opts)
+                        {
+                            var co = J.Obj(o);
+                            if (co == null || J.Bool(co, "active")) continue;
+                            int miss = J.Int(co, "missing_count", 99);
+                            if (miss > 1) continue;
+                            string names = "";
+                            var ml = J.Arr(co, "missing");
+                            if (ml != null && ml.Count > 0) names = ml[0] as string ?? "";
+                            string line = J.Str(co, "name", J.Str(co, "id", "")) + "：";
+                            if (miss == 1) line += "还差 " + names;
+                            else line += "条件未满足";
+                            string eff = J.Str(co, "effect", "");
+                            if (!string.IsNullOrEmpty(eff)) line += " · " + eff;
+                            hl.Add(line);
+                            if (hl.Count >= 3) break;
+                        }
+                        if (hl.Count > 0) AddRow("combo_hints", "可凑组合", hl.Count + " 个", true, hl, false, R5Colors.Hex("8A5A12"));
+                    }
+                    if (!isGift)
+                    {
+                        int freeLeft = J.Int(d, "free_moves_left");
+                        double nextFee = J.Num(d, "move_fee_next");
+                        string moveTxt = freeLeft > 0 ? "今日首次免费（剩 " + freeLeft + " 次）" : "下次 " + R5Fmt.Num2(nextFee) + " 金（5% 造价）";
+                        AddRow("move_fee", "搬迁", moveTxt, false, null, false, R5Colors.InkSoft);
+                    }
+                    if (statusProblem && !string.IsNullOrEmpty(statusDetail))
+                        AddRow("status_detail", "状态说明", statusDetail, false, null, false, R5Colors.CoralDark);
+                    var svc = J.Arr(d, "service_list");
+                    if (svc != null && (cat == "residence" || cat == "commerce"))
+                    {
+                        var sl = new List<string>();
+                        for (int i = 0; i < svc.Count && i < 8; i++)
+                        {
+                            var so = J.Obj(svc[i]);
+                            if (so == null) continue;
+                            string ln = J.Str(so, "name", J.Str(so, "bid", ""));
+                            if (J.Bool(so, "pop") || J.Has(so, "pop")) ln += " · " + J.Int(so, "pop") + " 人";
+                            ln += " · " + J.Int(so, "dist") + " 格";
+                            sl.Add(ln);
+                        }
+                        if (svc.Count > 8) sl.Add("… 共 " + svc.Count + " 处");
+                        string sTitle = cat == "residence" ? "服务商店" : "顾客住宅";
+                        AddRow("service_list", sTitle, svc.Count + " 处", svc.Count > 0, sl, false, R5Colors.DeepInk);
+                    }
                 }
             }
             else
