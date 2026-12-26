@@ -506,6 +506,11 @@ public class R12EngineEditTests
         var plaza = e.PreviewPlace("stall", 31, 56, 0, false);
         Assert.IsFalse(J.Bool(plaza, "ok"));
         Assert.AreEqual("喷泉广场内不可建造", J.Str(plaza, "deny_reason"));
+        var lockedPlaza = Flat(day: 1).PreviewPlace("lamp", 31, 56, 0, false);
+        Assert.IsFalse(J.Bool(lockedPlaza, "ok"));
+        Assert.AreEqual("喷泉广场内不可建造", J.Str(lockedPlaza, "deny_reason"), "plaza denial keeps precedence over unlock");
+        var lockedGrass = Flat(day: 1).PreviewPlace("lamp", 45, 58, 0, false);
+        Assert.AreEqual("未解锁", J.Str(lockedGrass, "deny_reason"));
         double saved = e.funds;
         e.funds = 10;
         var broke = e.PreviewPlace("harbor_hut", 45, 58, 0, false);

@@ -38,14 +38,11 @@ namespace EconomyR3
         {
             var def = Def(bid);
             if (def == null) return "未知建筑";
-            if (isTrue)
-            {
-                if (!TrueAllowed(bid)) return "仅二周目可建真建筑";
-            }
-            else if (!Unlocked(bid) && !def.gift) return "未解锁";
+            if (isTrue && !TrueAllowed(bid)) return "仅二周目可建真建筑";
             Footprint(def, rot, out int bw, out int bh);
             if (x < 0 || y < 0 || x + bw > w || y + bh > h) return "超出地图范围";
             if (bid != "fountain" && FountainZone.HitsPlaza(x, y, bw, bh)) return FountainZone.DenyReason;
+            if (!isTrue && !Unlocked(bid) && !def.gift) return "未解锁";
             if (def.limit > 0)
             {
                 int n = 0;

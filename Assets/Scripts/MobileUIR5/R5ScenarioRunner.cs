@@ -1828,6 +1828,18 @@ namespace MobileUIR5
                 new[] { 1280, 720 }, new[] { 1920, 1080 }, new[] { 2160, 1080 },
                 new[] { 2340, 1080 }, new[] { 2400, 1080 }, new[] { 2520, 1080 }, new[] { 2048, 1536 },
             };
+            string customSizes = ArgOf(Environment.GetCommandLineArgs(), "-r5ressizes");
+            if (!string.IsNullOrEmpty(customSizes))
+            {
+                var custom = new List<int[]>();
+                foreach (string part in customSizes.Split(','))
+                {
+                    string[] wh = part.Trim().ToLowerInvariant().Split('x');
+                    if (wh.Length == 2 && int.TryParse(wh[0], out int cw) && int.TryParse(wh[1], out int ch) && cw > 0 && ch > 0)
+                        custom.Add(new[] { cw, ch });
+                }
+                if (custom.Count > 0) sizes = custom.ToArray();
+            }
             foreach (int[] sz in sizes)
             {
                 R5SafeArea.TestOverride = null;
