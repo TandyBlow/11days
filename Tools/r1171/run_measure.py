@@ -95,19 +95,14 @@ def fit_for(p, wl, hl, cls):
     iou_min = IOU_OPEN if cls == "building_open" else IOU_RECT
     pre = metrics_for(p, wl, hl, iou_min)
     W, D = pre["W"], pre["D"]
-    if passes(pre):
+    if passes(pre) and pre["ov"] <= 1e-6:
         return pre, dict(s=1.0, du=0.0, dv=0.0), pre, "passed", ""
-    s_cheb = 2.0 / (W / wl + D / hl) if W > 1e-9 and D > 1e-9 else 9.0
-    if s_cheb <= MAX_UPSCALE + 1e-9:
-        sc = s_cheb
-        m, du, dv = centered(p, sc, wl, hl, iou_min)
-        if passes(m):
-            return pre, dict(s=sc, du=du, dv=dv), m, "fixed_and_passed", "等比缩放+锚点平移居中"
+    # 贴合占地：等比缩放到完全落在逻辑占地内并居中，越界必须为 0（相邻有效地面重叠 0）
     s_fit = min(wl / W if W > 1e-9 else 9.0, hl / D if D > 1e-9 else 9.0)
     if s_fit <= MAX_UPSCALE + 1e-9:
         m, du, dv = centered(p, s_fit, wl, hl, iou_min)
         if passes(m) and m["ov"] <= 1e-6:
-            return pre, dict(s=s_fit, du=du, dv=dv), m, "fixed_and_passed", "等比缩放+锚点平移居中"
+            return pre, dict(s=s_fit, du=du, dv=dv), m, "fixed_and_passed", "等比缩放贴合占地+锚点平移居中（零越界）"
     m_fit, _, _ = centered(p, min(s_fit, MAX_UPSCALE), wl, hl, iou_min)
     return pre, dict(s=s_fit, du=0.0, dv=0.0), m_fit, "needs_redraw", ("needs_upscale" if s_fit > MAX_UPSCALE else "aspect_conflict")
 
@@ -257,25 +252,25 @@ O["harbor_hut_o0"] = dict(body=[("u", 2.13, -2.28, 353, 4.36), ("v", 1.62, 2.44,
     excl="u -4.06 roof", body_note="墙体/屋顶 <=3.0°，但外置货架/木箱使接地 4.56x3.44（宽 +14.1%、深 -14.1%）")
 
 FIX = {
-    "stilt_house_o0": ("installed_with_note", "接入（单朝向 4x4；屋顶檐口 -3.9° 待复核、甲板左侧栏杆 +7.6~+11.1° 待下一轮美术修正）"),
-    "r60_wine_bar_o0": ("installed_with_note", "接入 o0（墙体 <=1.3°；檐口 -3.7° 备注）"),
-    "r60_wine_bar_o1": ("installed_with_note", "接入 o1（镜像一致；檐口 +3.7° 备注）"),
-    "r60_ice_cream_o0": ("installed_with_note", "接入 o0（墙体 <=2.1°；檐口 -5.3° 备注）"),
-    "r60_ice_cream_o1": ("installed_with_note", "接入 o1（镜像一致；檐口 +5.3° 备注）"),
+    "stilt_house_o0": ("installed", "单朝向 4x4；墙体 <=2.07°；屋顶檐口 -3.9° 待复核；甲板左侧栏杆 +7.6~+11.1° 待下一轮美术修正"),
+    "r60_wine_bar_o0": ("installed", "o0；墙体 <=1.32°；檐口 -3.7° 备注"),
+    "r60_wine_bar_o1": ("installed", "o1；镜像一致；檐口 +3.7° 备注"),
+    "r60_ice_cream_o0": ("installed", "o0；墙体 <=2.14°；檐口 -5.3~-5.6° 备注"),
+    "r60_ice_cream_o1": ("installed", "o1；镜像一致；檐口 +5.3~+5.4° 备注"),
     "cafe_v2_o0": ("held_roof_skew", "暂缓：屋顶檐口 -10.7°、屋脊 -8.0°（墙体 <=2.2°、占地通过）-> 需美术重绘屋顶方向"),
     "cafe_v2_o1": ("held_roof_skew", "暂缓：镜像后檐口 +10.7°、屋脊 +10.6° -> 需美术重绘屋顶方向"),
-    "clinic_o0": ("installed_with_note", "接入（墙体 <=2.2°；檐口 -6.3° 备注；锚点平移居中）"),
+    "clinic_o0": ("installed", "墙体 <=2.30°；檐口 -6.3° 备注；花坛/围墙取代空白铺装"),
     "flower_shop_v0_o0": ("held_roof_skew", "暂缓：屋顶檐口 -13.5°（3.36 格长）+ 侧檐/棚 +7.3° -> 需美术重绘屋顶"),
     "flower_shop_v0_o1": ("held_roof_skew", "暂缓：镜像后檐口 +13.5° -> 需美术重绘屋顶"),
     "flower_shop_v1_o0": ("held_body_needs_review", "暂缓：左墙脚 +3.82°（待复核）、左侧线 +9.2°（1.91 格）>5°；檐口 -3.0°"),
     "flower_shop_v1_o1": ("held_body_needs_review", "暂缓：镜像一致（+3.82°/+9.2°）"),
     "flower_shop_v2_o0": ("held_variant_fit_conflict", "暂缓：几何通过（墙体 <=1.4°、檐口 -2.4°），宽 +4.8% 需等比 0.988+平移（缩放后宽 +3.5%、深 -1.2%）；v0/v1/v2 共用同一 visual_fit 条目无法单独拟合 -> 需美术按 4.00x4.00 重导出或下轮加按变体拟合"),
     "flower_shop_v2_o1": ("held_variant_fit_conflict", "暂缓：镜像一致（宽 +4.8% 需等比 0.988）"),
-    "r60_fish_stall_o0": ("installed_with_fit", "接入 o0（无铺装 np 图；等比 0.975 + 锚点平移居中；结构线 <=1.7°）"),
-    "r60_fish_stall_o1": ("installed_with_fit", "接入 o1（镜像一致）"),
-    "r60_lemonade_cart_o0": ("installed_with_fit", "接入 o0（无铺装 np 图；等比 0.975 + 锚点平移居中；结构线 <=2.3°）"),
-    "r60_lemonade_cart_o1": ("installed_with_fit", "接入 o1（镜像一致）"),
-    "garden_cabin_o0": ("installed_with_note", "接入（墙体 <=2.1°；檐口 -6.0° 备注）"),
+    "r60_fish_stall_o0": ("held_aspect_conflict_zero_spill", "暂缓（需重绘）：无铺装图接地 2.122x1.978（宽 +6.1%、深 -1.1%）；等比缩到 2x2 占地内 s=0.942 则深 -6.8% 超 5%，均衡缩放 s=0.975 虽 ±5% 内但越界 0.035 格（破坏有效地面零越界/相邻重叠 0）-> 美术将接地宽度收窄到 2.00"),
+    "r60_fish_stall_o1": ("held_aspect_conflict_zero_spill", "暂缓（需重绘）：镜像 1.978x2.122（宽 -1.1%、深 +6.1%）；同上"),
+    "r60_lemonade_cart_o0": ("installed", "o0；无铺装 np 图；结构线 <=2.33°；棚檐 -1.76/-0.97/-0.05° 备注"),
+    "r60_lemonade_cart_o1": ("installed", "o1；镜像一致；棚檐 +1.76/+0.95/+0.05° 备注"),
+    "garden_cabin_o0": ("installed", "墙体 <=2.07°；檐口 -6.0° 备注"),
     "villa_o0": ("rejected_upscale_cap", "不接入：接地 5.95x5.95（宽/深 -25.7%、IoU 0.474），需放大 1.346 超 4/3 上限；原画仅覆盖 6x6 庭院 -> 美术按 8x8 重绘"),
     "courtyard_house_o0": ("rejected_aspect", "不接入：接地 7.64x6.62（宽 -4.5%、深 -17.3%、IoU 0.687），等比无可行区间（宽需 <=1.055、深需 >=1.105）-> 美术加深 1.4 格重绘"),
     "r60_clock_shop_o0": ("rejected_aspect", "不接入：方向全部 <=2.6° 合格，但接地 6.46x3.54（宽 +7.7%、深 -11.6%、IoU 0.824），等比不可行（宽需 0.928、深需 1.13）-> 美术收窄 0.46 格、加深 0.46 格"),
@@ -284,7 +279,7 @@ FIX = {
     "r60_instrument_shop_o1": ("rejected_aspect_and_direction", "不接入：左墙脚 +16.5~+17.5° >5° + 接地（宽 +14.3%、深 -21.4%、IoU 0.661）-> 美术重绘 o1（前墙 -0.67° 正确）"),
     "r60_seafood_restaurant_o0": ("held_pair_orientation", "暂缓（可修）：墙体 <=2.0°、屋脊 +0.42°，接地 7.49x5.90 可用等比 1.017-1.05 + 平移修复；但成对 o1 主体方向 +20° 失败 -> o0/o1 成对保留旧图"),
     "r60_seafood_restaurant_o1": ("rejected_aspect_and_direction", "不接入：左墙脚 +20.0~+22.3°（4.31 格）>5° + 接地 9.75x4.40（宽 +21.9%、深 -26.6%、IoU 0.614）-> 美术重绘 o1"),
-    "coastal_restaurant_o0": ("installed_with_fit", "接入（单朝向；墙体 <=2.7°、屋脊 <=3.2° 合格；按实测接地四边形等比 1.035 + 锚点平移居中：宽 -2.2%、深 +2.2%、越界 0.065 格、IoU 0.917；接地面斜 2.4° 备注）"),
+    "coastal_restaurant_o0": ("installed", "单朝向；墙体 <=2.68°、屋脊 <=3.24° 合格；接地面斜 2.4° 备注"),
     "r59_white_stone_cottage_o0": ("rejected_aspect", "不接入：接地 3.59x6.53（宽 -10.2%、深 +8.8%、IoU 0.830），等比不可行（宽需 >=1.05、深需 <=0.96）；檐口 +4.3~+8.9° -> 美术重绘（宽加 0.41 格、深减 0.53 格）"),
     "r59_white_stone_cottage_o1": ("rejected_aspect", "不接入：镜像 6.53x3.59（宽 +8.8%、深 -10.2%）-> 与 o0 一并重绘"),
     "fish_shop_v0_o0": ("rejected_aspect", "不接入：接地 3.58x6.45（宽 -10.4%、深 +7.5%、IoU 0.845），等比不可行；檐口 +9.5~+10.6° -> 美术重绘（宽加 0.42 格、深减 0.45 格，檐口归零）"),
@@ -333,7 +328,18 @@ def main():
         else:
             fp_status = "fail_" + reason
         code, txt = FIX[s]
+        if code.startswith("installed") and status == "needs_redraw":
+            code = "held_zero_spill_iou_conflict"
+            txt = ("暂缓（约束冲突）：贴合占地零越界 s=%.4f -> 宽 %+.1f%%、深 %+.1f%%、IoU %.3f < %.2f；"
+                   "原均衡 s=1.035 虽 IoU 0.913 但越界 0.065 格（破坏零越界/相邻重叠 0）-> 美术修正接地面四边形；%s") % (
+                       f["s"], post["werr"] * 100, post["derr"] * 100, post["iou"], post["iou_min"], txt)
         installed = code.startswith("installed")
+        if installed and status == "fixed_and_passed":
+            code = "installed_with_fit"
+            txt = "接入（等比 %.4f + 锚点平移居中，零越界：宽 %+.1f%%、深 %+.1f%%）：%s" % (f["s"], post["werr"] * 100, post["derr"] * 100, txt)
+        elif installed:
+            code = "installed_with_note"
+            txt = "接入（恒等）：" + txt
         rec = dict(sprite=s, status_pack=r["status"], resource_id=meta["id"], baselinePath=r["baselinePath"], logical_w=wl, logical_h=hl, cls=cls,
                    view=r["view"], pack_scale=r["scale"], pack_uErrPct=r["uErrPct"], pack_vErrPct=r["vErrPct"],
                    rawW=round(pre["W"], 3), rawD=round(pre["D"], 3), werr_pct=round(pre["werr"] * 100, 1), derr_pct=round(pre["derr"] * 100, 1),
@@ -377,7 +383,9 @@ def main():
     map_rows = []
     for r in fit:
         s = r["sprite"]; meta = info[r["baselinePath"]]; rec = [x for x in rows if x["sprite"] == s][0]
-        oldp = ROOT / r["baselinePath"]
+        oldp = ROOT / "_r1171/old_sprites" / Path(r["baselinePath"]).name
+        if not oldp.exists():
+            oldp = ROOT / r["baselinePath"]
         newp = INP / ("candidate" if r["status"] == "candidate" else "review") / (s + ".png")
         map_rows.append(dict(sprite=s, resource_id=meta["id"], orientation=1 if s.endswith("_o1") else 0,
                              logical="%dx%d" % (meta["w"], meta["h"]), cls=meta["cls"],
@@ -403,7 +411,7 @@ def main():
         e["rawU0" + sfx] = round(pre["u0"], 4); e["rawV0" + sfx] = round(pre["v0"], 4); e["rawU1" + sfx] = round(pre["u1"], 4); e["rawV1" + sfx] = round(pre["v1"], 4)
         e["werr" + sfx] = round(post["werr"], 4); e["derr" + sfx] = round(post["derr"], 4); e["centerErr" + sfx] = round(post["center"], 4)
         e["overflow" + sfx] = round(post["ov"], 4); e["iou" + sfx] = round(post["iou"], 4); e["fixedW" + sfx] = round(post["W"], 3); e["fixedD" + sfx] = round(post["D"], 3)
-        e["groundPoly" + sfx] = [round(v, 4) for p in q for v in p]
+        e["groundPoly" + ("0" if o == 0 else "1")] = [round(v, 4) for p in q for v in p]
         e["iouMin" + sfx] = pre["iou_min"]
     for rid, e in fits.items():
         for k in list(e.keys()):
@@ -414,7 +422,7 @@ def main():
             k1 = k[:-1] + "1" if k[-1].isdigit() else None
             if k == "groundPoly0":
                 k1 = "groundPoly1"
-            elif k in ("scale", "dx", "dy", "rawW", "rawH", "iou", "overflow", "werr", "derr"):
+            elif k in ("scale", "dx", "dy", "rawW", "rawH", "iou", "overflow", "werr", "derr", "centerErr", "fixedW", "fixedD", "iouMin"):
                 k1 = k + "1"
             elif k in ("rawU0", "rawV0", "rawU1", "rawV1"):
                 k1 = k + "1"
