@@ -202,20 +202,19 @@ def wmedian(vals, wts):
     return float(v[np.searchsorted(c, c[-1] * 0.5)])
 
 
-def lsd_angles(path):
+def lsd_segments(path):
+    im = np.array(Image.open(path).convert("RGBA"))
+    a = im[:, :, 3]
     try:
         import cv2
     except Exception:
-        return None
-    im = np.array(Image.open(path).convert("RGBA"))
-    a = im[:, :, 3]
+        return a, None
     rgb = im[:, :, :3].astype(float) * (a[:, :, None] / 255.0) + 255.0 * (1.0 - a[:, :, None] / 255.0)
     gray = cv2.cvtColor(rgb.astype("uint8"), cv2.COLOR_RGB2GRAY)
     lines = cv2.createLineSegmentDetector(cv2.LSD_REFINE_STD).detect(gray)[0]
-    out = {}
-    if lines is None:
-        return out
     segs = []
+    if lines is None:
+        return a, segs
     for l in lines[:, 0]:
         x1, y1, x2, y2 = [float(t) for t in l]
         dx, dy = x2 - x1, y2 - y1
@@ -226,21 +225,83 @@ def lsd_angles(path):
         if not (0 <= my < a.shape[0] and 0 <= mx < a.shape[1] and a[my, mx] >= 128):
             continue
         fam, dev = map_axes(dx, dy)
-        segs.append((L, fam, dev))
+        segs.append((L, fam, dev, mx, my))
+    return a, segs
+
+
+def lsd_angles(path, regions=None):
+    a, segs = lsd_segments(path)
+    out = {}
+    if segs is None:
+        return out
     for fam in ("u", "v"):
         f = [s for s in segs if s[1] == fam and abs(s[2]) <= 10.0]
         if not f:
             out[fam + "_wmed_deg"] = None
             out[fam + "_strong_wmed_deg"] = None
             out[fam + "_strong_max_abs_deg"] = None
+            out[fam + "_strong_n"] = 0
             out[fam + "_n"] = 0
             continue
         strong = [s for s in f if s[0] >= 70.0]
         out[fam + "_wmed_deg"] = round(wmedian([s[2] for s in f], [s[0] for s in f]), 3)
         out[fam + "_strong_wmed_deg"] = round(wmedian([s[2] for s in strong], [s[0] for s in strong]), 3) if strong else None
         out[fam + "_strong_max_abs_deg"] = round(max(abs(s[2]) for s in strong), 3) if strong else None
+        out[fam + "_strong_n"] = len(strong)
         out[fam + "_n"] = len(f)
+    if regions:
+        for part, (ry0, ry1) in regions.items():
+            rows = a[ry0:ry1]
+            ys, xs = np.where(rows >= 128)
+            out[part + "_rows"] = f"{ry0}-{ry1 - 1}"
+            out[part + "_alpha_px"] = int(len(xs))
+            if len(xs):
+                out[part + "_bbox_px"] = f"{xs.min()}-{xs.max()}/{ry0 + ys.min()}-{ry0 + ys.max()}"
+                out[part + "_w_px"] = int(xs.max() - xs.min() + 1)
+                out[part + "_h_px"] = int(ys.max() - ys.min() + 1)
+            else:
+                out[part + "_bbox_px"] = ""
+                out[part + "_w_px"] = 0
+                out[part + "_h_px"] = 0
+            ps = [s for s in segs if ry0 <= s[4] < ry1 and abs(s[2]) <= 10.0]
+            pstrong = [s for s in ps if s[0] >= 70.0]
+            out[part + "_line_n"] = len(ps)
+            out[part + "_strong_n"] = len(pstrong)
+            out[part + "_strong_max_abs_deg"] = round(max(abs(s[2]) for s in pstrong), 3) if pstrong else None
+            out[part + "_strong_wmed_deg"] = round(wmedian([s[2] for s in pstrong], [s[0] for s in pstrong]), 3) if pstrong else None
+            out[part + "_status"] = "ok" if pstrong else "insufficient_evidence"
     return out
+
+
+def part_regions(bbox):
+    x0, x1, y0, y1 = bbox
+    H = max(1, y1 - y0 + 1)
+    return {
+        "eaves": (y0, min(y1 + 1, y0 + max(1, int(round(H * 0.30))))),
+        "wall_foot": (y0 + int(round(H * 0.55)), min(y1 + 1, y0 + int(round(H * 0.80)))),
+        "plinth": (y0 + int(round(H * 0.80)), y1 + 1),
+    }
+
+
+def classify_orientation(base_left_deg, base_right_deg, lsd):
+    u = lsd.get("u_strong_wmed_deg")
+    v = lsd.get("v_strong_wmed_deg")
+    un = lsd.get("u_strong_n", 0) or 0
+    vn = lsd.get("v_strong_n", 0) or 0
+    if u is None or v is None or un < 1 or vn < 1:
+        return "insufficient_evidence", None
+    wall_worst = max(abs(u), abs(v))
+    base_worst = max(abs(base_left_deg), abs(base_right_deg))
+    if wall_worst > 5.0 or base_worst > 5.0:
+        return "misaligned", round(wall_worst, 3)
+    if wall_worst > 3.0 or base_worst > 3.0:
+        return "needs_review", round(wall_worst, 3)
+    return "aligned", round(wall_worst, 3)
+
+
+def accept_record(rec):
+    return (bool(rec.get("post_passes")) and rec.get("fit_status") in ("identity_passed", "fixed_and_passed")
+            and rec.get("orientation") == "aligned")
 
 
 def measure(sprite):
@@ -270,18 +331,13 @@ def measure(sprite):
     s_world, dx_world, dy_world = to_world(fit["s"], fit["du"], fit["dv"])
     left_deg = math.degrees(math.atan2(Lu - Fu, Lv - Fv))
     right_deg = math.degrees(math.atan2(Rv - Fv, Ru - Fu))
-    lsd = lsd_angles(path) or {}
-    strong = [abs(v) for k, v in lsd.items() if k.endswith("_strong_wmed_deg") and v is not None]
-    wall_worst = max(strong) if strong else None
+    am = np.array(Image.open(path).convert("RGBA"))[:, :, 3] >= 128
+    ay, ax = np.where(am)
+    bbox = (int(ax.min()), int(ax.max()), int(ay.min()), int(ay.max())) if len(ax) else (0, 0, 0, 0)
+    regions = part_regions(bbox)
+    lsd = lsd_angles(path, regions) or {}
+    orient, wall_worst = classify_orientation(left_deg, right_deg, lsd)
     base_worst = max(abs(left_deg), abs(right_deg))
-    if wall_worst is None:
-        orient = "insufficient_evidence"
-    elif wall_worst > 5.0 or base_worst > 5.0:
-        orient = "misaligned"
-    elif wall_worst > 3.0 or base_worst > 3.0:
-        orient = "needs_review"
-    else:
-        orient = "aligned"
     rec = {
         "sprite": sprite, "resource_id": rid, "slot": slot, "target_asset": asset,
         "logical_w": wl, "logical_h": hl, "cls": "building_open" if is_open else "building", "iou_min": iou_min,
@@ -318,22 +374,27 @@ def main():
             "post": {k: rec[k] for k in ("post_W", "post_D", "post_werr_pct", "post_derr_pct", "post_center_err",
                                          "post_overflow", "post_iou")},
         }
-        ok = rec["post_passes"] and rec["fit_status"] in ("identity_passed", "fixed_and_passed") and rec["orientation"] != "misaligned"
+        ok = accept_record(rec)
         all_ok = all_ok and ok
         print(f"{sprite:30s} raw {rec['raw_W']:5.2f}x{rec['raw_D']:5.2f} W{rec['werr_pct']:+5.2f}% D{rec['derr_pct']:+5.2f}% "
               f"ctr{rec['center_err']:.3f} ov{rec['max_overflow']:.3f} IoU{rec['iou']:.3f} | "
               f"{rec['fit_status']:16s} s{rec['fit_s']:.4f} post W{rec['post_werr_pct']:+5.2f}% D{rec['post_derr_pct']:+5.2f}% "
               f"ov{rec['post_overflow']:.3f} IoU{rec['post_iou']:.3f} | base L{rec['base_left_deg']:+.2f} R{rec['base_right_deg']:+.2f} "
-              f"wall{rec['wall_worst_deg']} {rec['orientation']} {'PASS' if ok else 'FAIL'}")
+              f"wall{rec['wall_worst_deg']} {rec['orientation']} {'PASS' if ok else 'FAIL'} | "
+              f"eaves {rec.get('eaves_strong_n', 0)}L/{rec.get('eaves_strong_max_abs_deg', '')} "
+              f"wall_foot {rec.get('wall_foot_strong_n', 0)}L/{rec.get('wall_foot_strong_max_abs_deg', '')} "
+              f"plinth {rec.get('plinth_strong_n', 0)}L/{rec.get('plinth_strong_max_abs_deg', '')}")
     cols = list(rows[0].keys())
-    with open(OUT / "R121_art_measurement.csv", "w", newline="", encoding="utf-8-sig") as fh:
+    with open(OUT / "R1211_art_measurement.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
-    json.dump({"schema": "r121-art-measure-1", "staging": str(STAGE.relative_to(ROOT)).replace("\\", "/"),
+    json.dump({"schema": "r121-art-measure-2", "staging": str(STAGE.relative_to(ROOT)).replace("\\", "/"),
                "method": "alpha>=128 lower contour per column; two 0.5-slope side lines RANSAC-free sequential fit; "
-                         "quad -> map cells (anchors 600,1150; cell 70.710678); LSD structure lines |dev|<=10deg, strong L>=70px",
-               "rows": rows, "fits": fits}, open(OUT / "R121_art_measurement.json", "w", encoding="utf-8"),
+                         "quad -> map cells (anchors 600,1150; cell 70.710678); LSD structure lines |dev|<=10deg, strong L>=70px; "
+                         "strict pass requires both u and v strong lines, orientation==aligned (<=3deg), post fit passes; "
+                         "eaves/wall_foot/plinth recorded as separate alpha and LSD bands",
+               "rows": rows, "fits": fits}, open(OUT / "R1211_art_measurement.json", "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print("all_ok", all_ok, "n", len(rows), "out", OUT)
     return 0 if all_ok else 1

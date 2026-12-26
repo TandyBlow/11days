@@ -1,0 +1,16 @@
+[
+ {"do": "click", "x": 640, "y": 490, "wait": 6.5, "snap": "e01_town_day9", "cap": "R12.1.1 真实输入：继续第九日"},
+ {"do": "click", "x": 1245, "y": 90, "wait": 0.6, "snap": "e01b_ready", "cap": "关闭可能的建筑信息面板"},
+ {"do": "click", "x": 79, "y": 114, "wait": 1.5, "snap": "e02_plan_open", "cap": "真实鼠标点击城镇规划入口"},
+ {"do": "click", "x": 490, "y": 678, "wait": 0.7, "snap": "e03_swap_armed", "cap": "点击交换"},
+ {"do": "click", "x": 1057, "y": 182, "wait": 0.8, "snap": "e04_swap_pick1", "cap": "交换第一栋"},
+ {"do": "click", "x": 1084, "y": 195, "wait": 0.8, "snap": "e05_swap_pick2", "cap": "交换第二栋"},
+ {"do": "click", "x": 640, "y": 678, "wait": 0.8, "snap": "e06_undo_swap", "cap": "撤销交换"},
+ {"do": "click", "x": 340, "y": 678, "wait": 0.6, "snap": "e07_multi", "cap": "多选"},
+ {"do": "click", "x": 1057, "y": 182, "wait": 0.6},
+ {"do": "click", "x": 1084, "y": 195, "wait": 0.6, "snap": "e08_multi_sel", "cap": "多选两栋"},
+ {"do": "drag", "x0": 1084, "y0": 195, "x1": 1020, "y1": 250, "wait": 1.0, "snap": "e09_batch_drag", "cap": "真实鼠标批量拖动预览"},
+ {"do": "click", "x": 640, "y": 678, "wait": 0.8, "snap": "e10_undo_drag", "cap": "撤销批量拖动"},
+ {"do": "click", "x": 790, "y": 678, "wait": 0.9, "snap": "e11_cancel", "cap": "取消整套方案"},
+ {"do": "click", "x": 79, "y": 114, "wait": 0.8, "snap": "e12_reenter", "cap": "再次进入规划"}
+]
