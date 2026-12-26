@@ -1,0 +1,15 @@
+﻿building_id,context,status,delta_net_assets,delta_pop
+apartment,配套齐全(诊所+市场),no_slot,,
+apartment,无配套,no_slot,,
+villa,海岸锚点,ok,-1207.56,1132
+villa,内陆锚点,no_slot,,
+stilt_house,海岸锚点,ok,-4181.97,1167
+stilt_house,内陆锚点,no_slot,,
+clinic,高密住宅簇,ok,528.22,570
+clinic,边缘住宅,ok,-878.71,558
+market,农业集中区,no_slot,,
+market,住宅区,no_slot,,
+clock_tower,住宅区,no_slot,,
+clock_tower,农业区,ok,-5141.17,1095
+lookout,商业区,no_slot,,
+lookout,住宅区,no_slot,,

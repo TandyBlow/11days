@@ -1,0 +1,7 @@
+﻿state_id,kind,subject,subject_cost,substitute,substitute_cost,subject_net_assets_delta,substitute_net_assets_delta,diff_subject_minus_sub
+st_bal1101_d4,same_land,stilt_house,330.0,farm,69.0,338.56,696.96,-358.4
+st_bal1101_d4,same_land,clinic,483.0,orchard,248.0,-611.68,-71.24,-540.44
+st_bal1101_d4,same_land,farm,69.0,stilt_house,330.0,-1215.83,338.56,-1554.4
+st_bal1101_d4,same_land,orchard,248.0,clinic,483.0,-551.35,-611.68,60.34
+st_agri1101_d5,same_land,stilt_house,330.0,farm,69.0,-823.51,-89.11,-734.39
+st_agri1101_d5,same_land,farm,69.0,stilt_house,330.0,-733.24,-823.51,90.27
