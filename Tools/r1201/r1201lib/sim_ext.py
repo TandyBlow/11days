@@ -2,6 +2,10 @@
 """R12.0.1 simulation layer: R1201Sim extends R120Sim with district-need / memory / agri reward hooks."""
 import copy
 import math
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "r120"))
 
 from r120lib import baseline, config as r120_config
 from r120lib.features import R120Sim, make_r120_sim
@@ -22,8 +26,15 @@ class R1201Sim(R120Sim):
         self._need_instances = []
         self._agri = {}
         self._memory_events = []
+        self._known_combos = set()
         super().__init__(game_map, data, playthrough=playthrough, flags=flags, params=params,
                          ledger=ledger, init_fountain=init_fountain)
+
+    def _combo_prepass(self):
+        if (self.p.get("m1") or {}).get("rule"):
+            from r1201lib import combos2
+            return combos2.prepass(self)
+        return super()._combo_prepass()
 
     def inventory_cap(self):
         cap = super().inventory_cap()
