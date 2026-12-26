@@ -223,3 +223,6 @@ Tools/r1201/r1201lib/__pycache__/
 Tools/r1201/tests/__pycache__/
 Tools/r1201/cs/bin/
 Tools/r1201/cs/obj/
+# R12.0.1 local logs and full detail CSV (local only)
+_r1201_phase*.log
+Tools/r1201/results/R1201_district_needs_detail.csv

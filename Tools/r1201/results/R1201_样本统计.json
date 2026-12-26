@@ -1,0 +1,82 @@
+{
+ "economy": {
+  "phase0": {
+   "rows": 336,
+   "valid": 336,
+   "note": "B0/B1/B1_r120_orig 各 16 策略×3 种子 + 3 种子基线；见基线复核"
+  },
+  "phase1": {
+   "rows": 1120,
+   "valid": 1120
+  },
+  "phase2": {
+   "rows": 596,
+   "valid": 596
+  },
+  "phase5": {
+   "rows": 108,
+   "valid": 108
+  },
+  "phase4_audit": {
+   "rows": 64,
+   "valid": 64
+  },
+  "phase4_agri": {
+   "rows": 56,
+   "valid": 56
+  },
+  "phase3_partial_continuations": {
+   "rows": 757,
+   "valid": 756,
+   "note": "从中间状态继续到第9日的变体对照，非完整九日新建城镇，单列"
+  },
+  "phase4_extra": {
+   "marginal_rows": 56,
+   "substitution_rows": 6,
+   "orientation_rows": 14
+  },
+  "phase8_main": {
+   "rows": 369,
+   "valid": 369,
+   "invalid": 0
+  },
+  "phase8_search": {
+   "rows": 12000,
+   "valid": 12000,
+   "invalid": 0
+  },
+  "phase8_valid": {
+   "rows": 153,
+   "valid": 153,
+   "invalid": 0
+  },
+  "phase8_holdout": {
+   "rows": 72,
+   "valid": 72,
+   "invalid": 0
+  },
+  "phase9_econ": {
+   "rows": 6600,
+   "valid": 6600,
+   "invalid": 0
+  },
+  "total_full_nine_day_valid": 21474,
+  "total_including_phase3": 22230
+ },
+ "battles": {
+  "phase6": {
+   "rows": 816,
+   "valid": 816
+  },
+  "phase7": {
+   "rows": 1980,
+   "valid": 1980
+  },
+  "phase9": {
+   "rows": 3360,
+   "valid": 3360
+  },
+  "total_valid": 6156
+ },
+ "notes": []
+}
