@@ -20,6 +20,9 @@ FULL = os.path.join(ROOT, "_r120", "full")
 RES = os.path.join(HERE, "results")
 PKG = os.path.join(RES, "pkg")
 SUBDIRS = MR.SUBDIRS
+CODE_COMMIT = "490dba7437560beca800e1c3566f171662681f0d"
+PACKAGE_TS = "20261226_2004"
+PACKAGE_NAME = "R12.0_经营机制模拟实验_" + PACKAGE_TS
 
 
 def jload(p, d=None):
@@ -354,6 +357,7 @@ def main():
         "schema": "r120-recommended-config-1",
         "name": "R12.1 推荐方案 B 精简版（道路服务距离 + 街角组合 + 重点建筑数值修订 + 可控搬迁）",
         "based_on": {"branch": "experiment/r12-economy-lab", "baseline_head": "3ce1d91d239803ee81b5a5ab69abc44ff75118ed",
+                     "code_commit": CODE_COMMIT,
                      "train_seeds": [1101, 1102, 1103], "valid_seeds": [2201, 2202, 2203],
                      "holdout_seeds": [3301, 3302, 3303]},
         "flags": {"m1": True, "m2": "C", "m3": False, "m4": True, "m5": False, "revenue_boost": 0.0},
@@ -529,6 +533,7 @@ PYTHONPATH=Tools/r120 python Tools/r120/build_package.py
 
 ## 环境与数据来源
 
+- Git：分支 `experiment/r12-economy-lab`，基线 `3ce1d91d239803ee81b5a5ab69abc44ff75118ed`，代码提交 `{CODE_COMMIT}`；交付包 `{PACKAGE_NAME}`。
 - Unity 6000.3.31f1；Python 3.12.3 + numpy 1.26.4；dotnet 10.0.401；Windows 11；i7-13700H / 15.64 GiB RAM。
 - 正式数据动态读取：`Assets/Resources/EconomyR3/r2_rec_config.json`、`Assets/Resources/R61/r61_decoration_economy.json`、`Assets/Resources/EconomyR3/real_map_r55.json`（100×130，LAND 5073，广场 344，合法可建 4729，地形哈希 `0ea767c63fd0`）、`Assets/Resources/Day10R7/day10_r7_config.json`。
 - 正式 C# 引擎：`Assets/Scripts/EconomyR3/ER3Engine.cs`；战斗：`Assets/Scripts/Day10R7/Core/DestroySimulation*.cs`，通过 `Tools/r120/cs/BattleProgram.cs` 调用的无渲染 C# 程序与正式 Release Player 各核对一次。
@@ -644,7 +649,7 @@ PYTHONPATH=Tools/r120 python Tools/r120/build_package.py
           f"实测方案 B（含 M3 数据覆盖、不含 apartment 再降）在训练集资金 {mean([r['final_funds'] for r in data['designs'] if r.get('config') == 'design_B']):.0f}（+{b_uplift_train:.1f}%）、验证集 {ho_idx.get(('ho_design_B','valid'),{}).get('funds_mean',0):.0f}（+{b_uplift_val:.1f}%）、留出集 {ho_idx.get(('ho_design_B','holdout'),{}).get('funds_mean',0):.0f}（+{b_uplift_ho:.1f}%），方向一致且无过拟合。")
     q29 = (f"有实验支撑：基线一致性（C# 12/12 + 真实地图 5/5 逐日一致；Python 与 Release Player 两例战斗原始胜负/时长/摧毁/受击次数精确一致）、相对机制排序（M2-C 正、M3 全局规则负、M4 费用/改造收益低、M5 成长大）、范围/费用敏感区间、组合叠加反例、刷钱漏洞、覆盖率上限、非支配选项存在性、操作/性能成本区间。"
           f"仍需真实玩家验证：经营是否有趣、组合是否被理解与发现、道路距离是否形成直觉、改造工具是否好用而非繁琐、6–10 秒决策节奏是否疲劳、手机真机性能（本机 Python 计时不可直接外推）、第十日胜负与经营取舍是否公平、美术/数值可读性；模拟器量化不等于乐趣。")
-    q30 = (f"Git：分支 `experiment/r12-economy-lab`，基线 `3ce1d91d239803ee81b5a5ab69abc44ff75118ed`；提交 SHA 在交付时写入包 `README.md`/`MANIFEST.json` 与最终回复。复现：见 `README.md` 的“复现命令”与 `Tools/r120/README.md`。规模：{st.get('valid_runs', 0)} 次有效完整九日模拟（参数化对照 {sum(v for k, v in st.get('valid_detail', {}).items() if k != 'search_evals')} + 优化器候选评估 {st.get('valid_detail', {}).get('search_evals', 0)}），16 策略 × 3 种子 × 16 消融格，432 次 M3 配对，112 次改造价值对照，16 决策案例，170 次 C# 无渲染战斗 + 2 次 Release Player 对照，18 项单元测试通过。云盘路径：`G:\\我的云端硬盘\\11days-review\\02_开发任务\\R12.0_经营机制模拟实验_YYYYMMDD_HHMM\\`（实际时间戳见最终回复与 MANIFEST）。")
+    q30 = (f"Git：分支 `experiment/r12-economy-lab`，基线 `3ce1d91d239803ee81b5a5ab69abc44ff75118ed`，代码提交 `{CODE_COMMIT}`；复现：见 `README.md` 的“复现命令”与 `Tools/r120/README.md`。规模：{st.get('valid_runs', 0)} 次有效完整九日模拟（参数化对照 {sum(v for k, v in st.get('valid_detail', {}).items() if k != 'search_evals')} + 优化器候选评估 {st.get('valid_detail', {}).get('search_evals', 0)}），16 策略 × 3 种子 × 16 消融格，432 次 M3 配对，112 次改造价值对照，16 决策案例，170 次 C# 无渲染战斗 + 2 次 Release Player 对照，18 项单元测试通过。云盘路径：`G:\\我的云端硬盘\\11days-review\\02_开发任务\\{PACKAGE_NAME}\\`。")
 
     # write conclusions
     concl = f"""# R12.0 实验结论（直接回答 30 问）

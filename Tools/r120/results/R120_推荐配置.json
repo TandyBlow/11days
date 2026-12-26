@@ -4,6 +4,7 @@
  "based_on": {
   "branch": "experiment/r12-economy-lab",
   "baseline_head": "3ce1d91d239803ee81b5a5ab69abc44ff75118ed",
+  "code_commit": "490dba7437560beca800e1c3566f171662681f0d",
   "train_seeds": [
    1101,
    1102,

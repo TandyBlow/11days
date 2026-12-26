@@ -56,6 +56,7 @@ PYTHONPATH=Tools/r120 python Tools/r120/build_package.py
 
 ## 环境与数据来源
 
+- Git：分支 `experiment/r12-economy-lab`，基线 `3ce1d91d239803ee81b5a5ab69abc44ff75118ed`，代码提交 `490dba7437560beca800e1c3566f171662681f0d`；交付包 `R12.0_经营机制模拟实验_20261226_2004`。
 - Unity 6000.3.31f1；Python 3.12.3 + numpy 1.26.4；dotnet 10.0.401；Windows 11；i7-13700H / 15.64 GiB RAM。
 - 正式数据动态读取：`Assets/Resources/EconomyR3/r2_rec_config.json`、`Assets/Resources/R61/r61_decoration_economy.json`、`Assets/Resources/EconomyR3/real_map_r55.json`（100×130，LAND 5073，广场 344，合法可建 4729，地形哈希 `0ea767c63fd0`）、`Assets/Resources/Day10R7/day10_r7_config.json`。
 - 正式 C# 引擎：`Assets/Scripts/EconomyR3/ER3Engine.cs`；战斗：`Assets/Scripts/Day10R7/Core/DestroySimulation*.cs`，通过 `Tools/r120/cs/BattleProgram.cs` 调用的无渲染 C# 程序与正式 Release Player 各核对一次。
