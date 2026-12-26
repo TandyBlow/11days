@@ -1,0 +1,679 @@
+{
+ "schema": "r120-delivery-manifest-1",
+ "package": "R12.0_经营机制模拟实验_20261226_2004",
+ "files": [
+  {
+   "path": "R120_R12.1设计建议.md",
+   "bytes": 7441,
+   "sha256": "d811c11a003733818a47b8dda8524009a82c2f5036dd61bbabfd21bc1167b774"
+  },
+  {
+   "path": "R120_决策案例.csv",
+   "bytes": 32489,
+   "sha256": "a26b387422157b66439db3786a307446a25f4821ca7f71aae96b799c35e23f7c"
+  },
+  {
+   "path": "R120_参数敏感性.csv",
+   "bytes": 4056,
+   "sha256": "0316ab3ae1d51d28c79df3a15db850c8559fabff658616afd51098bf22a7b5a2"
+  },
+  {
+   "path": "R120_实验结论.md",
+   "bytes": 32467,
+   "sha256": "04afd2bf3686daca4d34c69b4c8d44d237a8c415360ee2686585db60926310ea"
+  },
+  {
+   "path": "R120_建筑价值.csv",
+   "bytes": 16083,
+   "sha256": "46135f9023211284fd4e8b5470439defedf7e67f781ea9431444589bb61b6c1b"
+  },
+  {
+   "path": "R120_战斗关联.csv",
+   "bytes": 376426,
+   "sha256": "dcf6448c395141ecfeb6a660c4eff7e4cbb2a52dd5af0b145da21bf6e654fac5"
+  },
+  {
+   "path": "R120_推荐配置.json",
+   "bytes": 2929,
+   "sha256": "ff1e66a2b391effa8d74d8a5f187047491f1b3469eab817cbcf6e1ca53747543"
+  },
+  {
+   "path": "R120_改造价值.csv",
+   "bytes": 12156,
+   "sha256": "c90e9d119291db3bb53ce72eb8de315a06d131c69df401a46a77bf1f8595c703"
+  },
+  {
+   "path": "R120_机制对比.csv",
+   "bytes": 7998,
+   "sha256": "dd2e32758725b8b0874a99948afd4411042017a4b12937e57394ff7933bd0b9e"
+  },
+  {
+   "path": "R120_策略对比.csv",
+   "bytes": 4418,
+   "sha256": "62902e1c356d8320bfb94afc9eebdae5f07ca0442e52a917d1c2b9ca33d529de"
+  },
+  {
+   "path": "R120_逐日经营.csv",
+   "bytes": 75801,
+   "sha256": "16a9716163fbbfa55ccc67c32a0f4acd7fecd6b1b727e1bcadd3b61f9c498e84"
+  },
+  {
+   "path": "README.md",
+   "bytes": 7595,
+   "sha256": "037c2ce68f1d119f704d2f5192dbae1154f2ca1a23ee0b9350c89c44af000efa"
+  },
+  {
+   "path": "00_实验结论与推荐方案/R120_R12.1设计建议.md",
+   "bytes": 7441,
+   "sha256": "d811c11a003733818a47b8dda8524009a82c2f5036dd61bbabfd21bc1167b774"
+  },
+  {
+   "path": "00_实验结论与推荐方案/R120_实验结论.md",
+   "bytes": 32467,
+   "sha256": "04afd2bf3686daca4d34c69b4c8d44d237a8c415360ee2686585db60926310ea"
+  },
+  {
+   "path": "00_实验结论与推荐方案/R120_推荐配置.json",
+   "bytes": 2929,
+   "sha256": "ff1e66a2b391effa8d74d8a5f187047491f1b3469eab817cbcf6e1ca53747543"
+  },
+  {
+   "path": "00_实验结论与推荐方案/README.md",
+   "bytes": 149,
+   "sha256": "319660c14af177239f5a841716f44becfa93b80fe2092013b64ef4c44647375a"
+  },
+  {
+   "path": "00_实验结论与推荐方案/chart_ablation_funds.png",
+   "bytes": 44778,
+   "sha256": "62db56b768a05e74834732ac9f179df19ce983c2950b761cd4bff549c608002b"
+  },
+  {
+   "path": "00_实验结论与推荐方案/chart_decision_pareto.png",
+   "bytes": 58090,
+   "sha256": "a5a68d77da513b61cfebb89253e70098f55c6c001cc718c422c5573b3a1b2ebf"
+  },
+  {
+   "path": "00_实验结论与推荐方案/chart_m2_range.png",
+   "bytes": 87130,
+   "sha256": "57c8fdc195ce2c037d76ddc8272ceb14b8e2d2c87e6cc2383dcdedeb76f262b7"
+  },
+  {
+   "path": "00_实验结论与推荐方案/chart_m4_schemes.png",
+   "bytes": 23007,
+   "sha256": "3406f7ee89f08505cd7cd1c50bf33d910c591ca899a4c87a9c5b7bae1fb5658c"
+  },
+  {
+   "path": "00_实验结论与推荐方案/chart_strategy_funds.png",
+   "bytes": 47110,
+   "sha256": "281d9c8d3cf5e5a30fb552adfe5ea18b6965234060f3781a209500d7f380b0d7"
+  },
+  {
+   "path": "01_正式基线与一致性验证/R120_R1162B方案对照.csv",
+   "bytes": 1018,
+   "sha256": "e2402505780e370732cfefb4b7ab72bafa52ae26a2767eaa638d4236563c45d3"
+  },
+  {
+   "path": "01_正式基线与一致性验证/R120_基线计划复现.csv",
+   "bytes": 3586,
+   "sha256": "a549b0bfb098389fcfff284d19fa54b446490b8c638f1efe9986b2edb0d0011d"
+  },
+  {
+   "path": "01_正式基线与一致性验证/README.md",
+   "bytes": 220,
+   "sha256": "a539623fb443282689c0d25362e9454ade0415b0c05995520c3897135df038c6"
+  },
+  {
+   "path": "01_正式基线与一致性验证/baseline_audit.json",
+   "bytes": 18664,
+   "sha256": "77716344de424125249262fa6e1e91c65ac475d62cc81aaca66e5c634d14664f"
+  },
+  {
+   "path": "01_正式基线与一致性验证/cs_parity12.json",
+   "bytes": 2600,
+   "sha256": "418f58fec3cd367b3d94f9c2b7196ed998d36ced15c02ab7f37a65376f6320fe"
+  },
+  {
+   "path": "01_正式基线与一致性验证/cs_realmap5.json",
+   "bytes": 2924,
+   "sha256": "60544991ee9a319afb9cf0deca686add93035508a8310f265b3520fdf655c41d"
+  },
+  {
+   "path": "01_正式基线与一致性验证/release_player_compare.json",
+   "bytes": 1918,
+   "sha256": "5032ffd60225a9e01586fe93085d994a23ad7af027475dce9e7045bc726090c8"
+  },
+  {
+   "path": "02_建筑组合/R120_M1组合敏感.csv",
+   "bytes": 1705,
+   "sha256": "84ffecf1012cf2a3b124da7225cf54de83675be76720aa428f1fb989f030cd1b"
+  },
+  {
+   "path": "02_建筑组合/R120_组合定义.csv",
+   "bytes": 1803,
+   "sha256": "2b9eb549f10eae1daa7ed1c92447c1e5a7134a984f9aaef754bc11e671acfd86"
+  },
+  {
+   "path": "02_建筑组合/R120_组合案例.csv",
+   "bytes": 7305,
+   "sha256": "f1b06f774cf01580389338169dfc4d30c2775133dd5936247f81a32a922464de"
+  },
+  {
+   "path": "02_建筑组合/README.md",
+   "bytes": 189,
+   "sha256": "9aa155a36e2cafe6f1e806b40c9ea26e4c999619737a3dd3da83f70797b07e6a"
+  },
+  {
+   "path": "02_建筑组合/afternoon_garden_counter.png",
+   "bytes": 29611,
+   "sha256": "f829e20bd6546d4edeb73a1df2add20ba66b0b9a1463fb20667f73532d922ccc"
+  },
+  {
+   "path": "02_建筑组合/afternoon_garden_example.png",
+   "bytes": 27830,
+   "sha256": "a95f031d4cb73a55577ed1779b23d5eb4a95b5707083f08fd16cbdfd17f5df7d"
+  },
+  {
+   "path": "02_建筑组合/combo_cases.json",
+   "bytes": 23869,
+   "sha256": "7f53214ed0fe09b68db8807972c61f7caf33fa3f7618a0cbf2d8157f4ccd211e"
+  },
+  {
+   "path": "02_建筑组合/country_market_counter.png",
+   "bytes": 29339,
+   "sha256": "7f453c43925317e1c06f23aa107808533d800e2ba378659b3b7036580e7535d1"
+  },
+  {
+   "path": "02_建筑组合/country_market_example.png",
+   "bytes": 27769,
+   "sha256": "e3ce89c42d4d897a11e85d71836728fd2b519d55d5f1c2346ed916d8d098ee66"
+  },
+  {
+   "path": "02_建筑组合/cozy_community_counter.png",
+   "bytes": 29601,
+   "sha256": "c46999e671260b32432bf47bbdeac726c6be2ba92ae8d2ee81e370e344c620e1"
+  },
+  {
+   "path": "02_建筑组合/cozy_community_example.png",
+   "bytes": 27870,
+   "sha256": "9a337bf231a7bd786bdbcf096091d6095a17bab6f33c22ea4266ecc6ee804da9"
+  },
+  {
+   "path": "02_建筑组合/music_plaza_counter.png",
+   "bytes": 28817,
+   "sha256": "cba75a67f2774990501b332629caf3d375b03790907febaf3102ca6b7553761f"
+  },
+  {
+   "path": "02_建筑组合/music_plaza_example.png",
+   "bytes": 27304,
+   "sha256": "7d5d7e0ff3737f3c90cdbee8d23d0b2b559c2e89539f0423f3cd86807e0a6372"
+  },
+  {
+   "path": "02_建筑组合/stack_repeat_cluster.png",
+   "bytes": 29152,
+   "sha256": "733a971b94736fb24b6f0df6848468148c208f3ab2796ca2a18a14ee30bb1d87"
+  },
+  {
+   "path": "03_道路服务距离/R120_M2模式对比.csv",
+   "bytes": 494,
+   "sha256": "f2f8b6570b2bb33513b74fbd7eedf3abaa1d106599155b2f05220a01c1b3b40e"
+  },
+  {
+   "path": "03_道路服务距离/R120_M2范围敏感.csv",
+   "bytes": 1573,
+   "sha256": "513227d90e804a0dc029bdb49654538041444b0bdeaf5cf0a6a8d058c5f7474d"
+  },
+  {
+   "path": "03_道路服务距离/R120_M2道路布局.csv",
+   "bytes": 3507,
+   "sha256": "7248613acd12d7d56adbbc400743c4b68c5a137f26d2add60735f097a5034de7"
+  },
+  {
+   "path": "03_道路服务距离/README.md",
+   "bytes": 137,
+   "sha256": "cface4fdc14a66996b4436bed242d88c919858cd07a98d7eeb3e9c083a5f588f"
+  },
+  {
+   "path": "03_道路服务距离/chart_m2_range.png",
+   "bytes": 87130,
+   "sha256": "57c8fdc195ce2c037d76ddc8272ceb14b8e2d2c87e6cc2383dcdedeb76f262b7"
+  },
+  {
+   "path": "03_道路服务距离/m2_update_benchmark.json",
+   "bytes": 819,
+   "sha256": "39640808c189b7a4005bd6938d3c1f082bdd1ef92815b3bba597e94c90effb88"
+  },
+  {
+   "path": "04_建筑差异化/R120_M3数据覆盖.csv",
+   "bytes": 711,
+   "sha256": "e3bcc660f40c9b3288ed3a374bc3947332d9a319098bf8bb97ed384e104a316f"
+  },
+  {
+   "path": "04_建筑差异化/R120_M3方案对比.csv",
+   "bytes": 295,
+   "sha256": "0fef7bf4f4aa7515327b6e38b5c2731736d3f59aad00ba3dd28b533a956fac7b"
+  },
+  {
+   "path": "04_建筑差异化/R120_M3配对汇总.csv",
+   "bytes": 2695,
+   "sha256": "e9070fce5d342e7765681c92499fe486f477f35b32f0efad58fd17d5cf5f371a"
+  },
+  {
+   "path": "04_建筑差异化/R120_建筑价值.csv",
+   "bytes": 16083,
+   "sha256": "46135f9023211284fd4e8b5470439defedf7e67f781ea9431444589bb61b6c1b"
+  },
+  {
+   "path": "04_建筑差异化/README.md",
+   "bytes": 124,
+   "sha256": "3fd955fcdcc86cf081adaa9dddd2854f3f3e6969755eadd783687d7135571959"
+  },
+  {
+   "path": "05_街区改造/R120_M4搬迁费对比.csv",
+   "bytes": 398,
+   "sha256": "3bd5d764e9cbea6e060418c1eeed5a7f0b360c382a2491abffc5055bbf7093c5"
+  },
+  {
+   "path": "05_街区改造/R120_M4改造变体.csv",
+   "bytes": 1860,
+   "sha256": "27ba6af6f52a720a9fb9e5ea076d2322fe78ec12af58e977da3f87ad424eb521"
+  },
+  {
+   "path": "05_街区改造/R120_改造价值.csv",
+   "bytes": 12156,
+   "sha256": "c90e9d119291db3bb53ce72eb8de315a06d131c69df401a46a77bf1f8595c703"
+  },
+  {
+   "path": "05_街区改造/README.md",
+   "bytes": 156,
+   "sha256": "c20460f2e1c1a02f3b86e8a05c4bf3496f334cbde3b08503bed4b7004328dab6"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d2_before.png",
+   "bytes": 28485,
+   "sha256": "00eccaaae3980c84cfd8da77e43be4cf551936a67f6a3da117ce7f8ac0e0436e"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d2_local_replan.png",
+   "bytes": 29313,
+   "sha256": "a08623d8d0bafd0e3d379ac443caab024fb5e533f72aa68cb87cec11c256b0fa"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d2_move1.png",
+   "bytes": 28711,
+   "sha256": "3c6458d820af02518947a044e40deba34b49530d696f687160f4c984cfe0ac5f"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d3_before.png",
+   "bytes": 28656,
+   "sha256": "fe471560f6b54ac75fbb63211c2d35216af5d456286140b14450fe0767769975"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d3_local_replan.png",
+   "bytes": 29568,
+   "sha256": "c3a1295062994efc21b05a1bc07c7d6d0f2a198c94b96c7af420407169cf8f18"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d3_move1.png",
+   "bytes": 29173,
+   "sha256": "d077fb3378cfd23fe6df0585daa1fe37a55920e6df07f5fe1b6c013560f06311"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d4_before.png",
+   "bytes": 28922,
+   "sha256": "a7237b9d72837b325e67d4c40ec1efeea7d79f6080a7c62ea06cf9f347494f12"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d4_local_replan.png",
+   "bytes": 29729,
+   "sha256": "d6f18ca14d62c521805f1f5bbf868da6874f5d7cfd3356d2ea87f9b92f89c739"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d4_move1.png",
+   "bytes": 29153,
+   "sha256": "52db585bf07ef9cebb36584a5322a0c6c4d5ad4236ebc2bffadc390592a72dc1"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d5_before.png",
+   "bytes": 29158,
+   "sha256": "be284269cbdff8d4fbdeb661ca6e31dcd3b20622e45b4906b31422d2c7a395f8"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d5_local_replan.png",
+   "bytes": 29947,
+   "sha256": "678af80a078a755c99987275175c4893083cf9e39f2a71e2163cb7f6c83bbdf5"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d5_move1.png",
+   "bytes": 29375,
+   "sha256": "80cbe38c782e5aa5e89172fb58f9da6a69babf754ce404953391b97dec3994da"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d6_before.png",
+   "bytes": 29316,
+   "sha256": "4e48ad34fef0741e2cbcdd40c2cfe8d511c50178338f38ac178ca95fa9cdfd97"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d6_local_replan.png",
+   "bytes": 30230,
+   "sha256": "3e359e43551c2a1552675856ba4407acb77d15daee39b4fcc5b5a65dfdcc32fa"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d6_move1.png",
+   "bytes": 29804,
+   "sha256": "d95e30068739690777128b7bae81a98db579f2698f98151a05928126f5b6aa9b"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d7_before.png",
+   "bytes": 29482,
+   "sha256": "6575212b234e1d6ba9b687600461a560794d70d5fff211dd756632df564cfdda"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d7_local_replan.png",
+   "bytes": 30244,
+   "sha256": "e9a6fb2b26373de488e5a77f5748cb580bebe0de57b0ede859b22fb5d9fd772d"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d7_move1.png",
+   "bytes": 29682,
+   "sha256": "0dc1565abf658de019682868768aa71a95262a7805b37a76b318ebfc7bb12a80"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d8_before.png",
+   "bytes": 29772,
+   "sha256": "0f385ab84aa6517a57a007ecf479a9e4ed790edfb65938cc2315b5ccd6b8ab56"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d8_local_replan.png",
+   "bytes": 30523,
+   "sha256": "bc7a0888ef86d5073c616cd282a94ec1d9aedf260d2f6233c419af28238802a7"
+  },
+  {
+   "path": "05_街区改造/redev_s1201_d8_move1.png",
+   "bytes": 29926,
+   "sha256": "5bfaefedfdce4bcc14e73924f807cab98c8aabcc9201ed4bd7e3759d42a753de"
+  },
+  {
+   "path": "05_街区改造/redev_value_maps.json",
+   "bytes": 139057,
+   "sha256": "b9e709e75b44af0cd6f4b2da5d4294efc0cada05e9228461fd33364b2e9ace89"
+  },
+  {
+   "path": "06_机制组合与消融/R120_三套方案对比.csv",
+   "bytes": 422,
+   "sha256": "8f28c7469350ee75d8859722a8e004a895b4f518c2a591ec2e399cdae3214d4b"
+  },
+  {
+   "path": "06_机制组合与消融/R120_方案B_C.csv",
+   "bytes": 246,
+   "sha256": "f693e0debd0dcb96b997c4d4235c7506017055a23e6e5a37ad2d6132eea54a24"
+  },
+  {
+   "path": "06_机制组合与消融/R120_机制对比.csv",
+   "bytes": 7998,
+   "sha256": "dd2e32758725b8b0874a99948afd4411042017a4b12937e57394ff7933bd0b9e"
+  },
+  {
+   "path": "06_机制组合与消融/R120_消融16组.csv",
+   "bytes": 2005,
+   "sha256": "c8bf71281d61b2bbb03b5705b2d2ca2a898cdb0f860f496dd186e5f280a63999"
+  },
+  {
+   "path": "06_机制组合与消融/R120_验证集结果.csv",
+   "bytes": 1350,
+   "sha256": "ec57ac12168f28528e466b56b21488490dbba94014a4a65de0e679d9c447b3c0"
+  },
+  {
+   "path": "06_机制组合与消融/README.md",
+   "bytes": 149,
+   "sha256": "72d7fc540f9b4a08bd749871593ad79b4daca5da7e61daab222747e7c95ed376"
+  },
+  {
+   "path": "06_机制组合与消融/chart_ablation_funds.png",
+   "bytes": 44778,
+   "sha256": "62db56b768a05e74834732ac9f179df19ce983c2950b761cd4bff549c608002b"
+  },
+  {
+   "path": "07_建造决策案例/R120_决策案例.csv",
+   "bytes": 32489,
+   "sha256": "a26b387422157b66439db3786a307446a25f4821ca7f71aae96b799c35e23f7c"
+  },
+  {
+   "path": "07_建造决策案例/R120_决策案例摘要.csv",
+   "bytes": 1784,
+   "sha256": "3b238637fde2e030d3a604ad386d94c90bc8d9eb3042fcf378f7a9128c002746"
+  },
+  {
+   "path": "07_建造决策案例/README.md",
+   "bytes": 133,
+   "sha256": "fa3f9447a4fd318118fbc910069cbb0b26891beee45dc5a0aa36fd82a7e62523"
+  },
+  {
+   "path": "07_建造决策案例/case_01_balanced_d2_s1101.json",
+   "bytes": 5477,
+   "sha256": "1e8a1adfb7dc69c41133c33e9dda7b65c81932d023cfd84ef9c96f394f6a490e"
+  },
+  {
+   "path": "07_建造决策案例/case_01_balanced_d2_s1101_before.png",
+   "bytes": 29732,
+   "sha256": "af9d9115ac9eefd2c97c6f5615a05b37d520c4634b375e62959c189c482eec91"
+  },
+  {
+   "path": "07_建造决策案例/case_02_balanced_d4_s1101.json",
+   "bytes": 5925,
+   "sha256": "8f8d30d1a66768c291fe92f04d25019c92243d1a48404ecb4cc6f9793c05d3e3"
+  },
+  {
+   "path": "07_建造决策案例/case_02_balanced_d4_s1101_before.png",
+   "bytes": 30185,
+   "sha256": "96c631fdc13cab20feddabcd57f7fa217406fd4f50ccaa80c0580979f7886381"
+  },
+  {
+   "path": "07_建造决策案例/case_03_balanced_d6_s1101.json",
+   "bytes": 6897,
+   "sha256": "9737d80564f3cb4cfd61af4cf9a61b1606ea463fbf8e5d6a0797b9a92aba5553"
+  },
+  {
+   "path": "07_建造决策案例/case_03_balanced_d6_s1101_before.png",
+   "bytes": 30519,
+   "sha256": "71496088095c66ec81ebca4e82f5ef4157408dc1e7576c3f2c8b65fbe910a4bc"
+  },
+  {
+   "path": "07_建造决策案例/case_04_balanced_d8_s1101.json",
+   "bytes": 4537,
+   "sha256": "d39cbfd463a732d1372c901b51a966de63fd32d46acc392050243f28f59d2ac7"
+  },
+  {
+   "path": "07_建造决策案例/case_04_balanced_d8_s1101_before.png",
+   "bytes": 30995,
+   "sha256": "cecb6c6984257ee64de14505592d63086aa5bd7cdfdde70859d0285c9eed5827"
+  },
+  {
+   "path": "07_建造决策案例/case_05_residence_d3_s1102.json",
+   "bytes": 5636,
+   "sha256": "d811270cf7aaf62e1b74b804bfb28d835649caa94f4da1646fc94f70a11d4a48"
+  },
+  {
+   "path": "07_建造决策案例/case_05_residence_d3_s1102_before.png",
+   "bytes": 30120,
+   "sha256": "52bf201cb61a307f5997a203d7adb1a6bbe2a1c1346c47eb21839a703b1f2d10"
+  },
+  {
+   "path": "07_建造决策案例/case_06_commercial_d5_s1102.json",
+   "bytes": 5556,
+   "sha256": "207890ebfa003231836ad0d03f851e57f7b7454bc9e5cb9d80c1ef56b5403414"
+  },
+  {
+   "path": "07_建造决策案例/case_06_commercial_d5_s1102_before.png",
+   "bytes": 30351,
+   "sha256": "e3bda606d9cd84acc67c3e8cccd25f3dcb507ffa9878ddacebc04e5c1d9ebba6"
+  },
+  {
+   "path": "07_建造决策案例/case_07_commercial_d7_s1103.json",
+   "bytes": 6043,
+   "sha256": "e31ec4766f1d396c79cac139ff4b9ecfc556aa9f9383f83c09c4666bcbc09598"
+  },
+  {
+   "path": "07_建造决策案例/case_07_commercial_d7_s1103_before.png",
+   "bytes": 30887,
+   "sha256": "2012e31c8a5bba6b7f15c765800b79b2100b1a5d6bc3ca681f20ad36d0ec5a10"
+  },
+  {
+   "path": "07_建造决策案例/case_08_agriculture_d7_s1102.json",
+   "bytes": 6199,
+   "sha256": "b2d4adf199abca1f1cc1f06eea9e9467cee376d8179eb039c1a6d58d25163d0b"
+  },
+  {
+   "path": "07_建造决策案例/case_08_agriculture_d7_s1102_before.png",
+   "bytes": 30799,
+   "sha256": "1d70a10412b5334302c3bb8318e64c5f18367dcdf5cf2c62bd56aeb0140a7deb"
+  },
+  {
+   "path": "07_建造决策案例/case_09_compact_d4_s1103.json",
+   "bytes": 5688,
+   "sha256": "5e4a523aa6aeb3ef733f208cb65c9bdd9536b90fe0613cf6660d4adc9928aa28"
+  },
+  {
+   "path": "07_建造决策案例/case_09_compact_d4_s1103_before.png",
+   "bytes": 30207,
+   "sha256": "2299e5b9dbf6156eeedc045b9887ba71cd390286735e6f0d340403593c64696d"
+  },
+  {
+   "path": "07_建造决策案例/case_10_beautify_d6_s1103.json",
+   "bytes": 6700,
+   "sha256": "f93c870d91aa2d0333f8d0bba7f0cc0a943200852de35c13f756d23ac18d4705"
+  },
+  {
+   "path": "07_建造决策案例/case_10_beautify_d6_s1103_before.png",
+   "bytes": 30694,
+   "sha256": "cae86f5999da76905b6bdba101d53feb6d56fb10402a93368b3b6be78087504b"
+  },
+  {
+   "path": "07_建造决策案例/case_11_defense_d5_s1101.json",
+   "bytes": 5763,
+   "sha256": "f201fe81efa9f7edf39d41b7e94b7b3c27377cb99b80db9815524c4cfc1c43fb"
+  },
+  {
+   "path": "07_建造决策案例/case_11_defense_d5_s1101_before.png",
+   "bytes": 30040,
+   "sha256": "9637153b027bdbb349b9509705e9135afece8e22e0f73660347126e94a711929"
+  },
+  {
+   "path": "07_建造决策案例/case_12_district_d6_s1102.json",
+   "bytes": 5793,
+   "sha256": "dcf1e2a144b518bb66cb5062f418247cbbcfa5714173fafcb1dcde886fbe36e2"
+  },
+  {
+   "path": "07_建造决策案例/case_12_district_d6_s1102_before.png",
+   "bytes": 30206,
+   "sha256": "c21aa9f7affdf4608d11b3724628b9f1ce570672226bd9ee9a3e4381193f6df1"
+  },
+  {
+   "path": "07_建造决策案例/case_13_expansion_d5_s1103.json",
+   "bytes": 6426,
+   "sha256": "74691b4a2e516a9fdc64ab077315cd00b83b1c99e3bda8ac783b74af811fe18d"
+  },
+  {
+   "path": "07_建造决策案例/case_13_expansion_d5_s1103_before.png",
+   "bytes": 30533,
+   "sha256": "d3c7917c5d12d327d9a22c7b40fe1b0672149117984b0c5ba604d0e87eec1948"
+  },
+  {
+   "path": "07_建造决策案例/case_14_premium_d7_s1101.json",
+   "bytes": 4956,
+   "sha256": "e03ce092318a7f565a6a7a26d8276d6aa99bde843d35343ac15ef405606e4c83"
+  },
+  {
+   "path": "07_建造决策案例/case_14_premium_d7_s1101_before.png",
+   "bytes": 30453,
+   "sha256": "a8b52d9377f1e6b356902556375bb3b9d714271acd7a8c576d5b927919fa0946"
+  },
+  {
+   "path": "07_建造决策案例/case_15_redevelopment_d7_s1102.json",
+   "bytes": 5928,
+   "sha256": "441f91ad0dd39ce74267d9c33da0e698d94c2a99ea76774cab48cff2f7022058"
+  },
+  {
+   "path": "07_建造决策案例/case_15_redevelopment_d7_s1102_before.png",
+   "bytes": 31087,
+   "sha256": "2506c4a23f458ae8ac2a0a8b1f5ccdda0558e955740ba001ca9de7fc4d0bab60"
+  },
+  {
+   "path": "07_建造决策案例/case_16_combo_d8_s1103.json",
+   "bytes": 7369,
+   "sha256": "d437370c4606a2e85a731d1e004ddd1f9c86c062c9e21449e0f54d6efcfac0a4"
+  },
+  {
+   "path": "07_建造决策案例/case_16_combo_d8_s1103_before.png",
+   "bytes": 30589,
+   "sha256": "18c70fea3348e1f97e0ce8d78e1a8e8598f3f76b78543ba75360b96a7d9c00ef"
+  },
+  {
+   "path": "07_建造决策案例/chart_decision_pareto.png",
+   "bytes": 58090,
+   "sha256": "a5a68d77da513b61cfebb89253e70098f55c6c001cc718c422c5573b3a1b2ebf"
+  },
+  {
+   "path": "07_建造决策案例/decision_cases.json",
+   "bytes": 99924,
+   "sha256": "82a6c67dc750af90c8dde24af2ecb51825f6db6ec80a20a314d3be709da9d604"
+  },
+  {
+   "path": "08_不同策略九日布局/README.md",
+   "bytes": 139,
+   "sha256": "d3e1c8e35eb41fb9e09ff69aa6ecf016cc93ed89570ddeb7725a751de1131fd7"
+  },
+  {
+   "path": "09_第十日战斗关联/R120_战斗关联.csv",
+   "bytes": 376426,
+   "sha256": "dcf6448c395141ecfeb6a660c4eff7e4cbb2a52dd5af0b145da21bf6e654fac5"
+  },
+  {
+   "path": "09_第十日战斗关联/R120_第十日战斗汇总.csv",
+   "bytes": 4627,
+   "sha256": "90f07e72bd4a7a97feded1e7f53007de1357714e626f1b83d1d220663243b4ff"
+  },
+  {
+   "path": "09_第十日战斗关联/README.md",
+   "bytes": 162,
+   "sha256": "5d4a8cf2b64dfb72bab6b132c116ca4abd4ba0a10d15da29053687a1964821c9"
+  },
+  {
+   "path": "09_第十日战斗关联/release_player_compare.json",
+   "bytes": 1918,
+   "sha256": "5032ffd60225a9e01586fe93085d994a23ad7af027475dce9e7045bc726090c8"
+  },
+  {
+   "path": "09_第十日战斗关联/snapshots_manifest.json",
+   "bytes": 28511,
+   "sha256": "4c54afc700fa3fd8e414de097a649cf7b197367ff70340a46d3c9479452509d6"
+  },
+  {
+   "path": "10_R12.1正式设计建议/R120_R12.1设计建议.md",
+   "bytes": 7441,
+   "sha256": "d811c11a003733818a47b8dda8524009a82c2f5036dd61bbabfd21bc1167b774"
+  },
+  {
+   "path": "10_R12.1正式设计建议/R120_三套方案对比.csv",
+   "bytes": 422,
+   "sha256": "8f28c7469350ee75d8859722a8e004a895b4f518c2a591ec2e399cdae3214d4b"
+  },
+  {
+   "path": "10_R12.1正式设计建议/R120_推荐配置.json",
+   "bytes": 2929,
+   "sha256": "ff1e66a2b391effa8d74d8a5f187047491f1b3469eab817cbcf6e1ca53747543"
+  },
+  {
+   "path": "10_R12.1正式设计建议/R120_验证集结果.csv",
+   "bytes": 1350,
+   "sha256": "ec57ac12168f28528e466b56b21488490dbba94014a4a65de0e679d9c447b3c0"
+  },
+  {
+   "path": "10_R12.1正式设计建议/README.md",
+   "bytes": 121,
+   "sha256": "69ed676844b1c2896a8cbc081218c57e5e0761b192e9385de76bf0dc9186f20e"
+  }
+ ],
+ "file_count": 134,
+ "total_bytes": 3348122,
+ "total_mib": 3.19
+}

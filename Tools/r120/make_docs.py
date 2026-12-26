@@ -309,18 +309,42 @@ def main():
 
     # decision summary
     dc = d.get("decision_cases") or []
+
+    def _long_nd(opts, eps=0.02):
+        keys = ["funds", "pop", "consumption", "supply", "land_use", "richness", "day10"]
+        vecs = [[float(o["long"][k]) for k in keys] + [-float(o["long"]["ops"])] for o in opts]
+        scales = []
+        for j in range(len(vecs[0])):
+            vals = [abs(v[j]) for v in vecs]
+            scales.append(max(1e-9, eps * (max(vals) if max(vals) > 1e-6 else 1.0)))
+        nd = []
+        for i in range(len(opts)):
+            dom = False
+            for j in range(len(opts)):
+                if i == j:
+                    continue
+                if all(vecs[j][k] >= vecs[i][k] - scales[k] for k in range(len(vecs[i]))) and any(
+                        vecs[j][k] > vecs[i][k] + scales[k] for k in range(len(vecs[i]))):
+                    dom = True
+                    break
+            if not dom:
+                nd.append(opts[i]["label"])
+        return sorted(nd)
+
     dc_sum = []
+    long_counts = []
     for c in dc:
+        lnd = _long_nd(c.get("options", []))
+        long_counts.append(len(lnd))
         dc_sum.append({"case_id": c["case_id"], "base_strategy": c.get("base_strategy"), "day": c["day"],
                        "t": c["t"], "funds": c["funds"], "pop": c["pop"], "n_buildings": c["n_buildings"],
-                       "n_options": c["n_options"], "n_nondominated": c["n_nondominated"],
-                       "nondominated": "|".join(c["nondominated"]),
-                       "short_nondominated": c.get("n_nondominated_short", c.get("n_nondominated")),
-                       "short_list": "|".join(c.get("nondominated_short", []))})
+                       "n_options": c["n_options"], "short_nondominated_n": c["n_nondominated"],
+                       "short_nondominated": "|".join(c["nondominated"]),
+                       "long_nondominated_n": len(lnd), "long_nondominated": "|".join(lnd)})
     write_csv("R120_决策案例摘要.csv", dc_sum)
     opt_counts = [c["n_options"] for c in dc]
     nd_counts = [c["n_nondominated"] for c in dc]
-    dc_l = [c for c in dc if c.get("n_nondominated_long") is not None]
+    long_avg = sum(long_counts) / len(long_counts) if long_counts else 0.0
 
     # combo cases copy
     cc = jload(os.path.join(M, "combo_cases", "combo_cases.json"), {})
@@ -617,10 +641,11 @@ PYTHONPATH=Tools/r120 python Tools/r120/build_package.py
     q18 = (f"2^4 消融主效应（资金，均值 48 运行/格）：M1 +{effects['m1']['funds_effect']:.0f}（+1.1%）、M2 +{effects['m2']['funds_effect']:.0f}（+8.6%）、M3 {effects['m3']['funds_effect']:.0f}（-24.4%）、M4 {effects['m4']['funds_effect']:.0f}（-0.5%）；两两交互（资金）：M1×M2 {inter['m1_m2']:+.0f}、M1×M3 {inter['m1_m3']:+.0f}、M1×M4 {inter['m1_m4']:+.0f}、M2×M3 {inter['m2_m3']:+.0f}、M2×M4 {inter['m2_m4']:+.0f}、M3×M4 {inter['m3_m4']:+.0f}。"
           f"解释：M2 是唯一稳定正收益；M3-E 的全局需求/客流/环境规则强烈压低收入，但在 M2 开启时减损较小（M2 改变需求分配，部分抵消 M3 的客流门槛），不是“相互促进”而是“惩罚被稀释”；M1×M2 近 0（组合奖励太小且 M1 触发率低）；M4 高费搬迁与操作机会成本轻微负。"
           f"单独 M3 数据覆盖-only 则 +1.0%，与 M3 规则方案方向不同，必须分开决策。")
-    q19 = (f"16 个决策案例（balanced/residence/commercial/agriculture/compact/beautify/defense/district/expansion/premium/redevelopment/combo，Day2–Day8），每例平均 {len(opt_counts) and sum(opt_counts)/len(opt_counts):.1f} 个候选操作（6–10），"
-          f"长期目标（第九日）非支配选项平均 {sum(nd_counts)/len(nd_counts):.1f} 个/例（最少 1、最多 8）：例 case_01 Day2 balanced 8 候选 6 非支配（build_res/shop/road/decor/public/save）；"
-          f"case_03 Day6 9 候选 2 非支配（build_public/build_res）；case_08 agriculture Day7 9 候选 6 非支配；case_16 combo Day8 10 候选 8 非支配。"
-          f"短期（当日）非支配通常更少（很多操作当日只是花钱），说明取舍主要来自长期；排除微小差异后仍有多数案例存在 2+ 个明显不同选择。")
+    q19 = (f"16 个决策案例（balanced/residence/commercial/agriculture/compact/beautify/defense/district/expansion/premium/redevelopment/combo，Day2–Day8），每例平均 {len(opt_counts) and sum(opt_counts)/len(opt_counts):.1f} 个候选操作（6–10）；"
+          f"短期（当日 60 秒后）非支配选项平均 {sum(nd_counts)/len(nd_counts):.1f} 个/例（2–6），长期（第九日）非支配平均 {long_avg:.1f} 个/例（1–8）。"
+          f"例 case_01 Day2 balanced 8 候选：短期 6/长期 5（长期 build_res/shop/agri/public/road）；case_03 Day6 9 候选：短期 2/长期 3（build_shop/public/decor）；"
+          f"case_08 agriculture Day7 9 候选：短期 6/长期 4（build_shop/decor/move_1/save）；case_16 combo Day8 10 候选：短期 2/长期 8（build_shop/agri/public/decor/road/move_1/rebuild_road/save）。"
+          f"排除微小差异后仍有多数案例存在 2+ 个不同选择，取舍来源随天数从“当日资金/供给”转向“长期人口、土地、第十日防御”。")
     q20 = (f"纯廉价重复建造不是压倒性优势：cheap_spam 资金 {sb['cheap_spam']['funds']:.0f}、pop {sb['cheap_spam']['pop']:.0f}、建筑 {mean([r['final_buildings'] for r in data['ablation'] if r['config']==ex.ablation_flags(0)[0] and r['strategy']=='cheap_spam']):.0f} 左右，远低于 balanced {sb['balanced']['funds']:.0f}。"
           f"但 cheap 单位（stall/harbor_hut/farm）在 balanced 等策略中占绝大多数建筑（前十占比 52.7%），所以问题不是“廉价策略霸榜”，而是“所有高效策略都依赖廉价单位做基础供给，高级单位缺少不可替代性”。")
     q21 = (f"已系统检查并无实际刷钱漏洞：道路买拆循环净 0.0；建筑买拆循环净 -249.0（精确 30% 损失）；反复移动无收入增量（income_delta=0）；组合返利 country_market 首领 151.8，搬走后仍 151.8（一次性，不重复）；临时收纳跨 tick 阻止 true、非空阻止 true；"
