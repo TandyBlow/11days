@@ -65,7 +65,11 @@ public class R1171ReworkAcceptanceTests
 
     private static List<Dictionary<string, string>> ReadCsv(string name)
     {
-        string path = Path.Combine(Root, "Tools", "r1171", "out", name);
+        return ReadCsvAt(Path.Combine(Root, "Tools", "r1171", "out", name));
+    }
+
+    private static List<Dictionary<string, string>> ReadCsvAt(string path)
+    {
         Assert.IsTrue(File.Exists(path), "缺少审计文件 " + path);
         string[] lines = File.ReadAllLines(path, Encoding.UTF8);
         var rows = new List<Dictionary<string, string>>();
@@ -314,12 +318,19 @@ public class R1171ReworkAcceptanceTests
         Assert.AreEqual(33, map.Count, "映射表行数");
         var byId = new Dictionary<string, R114VisualFit.Entry>();
         foreach (R114VisualFit.Entry e in R114VisualFit.AllEntries()) byId[e.id] = e;
+        var r121 = new Dictionary<string, string>();
+        string r121Path = Path.Combine(Root, "Tools", "r121", "out", "R121_art_install.csv");
+        Assert.IsTrue(File.Exists(r121Path), "缺少 R12.1 接入清单 " + r121Path);
+        foreach (Dictionary<string, string> x in ReadCsvAt(r121Path))
+            r121[x["target"]] = x["new_sha256"];
         var installedIds = new HashSet<string>();
+        int superseded = 0;
         foreach (Dictionary<string, string> r in map)
         {
             string sp = r["sprite"];
-            string full = Path.Combine(Root, r["old_path"].Replace('/', Path.DirectorySeparatorChar));
-            Assert.IsTrue(File.Exists(full), sp + " 基线文件缺失 " + r["old_path"]);
+            string oldPath = r["old_path"];
+            string full = Path.Combine(Root, oldPath.Replace('/', Path.DirectorySeparatorChar));
+            Assert.IsTrue(File.Exists(full), sp + " 基线文件缺失 " + oldPath);
             string cur = Sha16(full);
             bool inst = r["decision"].StartsWith("installed", StringComparison.Ordinal);
             if (inst)
@@ -327,11 +338,18 @@ public class R1171ReworkAcceptanceTests
                 installedIds.Add(r["resource_id"]);
                 Assert.AreEqual(r["new_sha256"], cur, sp + " 已接入但磁盘不是新稿");
             }
+            else if (r121.ContainsKey(oldPath))
+            {
+                // R12.1 正式重绘稿替换 R11.7.1 暂缓/拒绝候选
+                Assert.AreEqual(r121[oldPath].Substring(0, 16), cur, sp + " 已由 R12.1 新稿替换但磁盘不符");
+                superseded++;
+            }
             else
             {
                 Assert.AreEqual(r["old_sha256"], cur, sp + " 未接入却被替换（误接入）");
             }
         }
+        Assert.GreaterOrEqual(superseded, 20, "R12.1 应替换 R11.7.1 遗留的未接入重绘稿");
         CollectionAssert.AreEquivalent(InstalledIds, installedIds.ToList(), "映射表接入集合");
         foreach (R114VisualFit.Entry e in R114VisualFit.AllEntries())
         {

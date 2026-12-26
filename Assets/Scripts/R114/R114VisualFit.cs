@@ -48,10 +48,12 @@ public class R114VisualFit : MonoBehaviour
         public int schema;
         public string note;
         public Entry[] entries;
+        public Entry[] variants;
     }
 
     private const string ConfigPath = "R115/visual_fit";
     private static Dictionary<string, Entry> byId;
+    private static Dictionary<string, Entry> variantById;
     private static List<Entry> ordered;
     private static bool loaded;
     private static int fitOffCache = -1;
@@ -96,6 +98,7 @@ public class R114VisualFit : MonoBehaviour
     {
         loaded = false;
         byId = null;
+        variantById = null;
         ordered = null;
         fitOffCache = -1;
         InspectorOriginal = false;
@@ -168,6 +171,7 @@ public class R114VisualFit : MonoBehaviour
         if (loaded) return;
         loaded = true;
         byId = new Dictionary<string, Entry>();
+        variantById = new Dictionary<string, Entry>();
         ordered = new List<Entry>();
         TextAsset ta = Resources.Load<TextAsset>(ConfigPath);
         if (ta == null)
@@ -183,24 +187,49 @@ public class R114VisualFit : MonoBehaviour
                 byId[e.id] = e;
                 ordered.Add(e);
             }
+        if (cfg.variants != null)
+            foreach (Entry e in cfg.variants)
+                if (e != null && !string.IsNullOrEmpty(e.id)) variantById[e.id] = e;
     }
 
     public static Entry TryEntry(string name)
     {
+        return TryEntry(name, -1);
+    }
+
+    public static Entry TryEntry(string name, int variant)
+    {
         EnsureLoaded();
-        if (byId == null || string.IsNullOrEmpty(name)) return null;
+        if ((byId == null && variantById == null) || string.IsNullOrEmpty(name)) return null;
         Entry e;
-        if (byId.TryGetValue(name, out e)) return e;
         string id = WatercolorBuildingMap.BaseId(name);
+        string baseKey = id;
+        int v = variant;
+        int sep = baseKey.LastIndexOf("_v", StringComparison.Ordinal);
+        if (sep > 0 && sep + 2 < baseKey.Length)
+        {
+            int parsed;
+            if (int.TryParse(baseKey.Substring(sep + 2), out parsed))
+            {
+                v = parsed;
+                baseKey = baseKey.Substring(0, sep);
+            }
+        }
+        if (baseKey.StartsWith("r56_", StringComparison.Ordinal)) baseKey = baseKey.Substring(4);
+        if (v >= 0 && variantById != null && variantById.TryGetValue(baseKey + "_v" + v, out e)) return e;
+        if (byId == null) return null;
+        if (byId.TryGetValue(name, out e)) return e;
         if (byId.TryGetValue(id, out e)) return e;
         // Day10 Art01 复合 ID：r56_<base>_v<variant>、r53_courtyard_house
         if (id == "r53_courtyard_house" && byId.TryGetValue("courtyard_house", out e)) return e;
         if (id.StartsWith("r56_", StringComparison.Ordinal))
         {
-            int v = id.LastIndexOf("_v", StringComparison.Ordinal);
-            if (v > 4)
+            string stripped = id.Substring(4);
+            if (byId.TryGetValue(stripped, out e)) return e;
+            int vpos = stripped.LastIndexOf("_v", StringComparison.Ordinal);
+            if (vpos > 0)
             {
-                string mid = id.Substring(4, v - 4);
+                string mid = stripped.Substring(0, vpos);
                 if (byId.TryGetValue(mid, out e)) return e;
             }
         }
@@ -216,10 +245,10 @@ public class R114VisualFit : MonoBehaviour
         return Mathf.Abs(s - 1f) < 1e-6f && Mathf.Abs(dx) < 1e-6f && Mathf.Abs(dy) < 1e-6f;
     }
 
-    public static Sprite FitSprite(Sprite src, string name, int orient, float rootScale)
+    public static Sprite FitSprite(Sprite src, string name, int orient, float rootScale, int variant = -1)
     {
         if (src == null || FitDisabled) return src;
-        Entry e = TryEntry(name);
+        Entry e = TryEntry(name, variant);
         if (e == null) return src;
         float s = orient == 1 ? e.scale1 : e.scale;
         float dx = orient == 1 ? e.dx1 : e.dx;
@@ -274,7 +303,9 @@ public class R114VisualFit : MonoBehaviour
         string id;
         int orient;
         if (!TryGetState(data, out id, out orient)) return;
-        Entry e = TryEntry(id);
+        R56Storefront store0 = GetComponent<R56Storefront>();
+        int variant = store0 != null ? store0.Variant : -1;
+        Entry e = TryEntry(id, variant);
         bool identity = FitDisabled || IsIdentity(e, orient);
         if (identity)
         {
@@ -310,7 +341,7 @@ public class R114VisualFit : MonoBehaviour
         }
         Sprite oldFitted = fittedSprite;
         bool ownedOld = appliedNonIdentity && oldFitted != null && oldFitted != rawSprite;
-        Sprite fitted = FitSprite(raw, id, orient, rootScale);
+        Sprite fitted = FitSprite(raw, id, orient, rootScale, variant);
         if (ownedOld && oldFitted != fitted)
         {
             if (Application.isPlaying) Destroy(oldFitted);

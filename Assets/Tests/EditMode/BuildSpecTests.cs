@@ -306,6 +306,12 @@ public class BuildSpecTests
         return states;
     }
 
+    private static R114VisualFit.Entry EntryForState(BuildingData data, int state)
+    {
+        R56Storefront store = data.prefab.GetComponent<R56Storefront>();
+        return store != null ? R114VisualFit.TryEntry(data.name, state >> 1) : R114VisualFit.TryEntry(data.name);
+    }
+
     private static bool IsIdentity(R114VisualFit.Entry e, int orient)
     {
         return Mathf.Abs((orient == 1 ? e.scale1 : e.scale) - 1f) < 1e-5f
@@ -568,13 +574,18 @@ public class BuildSpecTests
             BuildingData data = R114Catalog.DataFor(it);
             Assert.IsNotNull(data, it.id + " BuildingData 缺失");
             Assert.IsNotNull(data.prefab, it.id + " prefab 缺失");
-            R114VisualFit.Entry e = R114VisualFit.TryEntry(data.name);
-            Assert.IsNotNull(e, data.name + " 缺少视觉配置");
+            R114VisualFit.Entry baseEntry = R114VisualFit.TryEntry(data.name);
+            Assert.IsNotNull(baseEntry, data.name + " 缺少视觉配置");
+            R56Storefront storeForState = data.prefab.GetComponent<R56Storefront>();
             List<int> states = StatesFor(it, data);
             Assert.Greater(states.Count, 0, it.id + " 没有可枚举状态");
             expectedStates += states.Count;
             foreach (int state in states)
             {
+                R114VisualFit.Entry e = storeForState != null
+                    ? R114VisualFit.TryEntry(data.name, state >> 1)
+                    : baseEntry;
+                Assert.IsNotNull(e, data.name + " 状态" + state + " 缺少视觉配置");
                 AssertOneState(it, data, e, state, t);
                 t.states++;
             }
@@ -799,15 +810,16 @@ public class BuildSpecTests
         {
             if (it.isTrue) continue;
             BuildingData data = R114Catalog.DataFor(it);
-            R114VisualFit.Entry e = R114VisualFit.TryEntry(data.name);
             List<int> states = StatesFor(it, data);
             if (!states.Contains(1)) continue;
+            R114VisualFit.Entry e0 = EntryForState(data, 0);
             expectedOrient++;
             Vector2Int f0 = R56Storefront.Footprint(data, 0);
             Vector2Int f1 = R56Storefront.Footprint(data, 1);
             bool fpSwapped = f1 != f0 && f1 == new Vector2Int(data.height, data.width);
             if (fpSwapped) expectedSwap++;
             int state1 = states.Find(s => (s & 1) == 1);
+            R114VisualFit.Entry e = EntryForState(data, state1);
             GameObject g0 = null, g1 = null;
             try
             {
@@ -815,11 +827,11 @@ public class BuildSpecTests
                 g1 = Spawn(data, state1);
                 SpriteRenderer sr0 = g0.GetComponent<SpriteRenderer>();
                 SpriteRenderer sr1 = g1.GetComponent<SpriteRenderer>();
-                Assert.AreEqual(f0.x, e.logicalW, it.id + " o0 逻辑宽");
-                Assert.AreEqual(f0.y, e.logicalH, it.id + " o0 逻辑深");
+                Assert.AreEqual(f0.x, e0.logicalW, it.id + " o0 逻辑宽");
+                Assert.AreEqual(f0.y, e0.logicalH, it.id + " o0 逻辑深");
                 Assert.AreEqual(f1.x, e.logicalW1, it.id + " o1 逻辑宽");
                 Assert.AreEqual(f1.y, e.logicalH1, it.id + " o1 逻辑深");
-                List<Vector2> p0 = RenderedPoly(g0, R114VisualFit.GroundPoly(e, 0), sr0.flipX);
+                List<Vector2> p0 = RenderedPoly(g0, R114VisualFit.GroundPoly(e0, 0), sr0.flipX);
                 List<Vector2> p1 = RenderedPoly(g1, R114VisualFit.GroundPoly(e, 1), sr1.flipX);
                 Assert.IsTrue(p0.Count >= 3 && p1.Count >= 3, it.id + " 轮廓顶点不足");
 
@@ -864,9 +876,10 @@ public class BuildSpecTests
         {
             if (it.isTrue) continue;
             BuildingData data = R114Catalog.DataFor(it);
-            R114VisualFit.Entry e = R114VisualFit.TryEntry(data.name);
             List<int> states = StatesFor(it, data);
+            R114VisualFit.Entry e0 = EntryForState(data, 0);
             int state1 = states.Contains(1) ? states.Find(s => (s & 1) == 1) : 0;
+            R114VisualFit.Entry e1 = EntryForState(data, state1);
             expectedMove++;
             if (state1 != 0) expectedRotate++;
             GameObject a = null, b = null;
@@ -874,8 +887,8 @@ public class BuildSpecTests
             {
                 a = Spawn(data, 0);
                 b = SpawnAt(data, 0, grid.GetWorldPosition(17, 23));
-                List<Vector2> pa = RenderedPoly(a, R114VisualFit.GroundPoly(e, 0), a.GetComponent<SpriteRenderer>().flipX);
-                List<Vector2> pb = RenderedPoly(b, R114VisualFit.GroundPoly(e, 0), b.GetComponent<SpriteRenderer>().flipX);
+                List<Vector2> pa = RenderedPoly(a, R114VisualFit.GroundPoly(e0, 0), a.GetComponent<SpriteRenderer>().flipX);
+                List<Vector2> pb = RenderedPoly(b, R114VisualFit.GroundPoly(e0, 0), b.GetComponent<SpriteRenderer>().flipX);
                 Assert.AreEqual(pa.Count, pb.Count, it.id + " 移动后顶点数");
                 for (int i = 0; i < pa.Count; i++)
                 {
@@ -886,19 +899,19 @@ public class BuildSpecTests
 
                 if (state1 != 0)
                 {
-                    List<Vector2> p0 = RenderedPoly(a, R114VisualFit.GroundPoly(e, 0), a.GetComponent<SpriteRenderer>().flipX);
+                    List<Vector2> p0 = RenderedPoly(a, R114VisualFit.GroundPoly(e0, 0), a.GetComponent<SpriteRenderer>().flipX);
                     R56Storefront store = a.GetComponent<R56Storefront>();
                     R55Orientable ori = a.GetComponent<R55Orientable>();
                     R114VisualFit fit = a.GetComponent<R114VisualFit>();
                     if (store != null) store.SetState(state1);
                     if (ori != null) ori.SetState(1);
                     fit.ApplyNow();
-                    List<Vector2> p1 = RenderedPoly(a, R114VisualFit.GroundPoly(e, 1), a.GetComponent<SpriteRenderer>().flipX);
+                    List<Vector2> p1 = RenderedPoly(a, R114VisualFit.GroundPoly(e1, 1), a.GetComponent<SpriteRenderer>().flipX);
                     GameObject fresh = null;
                     try
                     {
                         fresh = Spawn(data, state1);
-                        List<Vector2> pf = RenderedPoly(fresh, R114VisualFit.GroundPoly(e, 1), fresh.GetComponent<SpriteRenderer>().flipX);
+                        List<Vector2> pf = RenderedPoly(fresh, R114VisualFit.GroundPoly(e1, 1), fresh.GetComponent<SpriteRenderer>().flipX);
                         Assert.AreEqual(pf.Count, p1.Count, it.id + " 旋转后顶点数");
                         for (int i = 0; i < pf.Count; i++)
                             Assert.AreEqual(0f, Vector2.Distance(pf[i], p1[i]), 0.002f, it.id + " 旋转后占地与新建不一致");
@@ -907,7 +920,7 @@ public class BuildSpecTests
                     if (store != null) store.SetState(0);
                     if (ori != null) ori.SetState(0);
                     fit.ApplyNow();
-                    List<Vector2> back = RenderedPoly(a, R114VisualFit.GroundPoly(e, 0), a.GetComponent<SpriteRenderer>().flipX);
+                    List<Vector2> back = RenderedPoly(a, R114VisualFit.GroundPoly(e0, 0), a.GetComponent<SpriteRenderer>().flipX);
                     for (int i = 0; i < p0.Count; i++)
                         Assert.AreEqual(0f, Vector2.Distance(p0[i], back[i]), 0.002f, it.id + " 旋转还原后占地不一致");
                     checkedRotate++;
@@ -932,10 +945,10 @@ public class BuildSpecTests
         {
             if (it.isTrue) continue;
             BuildingData data = R114Catalog.DataFor(it);
-            R114VisualFit.Entry e = R114VisualFit.TryEntry(data.name);
             foreach (int state in StatesFor(it, data))
             {
                 expected++;
+                R114VisualFit.Entry e = EntryForState(data, state);
                 int orient = state & 1;
                 GameObject preview = null, placed = null;
                 try
@@ -1012,9 +1025,9 @@ public class BuildSpecTests
         {
             if (it.isTrue) continue;
             BuildingData data = R114Catalog.DataFor(it);
-            R114VisualFit.Entry e = R114VisualFit.TryEntry(data.name);
             foreach (int state in StatesFor(it, data))
             {
+                R114VisualFit.Entry e = EntryForState(data, state);
                 int orient = state & 1;
                 Vector2Int fp = R56Storefront.Footprint(data, state);
                 GameObject go = null;
