@@ -272,8 +272,11 @@ namespace MobileUIR5
             Vector2 entryC2;
             ui.planUi.TryGetButtonCenterSafe("entry", out entryC2);
             ClickSafe("plan-entry-2", entryC2);
-            yield return WaitReal(0.3f);
-            Check("plan reopened", ui.planUi.Active);
+            float reopenT = 0f;
+            while (reopenT < 0.6f && !ui.planUi.BarVisible) { reopenT += Time.unscaledDeltaTime; yield return null; }
+            yield return WaitReal(0.15f);
+            Check("plan reopened", ui.planUi.Active && ui.planUi.BarVisible);
+            ui.planUi.TryGetButtonCenterSafe("swap", out swapC);
             ClickSafe("plan-swap", swapC);
             yield return WaitReal(0.15f);
             PlanTapBuilding(b1, 68); yield return WaitReal(0.12f);
