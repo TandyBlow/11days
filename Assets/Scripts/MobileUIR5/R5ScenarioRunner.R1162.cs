@@ -81,10 +81,26 @@ namespace MobileUIR5
             Material[] mats = Resources.FindObjectsOfTypeAll<Material>();
             AudioClip[] clips = Resources.FindObjectsOfTypeAll<AudioClip>();
             GameObject[] gos = Resources.FindObjectsOfTypeAll<GameObject>();
+            RenderTexture[] rts = Resources.FindObjectsOfTypeAll<RenderTexture>();
+            long rtBytes = 0;
+            foreach (RenderTexture r in rts) if (r != null) rtBytes += (long)r.width * r.height * 4L * Math.Max(1, r.volumeDepth);
             int activeGos = 0;
             foreach (GameObject g in gos) if (g != null && g.activeInHierarchy) activeGos++;
+            R7BattleController bc = R7BattleController.Instance;
+            R7BattleWorld bw = bc != null ? bc.world : null;
+            int art01Tex = 0, art01Sprites = 0, art01Pending = 0;
+            if (bw != null)
+            {
+                var ar = bw.Art01Report();
+                if (ar != null) { art01Sprites = System.Convert.ToInt32(ar["loadedSprites"]); art01Tex = System.Convert.ToInt32(ar["loadedTextures"]); }
+                art01Pending = bw.PrewarmPending;
+            }
             return new Dictionary<string, object>
             {
+                ["tex_mb_est"] = Math.Round(texPx * 4 / 1048576.0, 1),
+                ["rt_count"] = rts.Length, ["rt_mb"] = Math.Round(rtBytes / 1048576.0, 1),
+                ["scene_count"] = SceneManager.sceneCount,
+                ["art01_tex"] = art01Tex, ["art01_sprites"] = art01Sprites, ["art01_pending"] = art01Pending,
                 ["phase"] = phase,
                 ["real_s"] = Math.Round(Time.realtimeSinceStartup, 2),
                 ["frame"] = Time.frameCount,
@@ -550,6 +566,87 @@ namespace MobileUIR5
             {
                 ["schema"] = "r1162-cycles-1", ["rounds"] = rounds, ["samples"] = log,
                 ["real_unchanged_guard"] = "checked by runner",
+            });
+            yield return WaitReal(0.2f);
+        }
+
+        // R11.7.1 全流程切换计时：单一连续秒表，不中途重置；记录内存样本。
+        private IEnumerator RunR1171Perf()
+        {
+            Application.runInBackground = true;
+            FlashbackR6.FlashbackR6Player.BackgroundPauseEnabled = false;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var tp = new List<object>();
+            var mem = new List<object>();
+            System.Action<string, string> mark = (name, extra) =>
+            {
+                tp.Add(new Dictionary<string, object> { ["tp"] = name, ["t_ms"] = Math.Round(sw.Elapsed.TotalMilliseconds, 1), ["extra"] = extra ?? "" });
+                var m = R1162Mem("perf_" + name); m["t_ms"] = Math.Round(sw.Elapsed.TotalMilliseconds, 1); mem.Add(m);
+            };
+            float w0 = Time.unscaledTime;
+            while (SceneManager.GetActiveScene().name != "MainMenu_Waterline" && Time.unscaledTime - w0 < 20f) yield return null;
+            yield return WaitReal(0.5f);
+            mark("T0_menu", SceneManager.GetActiveScene().name);
+            yield return T7ContinueFromMenu();
+            yield return WaitActive(30f);
+            if (cam == null) cam = Camera.main;
+            if (ui != null && ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
+            yield return WaitReal(0.5f);
+            GameManager gm = GameManager.Instance;
+            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            Check("perf management entered", gm != null && r3 != null && r3.engine != null && gm.CurrentState == GameState.Normal, "day=" + (gm != null ? gm.day : -1));
+            if (gm == null || r3 == null || r3.engine == null) yield break;
+            mark("T1_management", "day=" + gm.day + " buildings=" + r3.engine.buildings.Count);
+            int day0 = gm.day;
+            bool t2 = false, t3 = false;
+            Time.timeScale = 1f;
+            float uw0 = Time.unscaledTime;
+            while ((ui == null || !ui.Active) && gm.day < 10 && gm.CurrentState != GameState.Finale && Time.unscaledTime - uw0 < 20f) yield return null;
+            for (int g = 0; g < 8 && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow; g++) { ui.CycleSpeed(); yield return null; }
+            float bw = 0f;
+            R7BattleController c = null;
+            while (bw < 600f && (c = R7BattleController.Instance) == null)
+            {
+                bw += Time.unscaledDeltaTime;
+                yield return null;
+                if (!t2 && gm.day > day0) { t2 = true; mark("T2_day_transition", "day=" + gm.day); }
+                if (!t3 && (gm.day >= 10 || gm.CurrentState == GameState.Finale)) { t3 = true; mark("T3_finale_start", "day=" + gm.day + " state=" + gm.CurrentState); }
+                if (ui != null && ui.dayIntro.Visible && ui.dayIntro.Elapsed > 0.25f) ui.dayIntro.Skip();
+                if (gm.CurrentState == GameState.Finale && ui != null && ui.Active && ui.SpeedIndex != 2 && !ui.PausedNow) { ui.CycleSpeed(); yield return null; }
+            }
+            if (!t2) mark("T2_day_transition", "not_reached");
+            if (!t3) mark("T3_finale_start", "not_reached");
+            Check("perf battle started", c != null, "wait=" + bw.ToString("0.0"));
+            if (c == null) yield break;
+            float iw = 0f;
+            while (iw < 30f && !c.initialized) { iw += Time.unscaledDeltaTime; yield return null; }
+            mark("T4_battle_ready", "initialized=" + c.initialized + " initMs=" + c.initMs.ToString("0.0"));
+            float deadline = Time.unscaledTime + 600f;
+            while (Time.unscaledTime < deadline && !c.finished) yield return null;
+            Check("perf battle finished", c.finished && c.summary != null, "finished=" + c.finished);
+            if (!c.finished) yield break;
+            mark("T5_battle_end", "outcome=" + c.summary.outcome + " real=" + c.battleRealSeconds.ToString("0.0"));
+            var ev = new R7EndingView();
+            yield return R7WaitEnding(c, ev);
+            mark("T6_ending", "title=" + ev.title);
+            yield return WaitReal(0.6f);
+            Button retBtn = ev.retBtn;
+            bool clicked = retBtn != null && F9ClickButton(retBtn, "perf-return");
+            if (!clicked && retBtn != null) { retBtn.onClick.Invoke(); clicked = true; }
+            if (ev.neutral) { Button b = F9FindButtonByText("回到主菜单"); if (b != null) F9ClickButton(b, "perf-return-neutral"); }
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline", 25f);
+            yield return WaitReal(1.2f);
+            mark("T7_menu_return", SceneManager.GetActiveScene().name);
+            yield return T7ContinueFromMenu();
+            yield return WaitActive(30f);
+            yield return WaitReal(0.5f);
+            gm = GameManager.Instance; r3 = EconomyR3Runtime.Instance;
+            mark("T8_restart_management", "day=" + (gm != null ? gm.day : -1) + " state=" + (gm != null ? gm.CurrentState.ToString() : "-"));
+            Check("perf restart management", gm != null && r3 != null && r3.engine != null && gm.CurrentState == GameState.Normal, "state=" + (gm != null ? gm.CurrentState.ToString() : "null"));
+            R6Write("r1171_perf_report.json", new Dictionary<string, object>
+            {
+                ["schema"] = "r1171-perf-1", ["note"] = "single continuous stopwatch from scenario start; no mid-way reset",
+                ["timepoints"] = tp, ["memory"] = mem, ["total_ms"] = Math.Round(sw.Elapsed.TotalMilliseconds, 1),
             });
             yield return WaitReal(0.2f);
         }
