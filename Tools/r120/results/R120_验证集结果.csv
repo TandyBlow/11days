@@ -1,0 +1,16 @@
+﻿config,split,n,funds_mean,income_mean,pop_mean,coverage_mean,combo_mean,moves_mean,strategy_best,strategy_spread
+ho_baseline,valid,48,16972.87,50888.91,678.58,0.5904,0.0,0.88,balanced,32042.75
+ho_baseline,holdout,48,16881.39,50764.27,681.38,0.5922,0.0,0.88,balanced,33646.17
+ho_baseline,all,96,16927.13,50826.59,679.98,0.5913,0.0,0.88,balanced,32844.46
+ho_design_B,valid,48,20500.15,55438.0,677.75,0.59,0.79,0.88,district,44674.07
+ho_design_B,holdout,48,19472.3,55288.75,688.58,0.5974,0.77,0.88,district,41840.93
+ho_design_B,all,96,19986.23,55363.38,683.17,0.5937,0.78,0.88,district,43257.5
+ho_design_C,valid,48,30247.48,68203.89,729.04,0.6105,0.69,0.88,district,56876.62
+ho_design_C,holdout,48,29030.7,67125.96,725.44,0.6082,0.69,0.88,district,65122.33
+ho_design_C,all,96,29639.09,67664.93,727.24,0.6094,0.69,0.88,district,60999.47
+ho_full_ablation,valid,48,17900.18,52101.49,630.75,0.5811,0.65,0.88,district,36741.41
+ho_full_ablation,holdout,48,16868.2,50504.15,622.62,0.5774,0.6,0.88,residence,36867.42
+ho_full_ablation,all,96,17384.19,51302.82,626.69,0.5793,0.62,0.88,residence,36765.73
+ho_design_A,valid,48,19170.48,54429.85,678.9,0.5925,0.0,0.88,residence,39824.72
+ho_design_A,holdout,48,18804.33,53624.05,679.06,0.5928,0.0,0.88,district,39589.48
+ho_design_A,all,96,18987.41,54026.95,678.98,0.5926,0.0,0.88,district,39622.99

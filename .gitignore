@@ -208,3 +208,10 @@ _r117/
 # R11.7.1 local verification workspace
 _r1171/
 Tools/r1171/__pycache__/
+
+# R12.0 local experiment workspace
+_r120/
+Tools/r120/__pycache__/
+Tools/r120/cs/bin/
+Tools/r120/cs/obj/
+Tools/r120/results/pkg/

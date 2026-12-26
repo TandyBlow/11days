@@ -1,0 +1,199 @@
+{
+ "version": "r120-1",
+ "flags": {
+  "m1": false,
+  "m2": "A",
+  "m3": false,
+  "m4": false,
+  "m5": false,
+  "revenue_boost": 0.0
+ },
+ "m1": {
+  "trigger": "C",
+  "adj_gap": 1.0,
+  "b_radius": 8.0,
+  "c_dist": 12,
+  "d_dist": 14,
+  "stack_mode": "independent_cap",
+  "repeat_cap": 3,
+  "diminish_cap": 4,
+  "diminish_curve": [
+   1.0,
+   0.6,
+   0.35,
+   0.15
+  ],
+  "share_cap": 2
+ },
+ "m2": {
+  "range": 20,
+  "halflife": 10.0,
+  "decay": "exp",
+  "service_slots": {
+   "stall": 3,
+   "bakery": 5,
+   "grocery": 8,
+   "fish_shop": 5,
+   "flower_shop": 4,
+   "cafe": 5,
+   "pottery_shop": 3,
+   "coastal_restaurant": 8
+  },
+  "public_radius_mult": 1.0,
+  "coverage_bonus": 0.3,
+  "coverage_items": {
+   "clinic": 0.08,
+   "market": 0.12,
+   "well": 0.05,
+   "clock_tower": 0.06,
+   "lookout": 0.06,
+   "lamp": 0.05,
+   "big_tree": 0.04,
+   "bench": 0.04,
+   "flowerbed": 0.04
+  }
+ },
+ "m3": {
+  "scheme": "E",
+  "demand_mult": {},
+  "traffic": false,
+  "min_traffic": {
+   "bakery": 40,
+   "grocery": 60,
+   "fish_shop": 50,
+   "flower_shop": 40,
+   "cafe": 60,
+   "pottery_shop": 60,
+   "coastal_restaurant": 100
+  },
+  "amenity_penalty": 0.0
+ },
+ "m4": {
+  "move_scheme": "A",
+  "fee_after_quota": 0.05,
+  "free_per_day": 0,
+  "fee_pct": 0.0,
+  "first_free": false,
+  "keep_downtime": true
+ },
+ "m5": {
+  "terrain": false,
+  "growth": false,
+  "growth_mode": "days",
+  "growth_per_day": 0.02,
+  "growth_cap": 0.2,
+  "lose_growth_on_move": false,
+  "terrain_bonus": {
+   "fountain": {
+    "range": 14.0,
+    "bonus": 0.1,
+    "ids": [
+     "stall",
+     "bakery",
+     "grocery",
+     "fish_shop",
+     "flower_shop",
+     "cafe"
+    ]
+   },
+   "intersection": {
+    "range": 4.0,
+    "bonus": 0.08,
+    "ids": [
+     "stall",
+     "grocery",
+     "bakery"
+    ]
+   },
+   "rock": {
+    "range": 6.0,
+    "bonus": 0.1,
+    "ids": [
+     "garden_cabin",
+     "courtyard_house",
+     "orchard",
+     "cafe"
+    ]
+   },
+   "coast": {
+    "range": 6.0,
+    "bonus": 0.08,
+    "ids": [
+     "fishery",
+     "stilt_house",
+     "villa"
+    ]
+   }
+  }
+ },
+ "baseline": {
+  "strategies": [
+   "balanced_c",
+   "residence_c",
+   "commercial_c",
+   "agriculture_c",
+   "compact_c",
+   "beautify_c",
+   "defense",
+   "organic",
+   "expansion",
+   "mixed_city"
+  ],
+  "seeds": [
+   1200,
+   1201,
+   1202
+  ]
+ },
+ "experiment": {
+  "train_seeds": [
+   1101,
+   1102,
+   1103
+  ],
+  "valid_seeds": [
+   2201,
+   2202,
+   2203
+  ],
+  "holdout_seeds": [
+   3301,
+   3302,
+   3303
+  ],
+  "battle_seeds": [
+   20261217,
+   20261218,
+   20261219,
+   20261220,
+   20261221
+  ],
+  "workers": 4,
+  "decision_frequencies_s": [
+   3,
+   6,
+   10,
+   15,
+   20
+  ],
+  "revenue_control_threshold": 0.15,
+  "m2_ranges": [
+   8,
+   12,
+   16,
+   20,
+   24,
+   32,
+   48,
+   "all"
+  ],
+  "coverage_targets": [
+   0.5,
+   0.65,
+   0.75,
+   0.85,
+   0.9
+  ],
+  "min_valid_runs": 10000
+ }
+}

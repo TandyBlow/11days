@@ -1,0 +1,28 @@
+{
+ "schema": "r120-env-1",
+ "timestamp": "2026-12-26",
+ "os": "Windows-11-10.0.26200-SP0",
+ "machine": "AMD64",
+ "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+ "ram_total_gib": 15.64,
+ "python": "3.12.3",
+ "numpy": "1.26.4",
+ "matplotlib": "3.10.7",
+ "dotnet": "10.0.401",
+ "unity_project_version": "m_EditorVersion: 6000.3.31f1\nm_EditorVersionWithRevision: 6000.3.31f1 (52445af23368)",
+ "disk_free_gib": {
+  "D": 80.18,
+  "G": 6.14
+ },
+ "git_head": "3ce1d91d239803ee81b5a5ab69abc44ff75118ed",
+ "git_branch": "experiment/r12-economy-lab",
+ "data_source_files_sha256": {
+  "Assets/Resources/EconomyR3/r2_rec_config.json": "9c088cc817a06862dc0cff7ed9be09dec9c112627e418bd2678f7b76dcfec07b",
+  "Assets/Resources/R61/r61_decoration_economy.json": "a66c2d078c52ccc81a631bc27f4d3a05b55c2e5c250781763990b5e57892155a",
+  "Assets/Scripts/EconomyR3/ER3Engine.cs": "439f302160099e9de8c3776d70ce542e3b8a1ab2731e0f3d52d9baa775802b23",
+  "Assets\\Resources\\EconomyR3\\real_map_r55.json": "cd4fc9029c8c6b4b8824108a7dfb7d1f72b918693b92771964e5b0be1a39fe3b"
+ },
+ "workers": 4,
+ "config": "Tools/r120/config/r120_config.json",
+ "notes": "Formal runtime/data/assets untouched; r120 all-off reproduces R11.7.1 reference Sim."
+}

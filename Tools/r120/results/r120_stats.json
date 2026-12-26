@@ -1,0 +1,7407 @@
+{
+ "base_agg": {
+  "config": "m10_m2A_m30_m40",
+  "n_runs": 48,
+  "funds_mean": 17600.19,
+  "funds_max": 43128.88,
+  "pop_mean": 692.79,
+  "income_mean": 52699.82,
+  "spend_mean": 35899.62,
+  "actions_mean": 177.35,
+  "coverage_mean": 0.59,
+  "combo_mean": 0.0,
+  "richness_mean": 17.12,
+  "evac_mean": 1.0,
+  "moves_mean": 0.88,
+  "move_fee_mean": 0.0,
+  "runtime_mean": 2.056,
+  "strategy_funds_spread": 36745.23,
+  "strategy_best": "balanced",
+  "building_types_used": 61,
+  "top_buildings": "stall:1243,harbor_hut:903,farm:640,big_tree:435,stilt_house:393"
+ },
+ "full_agg": {
+  "config": "m11_m2C_m31_m41",
+  "n_runs": 48,
+  "funds_mean": 17088.77,
+  "funds_max": 48321.28,
+  "pop_mean": 627.19,
+  "income_mean": 51463.96,
+  "spend_mean": 35178.35,
+  "actions_mean": 173.75,
+  "coverage_mean": 0.59,
+  "combo_mean": 0.69,
+  "richness_mean": 16.77,
+  "evac_mean": 1.0,
+  "moves_mean": 0.88,
+  "move_fee_mean": 21.66,
+  "runtime_mean": 4.116,
+  "strategy_funds_spread": 37915.88,
+  "strategy_best": "residence",
+  "building_types_used": 61,
+  "top_buildings": "stall:1121,harbor_hut:992,farm:587,big_tree:452,stilt_house:400"
+ },
+ "ablation": {
+  "m10_m2A_m30_m40": {
+   "config": "m10_m2A_m30_m40",
+   "n_runs": 48,
+   "funds_mean": 17600.19,
+   "funds_max": 43128.88,
+   "pop_mean": 692.79,
+   "income_mean": 52699.82,
+   "spend_mean": 35899.62,
+   "actions_mean": 177.35,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 17.12,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 2.056,
+   "strategy_funds_spread": 36745.23,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1243,harbor_hut:903,farm:640,big_tree:435,stilt_house:393"
+  },
+  "m11_m2A_m30_m40": {
+   "config": "m11_m2A_m30_m40",
+   "n_runs": 48,
+   "funds_mean": 17796.34,
+   "funds_max": 46688.79,
+   "pop_mean": 687.98,
+   "income_mean": 52996.8,
+   "spend_mean": 36000.46,
+   "actions_mean": 177.56,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.48,
+   "richness_mean": 17.17,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 2.139,
+   "strategy_funds_spread": 39463.49,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1246,harbor_hut:899,farm:641,big_tree:437,stilt_house:394"
+  },
+  "m10_m2C_m30_m40": {
+   "config": "m10_m2C_m30_m40",
+   "n_runs": 48,
+   "funds_mean": 19119.33,
+   "funds_max": 49117.06,
+   "pop_mean": 685.23,
+   "income_mean": 54657.79,
+   "spend_mean": 36338.46,
+   "actions_mean": 178.81,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 17.1,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 3.43,
+   "strategy_funds_spread": 45231.15,
+   "strategy_best": "district",
+   "building_types_used": 61,
+   "top_buildings": "stall:1243,harbor_hut:874,farm:607,big_tree:454,stilt_house:418"
+  },
+  "m11_m2C_m30_m40": {
+   "config": "m11_m2C_m30_m40",
+   "n_runs": 48,
+   "funds_mean": 19285.02,
+   "funds_max": 49117.06,
+   "pop_mean": 680.35,
+   "income_mean": 55013.54,
+   "spend_mean": 36528.52,
+   "actions_mean": 178.98,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.65,
+   "richness_mean": 17.21,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 3.631,
+   "strategy_funds_spread": 45267.52,
+   "strategy_best": "district",
+   "building_types_used": 61,
+   "top_buildings": "stall:1233,harbor_hut:874,farm:612,big_tree:454,stilt_house:422"
+  },
+  "m10_m2A_m31_m40": {
+   "config": "m10_m2A_m31_m40",
+   "n_runs": 48,
+   "funds_mean": 13298.76,
+   "funds_max": 35637.46,
+   "pop_mean": 597.42,
+   "income_mean": 45859.31,
+   "spend_mean": 33360.54,
+   "actions_mean": 170.52,
+   "coverage_mean": 0.57,
+   "combo_mean": 0.0,
+   "richness_mean": 16.67,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 1.944,
+   "strategy_funds_spread": 29519.18,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1116,harbor_hut:1035,farm:593,big_tree:450,stilt_house:366"
+  },
+  "m11_m2A_m31_m40": {
+   "config": "m11_m2A_m31_m40",
+   "n_runs": 48,
+   "funds_mean": 13435.8,
+   "funds_max": 35637.46,
+   "pop_mean": 603.38,
+   "income_mean": 46286.51,
+   "spend_mean": 33653.88,
+   "actions_mean": 170.65,
+   "coverage_mean": 0.57,
+   "combo_mean": 0.6,
+   "richness_mean": 16.75,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 2.035,
+   "strategy_funds_spread": 29527.56,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1111,harbor_hut:1031,farm:594,big_tree:441,stilt_house:361"
+  },
+  "m10_m2C_m31_m40": {
+   "config": "m10_m2C_m31_m40",
+   "n_runs": 48,
+   "funds_mean": 17665.02,
+   "funds_max": 48321.28,
+   "pop_mean": 626.75,
+   "income_mean": 51941.37,
+   "spend_mean": 35076.35,
+   "actions_mean": 173.9,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 16.83,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 3.874,
+   "strategy_funds_spread": 37915.88,
+   "strategy_best": "residence",
+   "building_types_used": 61,
+   "top_buildings": "stall:1143,harbor_hut:989,farm:584,big_tree:449,stilt_house:373"
+  },
+  "m11_m2C_m31_m40": {
+   "config": "m11_m2C_m31_m40",
+   "n_runs": 48,
+   "funds_mean": 17261.19,
+   "funds_max": 48321.28,
+   "pop_mean": 627.67,
+   "income_mean": 51537.55,
+   "spend_mean": 35079.52,
+   "actions_mean": 173.75,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.67,
+   "richness_mean": 16.79,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 0.0,
+   "runtime_mean": 4.223,
+   "strategy_funds_spread": 37915.88,
+   "strategy_best": "residence",
+   "building_types_used": 61,
+   "top_buildings": "stall:1124,harbor_hut:992,farm:588,big_tree:452,stilt_house:401"
+  },
+  "m10_m2A_m30_m41": {
+   "config": "m10_m2A_m30_m41",
+   "n_runs": 48,
+   "funds_mean": 17693.66,
+   "funds_max": 43128.88,
+   "pop_mean": 691.85,
+   "income_mean": 52647.9,
+   "spend_mean": 35754.24,
+   "actions_mean": 177.35,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 17.12,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 25.55,
+   "runtime_mean": 2.048,
+   "strategy_funds_spread": 36745.23,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1244,harbor_hut:903,farm:640,big_tree:435,stilt_house:404"
+  },
+  "m11_m2A_m30_m41": {
+   "config": "m11_m2A_m30_m41",
+   "n_runs": 48,
+   "funds_mean": 17888.04,
+   "funds_max": 46688.79,
+   "pop_mean": 686.79,
+   "income_mean": 52959.34,
+   "spend_mean": 35871.3,
+   "actions_mean": 177.56,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.52,
+   "richness_mean": 17.17,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 25.55,
+   "runtime_mean": 2.204,
+   "strategy_funds_spread": 39463.49,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1247,harbor_hut:899,farm:641,big_tree:437,stilt_house:404"
+  },
+  "m10_m2C_m30_m41": {
+   "config": "m10_m2C_m30_m41",
+   "n_runs": 48,
+   "funds_mean": 19042.05,
+   "funds_max": 49117.06,
+   "pop_mean": 683.9,
+   "income_mean": 54629.4,
+   "spend_mean": 36387.35,
+   "actions_mean": 178.81,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 17.15,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 22.22,
+   "runtime_mean": 3.537,
+   "strategy_funds_spread": 45231.15,
+   "strategy_best": "district",
+   "building_types_used": 61,
+   "top_buildings": "stall:1234,harbor_hut:874,farm:606,big_tree:454,stilt_house:432"
+  },
+  "m11_m2C_m30_m41": {
+   "config": "m11_m2C_m30_m41",
+   "n_runs": 48,
+   "funds_mean": 19229.8,
+   "funds_max": 49117.06,
+   "pop_mean": 679.85,
+   "income_mean": 54968.17,
+   "spend_mean": 36538.38,
+   "actions_mean": 178.98,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.65,
+   "richness_mean": 17.23,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 22.58,
+   "runtime_mean": 3.669,
+   "strategy_funds_spread": 45267.52,
+   "strategy_best": "district",
+   "building_types_used": 61,
+   "top_buildings": "stall:1229,harbor_hut:874,farm:611,big_tree:454,stilt_house:435"
+  },
+  "m10_m2A_m31_m41": {
+   "config": "m10_m2A_m31_m41",
+   "n_runs": 48,
+   "funds_mean": 13209.69,
+   "funds_max": 35637.46,
+   "pop_mean": 597.98,
+   "income_mean": 45617.38,
+   "spend_mean": 33207.69,
+   "actions_mean": 170.52,
+   "coverage_mean": 0.57,
+   "combo_mean": 0.0,
+   "richness_mean": 16.67,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 24.73,
+   "runtime_mean": 1.991,
+   "strategy_funds_spread": 29519.18,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1118,harbor_hut:1035,farm:593,big_tree:450,stilt_house:364"
+  },
+  "m11_m2A_m31_m41": {
+   "config": "m11_m2A_m31_m41",
+   "n_runs": 48,
+   "funds_mean": 13363.78,
+   "funds_max": 35637.46,
+   "pop_mean": 603.38,
+   "income_mean": 46060.09,
+   "spend_mean": 33499.46,
+   "actions_mean": 170.65,
+   "coverage_mean": 0.57,
+   "combo_mean": 0.6,
+   "richness_mean": 16.75,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 21.57,
+   "runtime_mean": 2.183,
+   "strategy_funds_spread": 29527.56,
+   "strategy_best": "balanced",
+   "building_types_used": 61,
+   "top_buildings": "stall:1113,harbor_hut:1031,farm:594,big_tree:441,stilt_house:359"
+  },
+  "m10_m2C_m31_m41": {
+   "config": "m10_m2C_m31_m41",
+   "n_runs": 48,
+   "funds_mean": 17540.88,
+   "funds_max": 48321.28,
+   "pop_mean": 627.46,
+   "income_mean": 51811.99,
+   "spend_mean": 35071.1,
+   "actions_mean": 173.9,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.0,
+   "richness_mean": 16.81,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 20.75,
+   "runtime_mean": 3.975,
+   "strategy_funds_spread": 37915.88,
+   "strategy_best": "residence",
+   "building_types_used": 61,
+   "top_buildings": "stall:1142,harbor_hut:989,farm:583,big_tree:449,stilt_house:373"
+  },
+  "m11_m2C_m31_m41": {
+   "config": "m11_m2C_m31_m41",
+   "n_runs": 48,
+   "funds_mean": 17088.77,
+   "funds_max": 48321.28,
+   "pop_mean": 627.19,
+   "income_mean": 51463.96,
+   "spend_mean": 35178.35,
+   "actions_mean": 173.75,
+   "coverage_mean": 0.59,
+   "combo_mean": 0.69,
+   "richness_mean": 16.77,
+   "evac_mean": 1.0,
+   "moves_mean": 0.88,
+   "move_fee_mean": 21.66,
+   "runtime_mean": 4.116,
+   "strategy_funds_spread": 37915.88,
+   "strategy_best": "residence",
+   "building_types_used": 61,
+   "top_buildings": "stall:1121,harbor_hut:992,farm:587,big_tree:452,stilt_house:400"
+  }
+ },
+ "paired_rows": 432,
+ "decision_cases": 16,
+ "decision_summary": [
+  {
+   "case_id": "case_01_balanced_d2_s1101",
+   "day": 2,
+   "n_options": 8,
+   "n_nondominated": 6,
+   "nondominated": [
+    "build_decor",
+    "build_public",
+    "build_res",
+    "build_road",
+    "build_shop",
+    "save"
+   ]
+  },
+  {
+   "case_id": "case_02_balanced_d4_s1101",
+   "day": 4,
+   "n_options": 8,
+   "n_nondominated": 3,
+   "nondominated": [
+    "build_decor",
+    "build_public",
+    "build_res"
+   ]
+  },
+  {
+   "case_id": "case_03_balanced_d6_s1101",
+   "day": 6,
+   "n_options": 9,
+   "n_nondominated": 2,
+   "nondominated": [
+    "build_public",
+    "build_res"
+   ]
+  },
+  {
+   "case_id": "case_04_balanced_d8_s1101",
+   "day": 8,
+   "n_options": 6,
+   "n_nondominated": 2,
+   "nondominated": [
+    "build_decor",
+    "build_public"
+   ]
+  },
+  {
+   "case_id": "case_05_residence_d3_s1102",
+   "day": 3,
+   "n_options": 8,
+   "n_nondominated": 3,
+   "nondominated": [
+    "build_decor",
+    "build_res",
+    "build_shop"
+   ]
+  },
+  {
+   "case_id": "case_06_commercial_d5_s1102",
+   "day": 5,
+   "n_options": 8,
+   "n_nondominated": 5,
+   "nondominated": [
+    "build_decor",
+    "build_public",
+    "build_res",
+    "build_road",
+    "build_shop"
+   ]
+  },
+  {
+   "case_id": "case_07_commercial_d7_s1103",
+   "day": 7,
+   "n_options": 8,
+   "n_nondominated": 2,
+   "nondominated": [
+    "build_decor",
+    "build_public"
+   ]
+  },
+  {
+   "case_id": "case_08_agriculture_d7_s1102",
+   "day": 7,
+   "n_options": 9,
+   "n_nondominated": 6,
+   "nondominated": [
+    "build_agri",
+    "build_decor",
+    "build_road",
+    "build_shop",
+    "rebuild_road",
+    "save"
+   ]
+  },
+  {
+   "case_id": "case_09_compact_d4_s1103",
+   "day": 4,
+   "n_options": 8,
+   "n_nondominated": 4,
+   "nondominated": [
+    "build_agri",
+    "build_decor",
+    "build_res",
+    "move_1"
+   ]
+  },
+  {
+   "case_id": "case_10_beautify_d6_s1103",
+   "day": 6,
+   "n_options": 9,
+   "n_nondominated": 4,
+   "nondominated": [
+    "build_agri",
+    "build_decor",
+    "build_res",
+    "redevelop"
+   ]
+  },
+  {
+   "case_id": "case_11_defense_d5_s1101",
+   "day": 5,
+   "n_options": 8,
+   "n_nondominated": 3,
+   "nondominated": [
+    "build_decor",
+    "build_public",
+    "move_1"
+   ]
+  },
+  {
+   "case_id": "case_12_district_d6_s1102",
+   "day": 6,
+   "n_options": 8,
+   "n_nondominated": 5,
+   "nondominated": [
+    "build_decor",
+    "build_public",
+    "build_road",
+    "move_1",
+    "save"
+   ]
+  },
+  {
+   "case_id": "case_13_expansion_d5_s1103",
+   "day": 5,
+   "n_options": 9,
+   "n_nondominated": 2,
+   "nondominated": [
+    "build_decor",
+    "rebuild_road"
+   ]
+  },
+  {
+   "case_id": "case_14_premium_d7_s1101",
+   "day": 7,
+   "n_options": 7,
+   "n_nondominated": 4,
+   "nondominated": [
+    "build_agri",
+    "build_decor",
+    "build_public",
+    "move_1"
+   ]
+  },
+  {
+   "case_id": "case_15_redevelopment_d7_s1102",
+   "day": 7,
+   "n_options": 8,
+   "n_nondominated": 5,
+   "nondominated": [
+    "build_agri",
+    "build_decor",
+    "build_public",
+    "build_res",
+    "build_shop"
+   ]
+  },
+  {
+   "case_id": "case_16_combo_d8_s1103",
+   "day": 8,
+   "n_options": 10,
+   "n_nondominated": 2,
+   "nondominated": [
+    "build_agri",
+    "build_res"
+   ]
+  }
+ ],
+ "redev_scheme": [
+  {
+   "scheme": "A",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 21914.01,
+   "final_pop": 926,
+   "total_income": 66377.01,
+   "total_spend": 45263.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "A",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "A",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 31208.15,
+   "final_pop": 960,
+   "total_income": 79396.15,
+   "total_spend": 48988.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "A",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "B",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 27639.01,
+   "final_pop": 1004,
+   "total_income": 73412.01,
+   "total_spend": 46573.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 1,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 12,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "B",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "B",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 31226.3,
+   "final_pop": 960,
+   "total_income": 79414.3,
+   "total_spend": 48988.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "B",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "C",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 26217.4,
+   "final_pop": 954,
+   "total_income": 71889.35,
+   "total_spend": 46471.95,
+   "move_count": 14,
+   "move_fee": 361.95,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 12,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "C",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "C",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 25722.99,
+   "final_pop": 896,
+   "total_income": 72352.24,
+   "total_spend": 47429.25,
+   "move_count": 14,
+   "move_fee": 411.25,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 10,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "C",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "D",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 21914.01,
+   "final_pop": 926,
+   "total_income": 66377.01,
+   "total_spend": 45263.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "D",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "D",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 31208.15,
+   "final_pop": 960,
+   "total_income": 79396.15,
+   "total_spend": 48988.0,
+   "move_count": 14,
+   "move_fee": 0.0,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "D",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "E",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 25000.43,
+   "final_pop": 930,
+   "total_income": 70793.38,
+   "total_spend": 46592.95,
+   "move_count": 14,
+   "move_fee": 451.95,
+   "repeat_moves": 1,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 12,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "E",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "E",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 31290.49,
+   "final_pop": 972,
+   "total_income": 79362.09,
+   "total_spend": 48871.6,
+   "move_count": 14,
+   "move_fee": 676.6,
+   "repeat_moves": 1,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 10,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "E",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "F",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 29769.84,
+   "final_pop": 1062,
+   "total_income": 77885.24,
+   "total_spend": 48915.4,
+   "move_count": 14,
+   "move_fee": 1203.4,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 10,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "F",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "F",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 32281.89,
+   "final_pop": 952,
+   "total_income": 76734.19,
+   "total_spend": 45252.3,
+   "move_count": 14,
+   "move_fee": 763.3,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 9,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "F",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "G",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 25255.66,
+   "final_pop": 1021,
+   "total_income": 73725.66,
+   "total_spend": 49270.0,
+   "move_count": 14,
+   "move_fee": 2357.0,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 10,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "G",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "G",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 17944.44,
+   "final_pop": 900,
+   "total_income": 65566.04,
+   "total_spend": 48421.6,
+   "move_count": 14,
+   "move_fee": 1846.6,
+   "repeat_moves": 2,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 12,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "G",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  },
+  {
+   "scheme": "H",
+   "strategy": "redevelopment",
+   "seed": 1201,
+   "final_funds": 16577.84,
+   "final_pop": 980,
+   "total_income": 65693.84,
+   "total_spend": 49916.0,
+   "move_count": 14,
+   "move_fee": 977.0,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 11,
+   "ops": 195,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "H",
+    "strategy": "redevelopment",
+    "seed": 1201
+   }
+  },
+  {
+   "scheme": "H",
+   "strategy": "redevelopment",
+   "seed": 1202,
+   "final_funds": 27572.6,
+   "final_pop": 980,
+   "total_income": 76339.9,
+   "total_spend": 49567.3,
+   "move_count": 14,
+   "move_fee": 1230.3,
+   "repeat_moves": 3,
+   "first_need_day": 5,
+   "move_days": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "buildings_touched": 9,
+   "ops": 196,
+   "fails": 0,
+   "redev_ops": 14,
+   "kind": "redev_scheme",
+   "phase": "redev_scheme",
+   "valid": true,
+   "_job": {
+    "kind": "redev_scheme",
+    "phase": "redev_scheme",
+    "scheme": "H",
+    "strategy": "redevelopment",
+    "seed": 1202
+   }
+  }
+ ],
+ "redev_variant_rows": 64,
+ "redev_value_rows": 112,
+ "battle_rows": 170,
+ "sensitivity_rows": 58,
+ "search": [
+  {
+   "method": "beam_search",
+   "config": "baseline",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 10693.96,
+   "best_funds": 10693.96,
+   "best_pop": 106,
+   "best_income": 13565.96,
+   "best_spend": 3672.0,
+   "best_buildings": 53,
+   "seq_len": 19
+  },
+  {
+   "method": "beam_search",
+   "config": "baseline",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 12102.15,
+   "best_funds": 12102.15,
+   "best_pop": 94,
+   "best_income": 14293.15,
+   "best_spend": 2991.0,
+   "best_buildings": 51,
+   "seq_len": 17
+  },
+  {
+   "method": "beam_search",
+   "config": "baseline",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 10603.61,
+   "best_funds": 10603.61,
+   "best_pop": 70,
+   "best_income": 12834.62,
+   "best_spend": 3031.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "beam_search",
+   "config": "m1",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 10693.96,
+   "best_funds": 10693.96,
+   "best_pop": 106,
+   "best_income": 13565.96,
+   "best_spend": 3672.0,
+   "best_buildings": 53,
+   "seq_len": 19
+  },
+  {
+   "method": "beam_search",
+   "config": "m1",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 12102.15,
+   "best_funds": 12102.15,
+   "best_pop": 94,
+   "best_income": 14293.15,
+   "best_spend": 2991.0,
+   "best_buildings": 51,
+   "seq_len": 17
+  },
+  {
+   "method": "beam_search",
+   "config": "m1",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3877.48,
+   "best_funds": 3877.48,
+   "best_pop": 24,
+   "best_income": 3992.48,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 10603.61,
+   "best_funds": 10603.61,
+   "best_pop": 70,
+   "best_income": 12834.62,
+   "best_spend": 3031.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "beam_search",
+   "config": "m2C",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m2C",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 11300.73,
+   "best_funds": 11300.73,
+   "best_pop": 96,
+   "best_income": 15108.73,
+   "best_spend": 4608.0,
+   "best_buildings": 56,
+   "seq_len": 22
+  },
+  {
+   "method": "beam_search",
+   "config": "m2C",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m2C",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 8730.68,
+   "best_funds": 8730.68,
+   "best_pop": 104,
+   "best_income": 11712.68,
+   "best_spend": 3782.0,
+   "best_buildings": 52,
+   "seq_len": 18
+  },
+  {
+   "method": "beam_search",
+   "config": "m2C",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m2C",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 9935.43,
+   "best_funds": 9935.43,
+   "best_pop": 102,
+   "best_income": 12658.43,
+   "best_spend": 3523.0,
+   "best_buildings": 74,
+   "seq_len": 40
+  },
+  {
+   "method": "beam_search",
+   "config": "m1_m2C",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m1_m2C",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 11300.73,
+   "best_funds": 11300.73,
+   "best_pop": 96,
+   "best_income": 15108.73,
+   "best_spend": 4608.0,
+   "best_buildings": 56,
+   "seq_len": 22
+  },
+  {
+   "method": "beam_search",
+   "config": "m1_m2C",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m1_m2C",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 8730.68,
+   "best_funds": 8730.68,
+   "best_pop": 104,
+   "best_income": 11712.68,
+   "best_spend": 3782.0,
+   "best_buildings": 52,
+   "seq_len": 18
+  },
+  {
+   "method": "beam_search",
+   "config": "m1_m2C",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3473.45,
+   "best_funds": 3473.45,
+   "best_pop": 24,
+   "best_income": 3519.45,
+   "best_spend": 846.0,
+   "best_buildings": 42,
+   "seq_len": 8
+  },
+  {
+   "method": "local_search",
+   "config": "m1_m2C",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 11285.82,
+   "best_funds": 11285.82,
+   "best_pop": 112,
+   "best_income": 14700.82,
+   "best_spend": 4215.0,
+   "best_buildings": 69,
+   "seq_len": 35
+  },
+  {
+   "method": "beam_search",
+   "config": "full",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3407.35,
+   "best_funds": 3407.35,
+   "best_pop": 24,
+   "best_income": 3522.35,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 10877.47,
+   "best_funds": 10877.47,
+   "best_pop": 129,
+   "best_income": 15112.47,
+   "best_spend": 5035.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "beam_search",
+   "config": "full",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3407.35,
+   "best_funds": 3407.35,
+   "best_pop": 24,
+   "best_income": 3522.35,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 10386.62,
+   "best_funds": 10386.62,
+   "best_pop": 150,
+   "best_income": 13266.62,
+   "best_spend": 3680.0,
+   "best_buildings": 55,
+   "seq_len": 21
+  },
+  {
+   "method": "beam_search",
+   "config": "full",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3407.35,
+   "best_funds": 3407.35,
+   "best_pop": 24,
+   "best_income": 3522.35,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 9745.36,
+   "best_funds": 9745.36,
+   "best_pop": 98,
+   "best_income": 12234.36,
+   "best_spend": 3289.0,
+   "best_buildings": 54,
+   "seq_len": 20
+  },
+  {
+   "method": "beam_search",
+   "config": "m3E",
+   "seed": 1101,
+   "evals": 316,
+   "best_score": 3447.98,
+   "best_funds": 3447.98,
+   "best_pop": 24,
+   "best_income": 3562.98,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m3E",
+   "seed": 1101,
+   "evals": 151,
+   "best_score": 6236.61,
+   "best_funds": 6236.61,
+   "best_pop": 50,
+   "best_income": 8080.61,
+   "best_spend": 2644.0,
+   "best_buildings": 44,
+   "seq_len": 10
+  },
+  {
+   "method": "beam_search",
+   "config": "m3E",
+   "seed": 1102,
+   "evals": 316,
+   "best_score": 3447.98,
+   "best_funds": 3447.98,
+   "best_pop": 24,
+   "best_income": 3562.98,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m3E",
+   "seed": 1102,
+   "evals": 151,
+   "best_score": 9426.73,
+   "best_funds": 9426.73,
+   "best_pop": 148,
+   "best_income": 13323.73,
+   "best_spend": 4697.0,
+   "best_buildings": 57,
+   "seq_len": 23
+  },
+  {
+   "method": "beam_search",
+   "config": "m3E",
+   "seed": 1103,
+   "evals": 316,
+   "best_score": 3447.98,
+   "best_funds": 3447.98,
+   "best_pop": 24,
+   "best_income": 3562.98,
+   "best_spend": 915.0,
+   "best_buildings": 43,
+   "seq_len": 9
+  },
+  {
+   "method": "local_search",
+   "config": "m3E",
+   "seed": 1103,
+   "evals": 151,
+   "best_score": 10065.33,
+   "best_funds": 10065.33,
+   "best_pop": 114,
+   "best_income": 13148.33,
+   "best_spend": 3883.0,
+   "best_buildings": 53,
+   "seq_len": 19
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1101,
+   "evals": 201,
+   "best_score": 11873.5,
+   "best_funds": 11873.5,
+   "best_pop": 116,
+   "best_income": 15994.51,
+   "best_spend": 4921.0,
+   "best_buildings": 59,
+   "seq_len": 25
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1102,
+   "evals": 201,
+   "best_score": 13527.62,
+   "best_funds": 13527.62,
+   "best_pop": 96,
+   "best_income": 15790.62,
+   "best_spend": 3063.0,
+   "best_buildings": 53,
+   "seq_len": 19
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1103,
+   "evals": 201,
+   "best_score": 10603.61,
+   "best_funds": 10603.61,
+   "best_pop": 70,
+   "best_income": 12834.62,
+   "best_spend": 3031.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1101,
+   "evals": 201,
+   "best_score": 10216.97,
+   "best_funds": 10216.97,
+   "best_pop": 94,
+   "best_income": 12128.97,
+   "best_spend": 2712.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1102,
+   "evals": 201,
+   "best_score": 11751.66,
+   "best_funds": 11751.66,
+   "best_pop": 100,
+   "best_income": 14023.66,
+   "best_spend": 3072.0,
+   "best_buildings": 60,
+   "seq_len": 26
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1103,
+   "evals": 201,
+   "best_score": 8385.11,
+   "best_funds": 8385.11,
+   "best_pop": 94,
+   "best_income": 10279.11,
+   "best_spend": 2694.0,
+   "best_buildings": 55,
+   "seq_len": 21
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1101,
+   "evals": 111,
+   "best_score": 10323.92,
+   "best_funds": 10323.92,
+   "best_pop": 128,
+   "best_income": 13464.92,
+   "best_spend": 3941.0,
+   "best_buildings": 59,
+   "seq_len": 25
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1102,
+   "evals": 111,
+   "best_score": 12129.96,
+   "best_funds": 12129.96,
+   "best_pop": 84,
+   "best_income": 14127.96,
+   "best_spend": 2798.0,
+   "best_buildings": 51,
+   "seq_len": 17
+  },
+  {
+   "method": "local_search",
+   "config": "baseline",
+   "seed": 1103,
+   "evals": 111,
+   "best_score": 10603.61,
+   "best_funds": 10603.61,
+   "best_pop": 70,
+   "best_income": 12834.62,
+   "best_spend": 3031.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1101,
+   "evals": 111,
+   "best_score": 10323.92,
+   "best_funds": 10323.92,
+   "best_pop": 128,
+   "best_income": 13464.92,
+   "best_spend": 3941.0,
+   "best_buildings": 59,
+   "seq_len": 25
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1102,
+   "evals": 111,
+   "best_score": 12129.96,
+   "best_funds": 12129.96,
+   "best_pop": 84,
+   "best_income": 14127.96,
+   "best_spend": 2798.0,
+   "best_buildings": 51,
+   "seq_len": 17
+  },
+  {
+   "method": "local_search",
+   "config": "m1",
+   "seed": 1103,
+   "evals": 111,
+   "best_score": 10603.61,
+   "best_funds": 10603.61,
+   "best_pop": 70,
+   "best_income": 12834.62,
+   "best_spend": 3031.0,
+   "best_buildings": 48,
+   "seq_len": 14
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1101,
+   "evals": 111,
+   "best_score": 11700.33,
+   "best_funds": 11700.33,
+   "best_pop": 100,
+   "best_income": 14757.33,
+   "best_spend": 3857.0,
+   "best_buildings": 49,
+   "seq_len": 15
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1102,
+   "evals": 111,
+   "best_score": 12664.75,
+   "best_funds": 12664.75,
+   "best_pop": 114,
+   "best_income": 15566.75,
+   "best_spend": 3702.0,
+   "best_buildings": 52,
+   "seq_len": 18
+  },
+  {
+   "method": "local_search",
+   "config": "full",
+   "seed": 1103,
+   "evals": 111,
+   "best_score": 9773.65,
+   "best_funds": 9773.65,
+   "best_pop": 108,
+   "best_income": 12224.65,
+   "best_spend": 3251.0,
+   "best_buildings": 59,
+   "seq_len": 25
+  }
+ ],
+ "freq": [
+  {
+   "config": "freq_3s",
+   "strategy": "balanced",
+   "seed": 1101,
+   "funds": 38534.03,
+   "pop": 872,
+   "actions": 199,
+   "runtime_s": 3.774
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "balanced",
+   "seed": 1102,
+   "funds": 43128.88,
+   "pop": 1054,
+   "actions": 200,
+   "runtime_s": 3.485
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "residence",
+   "seed": 1101,
+   "funds": 28257.5,
+   "pop": 1116,
+   "actions": 201,
+   "runtime_s": 3.044
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "residence",
+   "seed": 1102,
+   "funds": 31533.32,
+   "pop": 1102,
+   "actions": 200,
+   "runtime_s": 3.168
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "commercial",
+   "seed": 1101,
+   "funds": 32136.16,
+   "pop": 700,
+   "actions": 202,
+   "runtime_s": 4.057
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "commercial",
+   "seed": 1102,
+   "funds": 29631.44,
+   "pop": 694,
+   "actions": 202,
+   "runtime_s": 4.286
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "agriculture",
+   "seed": 1101,
+   "funds": 362.7,
+   "pop": 160,
+   "actions": 186,
+   "runtime_s": 1.581
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "agriculture",
+   "seed": 1102,
+   "funds": 229.71,
+   "pop": 164,
+   "actions": 183,
+   "runtime_s": 1.671
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "beautify",
+   "seed": 1101,
+   "funds": 19989.61,
+   "pop": 662,
+   "actions": 203,
+   "runtime_s": 4.503
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "beautify",
+   "seed": 1102,
+   "funds": 18730.94,
+   "pop": 716,
+   "actions": 204,
+   "runtime_s": 4.64
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "defense",
+   "seed": 1101,
+   "funds": 11035.28,
+   "pop": 810,
+   "actions": 193,
+   "runtime_s": 2.973
+  },
+  {
+   "config": "freq_3s",
+   "strategy": "defense",
+   "seed": 1102,
+   "funds": 10659.52,
+   "pop": 770,
+   "actions": 193,
+   "runtime_s": 3.078
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "balanced",
+   "seed": 1101,
+   "funds": 38534.03,
+   "pop": 872,
+   "actions": 199,
+   "runtime_s": 3.783
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "balanced",
+   "seed": 1102,
+   "funds": 43128.88,
+   "pop": 1054,
+   "actions": 200,
+   "runtime_s": 3.483
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "residence",
+   "seed": 1101,
+   "funds": 28257.5,
+   "pop": 1116,
+   "actions": 201,
+   "runtime_s": 3.038
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "residence",
+   "seed": 1102,
+   "funds": 31533.32,
+   "pop": 1102,
+   "actions": 200,
+   "runtime_s": 3.142
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "commercial",
+   "seed": 1101,
+   "funds": 32136.16,
+   "pop": 700,
+   "actions": 202,
+   "runtime_s": 4.064
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "commercial",
+   "seed": 1102,
+   "funds": 29631.44,
+   "pop": 694,
+   "actions": 202,
+   "runtime_s": 4.349
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "agriculture",
+   "seed": 1101,
+   "funds": 362.7,
+   "pop": 160,
+   "actions": 186,
+   "runtime_s": 1.713
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "agriculture",
+   "seed": 1102,
+   "funds": 229.71,
+   "pop": 164,
+   "actions": 183,
+   "runtime_s": 1.665
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "beautify",
+   "seed": 1101,
+   "funds": 19989.61,
+   "pop": 662,
+   "actions": 203,
+   "runtime_s": 4.544
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "beautify",
+   "seed": 1102,
+   "funds": 18730.94,
+   "pop": 716,
+   "actions": 204,
+   "runtime_s": 4.288
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "defense",
+   "seed": 1101,
+   "funds": 11035.28,
+   "pop": 810,
+   "actions": 193,
+   "runtime_s": 3.073
+  },
+  {
+   "config": "freq_6s",
+   "strategy": "defense",
+   "seed": 1102,
+   "funds": 10659.52,
+   "pop": 770,
+   "actions": 193,
+   "runtime_s": 3.132
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "balanced",
+   "seed": 1101,
+   "funds": 17589.66,
+   "pop": 626,
+   "actions": 110,
+   "runtime_s": 1.271
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "balanced",
+   "seed": 1102,
+   "funds": 22778.28,
+   "pop": 644,
+   "actions": 110,
+   "runtime_s": 1.289
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "residence",
+   "seed": 1101,
+   "funds": 23694.02,
+   "pop": 676,
+   "actions": 111,
+   "runtime_s": 1.225
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "residence",
+   "seed": 1102,
+   "funds": 22600.68,
+   "pop": 688,
+   "actions": 111,
+   "runtime_s": 1.223
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "commercial",
+   "seed": 1101,
+   "funds": 12576.95,
+   "pop": 566,
+   "actions": 110,
+   "runtime_s": 1.31
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "commercial",
+   "seed": 1102,
+   "funds": 15693.07,
+   "pop": 582,
+   "actions": 110,
+   "runtime_s": 1.49
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "agriculture",
+   "seed": 1101,
+   "funds": 10285.83,
+   "pop": 530,
+   "actions": 106,
+   "runtime_s": 1.131
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "agriculture",
+   "seed": 1102,
+   "funds": 5818.38,
+   "pop": 550,
+   "actions": 106,
+   "runtime_s": 1.073
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "beautify",
+   "seed": 1101,
+   "funds": 20023.37,
+   "pop": 414,
+   "actions": 111,
+   "runtime_s": 1.46
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "beautify",
+   "seed": 1102,
+   "funds": 15065.58,
+   "pop": 432,
+   "actions": 111,
+   "runtime_s": 1.364
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "defense",
+   "seed": 1101,
+   "funds": 14877.3,
+   "pop": 660,
+   "actions": 110,
+   "runtime_s": 1.305
+  },
+  {
+   "config": "freq_10s",
+   "strategy": "defense",
+   "seed": 1102,
+   "funds": 16637.77,
+   "pop": 630,
+   "actions": 110,
+   "runtime_s": 1.315
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "balanced",
+   "seed": 1101,
+   "funds": 18318.75,
+   "pop": 484,
+   "actions": 75,
+   "runtime_s": 0.724
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "balanced",
+   "seed": 1102,
+   "funds": 17536.84,
+   "pop": 456,
+   "actions": 75,
+   "runtime_s": 0.772
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "residence",
+   "seed": 1101,
+   "funds": 21327.68,
+   "pop": 466,
+   "actions": 75,
+   "runtime_s": 0.702
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "residence",
+   "seed": 1102,
+   "funds": 18305.67,
+   "pop": 452,
+   "actions": 75,
+   "runtime_s": 0.727
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "commercial",
+   "seed": 1101,
+   "funds": 12243.49,
+   "pop": 460,
+   "actions": 75,
+   "runtime_s": 0.828
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "commercial",
+   "seed": 1102,
+   "funds": 20555.27,
+   "pop": 460,
+   "actions": 75,
+   "runtime_s": 0.863
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "agriculture",
+   "seed": 1101,
+   "funds": 8216.58,
+   "pop": 420,
+   "actions": 75,
+   "runtime_s": 0.768
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "agriculture",
+   "seed": 1102,
+   "funds": 6701.77,
+   "pop": 432,
+   "actions": 75,
+   "runtime_s": 0.723
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "beautify",
+   "seed": 1101,
+   "funds": 10210.15,
+   "pop": 266,
+   "actions": 75,
+   "runtime_s": 0.659
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "beautify",
+   "seed": 1102,
+   "funds": 14456.47,
+   "pop": 288,
+   "actions": 75,
+   "runtime_s": 0.693
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "defense",
+   "seed": 1101,
+   "funds": 8381.19,
+   "pop": 478,
+   "actions": 75,
+   "runtime_s": 0.861
+  },
+  {
+   "config": "freq_15s",
+   "strategy": "defense",
+   "seed": 1102,
+   "funds": 8674.11,
+   "pop": 482,
+   "actions": 75,
+   "runtime_s": 0.829
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "balanced",
+   "seed": 1101,
+   "funds": 11992.99,
+   "pop": 376,
+   "actions": 57,
+   "runtime_s": 0.548
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "balanced",
+   "seed": 1102,
+   "funds": 23815.87,
+   "pop": 368,
+   "actions": 57,
+   "runtime_s": 0.571
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "residence",
+   "seed": 1101,
+   "funds": 14076.95,
+   "pop": 380,
+   "actions": 57,
+   "runtime_s": 0.499
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "residence",
+   "seed": 1102,
+   "funds": 15595.83,
+   "pop": 390,
+   "actions": 57,
+   "runtime_s": 0.501
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "commercial",
+   "seed": 1101,
+   "funds": 12060.0,
+   "pop": 292,
+   "actions": 57,
+   "runtime_s": 0.541
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "commercial",
+   "seed": 1102,
+   "funds": 13560.41,
+   "pop": 298,
+   "actions": 57,
+   "runtime_s": 0.595
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "agriculture",
+   "seed": 1101,
+   "funds": 6919.13,
+   "pop": 278,
+   "actions": 57,
+   "runtime_s": 0.493
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "agriculture",
+   "seed": 1102,
+   "funds": 10623.45,
+   "pop": 316,
+   "actions": 57,
+   "runtime_s": 0.483
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "beautify",
+   "seed": 1101,
+   "funds": 7575.46,
+   "pop": 246,
+   "actions": 57,
+   "runtime_s": 0.481
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "beautify",
+   "seed": 1102,
+   "funds": 8653.02,
+   "pop": 188,
+   "actions": 57,
+   "runtime_s": 0.43
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "defense",
+   "seed": 1101,
+   "funds": 6834.61,
+   "pop": 316,
+   "actions": 57,
+   "runtime_s": 0.599
+  },
+  {
+   "config": "freq_20s",
+   "strategy": "defense",
+   "seed": 1102,
+   "funds": 11030.92,
+   "pop": 304,
+   "actions": 57,
+   "runtime_s": 0.521
+  }
+ ],
+ "coverage_targets": [
+  {
+   "strategy": "balanced",
+   "target": 0.5,
+   "seed": 1101,
+   "reached": true,
+   "reach_day": 7,
+   "reach_t": 721,
+   "reach_ops": 128,
+   "reach_spend": 24901.0,
+   "final_coverage": 0.735,
+   "final_funds": 38534.03,
+   "final_pop": 872,
+   "daily_build_scale": 15.78,
+   "dead_corners": 19,
+   "coverage_functional": 0.5532,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.5,
+   "seed": 1102,
+   "reached": true,
+   "reach_day": 7,
+   "reach_t": 721,
+   "reach_ops": 129,
+   "reach_spend": 24394.0,
+   "final_coverage": 0.73,
+   "final_funds": 43128.88,
+   "final_pop": 1054,
+   "daily_build_scale": 16.0,
+   "dead_corners": 18,
+   "coverage_functional": 0.5439,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.5,
+   "seed": 1101,
+   "reached": true,
+   "reach_day": 7,
+   "reach_t": 826,
+   "reach_ops": 151,
+   "reach_spend": 23939.0,
+   "final_coverage": 0.6462,
+   "final_funds": 28257.5,
+   "final_pop": 1116,
+   "daily_build_scale": 16.89,
+   "dead_corners": 15,
+   "coverage_functional": 0.4847,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.5,
+   "seed": 1102,
+   "reached": true,
+   "reach_day": 7,
+   "reach_t": 781,
+   "reach_ops": 141,
+   "reach_spend": 24115.0,
+   "final_coverage": 0.6403,
+   "final_funds": 31533.32,
+   "final_pop": 1102,
+   "daily_build_scale": 17.0,
+   "dead_corners": 19,
+   "coverage_functional": 0.483,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.5,
+   "seed": 1101,
+   "reached": true,
+   "reach_day": 9,
+   "reach_t": 991,
+   "reach_ops": 182,
+   "reach_spend": 29340.0,
+   "final_coverage": 0.549,
+   "final_funds": 25618.32,
+   "final_pop": 856,
+   "daily_build_scale": 16.56,
+   "dead_corners": 26,
+   "coverage_functional": 0.4026,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.5,
+   "seed": 1102,
+   "reached": true,
+   "reach_day": 9,
+   "reach_t": 1006,
+   "reach_ops": 186,
+   "reach_spend": 29688.0,
+   "final_coverage": 0.5371,
+   "final_funds": 24181.08,
+   "final_pop": 858,
+   "daily_build_scale": 16.67,
+   "dead_corners": 20,
+   "coverage_functional": 0.3933,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.5,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.2299,
+   "final_funds": 55.26,
+   "final_pop": 32,
+   "daily_build_scale": 14.56,
+   "dead_corners": 8,
+   "coverage_functional": 0.0423,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.5,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.239,
+   "final_funds": 34.63,
+   "final_pop": 28,
+   "daily_build_scale": 15.0,
+   "dead_corners": 12,
+   "coverage_functional": 0.0499,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.5,
+   "seed": 1101,
+   "reached": true,
+   "reach_day": 9,
+   "reach_t": 1026,
+   "reach_ops": 162,
+   "reach_spend": 22290.0,
+   "final_coverage": 0.5447,
+   "final_funds": 1364.95,
+   "final_pop": 508,
+   "daily_build_scale": 14.67,
+   "dead_corners": 13,
+   "coverage_functional": 0.3857,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.5,
+   "seed": 1102,
+   "reached": true,
+   "reach_day": 9,
+   "reach_t": 1036,
+   "reach_ops": 163,
+   "reach_spend": 21850.0,
+   "final_coverage": 0.5439,
+   "final_funds": 460.44,
+   "final_pop": 478,
+   "daily_build_scale": 14.44,
+   "dead_corners": 14,
+   "coverage_functional": 0.3815,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.65,
+   "seed": 1101,
+   "reached": true,
+   "reach_day": 8,
+   "reach_t": 841,
+   "reach_ops": 152,
+   "reach_spend": 39341.0,
+   "final_coverage": 0.735,
+   "final_funds": 38534.03,
+   "final_pop": 872,
+   "daily_build_scale": 15.78,
+   "dead_corners": 19,
+   "coverage_functional": 0.5532,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.65,
+   "seed": 1102,
+   "reached": true,
+   "reach_day": 8,
+   "reach_t": 881,
+   "reach_ops": 161,
+   "reach_spend": 41727.0,
+   "final_coverage": 0.73,
+   "final_funds": 43128.88,
+   "final_pop": 1054,
+   "daily_build_scale": 16.0,
+   "dead_corners": 18,
+   "coverage_functional": 0.5439,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.65,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6462,
+   "final_funds": 28257.5,
+   "final_pop": 1116,
+   "daily_build_scale": 16.89,
+   "dead_corners": 15,
+   "coverage_functional": 0.4847,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.65,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6403,
+   "final_funds": 31533.32,
+   "final_pop": 1102,
+   "daily_build_scale": 17.0,
+   "dead_corners": 19,
+   "coverage_functional": 0.483,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.65,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.549,
+   "final_funds": 25618.32,
+   "final_pop": 856,
+   "daily_build_scale": 16.56,
+   "dead_corners": 26,
+   "coverage_functional": 0.4026,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.65,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5371,
+   "final_funds": 24181.08,
+   "final_pop": 858,
+   "daily_build_scale": 16.67,
+   "dead_corners": 20,
+   "coverage_functional": 0.3933,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.65,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.2299,
+   "final_funds": 55.26,
+   "final_pop": 32,
+   "daily_build_scale": 14.56,
+   "dead_corners": 8,
+   "coverage_functional": 0.0423,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.65,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.239,
+   "final_funds": 34.63,
+   "final_pop": 28,
+   "daily_build_scale": 15.0,
+   "dead_corners": 12,
+   "coverage_functional": 0.0499,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.65,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5447,
+   "final_funds": 1364.95,
+   "final_pop": 508,
+   "daily_build_scale": 14.67,
+   "dead_corners": 13,
+   "coverage_functional": 0.3857,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.65,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5439,
+   "final_funds": 460.44,
+   "final_pop": 478,
+   "daily_build_scale": 14.44,
+   "dead_corners": 14,
+   "coverage_functional": 0.3815,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.75,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.735,
+   "final_funds": 38534.03,
+   "final_pop": 872,
+   "daily_build_scale": 15.78,
+   "dead_corners": 19,
+   "coverage_functional": 0.5532,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.75,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.73,
+   "final_funds": 43128.88,
+   "final_pop": 1054,
+   "daily_build_scale": 16.0,
+   "dead_corners": 18,
+   "coverage_functional": 0.5439,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.75,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6462,
+   "final_funds": 28257.5,
+   "final_pop": 1116,
+   "daily_build_scale": 16.89,
+   "dead_corners": 15,
+   "coverage_functional": 0.4847,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.75,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6403,
+   "final_funds": 31533.32,
+   "final_pop": 1102,
+   "daily_build_scale": 17.0,
+   "dead_corners": 19,
+   "coverage_functional": 0.483,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.75,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.549,
+   "final_funds": 25618.32,
+   "final_pop": 856,
+   "daily_build_scale": 16.56,
+   "dead_corners": 26,
+   "coverage_functional": 0.4026,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.75,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5371,
+   "final_funds": 24181.08,
+   "final_pop": 858,
+   "daily_build_scale": 16.67,
+   "dead_corners": 20,
+   "coverage_functional": 0.3933,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.75,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.2299,
+   "final_funds": 55.26,
+   "final_pop": 32,
+   "daily_build_scale": 14.56,
+   "dead_corners": 8,
+   "coverage_functional": 0.0423,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.75,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.239,
+   "final_funds": 34.63,
+   "final_pop": 28,
+   "daily_build_scale": 15.0,
+   "dead_corners": 12,
+   "coverage_functional": 0.0499,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.75,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5447,
+   "final_funds": 1364.95,
+   "final_pop": 508,
+   "daily_build_scale": 14.67,
+   "dead_corners": 13,
+   "coverage_functional": 0.3857,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.75,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5439,
+   "final_funds": 460.44,
+   "final_pop": 478,
+   "daily_build_scale": 14.44,
+   "dead_corners": 14,
+   "coverage_functional": 0.3815,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.85,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.735,
+   "final_funds": 38534.03,
+   "final_pop": 872,
+   "daily_build_scale": 15.78,
+   "dead_corners": 19,
+   "coverage_functional": 0.5532,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.85,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.73,
+   "final_funds": 43128.88,
+   "final_pop": 1054,
+   "daily_build_scale": 16.0,
+   "dead_corners": 18,
+   "coverage_functional": 0.5439,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.85,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6462,
+   "final_funds": 28257.5,
+   "final_pop": 1116,
+   "daily_build_scale": 16.89,
+   "dead_corners": 15,
+   "coverage_functional": 0.4847,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.85,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6403,
+   "final_funds": 31533.32,
+   "final_pop": 1102,
+   "daily_build_scale": 17.0,
+   "dead_corners": 19,
+   "coverage_functional": 0.483,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.85,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.549,
+   "final_funds": 25618.32,
+   "final_pop": 856,
+   "daily_build_scale": 16.56,
+   "dead_corners": 26,
+   "coverage_functional": 0.4026,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.85,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5371,
+   "final_funds": 24181.08,
+   "final_pop": 858,
+   "daily_build_scale": 16.67,
+   "dead_corners": 20,
+   "coverage_functional": 0.3933,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.85,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.2299,
+   "final_funds": 55.26,
+   "final_pop": 32,
+   "daily_build_scale": 14.56,
+   "dead_corners": 8,
+   "coverage_functional": 0.0423,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.85,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.239,
+   "final_funds": 34.63,
+   "final_pop": 28,
+   "daily_build_scale": 15.0,
+   "dead_corners": 12,
+   "coverage_functional": 0.0499,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.85,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5447,
+   "final_funds": 1364.95,
+   "final_pop": 508,
+   "daily_build_scale": 14.67,
+   "dead_corners": 13,
+   "coverage_functional": 0.3857,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.85,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5439,
+   "final_funds": 460.44,
+   "final_pop": 478,
+   "daily_build_scale": 14.44,
+   "dead_corners": 14,
+   "coverage_functional": 0.3815,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.9,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.735,
+   "final_funds": 38534.03,
+   "final_pop": 872,
+   "daily_build_scale": 15.78,
+   "dead_corners": 19,
+   "coverage_functional": 0.5532,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "balanced",
+   "target": 0.9,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.73,
+   "final_funds": 43128.88,
+   "final_pop": 1054,
+   "daily_build_scale": 16.0,
+   "dead_corners": 18,
+   "coverage_functional": 0.5439,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.9,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6462,
+   "final_funds": 28257.5,
+   "final_pop": 1116,
+   "daily_build_scale": 16.89,
+   "dead_corners": 15,
+   "coverage_functional": 0.4847,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "residence",
+   "target": 0.9,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.6403,
+   "final_funds": 31533.32,
+   "final_pop": 1102,
+   "daily_build_scale": 17.0,
+   "dead_corners": 19,
+   "coverage_functional": 0.483,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.9,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.549,
+   "final_funds": 25618.32,
+   "final_pop": 856,
+   "daily_build_scale": 16.56,
+   "dead_corners": 26,
+   "coverage_functional": 0.4026,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "compact",
+   "target": 0.9,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5371,
+   "final_funds": 24181.08,
+   "final_pop": 858,
+   "daily_build_scale": 16.67,
+   "dead_corners": 20,
+   "coverage_functional": 0.3933,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.9,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.2299,
+   "final_funds": 55.26,
+   "final_pop": 32,
+   "daily_build_scale": 14.56,
+   "dead_corners": 8,
+   "coverage_functional": 0.0423,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "organic",
+   "target": 0.9,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.239,
+   "final_funds": 34.63,
+   "final_pop": 28,
+   "daily_build_scale": 15.0,
+   "dead_corners": 12,
+   "coverage_functional": 0.0499,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.9,
+   "seed": 1101,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5447,
+   "final_funds": 1364.95,
+   "final_pop": 508,
+   "daily_build_scale": 14.67,
+   "dead_corners": 13,
+   "coverage_functional": 0.3857,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  },
+  {
+   "strategy": "mixed_city",
+   "target": 0.9,
+   "seed": 1102,
+   "reached": false,
+   "reach_day": -1,
+   "reach_t": -1,
+   "reach_ops": -1,
+   "reach_spend": null,
+   "final_coverage": 0.5439,
+   "final_funds": 460.44,
+   "final_pop": 478,
+   "daily_build_scale": 14.44,
+   "dead_corners": 14,
+   "coverage_functional": 0.3815,
+   "defense_cover": 0.1916,
+   "evac": 1.0
+  }
+ ],
+ "exploits": {
+  "road_refund_cycle_net": 0.0,
+  "building_cycle_net": -249.0,
+  "building_cycle_expected": -249.0,
+  "fidget_A_vs_G": {
+   "A": {
+    "moves": 10,
+    "income_delta": 0.0,
+    "funds_delta": 29.1,
+    "move_fee": 0.0
+   },
+   "G": {
+    "moves": 10,
+    "income_delta": 0.0,
+    "funds_delta": -314.9,
+    "move_fee": 344.0
+   }
+  },
+  "combo_rebate_once": {
+   "members_placed": [
+    true,
+    true,
+    true
+   ],
+   "combos": [
+    "country_market"
+   ],
+   "rebate_first": 151.8,
+   "rebate_after_move": 151.8,
+   "move_ok": false
+  },
+  "storage_boundary": {
+   "cross_tick_blocked": true,
+   "nonempty_blocked": true
+  }
+ },
+ "baseline_audit": {
+  "parity12": {
+   "rc": 0,
+   "report_json": "D:\\others\\TapTapGameJam\\11days_r117\\_r120\\full\\metrics\\baseline\\cs_parity12.json",
+   "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "validateErrors": []
+   },
+   "cases": {
+    "r120_broken_road": true,
+    "r120_day9_full": true,
+    "r120_demolish": true,
+    "r120_insufficient_funds": true,
+    "r120_many_commerce": true,
+    "r120_many_residences": true,
+    "r120_move": true,
+    "r120_ngplus_true": true,
+    "r120_normal": true,
+    "r120_road_rebuild": true,
+    "r120_stock_overflow": true,
+    "r120_stock_shortage": true
+   }
+  },
+  "realmap5": {
+   "rc": 0,
+   "report_json": "D:\\others\\TapTapGameJam\\11days_r117\\_r120\\full\\metrics\\baseline\\cs_realmap5.json",
+   "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "validateErrors": []
+   },
+   "cases": {
+    "real_all32": true,
+    "real_p1_9day": true,
+    "real_p2_9day": true,
+    "real_save_mid": true,
+    "real_save_restore": true
+   }
+  },
+  "r1162b_replay": [
+   {
+    "strategy": "balanced_c",
+    "py_final_funds": 779.89,
+    "real_final_funds": 1074.48,
+    "py_final_pop": 416,
+    "real_final_pop": 416,
+    "py_total_income": 18121.89,
+    "real_total_income": 18168.48,
+    "py_total_spend": 18142.0,
+    "real_total_spend": 17894.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 1,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 35.93,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.13,
+      "d_pop": 0,
+      "d_gross": 0.13,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": 0.13,
+      "d_pop": 0,
+      "d_gross": 0.0,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -1.74,
+      "d_pop": 0,
+      "d_gross": -1.87,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -3.61,
+      "d_pop": 0,
+      "d_gross": -1.87,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -9.17,
+      "d_pop": 0,
+      "d_gross": -5.56,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -12.94,
+      "d_pop": 0,
+      "d_gross": -3.76,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -22.98,
+      "d_pop": 0,
+      "d_gross": -10.05,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -35.93,
+      "d_pop": 0,
+      "d_gross": -12.96,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -294.59,
+      "d_pop": 0,
+      "d_gross": -10.65,
+      "d_spend": 248.0,
+      "d_buildings": 1
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "residence_c",
+    "py_final_funds": 1230.14,
+    "real_final_funds": 1738.78,
+    "py_final_pop": 946,
+    "real_final_pop": 946,
+    "py_total_income": 28168.14,
+    "real_total_income": 28276.78,
+    "py_total_spend": 27738.0,
+    "real_total_spend": 27338.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 1,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 35.02,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.55,
+      "d_pop": 0,
+      "d_gross": 0.55,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -0.67,
+      "d_pop": 0,
+      "d_gross": -1.22,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -2.54,
+      "d_pop": 0,
+      "d_gross": -1.87,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -6.26,
+      "d_pop": 0,
+      "d_gross": -3.72,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -10.21,
+      "d_pop": 0,
+      "d_gross": -3.95,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -21.48,
+      "d_pop": 0,
+      "d_gross": -11.27,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -35.02,
+      "d_pop": 0,
+      "d_gross": -13.54,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -462.85,
+      "d_pop": 0,
+      "d_gross": -27.83,
+      "d_spend": 400.0,
+      "d_buildings": 1
+     },
+     {
+      "day": 9,
+      "d_funds": -508.64,
+      "d_pop": 0,
+      "d_gross": -45.79,
+      "d_spend": 0.0,
+      "d_buildings": 1
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "commercial_c",
+    "py_final_funds": 718.11,
+    "real_final_funds": 1104.36,
+    "py_final_pop": 406,
+    "real_final_pop": 406,
+    "py_total_income": 17759.11,
+    "real_total_income": 17814.36,
+    "py_total_spend": 17841.0,
+    "real_total_spend": 17510.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 1,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 37.19,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.55,
+      "d_pop": 0,
+      "d_gross": 0.55,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -0.39,
+      "d_pop": 0,
+      "d_gross": -0.94,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -1.32,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -4.1,
+      "d_pop": 0,
+      "d_gross": -2.78,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -5.03,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -10.3,
+      "d_pop": 0,
+      "d_gross": -5.26,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -17.35,
+      "d_pop": 0,
+      "d_gross": -7.05,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -37.19,
+      "d_pop": 0,
+      "d_gross": -19.86,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -386.25,
+      "d_pop": 0,
+      "d_gross": -18.04,
+      "d_spend": 331.0,
+      "d_buildings": 1
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "agriculture_c",
+    "py_final_funds": 788.77,
+    "real_final_funds": 744.8,
+    "py_final_pop": 428,
+    "real_final_pop": 360,
+    "py_total_income": 18464.77,
+    "real_total_income": 15840.8,
+    "py_total_spend": 18476.0,
+    "real_total_spend": 15896.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 7,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 4.08,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.57,
+      "d_pop": 0,
+      "d_gross": 0.57,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -0.36,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -1.29,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -3.15,
+      "d_pop": 0,
+      "d_gross": -1.85,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -4.08,
+      "d_pop": 0,
+      "d_gross": -0.94,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -147.18,
+      "d_pop": 16,
+      "d_gross": 118.9,
+      "d_spend": 262.0,
+      "d_buildings": 1
+     },
+     {
+      "day": 7,
+      "d_funds": -163.9,
+      "d_pop": 32,
+      "d_gross": 466.28,
+      "d_spend": 483.0,
+      "d_buildings": 3
+     },
+     {
+      "day": 8,
+      "d_funds": -98.53,
+      "d_pop": 32,
+      "d_gross": 796.37,
+      "d_spend": 731.0,
+      "d_buildings": 5
+     },
+     {
+      "day": 9,
+      "d_funds": 43.97,
+      "d_pop": 68,
+      "d_gross": 1246.48,
+      "d_spend": 1104.0,
+      "d_buildings": 7
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "compact_c",
+    "py_final_funds": 727.87,
+    "real_final_funds": 909.06,
+    "py_final_pop": 498,
+    "real_final_pop": 446,
+    "py_total_income": 17959.87,
+    "real_total_income": 17223.06,
+    "py_total_spend": 18032.0,
+    "real_total_spend": 17114.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 2,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 17.76,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": -0.23,
+      "d_pop": 0,
+      "d_gross": -0.23,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -1.03,
+      "d_pop": 0,
+      "d_gross": -0.8,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -2.36,
+      "d_pop": 0,
+      "d_gross": -1.33,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -3.3,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -5.16,
+      "d_pop": 0,
+      "d_gross": -1.87,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -9.62,
+      "d_pop": 0,
+      "d_gross": -4.46,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -17.76,
+      "d_pop": 0,
+      "d_gross": -8.14,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -137.72,
+      "d_pop": 16,
+      "d_gross": 142.04,
+      "d_spend": 262.0,
+      "d_buildings": 1
+     },
+     {
+      "day": 9,
+      "d_funds": -181.19,
+      "d_pop": 52,
+      "d_gross": 612.53,
+      "d_spend": 656.0,
+      "d_buildings": 2
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "beautify_c",
+    "py_final_funds": 571.58,
+    "real_final_funds": 602.79,
+    "py_final_pop": 194,
+    "real_final_pop": 194,
+    "py_total_income": 11137.58,
+    "real_total_income": 11168.79,
+    "py_total_spend": 11366.0,
+    "real_total_spend": 11366.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 0,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 31.21,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.57,
+      "d_pop": 0,
+      "d_gross": 0.57,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -0.36,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -0.36,
+      "d_pop": 0,
+      "d_gross": 0.0,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -2.21,
+      "d_pop": 0,
+      "d_gross": -1.85,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -6.12,
+      "d_pop": 0,
+      "d_gross": -3.9,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -8.17,
+      "d_pop": 0,
+      "d_gross": -2.06,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -13.79,
+      "d_pop": 0,
+      "d_gross": -5.62,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -24.41,
+      "d_pop": 0,
+      "d_gross": -10.62,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -31.21,
+      "d_pop": 0,
+      "d_gross": -6.78,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "defense",
+    "py_final_funds": 1147.62,
+    "real_final_funds": 1219.9,
+    "py_final_pop": 562,
+    "real_final_pop": 562,
+    "py_total_income": 19739.62,
+    "real_total_income": 19811.9,
+    "py_total_spend": 19392.0,
+    "real_total_spend": 19392.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 0,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 72.29,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.13,
+      "d_pop": 0,
+      "d_gross": 0.13,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -1.74,
+      "d_pop": 0,
+      "d_gross": -1.87,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -3.6,
+      "d_pop": 0,
+      "d_gross": -1.86,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -4.54,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -8.24,
+      "d_pop": 0,
+      "d_gross": -3.7,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -14.66,
+      "d_pop": 0,
+      "d_gross": -6.42,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -22.96,
+      "d_pop": 0,
+      "d_gross": -8.31,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -40.96,
+      "d_pop": 0,
+      "d_gross": -18.0,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -72.29,
+      "d_pop": 0,
+      "d_gross": -31.32,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "organic",
+    "py_final_funds": 589.36,
+    "real_final_funds": 787.88,
+    "py_final_pop": 474,
+    "real_final_pop": 198,
+    "py_total_income": 19478.36,
+    "real_total_income": 11284.88,
+    "py_total_spend": 19689.0,
+    "real_total_spend": 11297.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 19,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 1.9,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 1.9,
+      "d_pop": 0,
+      "d_gross": 1.9,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -63.1,
+      "d_pop": 6,
+      "d_gross": 18.0,
+      "d_spend": 83.0,
+      "d_buildings": 1
+     },
+     {
+      "day": 3,
+      "d_funds": -15.1,
+      "d_pop": 6,
+      "d_gross": 48.0,
+      "d_spend": 0.0,
+      "d_buildings": 1
+     },
+     {
+      "day": 4,
+      "d_funds": -108.28,
+      "d_pop": 16,
+      "d_gross": 78.82,
+      "d_spend": 172.0,
+      "d_buildings": 2
+     },
+     {
+      "day": 5,
+      "d_funds": -190.61,
+      "d_pop": 32,
+      "d_gross": 179.67,
+      "d_spend": 262.0,
+      "d_buildings": 3
+     },
+     {
+      "day": 6,
+      "d_funds": -100.97,
+      "d_pop": 48,
+      "d_gross": 351.64,
+      "d_spend": 262.0,
+      "d_buildings": 4
+     },
+     {
+      "day": 7,
+      "d_funds": 76.54,
+      "d_pop": 48,
+      "d_gross": 839.51,
+      "d_spend": 662.0,
+      "d_buildings": 6
+     },
+     {
+      "day": 8,
+      "d_funds": -125.76,
+      "d_pop": 144,
+      "d_gross": 2341.7,
+      "d_spend": 2544.0,
+      "d_buildings": 11
+     },
+     {
+      "day": 9,
+      "d_funds": -198.52,
+      "d_pop": 276,
+      "d_gross": 4334.24,
+      "d_spend": 4407.0,
+      "d_buildings": 19
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "expansion",
+    "py_final_funds": 680.84,
+    "real_final_funds": 1136.74,
+    "py_final_pop": 526,
+    "real_final_pop": 526,
+    "py_total_income": 20671.84,
+    "real_total_income": 20727.74,
+    "py_total_spend": 20791.0,
+    "real_total_spend": 20391.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 1,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 44.65,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.03,
+      "d_pop": 0,
+      "d_gross": 0.03,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": -0.9,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": -2.63,
+      "d_pop": 0,
+      "d_gross": -1.73,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": -3.56,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -4.6,
+      "d_pop": 0,
+      "d_gross": -1.04,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -11.98,
+      "d_pop": 0,
+      "d_gross": -7.38,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -25.62,
+      "d_pop": 0,
+      "d_gross": -13.64,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -44.65,
+      "d_pop": 0,
+      "d_gross": -19.03,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -455.9,
+      "d_pop": 0,
+      "d_gross": -11.24,
+      "d_spend": 400.0,
+      "d_buildings": 1
+     }
+    ],
+    "fails": []
+   },
+   {
+    "strategy": "mixed_city",
+    "py_final_funds": 250.53,
+    "real_final_funds": 267.23,
+    "py_final_pop": 128,
+    "real_final_pop": 128,
+    "py_total_income": 5216.53,
+    "real_total_income": 5233.23,
+    "py_total_spend": 5766.0,
+    "real_total_spend": 5766.0,
+    "py_failed_actions": 0,
+    "real_deny_actions": 0,
+    "first_divergence_day": 1,
+    "max_abs_d_funds_before_deny": 16.7,
+    "day_diff": [
+     {
+      "day": 1,
+      "d_funds": 0.57,
+      "d_pop": 0,
+      "d_gross": 0.57,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 2,
+      "d_funds": 0.57,
+      "d_pop": 0,
+      "d_gross": 0.0,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 3,
+      "d_funds": 0.17,
+      "d_pop": 0,
+      "d_gross": -0.4,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 4,
+      "d_funds": 0.17,
+      "d_pop": 0,
+      "d_gross": 0.0,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 5,
+      "d_funds": -0.76,
+      "d_pop": 0,
+      "d_gross": -0.93,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 6,
+      "d_funds": -1.73,
+      "d_pop": 0,
+      "d_gross": -0.97,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 7,
+      "d_funds": -3.03,
+      "d_pop": 0,
+      "d_gross": -1.29,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 8,
+      "d_funds": -8.59,
+      "d_pop": 0,
+      "d_gross": -5.55,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     },
+     {
+      "day": 9,
+      "d_funds": -16.7,
+      "d_pop": 0,
+      "d_gross": -8.11,
+      "d_spend": 0.0,
+      "d_buildings": 0
+     }
+    ],
+    "fails": []
+   }
+  ],
+  "map_info": {
+   "w": 100,
+   "h": 130,
+   "land": 5073,
+   "plaza_cells": 344,
+   "plaza_land": 344,
+   "legal_buildable": 4729,
+   "water": 3791,
+   "rock": 4136,
+   "terrain_hash": "0ea767c63fd0"
+  }
+ },
+ "fixed_plans": [
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 779.89,
+   "final_pop": 416,
+   "total_income": 18121.89,
+   "total_spend": 18142.0,
+   "final_buildings": 318,
+   "actions": 139,
+   "replay_fails": 0,
+   "coverage_total": 0.5456,
+   "combo_count": 0,
+   "runtime_s": 0.554,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "balanced_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 1230.14,
+   "final_pop": 946,
+   "total_income": 28168.14,
+   "total_spend": 27738.0,
+   "final_buildings": 376,
+   "actions": 158,
+   "replay_fails": 0,
+   "coverage_total": 0.8052,
+   "combo_count": 0,
+   "runtime_s": 0.861,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "residence_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 718.11,
+   "final_pop": 406,
+   "total_income": 17759.11,
+   "total_spend": 17841.0,
+   "final_buildings": 306,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5523,
+   "combo_count": 0,
+   "runtime_s": 0.603,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "commercial_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 788.77,
+   "final_pop": 428,
+   "total_income": 18464.77,
+   "total_spend": 18476.0,
+   "final_buildings": 319,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5754,
+   "combo_count": 0,
+   "runtime_s": 0.522,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "agriculture_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 727.87,
+   "final_pop": 498,
+   "total_income": 17959.87,
+   "total_spend": 18032.0,
+   "final_buildings": 280,
+   "actions": 97,
+   "replay_fails": 0,
+   "coverage_total": 0.527,
+   "combo_count": 0,
+   "runtime_s": 0.481,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "compact_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 571.58,
+   "final_pop": 194,
+   "total_income": 11137.58,
+   "total_spend": 11366.0,
+   "final_buildings": 285,
+   "actions": 162,
+   "replay_fails": 0,
+   "coverage_total": 0.355,
+   "combo_count": 0,
+   "runtime_s": 0.548,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "beautify_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 1147.62,
+   "final_pop": 562,
+   "total_income": 19739.62,
+   "total_spend": 19392.0,
+   "final_buildings": 312,
+   "actions": 111,
+   "replay_fails": 0,
+   "coverage_total": 0.579,
+   "combo_count": 0,
+   "runtime_s": 0.523,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "defense",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 589.36,
+   "final_pop": 474,
+   "total_income": 19478.36,
+   "total_spend": 19689.0,
+   "final_buildings": 317,
+   "actions": 141,
+   "replay_fails": 0,
+   "coverage_total": 0.5458,
+   "combo_count": 0,
+   "runtime_s": 0.716,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "organic",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 680.84,
+   "final_pop": 526,
+   "total_income": 20671.84,
+   "total_spend": 20791.0,
+   "final_buildings": 402,
+   "actions": 165,
+   "replay_fails": 0,
+   "coverage_total": 0.6708,
+   "combo_count": 0,
+   "runtime_s": 0.779,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "expansion",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "baseline",
+   "flags": {},
+   "params": {},
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 250.53,
+   "final_pop": 128,
+   "total_income": 5216.53,
+   "total_spend": 5766.0,
+   "final_buildings": 214,
+   "actions": 92,
+   "replay_fails": 0,
+   "coverage_total": 0.2531,
+   "combo_count": 0,
+   "runtime_s": 0.193,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "baseline",
+    "flags": {},
+    "params": {},
+    "plan": "mixed_city",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 782.02,
+   "final_pop": 416,
+   "total_income": 18124.02,
+   "total_spend": 18142.0,
+   "final_buildings": 318,
+   "actions": 139,
+   "replay_fails": 0,
+   "coverage_total": 0.5456,
+   "combo_count": 1,
+   "runtime_s": 0.675,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "balanced_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 1257.27,
+   "final_pop": 946,
+   "total_income": 28195.27,
+   "total_spend": 27738.0,
+   "final_buildings": 376,
+   "actions": 158,
+   "replay_fails": 0,
+   "coverage_total": 0.8052,
+   "combo_count": 1,
+   "runtime_s": 1.061,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "residence_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 735.44,
+   "final_pop": 406,
+   "total_income": 17776.44,
+   "total_spend": 17841.0,
+   "final_buildings": 306,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5523,
+   "combo_count": 1,
+   "runtime_s": 0.75,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "commercial_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 805.96,
+   "final_pop": 428,
+   "total_income": 18481.96,
+   "total_spend": 18476.0,
+   "final_buildings": 319,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5754,
+   "combo_count": 1,
+   "runtime_s": 0.574,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "agriculture_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 727.87,
+   "final_pop": 498,
+   "total_income": 17959.87,
+   "total_spend": 18032.0,
+   "final_buildings": 280,
+   "actions": 97,
+   "replay_fails": 0,
+   "coverage_total": 0.527,
+   "combo_count": 0,
+   "runtime_s": 0.524,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "compact_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 595.05,
+   "final_pop": 194,
+   "total_income": 11161.05,
+   "total_spend": 11366.0,
+   "final_buildings": 285,
+   "actions": 162,
+   "replay_fails": 0,
+   "coverage_total": 0.355,
+   "combo_count": 1,
+   "runtime_s": 0.595,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "beautify_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 1147.62,
+   "final_pop": 562,
+   "total_income": 19739.62,
+   "total_spend": 19392.0,
+   "final_buildings": 312,
+   "actions": 111,
+   "replay_fails": 0,
+   "coverage_total": 0.579,
+   "combo_count": 0,
+   "runtime_s": 0.699,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "defense",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 613.75,
+   "final_pop": 474,
+   "total_income": 19502.75,
+   "total_spend": 19689.0,
+   "final_buildings": 317,
+   "actions": 141,
+   "replay_fails": 0,
+   "coverage_total": 0.5458,
+   "combo_count": 1,
+   "runtime_s": 1.051,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "organic",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 680.84,
+   "final_pop": 526,
+   "total_income": 20671.84,
+   "total_spend": 20791.0,
+   "final_buildings": 402,
+   "actions": 165,
+   "replay_fails": 0,
+   "coverage_total": 0.6708,
+   "combo_count": 1,
+   "runtime_s": 1.021,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "expansion",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m1",
+   "flags": {
+    "m1": true
+   },
+   "params": {},
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 250.53,
+   "final_pop": 128,
+   "total_income": 5216.53,
+   "total_spend": 5766.0,
+   "final_buildings": 214,
+   "actions": 92,
+   "replay_fails": 0,
+   "coverage_total": 0.2531,
+   "combo_count": 0,
+   "runtime_s": 0.287,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m1",
+    "flags": {
+     "m1": true
+    },
+    "params": {},
+    "plan": "mixed_city",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 881.75,
+   "final_pop": 416,
+   "total_income": 18223.75,
+   "total_spend": 18142.0,
+   "final_buildings": 318,
+   "actions": 139,
+   "replay_fails": 0,
+   "coverage_total": 0.5456,
+   "combo_count": 0,
+   "runtime_s": 0.851,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "balanced_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 1448.86,
+   "final_pop": 946,
+   "total_income": 28386.86,
+   "total_spend": 27738.0,
+   "final_buildings": 376,
+   "actions": 158,
+   "replay_fails": 0,
+   "coverage_total": 0.8052,
+   "combo_count": 0,
+   "runtime_s": 1.399,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "residence_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 745.83,
+   "final_pop": 382,
+   "total_income": 17262.83,
+   "total_spend": 17317.0,
+   "final_buildings": 305,
+   "actions": 127,
+   "replay_fails": 1,
+   "coverage_total": 0.5388,
+   "combo_count": 0,
+   "runtime_s": 0.924,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "commercial_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 659.66,
+   "final_pop": 380,
+   "total_income": 16260.66,
+   "total_spend": 16401.0,
+   "final_buildings": 314,
+   "actions": 123,
+   "replay_fails": 5,
+   "coverage_total": 0.5322,
+   "combo_count": 0,
+   "runtime_s": 0.847,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "agriculture_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 878.5,
+   "final_pop": 498,
+   "total_income": 18110.5,
+   "total_spend": 18032.0,
+   "final_buildings": 280,
+   "actions": 97,
+   "replay_fails": 0,
+   "coverage_total": 0.527,
+   "combo_count": 0,
+   "runtime_s": 0.8,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "compact_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 602.14,
+   "final_pop": 194,
+   "total_income": 10837.14,
+   "total_spend": 11035.0,
+   "final_buildings": 284,
+   "actions": 161,
+   "replay_fails": 1,
+   "coverage_total": 0.3517,
+   "combo_count": 0,
+   "runtime_s": 0.849,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "beautify_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 1497.95,
+   "final_pop": 430,
+   "total_income": 16716.95,
+   "total_spend": 16019.0,
+   "final_buildings": 305,
+   "actions": 104,
+   "replay_fails": 7,
+   "coverage_total": 0.5105,
+   "combo_count": 0,
+   "runtime_s": 0.681,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "defense",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 666.54,
+   "final_pop": 450,
+   "total_income": 18445.54,
+   "total_spend": 18579.0,
+   "final_buildings": 315,
+   "actions": 139,
+   "replay_fails": 2,
+   "coverage_total": 0.5289,
+   "combo_count": 0,
+   "runtime_s": 1.127,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "organic",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 768.82,
+   "final_pop": 490,
+   "total_income": 19876.82,
+   "total_spend": 19908.0,
+   "final_buildings": 400,
+   "actions": 163,
+   "replay_fails": 2,
+   "coverage_total": 0.6538,
+   "combo_count": 0,
+   "runtime_s": 1.235,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "expansion",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m2C",
+   "flags": {
+    "m2": "C"
+   },
+   "params": {},
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 354.15,
+   "final_pop": 128,
+   "total_income": 4699.15,
+   "total_spend": 5145.0,
+   "final_buildings": 211,
+   "actions": 89,
+   "replay_fails": 3,
+   "coverage_total": 0.2387,
+   "combo_count": 0,
+   "runtime_s": 0.284,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m2C",
+    "flags": {
+     "m2": "C"
+    },
+    "params": {},
+    "plan": "mixed_city",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 191.04,
+   "final_pop": 64,
+   "total_income": 4490.04,
+   "total_spend": 5099.0,
+   "final_buildings": 278,
+   "actions": 99,
+   "replay_fails": 40,
+   "coverage_total": 0.28,
+   "combo_count": 0,
+   "runtime_s": 0.253,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "balanced_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 617.31,
+   "final_pop": 374,
+   "total_income": 12392.31,
+   "total_spend": 12575.0,
+   "final_buildings": 332,
+   "actions": 114,
+   "replay_fails": 44,
+   "coverage_total": 0.4762,
+   "combo_count": 0,
+   "runtime_s": 0.505,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "residence_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 184.57,
+   "final_pop": 154,
+   "total_income": 9365.57,
+   "total_spend": 9981.0,
+   "final_buildings": 284,
+   "actions": 106,
+   "replay_fails": 22,
+   "coverage_total": 0.3857,
+   "combo_count": 0,
+   "runtime_s": 0.459,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "commercial_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 177.6,
+   "final_pop": 48,
+   "total_income": 4688.6,
+   "total_spend": 5311.0,
+   "final_buildings": 279,
+   "actions": 91,
+   "replay_fails": 40,
+   "coverage_total": 0.3064,
+   "combo_count": 0,
+   "runtime_s": 0.265,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "agriculture_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 683.04,
+   "final_pop": 260,
+   "total_income": 10523.04,
+   "total_spend": 10640.0,
+   "final_buildings": 255,
+   "actions": 72,
+   "replay_fails": 25,
+   "coverage_total": 0.3696,
+   "combo_count": 0,
+   "runtime_s": 0.363,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "compact_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 34.1,
+   "final_pop": 18,
+   "total_income": 1774.1,
+   "total_spend": 2540.0,
+   "final_buildings": 181,
+   "actions": 85,
+   "replay_fails": 104,
+   "coverage_total": 0.1389,
+   "combo_count": 0,
+   "runtime_s": 0.168,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "beautify_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 589.26,
+   "final_pop": 274,
+   "total_income": 10155.26,
+   "total_spend": 10366.0,
+   "final_buildings": 288,
+   "actions": 87,
+   "replay_fails": 24,
+   "coverage_total": 0.403,
+   "combo_count": 0,
+   "runtime_s": 0.352,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "defense",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 474.72,
+   "final_pop": 96,
+   "total_income": 6489.72,
+   "total_spend": 6815.0,
+   "final_buildings": 285,
+   "actions": 109,
+   "replay_fails": 32,
+   "coverage_total": 0.3081,
+   "combo_count": 0,
+   "runtime_s": 0.362,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "organic",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 90.71,
+   "final_pop": 48,
+   "total_income": 4324.71,
+   "total_spend": 5034.0,
+   "final_buildings": 348,
+   "actions": 113,
+   "replay_fails": 54,
+   "coverage_total": 0.3481,
+   "combo_count": 0,
+   "runtime_s": 0.296,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "expansion",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m3",
+   "flags": {
+    "m3": true
+   },
+   "params": {
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 307.56,
+   "final_pop": 64,
+   "total_income": 2963.56,
+   "total_spend": 3456.0,
+   "final_buildings": 203,
+   "actions": 81,
+   "replay_fails": 11,
+   "coverage_total": 0.1981,
+   "combo_count": 0,
+   "runtime_s": 0.184,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m3",
+    "flags": {
+     "m3": true
+    },
+    "params": {
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "mixed_city",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 779.89,
+   "final_pop": 416,
+   "total_income": 18121.89,
+   "total_spend": 18142.0,
+   "final_buildings": 318,
+   "actions": 139,
+   "replay_fails": 0,
+   "coverage_total": 0.5456,
+   "combo_count": 0,
+   "runtime_s": 0.653,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "balanced_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 1230.14,
+   "final_pop": 946,
+   "total_income": 28168.14,
+   "total_spend": 27738.0,
+   "final_buildings": 376,
+   "actions": 158,
+   "replay_fails": 0,
+   "coverage_total": 0.8052,
+   "combo_count": 0,
+   "runtime_s": 0.928,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "residence_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 718.11,
+   "final_pop": 406,
+   "total_income": 17759.11,
+   "total_spend": 17841.0,
+   "final_buildings": 306,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5523,
+   "combo_count": 0,
+   "runtime_s": 0.708,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "commercial_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 788.77,
+   "final_pop": 428,
+   "total_income": 18464.77,
+   "total_spend": 18476.0,
+   "final_buildings": 319,
+   "actions": 128,
+   "replay_fails": 0,
+   "coverage_total": 0.5754,
+   "combo_count": 0,
+   "runtime_s": 0.601,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "agriculture_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 727.87,
+   "final_pop": 498,
+   "total_income": 17959.87,
+   "total_spend": 18032.0,
+   "final_buildings": 280,
+   "actions": 97,
+   "replay_fails": 0,
+   "coverage_total": 0.527,
+   "combo_count": 0,
+   "runtime_s": 0.571,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "compact_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 571.58,
+   "final_pop": 194,
+   "total_income": 11137.58,
+   "total_spend": 11366.0,
+   "final_buildings": 285,
+   "actions": 162,
+   "replay_fails": 0,
+   "coverage_total": 0.355,
+   "combo_count": 0,
+   "runtime_s": 0.644,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "beautify_c",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 1147.62,
+   "final_pop": 562,
+   "total_income": 19739.62,
+   "total_spend": 19392.0,
+   "final_buildings": 312,
+   "actions": 111,
+   "replay_fails": 0,
+   "coverage_total": 0.579,
+   "combo_count": 0,
+   "runtime_s": 0.593,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "defense",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 589.36,
+   "final_pop": 474,
+   "total_income": 19478.36,
+   "total_spend": 19689.0,
+   "final_buildings": 317,
+   "actions": 141,
+   "replay_fails": 0,
+   "coverage_total": 0.5458,
+   "combo_count": 0,
+   "runtime_s": 0.835,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "organic",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 680.84,
+   "final_pop": 526,
+   "total_income": 20671.84,
+   "total_spend": 20791.0,
+   "final_buildings": 402,
+   "actions": 165,
+   "replay_fails": 0,
+   "coverage_total": 0.6708,
+   "combo_count": 0,
+   "runtime_s": 0.934,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "expansion",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "m4C",
+   "flags": {
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    }
+   },
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 250.53,
+   "final_pop": 128,
+   "total_income": 5216.53,
+   "total_spend": 5766.0,
+   "final_buildings": 214,
+   "actions": 92,
+   "replay_fails": 0,
+   "coverage_total": 0.2531,
+   "combo_count": 0,
+   "runtime_s": 0.229,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "m4C",
+    "flags": {
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     }
+    },
+    "plan": "mixed_city",
+    "seed": 1101
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "balanced_c",
+   "seed": 1101,
+   "final_funds": 402.08,
+   "final_pop": 64,
+   "total_income": 4618.08,
+   "total_spend": 5016.0,
+   "final_buildings": 279,
+   "actions": 100,
+   "replay_fails": 39,
+   "coverage_total": 0.291,
+   "combo_count": 0,
+   "runtime_s": 0.384,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "balanced_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "residence_c",
+   "seed": 1101,
+   "final_funds": 518.61,
+   "final_pop": 394,
+   "total_income": 12933.61,
+   "total_spend": 13215.0,
+   "final_buildings": 335,
+   "actions": 117,
+   "replay_fails": 41,
+   "coverage_total": 0.4931,
+   "combo_count": 0,
+   "runtime_s": 0.747,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "residence_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "commercial_c",
+   "seed": 1101,
+   "final_funds": 909.69,
+   "final_pop": 318,
+   "total_income": 15137.69,
+   "total_spend": 15028.0,
+   "final_buildings": 299,
+   "actions": 121,
+   "replay_fails": 7,
+   "coverage_total": 0.4957,
+   "combo_count": 1,
+   "runtime_s": 0.965,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "commercial_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "agriculture_c",
+   "seed": 1101,
+   "final_funds": 664.36,
+   "final_pop": 320,
+   "total_income": 15298.36,
+   "total_spend": 15434.0,
+   "final_buildings": 313,
+   "actions": 122,
+   "replay_fails": 6,
+   "coverage_total": 0.517,
+   "combo_count": 1,
+   "runtime_s": 0.656,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "agriculture_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "compact_c",
+   "seed": 1101,
+   "final_funds": 1060.99,
+   "final_pop": 444,
+   "total_income": 16713.99,
+   "total_spend": 16453.0,
+   "final_buildings": 276,
+   "actions": 93,
+   "replay_fails": 4,
+   "coverage_total": 0.4914,
+   "combo_count": 0,
+   "runtime_s": 0.842,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "compact_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "beautify_c",
+   "seed": 1101,
+   "final_funds": 34.1,
+   "final_pop": 18,
+   "total_income": 1774.1,
+   "total_spend": 2540.0,
+   "final_buildings": 181,
+   "actions": 85,
+   "replay_fails": 104,
+   "coverage_total": 0.1389,
+   "combo_count": 0,
+   "runtime_s": 0.192,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "beautify_c",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "defense",
+   "seed": 1101,
+   "final_funds": 1064.25,
+   "final_pop": 466,
+   "total_income": 16195.25,
+   "total_spend": 15931.0,
+   "final_buildings": 305,
+   "actions": 104,
+   "replay_fails": 7,
+   "coverage_total": 0.513,
+   "combo_count": 0,
+   "runtime_s": 0.627,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "defense",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "organic",
+   "seed": 1101,
+   "final_funds": 512.74,
+   "final_pop": 214,
+   "total_income": 11559.74,
+   "total_spend": 11847.0,
+   "final_buildings": 296,
+   "actions": 120,
+   "replay_fails": 21,
+   "coverage_total": 0.3806,
+   "combo_count": 0,
+   "runtime_s": 0.542,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "organic",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "expansion",
+   "seed": 1101,
+   "final_funds": 92.34,
+   "final_pop": 48,
+   "total_income": 4411.34,
+   "total_spend": 5119.0,
+   "final_buildings": 351,
+   "actions": 114,
+   "replay_fails": 51,
+   "coverage_total": 0.3502,
+   "combo_count": 0,
+   "runtime_s": 0.391,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "expansion",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  },
+  {
+   "kind": "fixed_plan",
+   "phase": "fixed",
+   "config": "full",
+   "flags": {
+    "m1": true,
+    "m2": "C",
+    "m3": true,
+    "m4": true
+   },
+   "params": {
+    "m4": {
+     "move_scheme": "C"
+    },
+    "m3": {
+     "scheme": "E",
+     "demand_mult": {
+      "harbor_hut": 0.8,
+      "garden_cabin": 0.8,
+      "stone_house": 1.0,
+      "stilt_house": 1.2,
+      "courtyard_house": 1.1,
+      "row_house": 1.0,
+      "villa": 0.85,
+      "apartment": 1.3
+     },
+     "traffic": true,
+     "min_traffic": {
+      "bakery": 40,
+      "grocery": 60,
+      "fish_shop": 50,
+      "flower_shop": 40,
+      "cafe": 60,
+      "pottery_shop": 60,
+      "coastal_restaurant": 100
+     },
+     "amenity_penalty": 0.35
+    }
+   },
+   "plan": "mixed_city",
+   "seed": 1101,
+   "final_funds": 316.84,
+   "final_pop": 64,
+   "total_income": 2972.84,
+   "total_spend": 3456.0,
+   "final_buildings": 203,
+   "actions": 81,
+   "replay_fails": 11,
+   "coverage_total": 0.1981,
+   "combo_count": 0,
+   "runtime_s": 0.161,
+   "valid": true,
+   "_job": {
+    "kind": "fixed_plan",
+    "phase": "fixed",
+    "config": "full",
+    "flags": {
+     "m1": true,
+     "m2": "C",
+     "m3": true,
+     "m4": true
+    },
+    "params": {
+     "m4": {
+      "move_scheme": "C"
+     },
+     "m3": {
+      "scheme": "E",
+      "demand_mult": {
+       "harbor_hut": 0.8,
+       "garden_cabin": 0.8,
+       "stone_house": 1.0,
+       "stilt_house": 1.2,
+       "courtyard_house": 1.1,
+       "row_house": 1.0,
+       "villa": 0.85,
+       "apartment": 1.3
+      },
+      "traffic": true,
+      "min_traffic": {
+       "bakery": 40,
+       "grocery": 60,
+       "fish_shop": 50,
+       "flower_shop": 40,
+       "cafe": 60,
+       "pottery_shop": 60,
+       "coastal_restaurant": 100
+      },
+      "amenity_penalty": 0.35
+     }
+    },
+    "plan": "mixed_city",
+    "seed": 1101,
+    "data_scheme": "E"
+   }
+  }
+ ],
+ "skill_rows": 160,
+ "valid_runs": 14938,
+ "valid_detail": {
+  "ablation": 768,
+  "m1": 960,
+  "m2": 448,
+  "m3": 160,
+  "m4": 320,
+  "m5": 128,
+  "skill": 160,
+  "freq": 60,
+  "m3paired": 432,
+  "fixed": 60,
+  "daily": 96,
+  "baseline_plans": 10,
+  "redev_scheme": 16,
+  "m3_overrides": 32,
+  "m2_roads": 117,
+  "validation_holdout": 480,
+  "designs": 80,
+  "search_evals": 10611
+ }
+}

@@ -1,0 +1,3 @@
+﻿config,n,funds_mean,pop_mean,income_mean,coverage_mean,combo_mean,moves_mean,move_fee_mean,uplift_vs_base_pct
+design_B,48,21142.32,687.69,56389.08,0.5944,0.73,0.88,21.69,20.1
+design_C,32,29945.54,719.34,67802.39,0.6115,0.75,0.88,19.65,70.1

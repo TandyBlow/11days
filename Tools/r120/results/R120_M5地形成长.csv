@@ -1,0 +1,5 @@
+﻿config,n,funds_mean,pop_mean,income_mean,coverage_mean,uplift_vs_m3A_pct
+m5_growth_combo,32,17487.71,683.03,52489.59,0.5926,0.0
+m5_growth_days,32,22590.76,713.59,59035.39,0.5995,29.2
+m5_terrain,32,20781.6,692.5,57763.5,0.6014,18.8
+m5_terrain_growth,32,25156.57,729.41,62331.57,0.6124,43.9

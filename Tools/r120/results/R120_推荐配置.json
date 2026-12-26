@@ -1,0 +1,126 @@
+{
+ "schema": "r120-recommended-config-1",
+ "name": "R12.1 推荐方案 B 精简版（道路服务距离 + 街角组合 + 重点建筑数值修订 + 可控搬迁）",
+ "based_on": {
+  "branch": "experiment/r12-economy-lab",
+  "baseline_head": "3ce1d91d239803ee81b5a5ab69abc44ff75118ed",
+  "train_seeds": [
+   1101,
+   1102,
+   1103
+  ],
+  "valid_seeds": [
+   2201,
+   2202,
+   2203
+  ],
+  "holdout_seeds": [
+   3301,
+   3302,
+   3303
+  ]
+ },
+ "flags": {
+  "m1": true,
+  "m2": "C",
+  "m3": false,
+  "m4": true,
+  "m5": false,
+  "revenue_boost": 0.0
+ },
+ "m1": {
+  "trigger": "C",
+  "c_dist": 12,
+  "stack_mode": "independent_cap",
+  "share_cap": 1,
+  "repeat_cap": 3,
+  "diminish_cap": 4,
+  "diminish_curve": [
+   1.0,
+   0.6,
+   0.35,
+   0.15
+  ],
+  "note": "独立上限：每栋建筑对同一组合只计一次；允许同一建筑参与不同组合；默认关闭重复叠加。"
+ },
+ "m2": {
+  "mode": "C",
+  "range": 20,
+  "halflife": 10.0,
+  "decay": "exp",
+  "service_slots": null,
+  "public_radius_mult": 1.0,
+  "coverage_bonus": 0.0,
+  "note": "仅距离衰减需求分配；不启用商店服务容量(D)与公共设施覆盖加成(E)。"
+ },
+ "m3": {
+  "enabled": false,
+  "data_overrides_only": {
+   "stilt_house": {
+    "cost": 330,
+    "coast_pop": 5
+   },
+   "villa": {
+    "income": 300
+   },
+   "pottery_shop": {
+    "price": 46
+   },
+   "coastal_restaurant": {
+    "sales": 24
+   }
+  },
+  "not_recommended": [
+   "demand_mult 全局住宅需求改写",
+   "traffic/min_traffic 客流门槛",
+   "amenity_penalty 环境惩罚"
+  ],
+  "pending": [
+   "apartment 仍需进一步降价或提高人口密度（当前 E 方案配对仍 -864）",
+   "clinic/market/clock_tower/lookout 需单独公共设施价值设计"
+  ]
+ },
+ "m4": {
+  "move_scheme": "C",
+  "free_per_day": 1,
+  "fee_after_quota": 0.05,
+  "keep_downtime": false,
+  "batch_tools": [
+   "多选移动",
+   "交换位置",
+   "临时收纳(需当日清空)",
+   "整批预览",
+   "整批确认",
+   "整批撤销"
+  ],
+  "temp_storage": {
+   "no_income": true,
+   "no_cross_day": true,
+   "no_day10_evasion": true
+  },
+  "not_recommended": [
+   "B 完全免费",
+   "G 20% 搬迁费",
+   "F 10% 搬迁费"
+  ]
+ },
+ "m5": {
+  "enabled": false,
+  "phase2_pilot": {
+   "terrain": true,
+   "growth": false,
+   "note": "地形/成长仅作 R12.2 探索项；成长按天 20% 上限抬高收入过大，先不接入正式。"
+  }
+ },
+ "equal_revenue_control": {
+  "triggered": false,
+  "threshold": 0.3,
+  "full_income_uplift_pct": -2.3,
+  "note": "全开组合收入 -2.3%，未达到 +30% 阈值，无需等收入对照。"
+ },
+ "expected_effects": {
+  "design_B_train_uplift_pct": 20.1,
+  "design_B_valid_uplift_pct": 20.8,
+  "design_B_holdout_uplift_pct": 15.3
+ }
+}
