@@ -13431,7 +13431,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_coastal_restaurant_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_coastal_restaurant_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13481,7 +13483,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_apartment_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_apartment_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_apartment_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_apartment_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_apartment_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13531,7 +13535,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_pottery_shop_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_pottery_shop_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13581,7 +13587,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_row_house_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_row_house_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_row_house_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_row_house_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13631,7 +13639,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_stilt_house_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_stilt_house_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13681,7 +13691,9 @@
       "states": {
         "SE": {
           "ruin": "assets_destruction/destroy/d10_destroy_stone_house_ruin_SE_000.png",
-          "ruin_smolder": "assets_destruction/destroy/d10_destroy_stone_house_ruin_smolder_SE_000.png"
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_stone_house_ruin_smolder_SE_000.png",
+          "damaged": "assets_destruction/destroy/d10_destroy_stone_house_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_stone_house_critical_SE_000.png"
         }
       },
       "stateOrder": [
@@ -13729,7 +13741,12 @@
       "source": "Assets/Resources/R54/Sprites/r54_green_house_6x6.png",
       "sourceSha256": "60358a7b142b9ac704efe556e3e311614a5fced2f8af40369389c2d21475f95c",
       "states": {
-        "SE": {}
+        "SE": {
+          "damaged": "assets_destruction/destroy/d10_destroy_garden_cabin_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_garden_cabin_critical_SE_000.png",
+          "ruin": "assets_destruction/destroy/d10_destroy_garden_cabin_ruin_SE_000.png",
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_garden_cabin_ruin_smolder_SE_000.png"
+        }
       },
       "stateOrder": [
         "intact",
@@ -13776,7 +13793,12 @@
       "source": "Assets/Art/TownArt/Sprite_Commercial_01_01.png",
       "sourceSha256": "f68ee31426e12f80cd38b2dc346a893010bcc4ad64d6daa83f817ee4ae3f6e79",
       "states": {
-        "SE": {}
+        "SE": {
+          "damaged": "assets_destruction/destroy/d10_destroy_stall_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_stall_critical_SE_000.png",
+          "ruin": "assets_destruction/destroy/d10_destroy_stall_ruin_SE_000.png",
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_stall_ruin_smolder_SE_000.png"
+        }
       },
       "stateOrder": [
         "intact",
@@ -13823,7 +13845,12 @@
       "source": "Assets/Resources/R54/Sprites/r54_bakery_6x6.png",
       "sourceSha256": "516c45a2747a71ed48343d4d657bace30892a0e3d71a7bd3ea16cfd9ac735bd5",
       "states": {
-        "SE": {}
+        "SE": {
+          "damaged": "assets_destruction/destroy/d10_destroy_bakery_damaged_SE_000.png",
+          "critical": "assets_destruction/destroy/d10_destroy_bakery_critical_SE_000.png",
+          "ruin": "assets_destruction/destroy/d10_destroy_bakery_ruin_SE_000.png",
+          "ruin_smolder": "assets_destruction/destroy/d10_destroy_bakery_ruin_smolder_SE_000.png"
+        }
       },
       "stateOrder": [
         "intact",
@@ -15861,6 +15888,126 @@
       "group": "collapse"
     },
     {
+      "path": "assets_destruction/destroy/d10_destroy_apartment_critical_SE_000.png",
+      "bytes": 1669764,
+      "sha256": "fb3b7cf634411787445a575963a5f4089456a261dc20a563edfc4a542aa6500e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_apartment_damaged_SE_000.png",
+      "bytes": 1669764,
+      "sha256": "fb3b7cf634411787445a575963a5f4089456a261dc20a563edfc4a542aa6500e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_apartment_ruin_SE_000.png",
+      "bytes": 831818,
+      "sha256": "eedd0f206eee4120bfe6a8492b28518574afac682ae0904d268880952f014082",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_apartment_ruin_smolder_SE_000.png",
+      "bytes": 831818,
+      "sha256": "eedd0f206eee4120bfe6a8492b28518574afac682ae0904d268880952f014082",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_bakery_critical_SE_000.png",
+      "bytes": 1125348,
+      "sha256": "ff19522083845ebe1a53bc7c49bbaaf1f11fc055dbe231898a2f2c8d87c15dd3",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_bakery_damaged_SE_000.png",
+      "bytes": 1125348,
+      "sha256": "ff19522083845ebe1a53bc7c49bbaaf1f11fc055dbe231898a2f2c8d87c15dd3",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_bakery_ruin_SE_000.png",
+      "bytes": 739562,
+      "sha256": "dea2f2d79f3f572c699da6a7ec557e9357603ac8ae4e6efb0b954456fcacba55",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_bakery_ruin_smolder_SE_000.png",
+      "bytes": 739562,
+      "sha256": "dea2f2d79f3f572c699da6a7ec557e9357603ac8ae4e6efb0b954456fcacba55",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_critical_SE_000.png",
+      "bytes": 2374940,
+      "sha256": "65dedb2c32dc465756b637693dd5453ac4d8ff9258c6a1b849fca16be16e09ed",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_damaged_SE_000.png",
+      "bytes": 2374940,
+      "sha256": "65dedb2c32dc465756b637693dd5453ac4d8ff9258c6a1b849fca16be16e09ed",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_SE_000.png",
+      "bytes": 765550,
+      "sha256": "c2f01a232acad40305c792710a7650f56a497b9375f6dd69398a73c2ffef8f4d",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_smolder_SE_000.png",
+      "bytes": 765550,
+      "sha256": "c2f01a232acad40305c792710a7650f56a497b9375f6dd69398a73c2ffef8f4d",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_garden_cabin_critical_SE_000.png",
+      "bytes": 1816196,
+      "sha256": "8009265bd6921b53ffd740c209201dc1f4edb5168c891cc3d4edaeeb9fdd2b48",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_garden_cabin_damaged_SE_000.png",
+      "bytes": 1816196,
+      "sha256": "8009265bd6921b53ffd740c209201dc1f4edb5168c891cc3d4edaeeb9fdd2b48",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_garden_cabin_ruin_SE_000.png",
+      "bytes": 837331,
+      "sha256": "f2fd14887a44db6a90fb67dbe463e9548f63fe4eb2f91d017ce1d3bbe8a9f2ab",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_garden_cabin_ruin_smolder_SE_000.png",
+      "bytes": 837331,
+      "sha256": "f2fd14887a44db6a90fb67dbe463e9548f63fe4eb2f91d017ce1d3bbe8a9f2ab",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_critical_SE_000.png",
+      "bytes": 764356,
+      "sha256": "55841f27a30b6658a7559f222a117234784ee243b50627594b68ce9cee7a2249",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_damaged_SE_000.png",
+      "bytes": 764356,
+      "sha256": "55841f27a30b6658a7559f222a117234784ee243b50627594b68ce9cee7a2249",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_ruin_SE_000.png",
+      "bytes": 408581,
+      "sha256": "2734d69e4f84484994b4f3dd9a7719c7562602be8ac0269be83c1f74f8412104",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_ruin_smolder_SE_000.png",
+      "bytes": 408581,
+      "sha256": "2734d69e4f84484994b4f3dd9a7719c7562602be8ac0269be83c1f74f8412104",
+      "group": "destroy"
+    },
+    {
       "path": "assets_destruction/destroy/d10_destroy_heart_of_sea_cracked_NA_000.png",
       "bytes": 1055399,
       "sha256": "5ede71386aaefd8076eccb6fefe198e21d89ccc5113f39e7677bdf683967c3ab",
@@ -15882,6 +16029,78 @@
       "path": "assets_destruction/destroy/d10_destroy_heart_of_sea_wreckage_NA_000.png",
       "bytes": 1029364,
       "sha256": "4c72b14ab4357fc98d26c9517dbbd01ff0cf79b091f1eaf029f225004a5ea242",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_critical_SE_000.png",
+      "bytes": 788654,
+      "sha256": "5948a7ccba8dda91883e66d0d79715ad331065374da48acc78aca24c36be775e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_damaged_SE_000.png",
+      "bytes": 788654,
+      "sha256": "5948a7ccba8dda91883e66d0d79715ad331065374da48acc78aca24c36be775e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_SE_000.png",
+      "bytes": 625945,
+      "sha256": "1e940e92f7cd76aee63e10fa859166995e97ab72d7622e850c96374077f0c3a3",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_smolder_SE_000.png",
+      "bytes": 625945,
+      "sha256": "1e940e92f7cd76aee63e10fa859166995e97ab72d7622e850c96374077f0c3a3",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SE_000.png",
+      "bytes": 1526244,
+      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SW_000.png",
+      "bytes": 1526244,
+      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+      "bytes": 1526244,
+      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SW_000.png",
+      "bytes": 1526244,
+      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_SE_000.png",
+      "bytes": 1056814,
+      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_SW_000.png",
+      "bytes": 1056814,
+      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_smolder_SE_000.png",
+      "bytes": 1056814,
+      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_smolder_SW_000.png",
+      "bytes": 1056814,
+      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
       "group": "destroy"
     },
     {
@@ -16030,434 +16249,434 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_critical_SE_000.png",
-      "bytes": 765862,
-      "sha256": "728eef70ad837f87693b7c2a7b77e41632b743fcad97ce3d97433712d8be249c",
+      "bytes": 1381255,
+      "sha256": "8c70e8782219f51d3f93b8c8136386a3f19929c413ef0d7baf9bb8209f50374f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_critical_SW_000.png",
-      "bytes": 766227,
-      "sha256": "13d765434579ed16d2832d4bb87e3f61b89fb700954d75cd38dd78faaa367378",
+      "bytes": 1354497,
+      "sha256": "c81f1cbc568e2ce9ee967ccff47ae63d3a134cf99350258462fe91ed2d9c51e0",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SE_000.png",
-      "bytes": 758996,
-      "sha256": "48fb1b2ad0bbe138108fa7d890e9a56eda2294d654beaef6bcb375d2a56cbfe6",
+      "bytes": 1381255,
+      "sha256": "8c70e8782219f51d3f93b8c8136386a3f19929c413ef0d7baf9bb8209f50374f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SW_000.png",
-      "bytes": 758894,
-      "sha256": "dc48ed829b14b32bfbcdf1158bd8c209baecca1539776d1d095315a14e5ad506",
+      "bytes": 1354497,
+      "sha256": "c81f1cbc568e2ce9ee967ccff47ae63d3a134cf99350258462fe91ed2d9c51e0",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SE_000.png",
-      "bytes": 687713,
-      "sha256": "034cf926931632667d9625ddab8326b3efd824c067aa4dab690e34a98ce36c6e",
+      "bytes": 1101965,
+      "sha256": "e1167a51f368fe89881aaa315e56fdd0b80b4d83567bb8bbd7f066bd403b34e4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SW_000.png",
-      "bytes": 687943,
-      "sha256": "df3c310fc88870d6a13c58ca70783f38464c5d50250ed70cb5b823f63e594d04",
+      "bytes": 1067975,
+      "sha256": "28806f5dc7865d19424a9430261218e6a5ee505eed8bf01e50ce3888960f2ff6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_smolder_SE_000.png",
-      "bytes": 687188,
-      "sha256": "47f9afd26c55e868e39dd7817f0f061e4e3a4506ab6be13d4c6807f064dd41d3",
+      "bytes": 1101965,
+      "sha256": "e1167a51f368fe89881aaa315e56fdd0b80b4d83567bb8bbd7f066bd403b34e4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_smolder_SW_000.png",
-      "bytes": 687190,
-      "sha256": "408160c8973088a07b504a1494f05e621d9c62f3a270707caed472c847a01509",
+      "bytes": 1067975,
+      "sha256": "28806f5dc7865d19424a9430261218e6a5ee505eed8bf01e50ce3888960f2ff6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_critical_SE_000.png",
-      "bytes": 767042,
-      "sha256": "3151cc026b76c08ebe2c39895e8ab0a301497d02c9ce063642f3587b3e5c67fc",
+      "bytes": 1522746,
+      "sha256": "adaa0f10b9bbacc2781c3f3439c0375d2f66c94de9fcf55db1485259370c65e2",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_critical_SW_000.png",
-      "bytes": 765939,
-      "sha256": "90f3bbede4e8109e44ea1cffa42fc430c1be2d9480bf47bcb47656e05f4e264f",
+      "bytes": 1979682,
+      "sha256": "f63d408ea95a6ad375711ac6681cfe6965177117fe5cc9a5f1c3355450d79924",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_damaged_SE_000.png",
-      "bytes": 762224,
-      "sha256": "a21c0e8f6084223c87c9fb22bfb2de7fb37aa649c9a56ed01eee74a256b6fb7a",
+      "bytes": 1522746,
+      "sha256": "adaa0f10b9bbacc2781c3f3439c0375d2f66c94de9fcf55db1485259370c65e2",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_damaged_SW_000.png",
-      "bytes": 763162,
-      "sha256": "387e7b2b4889a0ae7057cb026fa0a707b4f49318380c7200ce2e9feb9a630fd3",
+      "bytes": 1979682,
+      "sha256": "f63d408ea95a6ad375711ac6681cfe6965177117fe5cc9a5f1c3355450d79924",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_SE_000.png",
-      "bytes": 696554,
-      "sha256": "63fbcd5bc7d9745f6d64dd0cfa931f223890b449e3fad5a659bf17297ba208bd",
+      "bytes": 1124049,
+      "sha256": "73fd7b6cc12d5dab48950e4320f037a943ed7999ba840225737af662343856f0",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_SW_000.png",
-      "bytes": 696769,
-      "sha256": "c4a903e9d1ebba658d2cace908c403f8f6a77ce5f6a809f7f3703450a5574745",
+      "bytes": 736602,
+      "sha256": "324ccd4c07149216e9d34cbca1779684d56d7c4189c3d27328efc8c97a4f6539",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_smolder_SE_000.png",
-      "bytes": 694423,
-      "sha256": "6e489f0afd6963163facee453fbf0195609d7513e89ce9ce0357b9f25acc05c4",
+      "bytes": 1124049,
+      "sha256": "73fd7b6cc12d5dab48950e4320f037a943ed7999ba840225737af662343856f0",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_smolder_SW_000.png",
-      "bytes": 694264,
-      "sha256": "418ccf66a05f4d555a574141ed37631be4728293f2cef35a7711b3bb2c0281ae",
+      "bytes": 736602,
+      "sha256": "324ccd4c07149216e9d34cbca1779684d56d7c4189c3d27328efc8c97a4f6539",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_critical_SE_000.png",
-      "bytes": 766468,
-      "sha256": "cd5fa5bd89c598fe1d483c6ba3b066f531bbbc48aaf09f4352585f83986dca98",
+      "bytes": 1316181,
+      "sha256": "b679599ccfc43575d546f979cbc42eeb5e541cc255e2a723bd46af30677ea144",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_critical_SW_000.png",
-      "bytes": 766584,
-      "sha256": "c8a6198ac0a332d27bd1f37e1b72d75f8ca2b48db325365e6c8b8b08fa81d450",
+      "bytes": 1277735,
+      "sha256": "c33299c1dab09382435c8d8b6736a360ee5d37d86dba704b5bbaea1f83c44c41",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_damaged_SE_000.png",
-      "bytes": 765518,
-      "sha256": "4bacdc652b3b020e495befb8933925fc66020fb80ba4d2fa685251888a16c9b2",
+      "bytes": 1316181,
+      "sha256": "b679599ccfc43575d546f979cbc42eeb5e541cc255e2a723bd46af30677ea144",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_damaged_SW_000.png",
-      "bytes": 765716,
-      "sha256": "41d3f9b7065a9585a575ace2a507a6042298e76e82b32b00f2c5dd86d9dd3ac1",
+      "bytes": 1277735,
+      "sha256": "c33299c1dab09382435c8d8b6736a360ee5d37d86dba704b5bbaea1f83c44c41",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_SE_000.png",
-      "bytes": 700180,
-      "sha256": "20960d2b4ee1fbf8164701bcc3aeb6d7deea01c1c6d63f76ef9fe2a5f6aeb08c",
+      "bytes": 734827,
+      "sha256": "c6f5bbb8ca559b957a189fec02ffaafeb61cd0b0fe0358a63c0824dcc05ac6a5",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_SW_000.png",
-      "bytes": 700535,
-      "sha256": "8c6cb9ba722fb182390277c779cf1f4a97e4724c3aeadf5d0d37f47039db6c59",
+      "bytes": 739923,
+      "sha256": "f81561fb320945bb93207d8c257ee6e13217c4552a0eba1cad4f213f369e1606",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_smolder_SE_000.png",
-      "bytes": 698020,
-      "sha256": "9ae8634acf40cc9c97b3860e9674cd2c45458ec0d5ea6f522432b6ede802fac9",
+      "bytes": 734827,
+      "sha256": "c6f5bbb8ca559b957a189fec02ffaafeb61cd0b0fe0358a63c0824dcc05ac6a5",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_smolder_SW_000.png",
-      "bytes": 698441,
-      "sha256": "36ac62204226c905028268f599d6a554e2462d3433c04faba1360ecaffc6b409",
+      "bytes": 739923,
+      "sha256": "f81561fb320945bb93207d8c257ee6e13217c4552a0eba1cad4f213f369e1606",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_critical_SE_000.png",
-      "bytes": 723461,
-      "sha256": "d72f779da62232b5630c499af63b84800c3cebbcb8e58b0d62d0f63fb7af5b8b",
+      "bytes": 1211247,
+      "sha256": "af7932392dc3db235501630f760187f2affdadf389e6b0c3aed62b3811ed9e13",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_critical_SW_000.png",
-      "bytes": 721346,
-      "sha256": "0c7101b281c564ea247f467fdc4a72e564b01db5ed374b9b4716efb95745effa",
+      "bytes": 1282803,
+      "sha256": "fbfc50186f61fcc49c858d16d9b18cb111f4d92bdba8ade9d82ba70211a55b11",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SE_000.png",
-      "bytes": 752118,
-      "sha256": "31d596a05d4ff9099e850becd78282514e31897f621279fd0d6b9f4470545ee1",
+      "bytes": 1211247,
+      "sha256": "af7932392dc3db235501630f760187f2affdadf389e6b0c3aed62b3811ed9e13",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SW_000.png",
-      "bytes": 753531,
-      "sha256": "6a235351392cd2109b09756d53bec9509c42510a39736a19387a6e16c57d9afa",
+      "bytes": 1282803,
+      "sha256": "fbfc50186f61fcc49c858d16d9b18cb111f4d92bdba8ade9d82ba70211a55b11",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SE_000.png",
-      "bytes": 621897,
-      "sha256": "baf5d60446dd05aae49b5d8d4d8d9b76ffccc1f386ac4dfcff57b0f8478cb481",
+      "bytes": 436997,
+      "sha256": "7ed5f517c138c35bafb51e816797f230c6a1f418739bf78ec7c826ef57d30773",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SW_000.png",
-      "bytes": 623895,
-      "sha256": "0fa04ca691566535e6e845df9713833d60ef4854c88d8a7eba1ae2176d577a92",
+      "bytes": 424033,
+      "sha256": "d3263fa810214e004724b8ad9bebbaf5ae5ff9bcd177de34b66742bf5d47726b",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_smolder_SE_000.png",
-      "bytes": 624471,
-      "sha256": "1a2062cf9882dedb38651d20fd4f8fb90b8002be5180609626de73fcb5f747e1",
+      "bytes": 436997,
+      "sha256": "7ed5f517c138c35bafb51e816797f230c6a1f418739bf78ec7c826ef57d30773",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_smolder_SW_000.png",
-      "bytes": 626814,
-      "sha256": "e1d8588f83ac36b460d13f676371ec08a969ce8da6ec4d6621bc65e0b8416054",
+      "bytes": 424033,
+      "sha256": "d3263fa810214e004724b8ad9bebbaf5ae5ff9bcd177de34b66742bf5d47726b",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_critical_SE_000.png",
-      "bytes": 733568,
-      "sha256": "2c98b5a6cb941a79095fc8cc02e48a0e8981418ce74ddcdd0b5e411e59c8456c",
+      "bytes": 891518,
+      "sha256": "d96fddd004e4b467f5cd6e30fab29394928c37623fc04a5463449cc1d05efd22",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_critical_SW_000.png",
-      "bytes": 731769,
-      "sha256": "320b80f544c7258ef82c270fddfeeefc7f8959fcc7cfac5ad98c5a8baa4e460c",
+      "bytes": 934153,
+      "sha256": "037b22ae77dbb049ef0c776e0638e3a6f7c3205681298f9fd861b79656f02e96",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_damaged_SE_000.png",
-      "bytes": 753892,
-      "sha256": "f17976194165cf0faea266fea0518d9060c0eb2a6a94802ccad126ab54478a92",
+      "bytes": 891518,
+      "sha256": "d96fddd004e4b467f5cd6e30fab29394928c37623fc04a5463449cc1d05efd22",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_damaged_SW_000.png",
-      "bytes": 755375,
-      "sha256": "d182ec0a88b37f80c6514b2df783bfaaf89879576fde183ec680224cf369b4e0",
+      "bytes": 934153,
+      "sha256": "037b22ae77dbb049ef0c776e0638e3a6f7c3205681298f9fd861b79656f02e96",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_SE_000.png",
-      "bytes": 620419,
-      "sha256": "e247326dfacc79167ac639fdb8e92a3ad0e02b1786cbbd651106f0ce76e6693f",
+      "bytes": 604163,
+      "sha256": "40b103ec6b0c395eb32ab86db310a824a36cc3fa205bc84faf93378011af8063",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_SW_000.png",
-      "bytes": 622316,
-      "sha256": "4531f82e8700918dca8a6e2e57ff0047646b36a8f3ce06fe122a3447fdd7ba7b",
+      "bytes": 553085,
+      "sha256": "1d9b499276ad56903702c5c267ea5ebfad8bb2f9a7fba256b9a51311717618ff",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_smolder_SE_000.png",
-      "bytes": 624330,
-      "sha256": "261a021bac9a39552d94a5bef36a9e1484ae7f1bc4864f92e404fb53fdffdcd0",
+      "bytes": 604163,
+      "sha256": "40b103ec6b0c395eb32ab86db310a824a36cc3fa205bc84faf93378011af8063",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_smolder_SW_000.png",
-      "bytes": 627273,
-      "sha256": "f10dbba0351dd75624364c6d1a23121d9a186d86feb7805dd2bab4e4e5f9cd1f",
+      "bytes": 553085,
+      "sha256": "1d9b499276ad56903702c5c267ea5ebfad8bb2f9a7fba256b9a51311717618ff",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_critical_SE_000.png",
-      "bytes": 734764,
-      "sha256": "803df99d26e9779b7504615e845cbd30653451f8352ec4a66e0891b07c382d34",
+      "bytes": 877591,
+      "sha256": "068649a558110253d32389722491053e3ae03839bddb5c322010779d1fc435c4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_critical_SW_000.png",
-      "bytes": 732904,
-      "sha256": "1755ffb12d1aff87338b6b3305df354f4174fc7b5809cdef13ffdc9e52b560c0",
+      "bytes": 929027,
+      "sha256": "18fcda3652cc9e070662a44fbc7f78f964c9b883fcbac4ec8f4d68af082af5a4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_damaged_SE_000.png",
-      "bytes": 749612,
-      "sha256": "1375c46ba0492ccce7c03d0ebdcd2bf184cf282d90fdf8e48afb9804d5c82829",
+      "bytes": 877591,
+      "sha256": "068649a558110253d32389722491053e3ae03839bddb5c322010779d1fc435c4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_damaged_SW_000.png",
-      "bytes": 751294,
-      "sha256": "e8d18e77a8c8e0dcbc77133d6dd71ce4d4369827f3ac185e0a8d65bd6092ea18",
+      "bytes": 929027,
+      "sha256": "18fcda3652cc9e070662a44fbc7f78f964c9b883fcbac4ec8f4d68af082af5a4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_SE_000.png",
-      "bytes": 624252,
-      "sha256": "c5d2a57fdf2457f2de4ed5a969af70b905591ef94ad9a6075b5707f8b6b729d2",
+      "bytes": 504150,
+      "sha256": "7117d23d47cd15231cf753ad0016d02ba15caba91b33df2674beb458ebce2177",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_SW_000.png",
-      "bytes": 626593,
-      "sha256": "c275502857babe8e6d0f3168f94f7cf19b58972eb8d3d01f1adcda32c11bdbed",
+      "bytes": 479563,
+      "sha256": "98fc4aa963835aaf88e28b15dff39dcde4507e106ccee3747e86d532da10fa0d",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_smolder_SE_000.png",
-      "bytes": 628424,
-      "sha256": "e20bb1310b845f7e0cdec0a3a82b55d944f38f43b4f79d9671119169f2e28f35",
+      "bytes": 504150,
+      "sha256": "7117d23d47cd15231cf753ad0016d02ba15caba91b33df2674beb458ebce2177",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_smolder_SW_000.png",
-      "bytes": 630723,
-      "sha256": "1ac7dfc719c8aec01e24b77a0cd7e650f9a1c5acf8cead8b7dcaeeac7ce3af5f",
+      "bytes": 479563,
+      "sha256": "98fc4aa963835aaf88e28b15dff39dcde4507e106ccee3747e86d532da10fa0d",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_critical_SE_000.png",
-      "bytes": 898324,
-      "sha256": "04d1836696d385e4b72b783c4ac8065b20323635b3231d9b71b71a8e2e05c9ad",
+      "bytes": 766108,
+      "sha256": "07db41b7dcedca8f3f496e6370ce1b650a4a2de6a79ad115c1b7f4885b112149",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_critical_SW_000.png",
-      "bytes": 894972,
-      "sha256": "f0d5a7b761b8377dce81e8be3ebfe29f563d3c43c6a108d2156e113d7c0bed3d",
+      "bytes": 760619,
+      "sha256": "1331e320f7af8395975f663fe480bed551e8a14a4aa7b5d9cdfb3f28da73c5de",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SE_000.png",
-      "bytes": 936383,
-      "sha256": "e113a75f5a28c995bcb33cb3f1210126ce2dc248c678e29ed7bcee0bdbf4039a",
+      "bytes": 766108,
+      "sha256": "07db41b7dcedca8f3f496e6370ce1b650a4a2de6a79ad115c1b7f4885b112149",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SW_000.png",
-      "bytes": 933887,
-      "sha256": "f5284db655f3b3fa5e37cae3824438dc08c3f25ffcd43ba50551d6115386e730",
+      "bytes": 760619,
+      "sha256": "1331e320f7af8395975f663fe480bed551e8a14a4aa7b5d9cdfb3f28da73c5de",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SE_000.png",
-      "bytes": 718170,
-      "sha256": "c83d2f431561356b042ac0f533818ef5606cbdd5ced3ca0c8e72e142927a8300",
+      "bytes": 286239,
+      "sha256": "6e3b807bcd53ce77acdd1f30ad2e705747e880a1b17be350ac85319e57d90e0e",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SW_000.png",
-      "bytes": 716248,
-      "sha256": "b3904d1a4ca0a4098bf52e722841a1e9b4b7f17d16cce16826b134a43f2fb3dd",
+      "bytes": 364187,
+      "sha256": "196645d95df4c765ce01b807b394b63606d43810351c38f030362fd7470dbe81",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_smolder_SE_000.png",
-      "bytes": 716315,
-      "sha256": "99737a8820aaa19b67ba0bd6039923cb778fddc38a40b28a2d2d0cecfcd2ed4f",
+      "bytes": 286239,
+      "sha256": "6e3b807bcd53ce77acdd1f30ad2e705747e880a1b17be350ac85319e57d90e0e",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_smolder_SW_000.png",
-      "bytes": 716164,
-      "sha256": "1106fdb13c66619f45b928386ee0690f1cb88785d82432c93a2401a76546e65b",
+      "bytes": 364187,
+      "sha256": "196645d95df4c765ce01b807b394b63606d43810351c38f030362fd7470dbe81",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_critical_SE_000.png",
-      "bytes": 927183,
-      "sha256": "912cbd313347f1e74ea9c500198159bbbe66ad74064eccabc685b3e3ecdab443",
+      "bytes": 803394,
+      "sha256": "a1d4f8859d0e9b4e789c30ef1a75e3204956b03e968fe54f3fe7fab19605c963",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_critical_SW_000.png",
-      "bytes": 923781,
-      "sha256": "88ec0042fa93ac42888ab59dfde19f68af9b6cc9b2c07130113f2767d9d7996a",
+      "bytes": 809199,
+      "sha256": "cd673a135e222fd6f829e4052a8a8c98365ae06bc15a45ec1bef08054e8adb04",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_damaged_SE_000.png",
-      "bytes": 941747,
-      "sha256": "effa15f2360e719a233cb8fa228480926009f8f2b3f7a8b95c6733790119bc30",
+      "bytes": 803394,
+      "sha256": "a1d4f8859d0e9b4e789c30ef1a75e3204956b03e968fe54f3fe7fab19605c963",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_damaged_SW_000.png",
-      "bytes": 940086,
-      "sha256": "2414fb482bd5603636ba7b9ea5f3839aae76b81dc4196b7a1810410778f0a96f",
+      "bytes": 809199,
+      "sha256": "cd673a135e222fd6f829e4052a8a8c98365ae06bc15a45ec1bef08054e8adb04",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_SE_000.png",
-      "bytes": 736597,
-      "sha256": "7a254d2f9e51b284dbc7b46352105bbd3e890f45a8f10a9c519959c9e600de4e",
+      "bytes": 426874,
+      "sha256": "02f0fac78dcad416813df6d1b7357d07e5ddb0a5fd1b6c8ea8be5ddeb1a717da",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_SW_000.png",
-      "bytes": 735298,
-      "sha256": "2d8d1bfa02ca5c0d59379e07864b922abb9f3de493fd1b6c4716a42c161202b8",
+      "bytes": 414464,
+      "sha256": "b837364be6018b368d92a5b75c72a8f9723a6eec53480989fe4dde3a1a6eec34",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_smolder_SE_000.png",
-      "bytes": 751557,
-      "sha256": "0e70e566fc9862028ba3513a876bac95d961b911953be30ab2d94f9659852c94",
+      "bytes": 426874,
+      "sha256": "02f0fac78dcad416813df6d1b7357d07e5ddb0a5fd1b6c8ea8be5ddeb1a717da",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_smolder_SW_000.png",
-      "bytes": 751100,
-      "sha256": "391913a41deac1dd80c8728bf03d061284f06eb3fb25320a783370b53a08603a",
+      "bytes": 414464,
+      "sha256": "b837364be6018b368d92a5b75c72a8f9723a6eec53480989fe4dde3a1a6eec34",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_critical_SE_000.png",
-      "bytes": 920256,
-      "sha256": "057392659b7e15355dbe2622be10ebfd556b396d718c2afda8aad923da2c10b7",
+      "bytes": 757545,
+      "sha256": "effbf48f68732e13879ee9012fb24a4b2858cac91bc5b6b82ffbce43c37502b7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_critical_SW_000.png",
-      "bytes": 916270,
-      "sha256": "e0e4ed17736025251e94b0cee9f9d0c3f8d186d8b22236090e5073e45bf350ed",
+      "bytes": 756858,
+      "sha256": "24a65cb5cf8d5dbbb6b5b04dc4f948512cdb04f66b2636de428eb6be1d0af0de",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_damaged_SE_000.png",
-      "bytes": 939579,
-      "sha256": "b4bf17484cd2253138b8c96bc325ff46ec3508e1d3709505489c8dba37b53bd3",
+      "bytes": 757545,
+      "sha256": "effbf48f68732e13879ee9012fb24a4b2858cac91bc5b6b82ffbce43c37502b7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_damaged_SW_000.png",
-      "bytes": 937400,
-      "sha256": "2e673fdc4076949851009de8d005d32146bf70ca5000aec10fe3ce8e03eb8bb9",
+      "bytes": 756858,
+      "sha256": "24a65cb5cf8d5dbbb6b5b04dc4f948512cdb04f66b2636de428eb6be1d0af0de",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_SE_000.png",
-      "bytes": 720710,
-      "sha256": "67773870469d8cef52962bf1331b79b549aafdecbb17b68ab5d7c164ce9a0cfa",
+      "bytes": 364350,
+      "sha256": "1941549f58d3ac304345051bf170982cd1866fec9eaf78e06b26d67364f31a7f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_SW_000.png",
-      "bytes": 719467,
-      "sha256": "5a1186cc37a505f26c8d5008baf7ff2a80472e560c63553a22524b711c4dcacc",
+      "bytes": 397352,
+      "sha256": "19d374720b70cf581194008eacda0cf97920aa4ead43d72b6564d908c971b1ec",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_smolder_SE_000.png",
-      "bytes": 737850,
-      "sha256": "2b75926b42a4bb1b1bf0462b1432e3380ef816e002681942ccb435309d41f709",
+      "bytes": 364350,
+      "sha256": "1941549f58d3ac304345051bf170982cd1866fec9eaf78e06b26d67364f31a7f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_smolder_SW_000.png",
-      "bytes": 736347,
-      "sha256": "ce96f2550ea64b89dd426f2f104313db850d49e3f46212ae4dc7b39667dfbad2",
+      "bytes": 397352,
+      "sha256": "19d374720b70cf581194008eacda0cf97920aa4ead43d72b6564d908c971b1ec",
       "group": "destroy"
     },
     {
@@ -16750,50 +16969,50 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_critical_SE_000.png",
-      "bytes": 777640,
-      "sha256": "f6b55cb20cbac35f64ce936350092266de70a6ffaff3ce9011422b23145d7448",
+      "bytes": 1020265,
+      "sha256": "a6223f3f6a4afd760cad3e3529817533e39eb06595450f9af42fee6c3f186902",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_critical_SW_000.png",
-      "bytes": 778812,
-      "sha256": "a2d3664f7e37dea6e21666699b49ce8c967d870894bfbf0a71f225ce0903d7b4",
+      "bytes": 1020384,
+      "sha256": "c1d749052ae7d8a5e560da1d6d595cf865189a78afac98b361e38462adfbfd60",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_damaged_SE_000.png",
-      "bytes": 775572,
-      "sha256": "0290994110799909878de12f1ef56234982a789184bd0fc529d3c6c28c971b3a",
+      "bytes": 1020265,
+      "sha256": "a6223f3f6a4afd760cad3e3529817533e39eb06595450f9af42fee6c3f186902",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_damaged_SW_000.png",
-      "bytes": 775439,
-      "sha256": "8ff5ada44910eff204574ac79150258a9a61a5e9709cff2c6ad855ebccc0bdfb",
+      "bytes": 1020384,
+      "sha256": "c1d749052ae7d8a5e560da1d6d595cf865189a78afac98b361e38462adfbfd60",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_SE_000.png",
-      "bytes": 597696,
-      "sha256": "4ce1855535162e2c57f47bbba4cde32b05633f01826cd36d21317413bbf5044b",
+      "bytes": 721037,
+      "sha256": "f8ee965a8a3761b81b94150dc32a8c65ae4311d62fdbd2be20e6a949084de4e9",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_SW_000.png",
-      "bytes": 597424,
-      "sha256": "7a58b8af5d07fd4670aea2cf2af0173b64d1e0fe263934c5c0b98f3859deeb2d",
+      "bytes": 719977,
+      "sha256": "877dc4212cedfb7ee656f17ebcd3a0eb03c4f6d9f1d5f3af415b017b8480cca6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_smolder_SE_000.png",
-      "bytes": 619406,
-      "sha256": "a5a3c222bec4808908dbda775fda1e8ec9d1c562915fdd1976bdefe8972b7220",
+      "bytes": 721037,
+      "sha256": "f8ee965a8a3761b81b94150dc32a8c65ae4311d62fdbd2be20e6a949084de4e9",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_smolder_SW_000.png",
-      "bytes": 618904,
-      "sha256": "dd1a37f5c23a441474116e30a4ef029439199173b23d418fe473b0dd41e8c596",
+      "bytes": 719977,
+      "sha256": "877dc4212cedfb7ee656f17ebcd3a0eb03c4f6d9f1d5f3af415b017b8480cca6",
       "group": "destroy"
     },
     {
@@ -16942,50 +17161,50 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_critical_SE_000.png",
-      "bytes": 589309,
-      "sha256": "c1f8107a3910d2d499019aa366a5be2a9cad1771d0c8e33e1cb4454cb6e970f9",
+      "bytes": 1150865,
+      "sha256": "bfa5ae31745684e202be1faff7c52b1f4d179a7a38dea18ce13d99a06cc98115",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_critical_SW_000.png",
-      "bytes": 588478,
-      "sha256": "48fb6152906eefb577ef1484ff0fc5f6db855b4c213a078046c6b72656289c02",
+      "bytes": 1154223,
+      "sha256": "ac32d731e5ddbd5863d128c0db751edb3380216e553a7bb310117c893e98f458",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_damaged_SE_000.png",
-      "bytes": 590454,
-      "sha256": "b35c20616084c54dd40431dd1fdd0c101c361bb51a71fd8e119d57bcfd421ed2",
+      "bytes": 1150865,
+      "sha256": "bfa5ae31745684e202be1faff7c52b1f4d179a7a38dea18ce13d99a06cc98115",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_damaged_SW_000.png",
-      "bytes": 590898,
-      "sha256": "5bb866c07174c9987479a03a8a189fed48614a44872a89ffe678214b03f9ad24",
+      "bytes": 1154223,
+      "sha256": "ac32d731e5ddbd5863d128c0db751edb3380216e553a7bb310117c893e98f458",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_SE_000.png",
-      "bytes": 570608,
-      "sha256": "41f297f20be6707195441e7a46a250fa0cd4101e86d8d8b352946fc88e58f2ef",
+      "bytes": 1009072,
+      "sha256": "7f58662000d40bb4d6814edaa20e404a7da862a6f14ac5e9ed6581dfa88fcb9a",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_SW_000.png",
-      "bytes": 571330,
-      "sha256": "888b21fcabedbe81bf1eff64e222aea97da39679fd58eeed5b64e2d9ded8d043",
+      "bytes": 1003971,
+      "sha256": "18784992201e795e3bb4bcdf4500753609e839320e55628a7960dfe07d5f2ef9",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_smolder_SE_000.png",
-      "bytes": 569785,
-      "sha256": "f4198b12d6cb5dedcd0b6af960c09a528fb268b6a646f15e642071f9e7f18f28",
+      "bytes": 1009072,
+      "sha256": "7f58662000d40bb4d6814edaa20e404a7da862a6f14ac5e9ed6581dfa88fcb9a",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_smolder_SW_000.png",
-      "bytes": 572151,
-      "sha256": "7497d4e21db6487dc6cc67f0d9f848401daa3b02e999ef84cfb84f56d40aedf5",
+      "bytes": 1003971,
+      "sha256": "18784992201e795e3bb4bcdf4500753609e839320e55628a7960dfe07d5f2ef9",
       "group": "destroy"
     },
     {
@@ -17422,50 +17641,50 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_critical_SE_000.png",
-      "bytes": 304289,
-      "sha256": "d39a7922e25d2e0ccefba949c93ce239e13399bca058ac424dd0e6aa38aa8e51",
+      "bytes": 1242435,
+      "sha256": "c20e4955e7f2647c283371911d12f4ad8db4d0e6eee3a57ffb9734e4317157f6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_critical_SW_000.png",
-      "bytes": 304369,
-      "sha256": "3537114f102c2f51b1621f4f1bf490402c753e4f8b84c3fd5c5864fb8fc8ed73",
+      "bytes": 1196392,
+      "sha256": "fe65a0bddc7b461e8c7e24a48a187f2fd366af30843220f976bb93e52e5eee34",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_damaged_SE_000.png",
-      "bytes": 281914,
-      "sha256": "14df8daafff6bad22b4977368609ef99c80eac07a995c3136d8da7e53047e6b9",
+      "bytes": 1242435,
+      "sha256": "c20e4955e7f2647c283371911d12f4ad8db4d0e6eee3a57ffb9734e4317157f6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_damaged_SW_000.png",
-      "bytes": 281518,
-      "sha256": "998194e765aa1aefa7c7a1340bcd926feb164cab770211cfeddc1004801d5b28",
+      "bytes": 1196392,
+      "sha256": "fe65a0bddc7b461e8c7e24a48a187f2fd366af30843220f976bb93e52e5eee34",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_SE_000.png",
-      "bytes": 213930,
-      "sha256": "edefdb5faed139ce247ae8c56420259621b2614143e25669a2455306a709a3cb",
+      "bytes": 517094,
+      "sha256": "a8b90f3a2e856a613a59199cf506e697ae0eb4ff52f803673a7d9f98db0a7ff7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_SW_000.png",
-      "bytes": 214369,
-      "sha256": "43699a5be607813ef8e4b0151dd92176a63e9c311506674d855694c1ca5009b0",
+      "bytes": 533997,
+      "sha256": "08ac458d98145b264987ade9a8dd008aa147d1c91d2e75aaa75e37ef56240456",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_smolder_SE_000.png",
-      "bytes": 220653,
-      "sha256": "a8c9188c284b4f6726a68c18ee12658faba84b395b576b396bd2483b5325a616",
+      "bytes": 517094,
+      "sha256": "a8b90f3a2e856a613a59199cf506e697ae0eb4ff52f803673a7d9f98db0a7ff7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_smolder_SW_000.png",
-      "bytes": 221081,
-      "sha256": "19e7076aee13c0dc95c3a8c2fbea266b52e82d21b27753283df58af9bf7289db",
+      "bytes": 533997,
+      "sha256": "08ac458d98145b264987ade9a8dd008aa147d1c91d2e75aaa75e37ef56240456",
       "group": "destroy"
     },
     {
@@ -17614,194 +17833,194 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_critical_SE_000.png",
-      "bytes": 703959,
-      "sha256": "9cb3726aeb2bf546a62105a295b96db743f8df018a84f44e93e634be839b9fa8",
+      "bytes": 1176967,
+      "sha256": "ffa0c2b6ae296d04735904e4d197ebc935cc9cf1010d38ee0c1f21b0ffe7d1ee",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_critical_SW_000.png",
-      "bytes": 702413,
-      "sha256": "3ee1a10d365c00477be7969a36b89b6b3938116674676ef355b474e7ade8cae1",
+      "bytes": 1169952,
+      "sha256": "e0e16da7086d48bcae524980e36383ae96d76995acc8ac9068a9dd5405187730",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_damaged_SE_000.png",
-      "bytes": 719041,
-      "sha256": "a97f7dd19972b76543eca8159fcb9f1a00ef7fd24d52ad39231a109c8528b90a",
+      "bytes": 1176967,
+      "sha256": "ffa0c2b6ae296d04735904e4d197ebc935cc9cf1010d38ee0c1f21b0ffe7d1ee",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_damaged_SW_000.png",
-      "bytes": 717391,
-      "sha256": "873c22aa8d4eb76d9f962c1a5735f84b778859f88f44f389844eeffec422395a",
+      "bytes": 1169952,
+      "sha256": "e0e16da7086d48bcae524980e36383ae96d76995acc8ac9068a9dd5405187730",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_SE_000.png",
-      "bytes": 681087,
-      "sha256": "52c319c1ea6feacc6d0e3e1050d47a25955033ed4da4a6d3c99f97d4d6798d9d",
+      "bytes": 613546,
+      "sha256": "04e895ec7a340933d5cf3e3a049f0facb8738d6f011becec0430db60fb2bfd01",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_SW_000.png",
-      "bytes": 679379,
-      "sha256": "a011ec7c3169134012141c98ddd662df8c8f849800dafa520f084d60ba5d29c6",
+      "bytes": 588975,
+      "sha256": "faaa8f9fedcf75ef2b54ff1d18999947744ac36ce4e0303fdaac55536576afb7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_smolder_SE_000.png",
-      "bytes": 678493,
-      "sha256": "5f93c0ab5258fb5b6017ed2e99e911730456650b7c483a4eecaeb3194f56c0e3",
+      "bytes": 613546,
+      "sha256": "04e895ec7a340933d5cf3e3a049f0facb8738d6f011becec0430db60fb2bfd01",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_smolder_SW_000.png",
-      "bytes": 677661,
-      "sha256": "62f972273d9e26c064059c44c39eaee4fb88720a60dcfdbbc2a5d018603a5ca3",
+      "bytes": 588975,
+      "sha256": "faaa8f9fedcf75ef2b54ff1d18999947744ac36ce4e0303fdaac55536576afb7",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_critical_SE_000.png",
-      "bytes": 592289,
-      "sha256": "d8093dd20fa660ea2ffc74e3497a049cdd2c1f0daa8a21467bdb576180920bf2",
+      "bytes": 1119710,
+      "sha256": "3d85cea57a8f1ce43c4797e88a678a5a77ac84f2da669cee05317b8ce825e5df",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_critical_SW_000.png",
-      "bytes": 591415,
-      "sha256": "508d5261c2438762aa6820a00f28f896a467f98eca266082287612bdcf0ed399",
+      "bytes": 1107735,
+      "sha256": "9eda2e5998877d91cc4be2577c5fef9fa01e1817134e26705a7d0682d1ca5383",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_damaged_SE_000.png",
-      "bytes": 583958,
-      "sha256": "6c66d020405f97bd6976f6c3a6bf0a70aff7601963b7abe55ccb06bca7ec9aff",
+      "bytes": 1119710,
+      "sha256": "3d85cea57a8f1ce43c4797e88a678a5a77ac84f2da669cee05317b8ce825e5df",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_damaged_SW_000.png",
-      "bytes": 583455,
-      "sha256": "6970f80dcc95bbcf68c9a15be799a39a11b4cf43188e9521c4dd9543afb422d2",
+      "bytes": 1107735,
+      "sha256": "9eda2e5998877d91cc4be2577c5fef9fa01e1817134e26705a7d0682d1ca5383",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_SE_000.png",
-      "bytes": 531909,
-      "sha256": "2855071e0918c63213de7d96da0a26205f0e7616c9187290ef07391a8c7350e5",
+      "bytes": 838687,
+      "sha256": "4b0e6b7fa290c72f55cd1e27e317d4acd4964430a69aedd4cc5c5adea78a4108",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_SW_000.png",
-      "bytes": 531210,
-      "sha256": "ae0186135d34aeb1bd849a87b3a2629e2e460a79e0dcee58ceee40b8fb700dae",
+      "bytes": 831030,
+      "sha256": "a9f1383db56fc64b8fbc8811b280d64f4a59310351e6bf4cd3be480d3db149e1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_smolder_SE_000.png",
-      "bytes": 542441,
-      "sha256": "fac44f1393837202079f79daad9532cf38bf55fd0ed6099f952b3a6cc282f4c9",
+      "bytes": 838687,
+      "sha256": "4b0e6b7fa290c72f55cd1e27e317d4acd4964430a69aedd4cc5c5adea78a4108",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_smolder_SW_000.png",
-      "bytes": 540900,
-      "sha256": "acf4fdca0129bcb8a7cd6af32f486dd17474718ec8115c23e5be5effee6c7047",
+      "bytes": 831030,
+      "sha256": "a9f1383db56fc64b8fbc8811b280d64f4a59310351e6bf4cd3be480d3db149e1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_critical_SE_000.png",
-      "bytes": 185165,
-      "sha256": "79238601e9b2a70462974a40f151969a9bd8dbeb0c0283e63fef19760b7522cf",
+      "bytes": 216378,
+      "sha256": "095fc228ff9ca1c14bde8fd24b420c01bdec0463ab704a2750659391edf3b265",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_critical_SW_000.png",
-      "bytes": 184217,
-      "sha256": "d5ce13269c3491a5711cda0c4e87631322e62c2f29e2a7761039d39159afae77",
+      "bytes": 214606,
+      "sha256": "5a52a65a6dc09e9dbee6327ecd45e7494175be7ec30f3e443b1fb97213960787",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_damaged_SE_000.png",
-      "bytes": 154663,
-      "sha256": "582abe8662bb934a62c4ed00579edfd31601101b852719c93478aed348aa61dd",
+      "bytes": 216378,
+      "sha256": "095fc228ff9ca1c14bde8fd24b420c01bdec0463ab704a2750659391edf3b265",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_damaged_SW_000.png",
-      "bytes": 155032,
-      "sha256": "fd1b9b892322d38a4acef9b5af86c16a4ce0747ff40c4eef3a2b300e138d5625",
+      "bytes": 214606,
+      "sha256": "5a52a65a6dc09e9dbee6327ecd45e7494175be7ec30f3e443b1fb97213960787",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_SE_000.png",
-      "bytes": 124520,
-      "sha256": "b1131e2bac5d46f6c1609562239b89cf4a2f4d1bde9abedb6c7b8e65f9cd226a",
+      "bytes": 90684,
+      "sha256": "80f407a6982e0cec0c7ed7f79b6d2f590e36a294467e2ecae0305af3511c12fe",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_SW_000.png",
-      "bytes": 123519,
-      "sha256": "628ef4233f28403aa2de633896f45cca7e363f211e631277048d8159d6d82c19",
+      "bytes": 96179,
+      "sha256": "920c635d8efccce34375826a1a7fdc7c610188e5b01edfc78f6ce98138548fe3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_smolder_SE_000.png",
-      "bytes": 123510,
-      "sha256": "36b163ae54baac8adcc89eca4aa29588794ffa781ffb13de2d38970846edc6e5",
+      "bytes": 90684,
+      "sha256": "80f407a6982e0cec0c7ed7f79b6d2f590e36a294467e2ecae0305af3511c12fe",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_smolder_SW_000.png",
-      "bytes": 122591,
-      "sha256": "ef5e596fae2db3d552671fd0d9f350a0918204dff8dfd7b4651a081a74a80293",
+      "bytes": 96179,
+      "sha256": "920c635d8efccce34375826a1a7fdc7c610188e5b01edfc78f6ce98138548fe3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_critical_SE_000.png",
-      "bytes": 207902,
-      "sha256": "38ab41573c27bfc854d3fe42b847cc853092fa0cbd3f1d1380d67aacc7db16ff",
+      "bytes": 197348,
+      "sha256": "01fe5ea0c55c6a986b63c64e1ec676353ca81300d6eb6e95ecfca6e781297d19",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_critical_SW_000.png",
-      "bytes": 207638,
-      "sha256": "21d7903709daaf39e310e5a1be9afd60efe90bf1e96d528a86f1de4858ee4057",
+      "bytes": 197329,
+      "sha256": "4e7761475350a4b824b5ed56b2d903454d2f3f0717ce0145b72386e53d3afead",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_damaged_SE_000.png",
-      "bytes": 178621,
-      "sha256": "9f29e7379241ef9577ebb0eabce7f6b0c38100f9d6385895211445225952248b",
+      "bytes": 197348,
+      "sha256": "01fe5ea0c55c6a986b63c64e1ec676353ca81300d6eb6e95ecfca6e781297d19",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_damaged_SW_000.png",
-      "bytes": 179187,
-      "sha256": "0485e10ae7187624263b2cca74985917d9c0dd004eb8ad22f15d3b5d12d484c9",
+      "bytes": 197329,
+      "sha256": "4e7761475350a4b824b5ed56b2d903454d2f3f0717ce0145b72386e53d3afead",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_SE_000.png",
-      "bytes": 139377,
-      "sha256": "b37da43f9682b3be2daea1e349dcb9a5309770f2950d4a396bcb468e28aa2ec5",
+      "bytes": 120899,
+      "sha256": "e704a464fac1a9493c900d7d535e59932621afc4671eeb3a8691b248427af050",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_SW_000.png",
-      "bytes": 139997,
-      "sha256": "42b73e90f16d9bec6c8e9ab24260bec4a926c7ae54666d74a49f9a195eb5433e",
+      "bytes": 121707,
+      "sha256": "76eb814739e7dd2f711e91b402eabdc10b2cd026d7176657150f2af1875f7468",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_smolder_SE_000.png",
-      "bytes": 154605,
-      "sha256": "83c9886c0b4ba9898829790e7588bcf234f386d0eb4f9cbb9965630f57e71184",
+      "bytes": 120899,
+      "sha256": "e704a464fac1a9493c900d7d535e59932621afc4671eeb3a8691b248427af050",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_smolder_SW_000.png",
-      "bytes": 154836,
-      "sha256": "3e86602e6ebbd073a68e033379b98eeee2660cd7e4c8e41b763096167c4d51c9",
+      "bytes": 121707,
+      "sha256": "76eb814739e7dd2f711e91b402eabdc10b2cd026d7176657150f2af1875f7468",
       "group": "destroy"
     },
     {
@@ -17854,146 +18073,146 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_critical_SE_000.png",
-      "bytes": 427622,
-      "sha256": "5d9c14534541d3ed51726e7cd7ffbb5b1c37200abcfac70ebc900d45bccc446f",
+      "bytes": 1350665,
+      "sha256": "120681783ea7cf58e85e8fd4b20b7477d29400c490d60665cd831a7650c5d84f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_critical_SW_000.png",
-      "bytes": 427405,
-      "sha256": "cfd7143c56c3fbf76bfb185c884dbf1e1927b8a2002471a67800652bae2d5fde",
+      "bytes": 1305699,
+      "sha256": "0ae0ece38b9a99c66e1b9c2a67ca3f67c2ce01c0b0818525810100cd9a7ce7e3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_damaged_SE_000.png",
-      "bytes": 419623,
-      "sha256": "74f619c11560b48e73ebb023ffcc6dc808be9b7b639b6cec0f4e47c6f48053e8",
+      "bytes": 1350665,
+      "sha256": "120681783ea7cf58e85e8fd4b20b7477d29400c490d60665cd831a7650c5d84f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_damaged_SW_000.png",
-      "bytes": 420159,
-      "sha256": "b574e35392aee42bc409c209817296be36ad145939276e2fe57670172d089716",
+      "bytes": 1305699,
+      "sha256": "0ae0ece38b9a99c66e1b9c2a67ca3f67c2ce01c0b0818525810100cd9a7ce7e3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_SE_000.png",
-      "bytes": 404088,
-      "sha256": "dfaf7547d55521af5f591021d065928793cb18b2d4ea60a2d8ba360a1d037ba6",
+      "bytes": 1116858,
+      "sha256": "5fb49fb70e1f950c787804a26c6af3e318a9d11e29c5c6b9721be62f25774270",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_SW_000.png",
-      "bytes": 403427,
-      "sha256": "7572c63c4418d212d483ba9779108ee7c80bdef5ef5d70da44cb81db41ed940b",
+      "bytes": 1089723,
+      "sha256": "b7f38f988450ea27b9fecbc8732271c19119d3059903acd153d859ee1c9ffdea",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_smolder_SE_000.png",
-      "bytes": 403950,
-      "sha256": "23e3b3e893cab0c27ae8216af1ee4a07db0dec5f1769afcbb8754276bc0d4c53",
+      "bytes": 1116858,
+      "sha256": "5fb49fb70e1f950c787804a26c6af3e318a9d11e29c5c6b9721be62f25774270",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_smolder_SW_000.png",
-      "bytes": 403909,
-      "sha256": "01e10592deff53ab77f900de1b3ef9978c434e1384aff12caa89c43da7c6db05",
+      "bytes": 1089723,
+      "sha256": "b7f38f988450ea27b9fecbc8732271c19119d3059903acd153d859ee1c9ffdea",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_critical_SE_000.png",
-      "bytes": 637428,
-      "sha256": "e1b58a4973887b3be1bd2084b657fa1ef2fc5ab427a1ede2b53a93208d1e9517",
+      "bytes": 1098143,
+      "sha256": "93faecd1e4fa8dcd041b9d8c1c9fc63528553088e5e899a0863943ab1bdb7a73",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_critical_SW_000.png",
-      "bytes": 639238,
-      "sha256": "898a5b9faebc46987411e9691ca682e8d07091fe87365e8bbcf9c85820c5d62b",
+      "bytes": 1105519,
+      "sha256": "0e96c412ae45305a7bde0ea39618d6bdb2d2599620a2a4319431b55e4b06b82c",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_damaged_SE_000.png",
-      "bytes": 632329,
-      "sha256": "84b01f00be4aaa4091143d28d58e64b23f212acb0f8a773e2ede0f692a4d847a",
+      "bytes": 1098143,
+      "sha256": "93faecd1e4fa8dcd041b9d8c1c9fc63528553088e5e899a0863943ab1bdb7a73",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_damaged_SW_000.png",
-      "bytes": 633023,
-      "sha256": "2926fb791adb245a8f0b99b3cf020217e4e18cef25ed434825d959e534554e6f",
+      "bytes": 1105519,
+      "sha256": "0e96c412ae45305a7bde0ea39618d6bdb2d2599620a2a4319431b55e4b06b82c",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_SE_000.png",
-      "bytes": 595371,
-      "sha256": "685026ed65b1b4eb81440ff085b7b168a1e9fb4334f3656e9c0b8c4742f77c3b",
+      "bytes": 678676,
+      "sha256": "40cea172db06f0fbf7326933a84442b75e230a173706512e550063788a4840b6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_SW_000.png",
-      "bytes": 594674,
-      "sha256": "2fae6f72c234e383b20cf979bbfc58b56c75b711d9a09601be9d6ec456092c3a",
+      "bytes": 653381,
+      "sha256": "365b39844847f9b21c35737e84d806aa9aabcd13ddd20575508d655a34b1f02c",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_smolder_SE_000.png",
-      "bytes": 589889,
-      "sha256": "67c19f652db8fb2ed65b1bfcafa3a11b8f950716b4891bd517765bab8e46ea68",
+      "bytes": 678676,
+      "sha256": "40cea172db06f0fbf7326933a84442b75e230a173706512e550063788a4840b6",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_smolder_SW_000.png",
-      "bytes": 590028,
-      "sha256": "2dc6933546990fab26775568e1ecd09de2dd70231fa78352157db738190543b8",
+      "bytes": 653381,
+      "sha256": "365b39844847f9b21c35737e84d806aa9aabcd13ddd20575508d655a34b1f02c",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_critical_SE_000.png",
-      "bytes": 191156,
-      "sha256": "5f475dc16cc8de89d2cd7b909223336a1d408902ba5df9f09e54725c66d9d261",
+      "bytes": 184510,
+      "sha256": "8e278848438b0ec835320026c9ef31117e741b69760c7583d9090778ad9ef9ce",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_critical_SW_000.png",
-      "bytes": 191819,
-      "sha256": "d525ed9856fda705998b8be1805cfdb63fc5ffe13fcfb1f75c858d32c5c2a3ec",
+      "bytes": 202778,
+      "sha256": "256bacf000d801cd60dae114b5ec2fb59400bb9cc17c5749866acf95e788cda1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_damaged_SE_000.png",
-      "bytes": 162200,
-      "sha256": "6436cbe8c6779fb398acdcbdaf7bc44a38c43d60dd0c0379477f803f70d4de87",
+      "bytes": 184510,
+      "sha256": "8e278848438b0ec835320026c9ef31117e741b69760c7583d9090778ad9ef9ce",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_damaged_SW_000.png",
-      "bytes": 162629,
-      "sha256": "78f65163c5dd16c2187b073e5d818897c1b64ba2c1b594e21ec6c73b0f3134ab",
+      "bytes": 202778,
+      "sha256": "256bacf000d801cd60dae114b5ec2fb59400bb9cc17c5749866acf95e788cda1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_SE_000.png",
-      "bytes": 126303,
-      "sha256": "e29ed904da79a696df981d5a9be489dc3d1a7ef9b226da3c1e0770d796a188fe",
+      "bytes": 126241,
+      "sha256": "e16fbe0ca1ebb4e40266021d614334cbe29ed345e55f785c0e825fa41f88e1a1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_SW_000.png",
-      "bytes": 126031,
-      "sha256": "7b23f6f3e9029288cb99aefcffd1461860273d30e7ad4fee737b35a1867ce222",
+      "bytes": 125213,
+      "sha256": "f474637173dec9cac743ce1c4111e28dd5a6a911183d27d907e420cf398ab74b",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_smolder_SE_000.png",
-      "bytes": 134674,
-      "sha256": "a01f4191ec0e6824388bc130ececbed32e5068af018e3313b7a02aa2c916e765",
+      "bytes": 126241,
+      "sha256": "e16fbe0ca1ebb4e40266021d614334cbe29ed345e55f785c0e825fa41f88e1a1",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_smolder_SW_000.png",
-      "bytes": 134432,
-      "sha256": "c052df1543fb6462e7a1697ca08b5c286f1300451a3e6904bd2e4de9818fd90b",
+      "bytes": 125213,
+      "sha256": "f474637173dec9cac743ce1c4111e28dd5a6a911183d27d907e420cf398ab74b",
       "group": "destroy"
     },
     {
@@ -18046,50 +18265,50 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_critical_SE_000.png",
-      "bytes": 1213417,
-      "sha256": "7442883d6e1392d00a6072a12fb0184c04a1043957f3e1068ca961975b014c98",
+      "bytes": 1754009,
+      "sha256": "736c726d1fca258036089a0c239ee841651aade59c3fee07c2e555627d9ce9aa",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_critical_SW_000.png",
-      "bytes": 1213891,
-      "sha256": "bf01a1fbb2b14a0c6e3c59b0fd1c72368158d6ce06c44e806c35bc0716fda452",
+      "bytes": 1761441,
+      "sha256": "208695f0aecad0ab9766029c2a5774a062e00c6570f839db2d91d093a703ca4f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_damaged_SE_000.png",
-      "bytes": 1257704,
-      "sha256": "dab33d640bdd34ed1e1131c5e46e040028069b3df91ecca1f6b984130329d1a5",
+      "bytes": 1754009,
+      "sha256": "736c726d1fca258036089a0c239ee841651aade59c3fee07c2e555627d9ce9aa",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_damaged_SW_000.png",
-      "bytes": 1260738,
-      "sha256": "15c3037431229bd9d734dbac35870d1afe1c173132b168aff82e73de9cd68351",
+      "bytes": 1761441,
+      "sha256": "208695f0aecad0ab9766029c2a5774a062e00c6570f839db2d91d093a703ca4f",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_SE_000.png",
-      "bytes": 1068491,
-      "sha256": "581356bb5c176372e7bf16ec36431d37643f59651f9aa97694d7acc30d36e6fd",
+      "bytes": 1137956,
+      "sha256": "d98cea1f80d72c66664fdea1289a9259de2df0ad797d5a2ced2459bb079d475d",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_SW_000.png",
-      "bytes": 1071074,
-      "sha256": "bd186a0b8ffc1a86f157de6992400b13ee50d3170df44d93f450d9220cbb48f5",
+      "bytes": 862975,
+      "sha256": "39b64a0128d88e22a1a120c6478b3e961e927a946e756575715916eca8bf8670",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_smolder_SE_000.png",
-      "bytes": 1073305,
-      "sha256": "1a8c9ee3d2ed75ec3c0dc5c76bee174d3fc8c01cbb4e00a77a3427d8d04b4b85",
+      "bytes": 1137956,
+      "sha256": "d98cea1f80d72c66664fdea1289a9259de2df0ad797d5a2ced2459bb079d475d",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_smolder_SW_000.png",
-      "bytes": 1076349,
-      "sha256": "791aba1c5b44a93880010dd76e902e12fc4cb77cdee639f63c2b1208023a670f",
+      "bytes": 862975,
+      "sha256": "39b64a0128d88e22a1a120c6478b3e961e927a946e756575715916eca8bf8670",
       "group": "destroy"
     },
     {
@@ -18190,98 +18409,218 @@
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_critical_SE_000.png",
-      "bytes": 201624,
-      "sha256": "1fb6f2595a70b39e93e3a24fd9ef32ed297d4cadfd547b0b01106f92badab064",
+      "bytes": 192453,
+      "sha256": "6fbaa6a808bbe36b2ca7aeae547211bec3e71aa4409a665d2c18466783113f39",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_critical_SW_000.png",
-      "bytes": 200382,
-      "sha256": "3c836f6dda04dc985aece17497cabfcdc7741a1d11bb4f52ca2da1c90c8b7fe6",
+      "bytes": 192471,
+      "sha256": "55231e3cebf5f52c6bd811df04f7aa30305dd7724f2b7cc6840f6bf28d8ce59a",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_damaged_SE_000.png",
-      "bytes": 164426,
-      "sha256": "18fe232c7456b277935c973f7ea6d150c18ea82326689833df359f33d077609c",
+      "bytes": 192453,
+      "sha256": "6fbaa6a808bbe36b2ca7aeae547211bec3e71aa4409a665d2c18466783113f39",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_damaged_SW_000.png",
-      "bytes": 163886,
-      "sha256": "b8ce4ab6d2ab1c1a41fc3150855d9f571d4734e2e7e47847c1ba15fc10f610a3",
+      "bytes": 192471,
+      "sha256": "55231e3cebf5f52c6bd811df04f7aa30305dd7724f2b7cc6840f6bf28d8ce59a",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_SE_000.png",
-      "bytes": 140285,
-      "sha256": "b776a79a171a29b4b2319a22331e0dee1efb6b2ddaa7c0209e0b4a59b09f6ed6",
+      "bytes": 109402,
+      "sha256": "681028108d6a8b9ff6361d1106de9744e97c5e199abe05f97020315c24449c88",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_SW_000.png",
-      "bytes": 139520,
-      "sha256": "711c5afc4c9e7348658d44a3b8f1394a45aa240f7252a7442383f6ea25fbd119",
+      "bytes": 113637,
+      "sha256": "fdc2f707d4b2803d802b99d987c64bc05bf5318a4cceb50fbb3fc02bf28feb68",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_smolder_SE_000.png",
-      "bytes": 153649,
-      "sha256": "33f0b2427afc6cc29f2b469ac668266ba8a23859d338adbc8efe472b9ac22420",
+      "bytes": 109402,
+      "sha256": "681028108d6a8b9ff6361d1106de9744e97c5e199abe05f97020315c24449c88",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_smolder_SW_000.png",
-      "bytes": 153451,
-      "sha256": "136c3b1fef0a8a25f6764170cf1383a7d27aac4f74cb1d651e38cf9d7d07b0a3",
+      "bytes": 113637,
+      "sha256": "fdc2f707d4b2803d802b99d987c64bc05bf5318a4cceb50fbb3fc02bf28feb68",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_critical_SE_000.png",
-      "bytes": 900900,
-      "sha256": "0023deef256eed5117174856be06ce7ecc24383a40996f712ef9ba6dc839f088",
+      "bytes": 1197679,
+      "sha256": "47bccf80dd8bf92c011ddb30795588280f3d6bd3ff1923450f409875f88166f4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_critical_SW_000.png",
-      "bytes": 902076,
-      "sha256": "ec3a49522a98014ff4b049d633774f17433f42c9ccee7a3ad171a8c4ec52424b",
+      "bytes": 1193927,
+      "sha256": "5bf66be0132de2edec173dabeeb0788c870001fceb794b26281286300c22f749",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_damaged_SE_000.png",
-      "bytes": 917866,
-      "sha256": "02e24ee4f4b4e56857a2ec38c463d2d9e8403d1d342a9bdbbc24340e8a96209d",
+      "bytes": 1197679,
+      "sha256": "47bccf80dd8bf92c011ddb30795588280f3d6bd3ff1923450f409875f88166f4",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_damaged_SW_000.png",
-      "bytes": 919581,
-      "sha256": "880b944f7d5066da240e6cd8da03ee691c41ea25ff3676befc112282385ec964",
+      "bytes": 1193927,
+      "sha256": "5bf66be0132de2edec173dabeeb0788c870001fceb794b26281286300c22f749",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_SE_000.png",
-      "bytes": 626764,
-      "sha256": "a3e526509a8f517e9766931bbd0222eef0829cde971bd8540fdd67ced24e8256",
+      "bytes": 1064913,
+      "sha256": "7a8aa6eb6313aeff1888c230f63661cd9812d6834ea2880b8cce929a632dc8d3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_SW_000.png",
-      "bytes": 627814,
-      "sha256": "02b4f3d136e305a45ad7fb89c6c3e459116199f5151918e13823e52cd5b5bad6",
+      "bytes": 1017585,
+      "sha256": "59d79c7241de6c432db486795611e0c4c24359586545b9dff50307f7e9cf8b59",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_smolder_SE_000.png",
-      "bytes": 617236,
-      "sha256": "783655d894ed43b602e36b14e93d42b4ca7cc2825051103260f8212898381b28",
+      "bytes": 1064913,
+      "sha256": "7a8aa6eb6313aeff1888c230f63661cd9812d6834ea2880b8cce929a632dc8d3",
       "group": "destroy"
     },
     {
       "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_smolder_SW_000.png",
-      "bytes": 618634,
-      "sha256": "0643f1cad53d22cb4c049cc9bfa35251f3fd7e984b4b09d37638415c0a744fc0",
+      "bytes": 1017585,
+      "sha256": "59d79c7241de6c432db486795611e0c4c24359586545b9dff50307f7e9cf8b59",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_row_house_critical_SE_000.png",
+      "bytes": 627022,
+      "sha256": "2c285a77992868ddd3441320c4895e03042c0e349a528a6eff41d68b8d632ed8",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_row_house_damaged_SE_000.png",
+      "bytes": 627022,
+      "sha256": "2c285a77992868ddd3441320c4895e03042c0e349a528a6eff41d68b8d632ed8",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png",
+      "bytes": 518506,
+      "sha256": "2682cd4a9da4b38d38b98341dcaecd2fe41130f87101c9b69b4e0d250f1819f0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_row_house_ruin_smolder_SE_000.png",
+      "bytes": 518506,
+      "sha256": "2682cd4a9da4b38d38b98341dcaecd2fe41130f87101c9b69b4e0d250f1819f0",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stall_critical_SE_000.png",
+      "bytes": 473728,
+      "sha256": "a6848fe116d4bfa3057cf56a0d4ab71e11598ab6d539d94faab3ff1be4da5346",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stall_damaged_SE_000.png",
+      "bytes": 473728,
+      "sha256": "a6848fe116d4bfa3057cf56a0d4ab71e11598ab6d539d94faab3ff1be4da5346",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stall_ruin_SE_000.png",
+      "bytes": 308195,
+      "sha256": "9830c19cd9ad1b4c2bad0f5643ea80e92ed3206863b9ff792f291fe11cf5b0b5",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stall_ruin_smolder_SE_000.png",
+      "bytes": 308195,
+      "sha256": "9830c19cd9ad1b4c2bad0f5643ea80e92ed3206863b9ff792f291fe11cf5b0b5",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stilt_house_critical_SE_000.png",
+      "bytes": 817326,
+      "sha256": "0564c4d2fecb3c0b4a15679b6e5ccb36ecc36db7c7b4ce79dbf5a725e99b093e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stilt_house_damaged_SE_000.png",
+      "bytes": 817326,
+      "sha256": "0564c4d2fecb3c0b4a15679b6e5ccb36ecc36db7c7b4ce79dbf5a725e99b093e",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_SE_000.png",
+      "bytes": 554623,
+      "sha256": "068440acc060e91a9480c0dfe4119705dc7cc7601a87e668a434e1972a786611",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_smolder_SE_000.png",
+      "bytes": 554623,
+      "sha256": "068440acc060e91a9480c0dfe4119705dc7cc7601a87e668a434e1972a786611",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stone_house_critical_SE_000.png",
+      "bytes": 747766,
+      "sha256": "89261451d1f92a27475c1b0c1f0bf39fd2a9752c49badb9eb1fa9c62fb9cdbeb",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stone_house_damaged_SE_000.png",
+      "bytes": 747766,
+      "sha256": "89261451d1f92a27475c1b0c1f0bf39fd2a9752c49badb9eb1fa9c62fb9cdbeb",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stone_house_ruin_SE_000.png",
+      "bytes": 477695,
+      "sha256": "4f25fb1598738c615c07e79761e5c30df6dbe4a6e49c47896530bc0e9f882ba2",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_stone_house_ruin_smolder_SE_000.png",
+      "bytes": 477695,
+      "sha256": "4f25fb1598738c615c07e79761e5c30df6dbe4a6e49c47896530bc0e9f882ba2",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_villa_critical_SE_000.png",
+      "bytes": 1941752,
+      "sha256": "4cc53c9c802687c134445886b69c01ebaba96c11c4b7ce97df7dd8d68a507d30",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_villa_damaged_SE_000.png",
+      "bytes": 1941752,
+      "sha256": "4cc53c9c802687c134445886b69c01ebaba96c11c4b7ce97df7dd8d68a507d30",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_villa_ruin_SE_000.png",
+      "bytes": 1158110,
+      "sha256": "d9a7805ddc8e0db9acc3d0f5dbfba11af1f43291a4cb5c3d0aba7ead1c4f2452",
+      "group": "destroy"
+    },
+    {
+      "path": "assets_destruction/destroy/d10_destroy_villa_ruin_smolder_SE_000.png",
+      "bytes": 1158110,
+      "sha256": "d9a7805ddc8e0db9acc3d0f5dbfba11af1f43291a4cb5c3d0aba7ead1c4f2452",
       "group": "destroy"
     },
     {
@@ -18727,1098 +19066,6 @@
       "bytes": 16545,
       "sha256": "1be394c2b5090a7ce2d021babdb3f9a8ad6584e40dfb8959fd309875498dbfcf",
       "group": "fx"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_apartment_ruin_SE_000.png",
-      "bytes": 831818,
-      "sha256": "eedd0f206eee4120bfe6a8492b28518574afac682ae0904d268880952f014082",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_apartment_ruin_smolder_SE_000.png",
-      "bytes": 831818,
-      "sha256": "eedd0f206eee4120bfe6a8492b28518574afac682ae0904d268880952f014082",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_SE_000.png",
-      "bytes": 765550,
-      "sha256": "c2f01a232acad40305c792710a7650f56a497b9375f6dd69398a73c2ffef8f4d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_smolder_SE_000.png",
-      "bytes": 765550,
-      "sha256": "c2f01a232acad40305c792710a7650f56a497b9375f6dd69398a73c2ffef8f4d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_critical_SE_000.png",
-      "bytes": 764356,
-      "sha256": "55841f27a30b6658a7559f222a117234784ee243b50627594b68ce9cee7a2249",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_damaged_SE_000.png",
-      "bytes": 764356,
-      "sha256": "55841f27a30b6658a7559f222a117234784ee243b50627594b68ce9cee7a2249",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_ruin_SE_000.png",
-      "bytes": 408581,
-      "sha256": "2734d69e4f84484994b4f3dd9a7719c7562602be8ac0269be83c1f74f8412104",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_harbor_hut_ruin_smolder_SE_000.png",
-      "bytes": 408581,
-      "sha256": "2734d69e4f84484994b4f3dd9a7719c7562602be8ac0269be83c1f74f8412104",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_SE_000.png",
-      "bytes": 625945,
-      "sha256": "1e940e92f7cd76aee63e10fa859166995e97ab72d7622e850c96374077f0c3a3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_pottery_shop_ruin_smolder_SE_000.png",
-      "bytes": 625945,
-      "sha256": "1e940e92f7cd76aee63e10fa859166995e97ab72d7622e850c96374077f0c3a3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SE_000.png",
-      "bytes": 1526244,
-      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_critical_SW_000.png",
-      "bytes": 1526244,
-      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SE_000.png",
-      "bytes": 1526244,
-      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_damaged_SW_000.png",
-      "bytes": 1526244,
-      "sha256": "5fcabd9dc3e1f4fb68eb75878ef08acce72c29bb84de53088baa5a747cc3f6c0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_SE_000.png",
-      "bytes": 1056814,
-      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_SW_000.png",
-      "bytes": 1056814,
-      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_smolder_SE_000.png",
-      "bytes": 1056814,
-      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r53_courtyard_house_ruin_smolder_SW_000.png",
-      "bytes": 1056814,
-      "sha256": "033a9c3e1d787d08373ae8dc89d8655a03dd160c3669fc2361bcab0e50c7a258",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_critical_SE_000.png",
-      "bytes": 1381255,
-      "sha256": "8c70e8782219f51d3f93b8c8136386a3f19929c413ef0d7baf9bb8209f50374f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_critical_SW_000.png",
-      "bytes": 1354497,
-      "sha256": "c81f1cbc568e2ce9ee967ccff47ae63d3a134cf99350258462fe91ed2d9c51e0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SE_000.png",
-      "bytes": 1381255,
-      "sha256": "8c70e8782219f51d3f93b8c8136386a3f19929c413ef0d7baf9bb8209f50374f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SW_000.png",
-      "bytes": 1354497,
-      "sha256": "c81f1cbc568e2ce9ee967ccff47ae63d3a134cf99350258462fe91ed2d9c51e0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SE_000.png",
-      "bytes": 1101965,
-      "sha256": "e1167a51f368fe89881aaa315e56fdd0b80b4d83567bb8bbd7f066bd403b34e4",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SW_000.png",
-      "bytes": 1067975,
-      "sha256": "28806f5dc7865d19424a9430261218e6a5ee505eed8bf01e50ce3888960f2ff6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_smolder_SE_000.png",
-      "bytes": 1101965,
-      "sha256": "e1167a51f368fe89881aaa315e56fdd0b80b4d83567bb8bbd7f066bd403b34e4",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_smolder_SW_000.png",
-      "bytes": 1067975,
-      "sha256": "28806f5dc7865d19424a9430261218e6a5ee505eed8bf01e50ce3888960f2ff6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_critical_SE_000.png",
-      "bytes": 1522746,
-      "sha256": "adaa0f10b9bbacc2781c3f3439c0375d2f66c94de9fcf55db1485259370c65e2",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_damaged_SE_000.png",
-      "bytes": 1522746,
-      "sha256": "adaa0f10b9bbacc2781c3f3439c0375d2f66c94de9fcf55db1485259370c65e2",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_SE_000.png",
-      "bytes": 1124049,
-      "sha256": "73fd7b6cc12d5dab48950e4320f037a943ed7999ba840225737af662343856f0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_SW_000.png",
-      "bytes": 736602,
-      "sha256": "324ccd4c07149216e9d34cbca1779684d56d7c4189c3d27328efc8c97a4f6539",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_smolder_SE_000.png",
-      "bytes": 1124049,
-      "sha256": "73fd7b6cc12d5dab48950e4320f037a943ed7999ba840225737af662343856f0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v1_ruin_smolder_SW_000.png",
-      "bytes": 736602,
-      "sha256": "324ccd4c07149216e9d34cbca1779684d56d7c4189c3d27328efc8c97a4f6539",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_critical_SE_000.png",
-      "bytes": 1316181,
-      "sha256": "b679599ccfc43575d546f979cbc42eeb5e541cc255e2a723bd46af30677ea144",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_critical_SW_000.png",
-      "bytes": 1277735,
-      "sha256": "c33299c1dab09382435c8d8b6736a360ee5d37d86dba704b5bbaea1f83c44c41",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_damaged_SE_000.png",
-      "bytes": 1316181,
-      "sha256": "b679599ccfc43575d546f979cbc42eeb5e541cc255e2a723bd46af30677ea144",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_damaged_SW_000.png",
-      "bytes": 1277735,
-      "sha256": "c33299c1dab09382435c8d8b6736a360ee5d37d86dba704b5bbaea1f83c44c41",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_SE_000.png",
-      "bytes": 734827,
-      "sha256": "c6f5bbb8ca559b957a189fec02ffaafeb61cd0b0fe0358a63c0824dcc05ac6a5",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_SW_000.png",
-      "bytes": 739923,
-      "sha256": "f81561fb320945bb93207d8c257ee6e13217c4552a0eba1cad4f213f369e1606",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_smolder_SE_000.png",
-      "bytes": 734827,
-      "sha256": "c6f5bbb8ca559b957a189fec02ffaafeb61cd0b0fe0358a63c0824dcc05ac6a5",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_cafe_v2_ruin_smolder_SW_000.png",
-      "bytes": 739923,
-      "sha256": "f81561fb320945bb93207d8c257ee6e13217c4552a0eba1cad4f213f369e1606",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_critical_SE_000.png",
-      "bytes": 1211247,
-      "sha256": "af7932392dc3db235501630f760187f2affdadf389e6b0c3aed62b3811ed9e13",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_critical_SW_000.png",
-      "bytes": 1282803,
-      "sha256": "fbfc50186f61fcc49c858d16d9b18cb111f4d92bdba8ade9d82ba70211a55b11",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SE_000.png",
-      "bytes": 1211247,
-      "sha256": "af7932392dc3db235501630f760187f2affdadf389e6b0c3aed62b3811ed9e13",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SW_000.png",
-      "bytes": 1282803,
-      "sha256": "fbfc50186f61fcc49c858d16d9b18cb111f4d92bdba8ade9d82ba70211a55b11",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SE_000.png",
-      "bytes": 436997,
-      "sha256": "7ed5f517c138c35bafb51e816797f230c6a1f418739bf78ec7c826ef57d30773",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SW_000.png",
-      "bytes": 424033,
-      "sha256": "d3263fa810214e004724b8ad9bebbaf5ae5ff9bcd177de34b66742bf5d47726b",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_smolder_SE_000.png",
-      "bytes": 436997,
-      "sha256": "7ed5f517c138c35bafb51e816797f230c6a1f418739bf78ec7c826ef57d30773",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_smolder_SW_000.png",
-      "bytes": 424033,
-      "sha256": "d3263fa810214e004724b8ad9bebbaf5ae5ff9bcd177de34b66742bf5d47726b",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_SE_000.png",
-      "bytes": 604163,
-      "sha256": "40b103ec6b0c395eb32ab86db310a824a36cc3fa205bc84faf93378011af8063",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_SW_000.png",
-      "bytes": 553085,
-      "sha256": "1d9b499276ad56903702c5c267ea5ebfad8bb2f9a7fba256b9a51311717618ff",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_smolder_SE_000.png",
-      "bytes": 604163,
-      "sha256": "40b103ec6b0c395eb32ab86db310a824a36cc3fa205bc84faf93378011af8063",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v1_ruin_smolder_SW_000.png",
-      "bytes": 553085,
-      "sha256": "1d9b499276ad56903702c5c267ea5ebfad8bb2f9a7fba256b9a51311717618ff",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_SE_000.png",
-      "bytes": 504150,
-      "sha256": "7117d23d47cd15231cf753ad0016d02ba15caba91b33df2674beb458ebce2177",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_SW_000.png",
-      "bytes": 479563,
-      "sha256": "98fc4aa963835aaf88e28b15dff39dcde4507e106ccee3747e86d532da10fa0d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_smolder_SE_000.png",
-      "bytes": 504150,
-      "sha256": "7117d23d47cd15231cf753ad0016d02ba15caba91b33df2674beb458ebce2177",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_fish_shop_v2_ruin_smolder_SW_000.png",
-      "bytes": 479563,
-      "sha256": "98fc4aa963835aaf88e28b15dff39dcde4507e106ccee3747e86d532da10fa0d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_critical_SE_000.png",
-      "bytes": 766108,
-      "sha256": "07db41b7dcedca8f3f496e6370ce1b650a4a2de6a79ad115c1b7f4885b112149",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_critical_SW_000.png",
-      "bytes": 760619,
-      "sha256": "1331e320f7af8395975f663fe480bed551e8a14a4aa7b5d9cdfb3f28da73c5de",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SE_000.png",
-      "bytes": 766108,
-      "sha256": "07db41b7dcedca8f3f496e6370ce1b650a4a2de6a79ad115c1b7f4885b112149",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SW_000.png",
-      "bytes": 760619,
-      "sha256": "1331e320f7af8395975f663fe480bed551e8a14a4aa7b5d9cdfb3f28da73c5de",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SE_000.png",
-      "bytes": 286239,
-      "sha256": "6e3b807bcd53ce77acdd1f30ad2e705747e880a1b17be350ac85319e57d90e0e",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SW_000.png",
-      "bytes": 364187,
-      "sha256": "196645d95df4c765ce01b807b394b63606d43810351c38f030362fd7470dbe81",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_smolder_SE_000.png",
-      "bytes": 286239,
-      "sha256": "6e3b807bcd53ce77acdd1f30ad2e705747e880a1b17be350ac85319e57d90e0e",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_smolder_SW_000.png",
-      "bytes": 364187,
-      "sha256": "196645d95df4c765ce01b807b394b63606d43810351c38f030362fd7470dbe81",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_critical_SE_000.png",
-      "bytes": 803394,
-      "sha256": "a1d4f8859d0e9b4e789c30ef1a75e3204956b03e968fe54f3fe7fab19605c963",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_critical_SW_000.png",
-      "bytes": 809199,
-      "sha256": "cd673a135e222fd6f829e4052a8a8c98365ae06bc15a45ec1bef08054e8adb04",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_damaged_SE_000.png",
-      "bytes": 803394,
-      "sha256": "a1d4f8859d0e9b4e789c30ef1a75e3204956b03e968fe54f3fe7fab19605c963",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_damaged_SW_000.png",
-      "bytes": 809199,
-      "sha256": "cd673a135e222fd6f829e4052a8a8c98365ae06bc15a45ec1bef08054e8adb04",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_SE_000.png",
-      "bytes": 426874,
-      "sha256": "02f0fac78dcad416813df6d1b7357d07e5ddb0a5fd1b6c8ea8be5ddeb1a717da",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_SW_000.png",
-      "bytes": 414464,
-      "sha256": "b837364be6018b368d92a5b75c72a8f9723a6eec53480989fe4dde3a1a6eec34",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_smolder_SE_000.png",
-      "bytes": 426874,
-      "sha256": "02f0fac78dcad416813df6d1b7357d07e5ddb0a5fd1b6c8ea8be5ddeb1a717da",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v1_ruin_smolder_SW_000.png",
-      "bytes": 414464,
-      "sha256": "b837364be6018b368d92a5b75c72a8f9723a6eec53480989fe4dde3a1a6eec34",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_critical_SE_000.png",
-      "bytes": 757545,
-      "sha256": "effbf48f68732e13879ee9012fb24a4b2858cac91bc5b6b82ffbce43c37502b7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_critical_SW_000.png",
-      "bytes": 756858,
-      "sha256": "24a65cb5cf8d5dbbb6b5b04dc4f948512cdb04f66b2636de428eb6be1d0af0de",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_damaged_SE_000.png",
-      "bytes": 757545,
-      "sha256": "effbf48f68732e13879ee9012fb24a4b2858cac91bc5b6b82ffbce43c37502b7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_damaged_SW_000.png",
-      "bytes": 756858,
-      "sha256": "24a65cb5cf8d5dbbb6b5b04dc4f948512cdb04f66b2636de428eb6be1d0af0de",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_SE_000.png",
-      "bytes": 364350,
-      "sha256": "1941549f58d3ac304345051bf170982cd1866fec9eaf78e06b26d67364f31a7f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_SW_000.png",
-      "bytes": 397352,
-      "sha256": "19d374720b70cf581194008eacda0cf97920aa4ead43d72b6564d908c971b1ec",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_smolder_SE_000.png",
-      "bytes": 364350,
-      "sha256": "1941549f58d3ac304345051bf170982cd1866fec9eaf78e06b26d67364f31a7f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r56_flower_shop_v2_ruin_smolder_SW_000.png",
-      "bytes": 397352,
-      "sha256": "19d374720b70cf581194008eacda0cf97920aa4ead43d72b6564d908c971b1ec",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_SE_000.png",
-      "bytes": 721037,
-      "sha256": "f8ee965a8a3761b81b94150dc32a8c65ae4311d62fdbd2be20e6a949084de4e9",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_SW_000.png",
-      "bytes": 719977,
-      "sha256": "877dc4212cedfb7ee656f17ebcd3a0eb03c4f6d9f1d5f3af415b017b8480cca6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_smolder_SE_000.png",
-      "bytes": 721037,
-      "sha256": "f8ee965a8a3761b81b94150dc32a8c65ae4311d62fdbd2be20e6a949084de4e9",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_color_terrace_ruin_smolder_SW_000.png",
-      "bytes": 719977,
-      "sha256": "877dc4212cedfb7ee656f17ebcd3a0eb03c4f6d9f1d5f3af415b017b8480cca6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_critical_SE_000.png",
-      "bytes": 1150865,
-      "sha256": "bfa5ae31745684e202be1faff7c52b1f4d179a7a38dea18ce13d99a06cc98115",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_critical_SW_000.png",
-      "bytes": 1154223,
-      "sha256": "ac32d731e5ddbd5863d128c0db751edb3380216e553a7bb310117c893e98f458",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_damaged_SE_000.png",
-      "bytes": 1150865,
-      "sha256": "bfa5ae31745684e202be1faff7c52b1f4d179a7a38dea18ce13d99a06cc98115",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_damaged_SW_000.png",
-      "bytes": 1154223,
-      "sha256": "ac32d731e5ddbd5863d128c0db751edb3380216e553a7bb310117c893e98f458",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_SE_000.png",
-      "bytes": 1009072,
-      "sha256": "7f58662000d40bb4d6814edaa20e404a7da862a6f14ac5e9ed6581dfa88fcb9a",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_SW_000.png",
-      "bytes": 1003971,
-      "sha256": "18784992201e795e3bb4bcdf4500753609e839320e55628a7960dfe07d5f2ef9",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_smolder_SE_000.png",
-      "bytes": 1009072,
-      "sha256": "7f58662000d40bb4d6814edaa20e404a7da862a6f14ac5e9ed6581dfa88fcb9a",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_flower_vine_cabin_ruin_smolder_SW_000.png",
-      "bytes": 1003971,
-      "sha256": "18784992201e795e3bb4bcdf4500753609e839320e55628a7960dfe07d5f2ef9",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_critical_SE_000.png",
-      "bytes": 1242435,
-      "sha256": "c20e4955e7f2647c283371911d12f4ad8db4d0e6eee3a57ffb9734e4317157f6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_critical_SW_000.png",
-      "bytes": 1196392,
-      "sha256": "fe65a0bddc7b461e8c7e24a48a187f2fd366af30843220f976bb93e52e5eee34",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_damaged_SE_000.png",
-      "bytes": 1242435,
-      "sha256": "c20e4955e7f2647c283371911d12f4ad8db4d0e6eee3a57ffb9734e4317157f6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_damaged_SW_000.png",
-      "bytes": 1196392,
-      "sha256": "fe65a0bddc7b461e8c7e24a48a187f2fd366af30843220f976bb93e52e5eee34",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_SE_000.png",
-      "bytes": 517094,
-      "sha256": "a8b90f3a2e856a613a59199cf506e697ae0eb4ff52f803673a7d9f98db0a7ff7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_SW_000.png",
-      "bytes": 533997,
-      "sha256": "08ac458d98145b264987ade9a8dd008aa147d1c91d2e75aaa75e37ef56240456",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_smolder_SE_000.png",
-      "bytes": 517094,
-      "sha256": "a8b90f3a2e856a613a59199cf506e697ae0eb4ff52f803673a7d9f98db0a7ff7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r59_white_stone_cottage_ruin_smolder_SW_000.png",
-      "bytes": 533997,
-      "sha256": "08ac458d98145b264987ade9a8dd008aa147d1c91d2e75aaa75e37ef56240456",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_critical_SE_000.png",
-      "bytes": 1176967,
-      "sha256": "ffa0c2b6ae296d04735904e4d197ebc935cc9cf1010d38ee0c1f21b0ffe7d1ee",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_critical_SW_000.png",
-      "bytes": 1169952,
-      "sha256": "e0e16da7086d48bcae524980e36383ae96d76995acc8ac9068a9dd5405187730",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_damaged_SE_000.png",
-      "bytes": 1176967,
-      "sha256": "ffa0c2b6ae296d04735904e4d197ebc935cc9cf1010d38ee0c1f21b0ffe7d1ee",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_damaged_SW_000.png",
-      "bytes": 1169952,
-      "sha256": "e0e16da7086d48bcae524980e36383ae96d76995acc8ac9068a9dd5405187730",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_SE_000.png",
-      "bytes": 613546,
-      "sha256": "04e895ec7a340933d5cf3e3a049f0facb8738d6f011becec0430db60fb2bfd01",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_SW_000.png",
-      "bytes": 588975,
-      "sha256": "faaa8f9fedcf75ef2b54ff1d18999947744ac36ce4e0303fdaac55536576afb7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_smolder_SE_000.png",
-      "bytes": 613546,
-      "sha256": "04e895ec7a340933d5cf3e3a049f0facb8738d6f011becec0430db60fb2bfd01",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_clock_shop_ruin_smolder_SW_000.png",
-      "bytes": 588975,
-      "sha256": "faaa8f9fedcf75ef2b54ff1d18999947744ac36ce4e0303fdaac55536576afb7",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_critical_SE_000.png",
-      "bytes": 1119710,
-      "sha256": "3d85cea57a8f1ce43c4797e88a678a5a77ac84f2da669cee05317b8ce825e5df",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_critical_SW_000.png",
-      "bytes": 1107735,
-      "sha256": "9eda2e5998877d91cc4be2577c5fef9fa01e1817134e26705a7d0682d1ca5383",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_damaged_SE_000.png",
-      "bytes": 1119710,
-      "sha256": "3d85cea57a8f1ce43c4797e88a678a5a77ac84f2da669cee05317b8ce825e5df",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_damaged_SW_000.png",
-      "bytes": 1107735,
-      "sha256": "9eda2e5998877d91cc4be2577c5fef9fa01e1817134e26705a7d0682d1ca5383",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_SE_000.png",
-      "bytes": 838687,
-      "sha256": "4b0e6b7fa290c72f55cd1e27e317d4acd4964430a69aedd4cc5c5adea78a4108",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_SW_000.png",
-      "bytes": 831030,
-      "sha256": "a9f1383db56fc64b8fbc8811b280d64f4a59310351e6bf4cd3be480d3db149e1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_smolder_SE_000.png",
-      "bytes": 838687,
-      "sha256": "4b0e6b7fa290c72f55cd1e27e317d4acd4964430a69aedd4cc5c5adea78a4108",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_dessert_house_ruin_smolder_SW_000.png",
-      "bytes": 831030,
-      "sha256": "a9f1383db56fc64b8fbc8811b280d64f4a59310351e6bf4cd3be480d3db149e1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_critical_SE_000.png",
-      "bytes": 216378,
-      "sha256": "095fc228ff9ca1c14bde8fd24b420c01bdec0463ab704a2750659391edf3b265",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_critical_SW_000.png",
-      "bytes": 214606,
-      "sha256": "5a52a65a6dc09e9dbee6327ecd45e7494175be7ec30f3e443b1fb97213960787",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_damaged_SE_000.png",
-      "bytes": 216378,
-      "sha256": "095fc228ff9ca1c14bde8fd24b420c01bdec0463ab704a2750659391edf3b265",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_damaged_SW_000.png",
-      "bytes": 214606,
-      "sha256": "5a52a65a6dc09e9dbee6327ecd45e7494175be7ec30f3e443b1fb97213960787",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_SE_000.png",
-      "bytes": 90684,
-      "sha256": "80f407a6982e0cec0c7ed7f79b6d2f590e36a294467e2ecae0305af3511c12fe",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_SW_000.png",
-      "bytes": 96179,
-      "sha256": "920c635d8efccce34375826a1a7fdc7c610188e5b01edfc78f6ce98138548fe3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_smolder_SE_000.png",
-      "bytes": 90684,
-      "sha256": "80f407a6982e0cec0c7ed7f79b6d2f590e36a294467e2ecae0305af3511c12fe",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_fish_stall_ruin_smolder_SW_000.png",
-      "bytes": 96179,
-      "sha256": "920c635d8efccce34375826a1a7fdc7c610188e5b01edfc78f6ce98138548fe3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_SE_000.png",
-      "bytes": 120899,
-      "sha256": "e704a464fac1a9493c900d7d535e59932621afc4671eeb3a8691b248427af050",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_SW_000.png",
-      "bytes": 121707,
-      "sha256": "76eb814739e7dd2f711e91b402eabdc10b2cd026d7176657150f2af1875f7468",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_smolder_SE_000.png",
-      "bytes": 120899,
-      "sha256": "e704a464fac1a9493c900d7d535e59932621afc4671eeb3a8691b248427af050",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_flower_cart_ruin_smolder_SW_000.png",
-      "bytes": 121707,
-      "sha256": "76eb814739e7dd2f711e91b402eabdc10b2cd026d7176657150f2af1875f7468",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_critical_SE_000.png",
-      "bytes": 1350665,
-      "sha256": "120681783ea7cf58e85e8fd4b20b7477d29400c490d60665cd831a7650c5d84f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_critical_SW_000.png",
-      "bytes": 1305699,
-      "sha256": "0ae0ece38b9a99c66e1b9c2a67ca3f67c2ce01c0b0818525810100cd9a7ce7e3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_damaged_SE_000.png",
-      "bytes": 1350665,
-      "sha256": "120681783ea7cf58e85e8fd4b20b7477d29400c490d60665cd831a7650c5d84f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_damaged_SW_000.png",
-      "bytes": 1305699,
-      "sha256": "0ae0ece38b9a99c66e1b9c2a67ca3f67c2ce01c0b0818525810100cd9a7ce7e3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_SE_000.png",
-      "bytes": 1116858,
-      "sha256": "5fb49fb70e1f950c787804a26c6af3e318a9d11e29c5c6b9721be62f25774270",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_SW_000.png",
-      "bytes": 1089723,
-      "sha256": "b7f38f988450ea27b9fecbc8732271c19119d3059903acd153d859ee1c9ffdea",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_smolder_SE_000.png",
-      "bytes": 1116858,
-      "sha256": "5fb49fb70e1f950c787804a26c6af3e318a9d11e29c5c6b9721be62f25774270",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_ice_cream_ruin_smolder_SW_000.png",
-      "bytes": 1089723,
-      "sha256": "b7f38f988450ea27b9fecbc8732271c19119d3059903acd153d859ee1c9ffdea",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_critical_SE_000.png",
-      "bytes": 1098143,
-      "sha256": "93faecd1e4fa8dcd041b9d8c1c9fc63528553088e5e899a0863943ab1bdb7a73",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_critical_SW_000.png",
-      "bytes": 1105519,
-      "sha256": "0e96c412ae45305a7bde0ea39618d6bdb2d2599620a2a4319431b55e4b06b82c",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_damaged_SE_000.png",
-      "bytes": 1098143,
-      "sha256": "93faecd1e4fa8dcd041b9d8c1c9fc63528553088e5e899a0863943ab1bdb7a73",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_damaged_SW_000.png",
-      "bytes": 1105519,
-      "sha256": "0e96c412ae45305a7bde0ea39618d6bdb2d2599620a2a4319431b55e4b06b82c",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_SE_000.png",
-      "bytes": 678676,
-      "sha256": "40cea172db06f0fbf7326933a84442b75e230a173706512e550063788a4840b6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_SW_000.png",
-      "bytes": 653381,
-      "sha256": "365b39844847f9b21c35737e84d806aa9aabcd13ddd20575508d655a34b1f02c",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_smolder_SE_000.png",
-      "bytes": 678676,
-      "sha256": "40cea172db06f0fbf7326933a84442b75e230a173706512e550063788a4840b6",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_instrument_shop_ruin_smolder_SW_000.png",
-      "bytes": 653381,
-      "sha256": "365b39844847f9b21c35737e84d806aa9aabcd13ddd20575508d655a34b1f02c",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_critical_SE_000.png",
-      "bytes": 184510,
-      "sha256": "8e278848438b0ec835320026c9ef31117e741b69760c7583d9090778ad9ef9ce",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_critical_SW_000.png",
-      "bytes": 202778,
-      "sha256": "256bacf000d801cd60dae114b5ec2fb59400bb9cc17c5749866acf95e788cda1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_damaged_SE_000.png",
-      "bytes": 184510,
-      "sha256": "8e278848438b0ec835320026c9ef31117e741b69760c7583d9090778ad9ef9ce",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_damaged_SW_000.png",
-      "bytes": 202778,
-      "sha256": "256bacf000d801cd60dae114b5ec2fb59400bb9cc17c5749866acf95e788cda1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_SE_000.png",
-      "bytes": 126241,
-      "sha256": "e16fbe0ca1ebb4e40266021d614334cbe29ed345e55f785c0e825fa41f88e1a1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_SW_000.png",
-      "bytes": 125213,
-      "sha256": "f474637173dec9cac743ce1c4111e28dd5a6a911183d27d907e420cf398ab74b",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_smolder_SE_000.png",
-      "bytes": 126241,
-      "sha256": "e16fbe0ca1ebb4e40266021d614334cbe29ed345e55f785c0e825fa41f88e1a1",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_lemonade_cart_ruin_smolder_SW_000.png",
-      "bytes": 125213,
-      "sha256": "f474637173dec9cac743ce1c4111e28dd5a6a911183d27d907e420cf398ab74b",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_critical_SE_000.png",
-      "bytes": 1754009,
-      "sha256": "736c726d1fca258036089a0c239ee841651aade59c3fee07c2e555627d9ce9aa",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_critical_SW_000.png",
-      "bytes": 1761441,
-      "sha256": "208695f0aecad0ab9766029c2a5774a062e00c6570f839db2d91d093a703ca4f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_damaged_SE_000.png",
-      "bytes": 1754009,
-      "sha256": "736c726d1fca258036089a0c239ee841651aade59c3fee07c2e555627d9ce9aa",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_damaged_SW_000.png",
-      "bytes": 1761441,
-      "sha256": "208695f0aecad0ab9766029c2a5774a062e00c6570f839db2d91d093a703ca4f",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_SE_000.png",
-      "bytes": 1137956,
-      "sha256": "d98cea1f80d72c66664fdea1289a9259de2df0ad797d5a2ced2459bb079d475d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_SW_000.png",
-      "bytes": 862975,
-      "sha256": "39b64a0128d88e22a1a120c6478b3e961e927a946e756575715916eca8bf8670",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_smolder_SE_000.png",
-      "bytes": 1137956,
-      "sha256": "d98cea1f80d72c66664fdea1289a9259de2df0ad797d5a2ced2459bb079d475d",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_seafood_restaurant_ruin_smolder_SW_000.png",
-      "bytes": 862975,
-      "sha256": "39b64a0128d88e22a1a120c6478b3e961e927a946e756575715916eca8bf8670",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_SE_000.png",
-      "bytes": 109402,
-      "sha256": "681028108d6a8b9ff6361d1106de9744e97c5e199abe05f97020315c24449c88",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_SW_000.png",
-      "bytes": 113637,
-      "sha256": "fdc2f707d4b2803d802b99d987c64bc05bf5318a4cceb50fbb3fc02bf28feb68",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_smolder_SE_000.png",
-      "bytes": 109402,
-      "sha256": "681028108d6a8b9ff6361d1106de9744e97c5e199abe05f97020315c24449c88",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_vegetable_stall_ruin_smolder_SW_000.png",
-      "bytes": 113637,
-      "sha256": "fdc2f707d4b2803d802b99d987c64bc05bf5318a4cceb50fbb3fc02bf28feb68",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_critical_SE_000.png",
-      "bytes": 1197679,
-      "sha256": "47bccf80dd8bf92c011ddb30795588280f3d6bd3ff1923450f409875f88166f4",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_critical_SW_000.png",
-      "bytes": 1193927,
-      "sha256": "5bf66be0132de2edec173dabeeb0788c870001fceb794b26281286300c22f749",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_damaged_SE_000.png",
-      "bytes": 1197679,
-      "sha256": "47bccf80dd8bf92c011ddb30795588280f3d6bd3ff1923450f409875f88166f4",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_damaged_SW_000.png",
-      "bytes": 1193927,
-      "sha256": "5bf66be0132de2edec173dabeeb0788c870001fceb794b26281286300c22f749",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_SE_000.png",
-      "bytes": 1064913,
-      "sha256": "7a8aa6eb6313aeff1888c230f63661cd9812d6834ea2880b8cce929a632dc8d3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_SW_000.png",
-      "bytes": 1017585,
-      "sha256": "59d79c7241de6c432db486795611e0c4c24359586545b9dff50307f7e9cf8b59",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_smolder_SE_000.png",
-      "bytes": 1064913,
-      "sha256": "7a8aa6eb6313aeff1888c230f63661cd9812d6834ea2880b8cce929a632dc8d3",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_r60_wine_bar_ruin_smolder_SW_000.png",
-      "bytes": 1017585,
-      "sha256": "59d79c7241de6c432db486795611e0c4c24359586545b9dff50307f7e9cf8b59",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png",
-      "bytes": 518506,
-      "sha256": "2682cd4a9da4b38d38b98341dcaecd2fe41130f87101c9b69b4e0d250f1819f0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_row_house_ruin_smolder_SE_000.png",
-      "bytes": 518506,
-      "sha256": "2682cd4a9da4b38d38b98341dcaecd2fe41130f87101c9b69b4e0d250f1819f0",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_SE_000.png",
-      "bytes": 554623,
-      "sha256": "068440acc060e91a9480c0dfe4119705dc7cc7601a87e668a434e1972a786611",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_stilt_house_ruin_smolder_SE_000.png",
-      "bytes": 554623,
-      "sha256": "068440acc060e91a9480c0dfe4119705dc7cc7601a87e668a434e1972a786611",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_stone_house_ruin_SE_000.png",
-      "bytes": 477695,
-      "sha256": "4f25fb1598738c615c07e79761e5c30df6dbe4a6e49c47896530bc0e9f882ba2",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_stone_house_ruin_smolder_SE_000.png",
-      "bytes": 477695,
-      "sha256": "4f25fb1598738c615c07e79761e5c30df6dbe4a6e49c47896530bc0e9f882ba2",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_villa_critical_SE_000.png",
-      "bytes": 1941752,
-      "sha256": "4cc53c9c802687c134445886b69c01ebaba96c11c4b7ce97df7dd8d68a507d30",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_villa_damaged_SE_000.png",
-      "bytes": 1941752,
-      "sha256": "4cc53c9c802687c134445886b69c01ebaba96c11c4b7ce97df7dd8d68a507d30",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_villa_ruin_SE_000.png",
-      "bytes": 1158110,
-      "sha256": "d9a7805ddc8e0db9acc3d0f5dbfba11af1f43291a4cb5c3d0aba7ead1c4f2452",
-      "group": "destroy"
-    },
-    {
-      "path": "assets_destruction/destroy/d10_destroy_villa_ruin_smolder_SE_000.png",
-      "bytes": 1158110,
-      "sha256": "d9a7805ddc8e0db9acc3d0f5dbfba11af1f43291a4cb5c3d0aba7ead1c4f2452",
-      "group": "destroy"
     }
   ],
   "toolFiles": [
@@ -19842,12 +19089,12 @@
     "shops": 38,
     "heart": 1,
     "variants": 101,
-    "stateImages": 432,
+    "stateImages": 456,
     "collapsePieces": 259,
     "fxFrames": 59,
     "envFrames": 15,
-    "files": 919,
-    "bytes": 506891616,
+    "files": 789,
+    "bytes": 443692258,
     "fxClips": 12,
     "envClips": 6
   },
@@ -19881,6 +19128,11 @@
       "type": "art_rework",
       "item": "r1212_static_rejected",
       "note": "R12.1.2 19 static assets need redraw; old states kept for existing rids; new base stubs stall/bakery/garden_cabin and rejected states stay missing."
+    },
+    {
+      "type": "art_rework_resolved",
+      "item": "r1213_static_integrated",
+      "note": "R12.1.3 integrated 23 static rework inputs (20 damage shared damaged/critical + 3 ruin shared ruin/ruin_smolder) per mapping.csv after independent audit 23/23 pass."
     }
   ]
 }
