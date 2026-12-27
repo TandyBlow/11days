@@ -280,7 +280,7 @@ namespace EconomyR3
             return d;
         }
 
-        public ER3Engine CloneLight()
+        public ER3Engine CloneLight(bool recompute = true)
         {
             CloneCount++;
             var c = new ER3Engine(map, config, ng ? 2 : 1, false, init_fountain: false);
@@ -338,7 +338,7 @@ namespace EconomyR3
                 c.planRouteCache = planRouteCache;
             }
             c.dirty = true; c.dirty_routes = true;
-            c.Recompute();
+            if (recompute) c.Recompute();
             return c;
         }
 
@@ -493,7 +493,7 @@ namespace EconomyR3
             }
             bool pt = PreviewTimingEnabled;
             long t0 = pt ? PtNow() : 0;
-            var clone = CloneLight();
+            var clone = CloneLight(false);
             long t1 = pt ? PtNow() : 0;
             if (pt) PtCloneMs += PtMs(t0, t1);
             var placed = clone.Place(bid, x, y, is_true: isTrue, rot: rot);
@@ -543,7 +543,7 @@ namespace EconomyR3
             if (deny != null) { res["ok"] = false; res["deny_reason"] = deny; res["fee"] = Math.Round(fee, 2); return res; }
             bool pt = PreviewTimingEnabled;
             long p0 = pt ? PtNow() : 0;
-            var clone = CloneLight();
+            var clone = CloneLight(false);
             long p1 = pt ? PtNow() : 0;
             if (pt) PtCloneMs += PtMs(p0, p1);
             bool moved = clone.Move(uid, x, y, rot: newRot);

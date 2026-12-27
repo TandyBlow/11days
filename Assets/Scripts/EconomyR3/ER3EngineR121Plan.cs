@@ -404,7 +404,7 @@ namespace EconomyR3
 
             bool pt = PreviewTimingEnabled;
             long t0 = pt ? PtNow() : 0;
-            var clone = CloneLight();
+            var clone = CloneLight(false);
             long t1 = pt ? PtNow() : 0;
             if (pt) PtCloneMs += PtMs(t0, t1);
             clone.PlanApplyRaw(changed, false, null);

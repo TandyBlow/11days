@@ -244,6 +244,8 @@ namespace Day10R7
             return eventsSeen - before;
         }
 
+        public void InspectDrainEvents() { DrainEvents(); }
+
         public void TogglePause() { SetPaused(!paused); }
 
         public void SetSpeed(float s)

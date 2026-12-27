@@ -110,12 +110,13 @@ namespace Day10R7
             };
             m["base_r53_warp04"] = new R72Cal
             {
-                doorClosed = new Vector2(467, 762), doorBent = new Vector2(467, 762), doorBurst = new Vector2(467, 748),
+                // R12.1.3: 院墙木门门槛修正（原坐标落在屋顶）
+                doorClosed = new Vector2(870, 986), doorBent = new Vector2(870, 986), doorBurst = new Vector2(870, 978),
                 doorScaleC = Vector2.one * 0.315f, doorScaleB = Vector2.one * 0.315f, doorScaleBu = Vector2.one * 0.315f,
                 windows = new[] { new Vector2(325, 632), new Vector2(618, 718), new Vector2(825, 684) },
                 windowScale = new[] { 0.28f, 0.29f, 0.29f },
-                flow = new Vector2(432, 780), flowScale = 0.30f,
-                bodyPx = new Vector4(21, 186, 1179, 1151)
+                flow = new Vector2(870, 986), flowScale = 0.28f,
+                bodyPx = new Vector4(26, 301, 1175, 1148)
             };
             m["base_ta_resident_02"] = new R72Cal
             {

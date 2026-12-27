@@ -27,6 +27,7 @@ namespace Day10R7
             public double modeStart, modeEnd;
             public double windupStart, windupEnd;
             public float frameSeed;
+            public int doorIdx = -1;
         }
 
         class FxView
@@ -1510,8 +1511,13 @@ namespace Day10R7
             D10.Monster m = (id - 1 >= 0 && id - 1 < sim.monsters.Count) ? sim.monsters[id - 1] : null;
             if (m != null) seq = m.seqInHouse;
             Vector3 doorW = C2W(HouseCenterCell(house));
+            rv.doorIdx = 0;
             if (hasHv && hv.doorWorlds != null && hv.doorWorlds.Length > 0)
-                doorW = hv.doorWorlds[((seq % hv.doorWorlds.Length) + hv.doorWorlds.Length) % hv.doorWorlds.Length];
+            {
+                int di = ((seq % hv.doorWorlds.Length) + hv.doorWorlds.Length) % hv.doorWorlds.Length;
+                rv.doorIdx = di;
+                doorW = hv.doorWorlds[di];
+            }
             else if (hasHv) doorW = hv.doorWorld;
             if (m != null)
             {
@@ -1818,6 +1824,8 @@ namespace Day10R7
                 buildingArt.Prefetch(v.rid, "ruin", v.dir);
             }
             string artState = v.heart ? (stage == "damaged" ? "cracked" : "critical") : stage;
+            if (!v.heart && v.seq == null && buildingArt != null && !string.IsNullOrEmpty(v.rid))
+                buildingArt.Prefetch(v.rid, artState, v.dir);
             if (SetOverlaySprite(v, artState, !v.heart && v.seq == null))
             {
                 HideOriginals(v);
@@ -1826,13 +1834,14 @@ namespace Day10R7
             else
             {
                 v.missingArt = true;
-                if (!v.damageMissingLogged)
+                bool pending = buildingArt != null && buildingArt.IsPending(v.rid, artState, v.dir);
+                if (!pending && !v.damageMissingLogged)
                 {
                     v.damageMissingLogged = true;
                     MissingDamageCount++;
                     Debug.LogWarning("[R7Art01] missing damage building=" + v.index + " rid=" + (v.rid ?? "") + " state=" + artState + " dir=" + v.dir + " id=" + v.b.id);
                 }
-                if (v.originalsHidden) ShowOriginals(v);
+                if (v.originalsHidden && !pending) ShowOriginals(v);
             }
             if (sim == null || sim.d == null || !sim.d.IsMarch) v.flashUntil = (float)t + 0.1f;
             if (!string.IsNullOrEmpty(cause) && cause == "repair") Sfx("hit", 0.2f, 0.25f, 1.35f);
@@ -3017,7 +3026,8 @@ namespace Day10R7
                     collapseSeq.RequestStep(v.seq, 2, 10);
                 }
                 if (v.seq == null && !v.heart && buildingArt != null && !string.IsNullOrEmpty(v.artState)
-                    && v.artState != "intact" && v.artState != "ruin" && v.artState != "wreckage" && v.artState != "ruin_smolder")
+                    && v.artState != "intact" && v.artState != "wreckage"
+                    && ((v.artState != "ruin" && v.artState != "ruin_smolder") || v.missingArt))
                 {
                     bool activeNow = v.overlayGo.activeSelf && v.overlaySr.sprite != null && !v.fallbackDot;
                     if (!activeNow || v.missingArt || buildingArt.IsPending(v.rid, v.artState, v.dir))
@@ -3425,9 +3435,9 @@ namespace Day10R7
             if (state == "open") { if (!hasHouse) return false; hv.forceOpenAt = Time.unscaledTime - 0.01f; return true; }
             if (state == "empty") { if (!hasHouse) return false; hv.showEmptyAt = Time.unscaledTime - 0.01f; return true; }
             double t = sim != null ? sim.now : Time.unscaledTime;
-            if (state == "damaged")
+            if (state == "damaged" || state == "critical" || state == "ruin_smolder")
             {
-                HandleEvent(new Dictionary<string, object> { { "type", "building_damage_stage" }, { "building", bi }, { "damageStage", "damaged" }, { "t", t } });
+                HandleEvent(new Dictionary<string, object> { { "type", "building_damage_stage" }, { "building", bi }, { "damageStage", state }, { "t", t } });
                 return true;
             }
             if (state == "ruin")
@@ -3524,6 +3534,87 @@ namespace Day10R7
             BuildingView v;
             if (!buildingViews.TryGetValue(bi, out v) || v.seq == null || idx < 0 || idx >= v.seq.frames.Length) return -1;
             return v.seq.frames[idx].t;
+        }
+
+        public List<Dictionary<string, object>> InspectHouses()
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var kv in houseViews)
+            {
+                HouseView hv = kv.Value;
+                if (hv == null || !hv.hasVisual) continue;
+                var doors = new List<object>();
+                if (hv.doorWorlds != null)
+                    foreach (Vector3 d in hv.doorWorlds) doors.Add(new List<object> { Math.Round(d.x, 4), Math.Round(d.y, 4) });
+                list.Add(new Dictionary<string, object>
+                {
+                    ["index"] = hv.index, ["key"] = hv.key, ["dir"] = hv.dir,
+                    ["anchor"] = new List<object> { Math.Round(hv.anchor.x, 4), Math.Round(hv.anchor.y, 4) },
+                    ["doors"] = doors, ["doorWorld"] = new List<object> { Math.Round(hv.doorWorld.x, 4), Math.Round(hv.doorWorld.y, 4) },
+                    ["warn"] = hv.warnOn, ["open"] = hv.openOn, ["empty"] = hv.emptyOn,
+                    ["infected"] = hv.infected, ["ghostVisible"] = hv.ghostVisible, ["warnEnabled"] = hv.warnSr != null && hv.warnSr.enabled,
+                    ["openEnabled"] = hv.openSr != null && hv.openSr.enabled, ["baseOrder"] = hv.baseOrder,
+                });
+            }
+            list.Sort((a, b) => ((int)a["index"]).CompareTo((int)b["index"]));
+            return list;
+        }
+
+        public List<Dictionary<string, object>> InspectResidentViews()
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var kv in resViews)
+            {
+                ResView rv = kv.Value;
+                if (rv == null || !rv.active) continue;
+                D10.Monster m = sim != null && rv.id - 1 >= 0 && rv.id - 1 < sim.monsters.Count ? sim.monsters[rv.id - 1] : null;
+                Vector3 pos = rv.go != null ? rv.go.transform.position : Vector3.zero;
+                bool onRoad = false;
+                int cell = m != null ? m.cell : -1;
+                if (m != null && sim != null && sim.L != null && cell >= 0 && cell < sim.L.walkable.Length)
+                    onRoad = sim.L.isRoad[cell];
+                HouseView hv;
+                bool hasHv = houseViews.TryGetValue(rv.house, out hv) && hv.hasVisual;
+                Vector2 pc = WorldToCell(pos);
+                int pflat = Mathf.FloorToInt(pc.x) + Mathf.FloorToInt(pc.y) * (sim != null && sim.L != null ? sim.L.W : 0);
+                bool posOnRoad = false;
+                if (m != null && sim != null && sim.L != null && pflat >= 0 && pflat < sim.L.isRoad.Length) posOnRoad = sim.L.isRoad[pflat];
+                list.Add(new Dictionary<string, object>
+                {
+                    ["id"] = rv.id, ["house"] = rv.house, ["houseKey"] = hasHv ? hv.key : "", ["houseDir"] = hasHv ? hv.dir : "",
+                    ["doorIdx"] = rv.doorIdx, ["seqInHouse"] = m != null ? m.seqInHouse : -1,
+                    ["mode"] = rv.mode, ["ghost"] = rv.ghost, ["pos"] = new List<object> { Math.Round(pos.x, 4), Math.Round(pos.y, 4) },
+                    ["posCell"] = new List<object> { Math.Round(pc.x, 3), Math.Round(pc.y, 3) },
+                    ["from"] = new List<object> { Math.Round(rv.fromW.x, 4), Math.Round(rv.fromW.y, 4) },
+                    ["to"] = new List<object> { Math.Round(rv.toW.x, 4), Math.Round(rv.toW.y, 4) },
+                    ["monsterState"] = m != null ? m.state : "", ["cell"] = cell, ["onRoad"] = onRoad, ["posOnRoad"] = posOnRoad,
+                    ["sprite"] = rv.sr != null && rv.sr.sprite != null ? rv.sr.sprite.name : "",
+                    ["houseOpen"] = hasHv && hv.openOn, ["houseEmpty"] = hasHv && hv.emptyOn,
+                    ["resolved"] = m != null && m.resolved, ["finalState"] = m != null ? m.finalState : "",
+                    ["doorDistance"] = hasHv && hv.doorWorlds != null && hv.doorWorlds.Length > 0 && rv.doorIdx >= 0 && rv.doorIdx < hv.doorWorlds.Length
+                        ? Math.Round(Vector3.Distance(pos, hv.doorWorlds[rv.doorIdx]), 4) : -1.0,
+                });
+            }
+            list.Sort((a, b) => ((int)a["id"]).CompareTo((int)b["id"]));
+            return list;
+        }
+
+        public Dictionary<string, object> InspectArtCounters()
+        {
+            var rep = new Dictionary<string, object>
+            {
+                ["fallbackRuinCount"] = FallbackRuinCount, ["missingDamageCount"] = MissingDamageCount, ["missingRuinCount"] = MissingRuinCount,
+                ["art01MissingCount"] = buildingArt != null ? buildingArt.MissingCount : -1,
+                ["art01LoadedSprites"] = buildingArt != null ? buildingArt.LoadedSprites : -1,
+                ["art01LoadedTextures"] = buildingArt != null ? buildingArt.LoadedTextures : -1,
+                ["art01TextureBytes"] = buildingArt != null ? buildingArt.LoadedTextureBytes : -1,
+                ["sequenceCollapseCount"] = SequenceCollapseCount, ["activeCollapseCount"] = ActiveCollapseCount,
+                ["collapseSeqLoadedTextures"] = collapseSeq != null ? collapseSeq.LoadedTextures : -1,
+                ["collapseSeqLoadedBytes"] = collapseSeq != null ? collapseSeq.LoadedTextureBytes : -1,
+                ["collapseSeqEvictions"] = collapseSeq != null ? collapseSeq.Evictions : -1,
+                ["collapseSeqSyncFallbacks"] = collapseSeq != null ? collapseSeq.SyncFallbacks : -1,
+            };
+            return rep;
         }
 
         public Dictionary<string, object> InspectInfo(int bi, double viewTime)

@@ -98,6 +98,21 @@ namespace Day10R7
             }
             BuildFilter();
             if (filtered.Count > 0) Select(filtered[0], true);
+            string selArg = R7Day10Mode.ArgValue("-r1212select");
+            if (!string.IsNullOrEmpty(selArg))
+            {
+                string srid = selArg, sdir = null;
+                int hi = selArg.IndexOf('#');
+                if (hi > 0) { srid = selArg.Substring(0, hi); sdir = selArg.Substring(hi + 1); }
+                foreach (int bi in all)
+                {
+                    if (ridCache[bi] != srid) continue;
+                    var inf = world.InspectInfo(bi, inspectTime);
+                    if (inf != null && (sdir == null || (inf["dir"] as string) == sdir)) { Select(bi, true); break; }
+                }
+            }
+            string initState = R7Day10Mode.ArgValue("-r1212state");
+            if (!string.IsNullOrEmpty(initState)) ApplyState(initState);
             int cc;
             if (int.TryParse(R7Day10Mode.ArgValue("-r1212collapse"), out cc)) collapseCount = Mathf.Clamp(cc, 1, 16);
             Debug.Log("[R1212Inspect] ready entries=" + all.Count + " snapshot=" + ctl.snap.id);
@@ -114,8 +129,9 @@ namespace Day10R7
         IEnumerator AutoDemo()
         {
             yield return new WaitForSecondsRealtime(0.6f);
-            foreach (int bi in all)
-                if (world.HasSequenceArt(bi)) { Select(bi, true); break; }
+            if (string.IsNullOrEmpty(R7Day10Mode.ArgValue("-r1212select")))
+                foreach (int bi in all)
+                    if (world.HasSequenceArt(bi)) { Select(bi, true); break; }
             yield return new WaitForSecondsRealtime(0.2f);
             ApplyState("collapse");
             Debug.Log("[R1212Inspect] auto demo collapse active=" + world.ActiveCollapseCount + " count=" + collapseCount);
@@ -482,12 +498,15 @@ namespace Day10R7
                 var info = Info();
                 if (info != null && (bool)info["hasHouse"])
                 {
-                    R7BattleWorld.HouseInfo hi;
-                    if (world.TryGetHouseInfo(sel, out hi))
+                    int dc = world.HouseDoorCount(sel);
+                    for (int di = 0; di < dc; di++)
                     {
-                        Vector2 dp = Scr(hi.doorWorld);
-                        Line(new Vector2(dp.x - 7, dp.y), new Vector2(dp.x + 7, dp.y), new Color(1f, 0.3f, 0.3f, 1f), 2f);
-                        Line(new Vector2(dp.x, dp.y - 7), new Vector2(dp.x, dp.y + 7), new Color(1f, 0.3f, 0.3f, 1f), 2f);
+                        Vector3 dw, da;
+                        if (!world.GetHouseDoorWorld(sel, di, out dw, out da)) continue;
+                        Vector2 dp = Scr(dw);
+                        Color mc = di == 0 ? new Color(1f, 0.3f, 0.3f, 1f) : new Color(1f, 0.75f, 0.2f, 1f);
+                        Line(new Vector2(dp.x - 7, dp.y), new Vector2(dp.x + 7, dp.y), mc, 2f);
+                        Line(new Vector2(dp.x, dp.y - 7), new Vector2(dp.x, dp.y + 7), mc, 2f);
                     }
                 }
             }
@@ -525,7 +544,7 @@ namespace Day10R7
             int w = Mathf.Min(500, Screen.width - 20);
             GUILayout.BeginArea(new Rect(10, 10, w, Screen.height - 20), GUI.skin.box);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("R12.1.2 建筑破坏检查", GUILayout.Width(210));
+            GUILayout.Label("R12.1.3 返修建筑检查", GUILayout.Width(210));
             if (GUILayout.Button("隐藏界面(H)", GUILayout.Width(110))) hideUi = true;
             if (GUILayout.Button("返回主菜单", GUILayout.Width(100))) { ReturnMenu(); GUILayout.EndHorizontal(); GUILayout.EndArea(); return; }
             GUILayout.EndHorizontal();
@@ -543,8 +562,8 @@ namespace Day10R7
             if (GUILayout.Button(denseMode ? "密集视图" : "单栋视图", GUILayout.Width(80))) { denseMode = !denseMode; FocusCamera(denseMode); }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            foreach (var st in new[] { new[] { "normal", "正常" }, new[] { "warn", "预警" }, new[] { "open", "开门" }, new[] { "empty", "空屋" }, new[] { "damaged", "受损" }, new[] { "collapse", "倒塌" }, new[] { "ruin", "废墟" } })
-                if (GUILayout.Button((state == st[0] ? "[" : "") + st[1] + (state == st[0] ? "]" : ""), GUILayout.Width(58))) ApplyState(st[0]);
+            foreach (var st in new[] { new[] { "normal", "正常" }, new[] { "warn", "预警" }, new[] { "open", "开门" }, new[] { "empty", "空屋" }, new[] { "damaged", "受损" }, new[] { "critical", "危急" }, new[] { "collapse", "倒塌" }, new[] { "ruin", "废墟" }, new[] { "ruin_smolder", "余烬" } })
+                if (GUILayout.Button((state == st[0] ? "[" : "") + st[1] + (state == st[0] ? "]" : ""), GUILayout.Width(54))) ApplyState(st[0]);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(paused || !playing ? "播放" : "暂停", GUILayout.Width(60))) TogglePlay();

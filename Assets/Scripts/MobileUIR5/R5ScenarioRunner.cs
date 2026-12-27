@@ -153,6 +153,10 @@ namespace MobileUIR5
                 case "r1211_verify_seed": body = RunR1211VerifySeed(); break;
                 case "r1212_g": body = RunR1212G(); break;
                 case "r1212_perf": body = RunR1212Perf(); break;
+                case "r1213_day10": body = RunR1213Day10(); break;
+                case "r1213_houses": body = RunR1213HousesScenario(); break;
+                case "r1213_shots": body = RunR1213Shots(); break;
+                case "r1213_dense": body = RunR1213Dense(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
