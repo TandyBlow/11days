@@ -434,7 +434,7 @@ public class R7Day10EditTests
             Assert.AreEqual("r56_grocery_v1", lib.ResolveRid("grocery", 0, "grocery", 2));
             Assert.AreEqual("stall", lib.ResolveRid("stall", 0, "stall", 0));
             Assert.AreEqual("harbor_hut", lib.ResolveRid(null, 3, "harbor_hut", 0));
-            Assert.IsFalse(lib.HasSprite("garden_cabin", "ruin", "SE"), "garden_cabin B assets rejected");
+            Assert.IsTrue(lib.HasSprite("garden_cabin", "ruin", "SE"), "R12.1.3 garden_cabin ruin integrated");
             var bsStilt = new SnapshotBuilding { baseId = "stilt_house", defId = "stilt_house", styleId = "stilt_house", rot = 1 };
             Assert.AreEqual("SE", R7BuildingArtLibrary.DirectionFor(bsStilt));
             var bsWhite = new SnapshotBuilding { baseId = "stone_house", defId = "r59_white_stone_cottage", styleId = "r59_white_stone_cottage", rot = 1 };
@@ -447,7 +447,7 @@ public class R7Day10EditTests
             Assert.IsTrue(lib.HasSprite("r56_cafe_v0", "damaged", "SE"));
             Assert.IsTrue(lib.HasSprite("harbor_hut", "damaged", "SE"));
             Assert.IsTrue(lib.HasSprite("pottery_shop", "ruin", "SE"));
-            Assert.IsFalse(lib.HasSprite("pottery_shop", "damaged", "SE"), "pottery damage rejected");
+            Assert.IsTrue(lib.HasSprite("pottery_shop", "damaged", "SE"), "R12.1.3 pottery damage integrated");
             Sprite sp = lib.Sprite("r56_cafe_v0", "damaged", "SE");
             Assert.IsNotNull(sp);
             Assert.AreSame(sp, lib.Sprite("r56_cafe_v0", "damaged", "SE"));

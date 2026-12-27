@@ -63,9 +63,9 @@ public class R1212Tests
             Assert.AreEqual("r59_color_terrace", lib.ResolveRid("r59_color_terrace", 0, "garden_cabin", 0));
             Assert.AreEqual("r60_fish_stall", lib.ResolveRid("r60_fish_stall", 0, "stall", 0));
             Assert.AreEqual("garden_cabin", lib.ResolveRid("garden_cabin", 0, "garden_cabin", 0));
-            Assert.IsFalse(lib.HasSprite("garden_cabin", "damaged", "SE"));
-            Assert.IsFalse(lib.HasSprite("stall", "ruin", "SE"));
-            Assert.IsFalse(lib.HasSprite("pottery_shop", "damaged", "SE"));
+            Assert.IsTrue(lib.HasSprite("garden_cabin", "damaged", "SE"), "R12.1.3 garden_cabin damaged integrated");
+            Assert.IsTrue(lib.HasSprite("stall", "ruin", "SE"), "R12.1.3 stall ruin integrated");
+            Assert.IsTrue(lib.HasSprite("pottery_shop", "damaged", "SE"), "R12.1.3 pottery damaged integrated");
             Assert.IsTrue(lib.HasSprite("pottery_shop", "ruin", "SE"));
         }
         finally { lib.Dispose(); }
@@ -182,7 +182,8 @@ public class R1212Tests
         }
         Vector2[] ctSw;
         Assert.IsTrue(world.TryDoors("r59_color_terrace", "SW", out ctSw));
-        Assert.Less(ctSw[0].x, 0.4f, "SW mask x is authored in actual image space");
+        Assert.AreEqual(0.54375f, ctSw[0].x, 1e-4f, "SW sockets follow mirrored R73 door order");
+        Assert.AreEqual(0.32083f, ctSw[2].x, 1e-4f, "SW sockets follow mirrored R73 door order");
         Vector3 off = R7Art01World.DoorLocalOffset(ctSw[0]);
         Assert.AreEqual((ctSw[0].x - 0.5f) * 2.4f, off.x, 1e-5f, "no extra SW flip");
 
@@ -198,7 +199,21 @@ public class R1212Tests
         Assert.AreEqual(636.5f, def.flow.x, 0.2f);
         Assert.IsTrue(R73Library.Instance.TryGet("r59_white_stone_cottage", out def));
         Assert.AreEqual(745f, def.flow.x, 0.2f);
-        Assert.IsFalse(R73Library.Instance.TryGet("base_ta_resident_03", out def), "R73 overlays for stone/row/courtyard need rework");
-        Assert.IsFalse(R73Library.Instance.TryGet("base_ta_resident_04", out def));
+        Assert.IsTrue(R73Library.Instance.TryGet("base_ta_resident_03", out def), "R12.1.3 stone_house overlay integrated");
+        Assert.AreEqual(1, def.doors.Count);
+        Assert.AreEqual(0.3925f, def.doors[0].x, 1e-4f);
+        Assert.AreEqual(471f, def.flow.x, 0.2f);
+        Assert.AreEqual(989.004f, def.flow.y, 0.2f);
+        Assert.IsTrue(R73Library.Instance.TryGet("base_ta_resident_04", out def), "R12.1.3 row_house overlay integrated");
+        Assert.AreEqual(3, def.doors.Count);
+        Assert.AreEqual(0.53333f, def.doors[0].x, 1e-4f);
+        Assert.AreEqual(0.65208f, def.doors[1].x, 1e-4f);
+        Assert.AreEqual(0.77917f, def.doors[2].x, 1e-4f);
+        Assert.IsTrue(R73Library.Instance.TryGet("base_r53_warp04", out def), "R12.1.3 courtyard house overlay integrated");
+        Assert.AreEqual(1, def.doors.Count);
+        Assert.AreEqual(0.725f, def.doors[0].x, 1e-4f);
+        Assert.AreEqual(0.178333f, def.doors[0].y, 1e-4f);
+        Assert.AreEqual(870f, def.flow.x, 0.2f);
+        Assert.AreEqual(986f, def.flow.y, 0.2f);
     }
 }

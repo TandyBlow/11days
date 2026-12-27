@@ -190,12 +190,23 @@ public class R1212PlayTests
         Assert.AreEqual(4, Convert.ToInt32(world.InspectInfo(clock, 32.0)["collapseState"]), "legacy collapse done");
         world.InspectResetAll();
 
-        // missing damage state increments counter and is reported, not silent
+        // R12.1.3 integrated garden_cabin damage resolves to the real sprite, no fallback
         int missBefore = world.MissingDamageCount;
-        world.InspectApplyState(garden, "damaged");
-        Assert.Greater(world.MissingDamageCount, missBefore);
-        Assert.IsTrue((bool)world.InspectInfo(garden, 0)["fallback"]);
+        Assert.IsTrue(world.InspectApplyState(garden, "damaged"));
+        var gardenInfo = world.InspectInfo(garden, 0);
+        Assert.AreEqual("damaged", gardenInfo["state"]);
+        Assert.IsTrue((gardenInfo["resource"] as string ?? "").Contains("garden_cabin_damaged"));
+        Assert.AreEqual(missBefore, world.MissingDamageCount);
+        Assert.IsFalse((bool)gardenInfo["fallback"]);
         world.InspectResetAll();
+        // unknown rid still rejects missing states explicitly
+        var libCheck = new R7BuildingArtLibrary();
+        try
+        {
+            Assert.IsNull(libCheck.Sprite("no_such_building", "damaged", "SE"));
+            Assert.IsNull(libCheck.SpritePath("no_such_building", "ruin", "SE"));
+        }
+        finally { libCheck.Dispose(); }
 
         Cleanup(flow, ctl);
         yield return null;
