@@ -119,6 +119,7 @@ namespace EconomyR3
         public int shortage_events;
         public double max_shortage_streak;
         public int stockout_events, restock_events, waste_events;
+        public int last_waste_t = -999;
         public Dictionary<string, int> trigger_effect_days = new Dictionary<string, int>();
         public Dictionary<string, int> trigger_events = new Dictionary<string, int>();
         public Dictionary<string, double> flow = NewFlow();
@@ -1031,6 +1032,7 @@ namespace EconomyR3
                 fl["goods_waste"] += wst;
                 DsAdd("waste", wst);
                 waste_events++;
+                last_waste_t = t0;
                 EventCount("waste_tick");
             }
             if (prev_stock <= EPS && f_stock > EPS) ScheduleRestock(t0);
@@ -1183,6 +1185,7 @@ namespace EconomyR3
                     fl["goods_waste"] += wst;
                     DsAdd("waste", wst);
                     waste_events++;
+                    last_waste_t = t0;
                     EventCount("waste_tick");
                 }
                 if (prev2 <= EPS && f_stock > EPS) ScheduleRestock(t0);

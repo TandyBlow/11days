@@ -263,17 +263,24 @@ namespace MobileUIR5
                 case "base_r54_blue_house": return Resources.Load<GameObject>("R54/Prefabs/r54_blue_house_6x6");
                 case "base_r54_green_house": return Resources.Load<GameObject>("R54/Prefabs/r54_green_house_6x6");
                 case "base_r54_garden_house": return Resources.Load<GameObject>("R54/Prefabs/r54_garden_house_8x8");
-                case "base_ta_resident_02":
-                    BuildingDatabase db = EconomyR3Mode.Database;
-                    if (db != null && db.allBuildings != null)
-                    {
-                        for (int i = 0; i < db.allBuildings.Count; i++)
-                        {
-                            BuildingData b = db.allBuildings[i];
-                            if (b != null && b.name == "stilt_house" && b.prefab != null) return b.prefab;
-                        }
-                    }
-                    return null;
+                case "base_r53_warp04": return Resources.Load<GameObject>("R53/Prefabs/r53_warp04_8x8");
+                case "base_ta_resident_02": return R73PrefabByName("stilt_house");
+                case "base_ta_resident_03": return R73PrefabByName("stone_house");
+                case "base_ta_resident_04": return R73PrefabByName("row_house");
+            }
+            return null;
+        }
+
+        private GameObject R73PrefabByName(string buildingName)
+        {
+            BuildingDatabase db = EconomyR3Mode.Database;
+            if (db != null && db.allBuildings != null)
+            {
+                for (int i = 0; i < db.allBuildings.Count; i++)
+                {
+                    BuildingData b = db.allBuildings[i];
+                    if (b != null && b.name == buildingName && b.prefab != null) return b.prefab;
+                }
             }
             return null;
         }
@@ -367,7 +374,7 @@ namespace MobileUIR5
             foreach (var kv in idxKeys) seKeys.Add(kv.Value);
             var swKeys = new List<string>();
             foreach (string k in seKeys) if (k.StartsWith("r59_", StringComparison.Ordinal)) swKeys.Add(k);
-            Check("r73 gallery library 20", seKeys.Count == 20 && swKeys.Count == 16, "se=" + seKeys.Count + " sw=" + swKeys.Count);
+            Check("r73 gallery library 23", seKeys.Count == 23 && swKeys.Count == 16, "se=" + seKeys.Count + " sw=" + swKeys.Count);
 
             GameObject cgo = new GameObject("[R73GalleryCam]");
             galCam = cgo.AddComponent<Camera>();
@@ -386,7 +393,7 @@ namespace MobileUIR5
             Vector3 origin = new Vector3(2000f, 2000f, 0f);
             List<string> missing;
             int made = R73GalBuild(seKeys, false, origin, cols, stepX, stepY, out missing);
-            Check("r73 gallery se prefabs", made == 20, "made=" + made + " missing=" + string.Join(",", missing.ToArray()));
+            Check("r73 gallery se prefabs", made == 23, "made=" + made + " missing=" + string.Join(",", missing.ToArray()));
             int rows = Mathf.CeilToInt(Mathf.Max(1, galHouses.Count) / (float)cols);
             float pairH = (stepY + 2.4f) * 0.5f;
             float fitW = ((cols - 1) * stepX + 3.3f) * 0.5f / aspect;
@@ -447,7 +454,7 @@ namespace MobileUIR5
             }
             R73GalDispose();
             if (galArt != null) { galArt.Dispose(); galArt = null; }
-            Check("r73 gallery captures", true, "states=" + R73States.Length + " houses=20+16 closeups=" + (20 + 16));
+            Check("r73 gallery captures", true, "states=" + R73States.Length + " houses=23+16 closeups=" + (23 + 16));
             var rep = new Dictionary<string, object>
             {
                 ["scenario"] = "r7_r73_gallery",

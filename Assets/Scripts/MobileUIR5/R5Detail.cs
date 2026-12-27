@@ -49,6 +49,8 @@ namespace MobileUIR5
         public Color valueColor = R5Colors.DeepInk;
         public bool expandable, expanded, highlight;
         public List<string> childLines = new List<string>();
+        public List<string> badgeIds = new List<string>();
+        public List<string> statusIcons = new List<string>();
     }
 
     public class R5RowRef
@@ -93,7 +95,9 @@ namespace MobileUIR5
         private Dictionary<string, object> lastDetail;
         private float lastU = -1f;
         private int cropBlockCount;
+        private int hintNotifiedUid = -1;
         private readonly List<int> related = new List<int>();
+        private readonly Dictionary<string, string> comboRowActions = new Dictionary<string, string>();
 
         public bool IsOpen { get { return uid >= 0 || legacyTarget != null; } }
         public bool IsLegacy { get { return legacyTarget != null; } }
@@ -248,12 +252,15 @@ namespace MobileUIR5
             if (targetUid < 0) { Close(); return; }
             EnsureRoot();
             bool wasClosed = (uid < 0 && legacyTarget == null) || anim <= 0f;
+            bool targetChanged = uid != targetUid || legacyTarget != null;
             legacyTarget = null;
             uid = targetUid;
             displayUid = targetUid;
-            if (wasClosed)
+            if (wasClosed || targetChanged)
             {
                 expanded.Clear();
+                expanded.Add("status_entries");
+                hintNotifiedUid = -1;
                 signature = "";
                 if (scroll != null) scroll.scrollY = 0f;
             }
@@ -462,8 +469,70 @@ namespace MobileUIR5
         {
             if (expanded.Contains(key)) expanded.Remove(key);
             else expanded.Add(key);
+            if (comboRowActions.TryGetValue(key, out string action)) LocateCombo(action);
             dirty = true;
             RefreshData(true, true);
+        }
+
+        private void LocateCombo(string action)
+        {
+            ER3Engine e = R5Data.Engine;
+            if (e == null || ui.overlay == null || ui.Grid == null) return;
+            e.EnsureComputed();
+            var uids = new List<int>();
+            if (action == "active")
+            {
+                foreach (var inst in e.combo_instances)
+                    if (((List<int>)inst["uids"]).Contains(uid)) AddUnique(uids, (List<int>)inst["uids"]);
+            }
+            else if (action == "hints")
+            {
+                foreach (var o in e.ComboOptionsFor(uid))
+                {
+                    var od = J.Obj(o);
+                    if (od == null || J.Bool(od, "active") || J.Int(od, "missing_count", 99) > 1) continue;
+                    string cid = J.Str(od, "id");
+                    if (e.r12 == null || !e.r12.comboById.TryGetValue(cid, out var def)) continue;
+                    foreach (var b in e.buildings)
+                        if (b.state == 1 && System.Array.IndexOf(def.members, b.bid) >= 0) uids.Add(b.uid);
+                }
+            }
+            if (uids.Count == 0) return;
+            var roadUids = new HashSet<int>();
+            foreach (int u in uids)
+            {
+                List<int> adj;
+                if (e.adj_road != null && e.adj_road.TryGetValue(u, out adj) && adj != null)
+                    foreach (int cell in adj)
+                        if (cell >= 0 && cell < e.road_at.Length && e.road_at[cell] >= 0) roadUids.Add(e.road_at[cell]);
+            }
+            var relatedUids = new List<int>();
+            foreach (int u in uids) if (u != uids[0]) relatedUids.Add(u);
+            foreach (int ru in roadUids) if (ru != uids[0] && !relatedUids.Contains(ru)) relatedUids.Add(ru);
+            ui.overlay.ShowSelection(ui.Grid, uids[0], relatedUids);
+            FocusWorldUid(uids[0]);
+            ui.Toast("已定位组合相关建筑与道路");
+        }
+
+        private static void AddUnique(List<int> list, List<int> add)
+        {
+            if (add == null) return;
+            foreach (int u in add) if (!list.Contains(u)) list.Add(u);
+        }
+
+        private void FocusWorldUid(int targetUid)
+        {
+            ER3Engine e = R5Data.Engine;
+            GridSystem grid = ui.Grid;
+            Camera cam = Camera.main;
+            if (e == null || grid == null || cam == null || !e.by_uid.TryGetValue(targetUid, out var b)) return;
+            Vector3 p = grid.GetWorldPosition(b.x, b.y);
+            Vector3 sp = cam.WorldToScreenPoint(p + Vector3.up * 0.5f);
+            if (sp.z < 0) return;
+            float targetX = Screen.width * 0.36f, targetY = Screen.height * 0.52f;
+            float dx = sp.x - targetX, dy = sp.y - targetY;
+            if (Mathf.Abs(dx) > Screen.width * 0.12f || Mathf.Abs(dy) > Screen.height * 0.16f)
+                ui.NudgeCamera(new Vector2(-dx, -dy));
         }
 
         private static string FLine(string label, string text)
@@ -511,6 +580,7 @@ namespace MobileUIR5
             bool statusProblem = false;
             noteText = "";
             specs.Clear();
+            comboRowActions.Clear();
             int currentDay = R5Data.CurrentDay();
 
             if (d != null)
@@ -747,21 +817,27 @@ namespace MobileUIR5
                     if (activeCombos != null && activeCombos.Count > 0)
                     {
                         var cl = new List<string>();
+                        var activeBadges = new List<string>();
                         foreach (var o in activeCombos)
                         {
                             var co = J.Obj(o);
                             if (co == null) continue;
-                            string line = J.Str(co, "name", J.Str(co, "id", ""));
+                            string cid = J.Str(co, "id", "");
+                            if (!string.IsNullOrEmpty(cid)) activeBadges.Add(cid);
+                            string line = J.Str(co, "name", cid);
                             string eff = J.Str(co, "effect", "");
                             if (!string.IsNullOrEmpty(eff)) line += "：" + eff;
                             cl.Add(line);
                         }
                         AddRow("combos_active", "已成型组合", activeCombos.Count + " 个", true, cl, false, R5Colors.Teal);
+                        specs[specs.Count - 1].badgeIds.AddRange(activeBadges);
+                        comboRowActions["combos_active"] = "active";
                     }
                     var opts = J.Arr(d, "combo_options");
                     if (opts != null)
                     {
                         var hl = new List<string>();
+                        var hintBadges = new List<string>();
                         foreach (var o in opts)
                         {
                             var co = J.Obj(o);
@@ -777,9 +853,21 @@ namespace MobileUIR5
                             string eff = J.Str(co, "effect", "");
                             if (!string.IsNullOrEmpty(eff)) line += " · " + eff;
                             hl.Add(line);
+                            string hid = J.Str(co, "id", "");
+                            if (!string.IsNullOrEmpty(hid)) hintBadges.Add(hid);
                             if (hl.Count >= 3) break;
                         }
-                        if (hl.Count > 0) AddRow("combo_hints", "可凑组合", hl.Count + " 个", true, hl, false, R5Colors.Hex("8A5A12"));
+                        if (hl.Count > 0)
+                        {
+                            AddRow("combo_hints", "可凑组合", hl.Count + " 个", true, hl, false, R5Colors.Hex("8A5A12"));
+                            specs[specs.Count - 1].badgeIds.AddRange(hintBadges);
+                            comboRowActions["combo_hints"] = "hints";
+                            if (hintNotifiedUid != uid)
+                            {
+                                hintNotifiedUid = uid;
+                                ui.NotifyKiraThink("missing_combo");
+                            }
+                        }
                     }
                     if (!isGift)
                     {
@@ -790,6 +878,28 @@ namespace MobileUIR5
                     }
                     if (statusProblem && !string.IsNullOrEmpty(statusDetail))
                         AddRow("status_detail", "状态说明", statusDetail, false, null, false, R5Colors.CoralDark);
+                    ER3Engine se = R5Data.Engine;
+                    var stEntries = se != null ? se.StatusEntriesOf(uid) : null;
+                    if (stEntries != null && stEntries.Count > 0)
+                    {
+                        var sl = new List<string>();
+                        var sIcons = new List<string>();
+                        int topSev = 0;
+                        foreach (var o in stEntries)
+                        {
+                            var so = o as Dictionary<string, object>;
+                            if (so == null) continue;
+                            int sev = J.Int(so, "severity");
+                            if (sev > topSev) topSev = sev;
+                            sIcons.Add(J.Str(so, "icon", ""));
+                            sl.Add(J.Str(so, "label", "") + "：" + J.Str(so, "reason", "") + " 建议：" + J.Str(so, "solution", ""));
+                        }
+                        if (sl.Count > 0)
+                        {
+                            AddRow("status_entries", "当前状态提示", sl.Count + " 项", true, sl, true, topSev >= 90 ? R5Colors.CoralDark : R5Colors.Hex("8A5A12"));
+                            specs[specs.Count - 1].statusIcons.AddRange(sIcons);
+                        }
+                    }
                     var svc = J.Arr(d, "service_list");
                     if (svc != null && (cat == "residence" || cat == "commerce"))
                     {
@@ -909,7 +1019,7 @@ namespace MobileUIR5
             sigSb.Append(isFarm ? "farm:" + cropId : "").Append('|').Append(status).Append('|').Append(isTrue).Append('|').Append(isGift).Append('|').Append(noteText).Append('|');
             foreach (R5RowSpec s in specs)
             {
-                sigSb.Append(s.key).Append(':').Append(s.label).Append(':').Append(s.expanded ? '1' : '0').Append(':').Append(s.childLines.Count).Append(':').Append(s.highlight ? '1' : '0').Append(';');
+                sigSb.Append(s.key).Append(':').Append(s.label).Append(':').Append(s.expanded ? '1' : '0').Append(':').Append(s.childLines.Count).Append(':').Append(s.highlight ? '1' : '0').Append(':').Append(s.badgeIds.Count).Append(':').Append(s.statusIcons.Count).Append(';');
             }
             string sig = sigSb.ToString();
             if (rebuild || force || sig != signature || rowRefs.Count == 0)
@@ -1064,13 +1174,10 @@ namespace MobileUIR5
 
         private float ChildLineHeight(string line, float width)
         {
-            float h = 34f * u;
-            if (line.Length > 26)
-            {
-                float lines = Mathf.Ceil(line.Length / 24f);
-                h = Mathf.Max(h, lines * 32f * u + 6f * u);
-            }
-            return h;
+            float avail = Mathf.Max(60f, width - 52f * u);
+            float perLine = Mathf.Max(7f, avail / (23f * u));
+            int lines = Mathf.Max(1, Mathf.CeilToInt((line != null ? line.Length : 0) / perLine));
+            return Mathf.Max(34f * u, lines * 32f * u + 6f * u);
         }
 
         private void RebuildRows(Dictionary<string, object> d, bool isFarm, string cropId)
@@ -1164,12 +1271,42 @@ namespace MobileUIR5
                     chRt.sizeDelta = new Vector2(20f * u, 20f * u);
                     rr.chevron = R5UiKit.AddImage(chRt, R5Glyphs.Chevron(s.expanded ? 3 : 2), R5Colors.InkSoft, false);
                 }
+                bool hasBadges = (s.badgeIds != null && s.badgeIds.Count > 0) || (s.statusIcons != null && s.statusIcons.Count > 0);
+                float labelW = contentW * (hasBadges ? 0.28f : 0.42f);
                 TextMeshProUGUI lab = R5UiKit.Text(rowRt, "Label", s.label, 28f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
-                R5UiKit.Place(lab.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 12f * u, 0f, contentW * 0.42f, 44f * u);
+                R5UiKit.Place(lab.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 12f * u, 0f, labelW, 44f * u);
                 lab.enableWordWrapping = false;
                 lab.overflowMode = TextOverflowModes.Ellipsis;
+                if (hasBadges)
+                {
+                    float bx = 12f * u + labelW + 2f * u;
+                    int shown = 0;
+                    if (s.badgeIds != null)
+                        foreach (string bid in s.badgeIds)
+                        {
+                            if (shown >= 3) break;
+                            RectTransform brt = R5UiKit.Rect(rowRt, "Badge_" + bid);
+                            R5UiKit.Place(brt, R5UiKit.CenterLeft, R5UiKit.CenterLeft, bx, 0f, 30f * u, 30f * u);
+                            Image bimg = R5UiKit.AddImage(brt, R5TownArt.ComboBadge(bid), Color.white, false);
+                            bimg.preserveAspect = true;
+                            bx += 32f * u;
+                            shown++;
+                        }
+                    if (s.statusIcons != null)
+                        foreach (string sid in s.statusIcons)
+                        {
+                            if (shown >= 4) break;
+                            if (string.IsNullOrEmpty(sid)) continue;
+                            RectTransform brt = R5UiKit.Rect(rowRt, "St_" + sid);
+                            R5UiKit.Place(brt, R5UiKit.CenterLeft, R5UiKit.CenterLeft, bx, 0f, 30f * u, 30f * u);
+                            Image bimg = R5UiKit.AddImage(brt, R5TownArt.StatusIcon(sid), Color.white, false);
+                            bimg.preserveAspect = true;
+                            bx += 32f * u;
+                            shown++;
+                        }
+                }
                 rr.value = R5UiKit.Text(rowRt, "Value", s.value, 32f * u, s.valueColor, TextAlignmentOptions.Right, true, true);
-                R5UiKit.Place(rr.value.rectTransform, R5UiKit.CenterRight, R5UiKit.CenterRight, -valueRightPad, 0f, contentW * 0.54f, 48f * u);
+                R5UiKit.Place(rr.value.rectTransform, R5UiKit.CenterRight, R5UiKit.CenterRight, -valueRightPad, 0f, contentW * (hasBadges ? 0.40f : 0.54f), 48f * u);
                 rr.value.enableWordWrapping = false;
                 rr.value.enableAutoSizing = true;
                 rr.value.fontSizeMin = 19f * u;

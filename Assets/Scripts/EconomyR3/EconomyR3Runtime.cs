@@ -28,6 +28,9 @@ namespace EconomyR3
         public int mapMismatches = -1;
         // Test/replay hook invoked right after each engine tick; null in normal play.
         public static Action<ER3Engine> AfterTick;
+        public event Action<List<Dictionary<string, object>>> ComboFirstDiscovered;
+        public event Action<int, string> BuildingReady;
+        public event Action<Dictionary<string, object>> PlanCommitted;
         // Perf probes (ms), filled only with -r3perf.
         public double lastAdvanceMs, lastFlushMs, lastVisualSyncMs, lastRoadRefreshMs;
         private readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -411,6 +414,7 @@ namespace EconomyR3
         private void SyncComboFeedback(bool announce)
         {
             if (engine == null) return;
+            var discovered = announce ? engine.ClaimNewComboDiscoveries() : null;
             var cur = new HashSet<string>();
             foreach (var inst in engine.combo_instances)
             {
@@ -428,6 +432,11 @@ namespace EconomyR3
                 }
             }
             comboKeysPrev = cur;
+            if (discovered != null && discovered.Count > 0)
+            {
+                try { ComboFirstDiscovered?.Invoke(discovered); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
         }
 
         public void SyncAllVisuals()
@@ -447,6 +456,8 @@ namespace EconomyR3
                         inst.PlayPlacementPop();
                         FeedbackFx.Crystal(inst.transform.position + Vector3.up * 0.25f,
                             new Color(0.9f, 0.82f, 0.6f, 0.9f), 6, 0.6f);
+                        try { BuildingReady?.Invoke(b.uid, b.bid); }
+                        catch (Exception e) { Debug.LogException(e); }
                     }
                 }
                 inst.Er3SetConnected(IsConnectedVisual(b));
@@ -675,6 +686,8 @@ namespace EconomyR3
                 RefreshRoadSprites();
                 EconomyR3Api.RaiseStateChanged();
                 if (GameManager.Instance != null) GameManager.Instance.SaveGameState();
+                try { PlanCommitted?.Invoke(res); }
+                catch (Exception e) { Debug.LogException(e); }
             }
             return res;
         }

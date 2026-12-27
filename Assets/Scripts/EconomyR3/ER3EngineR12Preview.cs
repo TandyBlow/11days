@@ -178,6 +178,94 @@ namespace EconomyR3
             return n;
         }
 
+        // Actionable per-building status entries; icons revenue_up/down intentionally unused.
+        public List<Dictionary<string, object>> StatusEntriesOf(int uid)
+        {
+            EnsureComputed();
+            var l = new List<Dictionary<string, object>>();
+            if (!by_uid.TryGetValue(uid, out var b)) return l;
+            void Add(string code, string label, string reason, string solution, int severity, bool phase)
+            {
+                l.Add(new Dictionary<string, object>
+                {
+                    ["code"] = code, ["icon"] = code, ["label"] = label, ["reason"] = reason,
+                    ["solution"] = solution, ["severity"] = severity, ["phase"] = phase,
+                });
+            }
+            if (b.state == 0)
+                Add("work", "施工中", "还在施工，完成后就能营业。", "稍等一会儿，完工后会自动开始经营。", 40, true);
+            if (b.is_road)
+            {
+                if (!b.accessible)
+                    Add("road_off", "道路断路", "这段路没有连到喷泉广场。", "把断开的路接回喷泉广场附近的路网。", 100, false);
+            }
+            else if (b.bid != "fountain" && b.state == 1)
+            {
+                string cat = b.d.cat;
+                if ((cat == "residence" || cat == "commerce") && !b.accessible)
+                {
+                    if (HasAnyAdjacentRoad(b))
+                        Add("road_off", "道路未接喷泉", "门前有路，但这段路还没有连到喷泉广场。", "检查附近断开的道路，把路接回喷泉广场。", 100, false);
+                    else
+                        Add("road_off", "没有接路", "这栋建筑周围还没有接通道路。", "在建筑旁边接一段路，连到喷泉广场。", 100, false);
+                }
+                else if (cat == "residence")
+                {
+                    var st = StatusOf(uid);
+                    string code = (string)st["code"];
+                    if (b.shortage_active)
+                        Add("stock_empty", "缺粮", "家里缺粮，收入正在下降。", "让仓库保有足够货物，或增建农田、果园、渔场。", 95, false);
+                    else if (code == StOutOfStock)
+                        Add("stock_empty", "仓库没货", "仓库里没有货，商店也没东西可卖。", "等补货，或增建生产建筑。", 90, false);
+                    else if (code == StNoShops)
+                        Add("low_visits", "附近没有商店", "住宅附近还没有能买东西的商店。", "在住宅附近的路口开一家商店。", 70, false);
+                    else if (code == StTooFar)
+                        Add("low_visits", "商店太远", "附近的商店都在服务范围之外。", "把商店挪近，或把住宅接到更近的道路。", 70, false);
+                    else if (code == StShopsFull)
+                        Add("low_visits", "商店忙不过来", "服务范围内的商店都在补货或歇业。", "等商店恢复，或再开一家商店。", 70, false);
+                }
+                else if (cat == "commerce")
+                {
+                    var st = StatusOf(uid);
+                    string code = (string)st["code"];
+                    if (b.stocked_out || stock <= EPS)
+                        Add("stock_empty", "缺货", b.stocked_out ? "这家店缺货，正在等补货。" : "仓库里没货了，这家店暂时卖不了东西。", "多建生产建筑补货，或等补货恢复。", 90, false);
+                    else if (code == StNoResidences)
+                        Add("low_visits", "没有顾客", "这家店附近没有能来买东西的住宅。", "把住宅接到喷泉路网，或在住宅附近开商店。", 70, false);
+                    else if (code == StTooFar)
+                        Add("low_visits", "离住宅太远", "住宅都不在这家店的服务范围内。", "把商店挪到离住宅更近的路口，或延长道路。", 70, false);
+                }
+                else if (cat == "production")
+                {
+                    if (stock >= cap - 1e-6 && t - last_waste_t <= 12)
+                        Add("stock_full", "仓库已满", "仓库已经装满了，继续生产会有货物溢出。", "多开几家商店，或者少生产一些。", 60, false);
+                }
+            }
+            l.Sort((x, y) =>
+            {
+                int c = ((int)y["severity"]).CompareTo((int)x["severity"]);
+                return c != 0 ? c : string.CompareOrdinal((string)x["code"], (string)y["code"]);
+            });
+            return l;
+        }
+
+        bool HasAnyAdjacentRoad(ER3Building b)
+        {
+            if (b == null || road_at == null) return false;
+            int x0 = b.x, y0 = b.y, x1 = b.x + b.w - 1, y1 = b.y + b.h - 1;
+            for (int yy = y0; yy <= y1; yy++)
+            {
+                if (x0 - 1 >= 0 && road_at[yy * w + x0 - 1] >= 0) return true;
+                if (x1 + 1 < w && road_at[yy * w + x1 + 1] >= 0) return true;
+            }
+            for (int xx = x0; xx <= x1; xx++)
+            {
+                if (y0 - 1 >= 0 && road_at[(y0 - 1) * w + xx] >= 0) return true;
+                if (y1 + 1 < h && road_at[(y1 + 1) * w + xx] >= 0) return true;
+            }
+            return false;
+        }
+
         // ---------- lightweight clone for previews ----------
 
         Dictionary<string, object> CloneDayStats()
@@ -204,6 +292,7 @@ namespace EconomyR3
             c.daily = new List<Dictionary<string, object>>(daily);
             c.moves_today = moves_today; c.moves_total = moves_total;
             c.combo_rebated_combos = new HashSet<string>(combo_rebated_combos);
+            c.combo_discovered = new HashSet<string>(combo_discovered);
             c.r12_flow = new Dictionary<string, double>(r12_flow);
             c.combo_rebate_total = combo_rebate_total; c.move_fee_total = move_fee_total;
             c.last_move_fee = last_move_fee;
@@ -239,6 +328,8 @@ namespace EconomyR3
             }
             c.min_entry = CalcMinEntry();
             c.road_version = road_version;
+            c.last_waste_t = last_waste_t;
+            c.stockout_events = stockout_events; c.restock_events = restock_events; c.waste_events = waste_events;
             if (PreviewCacheEnabled)
             {
                 if (planBfsCache == null) planBfsCache = new ER3BfsCache();

@@ -15,6 +15,9 @@ namespace EconomyR3
         public HashSet<string> combo_flags = new HashSet<string>();
         public double combo_cap_bonus = 0.0;
         public HashSet<string> combo_rebated_combos = new HashSet<string>();
+        public HashSet<string> combo_discovered = new HashSet<string>();
+        public Dictionary<string, double> combo_last_rebate = new Dictionary<string, double>();
+        public bool comboDiscoveredMissing;
         public int moves_today = 0, moves_total = 0;
         public double move_fee_total = 0.0, combo_rebate_total = 0.0, last_move_fee = 0.0;
         public Dictionary<string, double> r12_flow = NewR12Flow();
@@ -109,6 +112,7 @@ namespace EconomyR3
 
         public void R12Prepass()
         {
+            combo_last_rebate.Clear();
             if (!R12)
             {
                 combo_instances.Clear(); combo_per_uid.Clear(); combo_range.Clear(); combo_flags.Clear(); combo_cap_bonus = 0.0;
@@ -136,8 +140,67 @@ namespace EconomyR3
                     combo_rebate_total += amt;
                     total += amt;
                 }
-                if (total > 0) combo_rebated_combos.Add(cid);
+                if (total > 0) { combo_rebated_combos.Add(cid); combo_last_rebate[cid] = total; }
             }
+        }
+
+        public List<Dictionary<string, object>> ClaimNewComboDiscoveries()
+        {
+            EnsureComputed();
+            var list = new List<Dictionary<string, object>>();
+            if (!R12) return list;
+            var seen = new HashSet<string>();
+            foreach (var inst in combo_instances)
+            {
+                string cid = (string)inst["combo"];
+                if (!seen.Add(cid) || combo_discovered.Contains(cid)) continue;
+                combo_discovered.Add(cid);
+                var o = ComboBrief(this, inst);
+                o["day"] = day;
+                double reb = 0;
+                combo_last_rebate.TryGetValue(cid, out reb);
+                o["rebate"] = Math.Round(reb, 2);
+                if (r12.comboById.TryGetValue(cid, out var def))
+                {
+                    if (def.rewards.TryGetValue("build_rebate", out double pct)) o["rebate_pct"] = pct;
+                    o["reward"] = def.effect;
+                }
+                list.Add(o);
+            }
+            return list;
+        }
+
+        public bool ComboDiscovered(string id) => combo_discovered != null && combo_discovered.Contains(id);
+
+        public List<Dictionary<string, object>> ComboCollection()
+        {
+            EnsureComputed();
+            var l = new List<Dictionary<string, object>>();
+            if (r12 == null) return l;
+            var active = new Dictionary<string, List<int>>();
+            foreach (var inst in combo_instances)
+            {
+                string cid = (string)inst["combo"];
+                if (!active.ContainsKey(cid)) active[cid] = (List<int>)inst["uids"];
+            }
+            foreach (var c in r12.combos)
+            {
+                var row = new Dictionary<string, object>
+                {
+                    ["id"] = c.id, ["name"] = c.name, ["desc"] = c.desc, ["effect"] = c.effect,
+                    ["discovered"] = combo_discovered.Contains(c.id), ["active"] = active.ContainsKey(c.id),
+                    ["members"] = new List<object>(),
+                };
+                var mem = (List<object>)row["members"];
+                foreach (string m in c.members)
+                {
+                    var d = Def(m);
+                    mem.Add(new Dictionary<string, object> { ["bid"] = m, ["name"] = d != null ? d.name : m });
+                }
+                if (active.TryGetValue(c.id, out var uids)) row["uids"] = new List<int>(uids);
+                l.Add(row);
+            }
+            return l;
         }
 
         void DetectCombosR12(out List<Dictionary<string, object>> instances, out Dictionary<int, Dictionary<string, double>> perUid,

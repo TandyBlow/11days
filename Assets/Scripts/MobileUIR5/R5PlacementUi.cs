@@ -1507,7 +1507,9 @@ namespace MobileUIR5
             {
                 if (!infoRt.gameObject.activeSelf) infoRt.gameObject.SetActive(true);
                 if (infoText.text != infoShown) infoText.text = infoShown;
-                float ih = infoShown.IndexOf('\n') >= 0 ? 84f * u : 54f * u;
+                int lines = 1;
+                for (int ci = 0; ci < infoShown.Length; ci++) if (infoShown[ci] == '\n') lines++;
+                float ih = 54f * u + 30f * u * (lines - 1);
                 infoRt.sizeDelta = new Vector2(labelW, ih);
                 float iy = Mathf.Min(ly + contentH + 8f * u, ui.Meta.H - ih - 10f * u);
                 infoRt.anchoredPosition = new Vector2(lx, iy);
@@ -1602,6 +1604,13 @@ namespace MobileUIR5
                 if (nc.Count > 1) sb.Append(" 等 ").Append(nc.Count).Append(" 个");
                 return;
             }
+            var lost = J.Arr(pv, "combos_lost");
+            if (lost != null && lost.Count > 0)
+            {
+                sb.Append("\n会失去“").Append(J.Str(J.Obj(lost[0]), "name", "")).Append("”");
+                if (lost.Count > 1) sb.Append(" 等 ").Append(lost.Count).Append(" 个");
+                return;
+            }
             var hints = J.Arr(pv, "combo_hints");
             if (hints != null)
             {
@@ -1636,15 +1645,14 @@ namespace MobileUIR5
             double fee = J.Num(pv, "fee");
             sb.Append("\n").Append(fee > 1e-9 ? "搬迁费 " + R5Fmt.Num2(fee) + " 金" : "今日首次免费");
             sb.Append(" · 今日剩余免费 ").Append(J.Int(pv, "free_moves_left_after")).Append(" 次");
-            var nc = J.Arr(pv, "combos_new");
-            if (nc != null && nc.Count > 0)
-                sb.Append(" · 新组合“").Append(J.Str(J.Obj(nc[0]), "name", "")).Append("”");
+            AppendComboSummary(sb, pv);
             var aff = J.Arr(pv, "affected");
             if (aff != null && aff.Count > 0)
             {
                 var a0 = J.Obj(aff[0]);
                 string kind = J.Str(a0, "kind", "income_per_min");
-                sb.Append(" · ").Append(J.Str(a0, "name", "")).Append(" ").Append(R5Fmt.Num2(J.Num(a0, "before"))).Append("→").Append(R5Fmt.Num2(J.Num(a0, "after"))).Append(kind == "output_per_min" ? " 产/分" : " 金/分");
+                sb.Append("\n").Append(J.Str(a0, "name", "")).Append(" ").Append(R5Fmt.Num2(J.Num(a0, "before"))).Append("→").Append(R5Fmt.Num2(J.Num(a0, "after"))).Append(kind == "output_per_min" ? " 产/分" : " 金/分");
+                if (aff.Count > 1) sb.Append(" 等 ").Append(aff.Count).Append(" 栋受影响");
             }
             return sb.ToString();
         }

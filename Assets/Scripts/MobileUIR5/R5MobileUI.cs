@@ -29,6 +29,9 @@ namespace MobileUIR5
         public R5PlacementUi placement;
         public R5PlanUi planUi;
         public R5KiraWidget kira;
+        public R5ComboCeremony comboCeremony;
+        public R5ComboBook comboBook;
+        public R5StatusOverlay statusOverlay;
         public R5ActionBar actionBar;
         public R5DayIntro dayIntro;
         public R5Touch touch;
@@ -98,6 +101,7 @@ namespace MobileUIR5
             Instance = null;
             ForceOn = false;
             argsForce = -1;
+            R5TownArt.Reset();
         }
 
         private static bool ArgsForceOn()
@@ -162,6 +166,9 @@ namespace MobileUIR5
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (comboCeremony != null) comboCeremony.Dispose();
+            if (statusOverlay != null) statusOverlay.Dispose();
+            if (kira != null) kira.Dispose();
             if (owning)
             {
                 BuildManager.ExternalInputActive = false;
@@ -217,6 +224,9 @@ namespace MobileUIR5
             detail = new R5Detail(this);
             catalog = new R5Catalog(this);
             dayIntro = new R5DayIntro(this);
+            comboCeremony = new R5ComboCeremony(this);
+            comboBook = new R5ComboBook(this);
+            statusOverlay = new R5StatusOverlay(this);
             touch = new R5Touch(this);
             debug = new R5DebugOverlay(this);
             boundsOverlay = new R5BoundsOverlay(this);
@@ -285,6 +295,9 @@ namespace MobileUIR5
             detail.Layout(meta);
             catalog.Layout(meta);
             dayIntro.Layout(meta);
+            if (comboCeremony != null) comboCeremony.Layout(meta);
+            if (comboBook != null) comboBook.Layout(meta);
+            if (statusOverlay != null) statusOverlay.Layout(meta);
             BuildToast();
             LayoutTutorialObjective();
             if (debug != null) debug.Layout(meta);
@@ -452,6 +465,9 @@ namespace MobileUIR5
             planUi.Tick(dt);
             detail.Tick(dt);
             catalog.Tick(dt);
+            if (comboBook != null) comboBook.Tick(dt);
+            if (comboCeremony != null) comboCeremony.Tick(dt);
+            if (statusOverlay != null) statusOverlay.Tick(dt);
             overlay.Tick();
             debug.Tick(dt);
             TickToast(dt);
@@ -634,6 +650,8 @@ namespace MobileUIR5
         {
             catalog.ForceCloseImmediate();
             topBar.ClosePopover();
+            if (comboBook != null) comboBook.Close();
+            if (comboCeremony != null) comboCeremony.Clear();
             kira.ClosePanel();
             if (detail.IsOpen)
             {
@@ -728,6 +746,7 @@ namespace MobileUIR5
         public void OnMapTap(Vector2 pos)
         {
             if (!Active) return;
+            if (comboBook != null && comboBook.IsOpen) return;
             if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnMapTap(pos); return; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return; }
             if (kira.PanelOpen) { kira.ClosePanel(); return; }
@@ -741,6 +760,7 @@ namespace MobileUIR5
         public void HandleRightClick()
         {
             if (!Active) return;
+            if (comboBook != null && comboBook.IsOpen) { comboBook.Close(); return; }
             if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnCancel(); return; }
             if (placement.ModalOpen || placement.CurrentMode != R5PlacementUi.Mode.None)
             {
@@ -757,6 +777,7 @@ namespace MobileUIR5
         {
             if (!Active) return false;
             if (dayIntro.Visible) { dayIntro.Skip(); return true; }
+            if (comboBook != null && comboBook.IsOpen) { comboBook.Close(); return true; }
             if (PausedNow) { Resume(); return true; }
             if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnCancel(); return true; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return true; }
@@ -841,6 +862,11 @@ namespace MobileUIR5
 
         public void OnDetailClosed()
         {
+        }
+
+        public void NotifyKiraThink(string reason)
+        {
+            if (kira != null && kira.town != null) kira.town.NotifyThink(reason);
         }
 
         public void DebugOpenCatalog()

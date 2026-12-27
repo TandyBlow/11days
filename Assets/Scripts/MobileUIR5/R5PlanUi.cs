@@ -19,6 +19,10 @@ namespace MobileUIR5
         private RectTransform barRt;
         private Image barBg;
         private TextMeshProUGUI summaryText, detailText, hintText;
+        private RectTransform detailPanelRt;
+        private TextMeshProUGUI detailPanelText;
+        private bool detailOn;
+        private bool compareOriginal;
         private readonly Dictionary<string, RectTransform> buttons = new Dictionary<string, RectTransform>();
         private readonly Dictionary<string, Image> buttonBg = new Dictionary<string, Image>();
         private readonly Dictionary<string, TextMeshProUGUI> buttonLabel = new Dictionary<string, TextMeshProUGUI>();
@@ -37,6 +41,9 @@ namespace MobileUIR5
         public bool EntryVisible => entryRt != null && entryRt.gameObject.activeInHierarchy;
         public bool BarVisible => barRt != null && barRt.gameObject.activeInHierarchy;
         public bool IsVisible => root != null && root.gameObject.activeInHierarchy;
+        public bool DetailExpanded => detailOn && detailPanelRt != null && detailPanelRt.gameObject.activeSelf;
+        public bool CompareOriginal => compareOriginal;
+        public string ExpandedDetailText => detailPanelText != null ? detailPanelText.text : "";
 
         private readonly HashSet<int> selected = new HashSet<int>();
         private int swapFirstUid = -1;
@@ -115,8 +122,19 @@ namespace MobileUIR5
             hintText.enableWordWrapping = false;
             hintText.enableAutoSizing = true; hintText.fontSizeMin = 14f * u; hintText.fontSizeMax = 20f * u;
 
-            string[] keys = { "multi", "swap", "undo", "cancel", "confirm" };
-            string[] labels = { "多选", "交换", "撤销", "取消", "确认" };
+            detailPanelRt = R5UiKit.Rect(root, "PlanDetail");
+            R5UiKit.Place(detailPanelRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, bottom + barH + 8f * u, barW, 260f * u);
+            R5UiKit.Sliced(detailPanelRt, "placement", 0.8f * u, Color.white, true);
+            detailPanelText = R5UiKit.Text(detailPanelRt, "Text", "", 19f * u, R5Colors.DeepInk, TextAlignmentOptions.TopLeft, false, false);
+            detailPanelText.rectTransform.anchorMin = Vector2.zero; detailPanelText.rectTransform.anchorMax = Vector2.one;
+            detailPanelText.rectTransform.offsetMin = new Vector2(pad, 10f * u); detailPanelText.rectTransform.offsetMax = new Vector2(-pad, -10f * u);
+            detailPanelText.enableWordWrapping = true;
+            detailPanelText.overflowMode = TextOverflowModes.Ellipsis;
+            detailPanelText.enableAutoSizing = true; detailPanelText.fontSizeMin = 12f * u; detailPanelText.fontSizeMax = 19f * u;
+            detailPanelRt.gameObject.SetActive(false);
+
+            string[] keys = { "multi", "swap", "undo", "detail", "compare", "cancel", "confirm" };
+            string[] labels = { "多选", "交换", "撤销", "详情", "原布局", "取消", "确认" };
             float gap = 10f * u;
             float bw = (barW - pad * 2f - gap * (keys.Length - 1)) / keys.Length;
             float bh = 56f * u;
@@ -139,6 +157,8 @@ namespace MobileUIR5
                 buttons[key] = brt; buttonBg[key] = bg; buttonLabel[key] = lb;
             }
             barRt.gameObject.SetActive(false);
+            detailOn = false;
+            compareOriginal = false;
             summaryCache = detailCache = hintCache = "";
             previewDirty = true;
             lastPvFrame = -1;
@@ -159,6 +179,9 @@ namespace MobileUIR5
             if (ui.bm != null && (ui.bm.InBuildMode || ui.bm.IsInMoveMode || ui.bm.IsInDemolishMode)) return;
             if (!rt.BeginPlan()) return;
             MultiOn = SwapOn = false;
+            detailOn = false;
+            compareOriginal = false;
+            if (detailPanelRt != null) detailPanelRt.gameObject.SetActive(false);
             selected.Clear();
             swapFirstUid = -1;
             pressing = dragging = false;
@@ -167,6 +190,7 @@ namespace MobileUIR5
             RefreshPreview(true);
             if (ui.overlay != null) ui.overlay.ClearStatic();
             ui.Toast("城镇规划：拖动建筑调整，可多选批量移动或两栋交换");
+            ui.NotifyKiraThink("plan");
         }
 
         public void OnCancel()
@@ -194,6 +218,9 @@ namespace MobileUIR5
             pressedWasSelected = false;
             pressUid = -1;
             MultiOn = SwapOn = false;
+            detailOn = false;
+            compareOriginal = false;
+            if (detailPanelRt != null) detailPanelRt.gameObject.SetActive(false);
             selected.Clear();
             swapFirstUid = -1;
             dragUids.Clear(); dragBase.Clear(); dragDdx = dragDdy = 0;
@@ -230,7 +257,23 @@ namespace MobileUIR5
                     RefreshDraftVisuals();
                     RefreshPreview(true);
                     ui.Toast("已撤销上一步");
+                    ui.NotifyKiraThink("reconsider");
                 }
+            }
+            else if (key == "detail")
+            {
+                detailOn = !detailOn;
+                if (detailPanelRt != null) detailPanelRt.gameObject.SetActive(detailOn);
+                UpdateDetailPanel();
+            }
+            else if (key == "compare")
+            {
+                compareOriginal = !compareOriginal;
+                if (compareOriginal) RestoreDraftVisuals();
+                else RefreshDraftVisuals();
+                if (ui.overlay != null) ui.overlay.ClearStatic();
+                RefreshPreview(true);
+                ui.Toast(compareOriginal ? "正在查看调整前布局（仅预览，未改动存档）" : "已回到调整后布局");
             }
             else if (key == "cancel") OnCancel();
             else if (key == "confirm") OnConfirm();
@@ -253,6 +296,7 @@ namespace MobileUIR5
                 AudioManager.PlaySfx("error", 0.5f);
                 string why = res != null ? J.Str(res, "deny_reason", "无法确认") : "无法确认";
                 ui.Toast("无法确认：" + why + "（方案已保留，可修改）");
+                if (compareOriginal) { compareOriginal = false; RefreshDraftVisuals(); }
                 RefreshPreview(true);
             }
         }
@@ -260,6 +304,7 @@ namespace MobileUIR5
         private void RefreshDraftVisuals()
         {
             RestoreDraftVisuals();
+            if (compareOriginal) return;
             var d = rt != null ? rt.planDraft : null;
             if (d == null || ui.Grid == null || ui.bm == null) return;
             foreach (var b in rt.engine.buildings)
@@ -313,6 +358,12 @@ namespace MobileUIR5
         public bool OnMapDown(Vector2 pos)
         {
             if (!Active) return false;
+            if (compareOriginal)
+            {
+                compareOriginal = false;
+                RefreshDraftVisuals();
+                RefreshPreview(true);
+            }
             pressing = false; dragging = false; pressUid = -1;
             Vector2Int cell;
             bool hasCell = GroundCell(pos, out cell);
@@ -531,6 +582,17 @@ namespace MobileUIR5
                 bool canUndo = rt.planDraft != null && rt.planDraft.HasActions;
                 ubg.color = canUndo ? R5Colors.PaperShade : new Color(0.86f, 0.83f, 0.76f, 1f);
             }
+            if (buttonBg.TryGetValue("detail", out var dbg))
+            {
+                dbg.color = detailOn ? R5Colors.Teal : R5Colors.PaperShade;
+                if (buttonLabel.TryGetValue("detail", out var dlb)) dlb.color = detailOn ? Color.white : R5Colors.DeepInk;
+            }
+            if (buttonBg.TryGetValue("compare", out var cbg))
+            {
+                cbg.color = compareOriginal ? R5Colors.Amber : R5Colors.PaperShade;
+                if (buttonLabel.TryGetValue("compare", out var clb)) clb.color = compareOriginal ? R5Colors.DeepInk : R5Colors.DeepInk;
+            }
+            if (detailOn) UpdateDetailPanel();
         }
 
         private string BuildHint()
@@ -586,6 +648,129 @@ namespace MobileUIR5
             if (det != detailCache && detailText != null) { detailText.text = det; detailCache = det; }
             if (detailText != null)
                 detailText.color = pv != null && !J.Bool(pv, "ok") ? R5Colors.Coral : R5Colors.InkSoft;
+            if (detailOn) UpdateDetailPanel();
+        }
+
+        private void UpdateDetailPanel()
+        {
+            if (detailPanelText == null) return;
+            string txt = BuildExpandedDetail(LastPreview);
+            if (detailPanelText.text != txt) detailPanelText.text = txt;
+        }
+
+        private string BuildExpandedDetail(Dictionary<string, object> pv)
+        {
+            if (pv == null) return "尚无调整。拖动建筑后，这里会显示服务、组合、路网和每栋建筑的变化。";
+            var sb = new System.Text.StringBuilder();
+            int moved = J.Int(pv, "moved_count");
+            int actions = J.Int(pv, "action_count");
+            double fee = J.Num(pv, "fee_total");
+            int freeUsed = J.Int(pv, "free_moves_used");
+            if (moved == 0 && actions == 0)
+            {
+                sb.Append("尚无调整。今日免费搬迁剩 ").Append(rt != null && rt.engine != null ? rt.engine.FreeMovesLeft : 0).Append(" 次。");
+                return sb.ToString();
+            }
+            if (!J.Bool(pv, "ok"))
+                sb.Append("当前方案无法确认：").Append(J.Str(pv, "deny_reason", "未知原因")).Append('\n');
+            var sb0 = J.Obj(pv, "summary_before");
+            var sa = J.Obj(pv, "summary_after");
+            var d = J.Obj(pv, "summary_delta");
+            if (sb0 != null && sa != null)
+            {
+                sb.Append("收入 ").Append(R5Fmt.Num2(J.Num(sb0, "income_per_min"))).Append("→").Append(R5Fmt.Num2(J.Num(sa, "income_per_min"))).Append("/分");
+                sb.Append(" · 产出 ").Append(R5Fmt.Num2(J.Num(sb0, "output_per_min"))).Append("→").Append(R5Fmt.Num2(J.Num(sa, "output_per_min"))).Append("/分");
+                sb.Append(" · 人口 ").Append(J.Int(sb0, "pop")).Append("→").Append(J.Int(sa, "pop"));
+                sb.Append(" · 连通 ").Append(J.Int(sb0, "connected")).Append("→").Append(J.Int(sa, "connected")).Append('\n');
+            }
+            else if (d != null)
+            {
+                sb.Append("收入 ").Append(Signed(J.Num(d, "income_per_min"))).Append("/分 · 产出 ").Append(Signed(J.Num(d, "output_per_min")))
+                    .Append("/分 · 人口 ").Append(Signed(J.Num(d, "pop"))).Append(" · 连通 ").Append(Signed(J.Num(d, "connected"))).Append('\n');
+            }
+            AppendNameList(sb, "新组合", J.Arr(pv, "combos_new"), true);
+            AppendNameList(sb, "失去组合", J.Arr(pv, "combos_lost"), true);
+            AppendNameList(sb, "接通路网", J.Arr(pv, "road_newly_connected"), false);
+            AppendNameList(sb, "断开道路", J.Arr(pv, "road_disconnected"), false);
+            var aff = J.Arr(pv, "affected");
+            if (aff != null && aff.Count > 0)
+            {
+                sb.Append("受影响建筑 ").Append(aff.Count).Append(" 栋：");
+                for (int i = 0; i < aff.Count && i < 8; i++)
+                {
+                    var a = J.Obj(aff[i]);
+                    if (i > 0) sb.Append("；");
+                    string kind = J.Str(a, "kind", "income_per_min");
+                    sb.Append(J.Str(a, "name", "")).Append(' ').Append(R5Fmt.Num2(J.Num(a, "before"))).Append("→").Append(R5Fmt.Num2(J.Num(a, "after")))
+                        .Append(kind == "output_per_min" ? " 产/分" : " 金/分");
+                }
+                if (aff.Count > 8) sb.Append(" 等");
+                sb.Append('\n');
+            }
+            var sc = J.Arr(pv, "status_changes");
+            if (sc != null && sc.Count > 0)
+            {
+                sb.Append("状态变化 ").Append(sc.Count).Append(" 处：");
+                for (int i = 0; i < sc.Count && i < 6; i++)
+                {
+                    var s = J.Obj(sc[i]);
+                    if (i > 0) sb.Append("；");
+                    sb.Append(J.Str(s, "name", "")).Append(' ').Append(J.Str(s, "before_text", "")).Append("→").Append(J.Str(s, "after_text", ""));
+                }
+                if (sc.Count > 6) sb.Append(" 等");
+                sb.Append('\n');
+            }
+            var moves = J.Arr(pv, "moves");
+            if (moves != null && moves.Count > 0)
+            {
+                sb.Append("搬迁 ").Append(moves.Count).Append(" 栋（免费 ").Append(freeUsed).Append(" 次 / 收费 ").Append(Mathf.Max(0, moves.Count - freeUsed)).Append(" 栋，共 ").Append(R5Fmt.Num2(fee)).Append(" 金）：");
+                for (int i = 0; i < moves.Count && i < 8; i++)
+                {
+                    var m = J.Obj(moves[i]);
+                    if (i > 0) sb.Append("；");
+                    sb.Append(J.Str(m, "name", "")).Append(" (").Append(J.Int(m, "from_x")).Append(',').Append(J.Int(m, "from_y")).Append(")→(")
+                        .Append(J.Int(m, "to_x")).Append(',').Append(J.Int(m, "to_y")).Append(')');
+                    double mf = J.Num(m, "fee");
+                    sb.Append(mf > 1e-9 ? " 费" + R5Fmt.Num2(mf) : " 免费");
+                    string err = J.Str(m, "error", "");
+                    if (!string.IsNullOrEmpty(err)) sb.Append(" [").Append(err).Append(']');
+                }
+                if (moves.Count > 8) sb.Append(" 等");
+                sb.Append('\n');
+            }
+            var conf = J.Arr(pv, "conflicts");
+            if (conf != null && conf.Count > 0)
+            {
+                sb.Append("冲突 ").Append(conf.Count).Append(" 处：");
+                for (int i = 0; i < conf.Count && i < 4; i++)
+                {
+                    var c = J.Obj(conf[i]);
+                    if (i > 0) sb.Append("；");
+                    sb.Append(J.Str(c, "name_a", "")).Append(" × ").Append(J.Str(c, "name_b", ""));
+                }
+                sb.Append('\n');
+            }
+            sb.Append("确认后资金 ").Append(R5Fmt.Num2(J.Num(pv, "funds_after"))).Append(" 金 · 今日免费搬迁剩 ").Append(J.Int(pv, "free_moves_left_after")).Append(" 次");
+            return sb.ToString();
+        }
+
+        private static void AppendNameList(System.Text.StringBuilder sb, string label, List<object> list, bool withEffect)
+        {
+            if (list == null || list.Count == 0) return;
+            sb.Append(label).Append(" ").Append(list.Count).Append(" 个：");
+            for (int i = 0; i < list.Count && i < 6; i++)
+            {
+                var o = J.Obj(list[i]);
+                if (i > 0) sb.Append("；");
+                sb.Append(J.Str(o, "name", ""));
+                if (withEffect)
+                {
+                    string eff = J.Str(o, "effect", "");
+                    if (!string.IsNullOrEmpty(eff)) sb.Append("（").Append(eff).Append("）");
+                }
+            }
+            if (list.Count > 6) sb.Append(" 等");
+            sb.Append('\n');
         }
 
         private void BuildSummary(Dictionary<string, object> pv, out string summary, out string detail)
@@ -609,7 +794,9 @@ namespace MobileUIR5
                 detail = "每日首次搬迁免费，之后每栋按基础造价 5% 计费";
                 return;
             }
-            summary = "方案：调整 " + moved + " 栋（" + actions + " 步）· 费用 " + R5Fmt.Num2(fee) + " 金 · 确认后资金 "
+            int freeUsed = J.Int(pv, "free_moves_used");
+            summary = "方案：调整 " + moved + " 栋（" + actions + " 步）· 费用 " + R5Fmt.Num2(fee) + " 金（免费 " + freeUsed
+                + " 次 / 收费 " + Mathf.Max(0, moved - freeUsed) + " 栋）· 确认后资金 "
                 + R5Fmt.Num2(fundsAfter) + " · 今日免费剩 " + freeAfter + " 次";
             if (!J.Bool(pv, "ok"))
             {
@@ -667,6 +854,7 @@ namespace MobileUIR5
             if (root == null || !root.gameObject.activeInHierarchy) return;
             if (entryRt != null && entryRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "plan.entry", entryRt, space);
             if (barRt != null && barRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "plan.bar", barRt, space);
+            if (detailPanelRt != null && detailPanelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "plan.detail", detailPanelRt, space);
             foreach (var kv in buttons)
                 if (kv.Value != null && kv.Value.gameObject.activeSelf)
                     R5Catalog.AddBounds(outList, "plan." + kv.Key, kv.Value, space);

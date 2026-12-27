@@ -55,6 +55,10 @@ namespace MobileUIR5
         private R5MeshGraphic staticMesh;
         private R5MeshGraphic pulseMesh;
         private CanvasGroup pulseGroup;
+        private R5MeshGraphic comboMesh;
+        private CanvasGroup comboGroup;
+        private float comboUntil;
+        private float comboDuration = 1f;
 
         public R5WorldOverlay(R5MobileUI owner)
         {
@@ -68,6 +72,13 @@ namespace MobileUIR5
             pulseGroup = pulse.gameObject.AddComponent<CanvasGroup>();
             pulseGroup.blocksRaycasts = false;
             pulseGroup.interactable = false;
+            RectTransform combo = R5UiKit.Stretch(root, "Combo");
+            combo.pivot = new Vector2(0f, 0f);
+            comboMesh = NewMesh(combo, "ComboMesh");
+            comboGroup = combo.gameObject.AddComponent<CanvasGroup>();
+            comboGroup.blocksRaycasts = false;
+            comboGroup.interactable = false;
+            comboGroup.alpha = 0f;
         }
 
         private static R5MeshGraphic NewMesh(RectTransform parent, string name)
@@ -84,7 +95,41 @@ namespace MobileUIR5
         {
             if (pulseGroup != null)
                 pulseGroup.alpha = 0.68f + 0.32f * Mathf.Sin(Time.unscaledTime * 3.2f);
+            if (comboGroup != null)
+            {
+                float left = comboUntil - Time.unscaledTime;
+                if (left <= 0f)
+                {
+                    if (comboMesh != null && comboMesh.VertexCount > 0) comboMesh.Clear();
+                    comboGroup.alpha = 0f;
+                }
+                else
+                {
+                    float t = Mathf.Clamp01(1f - left / Mathf.Max(0.01f, comboDuration));
+                    comboGroup.alpha = Mathf.Clamp01(left / 0.35f) * (0.65f + 0.35f * Mathf.Sin(t * Mathf.PI));
+                }
+            }
         }
+
+        public void ShowComboHighlight(List<int> uids, Color color, float seconds)
+        {
+            if (comboMesh == null || ui.Grid == null || uids == null) return;
+            comboMesh.Clear();
+            ER3Engine e = R5Data.Engine;
+            if (e == null) return;
+            float u = ui.Meta.u;
+            foreach (int uid in uids)
+            {
+                ER3Building rb;
+                if (!e.by_uid.TryGetValue(uid, out rb)) continue;
+                AddSelectionTo(comboMesh, ui.Grid, rb.x, rb.y, rb.w, rb.h, 3.5f * u, color, new Color(color.r, color.g, color.b, 0.14f));
+            }
+            comboDuration = Mathf.Max(0.1f, seconds);
+            comboUntil = Time.unscaledTime + comboDuration;
+            if (comboGroup != null) comboGroup.alpha = 0.8f;
+        }
+
+        public bool ComboHighlightVisible { get { return comboGroup != null && comboGroup.alpha > 0.05f; } }
 
         public bool HasStatic { get { return staticMesh != null && staticMesh.VertexCount > 0; } }
 
@@ -102,6 +147,9 @@ namespace MobileUIR5
         {
             staticMesh.Clear();
             pulseMesh.Clear();
+            if (comboMesh != null) comboMesh.Clear();
+            comboUntil = 0f;
+            if (comboGroup != null) comboGroup.alpha = 0f;
         }
 
         // -------- geometry helpers
@@ -387,6 +435,9 @@ namespace MobileUIR5
         public void ShowSelection(GridSystem grid, int uid, List<int> related)
         {
             pulseMesh.Clear();
+            if (comboMesh != null) comboMesh.Clear();
+            comboUntil = 0f;
+            if (comboGroup != null) comboGroup.alpha = 0f;
             ER3Engine e = R5Data.Engine;
             if (grid == null || e == null) return;
             float u = ui.Meta.u;

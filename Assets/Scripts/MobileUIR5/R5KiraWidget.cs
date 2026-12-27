@@ -66,6 +66,10 @@ namespace MobileUIR5
         private float fullTimer, fullAnim, fullCooldownUntil;
         private int lastMorningDay = -1;
         private float lastSuggestionFullAt = -10f;
+        public R5KiraTownUi town;
+
+        public bool StoryBusy { get { return IsStoryBusy(); } }
+        public void Dispose() { if (town != null) town.Dispose(); }
 
         public bool BubbleVisible { get { return bubbleVisible; } }
         public string BubbleText { get { return bubbleFullText; } }
@@ -185,6 +189,8 @@ namespace MobileUIR5
             BuildFullBody();
             fullShowing = false;
             fullAnim = 0f;
+            if (town == null) town = new R5KiraTownUi(ui, this);
+            town.Layout(root, m, avatarLeft, avatarBottom, avatarW);
 
             RefreshPanelText();
             if (bubbleVisible && bubbleRt != null)
@@ -261,6 +267,9 @@ namespace MobileUIR5
         private bool FullBodyBlocked()
         {
             if (!ui.Active || !ui.HudVisible || ui.dayIntro.Visible) return true;
+            if (ui.planUi != null && ui.planUi.Active) return true;
+            if (ui.comboBook != null && ui.comboBook.IsOpen) return true;
+            if (town != null && (town.AnyShowing || town.IsVisible)) return true;
             if (ui.placement != null && ui.placement.CurrentMode != R5PlacementUi.Mode.None) return true;
             if (ui.catalog != null && ui.catalog.IsOpen) return true;
             if (ui.detail != null && ui.detail.IsOpen) return true;
@@ -273,6 +282,7 @@ namespace MobileUIR5
         private void ShowFullBody(int mode, string caption, string line1, string line2, float duration)
         {
             if (fullRt == null || FullBodyBlocked()) return;
+            if (town != null && (town.AnyShowing || town.IsVisible)) return;
             if (fullShowing) return;
             float now = Time.unscaledTime;
             if (now < fullCooldownUntil) return;
@@ -319,6 +329,7 @@ namespace MobileUIR5
             if (avatarRt != null && avatarRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "kira.avatar", avatarRt, space);
             if (bubbleRt != null && bubbleRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "kira.bubble", bubbleRt, space);
             if (panelRt != null && panelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "kira.panel", panelRt, space);
+            if (town != null) town.CollectBounds(outList, space);
         }
 
         public void TogglePanel()
@@ -597,13 +608,14 @@ namespace MobileUIR5
                 if (panelOpen) ClosePanel();
                 if (bubbleVisible && bubbleIsLocal) HideBubble();
                 TickFullBody(dt, false);
+                if (town != null) town.Tick(dt, false, fullShowing || fullAnim > 0.5f, panelOpen);
                 TickAnim(dt);
                 return;
             }
 
             MirrorExternal();
             CheckLocalEvents();
-            if (!fullShowing && !FullBodyBlocked())
+            if (!fullShowing && !FullBodyBlocked() && (town == null || (!town.AnyShowing && !town.IsVisible)))
             {
                 int day = R5Data.CurrentDay();
                 if (day != lastMorningDay)
@@ -636,6 +648,7 @@ namespace MobileUIR5
                 }
             }
             TickFullBody(dt, hudOn);
+            if (town != null) town.Tick(dt, hudOn && !covered, fullShowing || fullAnim > 0.5f, panelOpen);
             TickAnim(dt);
         }
 
@@ -643,7 +656,7 @@ namespace MobileUIR5
         {
             if (bubbleGroup != null)
             {
-                bool hideForFull = fullShowing || fullAnim > 0.5f;
+                bool hideForFull = fullShowing || fullAnim > 0.5f || (town != null && (town.AnyShowing || town.IsVisible));
                 bubbleAnim = Mathf.MoveTowards(bubbleAnim, (bubbleVisible && !visualCovered && !hideForFull) ? 1f : 0f, dt / 0.16f);
                 bubbleGroup.alpha = bubbleAnim;
                 if (bubbleRt != null)

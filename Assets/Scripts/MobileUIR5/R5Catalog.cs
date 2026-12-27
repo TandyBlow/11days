@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using EconomyR3;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -69,6 +70,7 @@ namespace MobileUIR5
         private TextMeshProUGUI infoTitle;
         private TextMeshProUGUI infoText;
         private RectTransform infoCloseRt;
+        private RectTransform infoComboStrip;
         private RectTransform closeRt;
 
         public bool IsOpen { get; private set; }
@@ -124,6 +126,7 @@ namespace MobileUIR5
             infoTitle = null;
             infoText = null;
             infoCloseRt = null;
+            infoComboStrip = null;
             closeRt = null;
 
             paperW = 0.897f * m.W;
@@ -318,6 +321,10 @@ namespace MobileUIR5
             bool trueSel = trueOn && item.hasTrue;
             int cost = trueSel ? item.costTrue : item.cost;
             if (infoTitle != null) infoTitle.text = item.name;
+            var badgeIds = new List<string>();
+            var comboLines = new List<string>();
+            BuildComboInfo(item.id, badgeIds, comboLines);
+            FillComboStrip(badgeIds);
             if (infoText != null)
             {
                 string unlock = item.unlocked ? "已解锁（第 " + item.unlockDay + " 日开放）" : (item.lockReason ?? ("第 " + item.unlockDay + " 日解锁"));
@@ -328,12 +335,94 @@ namespace MobileUIR5
                 body += "\n放置：可建区空地，不可重叠";
                 if (item.cat == "residence" || item.cat == "commerce") body += "；需接入喷泉路网才会营业（未接路网可先放置）";
                 else if (item.cat == "road") body += "；道路需连续连通喷泉路网";
+                if (comboLines.Count > 0)
+                {
+                    body += "\n\n参与组合（" + comboLines.Count + "）：";
+                    for (int i = 0; i < comboLines.Count; i++) body += "\n" + comboLines[i];
+                }
+                else body += "\n\n不参与街区组合";
                 infoText.text = body;
             }
             if (infoPopup != null)
             {
                 infoPopup.gameObject.SetActive(true);
                 infoPopup.SetAsLastSibling();
+            }
+        }
+
+        private void BuildComboInfo(string itemId, List<string> badgeIds, List<string> lines)
+        {
+            ER3Engine e = R5Data.Engine;
+            if (e == null || e.r12 == null) return;
+            string baseId = itemId;
+            BuildingData bd = R5Data.DataFor(itemId, false);
+            if (bd != null && EconomyR3Runtime.Instance != null) baseId = EconomyR3Runtime.Instance.BaseId(bd);
+            var counts = new Dictionary<string, int>();
+            foreach (var b in e.buildings) if (b.state == 1)
+            {
+                counts.TryGetValue(b.bid, out int c);
+                counts[b.bid] = c + 1;
+            }
+            var active = new HashSet<string>();
+            foreach (var inst in e.combo_instances) active.Add((string)inst["combo"]);
+            foreach (var combo in e.r12.combos)
+            {
+                if (System.Array.IndexOf(combo.members, baseId) < 0) continue;
+                badgeIds.Add(combo.id);
+                var owned = new List<string>();
+                var missing = new List<string>();
+                bool locked = false;
+                foreach (string m in combo.members)
+                {
+                    if (m == baseId) continue;
+                    var def = e.Def(m);
+                    string nm = def != null ? def.name : m;
+                    counts.TryGetValue(m, out int cnt);
+                    if (cnt > 0) owned.Add(nm + (cnt > 1 ? "×" + cnt : ""));
+                    else
+                    {
+                        if (!e.Unlocked(m))
+                        {
+                            locked = true;
+                            missing.Add(nm + (def != null ? "（第" + def.day + "日解锁）" : "（未解锁）"));
+                        }
+                        else missing.Add(nm + "（未拥有）");
+                    }
+                }
+                string state;
+                if (active.Contains(combo.id)) state = "已成型";
+                else if (missing.Count == 0) state = "建筑已拥有，但距离或道路未凑成组合";
+                else state = "还缺：" + string.Join("、", missing.ToArray());
+                string line = "「" + combo.name + "」" + state + " · 效果：" + combo.effect;
+                if (owned.Count > 0) line += " · 已有：" + string.Join("、", owned.ToArray());
+                lines.Add(line);
+            }
+        }
+
+        private void FillComboStrip(List<string> badgeIds)
+        {
+            if (infoComboStrip == null) return;
+            for (int i = infoComboStrip.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(infoComboStrip.GetChild(i).gameObject);
+            if (badgeIds == null || badgeIds.Count == 0) { infoComboStrip.gameObject.SetActive(false); return; }
+            infoComboStrip.gameObject.SetActive(true);
+            float x = 0f;
+            float bh = 42f * u;
+            TextMeshProUGUI lab = R5UiKit.Text(infoComboStrip, "Lab", "参与组合", 20f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            R5UiKit.Place(lab.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, 0f, 92f * u, 34f * u);
+            x += 98f * u;
+            int n = Mathf.Min(badgeIds.Count, 4);
+            for (int i = 0; i < n; i++)
+            {
+                RectTransform br = R5UiKit.Rect(infoComboStrip, "Badge_" + badgeIds[i]);
+                R5UiKit.Place(br, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, 0f, bh, bh);
+                Image bi = R5UiKit.AddImage(br, R5TownArt.ComboBadge(badgeIds[i]), Color.white, false);
+                bi.preserveAspect = true;
+                x += bh + 6f * u;
+            }
+            if (badgeIds.Count > n)
+            {
+                TextMeshProUGUI more = R5UiKit.Text(infoComboStrip, "More", "+" + (badgeIds.Count - n), 20f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, true);
+                R5UiKit.Place(more.rectTransform, R5UiKit.BottomLeft, R5UiKit.CenterLeft, x, 0f, 40f * u, 30f * u);
             }
         }
 
@@ -352,18 +441,21 @@ namespace MobileUIR5
             R5UiKit.MakeButton(infoPopup, CloseInfo, "ui_click", 0.5f);
             RectTransform box = R5UiKit.Rect(infoPopup, "Box");
             float w = Mathf.Min(0.56f * ui.Meta.W, 980f * u);
-            float h = 430f * u;
+            float h = Mathf.Min(ui.Meta.H - 36f * u, 700f * u);
             infoBox = box;
             R5UiKit.Place(box, R5UiKit.Center, R5UiKit.Center, 0f, 36f * u, w, h);
             R5UiKit.Sliced(box, "detail", 1.0f * u, Color.white, true);
             infoTitle = R5UiKit.Text(box, "Title", "", 36f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
-            R5UiKit.Place(infoTitle.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 48f * u, -40f * u, w - 190f * u, 52f * u);
-            infoText = R5UiKit.Text(box, "Body", "", 25f * u, R5Colors.DeepInk, TextAlignmentOptions.TopLeft, false, false, true);
-            R5UiKit.Place(infoText.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 48f * u, -106f * u, w - 96f * u, h - 170f * u);
+            R5UiKit.Place(infoTitle.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 48f * u, -28f * u, w - 190f * u, 52f * u);
+            infoComboStrip = R5UiKit.Rect(box, "Combos");
+            R5UiKit.Place(infoComboStrip, R5UiKit.TopLeft, R5UiKit.TopLeft, 42f * u, -88f * u, w - 96f * u, 44f * u);
+            infoComboStrip.gameObject.SetActive(false);
+            infoText = R5UiKit.Text(box, "Body", "", 24f * u, R5Colors.DeepInk, TextAlignmentOptions.TopLeft, false, false, true);
+            R5UiKit.Place(infoText.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 48f * u, -142f * u, w - 96f * u, h - 188f * u);
             infoText.enableAutoSizing = true;
-            infoText.fontSizeMin = 16f * u;
-            infoText.fontSizeMax = 25f * u;
-            infoText.lineSpacing = 8f;
+            infoText.fontSizeMin = 14f * u;
+            infoText.fontSizeMax = 24f * u;
+            infoText.lineSpacing = 7f;
             Button cb = R5UiKit.IconButton(box, "InfoClose", "close", 46f, 84f, CloseInfo, u, "ui_click", 0.6f);
             infoCloseRt = (RectTransform)cb.transform;
             R5UiKit.Place(infoCloseRt, R5UiKit.TopRight, R5UiKit.Center, -56f * u, -62f * u, 84f * u, 84f * u);

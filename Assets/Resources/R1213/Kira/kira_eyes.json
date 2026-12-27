@@ -1,0 +1,188 @@
+{
+ "left": 240,
+ "top": 190,
+ "width": 160,
+ "height": 100,
+ "frames": [
+  {
+   "pose": "Think",
+   "day": 1,
+   "part": null
+  },
+  {
+   "pose": "Map",
+   "day": 1,
+   "part": null
+  },
+  {
+   "pose": "Sleepy",
+   "day": 1,
+   "part": null
+  },
+  {
+   "pose": "Joy",
+   "day": 1,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 2,
+   "part": "Patch/Think_D02.png"
+  },
+  {
+   "pose": "Map",
+   "day": 2,
+   "part": "Patch/Map_D02.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 2,
+   "part": "Patch/Sleepy_D02.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 2,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 3,
+   "part": "Patch/Think_D03.png"
+  },
+  {
+   "pose": "Map",
+   "day": 3,
+   "part": "Patch/Map_D03.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 3,
+   "part": "Patch/Sleepy_D03.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 3,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 4,
+   "part": "Patch/Think_D04.png"
+  },
+  {
+   "pose": "Map",
+   "day": 4,
+   "part": "Patch/Map_D04.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 4,
+   "part": "Patch/Sleepy_D04.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 4,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 5,
+   "part": "Patch/Think_D05.png"
+  },
+  {
+   "pose": "Map",
+   "day": 5,
+   "part": "Patch/Map_D05.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 5,
+   "part": "Patch/Sleepy_D05.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 5,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 6,
+   "part": "Patch/Think_D06.png"
+  },
+  {
+   "pose": "Map",
+   "day": 6,
+   "part": "Patch/Map_D06.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 6,
+   "part": "Patch/Sleepy_D06.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 6,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 7,
+   "part": "Patch/Think_D07.png"
+  },
+  {
+   "pose": "Map",
+   "day": 7,
+   "part": "Patch/Map_D07.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 7,
+   "part": "Patch/Sleepy_D07.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 7,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 8,
+   "part": "Patch/Think_D08.png"
+  },
+  {
+   "pose": "Map",
+   "day": 8,
+   "part": "Patch/Map_D08.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 8,
+   "part": "Patch/Sleepy_D08.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 8,
+   "part": null
+  },
+  {
+   "pose": "Think",
+   "day": 9,
+   "part": "Patch/Think_D09.png"
+  },
+  {
+   "pose": "Map",
+   "day": 9,
+   "part": "Patch/Map_D09.png"
+  },
+  {
+   "pose": "Sleepy",
+   "day": 9,
+   "part": "Patch/Sleepy_D09.png"
+  },
+  {
+   "pose": "Joy",
+   "day": 9,
+   "part": null
+  }
+ ]
+}

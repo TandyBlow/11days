@@ -145,6 +145,9 @@ namespace MobileUIR5
         private RectTransform resRoot;
         private readonly List<ResBar> bars = new List<ResBar>();
         private RectTransform rightRoot;
+        private RectTransform comboBtn;
+        private TextMeshProUGUI comboTitle, comboCount;
+        private string comboLastLabel = "";
         private Button pauseBtn, speedBtn, settingsBtn;
         private RectTransform speedVisual;
         private TextMeshProUGUI speedBadge;
@@ -269,6 +272,26 @@ namespace MobileUIR5
                 bar.value.overflowMode = TextOverflowModes.Ellipsis;
                 bars.Add(bar);
             }
+            float comboW = 128f * u;
+            float comboH = 86f * u;
+            float comboX = groupW * 0.5f + 10f * u + 14f * u + comboW * 0.5f;
+            comboBtn = R5UiKit.Rect(root, "ComboEntry");
+            R5UiKit.Place(comboBtn, R5UiKit.TopCenter, R5UiKit.TopCenter, comboX, -topY - 11f * u, comboW, comboH);
+            Image cbg = R5UiKit.Sliced(comboBtn, "resource", 0.766f * u, Color.white, true);
+            cbg.pixelsPerUnitMultiplier = 1f / (0.766f * u);
+            R5UiKit.MakeButton(comboBtn, () => { if (ui.comboBook != null) ui.comboBook.Open(); }, "ui_click", 0.55f).targetGraphic = cbg;
+            RectTransform ci = R5UiKit.Rect(comboBtn, "Icon");
+            R5UiKit.Place(ci, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 10f * u, 0f, 40f * u, 40f * u);
+            Image cimg = R5UiKit.AddImage(ci, R5TownArt.StatusIcon("combo"), Color.white, false);
+            cimg.preserveAspect = true;
+            comboTitle = R5UiKit.Text(comboBtn, "Label", "组合", 18f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            R5UiKit.Place(comboTitle.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 54f * u, 15f * u, 68f * u, 22f * u);
+            comboCount = R5UiKit.Text(comboBtn, "Count", "0/16", 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
+            R5UiKit.Place(comboCount.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 54f * u, -10f * u, 70f * u, 28f * u);
+            comboCount.enableAutoSizing = true; comboCount.fontSizeMin = 15f * u; comboCount.fontSizeMax = 22f * u;
+            comboCount.enableWordWrapping = false;
+            comboTitle.fontSize = 18f * u;
+            comboLastLabel = "";
 
             // ---- right buttons (pause / speed)：可见按钮与命中范围一致，设置并入暂停面板
             rightRoot = R5UiKit.Rect(root, "RightButtons");
@@ -320,6 +343,7 @@ namespace MobileUIR5
             if (dateRoot != null) R5Catalog.AddBounds(outList, "topbar.date", dateRoot, space);
             if (resRoot != null) R5Catalog.AddBounds(outList, "topbar.resources", resRoot, space);
             for (int i = 0; i < bars.Count; i++) R5Catalog.AddBounds(outList, "topbar.bar" + i, bars[i].root, space);
+            if (comboBtn != null && comboBtn.gameObject.activeInHierarchy) R5Catalog.AddBounds(outList, "topbar.combo", comboBtn, space);
             if (rightRoot != null) R5Catalog.AddBounds(outList, "topbar.buttons", rightRoot, space);
             if (popover != null && popover.Visible && popover.Root != null) R5Catalog.AddBounds(outList, "topbar.popover", popover.Root, space);
         }
@@ -503,6 +527,29 @@ namespace MobileUIR5
             SetBar(0, coinsTxt);
             SetBar(1, peopleTxt);
             SetBar(2, goodsTxt);
+            RefreshComboCount();
+        }
+
+        private void RefreshComboCount()
+        {
+            if (comboCount == null) return;
+            ER3Engine e = R5Data.Engine;
+            int discovered = 0, total = 16;
+            if (e != null && e.r12 != null)
+            {
+                total = e.r12.combos.Count;
+                discovered = e.combo_discovered != null ? e.combo_discovered.Count : 0;
+            }
+            string label = discovered + "/" + total;
+            if (label == comboLastLabel) return;
+            comboLastLabel = label;
+            comboCount.text = label;
+        }
+
+        public bool TryGetComboCenterSafe(out Vector2 c)
+        {
+            c = Vector2.zero;
+            return comboBtn != null && comboBtn.gameObject.activeInHierarchy && ui.RectCenterSafe(comboBtn, out c);
         }
 
         private void SetBar(int i, string text)
