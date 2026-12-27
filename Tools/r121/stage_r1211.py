@@ -211,7 +211,7 @@ def main():
 - 输入到显示延迟（ms，注入点到预览更新后帧结束）：缓存 p50 {ui_c['input_to_display_samples']['p50_ms']} / p95 {ui_c['input_to_display_samples']['p95_ms']} / p99 {ui_c['input_to_display_samples']['p99_ms']}（旧 {ui_l['input_to_display_samples']['p50_ms']} / {ui_l['input_to_display_samples']['p95_ms']} / {ui_l['input_to_display_samples']['p99_ms']}）。
 - 掉帧：拖拽期间 {ui_c['frame_samples']} 帧，>33 ms 次数 {ui_c['frame_drops_over_33ms']}，>50 ms 次数 {ui_c['frame_drops_over_50ms']}，最大帧 {ui_c['frame_max_ms']} ms（旧最大 {ui_l['frame_max_ms']} ms）。
 - GC / 内存：缓存 Gen0/1/2 计数增量 {ui_c['gc_gen0_delta']}/{ui_c['gc_gen1_delta']}/{ui_c['gc_gen2_delta']}（旧 {ui_l['gc_gen0_delta']}/{ui_l['gc_gen1_delta']}/{ui_l['gc_gen2_delta']}）；托管内存 before→after {ui_c['managed_mb_before']}→{ui_c['managed_mb_after']} MB（旧 {ui_l['managed_mb_before']}→{ui_l['managed_mb_after']} MB）。
-- 节流：已从 R12.1 的 0.08 秒时间节流改为每帧 dirty 门控（`throttle_ms=0`，同一帧内多次移动只算一次；没有加长节流）。道路拓扑改动（拆路/重接）因 `road_version` 清空缓存，仍为约 39–40 ms 全量重算，已如实列入上表。
+- 节流：已从 R12.1 的 0.08 秒时间节流改为每帧 dirty 门控（`throttle_ms=0`，同一帧内多次移动只算一次；没有加长节流）。道路拓扑改动（拆路/重接）因 `road_version` 清空缓存，仍走全量重算，p50 约 {ec['bridge_cut_road_move']['cached']['p50_ms']:.1f}/{ec['reconnect_road_back']['cached']['p50_ms']:.1f} ms（旧 {ec['bridge_cut_road_move']['legacy']['p50_ms']:.1f}/{ec['reconnect_road_back']['legacy']['p50_ms']:.1f} ms），已如实列入上表。\n- 环境说明：本次为最终构建复跑，主机同时有后台应用负载，绝对值约为早先空闲复跑值的 3–4 倍，缓存/旧算法比例一致；掉帧以本次复跑为准。
 """
     write("02_性能对照/R1211_perf_notes.md", perf_md)
 
@@ -386,7 +386,7 @@ def main():
     write("08_遗留问题/R1211_遗留问题.md", """# R12.1.1 遗留问题与风险
 
 1. 真实 OS 鼠标/键盘结果见 `07_真实输入验证/R1211_real_input_status.md`；场景注入（`R5Touch.InjectMode`）不等同真实 OS 输入，未混称。
-2. 500 栋合成城镇中道路拓扑改动（拆路/重接）会清空路由缓存，预览仍为约 39–40 ms 全量重算；非道路移动/批量/商店竞争/库存变化为约 8–10 ms。
+2. 500 栋合成城镇中道路拓扑改动（拆路/重接）会清空路由缓存，预览仍为全量重算（最终复跑 p50≈131 ms，旧≈132–135 ms）；非道路移动/批量/商店竞争/库存变化缓存 p50≈28–29 ms（旧≈126–133 ms）。主机后台负载高时绝对值放大。
 3. 合成 500 栋使用全陆测试图、临时放开喷泉根限制、关闭喷泉并 `free_mode` 资金，仅用于扩展性对照，不代表经济平衡。
 4. 高密度档在第 9 日自然档上合法追加 16 个摊位（304→320 栋，资金 1105.45→1.45）；组合档合法拆除 1 个 harbor_hut 并补 1 格道路，玩家需再花 1138 建 pottery_shop；街区改造档的正收益方案依赖每日首次免费搬迁。
 5. 美术 24 张按修正后严格标准为 23 张通过、1 张 `r60_clock_shop_o1` 证据不足不通过；未替换原画/精灵/GUID，需人工复核。
@@ -444,7 +444,7 @@ def main():
 ## 本轮结论
 1. **规划模式**：新增“城镇规划”入口、独立草稿与冻结经营；支持两栋交换、局部多选批量拖动、撤销上一步、取消整套方案、确认前费用与服务/组合/状态/路网变化预览；确认按整套校验边界/广场/占用/资金/身份/朝向/施工/路网，按实际改变位置建筑去重计费（每日首栋免费、之后 5%）；失败不扣款不改地图不领奖并保留草稿；撤销/取消/移回原位不耗额度。修复了两个实机入口缺陷（多选点选被双击抵消、取消未恢复视觉）。
 2. **实机与测试**：Windows Release 在 1600×900、1920×1080、1600×720、1200×900 四分辨率各 64/64 通过；确认后读档 8/8 通过；EditMode 562/562、PlayMode 392/392、经济对照 18 场景 `unexpected=[]`、九日经营+战斗冒烟 {full9_text}、pytest 25/25。
-3. **性能**：500 栋同机同图，缓存 vs 旧算法 6 例全部逐字段一致；单栋/批量/商店竞争/库存空预览 p50 约 7.6–8.0 ms（旧 38.3–38.8 ms），拆路/重接因拓扑变化清缓存约 39–40 ms（旧持平）；真实 500 栋运行拖拽预览 p50 缓 2.13 ms/旧 5.24 ms，输入到显示延迟 p50 缓 7.25 ms/旧 9.52 ms，0 掉帧，GC/内存已记录；移除 0.08 s 时间节流改为每帧 dirty 门控。
+3. **性能**：500 栋同机同图，缓存 vs 旧算法 6 例全部逐字段一致、`ok=true`；单栋/批量/商店竞争/库存空预览 p50 约 {ec['single_move']['cached']['p50_ms']:.1f}–{ec['stock_empty_preview']['cached']['p50_ms']:.1f} ms（旧 {ec['single_move']['legacy']['p50_ms']:.1f}–{ec['stock_empty_preview']['legacy']['p50_ms']:.1f} ms，约 4.4×），拆路/重接按 `road_version` 清缓存仍全量重算（缓存 p50 {ec['bridge_cut_road_move']['cached']['p50_ms']:.1f}/{ec['reconnect_road_back']['cached']['p50_ms']:.1f} ms vs 旧 {ec['bridge_cut_road_move']['legacy']['p50_ms']:.1f}/{ec['reconnect_road_back']['legacy']['p50_ms']:.1f} ms）；真实 500 栋运行拖拽预览 p50 缓 {ui_c['preview_samples']['p50_ms']:.2f} ms/旧 {ui_l['preview_samples']['p50_ms']:.2f} ms，输入到显示延迟 p50 缓 {ui_c['input_to_display_samples']['p50_ms']:.2f} ms/旧 {ui_l['input_to_display_samples']['p50_ms']:.2f} ms，拖拽 {ui_c['frame_samples']} 帧中 >33 ms {ui_c['frame_drops_over_33ms']} 次（旧 {ui_l['frame_drops_over_33ms']} 次），GC gen0 +{ui_c['gc_gen0_delta']}（旧 +{ui_l['gc_gen0_delta']}），托管内存 {ui_c['managed_mb_before']}→{ui_c['managed_mb_after']} MB；移除 0.08 s 时间节流改为每帧 dirty 门控。
 4. **四份不同合法存档**：第九日（304 栋）/高密度（320 栋）/建筑组合（304 栋，1 步建陶艺店触发 farm_workshop）/街区改造（255 栋，stone_house 搬迁 +3.7/分），哈希与复现见 `03_存档与启动器/`。
 5. **美术测量**：`Tools/r121/measure_art.py` 严格化，证据不足/待复核/角度不合格均不得自动通过；反例测试 12 条；24 张复测 23 通过、1 张 `r60_clock_shop_o1` `insufficient_evidence`；墙脚/屋檐/台基分带记录；未改原画/GUID。
 
