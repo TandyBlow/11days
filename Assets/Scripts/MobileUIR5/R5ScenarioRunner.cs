@@ -151,6 +151,8 @@ namespace MobileUIR5
                 case "r1211_perf": body = RunR1211Perf(); break;
                 case "r1211_make_save": body = RunR1211MakeSave(); break;
                 case "r1211_verify_seed": body = RunR1211VerifySeed(); break;
+                case "r1212_g": body = RunR1212G(); break;
+                case "r1212_perf": body = RunR1212Perf(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

@@ -30,6 +30,7 @@ namespace Day10R7
 
         int fps = 30;
         int jpegQ = 88;
+        float maxSec = 420f;
         bool running;
         int frames;
         double firstAt, lastAt;
@@ -47,6 +48,8 @@ namespace Day10R7
             string qArg = R7Day10Mode.ArgValue("-r10q");
             if (!string.IsNullOrEmpty(qArg)) int.TryParse(qArg, out jpegQ);
             if (jpegQ < 50) jpegQ = 88;
+            string maxArg = R7Day10Mode.ArgValue("-r10max");
+            if (!string.IsNullOrEmpty(maxArg) && float.TryParse(maxArg, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float mx) && mx > 1f) maxSec = mx;
             Directory.CreateDirectory(dir);
             // wait for the day-10 flow (opening or direct battle)
             float w0 = Time.unscaledTime;
@@ -96,7 +99,7 @@ namespace Day10R7
                 finally { if (tex != null) Destroy(tex); }
                 frameNo++;
                 if (finishedFrame >= 0 && finishedReal > 0f && Time.unscaledTime - finishedReal > 14f && !R7Day10Flow.StoryEndingStarted) break;
-                if (Time.unscaledTime - startedReal > 420f) break;
+                if (Time.unscaledTime - startedReal > maxSec) break;
                 if (frameNo % 150 == 0) WriteMeta(true);
             }
             running = false;

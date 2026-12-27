@@ -25,6 +25,10 @@ namespace Day10R7
         public R7DebugOverlay debug;
         public R7OpeningDirector opening;
         public R9CameraDirector cameraDirector;
+        bool camLocked;
+        bool camFix;
+        Vector3 camFixPos;
+        float camFixSize;
         public bool openingRequested;
         public bool paused;
         public float speed = 1f;
@@ -118,6 +122,23 @@ namespace Day10R7
             hud.Initialize(this);
             cameraDirector = gameObject.AddComponent<R9CameraDirector>();
             cameraDirector.Initialize(this);
+            camLocked = R7Day10Mode.HasArg("-r7nocam");
+            if (camLocked) cameraDirector.enabled = false;
+            string camArg = R7Day10Mode.ArgValue("-r7cam");
+            if (!string.IsNullOrEmpty(camArg))
+            {
+                string[] cp = camArg.Split(',');
+                if (cp.Length >= 3
+                    && float.TryParse(cp[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cgx)
+                    && float.TryParse(cp[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cgy)
+                    && float.TryParse(cp[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float csz))
+                {
+                    camFix = true; camFixPos = world.CellToWorld(cgx, cgy); camFixSize = csz; camLocked = true;
+                    cameraDirector.enabled = false;
+                    Camera mc = Camera.main;
+                    if (mc != null) { CameraController mcc = mc.GetComponent<CameraController>(); if (mcc != null) mcc.enabled = false; }
+                }
+            }
             hud.OnResumeAuto = () => { if (cameraDirector != null) cameraDirector.ResumeAuto(); };
             hud.OnToggleShake = () => { if (cameraDirector != null) cameraDirector.ToggleShake(); };
             if (openingRequested)
@@ -236,6 +257,15 @@ namespace Day10R7
             if (!hasFocus && autoPauseEnabled && initialized && !finished && !finalizing && !paused && !OpeningActive) SetPaused(true);
         }
 
+        void LateUpdate()
+        {
+            if (!camFix || !initialized) return;
+            Camera c = Camera.main;
+            if (c == null) return;
+            c.transform.position = new Vector3(camFixPos.x, camFixPos.y, -10f);
+            c.orthographicSize = camFixSize;
+        }
+
         void Update()
         {
             float udt = Time.unscaledDeltaTime;
@@ -309,7 +339,7 @@ namespace Day10R7
                 endViewTime += udt * speed;
                 world.Tick(endViewTime, sim.now, true, speed, eventsSeen);
                 hud.Tick();
-                if (cameraDirector != null) cameraDirector.Tick();
+                if (cameraDirector != null && !camLocked) cameraDirector.Tick();
                 if (debug != null) debug.Tick();
                 if (endingDelay <= 0f) CompleteFinish();
                 return;
@@ -337,7 +367,7 @@ namespace Day10R7
             long pT2 = System.Diagnostics.Stopwatch.GetTimestamp();
             hud.Tick();
             long pT3 = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (cameraDirector != null) cameraDirector.Tick();
+            if (cameraDirector != null && !camLocked) cameraDirector.Tick();
             long pT4 = System.Diagnostics.Stopwatch.GetTimestamp();
             if (debug != null) debug.Tick();
             long pT5 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -364,7 +394,7 @@ namespace Day10R7
                     world.HandleEvent(e);
                     hud.HandleEvent(e);
                     if (opening != null) opening.HandleEvent(e);
-                    if (cameraDirector != null && D10.Json.Str(e, "type", "") == "building_destroyed")
+                    if (cameraDirector != null && !camLocked && D10.Json.Str(e, "type", "") == "building_destroyed")
                         cameraDirector.OnBuildingDestroyedEvent(D10.Json.Int(e, "building", -1));
                     if (debug != null) debug.HandleEvent(e);
                 }

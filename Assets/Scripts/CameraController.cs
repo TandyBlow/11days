@@ -46,6 +46,9 @@ public class CameraController : MonoBehaviour
     private bool isDragging;
     private bool cinematicLocked;
     private Coroutine nudgeRoutine;
+    private bool camFix;
+    private Vector3 camFixPos;
+    private float camFixSize;
 
     public bool CinematicLocked => cinematicLocked;
 
@@ -133,6 +136,36 @@ public class CameraController : MonoBehaviour
     private void Start()
     {
         if (autoFitPanLimits) FitPanLimitsToBuildableArea();
+        string camArg = Day10R7.R7Day10Mode.ArgValue("-r7cam");
+        if (!string.IsNullOrEmpty(camArg))
+        {
+            string[] cp = camArg.Split(',');
+            if (cp.Length >= 3
+                && float.TryParse(cp[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cgx)
+                && float.TryParse(cp[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float cgy)
+                && float.TryParse(cp[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float csz))
+            {
+                BuildManager bm = BuildManager.Instance;
+                GridSystem grid = bm != null ? bm.GetGrid() : null;
+                if (grid != null && mainCamera != null)
+                {
+                    Vector3 p0 = grid.GetWorldPosition(0, 0);
+                    Vector3 px = grid.GetWorldPosition(1, 0) - p0;
+                    Vector3 py = grid.GetWorldPosition(0, 1) - p0;
+                    Vector3 p = p0 + px * cgx + py * cgy;
+                    camFix = true; camFixPos = new Vector3(p.x, p.y, -10f); camFixSize = csz;
+                    transform.position = camFixPos;
+                    mainCamera.orthographicSize = camFixSize;
+                }
+            }
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!camFix || mainCamera == null) return;
+        transform.position = camFixPos;
+        mainCamera.orthographicSize = camFixSize;
     }
 
     /// 用岛屿的可建造范围当平移边界。硬编码的边界很容易和实际地图对不上，
@@ -157,6 +190,7 @@ public class CameraController : MonoBehaviour
 
     private void Update()
     {
+        if (camFix) return;
         if (PrologueBridge.TailActive) return;
         // 【改动】 允许在 Normal, Building 和 Finale 状态下操作相机
         GameState currentState = GameManager.Instance.CurrentState;

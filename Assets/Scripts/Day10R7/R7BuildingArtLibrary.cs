@@ -205,62 +205,45 @@ namespace Day10R7
             return Array.IndexOf(ContractEventTypes, type) >= 0;
         }
 
-        public static string StableSkinForBase(string baseId, long uid)
+        static readonly HashSet<string> R56BaseIds = new HashSet<string>
         {
-            if (string.IsNullOrEmpty(baseId)) return null;
-            int count = 0;
-            foreach (R6SkinCatalog.Def d in R6SkinCatalog.Defs)
-                if (d.baseId == baseId) count++;
-            if (count == 0) return null;
-            long idx = uid % count;
-            if (idx < 0) idx += count;
-            int seen = 0;
-            foreach (R6SkinCatalog.Def d in R6SkinCatalog.Defs)
-            {
-                if (d.baseId != baseId) continue;
-                if (seen == idx) return d.id;
-                seen++;
-            }
-            return null;
-        }
-
-        public string ResolveRid(string styleId, long uid = 0, string baseId = null)
-        {
-            string rid = ResolveSkin(styleId, uid);
-            if (!string.IsNullOrEmpty(rid)) return rid;
-            string skin = StableSkinForBase(baseId, uid);
-            if (!string.IsNullOrEmpty(skin)) return ResolveSkin(skin, uid);
-            return null;
-        }
-
-        // Base ids whose R56 visual skin list lives under a different manifest key.
-        static readonly Dictionary<string, string> StateMapAlias = new Dictionary<string, string>
-        {
-            { "fish_shop", "r56_fish_shop" },
-            { "flower_shop", "r56_flower_shop" },
-            // 旧住宅基础 ID 借同占地/同类 Art01 受损图，行型差异留待美术重制
-            { "stilt_house", "r59_shell_cottage" },
-            { "row_house", "r59_color_terrace" },
+            "fish_shop", "flower_shop", "cafe", "grocery", "bookstore", "fruit_shop",
         };
 
-        string ResolveSkin(string styleId, long uid)
+        static bool IsR56Id(string id)
+        {
+            return !string.IsNullOrEmpty(id) && (R56BaseIds.Contains(id) || id.StartsWith("r56_", StringComparison.Ordinal));
+        }
+
+        public string ResolveRid(string styleId, long uid = 0, string baseId = null, int rot = 0)
+        {
+            string key = !string.IsNullOrEmpty(styleId) ? styleId : baseId;
+            if (string.IsNullOrEmpty(key)) return null;
+            key = R6SkinCatalog.SkinIdOf(key) ?? WatercolorBuildingMap.BaseId(key);
+            string rid = ResolveSkin(key, rot);
+            if (!string.IsNullOrEmpty(rid)) return rid;
+            if (!string.IsNullOrEmpty(baseId) && baseId != key)
+            {
+                string b = R6SkinCatalog.SkinIdOf(baseId) ?? WatercolorBuildingMap.BaseId(baseId);
+                if (b != key) rid = ResolveSkin(b, rot);
+            }
+            return string.IsNullOrEmpty(rid) ? null : rid;
+        }
+
+        string ResolveSkin(string styleId, int rot)
         {
             if (string.IsNullOrEmpty(styleId)) return null;
             object v;
-            if (!StateMap.TryGetValue(styleId, out v))
-            {
-                string alias;
-                if (StateMapAlias.TryGetValue(styleId, out alias)) StateMap.TryGetValue(alias, out v);
-            }
-            if (v == null) return null;
+            if (!StateMap.TryGetValue(styleId, out v)) return null;
             string s = v as string;
             if (s != null) return s;
             var list = v as List<object>;
             if (list != null && list.Count > 0)
             {
-                long idx = uid % list.Count;
-                if (idx < 0) idx += list.Count;
-                return list[(int)idx] as string;
+                // R56 state = orientation + 2 * variant; variant chooses appearance, never uid.
+                int variant = (rot >> 1) % list.Count;
+                if (variant < 0) variant += list.Count;
+                return list[variant] as string;
             }
             return null;
         }
@@ -270,6 +253,11 @@ namespace Day10R7
             if (b == null) return "SE";
             string id = !string.IsNullOrEmpty(b.baseId) ? b.baseId : b.defId;
             if (b.defId == "heart_of_sea" || id == "heart_of_sea") return "NA";
+            string styleId = b.styleId ?? "";
+            string baseId = b.baseId ?? "";
+            bool orientable = IsR56Id(styleId) || IsR56Id(baseId)
+                || R6SkinCatalog.SkinIdOf(styleId) != null || R6SkinCatalog.SkinIdOf(baseId) != null;
+            if (!orientable) return "SE";
             return (b.rot & 1) == 0 ? "SE" : "SW";
         }
 
@@ -420,7 +408,7 @@ namespace Day10R7
                         || b.baseId == "heart_of_sea" || b.defId == "heart_of_sea";
                     if (!isTarget) continue;
                     targets++;
-                    string rid = ResolveRid(b.styleId, b.uid, b.baseId);
+                    string rid = ResolveRid(b.styleId, b.uid, b.baseId, b.rot);
                     if (string.IsNullOrEmpty(rid))
                     {
                         unbound++;

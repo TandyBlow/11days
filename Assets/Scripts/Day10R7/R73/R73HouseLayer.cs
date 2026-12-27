@@ -15,6 +15,7 @@ namespace Day10R7
             public Vector4 body;      // l, t, r, b in 1200 canvas px
             public Vector2 door;      // primary threshold, normalized (x from left, y from bottom)
             public float doorW;       // primary door width, normalized
+            public readonly List<Vector4> doors = new List<Vector4>(); // x,y,width per door (canonical SE)
             public Vector2 flow;      // canvas px
             public float flowScale;
             public readonly Dictionary<string, Rect> states = new Dictionary<string, Rect>();
@@ -60,6 +61,17 @@ namespace Day10R7
                     var door = D10.Json.Arr(o.ContainsKey("door") ? o["door"] : null);
                     if (door != null && door.Count >= 2) d.door = new Vector2(F(door[0]), F(door[1]));
                     d.doorW = F(o.ContainsKey("doorW") ? o["doorW"] : null);
+                    var doors = D10.Json.Arr(o.ContainsKey("doors") ? o["doors"] : null);
+                    if (doors != null)
+                    {
+                        foreach (object dvo in doors)
+                        {
+                            var one = D10.Json.Arr(dvo);
+                            if (one != null && one.Count >= 2)
+                                d.doors.Add(new Vector4(F(one[0]), F(one[1]), one.Count >= 3 ? F(one[2]) : d.doorW, 0f));
+                        }
+                    }
+                    if (d.doors.Count == 0) d.doors.Add(new Vector4(d.door.x, d.door.y, d.doorW, 0f));
                     var flow = D10.Json.Arr(o.ContainsKey("flow") ? o["flow"] : null);
                     if (flow != null && flow.Count >= 2) d.flow = new Vector2(F(flow[0]), F(flow[1]));
                     d.flowScale = F(o.ContainsKey("flowScale") ? o["flowScale"] : null);
@@ -428,13 +440,18 @@ namespace Day10R7
             root = null; stateGo = null; flowGo = null; stateSr = null; flowSr = null; flowMat = null;
         }
 
+        public int DoorCount => def != null ? Mathf.Max(1, def.doors.Count) : 0;
+
         // Real threshold in world space (SE/SW applied); false for fallback keys.
-        public bool DoorWorld(out Vector3 world)
+        public bool DoorWorld(out Vector3 world) { return DoorWorld(0, out world); }
+
+        public bool DoorWorld(int doorIdx, out Vector3 world)
         {
             world = anchor;
             if (!IsR73 || def == null) return false;
-            float u = flip ? 1f - def.door.x : def.door.x;
-            world = anchor + new Vector3((u - 0.5f) * 2.4f, (def.door.y - 0.041666668f) * 2.4f, 0f);
+            Vector4 d = def.doors.Count > 0 ? def.doors[((doorIdx % def.doors.Count) + def.doors.Count) % def.doors.Count] : new Vector4(def.door.x, def.door.y, def.doorW, 0f);
+            float u = flip ? 1f - d.x : d.x;
+            world = anchor + new Vector3((u - 0.5f) * 2.4f, (d.y - 0.041666668f) * 2.4f, 0f);
             return true;
         }
 

@@ -109,6 +109,15 @@ public class BuildAutoPlayLauncher : MonoBehaviour
             return;
         }
 
+        // R12.1.2 quick-fixture launchers (win/lose/opening demo) start directly in SampleScene.
+        if (Day10R7.R7Day10Mode.UseR7 && !Day10R7.R7Day10Mode.HasArg("-r1212inspect")
+            && string.IsNullOrEmpty(ArgStatic(args, "-r5scenario")) && !string.IsNullOrEmpty(Day10R7.R7Day10Mode.FixtureName)
+            && !shotMenu && SceneManager.GetActiveScene().name != "SampleScene")
+        {
+            SceneManager.LoadScene("SampleScene");
+            return;
+        }
+
         // -shot <png> -shotdelay <s>：截图后自动退出，用于 720p/1080p 检查
         string shot = ArgStatic(args, "-shot");
         if (!string.IsNullOrEmpty(shot) || !string.IsNullOrEmpty(shotListPath))

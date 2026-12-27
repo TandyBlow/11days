@@ -124,6 +124,7 @@ namespace Day10R7
             string scen = R7Day10Mode.ArgValue("-r5scenario");
             bool autoPause = string.IsNullOrEmpty(scen) || R7Day10Mode.HasArg("-r7autopause");
 
+            if (R7Day10Mode.HasArg("-r7openingdemo")) openingRequested = true;
             var battleGo = new GameObject("[R7Battle]");
             controller = battleGo.AddComponent<R7BattleController>();
             controller.openingRequested = openingRequested;

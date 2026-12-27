@@ -11,7 +11,7 @@ namespace Day10R7
     {
         public class HouseDef
         {
-            public readonly Dictionary<string, Vector2> doors = new Dictionary<string, Vector2>();
+            public readonly Dictionary<string, List<Vector2>> doorsByDir = new Dictionary<string, List<Vector2>>();
             public readonly Dictionary<string, string> warn = new Dictionary<string, string>();
             public readonly Dictionary<string, string> open = new Dictionary<string, string>();
             public readonly Dictionary<string, string> empty = new Dictionary<string, string>();
@@ -65,9 +65,25 @@ namespace Day10R7
                             foreach (var sk in socks)
                             {
                                 var sd = D10.Json.Obj(sk.Value);
-                                var dv = sd != null ? D10.Json.Arr(sd.ContainsKey("door") ? sd["door"] : null) : null;
-                                if (dv != null && dv.Count >= 2)
-                                    def.doors[sk.Key] = new Vector2((float)Convert.ToDouble(dv[0]), (float)Convert.ToDouble(dv[1]));
+                                if (sd == null) continue;
+                                var list = new List<Vector2>();
+                                var dvs = D10.Json.Arr(sd.ContainsKey("doors") ? sd["doors"] : null);
+                                if (dvs != null)
+                                {
+                                    foreach (object dvo in dvs)
+                                    {
+                                        var one = D10.Json.Arr(dvo);
+                                        if (one != null && one.Count >= 2)
+                                            list.Add(new Vector2((float)Convert.ToDouble(one[0]), (float)Convert.ToDouble(one[1])));
+                                    }
+                                }
+                                if (list.Count == 0)
+                                {
+                                    var dv = D10.Json.Arr(sd.ContainsKey("door") ? sd["door"] : null);
+                                    if (dv != null && dv.Count >= 2)
+                                        list.Add(new Vector2((float)Convert.ToDouble(dv[0]), (float)Convert.ToDouble(dv[1])));
+                                }
+                                if (list.Count > 0) def.doorsByDir[sk.Key] = list;
                             }
                         }
                         var st = D10.Json.Obj(hd.ContainsKey("states") ? hd["states"] : null);
@@ -149,14 +165,41 @@ namespace Day10R7
 
         public bool HasHouse(string key) { return !string.IsNullOrEmpty(key) && houses.ContainsKey(key); }
 
+        // World overlay sprites are pre-mirrored per direction, so door x maps directly.
+        public static Vector3 DoorLocalOffset(Vector2 door)
+        {
+            return new Vector3((door.x - 0.5f) * 2.4f, (door.y - 0.041666668f) * 2.4f, 0f);
+        }
+
+        public bool TryDoors(string key, string dir, out Vector2[] doors)
+        {
+            doors = null;
+            HouseDef def;
+            if (string.IsNullOrEmpty(key) || !houses.TryGetValue(key, out def)) return false;
+            List<Vector2> list;
+            if (!def.doorsByDir.TryGetValue(dir, out list))
+            {
+                list = null;
+                foreach (var kv in def.doorsByDir) if (kv.Value.Count > 0) { list = kv.Value; break; }
+            }
+            if (list == null || list.Count == 0) return false;
+            doors = list.ToArray();
+            return true;
+        }
+
         public bool TryDoor(string key, string dir, out Vector2 door)
         {
             door = Vector2.zero;
-            HouseDef def;
-            if (string.IsNullOrEmpty(key) || !houses.TryGetValue(key, out def)) return false;
-            if (def.doors.TryGetValue(dir, out door)) return true;
-            foreach (var kv in def.doors) { door = kv.Value; return true; }
-            return false;
+            Vector2[] doors;
+            if (!TryDoors(key, dir, out doors)) return false;
+            door = doors[0];
+            return true;
+        }
+
+        public int DoorCount(string key, string dir)
+        {
+            Vector2[] doors;
+            return TryDoors(key, dir, out doors) ? doors.Length : 0;
         }
 
         string Pick(HouseDef def, Dictionary<string, string> map, string dir)

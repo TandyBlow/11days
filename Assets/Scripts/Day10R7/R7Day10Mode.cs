@@ -40,11 +40,11 @@ namespace Day10R7
                 if (cachedUseR7 >= 0) return cachedUseR7 == 1;
                 bool on;
                 if (LegacyRequested) on = false;
-                else if (HasArg("-r7")) on = true;
+                else if (HasArg("-r7") || HasArg("-r1212inspect")) on = true;
                 else
                 {
                     string scen = ArgValue("-r5scenario");
-                    if (!string.IsNullOrEmpty(scen)) on = scen.StartsWith("r7", StringComparison.Ordinal);
+                    if (!string.IsNullOrEmpty(scen)) on = scen.StartsWith("r7", StringComparison.Ordinal) || scen.StartsWith("r1212", StringComparison.Ordinal);
                     else on = !Application.isEditor;
                 }
                 cachedUseR7 = on ? 1 : 0;
@@ -59,6 +59,7 @@ namespace Day10R7
             get
             {
                 string v = ArgValue("-r7Town");
+                if (HasArg("-r1212inspect") && (string.IsNullOrEmpty(v) || v == "live")) return "test_r1212_inspect";
                 if (string.IsNullOrEmpty(v) || v == "live") return null;
                 return v;
             }

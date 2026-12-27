@@ -117,13 +117,22 @@ namespace Day10R7
                     else kind = "decoration";
                 }
                 else kind = "other";
+                int rotState = b.rot;
+                BuildingInstance liveInst = rt.InstanceForUid(b.uid);
+                R56Storefront liveStore = liveInst != null ? liveInst.GetComponent<R56Storefront>() : null;
+                if (liveStore != null) rotState = liveStore.State;
+                else if (kind != "road")
+                {
+                    R55Orientable liveOri = liveInst != null ? liveInst.GetComponent<R55Orientable>() : null;
+                    if (liveOri != null) rotState = liveOri.State;
+                }
                 var d = new Dictionary<string, object>
                 {
                     ["id"] = kind == "road" ? "road_" + b.uid : defId,
                     ["uid"] = b.uid, ["kind"] = kind, ["defId"] = kind == "road" ? "road" : defId,
                     ["baseId"] = kind == "road" ? "road" : baseId, ["styleId"] = kind == "road" ? "road" : defId,
                     ["name"] = kind == "road" ? "道路" : (b.d != null ? b.d.name : defId),
-                    ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["rot"] = b.rot,
+                    ["x"] = b.x, ["y"] = b.y, ["w"] = b.w, ["h"] = b.h, ["rot"] = rotState,
                     ["isTrue"] = b.is_true
                 };
                 if (kind == "residence")
@@ -187,12 +196,20 @@ namespace Day10R7
                 }
                 else kind = "other";
                 int uid = nextUid++;
+                int rotState = 0;
+                R56Storefront liveStore = inst.GetComponent<R56Storefront>();
+                if (liveStore != null) rotState = liveStore.State;
+                else
+                {
+                    R55Orientable liveOri = inst.GetComponent<R55Orientable>();
+                    if (liveOri != null) rotState = liveOri.State;
+                }
                 var d = new Dictionary<string, object>
                 {
                     ["id"] = kind == "road" ? "road_" + uid : defId, ["uid"] = uid, ["kind"] = kind,
                     ["defId"] = kind == "road" ? "road" : defId, ["baseId"] = kind == "road" ? "road" : rawName,
                     ["styleId"] = kind == "road" ? "road" : defId, ["name"] = kind == "road" ? "道路" : (data.buildingName ?? defId),
-                    ["x"] = x, ["y"] = y, ["w"] = w, ["h"] = h, ["rot"] = 0, ["isTrue"] = isTrue
+                    ["x"] = x, ["y"] = y, ["w"] = w, ["h"] = h, ["rot"] = rotState, ["isTrue"] = isTrue
                 };
                 if (kind == "residence")
                 {

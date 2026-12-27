@@ -121,6 +121,19 @@ namespace Day10R7
             if (sb.kind == D10.BuildingKind.Road) id = "road";
             BuildingData skin = R6SkinCatalog.DataFor(id, sb.isTrue, db);
             if (skin != null) return skin;
+            if (id == "r56_bookstore" || id == "r56_fruit_shop")
+            {
+                // inspection fixture only: these R56 prefabs have no economy base entry
+                GameObject p = Resources.Load<GameObject>("R56/Prefabs/" + id);
+                BuildingData g = null;
+                foreach (BuildingData b in db.allBuildings) if (b != null && b.name == "grocery") { g = b; break; }
+                if (p != null && g != null)
+                {
+                    BuildingData clone = UnityEngine.Object.Instantiate(g);
+                    clone.name = id; clone.prefab = p; clone.hideFlags = HideFlags.HideAndDontSave;
+                    return clone;
+                }
+            }
             WatercolorMapEntry wm = WatercolorBuildingMap.EntryFor(id);
             if (wm != null && !string.IsNullOrEmpty(wm.prefab))
             {
@@ -134,12 +147,6 @@ namespace Day10R7
                     clone.hideFlags = HideFlags.HideAndDontSave;
                     return clone;
                 }
-            }
-            string stableSkin = R7BuildingArtLibrary.StableSkinForBase(sb.baseId, sb.uid);
-            if (!string.IsNullOrEmpty(stableSkin))
-            {
-                skin = R6SkinCatalog.DataFor(stableSkin, sb.isTrue, db);
-                if (skin != null) return skin;
             }
             if (sb.isTrue && !id.EndsWith(UnlockManager.TrueVersionSuffix, StringComparison.Ordinal))
             {
