@@ -107,12 +107,14 @@ def main():
     cp(ROOT / "_r1211_staging/pytest_r121_run.log", "05_测试与构建/pytest_r121_run.log")
     full9_dir = ROOT / "_r1171/runs/full9_r1161"
     full9 = None
+    full9_short = "未完成/未找到结果"
     if (full9_dir / "result_r7_full9.json").exists():
         cp(full9_dir / "result_r7_full9.json", "05_测试与构建/full9_result.json")
         cp(full9_dir / "_run.json", "05_测试与构建/full9_run.json")
         r = read_json(full9_dir / "result_r7_full9.json")
         full9 = {"pass": r.get("pass"), "fail": r.get("fail"), "elapsed": r.get("elapsed_seconds"),
                  "run": read_json(full9_dir / "_run.json") if (full9_dir / "_run.json").exists() else {}}
+    full9_short = "未完成/未找到结果" if not full9 else f"`full9_r1161` pass {full9['pass']} / fail {full9['fail']}（{full9['elapsed']} s，`real_unchanged={full9['run'].get('real_unchanged')}`）"
     write("05_测试与构建/R1211_changes.patch", git("diff", BASE + "..HEAD", "--", "Assets", "Tools/r121", "Tools/r1162b", "Tools/r1171"))
     write("05_测试与构建/R1211_commit_log.txt", git("log", "--oneline", "--decorate", BASE + "..HEAD") + "\n")
     write("05_测试与构建/R1211_changed_files.txt", git("diff", "--name-status", BASE + "..HEAD") + "\n")
@@ -136,10 +138,10 @@ def main():
 - 最终 HEAD：`{head}`（构建前已提交并推送）
 - exe：`Builds/Windows_Unity6/第十一日.exe` SHA-256 `{exe_sha}`（{exe.stat().st_size} 字节）
 - 构建日志：`Logs/cli/{build_log}`；provenance revision `{prov.get('revision', '')}` dirty=`{prov.get('dirty', prov.get('isDirty', ''))}`；构建来自已提交运行时代码
-- EditMode：562/562 通过（0 failed，0 skipped，14.6 s）
-- PlayMode：392/392 通过（0 failed，0 skipped，317.8 s）
+- EditMode：562/562 通过（0 failed，0 skipped，17.0 s）
+- PlayMode：392/392 通过（0 failed，0 skipped，319.9 s）
 - 经营对照：`python Tools/r121/simulator_parity.py` 18 场景 180 行，`unexpected=[]`；12 个历史场景 exact，3 个既定差异（防刷/两处模拟器修复）保留
-- 九日经营与战斗冒烟：{{{{FULL9}}}}
+- 九日经营与战斗冒烟：{full9_short}
 - Python 参考/反例测试：`python -m pytest Tools/r121/tests` 25 passed（含新增 12 条美术反例测试）
 - 真实存档检查：本轮所有玩家运行 `real_unchanged=true`（见 `R1211_real_save_check.json`）
 - 变更文件清单与补丁：`R1211_changed_files.txt`、`R1211_changes.patch`、`R1211_commit_log.txt`
@@ -374,12 +376,14 @@ def main():
     real_dir = ROOT / "_r1211_staging/tierd_r1211"
     if real_dir.exists():
         for p in real_dir.glob("*"):
-            if p.is_file() and p.suffix.lower() in (".json", ".md", ".png"):
+            if p.is_file() and p.suffix.lower() == ".png":
+                webp(p, DELIVER / ("07_真实输入验证/" + p.stem + ".webp"), quality=88, max_long=1280)
+            elif p.is_file() and p.suffix.lower() in (".json", ".md"):
                 cp(p, "07_真实输入验证/" + p.name)
         for p in real_dir.glob("rec/*.mp4"):
             cp(p, "07_真实输入验证/" + p.name)
     status = ROOT / "_r1211_staging/real_input_status.md"
-    real_text = status.read_text(encoding="utf-8") if status.exists() else "真实 OS 鼠标验证未执行。"
+    real_text = (status.read_text(encoding="utf-8") if status.exists() else "真实 OS 鼠标验证未执行。").replace(".png", ".webp")
     write("07_真实输入验证/R1211_real_input_status.md", real_text)
 
     # 08 issues
@@ -476,7 +480,7 @@ def main():
         write("README.md", build_readme(storage))
         n, b = package_stats()
         storage = (f"本包新增文件 {n} 个、{b/1048576:.2f} MiB（{b} 字节）；未替换或退役任何历史评审包（R12.1 历史包保留未动）；"
-                   f"净新增 {b/1048576:.2f} MiB；R12.1.1 任务目录总容量 {b/1048576:.2f} MiB；D 盘剩余约 78 GiB、G 盘交付前剩余约 6.1 GiB。"
+                   f"净新增 {b/1048576:.2f} MiB；R12.1.1 任务目录总容量 {b/1048576:.2f} MiB；D 盘剩余约 78 GiB、G 盘交付前剩余约 5.9 GiB。"
                    f"完整构建、Library、Logs、运行 profile、逐帧原始 jpg 与 _r1171 原始输出留本地 `D:\\others\\TapTapGameJam\\11days_r117\\`。")
         n2, b2 = package_stats()
         if (n2, b2) == (n, b):
