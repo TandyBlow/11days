@@ -1,0 +1,6 @@
+﻿key,r73_idx,issue,detail,action
+base_r53_warp04,,missing_r73_key,no R73 overlays; falls back to R72 layer,new hand-painted R73 state overlays needed
+base_ta_resident_03,,missing_r73_key,no R73 overlays; falls back to R72 layer,new hand-painted R73 state overlays needed
+base_ta_resident_04,,missing_r73_key,no R73 overlays; falls back to R72 layer,new hand-painted R73 state overlays needed
+r59_white_stone_cottage,2,open_overlay_misaligned_vs_new_door_mask,door_inside=1 open_cover=2.67,redraw R73 state overlays to current normal art / real door coords
+base_r54_green_house,18,open_overlay_misaligned_vs_new_door_mask,door_inside=1 open_cover=0.0,redraw R73 state overlays to current normal art / real door coords

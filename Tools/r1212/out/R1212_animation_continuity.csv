@@ -1,0 +1,10 @@
+﻿sequence,group,manifest_frames,files_present,unique_files,duplicate_frames,duration_sum,duration_seconds,ppu,pivot,size_ok,timeline_monotonic,frame_count_ok,all_decode_ok,sha_match_all,min_margin_alpha128,min_dust_area,solid_area_min,solid_area_max,solid_cx_range_cells,solid_cy_range_cells,max_consecutive_centroid_jump_cells,max_jump_at_frame,bbox_expansion_vs_first_cells,solid_cy_rebound_cells,first_vs_static_mean_abs,first_vs_static_px_gt8,first_vs_static_bbox_centroid_delta_cells,last_vs_static_mean_abs,last_vs_static_px_gt8,last_vs_static_bbox_centroid_delta_cells,flags
+r60_clock_shop_SE,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,28,61340,60346,123647,0.233,2.238,0.223,16,0.026,0.041,0.0,0,0.0,0.0,0,0.0,
+r60_clock_shop_SW,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,28,56358,55441,122354,0.383,2.372,0.311,29,0.026,0.157,0.0,0,0.0,0.0,0,0.0,
+r60_tailor_SE,preserved,33,33,33,0,2.9,2.9,443.219,"[0.497577, 0.102428]",1,1,1,1,1,63,73694,72992,155916,0.184,2.984,0.36,15,0.105,0.033,57.719,173326,3.558,28.452,90964,2.139,
+r60_tailor_SW,preserved,33,33,33,0,2.9,2.9,443.219,"[0.502247, 0.102428]",1,1,1,1,1,63,73694,72992,155916,0.184,2.984,0.36,15,0.105,0.033,57.719,173326,3.558,28.452,90964,2.139,
+r53_courtyard_house_SE,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,13,125430,123585,202915,0.672,1.839,0.31,29,0.026,0.172,0.0,0,0.0,0.0,0,0.0,
+r53_courtyard_house_SW,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,13,125430,123585,203052,0.655,1.814,0.31,29,0.026,0.172,0.0,0,0.0,0.0,0,0.0,
+r53_courtyard_house_SE_B,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,13,125430,123585,203012,0.439,1.826,0.309,29,0.026,0.179,0.0,0,0.0,0.0,0,0.0,
+r53_courtyard_house_SW_B,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,13,125430,123585,202925,0.511,1.815,0.309,29,0.026,0.173,0.0,0,0.0,0.0,0,0.0,
+pottery_shop_SE,r1212_new,33,33,29,4,2.9,2.9,270,"[0.5, 0.041666666666666664]",1,1,1,1,1,28,57828,56723,69144,0.093,0.293,0.084,29,0.393,0.059,,,,0.0,0,0.0,first_frame_damage_source_rejected
