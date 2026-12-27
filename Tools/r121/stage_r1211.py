@@ -471,34 +471,37 @@ def main():
 {storage_text}
 
 ## 已知问题
-见 `08_遗留问题/R1211_遗留问题.md`：道路拓扑改动预览仍需≈40 ms 全量重算；真实 OS 鼠标状态见 `07_真实输入验证/`；美术 1 张证据不足需人工复核；历史 87/242/303 档性能与 R12.1 原视频未重测/重录。
+见 `08_遗留问题/R1211_遗留问题.md`：道路拓扑改动预览仍需全量重算（最终复跑≈131 ms）；真实 OS 鼠标状态见 `07_真实输入验证/`；美术 1 张证据不足需人工复核；历史 87/242/303 档性能与 R12.1 原视频未重测/重录。
 """
 
     storage = "统计中"
-    for _ in range(4):
+    def all_stats():
+        fs = [q for q in DELIVER.rglob("*") if q.is_file()]
+        return len(fs), sum(q.stat().st_size for q in fs)
+    def write_manifest():
+        files = sorted(q for q in DELIVER.rglob("*") if q.is_file() and q.name != "MANIFEST.json")
+        m = {"package": PKG_NAME, "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+             "branch": "experiment/r12-town-gameplay", "base": BASE, "head": head,
+             "exe_sha256": exe_sha, "files": [], "total_bytes": 0}
+        for q in files:
+            m["files"].append({"path": q.relative_to(DELIVER).as_posix(), "bytes": q.stat().st_size, "sha256": sha(q)})
+            m["total_bytes"] += q.stat().st_size
+        write("MANIFEST.json", json.dumps(m, ensure_ascii=False, indent=1))
+    for _ in range(8):
         write("00_原题48问对照/R1211_48问逐项对照.md", build_mapping(storage))
         write("README.md", build_readme(storage))
-        n, b = package_stats()
-        storage = (f"本包新增文件 {n} 个、{b/1048576:.2f} MiB（{b} 字节）；未替换或退役任何历史评审包（R12.1 历史包保留未动）；"
-                   f"净新增 {b/1048576:.2f} MiB；R12.1.1 任务目录总容量 {b/1048576:.2f} MiB；D 盘剩余约 78 GiB、G 盘交付前剩余约 5.9 GiB。"
-                   f"完整构建、Library、Logs、运行 profile、逐帧原始 jpg 与 _r1171 原始输出留本地 `D:\\others\\TapTapGameJam\\11days_r117\\`。")
-        n2, b2 = package_stats()
-        if (n2, b2) == (n, b):
+        write_manifest()
+        n, b = all_stats()
+        ns = (f"本包新增文件 {n} 个（含 README 与 MANIFEST）、{b/1048576:.2f} MiB（{b} 字节）；未替换或退役任何历史评审包（R12.1 历史包保留未动）；"
+              f"净新增 {b/1048576:.2f} MiB；R12.1.1 任务目录总容量 {b/1048576:.2f} MiB；D 盘剩余约 78 GiB、G 盘交付前剩余约 5.9 GiB。"
+              f"完整构建、Library、Logs、运行 profile、逐帧原始 jpg 与 _r1171 原始输出留本地 `D:\others\TapTapGameJam	days_r117\`。")
+        if ns == storage:
             break
-    # write final after last storage update
+        storage = ns
     write("00_原题48问对照/R1211_48问逐项对照.md", build_mapping(storage))
     write("README.md", build_readme(storage))
-    # manifest
-    files = sorted(p for p in DELIVER.rglob("*") if p.is_file() and p.name != "MANIFEST.json")
-    man_out = {"package": PKG_NAME, "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-               "branch": "experiment/r12-town-gameplay", "base": BASE, "head": head,
-               "exe_sha256": exe_sha, "files": [], "total_bytes": 0}
-    for p in files:
-        man_out["files"].append({"path": p.relative_to(DELIVER).as_posix(), "bytes": p.stat().st_size, "sha256": sha(p)})
-        man_out["total_bytes"] += p.stat().st_size
-    write("MANIFEST.json", json.dumps(man_out, ensure_ascii=False, indent=1))
-    total_files = len(list(DELIVER.rglob("*")))
-    total_bytes = sum(p.stat().st_size for p in DELIVER.rglob("*") if p.is_file())
+    write_manifest()
+    total_files, total_bytes = all_stats()
     print(json.dumps({"package": PKG_NAME, "files": total_files, "bytes": total_bytes, "mib": round(total_bytes / 1048576, 2),
                       "head": head, "exe_sha": exe_sha, "launchers": [launchers_ok, launchers_total], "full9": full9}, ensure_ascii=False))
 
