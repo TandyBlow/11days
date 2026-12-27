@@ -1,0 +1,5264 @@
+{
+ "schema": "day10-snapshot-1",
+ "id": "test_r1212_inspect",
+ "title": "R12.1.2 建筑破坏检查",
+ "note": "检查入口专用夹具：按运行时正式目录生成，仅用于 -r1212inspect。",
+ "source": "inspect_catalog",
+ "seed": 20261227,
+ "width": 100,
+ "height": 130,
+ "grid": {
+  "cellSize": 0.2,
+  "originX": -4.1,
+  "originY": -12.422,
+  "rotationDeg": 45.0,
+  "scaleY": 0.5,
+  "plate": {
+   "x0": -10.77,
+   "x1": 16.61,
+   "y0": -11.16,
+   "y1": 12.54
+  }
+ },
+ "terrain": {
+  "rle": [
+   [
+    1,
+    11
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    83
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    82
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    81
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    79
+   ],
+   [
+    3,
+    7
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    78
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    77
+   ],
+   [
+    0,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    76
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    2,
+    72
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    3,
+    8
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    2,
+    67
+   ],
+   [
+    0,
+    6
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    2,
+    65
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    2,
+    63
+   ],
+   [
+    0,
+    7
+   ],
+   [
+    3,
+    12
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    58
+   ],
+   [
+    0,
+    8
+   ],
+   [
+    3,
+    10
+   ],
+   [
+    0,
+    14
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    50
+   ],
+   [
+    0,
+    10
+   ],
+   [
+    3,
+    8
+   ],
+   [
+    0,
+    16
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    16
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    0,
+    36
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    15
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    40
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    38
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    37
+   ],
+   [
+    0,
+    47
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    14
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    29
+   ],
+   [
+    0,
+    49
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    2,
+    28
+   ],
+   [
+    0,
+    50
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    2,
+    27
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    25
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    3,
+    7
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    24
+   ],
+   [
+    0,
+    52
+   ],
+   [
+    3,
+    7
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    23
+   ],
+   [
+    0,
+    53
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    22
+   ],
+   [
+    0,
+    55
+   ],
+   [
+    3,
+    14
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    21
+   ],
+   [
+    0,
+    57
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    21
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    21
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    19
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    18
+   ],
+   [
+    0,
+    76
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    17
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    16
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    16
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    17
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    16
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    8
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    2,
+    14
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    9
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    2,
+    13
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    11
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    2,
+    12
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    15
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    0,
+    68
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    70
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    3,
+    15
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    0,
+    71
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    3,
+    16
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    6
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    22
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    0,
+    72
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    22
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    0,
+    73
+   ],
+   [
+    3,
+    23
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    23
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    22
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    0,
+    74
+   ],
+   [
+    3,
+    22
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    0,
+    75
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    0,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    0,
+    69
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    3,
+    6
+   ],
+   [
+    0,
+    67
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    13
+   ],
+   [
+    0,
+    65
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    27
+   ],
+   [
+    0,
+    51
+   ],
+   [
+    3,
+    52
+   ],
+   [
+    0,
+    48
+   ],
+   [
+    3,
+    55
+   ],
+   [
+    0,
+    45
+   ],
+   [
+    3,
+    57
+   ],
+   [
+    0,
+    43
+   ],
+   [
+    3,
+    58
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    3,
+    59
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    3,
+    59
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    3,
+    59
+   ],
+   [
+    0,
+    42
+   ],
+   [
+    3,
+    60
+   ],
+   [
+    0,
+    41
+   ],
+   [
+    3,
+    61
+   ],
+   [
+    0,
+    39
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    44
+   ],
+   [
+    0,
+    38
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    43
+   ],
+   [
+    0,
+    35
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    47
+   ],
+   [
+    0,
+    31
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    48
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    0,
+    20
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    56
+   ],
+   [
+    0,
+    18
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    58
+   ],
+   [
+    0,
+    15
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    61
+   ],
+   [
+    0,
+    12
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    63
+   ],
+   [
+    0,
+    9
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    67
+   ],
+   [
+    0,
+    5
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    89
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    88
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    87
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    87
+   ],
+   [
+    2,
+    8
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    88
+   ],
+   [
+    2,
+    9
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    85
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    83
+   ],
+   [
+    2,
+    11
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    83
+   ],
+   [
+    2,
+    12
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    80
+   ],
+   [
+    2,
+    13
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    79
+   ],
+   [
+    2,
+    16
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    76
+   ],
+   [
+    2,
+    17
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    75
+   ],
+   [
+    2,
+    20
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    73
+   ],
+   [
+    2,
+    21
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    72
+   ],
+   [
+    2,
+    24
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    3,
+    70
+   ],
+   [
+    2,
+    25
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    68
+   ],
+   [
+    2,
+    27
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    66
+   ],
+   [
+    2,
+    28
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    65
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    65
+   ],
+   [
+    2,
+    32
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    64
+   ],
+   [
+    2,
+    33
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    20
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    3,
+    40
+   ],
+   [
+    2,
+    34
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    38
+   ],
+   [
+    2,
+    34
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    12
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    25
+   ],
+   [
+    2,
+    35
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    1,
+    21
+   ],
+   [
+    3,
+    22
+   ],
+   [
+    2,
+    36
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    1,
+    23
+   ],
+   [
+    3,
+    21
+   ],
+   [
+    2,
+    37
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    3,
+    19
+   ],
+   [
+    2,
+    38
+   ],
+   [
+    1,
+    13
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    2,
+    10
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    18
+   ],
+   [
+    2,
+    39
+   ],
+   [
+    1,
+    18
+   ],
+   [
+    2,
+    21
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    3,
+    17
+   ],
+   [
+    2,
+    41
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    9
+   ],
+   [
+    2,
+    23
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    13
+   ],
+   [
+    2,
+    42
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    5
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    2,
+    28
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    3,
+    12
+   ],
+   [
+    2,
+    51
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    30
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    9
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    83
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    1,
+    4
+   ]
+  ]
+ },
+ "fountain": {
+  "id": "fountain",
+  "x": 92,
+  "y": 122,
+  "w": 4,
+  "h": 4
+ },
+ "plazaKeepOut": {
+  "cells": []
+ },
+ "hasHeartOfSea": false,
+ "populationTotal": 640,
+ "playthrough": 1,
+ "buildings": [
+  {
+   "id": "insp_000_harbor_hut_0_0",
+   "uid": 1,
+   "kind": "residence",
+   "defId": "harbor_hut",
+   "baseId": "harbor_hut",
+   "styleId": "harbor_hut",
+   "name": "海港小屋",
+   "x": 2,
+   "y": 10,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_001_harbor_hut_1_0",
+   "uid": 2,
+   "kind": "residence",
+   "defId": "harbor_hut",
+   "baseId": "harbor_hut",
+   "styleId": "harbor_hut",
+   "name": "海港小屋",
+   "x": 10,
+   "y": 10,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_002_harbor_hut_0_1",
+   "uid": 3,
+   "kind": "residence",
+   "defId": "harbor_hut",
+   "baseId": "harbor_hut",
+   "styleId": "harbor_hut",
+   "name": "海港小屋",
+   "x": 18,
+   "y": 10,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_003_harbor_hut_1_1",
+   "uid": 4,
+   "kind": "residence",
+   "defId": "harbor_hut",
+   "baseId": "harbor_hut",
+   "styleId": "harbor_hut",
+   "name": "海港小屋",
+   "x": 26,
+   "y": 10,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_004_garden_cabin_0_0",
+   "uid": 5,
+   "kind": "residence",
+   "defId": "garden_cabin",
+   "baseId": "garden_cabin",
+   "styleId": "garden_cabin",
+   "name": "花园木屋",
+   "x": 34,
+   "y": 10,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_005_garden_cabin_1_0",
+   "uid": 6,
+   "kind": "residence",
+   "defId": "garden_cabin",
+   "baseId": "garden_cabin",
+   "styleId": "garden_cabin",
+   "name": "花园木屋",
+   "x": 42,
+   "y": 10,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_006_garden_cabin_0_1",
+   "uid": 7,
+   "kind": "residence",
+   "defId": "garden_cabin",
+   "baseId": "garden_cabin",
+   "styleId": "garden_cabin",
+   "name": "花园木屋",
+   "x": 50,
+   "y": 10,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_007_garden_cabin_1_1",
+   "uid": 8,
+   "kind": "residence",
+   "defId": "garden_cabin",
+   "baseId": "garden_cabin",
+   "styleId": "garden_cabin",
+   "name": "花园木屋",
+   "x": 58,
+   "y": 10,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_008_stone_house_0_0",
+   "uid": 9,
+   "kind": "residence",
+   "defId": "stone_house",
+   "baseId": "stone_house",
+   "styleId": "stone_house",
+   "name": "石屋",
+   "x": 66,
+   "y": 10,
+   "w": 4,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_009_stone_house_1_0",
+   "uid": 10,
+   "kind": "residence",
+   "defId": "stone_house",
+   "baseId": "stone_house",
+   "styleId": "stone_house",
+   "name": "石屋",
+   "x": 74,
+   "y": 10,
+   "w": 4,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_010_stone_house_0_1",
+   "uid": 11,
+   "kind": "residence",
+   "defId": "stone_house",
+   "baseId": "stone_house",
+   "styleId": "stone_house",
+   "name": "石屋",
+   "x": 82,
+   "y": 10,
+   "w": 4,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_011_stone_house_1_1",
+   "uid": 12,
+   "kind": "residence",
+   "defId": "stone_house",
+   "baseId": "stone_house",
+   "styleId": "stone_house",
+   "name": "石屋",
+   "x": 90,
+   "y": 10,
+   "w": 4,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_012_stilt_house_0_0",
+   "uid": 13,
+   "kind": "residence",
+   "defId": "stilt_house",
+   "baseId": "stilt_house",
+   "styleId": "stilt_house",
+   "name": "高脚屋",
+   "x": 2,
+   "y": 17,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_013_stilt_house_1_0",
+   "uid": 14,
+   "kind": "residence",
+   "defId": "stilt_house",
+   "baseId": "stilt_house",
+   "styleId": "stilt_house",
+   "name": "高脚屋",
+   "x": 10,
+   "y": 17,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_014_stilt_house_0_1",
+   "uid": 15,
+   "kind": "residence",
+   "defId": "stilt_house",
+   "baseId": "stilt_house",
+   "styleId": "stilt_house",
+   "name": "高脚屋",
+   "x": 18,
+   "y": 17,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_015_stilt_house_1_1",
+   "uid": 16,
+   "kind": "residence",
+   "defId": "stilt_house",
+   "baseId": "stilt_house",
+   "styleId": "stilt_house",
+   "name": "高脚屋",
+   "x": 26,
+   "y": 17,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_016_courtyard_house_0_0",
+   "uid": 17,
+   "kind": "residence",
+   "defId": "courtyard_house",
+   "baseId": "courtyard_house",
+   "styleId": "courtyard_house",
+   "name": "庭院小屋",
+   "x": 34,
+   "y": 17,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_017_courtyard_house_1_0",
+   "uid": 18,
+   "kind": "residence",
+   "defId": "courtyard_house",
+   "baseId": "courtyard_house",
+   "styleId": "courtyard_house",
+   "name": "庭院小屋",
+   "x": 42,
+   "y": 17,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_018_courtyard_house_0_1",
+   "uid": 19,
+   "kind": "residence",
+   "defId": "courtyard_house",
+   "baseId": "courtyard_house",
+   "styleId": "courtyard_house",
+   "name": "庭院小屋",
+   "x": 50,
+   "y": 17,
+   "w": 8,
+   "h": 8,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_019_courtyard_house_1_1",
+   "uid": 20,
+   "kind": "residence",
+   "defId": "courtyard_house",
+   "baseId": "courtyard_house",
+   "styleId": "courtyard_house",
+   "name": "庭院小屋",
+   "x": 58,
+   "y": 17,
+   "w": 8,
+   "h": 8,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_020_row_house_0_0",
+   "uid": 21,
+   "kind": "residence",
+   "defId": "row_house",
+   "baseId": "row_house",
+   "styleId": "row_house",
+   "name": "联排住宅",
+   "x": 66,
+   "y": 17,
+   "w": 8,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_021_row_house_1_0",
+   "uid": 22,
+   "kind": "residence",
+   "defId": "row_house",
+   "baseId": "row_house",
+   "styleId": "row_house",
+   "name": "联排住宅",
+   "x": 74,
+   "y": 17,
+   "w": 8,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_022_row_house_0_1",
+   "uid": 23,
+   "kind": "residence",
+   "defId": "row_house",
+   "baseId": "row_house",
+   "styleId": "row_house",
+   "name": "联排住宅",
+   "x": 82,
+   "y": 17,
+   "w": 8,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_023_row_house_1_1",
+   "uid": 24,
+   "kind": "residence",
+   "defId": "row_house",
+   "baseId": "row_house",
+   "styleId": "row_house",
+   "name": "联排住宅",
+   "x": 90,
+   "y": 17,
+   "w": 8,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_024_villa_0_0",
+   "uid": 25,
+   "kind": "residence",
+   "defId": "villa",
+   "baseId": "villa",
+   "styleId": "villa",
+   "name": "别墅",
+   "x": 2,
+   "y": 24,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_025_villa_1_0",
+   "uid": 26,
+   "kind": "residence",
+   "defId": "villa",
+   "baseId": "villa",
+   "styleId": "villa",
+   "name": "别墅",
+   "x": 10,
+   "y": 24,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_026_villa_0_1",
+   "uid": 27,
+   "kind": "residence",
+   "defId": "villa",
+   "baseId": "villa",
+   "styleId": "villa",
+   "name": "别墅",
+   "x": 18,
+   "y": 24,
+   "w": 8,
+   "h": 8,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_027_villa_1_1",
+   "uid": 28,
+   "kind": "residence",
+   "defId": "villa",
+   "baseId": "villa",
+   "styleId": "villa",
+   "name": "别墅",
+   "x": 26,
+   "y": 24,
+   "w": 8,
+   "h": 8,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_028_apartment_0_0",
+   "uid": 29,
+   "kind": "residence",
+   "defId": "apartment",
+   "baseId": "apartment",
+   "styleId": "apartment",
+   "name": "公寓",
+   "x": 34,
+   "y": 24,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_029_apartment_1_0",
+   "uid": 30,
+   "kind": "residence",
+   "defId": "apartment",
+   "baseId": "apartment",
+   "styleId": "apartment",
+   "name": "公寓",
+   "x": 42,
+   "y": 24,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_030_apartment_0_1",
+   "uid": 31,
+   "kind": "residence",
+   "defId": "apartment",
+   "baseId": "apartment",
+   "styleId": "apartment",
+   "name": "公寓",
+   "x": 50,
+   "y": 24,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_031_apartment_1_1",
+   "uid": 32,
+   "kind": "residence",
+   "defId": "apartment",
+   "baseId": "apartment",
+   "styleId": "apartment",
+   "name": "公寓",
+   "x": 58,
+   "y": 24,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_032_stall_0_0",
+   "uid": 33,
+   "kind": "shop",
+   "defId": "stall",
+   "baseId": "stall",
+   "styleId": "stall",
+   "name": "摊位",
+   "x": 66,
+   "y": 24,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_033_stall_1_0",
+   "uid": 34,
+   "kind": "shop",
+   "defId": "stall",
+   "baseId": "stall",
+   "styleId": "stall",
+   "name": "摊位",
+   "x": 74,
+   "y": 24,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_034_stall_0_1",
+   "uid": 35,
+   "kind": "shop",
+   "defId": "stall",
+   "baseId": "stall",
+   "styleId": "stall",
+   "name": "摊位",
+   "x": 82,
+   "y": 24,
+   "w": 2,
+   "h": 2,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_035_stall_1_1",
+   "uid": 36,
+   "kind": "shop",
+   "defId": "stall",
+   "baseId": "stall",
+   "styleId": "stall",
+   "name": "摊位",
+   "x": 90,
+   "y": 24,
+   "w": 2,
+   "h": 2,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_036_bakery_0_0",
+   "uid": 37,
+   "kind": "shop",
+   "defId": "bakery",
+   "baseId": "bakery",
+   "styleId": "bakery",
+   "name": "面包店",
+   "x": 2,
+   "y": 31,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_037_bakery_1_0",
+   "uid": 38,
+   "kind": "shop",
+   "defId": "bakery",
+   "baseId": "bakery",
+   "styleId": "bakery",
+   "name": "面包店",
+   "x": 10,
+   "y": 31,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_038_bakery_0_1",
+   "uid": 39,
+   "kind": "shop",
+   "defId": "bakery",
+   "baseId": "bakery",
+   "styleId": "bakery",
+   "name": "面包店",
+   "x": 18,
+   "y": 31,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_039_bakery_1_1",
+   "uid": 40,
+   "kind": "shop",
+   "defId": "bakery",
+   "baseId": "bakery",
+   "styleId": "bakery",
+   "name": "面包店",
+   "x": 26,
+   "y": 31,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_040_grocery_0_0",
+   "uid": 41,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 34,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_041_grocery_1_0",
+   "uid": 42,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 42,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_042_grocery_0_1",
+   "uid": 43,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 50,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_043_grocery_1_1",
+   "uid": 44,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 58,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_044_grocery_0_2",
+   "uid": 45,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 66,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_045_grocery_1_2",
+   "uid": 46,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 74,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_046_grocery_0_3",
+   "uid": 47,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 82,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_047_grocery_1_3",
+   "uid": 48,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 90,
+   "y": 31,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_048_grocery_0_4",
+   "uid": 49,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 2,
+   "y": 38,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_049_grocery_1_4",
+   "uid": 50,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 10,
+   "y": 38,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_050_grocery_0_5",
+   "uid": 51,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 18,
+   "y": 38,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_051_grocery_1_5",
+   "uid": 52,
+   "kind": "shop",
+   "defId": "grocery",
+   "baseId": "grocery",
+   "styleId": "grocery",
+   "name": "杂货铺",
+   "x": 26,
+   "y": 38,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_052_fish_shop_0_0",
+   "uid": 53,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 34,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_053_fish_shop_1_0",
+   "uid": 54,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 42,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_054_fish_shop_0_1",
+   "uid": 55,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 50,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_055_fish_shop_1_1",
+   "uid": 56,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 58,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_056_fish_shop_0_2",
+   "uid": 57,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 66,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_057_fish_shop_1_2",
+   "uid": 58,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 74,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_058_fish_shop_0_3",
+   "uid": 59,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 82,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_059_fish_shop_1_3",
+   "uid": 60,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 90,
+   "y": 38,
+   "w": 4,
+   "h": 6,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_060_fish_shop_0_4",
+   "uid": 61,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 2,
+   "y": 45,
+   "w": 4,
+   "h": 6,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_061_fish_shop_1_4",
+   "uid": 62,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 10,
+   "y": 45,
+   "w": 4,
+   "h": 6,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_062_fish_shop_0_5",
+   "uid": 63,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 18,
+   "y": 45,
+   "w": 4,
+   "h": 6,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_063_fish_shop_1_5",
+   "uid": 64,
+   "kind": "shop",
+   "defId": "fish_shop",
+   "baseId": "fish_shop",
+   "styleId": "fish_shop",
+   "name": "鱼店",
+   "x": 26,
+   "y": 45,
+   "w": 4,
+   "h": 6,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_064_flower_shop_0_0",
+   "uid": 65,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 34,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_065_flower_shop_1_0",
+   "uid": 66,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 42,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_066_flower_shop_0_1",
+   "uid": 67,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 50,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_067_flower_shop_1_1",
+   "uid": 68,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 58,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_068_flower_shop_0_2",
+   "uid": 69,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 66,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_069_flower_shop_1_2",
+   "uid": 70,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 74,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_070_flower_shop_0_3",
+   "uid": 71,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 82,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_071_flower_shop_1_3",
+   "uid": 72,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 90,
+   "y": 45,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_072_flower_shop_0_4",
+   "uid": 73,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 2,
+   "y": 52,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_073_flower_shop_1_4",
+   "uid": 74,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 10,
+   "y": 52,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_074_flower_shop_0_5",
+   "uid": 75,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 18,
+   "y": 52,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_075_flower_shop_1_5",
+   "uid": 76,
+   "kind": "shop",
+   "defId": "flower_shop",
+   "baseId": "flower_shop",
+   "styleId": "flower_shop",
+   "name": "花店",
+   "x": 26,
+   "y": 52,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_076_cafe_0_0",
+   "uid": 77,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 34,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_077_cafe_1_0",
+   "uid": 78,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 42,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_078_cafe_0_1",
+   "uid": 79,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 50,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_079_cafe_1_1",
+   "uid": 80,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 58,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_080_cafe_0_2",
+   "uid": 81,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 66,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_081_cafe_1_2",
+   "uid": 82,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 74,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_082_cafe_0_3",
+   "uid": 83,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 82,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_083_cafe_1_3",
+   "uid": 84,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 90,
+   "y": 52,
+   "w": 6,
+   "h": 6,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_084_cafe_0_4",
+   "uid": 85,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 2,
+   "y": 59,
+   "w": 6,
+   "h": 6,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_085_cafe_1_4",
+   "uid": 86,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 10,
+   "y": 59,
+   "w": 6,
+   "h": 6,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_086_cafe_0_5",
+   "uid": 87,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 18,
+   "y": 59,
+   "w": 6,
+   "h": 6,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_087_cafe_1_5",
+   "uid": 88,
+   "kind": "shop",
+   "defId": "cafe",
+   "baseId": "cafe",
+   "styleId": "cafe",
+   "name": "咖啡馆",
+   "x": 26,
+   "y": 59,
+   "w": 6,
+   "h": 6,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_088_pottery_shop_0_0",
+   "uid": 89,
+   "kind": "shop",
+   "defId": "pottery_shop",
+   "baseId": "pottery_shop",
+   "styleId": "pottery_shop",
+   "name": "陶器店",
+   "x": 34,
+   "y": 59,
+   "w": 6,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_089_pottery_shop_1_0",
+   "uid": 90,
+   "kind": "shop",
+   "defId": "pottery_shop",
+   "baseId": "pottery_shop",
+   "styleId": "pottery_shop",
+   "name": "陶器店",
+   "x": 42,
+   "y": 59,
+   "w": 6,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_090_pottery_shop_0_1",
+   "uid": 91,
+   "kind": "shop",
+   "defId": "pottery_shop",
+   "baseId": "pottery_shop",
+   "styleId": "pottery_shop",
+   "name": "陶器店",
+   "x": 50,
+   "y": 59,
+   "w": 6,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_091_pottery_shop_1_1",
+   "uid": 92,
+   "kind": "shop",
+   "defId": "pottery_shop",
+   "baseId": "pottery_shop",
+   "styleId": "pottery_shop",
+   "name": "陶器店",
+   "x": 58,
+   "y": 59,
+   "w": 6,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_092_coastal_restaurant_0_0",
+   "uid": 93,
+   "kind": "shop",
+   "defId": "coastal_restaurant",
+   "baseId": "coastal_restaurant",
+   "styleId": "coastal_restaurant",
+   "name": "海滨餐厅",
+   "x": 66,
+   "y": 59,
+   "w": 8,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_093_coastal_restaurant_1_0",
+   "uid": 94,
+   "kind": "shop",
+   "defId": "coastal_restaurant",
+   "baseId": "coastal_restaurant",
+   "styleId": "coastal_restaurant",
+   "name": "海滨餐厅",
+   "x": 74,
+   "y": 59,
+   "w": 8,
+   "h": 6,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_094_coastal_restaurant_0_1",
+   "uid": 95,
+   "kind": "shop",
+   "defId": "coastal_restaurant",
+   "baseId": "coastal_restaurant",
+   "styleId": "coastal_restaurant",
+   "name": "海滨餐厅",
+   "x": 82,
+   "y": 59,
+   "w": 8,
+   "h": 6,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_095_coastal_restaurant_1_1",
+   "uid": 96,
+   "kind": "shop",
+   "defId": "coastal_restaurant",
+   "baseId": "coastal_restaurant",
+   "styleId": "coastal_restaurant",
+   "name": "海滨餐厅",
+   "x": 90,
+   "y": 59,
+   "w": 8,
+   "h": 6,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_096_r59_fisher_cottage_0_0",
+   "uid": 97,
+   "kind": "residence",
+   "defId": "r59_fisher_cottage",
+   "baseId": "harbor_hut",
+   "styleId": "r59_fisher_cottage",
+   "name": "渔夫小屋",
+   "x": 2,
+   "y": 66,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_097_r59_shell_cottage_0_0",
+   "uid": 98,
+   "kind": "residence",
+   "defId": "r59_shell_cottage",
+   "baseId": "harbor_hut",
+   "styleId": "r59_shell_cottage",
+   "name": "贝壳小屋",
+   "x": 10,
+   "y": 66,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_098_r59_flower_vine_cabin_0_0",
+   "uid": 99,
+   "kind": "residence",
+   "defId": "r59_flower_vine_cabin",
+   "baseId": "garden_cabin",
+   "styleId": "r59_flower_vine_cabin",
+   "name": "花藤木屋",
+   "x": 18,
+   "y": 66,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_099_r59_hydrangea_house_0_0",
+   "uid": 100,
+   "kind": "residence",
+   "defId": "r59_hydrangea_house",
+   "baseId": "garden_cabin",
+   "styleId": "r59_hydrangea_house",
+   "name": "绣球花宅",
+   "x": 26,
+   "y": 66,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_100_r59_color_terrace_0_0",
+   "uid": 101,
+   "kind": "residence",
+   "defId": "r59_color_terrace",
+   "baseId": "garden_cabin",
+   "styleId": "r59_color_terrace",
+   "name": "彩色联排屋",
+   "x": 34,
+   "y": 66,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_101_r59_white_stone_cottage_0_0",
+   "uid": 102,
+   "kind": "residence",
+   "defId": "r59_white_stone_cottage",
+   "baseId": "stone_house",
+   "styleId": "r59_white_stone_cottage",
+   "name": "白石小屋",
+   "x": 42,
+   "y": 66,
+   "w": 4,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_102_r59_duplex_house_0_0",
+   "uid": 103,
+   "kind": "residence",
+   "defId": "r59_duplex_house",
+   "baseId": "courtyard_house",
+   "styleId": "r59_duplex_house",
+   "name": "双拼住宅",
+   "x": 50,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_103_r59_lemon_courtyard_0_0",
+   "uid": 104,
+   "kind": "residence",
+   "defId": "r59_lemon_courtyard",
+   "baseId": "courtyard_house",
+   "styleId": "r59_lemon_courtyard",
+   "name": "柠檬庭院",
+   "x": 58,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_104_r59_grape_courtyard_0_0",
+   "uid": 105,
+   "kind": "residence",
+   "defId": "r59_grape_courtyard",
+   "baseId": "courtyard_house",
+   "styleId": "r59_grape_courtyard",
+   "name": "葡萄藤小院",
+   "x": 66,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_105_r59_sunflower_farmhouse_0_0",
+   "uid": 106,
+   "kind": "residence",
+   "defId": "r59_sunflower_farmhouse",
+   "baseId": "courtyard_house",
+   "styleId": "r59_sunflower_farmhouse",
+   "name": "向日葵农舍",
+   "x": 74,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_106_r59_wisteria_villa_0_0",
+   "uid": 107,
+   "kind": "residence",
+   "defId": "r59_wisteria_villa",
+   "baseId": "villa",
+   "styleId": "r59_wisteria_villa",
+   "name": "紫藤别墅",
+   "x": 82,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_107_r59_knight_manor_0_0",
+   "uid": 108,
+   "kind": "residence",
+   "defId": "r59_knight_manor",
+   "baseId": "villa",
+   "styleId": "r59_knight_manor",
+   "name": "骑士宅邸",
+   "x": 90,
+   "y": 66,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_108_r59_rose_manor_0_0",
+   "uid": 109,
+   "kind": "residence",
+   "defId": "r59_rose_manor",
+   "baseId": "villa",
+   "styleId": "r59_rose_manor",
+   "name": "玫瑰庄园",
+   "x": 2,
+   "y": 73,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_109_r59_seaview_mansion_0_0",
+   "uid": 110,
+   "kind": "residence",
+   "defId": "r59_seaview_mansion",
+   "baseId": "villa",
+   "styleId": "r59_seaview_mansion",
+   "name": "海景洋房",
+   "x": 10,
+   "y": 73,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_110_r59_corner_apartment_0_0",
+   "uid": 111,
+   "kind": "residence",
+   "defId": "r59_corner_apartment",
+   "baseId": "apartment",
+   "styleId": "r59_corner_apartment",
+   "name": "转角公寓",
+   "x": 18,
+   "y": 73,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_111_r59_sea_breeze_apartment_0_0",
+   "uid": 112,
+   "kind": "residence",
+   "defId": "r59_sea_breeze_apartment",
+   "baseId": "apartment",
+   "styleId": "r59_sea_breeze_apartment",
+   "name": "海风公寓",
+   "x": 26,
+   "y": 73,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_112_r60_fish_stall_0_0",
+   "uid": 113,
+   "kind": "shop",
+   "defId": "r60_fish_stall",
+   "baseId": "stall",
+   "styleId": "r60_fish_stall",
+   "name": "烤鱼摊",
+   "x": 34,
+   "y": 73,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_113_r60_flower_cart_0_0",
+   "uid": 114,
+   "kind": "shop",
+   "defId": "r60_flower_cart",
+   "baseId": "stall",
+   "styleId": "r60_flower_cart",
+   "name": "鲜花推车",
+   "x": 42,
+   "y": 73,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_114_r60_lemonade_cart_0_0",
+   "uid": 115,
+   "kind": "shop",
+   "defId": "r60_lemonade_cart",
+   "baseId": "stall",
+   "styleId": "r60_lemonade_cart",
+   "name": "柠檬汽水车",
+   "x": 50,
+   "y": 73,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_115_r60_vegetable_stall_0_0",
+   "uid": 116,
+   "kind": "shop",
+   "defId": "r60_vegetable_stall",
+   "baseId": "stall",
+   "styleId": "r60_vegetable_stall",
+   "name": "蔬菜摊",
+   "x": 58,
+   "y": 73,
+   "w": 2,
+   "h": 2,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_116_r60_ice_cream_0_0",
+   "uid": 117,
+   "kind": "shop",
+   "defId": "r60_ice_cream",
+   "baseId": "bakery",
+   "styleId": "r60_ice_cream",
+   "name": "冰淇淋店",
+   "x": 66,
+   "y": 73,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_117_r60_dessert_house_0_0",
+   "uid": 118,
+   "kind": "shop",
+   "defId": "r60_dessert_house",
+   "baseId": "bakery",
+   "styleId": "r60_dessert_house",
+   "name": "甜品屋",
+   "x": 74,
+   "y": 73,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_118_r60_barber_0_0",
+   "uid": 119,
+   "kind": "shop",
+   "defId": "r60_barber",
+   "baseId": "grocery",
+   "styleId": "r60_barber",
+   "name": "理发店",
+   "x": 82,
+   "y": 73,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_119_r60_shell_souvenir_0_0",
+   "uid": 120,
+   "kind": "shop",
+   "defId": "r60_shell_souvenir",
+   "baseId": "grocery",
+   "styleId": "r60_shell_souvenir",
+   "name": "贝壳纪念品店",
+   "x": 90,
+   "y": 73,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_120_r60_tailor_0_0",
+   "uid": 121,
+   "kind": "shop",
+   "defId": "r60_tailor",
+   "baseId": "grocery",
+   "styleId": "r60_tailor",
+   "name": "裁缝铺",
+   "x": 2,
+   "y": 80,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_121_r60_clock_shop_0_0",
+   "uid": 122,
+   "kind": "shop",
+   "defId": "r60_clock_shop",
+   "baseId": "pottery_shop",
+   "styleId": "r60_clock_shop",
+   "name": "钟表店",
+   "x": 10,
+   "y": 80,
+   "w": 6,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_122_r60_instrument_shop_0_0",
+   "uid": 123,
+   "kind": "shop",
+   "defId": "r60_instrument_shop",
+   "baseId": "pottery_shop",
+   "styleId": "r60_instrument_shop",
+   "name": "乐器店",
+   "x": 18,
+   "y": 80,
+   "w": 6,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_123_r60_herbalist_0_0",
+   "uid": 124,
+   "kind": "shop",
+   "defId": "r60_herbalist",
+   "baseId": "cafe",
+   "styleId": "r60_herbalist",
+   "name": "药草店",
+   "x": 26,
+   "y": 80,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_124_r60_pottery_0_0",
+   "uid": 125,
+   "kind": "shop",
+   "defId": "r60_pottery",
+   "baseId": "cafe",
+   "styleId": "r60_pottery",
+   "name": "陶器工坊",
+   "x": 34,
+   "y": 80,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_125_r60_wine_bar_0_0",
+   "uid": 126,
+   "kind": "shop",
+   "defId": "r60_wine_bar",
+   "baseId": "cafe",
+   "styleId": "r60_wine_bar",
+   "name": "葡萄酒馆",
+   "x": 42,
+   "y": 80,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_126_r60_carpenter_0_0",
+   "uid": 127,
+   "kind": "shop",
+   "defId": "r60_carpenter",
+   "baseId": "cafe",
+   "styleId": "r60_carpenter",
+   "name": "木匠工坊",
+   "x": 50,
+   "y": 80,
+   "w": 6,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_127_r60_seafood_restaurant_0_0",
+   "uid": 128,
+   "kind": "shop",
+   "defId": "r60_seafood_restaurant",
+   "baseId": "coastal_restaurant",
+   "styleId": "r60_seafood_restaurant",
+   "name": "海鲜餐厅",
+   "x": 58,
+   "y": 80,
+   "w": 8,
+   "h": 6,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_128_r56_bookstore_0_0",
+   "uid": 129,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 66,
+   "y": 80,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_129_r56_bookstore_1_0",
+   "uid": 130,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 74,
+   "y": 80,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_130_r56_bookstore_0_1",
+   "uid": 131,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 82,
+   "y": 80,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_131_r56_bookstore_1_1",
+   "uid": 132,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 90,
+   "y": 80,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_132_r56_bookstore_0_2",
+   "uid": 133,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 2,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_133_r56_bookstore_1_2",
+   "uid": 134,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 10,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_134_r56_bookstore_0_3",
+   "uid": 135,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 18,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_135_r56_bookstore_1_3",
+   "uid": 136,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 26,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_136_r56_bookstore_0_4",
+   "uid": 137,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 34,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_137_r56_bookstore_1_4",
+   "uid": 138,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 42,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_138_r56_bookstore_0_5",
+   "uid": 139,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 50,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_139_r56_bookstore_1_5",
+   "uid": 140,
+   "kind": "shop",
+   "defId": "r56_bookstore",
+   "baseId": "r56_bookstore",
+   "styleId": "r56_bookstore",
+   "name": "书店",
+   "x": 58,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_140_r56_fruit_shop_0_0",
+   "uid": 141,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 66,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_141_r56_fruit_shop_1_0",
+   "uid": 142,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 74,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 0,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_142_r56_fruit_shop_0_1",
+   "uid": 143,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 82,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_143_r56_fruit_shop_1_1",
+   "uid": 144,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 90,
+   "y": 87,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_144_r56_fruit_shop_0_2",
+   "uid": 145,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 2,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_145_r56_fruit_shop_1_2",
+   "uid": 146,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 10,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 2,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_146_r56_fruit_shop_0_3",
+   "uid": 147,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 18,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_147_r56_fruit_shop_1_3",
+   "uid": 148,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 26,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 3,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_148_r56_fruit_shop_0_4",
+   "uid": 149,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 34,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_149_r56_fruit_shop_1_4",
+   "uid": 150,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 42,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 4,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_150_r56_fruit_shop_0_5",
+   "uid": 151,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 50,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_151_r56_fruit_shop_1_5",
+   "uid": 152,
+   "kind": "shop",
+   "defId": "r56_fruit_shop",
+   "baseId": "r56_fruit_shop",
+   "styleId": "r56_fruit_shop",
+   "name": "水果店",
+   "x": 58,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 5,
+   "isTrue": true,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_seq_0_r60_clock_shop",
+   "uid": 9101,
+   "kind": "shop",
+   "defId": "r60_clock_shop",
+   "baseId": "pottery_shop",
+   "styleId": "r60_clock_shop",
+   "name": "钟表店",
+   "x": 66,
+   "y": 94,
+   "w": 6,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_seq_1_r60_tailor",
+   "uid": 9102,
+   "kind": "shop",
+   "defId": "r60_tailor",
+   "baseId": "grocery",
+   "styleId": "r60_tailor",
+   "name": "裁缝店",
+   "x": 74,
+   "y": 94,
+   "w": 4,
+   "h": 4,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 0,
+   "capacity": 0,
+   "family": ""
+  },
+  {
+   "id": "insp_seq_2_courtyard_house",
+   "uid": 9103,
+   "kind": "residence",
+   "defId": "courtyard_house",
+   "baseId": "courtyard_house",
+   "styleId": "courtyard_house",
+   "name": "庭院住宅",
+   "x": 82,
+   "y": 94,
+   "w": 8,
+   "h": 8,
+   "rot": 1,
+   "isTrue": false,
+   "pop": 2,
+   "capacity": 4,
+   "family": ""
+  },
+  {
+   "id": "insp_heart_of_sea",
+   "uid": 153,
+   "kind": "heart",
+   "defId": "heart_of_sea",
+   "baseId": "heart_of_sea",
+   "styleId": "heart_of_sea",
+   "name": "海洋之心",
+   "x": 90,
+   "y": 94,
+   "w": 8,
+   "h": 8,
+   "rot": 0,
+   "isTrue": false,
+   "family": ""
+  }
+ ]
+}

@@ -402,12 +402,13 @@ public class R7Day10EditTests
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
             Assert.IsTrue(lib.AssetsPresent, lib.Note);
-            Assert.AreEqual(52, lib.Buildings.Count);
-            Assert.AreEqual(57, lib.StateMap.Count);
-            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0));
-            Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 1));
-            Assert.AreEqual("r56_cafe_v2", lib.ResolveRid("r56_cafe", 2));
-            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 3));
+            Assert.AreEqual(63, lib.Buildings.Count);
+            Assert.AreEqual(75, lib.StateMap.Count);
+            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0, null, 0));
+            Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 0, null, 2));
+            Assert.AreEqual("r56_cafe_v2", lib.ResolveRid("r56_cafe", 0, null, 4));
+            Assert.AreEqual("r56_cafe_v0", lib.ResolveRid("r56_cafe", 0, null, 6));
+            Assert.AreEqual("r56_cafe_v1", lib.ResolveRid("r56_cafe", 0, null, 3));
             Assert.AreEqual("heart_of_sea", lib.ResolveRid("heart_of_sea", 7));
             Assert.IsNull(lib.ResolveRid("no_such_style", 0));
             Assert.IsTrue(R7BuildingArtLibrary.IsContractEvent("building_destroyed"));
@@ -416,21 +417,37 @@ public class R7Day10EditTests
             var cafe = lib.Buildings["r56_cafe_v0"];
             Assert.AreEqual(0.92f, cafe.collapseDuration, 0.01f);
             Assert.AreEqual(0.041667f, cafe.pivotY, 0.0001f);
-            Assert.AreEqual(4, cafe.sizeW);
-            Assert.AreEqual(4, cafe.sizeH);
+            Assert.AreEqual(6, cafe.sizeW);
+            Assert.AreEqual(6, cafe.sizeH);
             Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "damaged", "SE"), "courtyard house damaged SE");
             Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "damaged", "SW"), "courtyard house damaged SW");
             Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "critical", "SE"), "courtyard house critical SE");
             Assert.IsTrue(lib.HasSprite("r53_courtyard_house", "critical", "SW"), "courtyard house critical SW");
-            string stableStall = R7BuildingArtLibrary.StableSkinForBase("stall", 0);
-            Assert.IsTrue(stableStall == "r60_fish_stall" || stableStall == "r60_flower_cart" || stableStall == "r60_lemonade_cart" || stableStall == "r60_vegetable_stall", stableStall);
-            Assert.IsNull(R7BuildingArtLibrary.StableSkinForBase("no_base", 0));
-            Assert.AreEqual("r59_shell_cottage", lib.ResolveRid("stilt_house", 0, "stilt_house"));
-            Assert.AreEqual("r59_color_terrace", lib.ResolveRid("row_house", 0, "row_house"));
-            Assert.IsNotNull(lib.ResolveRid("stall", 0, "stall"));
-            Assert.IsNotNull(lib.ResolveRid(null, 3, "harbor_hut"));
+            Assert.AreEqual("stilt_house", lib.ResolveRid("stilt_house", 0, "stilt_house", 0));
+            Assert.AreEqual("row_house", lib.ResolveRid("row_house", 0, "row_house", 0));
+            Assert.AreEqual("pottery_shop", lib.ResolveRid("pottery_shop", 0, "pottery_shop", 0));
+            Assert.AreEqual("r53_courtyard_house", lib.ResolveRid("courtyard_house", 0, "courtyard_house", 0));
+            Assert.AreEqual("r56_fish_shop_v0", lib.ResolveRid("fish_shop", 0, "fish_shop", 0));
+            Assert.AreEqual("r56_fish_shop_v1", lib.ResolveRid("fish_shop", 0, "fish_shop", 2));
+            Assert.AreEqual("r56_fish_shop_v2", lib.ResolveRid("fish_shop", 999, "fish_shop", 4));
+            Assert.AreEqual("r56_flower_shop_v1", lib.ResolveRid("flower_shop", 0, "flower_shop", 2));
+            Assert.AreEqual("r56_grocery_v1", lib.ResolveRid("grocery", 0, "grocery", 2));
+            Assert.AreEqual("stall", lib.ResolveRid("stall", 0, "stall", 0));
+            Assert.AreEqual("harbor_hut", lib.ResolveRid(null, 3, "harbor_hut", 0));
+            Assert.IsFalse(lib.HasSprite("garden_cabin", "ruin", "SE"), "garden_cabin B assets rejected");
+            var bsStilt = new SnapshotBuilding { baseId = "stilt_house", defId = "stilt_house", styleId = "stilt_house", rot = 1 };
+            Assert.AreEqual("SE", R7BuildingArtLibrary.DirectionFor(bsStilt));
+            var bsWhite = new SnapshotBuilding { baseId = "stone_house", defId = "r59_white_stone_cottage", styleId = "r59_white_stone_cottage", rot = 1 };
+            Assert.AreEqual("SW", R7BuildingArtLibrary.DirectionFor(bsWhite));
+            var bsFish = new SnapshotBuilding { baseId = "fish_shop", defId = "fish_shop", styleId = "fish_shop", rot = 3 };
+            Assert.AreEqual("SW", R7BuildingArtLibrary.DirectionFor(bsFish));
+            var bsFishV1 = new SnapshotBuilding { baseId = "fish_shop", defId = "fish_shop", styleId = "fish_shop", rot = 2 };
+            Assert.AreEqual("SE", R7BuildingArtLibrary.DirectionFor(bsFishV1));
 
             Assert.IsTrue(lib.HasSprite("r56_cafe_v0", "damaged", "SE"));
+            Assert.IsTrue(lib.HasSprite("harbor_hut", "damaged", "SE"));
+            Assert.IsTrue(lib.HasSprite("pottery_shop", "ruin", "SE"));
+            Assert.IsFalse(lib.HasSprite("pottery_shop", "damaged", "SE"), "pottery damage rejected");
             Sprite sp = lib.Sprite("r56_cafe_v0", "damaged", "SE");
             Assert.IsNotNull(sp);
             Assert.AreSame(sp, lib.Sprite("r56_cafe_v0", "damaged", "SE"));
@@ -464,7 +481,7 @@ public class R7Day10EditTests
         try
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
-            Assert.AreEqual(8, lib.SequenceCount);
+            Assert.AreEqual(9, lib.SequenceCount);
             foreach (string rid in new[] { "r60_clock_shop", "r60_tailor" })
             {
                 foreach (string dir in new[] { "SE", "SW" })
@@ -475,8 +492,8 @@ public class R7Day10EditTests
                     Assert.AreEqual(2.9, seq.duration, 1e-6);
                     Assert.AreEqual(0.0, seq.frames[0].t, 1e-9);
                     Assert.AreEqual(2.8833333, seq.frames[32].t, 1e-4);
-                    Assert.Greater(seq.ppu, 400f);
-                    Assert.Less(seq.ppu, 460f);
+                    if (rid == "r60_tailor") { Assert.Greater(seq.ppu, 400f); Assert.Less(seq.ppu, 460f); }
+                    else { Assert.AreEqual(270f, seq.ppu, 0.01f); Assert.AreEqual(0.5f, seq.pivotX, 1e-4f); Assert.AreEqual(0.0416667f, seq.pivotY, 1e-4f); }
                     double sum = 0;
                     foreach (var f in seq.frames) { Assert.IsTrue(lib.HasFrame(seq, f.index), "missing " + f.path); sum += f.duration; }
                     Assert.AreEqual(2.9, sum, 1e-3);
@@ -496,15 +513,15 @@ public class R7Day10EditTests
                 Assert.IsNotNull(hs, "r53_courtyard_house#" + dir);
                 Assert.AreEqual(33, hs.frames.Length);
                 Assert.AreEqual(2.9, hs.duration, 1e-6);
-                Assert.AreEqual(231.127f, hs.ppu, 0.5f);
+                Assert.AreEqual(270f, hs.ppu, 0.5f);
                 Assert.IsTrue(lib.HasFrame(hs, 0) && lib.HasFrame(hs, 32));
             }
             Assert.IsNull(lib.Find("r60_tailor", "NA"));
             Assert.IsNull(lib.Find("no_such_rid", "SE"));
             var clock = lib.Find("r60_clock_shop", "SE");
-            Assert.AreEqual(0.506123, clock.pivotX, 0.001);
-            Assert.AreEqual(0.087831, clock.pivotY, 0.001);
-            Assert.AreEqual(407.445, clock.ppu, 0.05);
+            Assert.AreEqual(0.5, clock.pivotX, 0.001);
+            Assert.AreEqual(0.041667, clock.pivotY, 0.001);
+            Assert.AreEqual(270.0, clock.ppu, 0.05);
             Sprite sp = lib.GetFrame(clock, 0);
             Assert.IsNotNull(sp);
             Assert.AreEqual(648, sp.texture.width);

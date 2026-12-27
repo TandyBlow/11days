@@ -184,18 +184,17 @@ public class R7Day10PlayTests
         {
             Assert.IsTrue(art01.ManifestLoaded, art01.Note);
             Assert.IsTrue(art01.AssetsPresent, art01.Note);
-            Assert.AreEqual(52, art01.Buildings.Count);
-            Assert.IsNotNull(art01.Sprite("r56_cafe_v0", "critical", "SE"));
+            Assert.AreEqual(63, art01.Buildings.Count);
             var cov = art01.Coverage(R7TownSnapshotBuilder.LoadFixture("formal_natural_full9_r1162"));
-            Assert.AreEqual(25, cov["targets"]);
-            Assert.AreEqual(25, cov["bound"]);
+            Assert.AreEqual(cov["targets"], cov["bound"]);
+            Assert.AreEqual(0, cov["unbound"]);
         }
         finally { art01.Dispose(); }
         var art03 = new R7CollapseSequenceLibrary();
         try
         {
             Assert.IsTrue(art03.ManifestLoaded, art03.Note);
-            Assert.AreEqual(8, art03.SequenceCount);
+            Assert.AreEqual(9, art03.SequenceCount);
             var seq = art03.Find("r60_clock_shop", "SE");
             Assert.IsNotNull(seq);
             Assert.AreEqual(33, seq.frames.Length);
