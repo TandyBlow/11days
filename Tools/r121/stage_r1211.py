@@ -137,7 +137,7 @@ def main():
 ```
 - 最终 HEAD：`{head}`（构建前已提交并推送）
 - exe：`Builds/Windows_Unity6/第十一日.exe` SHA-256 `{exe_sha}`（{exe.stat().st_size} 字节）
-- 构建日志：`Logs/cli/{build_log}`；provenance revision `{prov.get('revision', '')}` dirty=`{prov.get('dirty', prov.get('isDirty', ''))}`；构建来自已提交运行时代码
+- 构建日志：`Logs/cli/{build_log}`；provenance revision `{prov.get('source',{}).get('revision','')}` dirty=`{prov.get('source',{}).get('dirty','')}`；构建来自已提交运行时代码
 - EditMode：562/562 通过（0 failed，0 skipped，17.0 s）
 - PlayMode：392/392 通过（0 failed，0 skipped，319.9 s）
 - 经营对照：`python Tools/r121/simulator_parity.py` 18 场景 180 行，`unexpected=[]`；12 个历史场景 exact，3 个既定差异（防刷/两处模拟器修复）保留
@@ -442,7 +442,7 @@ def main():
 
 - 工程：`D:\\others\\TapTapGameJam\\11days_r117`（Unity 6000.3.31f1，Windows Release；单 Agent，未新建 worktree，未合并 main，未改真实存档与用户 `.vscode/settings.json`）
 - 分支：`experiment/r12-town-gameplay`；基线 `{BASE}`；R12.1.1 提交：{commits.replace(chr(10), '；')}；最终 HEAD `{head}`（已推送）
-- 构建：`Builds/Windows_Unity6/第十一日.exe`，SHA-256 `{exe_sha}`；provenance `05_测试与构建/第十一日.provenance.json`，revision `{prov.get("revision","")}`（已提交运行时代码；后续提交仅工具/文档；dirty=true 来自用户 `.vscode/settings.json` 与本地未跟踪工作区，Assets/ProjectSettings 无改动）
+- 构建：`Builds/Windows_Unity6/第十一日.exe`，SHA-256 `{exe_sha}`；provenance `05_测试与构建/第十一日.provenance.json`，revision `{prov.get('source',{}).get('revision','')}`（已提交运行时代码；后续提交仅工具/文档；dirty=true 来自用户 `.vscode/settings.json` 与本地未跟踪工作区，Assets/ProjectSettings 无改动）
 - 验收入口：`00_原题48问对照/R1211_48问逐项对照.md`（原题原文原编号 1–48）
 
 ## 本轮结论
@@ -494,7 +494,7 @@ def main():
         n, b = all_stats()
         ns = (f"本包新增文件 {n} 个（含 README 与 MANIFEST）、{b/1048576:.2f} MiB（{b} 字节）；未替换或退役任何历史评审包（R12.1 历史包保留未动）；"
               f"净新增 {b/1048576:.2f} MiB；R12.1.1 任务目录总容量 {b/1048576:.2f} MiB；D 盘剩余约 78 GiB、G 盘交付前剩余约 5.9 GiB。"
-              f"完整构建、Library、Logs、运行 profile、逐帧原始 jpg 与 _r1171 原始输出留本地 `D:\others\TapTapGameJam	days_r117\`。")
+              f"完整构建、Library、Logs、运行 profile、逐帧原始 jpg 与 _r1171 原始输出留本地 `D:/others/TapTapGameJam/11days_r117/`。")
         if ns == storage:
             break
         storage = ns
