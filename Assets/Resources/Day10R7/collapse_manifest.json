@@ -1,2565 +1,2905 @@
 {
- "schema": "r7-collapse-seq-1",
- "assetRoot": "Day10R7/Art03",
- "canvas": [
-  648,
-  648
- ],
- "fps": 60,
- "durationSeconds": 2.9,
- "sampling": "non-uniform 33 keyframes from 174 source frames @60fps; each frame holds for its duration",
- "gameUse": "sprite created at PPU = ppu with pivot = pivot (normalized bottom-left) on 648x648 texture; placed at the same root transform/scale as the official sprite (R60 PPU 500 at battle scale; R53 house ppu 231.1 for the 2.4 world 8x8 lot)",
- "sequences": {
-  "r60_clock_shop": {
-   "SE": {
-    "dir": "SE",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 407.445,
-    "pivot": [
-     0.506123,
-     0.087831
-    ],
-    "pivotPx648TopLeft": [
-     327.97,
-     591.09
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 1.22716,
-     "translate": [
-      197.531,
-      424.644
-     ],
-     "iou": 0.9617,
-     "cornerFit": {
-      "scale": 1.237972,
-      "translate": [
-       195.706,
-       416.635
-      ]
-     },
-     "derived": null
+  "schema": "r7-collapse-seq-1",
+  "assetRoot": "Day10R7/Art03",
+  "canvas": [
+    648,
+    648
+  ],
+  "fps": 60,
+  "durationSeconds": 2.9,
+  "sampling": "non-uniform 33 keyframes from 174 source frames @60fps; each frame holds for its duration",
+  "gameUse": "sprite created at PPU = ppu with pivot = pivot (normalized bottom-left) on 648x648 texture; placed at the same root transform/scale as the official sprite (R60 PPU 500 at battle scale; R53 house ppu 231.1 for the 2.4 world 8x8 lot)",
+  "sequences": {
+    "r60_clock_shop": {
+      "SE": {
+        "dir": "SE",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "r60_clock_shop_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / r60_clock_shop_o0 / SE / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r60_clock_shop_SE/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 404478,
+            "sha256": "77b9e92bd8acad1863d3ebde8d5dff46d591c9eea2e9f90c0f47eeaf8d13c0af"
+          },
+          {
+            "file": "r60_clock_shop_SE/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 404478,
+            "sha256": "77b9e92bd8acad1863d3ebde8d5dff46d591c9eea2e9f90c0f47eeaf8d13c0af"
+          },
+          {
+            "file": "r60_clock_shop_SE/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 441857,
+            "sha256": "865c639089d075be3fc3f3fa00fc47196031b675a719fea570fcfeade8df3496"
+          },
+          {
+            "file": "r60_clock_shop_SE/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 441708,
+            "sha256": "e611f3a2e924eef58fe4e2341a1ee5217d230d06c5f123b07247ca1528356afb"
+          },
+          {
+            "file": "r60_clock_shop_SE/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 441535,
+            "sha256": "6ec72a10492c3d00103265963815d793b09c1509fe908c00d1b5a4a25e413be5"
+          },
+          {
+            "file": "r60_clock_shop_SE/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 444444,
+            "sha256": "d591220fafca328b726640c8e5a936be6d7bfe2298cd1aeea865a8f0b6c0c2fb"
+          },
+          {
+            "file": "r60_clock_shop_SE/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 444427,
+            "sha256": "5f05d63214e87fa861dbaa86c04f2854f50c65f8597005faef0d4a24af730cde"
+          },
+          {
+            "file": "r60_clock_shop_SE/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 440094,
+            "sha256": "8aed187e84ed0286df657fcaaa462a8479d37500030a1b01dba1eb5cef4be9d8"
+          },
+          {
+            "file": "r60_clock_shop_SE/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 433194,
+            "sha256": "40ad43208199cffe6febce00e294469835178e6f4755a37cd4d0c7735d10af3c"
+          },
+          {
+            "file": "r60_clock_shop_SE/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 422846,
+            "sha256": "b48928eb5b47f89f67da9a8ba50343e72987a0938aabc413dbdcf8bc69268695"
+          },
+          {
+            "file": "r60_clock_shop_SE/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 408799,
+            "sha256": "164f6ba7c936fa052e5696e8ccb7fdb074a228b4ad1db1c11a5e5bf0e6344495"
+          },
+          {
+            "file": "r60_clock_shop_SE/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 389772,
+            "sha256": "543b7554e72ff6edda8b496761030cca300fd0d3c6e8e99ff2d1264c5213e288"
+          },
+          {
+            "file": "r60_clock_shop_SE/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 375957,
+            "sha256": "36c11a044065ca06180c4e4da3cbb3ac3252a9da0d75e6f0422c94159714a252"
+          },
+          {
+            "file": "r60_clock_shop_SE/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 361955,
+            "sha256": "19ae8a931210f1d9659e4b4e59e70aabf73d60ac369815a1d1edc752cea66b90"
+          },
+          {
+            "file": "r60_clock_shop_SE/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 350809,
+            "sha256": "9dc8ea3982f466386e660be43cf3bd8db0780f88a6bfc2c40397bbd47ce05296"
+          },
+          {
+            "file": "r60_clock_shop_SE/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 336298,
+            "sha256": "9b3532a52c02fd37a92f5e5a47e94f6f5b5607491ab302f4bcd025580f36fca0"
+          },
+          {
+            "file": "r60_clock_shop_SE/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 317173,
+            "sha256": "4795227784e5a37e244ed3054aa9cf52febe109d81de3bdbd8440af44655af50"
+          },
+          {
+            "file": "r60_clock_shop_SE/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 298781,
+            "sha256": "1c345482dc36a08339607dab146baf28765155e84e5c781d02c5e6eafc9c9882"
+          },
+          {
+            "file": "r60_clock_shop_SE/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 287106,
+            "sha256": "8cca080d857aef591e7448b55d56af90f319b8199eb542127ca17f7a297fbec4"
+          },
+          {
+            "file": "r60_clock_shop_SE/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 276860,
+            "sha256": "4a9e7c2f11cc187f68f4f2ffae7357219121b5012604f7871e4b803acf781a28"
+          },
+          {
+            "file": "r60_clock_shop_SE/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 270356,
+            "sha256": "30d2595442a15d90ee59294fab51a07e17b4711b13d2a8dcac0fadbabdb9d4ef"
+          },
+          {
+            "file": "r60_clock_shop_SE/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 265161,
+            "sha256": "731baf870a629d8c06ef6a708285e049c8ecc2f34c80f9da70b2d739896bc432"
+          },
+          {
+            "file": "r60_clock_shop_SE/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 262351,
+            "sha256": "2f3d19ea8a696df1918d2d65ad08bbc1310e91807e1b474441628eb8068059c4"
+          },
+          {
+            "file": "r60_clock_shop_SE/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 264982,
+            "sha256": "2563268ba041375b52a69366445e55c4c2bdae18b9e096d10bb760032121f4a0"
+          },
+          {
+            "file": "r60_clock_shop_SE/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 263021,
+            "sha256": "6cce20b1cf8cabde2d9163dc80c4c5a36c86168725d353fc3e35ec551bd169e0"
+          },
+          {
+            "file": "r60_clock_shop_SE/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 250979,
+            "sha256": "6e3ffccb5fdbbc55cda668083ca53933bc253307eee25362ff2576b8e045eca5"
+          },
+          {
+            "file": "r60_clock_shop_SE/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 250668,
+            "sha256": "9f8fdd5f141ead47b67ff0c6af4da58866990d3c9dbcf96cdd8f2ea96aa06650"
+          },
+          {
+            "file": "r60_clock_shop_SE/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 249023,
+            "sha256": "7b7357e3288095639cdd3d7212dcf773c7900e61b19e22c67ce3dc3368d81466"
+          },
+          {
+            "file": "r60_clock_shop_SE/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 244273,
+            "sha256": "9f50ac3e3a32088ed3da8671becddb2d582e45e808f6e80108dd2a3807cd0612"
+          },
+          {
+            "file": "r60_clock_shop_SE/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 212950,
+            "sha256": "57ea5d741d1516a1a6212e1f9719bad6236a4bd18b47eaa46914c741d878b369"
+          },
+          {
+            "file": "r60_clock_shop_SE/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 212950,
+            "sha256": "57ea5d741d1516a1a6212e1f9719bad6236a4bd18b47eaa46914c741d878b369"
+          },
+          {
+            "file": "r60_clock_shop_SE/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 212950,
+            "sha256": "57ea5d741d1516a1a6212e1f9719bad6236a4bd18b47eaa46914c741d878b369"
+          },
+          {
+            "file": "r60_clock_shop_SE/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 212950,
+            "sha256": "57ea5d741d1516a1a6212e1f9719bad6236a4bd18b47eaa46914c741d878b369"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r60_clock_shop_damaged_SE_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r60_clock_shop_ruin_SE_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      },
+      "SW": {
+        "dir": "SW",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "r60_clock_shop_o1.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / r60_clock_shop_o1 / SW / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r60_clock_shop_SW/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 401093,
+            "sha256": "a30b2b4973fb672b0bab4d8463e4f3b7a08745d49658b8f7dbc304b29d118bda"
+          },
+          {
+            "file": "r60_clock_shop_SW/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 401093,
+            "sha256": "a30b2b4973fb672b0bab4d8463e4f3b7a08745d49658b8f7dbc304b29d118bda"
+          },
+          {
+            "file": "r60_clock_shop_SW/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 438266,
+            "sha256": "63dd01849bc1b8f5eaf72de3b570d1fa40408b0b750463e7de85d76df17e034d"
+          },
+          {
+            "file": "r60_clock_shop_SW/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 437347,
+            "sha256": "bb2e4c8da85fe11f688e7622c0d0f58b827211c7ed23066e5c4872b7e5d064ef"
+          },
+          {
+            "file": "r60_clock_shop_SW/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 436889,
+            "sha256": "9823bcd9a82489ab2cbea6f4747c677c61cafb1e75721ef17d248a635030c84a"
+          },
+          {
+            "file": "r60_clock_shop_SW/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 437952,
+            "sha256": "f7d43f2a9838ca0adb71b916baa7be8070e3ae01cd4ec9fbc277afdba5c63616"
+          },
+          {
+            "file": "r60_clock_shop_SW/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 437156,
+            "sha256": "a22873013aa21d876b0468e0beb95b25ccd1f2339f6ff676b29ade711e163773"
+          },
+          {
+            "file": "r60_clock_shop_SW/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 433677,
+            "sha256": "7acd15d9512a918c6ac87bad543faec2ad34f6874ad3d9245f778deb768f44e6"
+          },
+          {
+            "file": "r60_clock_shop_SW/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 426798,
+            "sha256": "a657cf70a9326a8b6c74d6f108c95668b1f0f69cadbcebf5aa1a5b7facef21e6"
+          },
+          {
+            "file": "r60_clock_shop_SW/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 417017,
+            "sha256": "654c0fa4e885604759efdb8318ac7c8d71b3112f2aa4b58f23dd139fe9c7ad9a"
+          },
+          {
+            "file": "r60_clock_shop_SW/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 403708,
+            "sha256": "80dbca915d94b56128420b4b2eb689a498dfd2edc851e6ffebca6ebd9625bb82"
+          },
+          {
+            "file": "r60_clock_shop_SW/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 384684,
+            "sha256": "5bef4396e35a451666b92114b3fd8919e47ff97a7a0f9c4c222579e0fa5732e7"
+          },
+          {
+            "file": "r60_clock_shop_SW/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 368430,
+            "sha256": "7210d8e5719339684b3fa8d0bd80279f5c6f1ec18cee6a77c62b9937eb7afbc3"
+          },
+          {
+            "file": "r60_clock_shop_SW/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 352331,
+            "sha256": "8978a5000552bcd7260aa09b7cf69dd83191f606f826bc752c39b53bf15497e2"
+          },
+          {
+            "file": "r60_clock_shop_SW/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 342493,
+            "sha256": "490171a5d71a0fd9309cc5b8ffa79c70df1a6ff1226578f7e3144857ef9ccf34"
+          },
+          {
+            "file": "r60_clock_shop_SW/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 329850,
+            "sha256": "9a144e332773e78d9e715b4bc650097e5b3c3243417c36217eda22ec1a2ba1d6"
+          },
+          {
+            "file": "r60_clock_shop_SW/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 310234,
+            "sha256": "f510e13751321fa1272e5b5acc1f442ad0dcefcab439bdfc115dc4307d728480"
+          },
+          {
+            "file": "r60_clock_shop_SW/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 291159,
+            "sha256": "a5fd969bcaa0bdbb462084550c99dcbf30a7aac6b5f1edefa13b5ebdce374bde"
+          },
+          {
+            "file": "r60_clock_shop_SW/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 274948,
+            "sha256": "8d7978e8433ce8b135a30f947360e5801c64c86289535ce4887735a9e8ffd41c"
+          },
+          {
+            "file": "r60_clock_shop_SW/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 262754,
+            "sha256": "cc39f6b2168c32bf0393b6249a9d17a3a5c8942b0718c537e29b0ea913a26a4a"
+          },
+          {
+            "file": "r60_clock_shop_SW/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 253075,
+            "sha256": "c4afbc384457566ee3ecc303e9893333872de5ecbf4557a8f45788d967fbb7fd"
+          },
+          {
+            "file": "r60_clock_shop_SW/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 249221,
+            "sha256": "49653ac95bbd3c6d918bf5e15d70b0063bbea6f771fd69faf0d11a24bbc45200"
+          },
+          {
+            "file": "r60_clock_shop_SW/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 245469,
+            "sha256": "c8148e879f843feca52bcac8ba76d4a790de993a1fbd9868346f2724136db025"
+          },
+          {
+            "file": "r60_clock_shop_SW/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 249354,
+            "sha256": "7e808aaaf2b2761832dd01df5d7a2f3217c19b5d4baa436f93f2e5ad34ec1d98"
+          },
+          {
+            "file": "r60_clock_shop_SW/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 245948,
+            "sha256": "516ad766884ffdebfabbe0df890c7cb2d904e67efe6cb979281dd16990e2a582"
+          },
+          {
+            "file": "r60_clock_shop_SW/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 236401,
+            "sha256": "d9b99dde16807e9951c98d17055255e3a3a9429c6c3d7ae17bd92cfab65e31cd"
+          },
+          {
+            "file": "r60_clock_shop_SW/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 235325,
+            "sha256": "87fb9aca419a095ae1c070f7cbe049d602a2389bfd521c144a9548dc970df1cd"
+          },
+          {
+            "file": "r60_clock_shop_SW/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 233149,
+            "sha256": "8c6c69f160c57b53763b24c9a69d41d56f7cfab23a0539993658dbfdae8b3da1"
+          },
+          {
+            "file": "r60_clock_shop_SW/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 226473,
+            "sha256": "bd46018c2c0aa9fc68abdfae39300971becf0328a4ea3167bc2353e8d0ddbc9a"
+          },
+          {
+            "file": "r60_clock_shop_SW/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 198262,
+            "sha256": "48480b1de2664f1eafa5f44c70594b42119f8462184111b09a7de52c069b1696"
+          },
+          {
+            "file": "r60_clock_shop_SW/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 198262,
+            "sha256": "48480b1de2664f1eafa5f44c70594b42119f8462184111b09a7de52c069b1696"
+          },
+          {
+            "file": "r60_clock_shop_SW/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 198262,
+            "sha256": "48480b1de2664f1eafa5f44c70594b42119f8462184111b09a7de52c069b1696"
+          },
+          {
+            "file": "r60_clock_shop_SW/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 198262,
+            "sha256": "48480b1de2664f1eafa5f44c70594b42119f8462184111b09a7de52c069b1696"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r60_clock_shop_damaged_SW_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r60_clock_shop_ruin_SW_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      }
     },
-    "colorGain": [
-     1.0793,
-     1.0827,
-     1.0023
-    ],
-    "official": {
-     "file": "r60_clock_shop_o0.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
+    "r60_tailor": {
+      "SE": {
+        "dir": "SE",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 443.219,
+        "pivot": [
+          0.497577,
+          0.102428
+        ],
+        "pivotPx648TopLeft": [
+          322.43,
+          581.63
+        ],
+        "align": {
+          "formula": "official1200 = scale * ours648 + translate (top-left px)",
+          "scale": 1.12811,
+          "translate": [
+            236.263,
+            493.861
+          ],
+          "iou": 0.8797,
+          "cornerFit": {
+            "scale": 1.129332,
+            "translate": [
+              237.559,
+              491.334
+            ]
+          },
+          "derived": null
+        },
+        "colorGain": [
+          1.1143,
+          1.1085,
+          1.0726
+        ],
+        "official": {
+          "file": "r60_tailor_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "TailorShop.blend rebuild (R8: wisteria boughs dynamic, grounded root) alpha; color-graded to official o0 mean.",
+        "frames": [
+          {
+            "file": "r60_tailor_SE/0001.png",
+            "frame": 1,
+            "t": 0.0,
+            "duration": 0.1666667,
+            "bytes": 489649,
+            "sha256": "471fc473de0799ed56eea1935b4ef4bbb3b550b585192ec4867b23f6f58c3991"
+          },
+          {
+            "file": "r60_tailor_SE/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 491465,
+            "sha256": "7f36f5dd75ea232ef4e5460a1b919a88dfca2882744b92bad108d1f50743bd1b"
+          },
+          {
+            "file": "r60_tailor_SE/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 491313,
+            "sha256": "505ecd22ef798cbd714a203725e61ad804d55448e7552fdbd63789abf9d807fc"
+          },
+          {
+            "file": "r60_tailor_SE/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 488869,
+            "sha256": "55a0076ec32e61886ecc0ee0031a9a6728a8df9554ebb3a16d696c49f2afb93e"
+          },
+          {
+            "file": "r60_tailor_SE/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 489057,
+            "sha256": "3e6bf9ee3ff8c05978e509ebbc2617734b3882bd749713969f7d05a976a061ef"
+          },
+          {
+            "file": "r60_tailor_SE/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 487650,
+            "sha256": "b19e5bdab9cb251d4e5550804cf2efb60cf7c5ac7188b9c4d18271da91768176"
+          },
+          {
+            "file": "r60_tailor_SE/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 487647,
+            "sha256": "d47cfbe600f28394f4c84cb586a9dbbb28442b14296fa316b244945bf90d256b"
+          },
+          {
+            "file": "r60_tailor_SE/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 480907,
+            "sha256": "c1187a99dd4053534b56031660f8986a360a24e868cae43a58e183232e2f3ba8"
+          },
+          {
+            "file": "r60_tailor_SE/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 474667,
+            "sha256": "590abf21bbfc4ec5e2d7ff451f2e7144e1222ec6fdbde0d54521ce3d56ba5e86"
+          },
+          {
+            "file": "r60_tailor_SE/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 461653,
+            "sha256": "dd04e1ecd30985bdb1b376df0c22f83f4ab3aa9903b65c3970e990beb1bba2fc"
+          },
+          {
+            "file": "r60_tailor_SE/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 443768,
+            "sha256": "76163c2105e743d2dba24dc34e3d28d238f773de57a0a6c11df280e13c5fcf14"
+          },
+          {
+            "file": "r60_tailor_SE/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 424620,
+            "sha256": "a5ded5663c1964168722325bf483cac167cde267e67a794f7d3fcb5c0fc2c857"
+          },
+          {
+            "file": "r60_tailor_SE/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 406273,
+            "sha256": "c0664eeb1053936fbb7c00976860618a2493d8ac236885ced13be814ee25885a"
+          },
+          {
+            "file": "r60_tailor_SE/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 390061,
+            "sha256": "3e18354843ac6cca4cea0fc751b80a974163c18296b5367dad87aee19f7dbc39"
+          },
+          {
+            "file": "r60_tailor_SE/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 369457,
+            "sha256": "0642b43f2d8e88807aee888110fb7f3581f81dca65ba67cad7f62890c8e3d2c3"
+          },
+          {
+            "file": "r60_tailor_SE/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 351311,
+            "sha256": "977807bea344902e08008e6c71d1f3385df2d66dd731940d66975d766e849695"
+          },
+          {
+            "file": "r60_tailor_SE/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 334282,
+            "sha256": "df64feec4daef23f42fb15f6ba715e9a21a37f66c91861cfc55593d56e3cc3d7"
+          },
+          {
+            "file": "r60_tailor_SE/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 316172,
+            "sha256": "d4476c39f18add38f1ac1e228b25e3004dbc95116625e26c29d49894f7e7050f"
+          },
+          {
+            "file": "r60_tailor_SE/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 300929,
+            "sha256": "85322f345a784a0a52ee3bac37fd7f4a30e23368b9798d042e1050b29a7583db"
+          },
+          {
+            "file": "r60_tailor_SE/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 291824,
+            "sha256": "0de0468ab8d34ecc6bc03b4bfa8315c3e6430b9023313163631bdb79b7e18cff"
+          },
+          {
+            "file": "r60_tailor_SE/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 285613,
+            "sha256": "5028f12893f9f317d8431a05f08564b66277fd1d5da2fffdabe2dba4bc30e1ab"
+          },
+          {
+            "file": "r60_tailor_SE/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 281509,
+            "sha256": "40b302aaa7e49a7f4858a7d713c61e5dcb99c2c9a832d58d34bdaa3ec7133876"
+          },
+          {
+            "file": "r60_tailor_SE/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 278053,
+            "sha256": "71ce1a13737109a4454f8058c0651920ecf762bf6282e71ed67cf2f9ce15de77"
+          },
+          {
+            "file": "r60_tailor_SE/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 277911,
+            "sha256": "f8d3a998ab57ac5ce37d948bc21f04c3a9865c59dc50a4382ca2985a42df90d6"
+          },
+          {
+            "file": "r60_tailor_SE/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 279095,
+            "sha256": "6afa04e3f32c48b96d90dec0da16f6041de3e7faded8959e2ec36778ba7ddf25"
+          },
+          {
+            "file": "r60_tailor_SE/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 279672,
+            "sha256": "ef6140e3d399e6bc7dc98b6f842c7aa8ee82ae5928c90da94058b27c808b6746"
+          },
+          {
+            "file": "r60_tailor_SE/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 278425,
+            "sha256": "087e299916728ffde3dc8642a0643098a4aea4fdc38ce9e12171980757329965"
+          },
+          {
+            "file": "r60_tailor_SE/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 275774,
+            "sha256": "8191b5d9432b84d94bf3f2810a5d804a65128fa0bb2b7d459ec08b72ff902995"
+          },
+          {
+            "file": "r60_tailor_SE/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 278394,
+            "sha256": "53ce1208f0d36f4bde92f80eefa0d56587324c467a524d2d194ffa3789604fbd"
+          },
+          {
+            "file": "r60_tailor_SE/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 276921,
+            "sha256": "3c48b9aad5ae4b5cfac64b62c1cc6c630e252af14426349b962ab91ba9ccd34f"
+          },
+          {
+            "file": "r60_tailor_SE/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 277637,
+            "sha256": "c3f58047b06623319b0f33d2777be87d9777a9ca693706f5ad3469b38e68f64a"
+          },
+          {
+            "file": "r60_tailor_SE/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 278998,
+            "sha256": "94d5674bbd5b2cf36c1c7c8ae91b481a2a6feaa9aecf01b915d6270e652fbf41"
+          },
+          {
+            "file": "r60_tailor_SE/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 279417,
+            "sha256": "8788e44464ea1b65b842574a92dcdcc03b0854dc3643c8a86b288ad2b1f9ccdc"
+          }
+        ]
+      },
+      "SW": {
+        "dir": "SW",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 443.219,
+        "pivot": [
+          0.502247,
+          0.102428
+        ],
+        "pivotPx648TopLeft": [
+          325.46,
+          581.63
+        ],
+        "align": {
+          "formula": "official1200 = scale * ours648 + translate (top-left px)",
+          "scale": 1.12811,
+          "translate": [
+            232.85,
+            493.861
+          ],
+          "iou": 0.8797,
+          "cornerFit": null,
+          "derived": "flip of SE around canvas centre (u -> 647-u)"
+        },
+        "colorGain": [
+          1.1143,
+          1.1085,
+          1.0726
+        ],
+        "official": {
+          "file": "r60_tailor_o1.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Horizontal flip of R8 tailor SE frames; official r60_tailor_o1.png is a pixel-exact flip of o0 (scissors icon mirrors in official art; no text).",
+        "frames": [
+          {
+            "file": "r60_tailor_SW/0001.png",
+            "frame": 1,
+            "t": 0.0,
+            "duration": 0.1666667,
+            "bytes": 490265,
+            "sha256": "576d828bee5b44a391fd657c77342a2170a7e2ac2080ac093eba3c255658d149"
+          },
+          {
+            "file": "r60_tailor_SW/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 492215,
+            "sha256": "5aa3653227871517ba35ef8d22cd1d9f80cea194e5888c1ab65d5d8118ca4283"
+          },
+          {
+            "file": "r60_tailor_SW/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 492088,
+            "sha256": "48414031bcd8c3e8b73ecc4042fd5384cba5a2ae8b3454e657c7d3400d8e1999"
+          },
+          {
+            "file": "r60_tailor_SW/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 490513,
+            "sha256": "2f1f3e579d53a4e1b7ab7c48e7b8dfe02bbfea28783711343d71a580b3227f72"
+          },
+          {
+            "file": "r60_tailor_SW/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 490798,
+            "sha256": "28e2fffdda7c54ab2e10cfc255acb57902ca2ac84341c2660351d1414d617b95"
+          },
+          {
+            "file": "r60_tailor_SW/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 489219,
+            "sha256": "57ee4af72e3167467cec13c679c2f0a8a9d24a6e640a7a95462102b3d56a488d"
+          },
+          {
+            "file": "r60_tailor_SW/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 488596,
+            "sha256": "4e22e643e5b93f07e1d3f3b7d69248b10ee9f664e9c8b7d8b0e07223eede90fe"
+          },
+          {
+            "file": "r60_tailor_SW/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 481352,
+            "sha256": "019fd82d6deb09ad1036c775f6a63fc8b2e06f425862ca2343e75e6e5e003e7e"
+          },
+          {
+            "file": "r60_tailor_SW/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 475624,
+            "sha256": "e200ed82f444753ddede019d839571bfee0154d26c81606ebc99314ee3f83651"
+          },
+          {
+            "file": "r60_tailor_SW/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 461816,
+            "sha256": "9ea72052df5fc5957c6fa83f3df717a13740a089fa6ecc4ca2ad8863cd2e293d"
+          },
+          {
+            "file": "r60_tailor_SW/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 443975,
+            "sha256": "3f59b5644894dcdae0a7210605df68b1e9d0292085ba9a71a1378b2b65e7316b"
+          },
+          {
+            "file": "r60_tailor_SW/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 423410,
+            "sha256": "d69263d50f753cb6887fa3f70c694bfa8f71848d9d20146cd83009530f7cd8c1"
+          },
+          {
+            "file": "r60_tailor_SW/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 405632,
+            "sha256": "aa0b4e346d1f4fee44660a9685bf1607acfb877b86c3cb1bc0e2397235613383"
+          },
+          {
+            "file": "r60_tailor_SW/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 390141,
+            "sha256": "32eda639408d448ebe3446a10a925584b0fd2ba786a48925497e9c19a874bbbf"
+          },
+          {
+            "file": "r60_tailor_SW/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 369560,
+            "sha256": "782a082d35f80cc53ccac6788cb35359dfc56f19dc93d5306839326ba5650f14"
+          },
+          {
+            "file": "r60_tailor_SW/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 351400,
+            "sha256": "08a57c5d086367d1cc1146e20274e2d176f8525d739638c517e0bccb61c5cb07"
+          },
+          {
+            "file": "r60_tailor_SW/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 335200,
+            "sha256": "88984b5aa75e030df7ed84823c304c32f82c0df70d98e6a71fbc12465c90b12e"
+          },
+          {
+            "file": "r60_tailor_SW/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 316894,
+            "sha256": "99d861433e2aba64ca71ac1a11048598235553f2906dbcc8d39fc91ef1074f01"
+          },
+          {
+            "file": "r60_tailor_SW/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 302496,
+            "sha256": "a472486bfc622d99c3b89dbbc52f538a54f4c812ea5a68f29970a83a7ed17017"
+          },
+          {
+            "file": "r60_tailor_SW/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 292358,
+            "sha256": "0f67f2ace030c2ec7b360acd59b90f5a5d8467ea87d8fc1a30a475e814999dac"
+          },
+          {
+            "file": "r60_tailor_SW/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 286229,
+            "sha256": "afcc5d5dac75fff78dabe288b68829b15739fc3662bf746cfc9a676f79b9a8fb"
+          },
+          {
+            "file": "r60_tailor_SW/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 281910,
+            "sha256": "91c7dd2a848590cd6c388f14279d1a0e3354918259a439b0e29d4fbf21dc2f62"
+          },
+          {
+            "file": "r60_tailor_SW/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 278688,
+            "sha256": "ff97aad057a151fe207d2e1ae3c42ff07f633f960afb726afd35f43afe2b148f"
+          },
+          {
+            "file": "r60_tailor_SW/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 278953,
+            "sha256": "d371bf0c2dc023508bfbafaca57e2cc87f18a6fd0e43484465de766b044dfcdc"
+          },
+          {
+            "file": "r60_tailor_SW/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 279784,
+            "sha256": "7bb3df81c5076e1e4ddf0093a5f67c527b27732f831cb2a1d9106e8846c501d2"
+          },
+          {
+            "file": "r60_tailor_SW/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 280515,
+            "sha256": "b47404c8a5d5540407b6f7baee125894df6bfbc4152fe5ffa78486aa3a6892b6"
+          },
+          {
+            "file": "r60_tailor_SW/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 278743,
+            "sha256": "c4064be21c7697c3aa66d330890e157403078115a3b6b5a8c66f921d68493a30"
+          },
+          {
+            "file": "r60_tailor_SW/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 276006,
+            "sha256": "4db385fa53ac49db9e3d9260977d5ee59da25b173a8dc8a46ae07bab1117397e"
+          },
+          {
+            "file": "r60_tailor_SW/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 279095,
+            "sha256": "06646856f5385e787343a63bd00dfb6e3da1cc35c397056713c39c57b627a2e3"
+          },
+          {
+            "file": "r60_tailor_SW/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 277623,
+            "sha256": "6523188bd98d2471876cae41e77f5057a849ec3f6277b207e2a54e53aa60bb19"
+          },
+          {
+            "file": "r60_tailor_SW/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 278177,
+            "sha256": "8e2ce0462fd8775a949a36f7d2401ba894b6e09305bb63b68de1b6618d648434"
+          },
+          {
+            "file": "r60_tailor_SW/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 279895,
+            "sha256": "20e08c48a3341079039ac821f17527f10b53c87d9a53bddaa2af341657447539"
+          },
+          {
+            "file": "r60_tailor_SW/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 280097,
+            "sha256": "b724ea8362b4479ce523356fa98f7e0725576d32599fa9b3e16cfaa6f7a7acd4"
+          }
+        ]
+      }
     },
-    "note": "ClockShop.blend replay (Windows) alpha, 648 compact canvas; color-graded to official o0 mean.",
-    "frames": [
-     {
-      "file": "r60_clock_shop_SE/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 522224,
-      "sha256": "56ceed561e5f880da107d310969f75188c107509735ef9148dcad6faf0aba89d"
-     },
-     {
-      "file": "r60_clock_shop_SE/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 521384,
-      "sha256": "9ca479bcbab4637b289c0157bb71a1dd1242be372e1affa8a45d2f039968e99e"
-     },
-     {
-      "file": "r60_clock_shop_SE/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 521934,
-      "sha256": "199e54cb5539a45ae80eeb1ed19c135a24a5217a4f1bc0c3b22c1fa3b2143e56"
-     },
-     {
-      "file": "r60_clock_shop_SE/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 523530,
-      "sha256": "a82f70c8eae0e63ddc0bb5b877169a1a6a349de94ed02735f384848a98bce01f"
-     },
-     {
-      "file": "r60_clock_shop_SE/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 524673,
-      "sha256": "ef24dda531adc21a1328e87cab417cc18e77e7a419ad5feed944eb35d2a3b28d"
-     },
-     {
-      "file": "r60_clock_shop_SE/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 521512,
-      "sha256": "a75b9f69c3952ddd5e068c4a1abccc6fb9e21bf999f655470c856180166b3e0c"
-     },
-     {
-      "file": "r60_clock_shop_SE/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 520139,
-      "sha256": "771ef6a33b332b13ab7c69aea9962b00c594d5cf4535edd5e98c5d16fa192088"
-     },
-     {
-      "file": "r60_clock_shop_SE/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 514710,
-      "sha256": "247a2e4155e03125ee07183cff3a69b2ed8a4df05ed92b6a4078d9055c9ca727"
-     },
-     {
-      "file": "r60_clock_shop_SE/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 501811,
-      "sha256": "9e8695d4d6526d78dfd9f35179661a74f5e63beb59cbe216c2e4db1d5a906892"
-     },
-     {
-      "file": "r60_clock_shop_SE/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 486466,
-      "sha256": "dd496490d9afb5a0d2063a473c8357fa2a97e10af19279eafcfe4af506a6b2d9"
-     },
-     {
-      "file": "r60_clock_shop_SE/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 464826,
-      "sha256": "f0cdd9b8b8994a38b472d89210b87268d1a7ee819688c787d0d5e7e67f3f4b41"
-     },
-     {
-      "file": "r60_clock_shop_SE/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 447608,
-      "sha256": "64c69160b2d5a9a13187dbfe0316a447277410de44950ac967d29214fd1aac6a"
-     },
-     {
-      "file": "r60_clock_shop_SE/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 431964,
-      "sha256": "c75fbc3d5244d1fd5f3bc465a4dcf7ca7d0cbd7cfe8108f7d461c371e1cd6b41"
-     },
-     {
-      "file": "r60_clock_shop_SE/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 419058,
-      "sha256": "ef5d7b9dbb9e96b5fab0ef210ccae37a567c43e3651f282bb09181395505f286"
-     },
-     {
-      "file": "r60_clock_shop_SE/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 405300,
-      "sha256": "894d28eecf0e2b5b0d71c6212bcef6f1b3d8970ef24e73d123aea54bfc778380"
-     },
-     {
-      "file": "r60_clock_shop_SE/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 391683,
-      "sha256": "60bc8acdefffc057ef1a4cc0bd43b0d148799506a02a10c5be38852e2fd1657f"
-     },
-     {
-      "file": "r60_clock_shop_SE/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 382392,
-      "sha256": "3b10a6fa188559e8de7c4e05c7d08949a4952d52814fe0ef63fb08883599780e"
-     },
-     {
-      "file": "r60_clock_shop_SE/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 373967,
-      "sha256": "68e1dd471146a8185deffc4db06db2bc5018418dd7ab9869f4bb4caf7ba1de0f"
-     },
-     {
-      "file": "r60_clock_shop_SE/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 369244,
-      "sha256": "00640dd508264ec0de998a427b951d43191e20fbac9e27912d49614589e0b886"
-     },
-     {
-      "file": "r60_clock_shop_SE/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 364927,
-      "sha256": "7f42371ccdd430a5279c55b2585103335bb4f81469470be9519570b7ae44406d"
-     },
-     {
-      "file": "r60_clock_shop_SE/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 360559,
-      "sha256": "1cc0a62c4d4c629271f6bd9947213183debce97d7496923775dccbc1a20a026e"
-     },
-     {
-      "file": "r60_clock_shop_SE/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 354743,
-      "sha256": "62eb024f3347e386f9938a3692720c8d9604a9f7f5e3489a7e81c494e95bafa2"
-     },
-     {
-      "file": "r60_clock_shop_SE/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 351472,
-      "sha256": "71a69344eb2f5b98b51caffe33c9e9296155c93c6f8d4aea400978e3fbea062d"
-     },
-     {
-      "file": "r60_clock_shop_SE/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 347955,
-      "sha256": "326a23df0a77bd3bd9a0e894fd6bc730e25704c6355a32f3cf5207caa2ea051c"
-     },
-     {
-      "file": "r60_clock_shop_SE/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 343280,
-      "sha256": "6ebe14966c21b5d1b528f9c3b40eae86a9fae0a5942499e30e141ed26337a9ec"
-     },
-     {
-      "file": "r60_clock_shop_SE/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 339313,
-      "sha256": "de2625de97d2578e2da7f2d6c08f9ca2b67efe2543157ee116e1053e7b2eeba1"
-     },
-     {
-      "file": "r60_clock_shop_SE/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 335376,
-      "sha256": "7901ace8b5eafb6c2393d5a6543eaea5c53eddf19a5ec27caf4e3a662da23fbd"
-     },
-     {
-      "file": "r60_clock_shop_SE/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 331978,
-      "sha256": "dd87d57cee903e10882d540bb9c303a56fbd6454be1b6b5854f1911a1366afe6"
-     },
-     {
-      "file": "r60_clock_shop_SE/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 328385,
-      "sha256": "da229034ea0fdc5c8e1ae38c1ce8aef018f2ceac72c36d7027b740d9a4240297"
-     },
-     {
-      "file": "r60_clock_shop_SE/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 323694,
-      "sha256": "6ca6e9fd0da22e90cce65953847945d5d8a30d3b2964454ab0245d4a0a51cb0d"
-     },
-     {
-      "file": "r60_clock_shop_SE/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 322989,
-      "sha256": "3d4f1bb05f2aa1064c955aa48506b090dd6dca9ca95fd9929327368a02ffb925"
-     },
-     {
-      "file": "r60_clock_shop_SE/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 321284,
-      "sha256": "88a048eded9a536dc38897014eeda7ecfc5b54de5b9e2a966c599b68b35c7a08"
-     },
-     {
-      "file": "r60_clock_shop_SE/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 320793,
-      "sha256": "715215134a40495f608bfd17f7ce718050019f25180758228e24572b52302dca"
-     }
-    ]
-   },
-   "SW": {
-    "dir": "SW",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 408.553,
-    "pivot": [
-     0.489564,
-     0.086881
-    ],
-    "pivotPx648TopLeft": [
-     317.24,
-     591.7
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 1.223833,
-     "translate": [
-      211.754,
-      425.857
-     ],
-     "iou": 0.9607,
-     "cornerFit": {
-      "scale": 1.241741,
-      "translate": [
-       204.412,
-       413.445
-      ]
-     },
-     "derived": null
+    "r53_courtyard_house": {
+      "SE": {
+        "dir": "SE",
+        "variant": "A",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "courtyard_house_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / courtyard_house_o0 / SE / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r53_courtyard_house_SE/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 709815,
+            "sha256": "4ffab2d37a76197fe513d04a0d5e985d3860c8091c17a06a4976e76ec5525051"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 708486,
+            "sha256": "50718b22e8beb5d5fd26c1f9e1252da185000d45423f0f472ef2a25ae32a3cf7"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 703177,
+            "sha256": "87d5397daa03ea54a4a02bf5ffb57e17d33bf6a8cf94348eb24663bd3a0b084f"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 710007,
+            "sha256": "76d0e3d8f4e0e9e23bb641952a28855bc52d95513ee6c993c080bf7630738525"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 705053,
+            "sha256": "7f40df43b44c3957a63deb34436b5def8734c6a247143f68ad28a8094c4a9504"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 699999,
+            "sha256": "5645f9f62d7b707cbc2062a369806a5fabc9d8f14112c47be4e46471e1f452a0"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 706404,
+            "sha256": "4d3f140999705b38841715e6916bd0e7d4441039988b92f7fb5c3ceaed642833"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 698906,
+            "sha256": "6960e50e6ec639267bbde7b8d5e942ddc33a73484a5d35ef9e4edcd1e59628cc"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 681292,
+            "sha256": "fb7abd550b63a0e0789cc1043089adc92f83342777b4021b2b1de46044710cda"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 653192,
+            "sha256": "cacd16db7ec27cfd54e6af97dc821d8f904e5b84d94370e9fd5bd4db2acdbac0"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 626020,
+            "sha256": "06b5c593dc6bee2dd9d0cf50582e45ed3da897dd8820fd09c592931d094dee79"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 595429,
+            "sha256": "f23126f515223b13c458a4d0a20af76fec5717116773ec8facb2c8c31221a86e"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 567787,
+            "sha256": "a81acf71a492a719844f2a1b12b318f6297925b12103120e0723028364a86688"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 540231,
+            "sha256": "483427a52f1c490f46d7a2add18aedba9a7540eff1c2befe2783a24a1fedea41"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 514375,
+            "sha256": "fa4d6e0c2418bcb691535434d8429a5642e713cffcef543428e2dce8de1a30a1"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 494174,
+            "sha256": "d5b4f06ae93cc81874fe1b472d52b8f53b340ef93efc3447958d1aa910868d68"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 480050,
+            "sha256": "bdf20b5c22604348d8c76da2157750d6073553b0cdc1bfd0e73257091c66a497"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 476521,
+            "sha256": "9e923d8ff9476c88a5a3f665ae931d8d2b1a6b0b852404e8e69a4dde0f52b995"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 479312,
+            "sha256": "15eaaa5e232f289270decc7e1240aa605105b79f5fb04edd1f068cadb6f723f2"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 489525,
+            "sha256": "669d65c1ec96fc51e0c5c88f1b38f2fe56e85b50e56e6b2e927ddd1c7023a6b2"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 488062,
+            "sha256": "174565d10ea2922ad53399b57e3d4edeb195ea4a2639b94c0d37fc12bcd485b5"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 498023,
+            "sha256": "d5a5ddda0703bb3e01d98117f4a6b9edf4ac43f61cf3c5ed88fbcec0fa320475"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 500544,
+            "sha256": "41dddd4acd74886770ee6e2d2349bbc86e27d942f16cd59173d0e1853d3b44dc"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 499332,
+            "sha256": "f839f213fb61a967a4265026647e82b7ce9c0520d60fbddd3c8f2bd87e9c9533"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 499786,
+            "sha256": "aead243cc5b2f1762fc6417745e122d6e2ce1316fe6d8b2d4f96279617716f50"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 499854,
+            "sha256": "93403fad29149135fac7baaa9ddc31893a0b70854b4dcac9178d2e990fe33890"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 490513,
+            "sha256": "ed7965b9ad834431b76c649f9a1437020691479ca74e0d6e3419d25b228fc9d2"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_ruin_SE_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      },
+      "SW": {
+        "dir": "SW",
+        "variant": "A",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "courtyard_house_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / courtyard_house_o0 / SW / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r53_courtyard_house_SW/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 712710,
+            "sha256": "e40213da310132b774ec9fccce995551b6cbc8782dd2c28c5a47422585ca8d55"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 712503,
+            "sha256": "959121707423725087684a374366e88a02f55216e78494a83095757e804449db"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 710037,
+            "sha256": "d76b37093ac3392b73211e516865b5017c7ed7ed10cbca53c01cdd8c6a86943a"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 708375,
+            "sha256": "0ce57d72ba90b27f213d9290e4531cad9ece4d4d5e4e6aac6086b8a22d2dfac1"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 700331,
+            "sha256": "9adc4a0153dd5099a6b43742b73a3632879e7660765c9ffb2f790e5d60540080"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 692077,
+            "sha256": "c72823feec8aafdd03c9ed41d2d65f4281d7f408bd7a3d9133c2fb0e677e124c"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 695757,
+            "sha256": "8c2a661100b3d77b388bfc4af512f7a0730f48fb722261bd65b19a2fb18d1b6a"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 683327,
+            "sha256": "ee1c1ab16d1dd107052bf3f38ba48cdf61fec0316e03629189b603349dc33e59"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 664518,
+            "sha256": "863d8536b7307a0c13f3728dbd9f6f897dfcc8239615a7c258848f1160afe53c"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 633291,
+            "sha256": "94478356fbd09c7417bb4cec227ddff5bf1f5ad41de2c1d756f647e35b9f64a7"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 601650,
+            "sha256": "5a27caf6f97095206d979c8b888c46b622cb52ae52df652342aea71aa7f51685"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 569892,
+            "sha256": "2f61156760755e7f3c3a0eb8a7ef57d02ffa644114b7aa5fdf9b99f9dae7cdc8"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 545455,
+            "sha256": "306ef6cd302bd8e7c7677d220a1d53734f4da2a13155ca00b765cc8f4ea69fa8"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 524058,
+            "sha256": "131764b51346c31d3d5e28cd36955d608c1c94a83fe5a3386dbc77e64bd95735"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 503445,
+            "sha256": "7cecd1b2dcb3b6b36e5241f3bd2ed425610e07054324e2fa739b02e6106e03c1"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 489873,
+            "sha256": "89f009f7371378c093435a980b3ee7400311991d2f4e333e535acb962a189501"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 482392,
+            "sha256": "719890db7ac2daa1abc6ea6d60457cc451955974ce2885029b83f6702d67fb63"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 479605,
+            "sha256": "620da1180d28b220d9798671d86f348868281ee0e50465a09c23afb3fb96b5ac"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 478229,
+            "sha256": "4ed5eedd642487dd4851af6a6c65e6c4c3fdc4d76a2137a9bb8894b70433cc0f"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 488947,
+            "sha256": "e1ea92867783e82f4ff03e6b170c9769e107cdc0ba8f52a5764787e0a7852091"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 487609,
+            "sha256": "55b0936fdc31857a4e93822f83674a9eb19003cd14046ce231d167f8a934b978"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 497608,
+            "sha256": "04f255c385dde04adbf18d578c38cf9d747124b6269875ca142249f46fde7f14"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 499964,
+            "sha256": "676bf978dee61f66d328a3281ee6636aa9be60b8069fdc997d729b13a405d6b5"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 499332,
+            "sha256": "f839f213fb61a967a4265026647e82b7ce9c0520d60fbddd3c8f2bd87e9c9533"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 499786,
+            "sha256": "aead243cc5b2f1762fc6417745e122d6e2ce1316fe6d8b2d4f96279617716f50"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 499854,
+            "sha256": "93403fad29149135fac7baaa9ddc31893a0b70854b4dcac9178d2e990fe33890"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 490513,
+            "sha256": "ed7965b9ad834431b76c649f9a1437020691479ca74e0d6e3419d25b228fc9d2"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_ruin_SE_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      },
+      "SE_B": {
+        "dir": "SE_B",
+        "variant": "B",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "courtyard_house_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / courtyard_house_o0 / SE_B / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r53_courtyard_house_SE_B/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 710997,
+            "sha256": "1b31a9f8db6ca5d9db5c5263781c721e040fb5394c863cb1bb8347b4532fd8b6"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 711157,
+            "sha256": "54dd20d841cf439d03e6f238555a8ab3afb77c967c41bf3681730a36f43e30f6"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 709158,
+            "sha256": "d96619232e126cccd75b2f13bbce28c35ce82c44d4821ff0043d3ec45edd96d2"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 710163,
+            "sha256": "9c8fd5069ac60933442f10dfe23557428c6b08b9b3bd71a87aad9f869687e71d"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 706512,
+            "sha256": "a9b94b59dd11e12210d412bdc19bf237196c7b7e98d7feed3079a1865d1196b3"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 701978,
+            "sha256": "23cc67b0412d85685c236ad75bbc71650370aefe6a5e2e4afabf8e829bb0f375"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 707803,
+            "sha256": "a83159093f0d8c2b7fedbd0419cd75eb31b04a659805ce74c31c2ee3dc134bf3"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 696318,
+            "sha256": "3e89bdccf71589d390468f16cfdf1ba18566c07e63d436347d985a176874da0d"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 672789,
+            "sha256": "ee2a1334549dce575b0ba87e217ed680cf8d306370781a22d6af01d8b5acbcad"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 640963,
+            "sha256": "ebfe97852b241073f4136709de4415cd3d9f99f27844aaaa56fe8b617f4e4a07"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 616468,
+            "sha256": "5e9441f23f64e5c4df7b41986c7b6c65c79cd5b27aa0fc4f8476f5d33818fdc0"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 589088,
+            "sha256": "a7613b5a1cb1981f21447e8e26b7ae638bb832c3b233f135aa04fe0ad26c6606"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 563520,
+            "sha256": "5447b277f0a5e0631c933100a7b17d5f306c3f90575381c5797d44777253265b"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 541409,
+            "sha256": "8fd95b42a41f3be1174b55f8482cdb17de682f1e3bf8d564640c3ece6f7aefe1"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 511929,
+            "sha256": "cd91885153c0b7dde2226a5d5eabf1de5083189e34cec0fcf18bd5fc7e9cde70"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 490996,
+            "sha256": "7fbe8b3573790ab435293314d19c6b4c56328d56b97aa6ca65a2b07966d86791"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 484488,
+            "sha256": "b336e9f49833e07866b58b8a130b5975b3301e92fe5b11ef0f10359b72b5d0a7"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 485835,
+            "sha256": "1209be142af02d7c8e7c5a097ad39d23610f3adf673946c26ae4924ef54651f5"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 484311,
+            "sha256": "fde0d507a02525e609db72bda77eb3c544f9c682442d202967f223e278e710a2"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 490281,
+            "sha256": "696e2468164ce2ef0d0fcbd94f31d39a7f2c0380eb7d37cb11edbf1579115e7d"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 488674,
+            "sha256": "24b2066966ef02e475626314c3ddad97a8cece859b0b3af851467bd54b29b07d"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 497421,
+            "sha256": "ba4481f3014f189afb7f5e5efc778ad1fb9f1a46bd7b53fe0365aae169fb1402"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 499779,
+            "sha256": "54b6bc90b9acd5a3e72f351391fcedee6c0b18e1e2c90088141b9ab033f3362f"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 499825,
+            "sha256": "2290ad16273f294092fa4ec81a4b5126ba03aa298890a82a127c9f9314049088"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 499447,
+            "sha256": "3e84a2844ef2d41db456681d04a30d4abc93b2376f08219406b98d40358ed631"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 499776,
+            "sha256": "b7a6643d45f0645ac5faac2f9092205784ee6ba5f68d31b7f03faed255e23051"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 494982,
+            "sha256": "b5b8b32c3607f0f27dbf093aca18a1d1088104919197404a5546be6714001b5e"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SE_B/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_ruin_SE_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      },
+      "SW_B": {
+        "dir": "SW_B",
+        "variant": "B",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "courtyard_house_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / courtyard_house_o0 / SW_B / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "r53_courtyard_house_SW_B/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 568307,
+            "sha256": "a66a5d0a7392f92175d604f29aa2d0bae54448ba0c106bfc053abac217fdb064"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 710621,
+            "sha256": "d2270ac2458910e33b466e48e1b461adf280d4080031f9676537fdf7c30ffb39"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 709687,
+            "sha256": "0264e82680f01a045666282f6224148e2d51a0dc658d96d9e4b94149d4031801"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 705543,
+            "sha256": "a37c13e9ceba8893fe78f24f0a9801e6918919971cdf0d2d6890a6b4d426f0ca"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 703137,
+            "sha256": "fbdcbda466f92c303a045a2bc1e1f18675ae74705f74b4a0245b2f47445af010"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 693670,
+            "sha256": "3a9ed46b1836095df7a12c2d2811387e6b276971ba75e37408bfbb879d297046"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 682356,
+            "sha256": "014c8cde57a9d251a321da569940cafddc7591a0fabb50a6b4e5571bb3fc5883"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 682676,
+            "sha256": "62ea5baa6c05291a60e281c45528d83954faef51c4435423b99e0d0a6e0e291c"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 666658,
+            "sha256": "14b52925bf368d603332587ebdb27df2d41b1231d9a2d7022c1c7c39628fc57a"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 643837,
+            "sha256": "67beb93e36c841cdef0213f95c3940f9759310f56c6b94a5789efe35048373e1"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 614043,
+            "sha256": "8608558af5d713d4ce7ae690df44de1a49b12028f8bb475bd0bf8b3b0bbf0136"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 588912,
+            "sha256": "068d33d5d8d112b21ac0e9a5f79277abe14b8f7e36831a83d6455b2b1fe86b6b"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 560602,
+            "sha256": "3b7325fb0c643a4a524e70a713c440b39953271bab8de122a1fbfdd1ceee98a8"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 539301,
+            "sha256": "98f2d771bfc6dc76997c8c1320edc06b7b7485e32cfe744f78d215f615d362c9"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 523008,
+            "sha256": "275686ca6455942a790f11d5dcce5bc014dd50c7a221c173f79f6b230b7254ae"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 503183,
+            "sha256": "97a3739ee9c1e63d877eea925524d27310afed606ab41080dbd60a69d198c516"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 490209,
+            "sha256": "4e2a5e66207aae07a350292a5e100960275dd2ad0730838d0463696540a4651c"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 493342,
+            "sha256": "3da99c1991e387a9c75cb855d2efd12f003f19c0ddc19e1dd5cca79450a38f89"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 494943,
+            "sha256": "1cd117c3ea7211199fbe19a911a728b989e558870714828e0c72497a518f4df3"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 491571,
+            "sha256": "a02d0596f38b84476caa79d74382b485f6fede059467ec8479387ea692b8a381"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 496775,
+            "sha256": "c705e6c141ac1dd92361dd5fcf933f89319f0a102c830bab33644f8ab881b228"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 494818,
+            "sha256": "1a9a736343685ae88a369613dc370bec8b5579bda8391f6109e02a4bd4fe23c4"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 504179,
+            "sha256": "06bd77349a230272df821ba3b28b76daca55e93fdb9562e380b1e7ae91d9c1b0"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 506307,
+            "sha256": "09f7d86fab107633c3726c197ca2e1463871f3d38b09dd2a64acd52d75daca47"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 499825,
+            "sha256": "2290ad16273f294092fa4ec81a4b5126ba03aa298890a82a127c9f9314049088"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 499447,
+            "sha256": "3e84a2844ef2d41db456681d04a30d4abc93b2376f08219406b98d40358ed631"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 499776,
+            "sha256": "b7a6643d45f0645ac5faac2f9092205784ee6ba5f68d31b7f03faed255e23051"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 494982,
+            "sha256": "b5b8b32c3607f0f27dbf093aca18a1d1088104919197404a5546be6714001b5e"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          },
+          {
+            "file": "r53_courtyard_house_SW_B/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 383873,
+            "sha256": "a69da4bbf6d254eaf8b0c058ebe2badcb4e4bbe29bf9c3d9e48c12bf4d808209"
+          }
+        ],
+        "sync": {
+          "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_damaged_SE_000.png",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_r53_courtyard_house_ruin_SE_000.png",
+          "first_hold_indices": [
+            1
+          ],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true
+      }
     },
-    "colorGain": [
-     1.0762,
-     1.079,
-     0.9992
-    ],
-    "official": {
-     "file": "r60_clock_shop_o1.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "ClockShop.blend mirrored scene render (x<->y) with dial artwork UV-flipped upright; hands mirror with clock; color-graded to official o1 mean.",
-    "frames": [
-     {
-      "file": "r60_clock_shop_SW/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 516229,
-      "sha256": "1ae849047a6d08bb46c8269316ab24e2d7706aa64f98c0ed9253c43790a4b7d7"
-     },
-     {
-      "file": "r60_clock_shop_SW/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 515488,
-      "sha256": "28279f0d58ad612bf5740d9c8144786a47623298c001d23632ef6e19ad17295c"
-     },
-     {
-      "file": "r60_clock_shop_SW/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 516435,
-      "sha256": "800048a913203c7cc889d1e14b50bd393e89efef8b3ae4f325afaf57e81504c1"
-     },
-     {
-      "file": "r60_clock_shop_SW/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 517858,
-      "sha256": "9cbe587cdf34c34958436cd33d22d95a6fcb5f0e53c8ef960d2826213b149f52"
-     },
-     {
-      "file": "r60_clock_shop_SW/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 518404,
-      "sha256": "cc449c23d87a96633f8f7eb376f3b62408d842548c7bb69a4fac2c28f87c54e9"
-     },
-     {
-      "file": "r60_clock_shop_SW/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 515827,
-      "sha256": "5e17e5b74975c3d2236578e30cf294a020b8645f27468f2562ba2adae2369d27"
-     },
-     {
-      "file": "r60_clock_shop_SW/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 513289,
-      "sha256": "2afdec49d918c2f344e6223c672f4680d9ac21a001b398ff38264b29d87ee1bf"
-     },
-     {
-      "file": "r60_clock_shop_SW/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 507288,
-      "sha256": "20a98123e0d7de8e87f98ba0e1c1ae8591a22df0f13ada34da693bb7ce6ac549"
-     },
-     {
-      "file": "r60_clock_shop_SW/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 494431,
-      "sha256": "9db391a3c40b80f73c5d3f44a283dc6c0bb68a1f47075f134a077533ae63e2cc"
-     },
-     {
-      "file": "r60_clock_shop_SW/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 480014,
-      "sha256": "661695b4398d91dcdd50729b7737013b5ac0462fbcdb6abf93ab87b98aa6dd97"
-     },
-     {
-      "file": "r60_clock_shop_SW/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 459330,
-      "sha256": "4ee1f19f453f6bd8089176fc4a3cd6a1c4152e9f79911d74cdf716d6a46af5dd"
-     },
-     {
-      "file": "r60_clock_shop_SW/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 441425,
-      "sha256": "5301e606ad6166efe8b20f4b83c7cc665372adf3d63779cdd79de30e7aa8f8aa"
-     },
-     {
-      "file": "r60_clock_shop_SW/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 425240,
-      "sha256": "33d8ef677695c64d8160eb7d3d30596a7e7d6016e15dec1a498f4966df3f16d3"
-     },
-     {
-      "file": "r60_clock_shop_SW/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 412172,
-      "sha256": "09e4d812b73fe0506ee8d53a79e73185942f28bad10507df5ab33d6d758be799"
-     },
-     {
-      "file": "r60_clock_shop_SW/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 398719,
-      "sha256": "3b68d9f26e49aed392d0a9b5e1bdbcd9fb56a642e1f35687c283a95c6a864428"
-     },
-     {
-      "file": "r60_clock_shop_SW/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 386317,
-      "sha256": "b91e0197f9ba475be4cff587b42fdf4c6875a548899c79648952c69300f1c13f"
-     },
-     {
-      "file": "r60_clock_shop_SW/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 375777,
-      "sha256": "2e535161488cd6b873bb4139b25194747198daa5b2987b4068b71aa68fdb2afa"
-     },
-     {
-      "file": "r60_clock_shop_SW/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 367304,
-      "sha256": "79018b9f359cd18e4471c0c593cd9951fa6f0eec73d303c9a219907797f0677d"
-     },
-     {
-      "file": "r60_clock_shop_SW/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 363072,
-      "sha256": "38e3641cf9313c1ac2be8a8d870c76c77159a6e1e6a5c444059497d85d813583"
-     },
-     {
-      "file": "r60_clock_shop_SW/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 359896,
-      "sha256": "dc319ff580529b1b45dbe098af4aa376cc3c23959918e2bad9e6998d778827ef"
-     },
-     {
-      "file": "r60_clock_shop_SW/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 355746,
-      "sha256": "03e4c75e5aa86e724e39ac90278890ce99a70d702ae3124e09802208f57fb09a"
-     },
-     {
-      "file": "r60_clock_shop_SW/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 349367,
-      "sha256": "77dfbaa2f8872003e3212226aec8044107953bf94371f6d665c5986908c16c19"
-     },
-     {
-      "file": "r60_clock_shop_SW/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 346035,
-      "sha256": "f1a10ca77b6d619b066b798983eb2c35c3025d2f45f51879b55f99878689a760"
-     },
-     {
-      "file": "r60_clock_shop_SW/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 342314,
-      "sha256": "13696ba6830821312323122f7a25a3249047b68aade927541ed9fb447619ccac"
-     },
-     {
-      "file": "r60_clock_shop_SW/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 338623,
-      "sha256": "8b15ed356c482bfcfbc14c48180d7d4f5344bba91fe8c300255e82c8914077cc"
-     },
-     {
-      "file": "r60_clock_shop_SW/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 334684,
-      "sha256": "fa2f8b621ca4265894e4c19646e86f6a473f24c7c97cffd0c0ab034d11e813f4"
-     },
-     {
-      "file": "r60_clock_shop_SW/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 330832,
-      "sha256": "434d0bb0a5551a11c49cdf98a4960aae33f303386197cab9586b9220942f079e"
-     },
-     {
-      "file": "r60_clock_shop_SW/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 326622,
-      "sha256": "3408c3c34d1c2e69cfb305d993e264989062b92d0c6efca99bc3b4e56918e70e"
-     },
-     {
-      "file": "r60_clock_shop_SW/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 323855,
-      "sha256": "5ebd6c1ff310ef472dea246d90678faeceb106394d0dfde5200a61c43db05242"
-     },
-     {
-      "file": "r60_clock_shop_SW/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 319950,
-      "sha256": "f5f375433fc2aa37487731ea9ae66308374ecf92af82086aa2daf2c119fc4e4d"
-     },
-     {
-      "file": "r60_clock_shop_SW/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 318774,
-      "sha256": "fc740f98361f4e7e9e571bd38c8892543e787c191561566e94af593fd93df637"
-     },
-     {
-      "file": "r60_clock_shop_SW/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 317685,
-      "sha256": "6a7de44cf330ba7ac0ca1878c947308248236d8c02b02e885495efd2968375d6"
-     },
-     {
-      "file": "r60_clock_shop_SW/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 317215,
-      "sha256": "51a963e6969cdef7c16f19c6208e167a03d0edf309659df0ec1feb4c67efb2a7"
-     }
-    ]
-   }
+    "pottery_shop": {
+      "SE": {
+        "dir": "SE",
+        "frameCount": 33,
+        "durationSeconds": 2.9,
+        "holdSeconds": 0.0167,
+        "ppu": 270,
+        "pivot": [
+          0.5,
+          0.041666666666666664
+        ],
+        "pivotPx648TopLeft": [
+          324,
+          621
+        ],
+        "align": {
+          "formula": "source1200 = scale * frame648 + translate",
+          "scale": 1.8518518518518519,
+          "translate": [
+            0,
+            0
+          ]
+        },
+        "colorGain": [
+          1,
+          1,
+          1
+        ],
+        "official": {
+          "file": "pottery_shop_o0.png",
+          "size": [
+            1200,
+            1200
+          ],
+          "pivotTopLeft": [
+            600,
+            1150
+          ]
+        },
+        "note": "Day10 C candidate / pottery_shop_o0 / SE / Blender textured fracture; verify alias and world scale",
+        "frames": [
+          {
+            "file": "pottery_shop_SE/0001.png",
+            "frame": 1,
+            "t": 0,
+            "duration": 0.1666667,
+            "bytes": 250752,
+            "sha256": "5e11dc58820bcbc0d38bcd977ca274227e017f322834eb55625c607c42793265"
+          },
+          {
+            "file": "pottery_shop_SE/0011.png",
+            "frame": 11,
+            "t": 0.1666667,
+            "duration": 0.05,
+            "bytes": 250752,
+            "sha256": "5e11dc58820bcbc0d38bcd977ca274227e017f322834eb55625c607c42793265"
+          },
+          {
+            "file": "pottery_shop_SE/0014.png",
+            "frame": 14,
+            "t": 0.2166667,
+            "duration": 0.05,
+            "bytes": 240381,
+            "sha256": "f8d341ed01b152f8e769e2dece7a58f7e654bd9200653e2d3ee314707046c28e"
+          },
+          {
+            "file": "pottery_shop_SE/0017.png",
+            "frame": 17,
+            "t": 0.2666667,
+            "duration": 0.05,
+            "bytes": 240857,
+            "sha256": "ae64307555b56f69f35c27f843d6585f4c327b310a8658de4572c3c9837f8195"
+          },
+          {
+            "file": "pottery_shop_SE/0020.png",
+            "frame": 20,
+            "t": 0.3166667,
+            "duration": 0.05,
+            "bytes": 241578,
+            "sha256": "62467761950db5197bd355cfe6daecb8b3f2329ab28469cb2ab470d072f48b82"
+          },
+          {
+            "file": "pottery_shop_SE/0023.png",
+            "frame": 23,
+            "t": 0.3666667,
+            "duration": 0.05,
+            "bytes": 269334,
+            "sha256": "24334b62b1b4ecb30726d3f9d408882980adfd43c40e3d2cb4d3a8f7f6fede3c"
+          },
+          {
+            "file": "pottery_shop_SE/0026.png",
+            "frame": 26,
+            "t": 0.4166667,
+            "duration": 0.05,
+            "bytes": 270167,
+            "sha256": "dcb892fc96ab9ccdc7af94d953883f49695aad4faa69fe1696fd67d1d8f93125"
+          },
+          {
+            "file": "pottery_shop_SE/0029.png",
+            "frame": 29,
+            "t": 0.4666667,
+            "duration": 0.05,
+            "bytes": 270461,
+            "sha256": "75f1314dfb914f3b7b132f6fbdd51db3911b0be965a626885ca4bf88074b8718"
+          },
+          {
+            "file": "pottery_shop_SE/0032.png",
+            "frame": 32,
+            "t": 0.5166667,
+            "duration": 0.05,
+            "bytes": 278139,
+            "sha256": "4af94d42b18633b7acfbd527f9f7f98ea2181034e1238466a578ee91f8ae5c8b"
+          },
+          {
+            "file": "pottery_shop_SE/0035.png",
+            "frame": 35,
+            "t": 0.5666667,
+            "duration": 0.05,
+            "bytes": 277633,
+            "sha256": "0b5f7894c238e51758b3d34fb450d3601fa88e4663b82ec4a69b1088a66ba0c9"
+          },
+          {
+            "file": "pottery_shop_SE/0038.png",
+            "frame": 38,
+            "t": 0.6166667,
+            "duration": 0.05,
+            "bytes": 275172,
+            "sha256": "4b40f363e504921ff5a8aca39135ddf0b3f097971a8cd7863083133e7984af34"
+          },
+          {
+            "file": "pottery_shop_SE/0041.png",
+            "frame": 41,
+            "t": 0.6666667,
+            "duration": 0.05,
+            "bytes": 273217,
+            "sha256": "0f41b989ab9a424d0a047c3f9bd3f80fb174e03cc03b666aa6d72cdf6af8e219"
+          },
+          {
+            "file": "pottery_shop_SE/0044.png",
+            "frame": 44,
+            "t": 0.7166667,
+            "duration": 0.05,
+            "bytes": 272562,
+            "sha256": "06be3b5eed9fcd8267b464228174da21b1ff68e3e193e2baff01f2260404c40b"
+          },
+          {
+            "file": "pottery_shop_SE/0047.png",
+            "frame": 47,
+            "t": 0.7666667,
+            "duration": 0.05,
+            "bytes": 273341,
+            "sha256": "cfc0b104adf68034d9cb46879b2f9a61ec45c7b6b55aa983776e9098efb995be"
+          },
+          {
+            "file": "pottery_shop_SE/0050.png",
+            "frame": 50,
+            "t": 0.8166667,
+            "duration": 0.05,
+            "bytes": 271737,
+            "sha256": "611ec2e92745e2482d9471d02caa91558b57d2d6fab0035d3085c36f3a11860d"
+          },
+          {
+            "file": "pottery_shop_SE/0053.png",
+            "frame": 53,
+            "t": 0.8666667,
+            "duration": 0.05,
+            "bytes": 268479,
+            "sha256": "9906a65d14c63834e713d30b778b2141984f8aeb9bc3d35644eaf8d7cf465508"
+          },
+          {
+            "file": "pottery_shop_SE/0056.png",
+            "frame": 56,
+            "t": 0.9166667,
+            "duration": 0.05,
+            "bytes": 263445,
+            "sha256": "8904a55c0c6cc49930108680cb7498bd26ada5f328b05cf007591041cd4f4f5c"
+          },
+          {
+            "file": "pottery_shop_SE/0059.png",
+            "frame": 59,
+            "t": 0.9666667,
+            "duration": 0.05,
+            "bytes": 260538,
+            "sha256": "7fc82bfc0aae8b9f48e7ee2b07ed5a0bd9e032666eae48b14397d7495ee9afb4"
+          },
+          {
+            "file": "pottery_shop_SE/0062.png",
+            "frame": 62,
+            "t": 1.0166667,
+            "duration": 0.05,
+            "bytes": 259654,
+            "sha256": "54ad94c57cc002585f1c1c3f6bc3ccf45cd8133d20dd337249bb1f050ff35eac"
+          },
+          {
+            "file": "pottery_shop_SE/0065.png",
+            "frame": 65,
+            "t": 1.0666667,
+            "duration": 0.0666667,
+            "bytes": 261576,
+            "sha256": "36b51dd9cb4fa8921501442787262a0aa694e95033d73d65e23cd15409918096"
+          },
+          {
+            "file": "pottery_shop_SE/0069.png",
+            "frame": 69,
+            "t": 1.1333333,
+            "duration": 0.0666667,
+            "bytes": 263732,
+            "sha256": "a9870a6fb5dd02eda497763202ce8b6f37ef1032bf47e3fd28d1d211a745a1c0"
+          },
+          {
+            "file": "pottery_shop_SE/0073.png",
+            "frame": 73,
+            "t": 1.2,
+            "duration": 0.0666667,
+            "bytes": 268785,
+            "sha256": "617c015cef372a0ac86284dcf93dc035293f4969d5b5874e90ef2c9f814e203e"
+          },
+          {
+            "file": "pottery_shop_SE/0077.png",
+            "frame": 77,
+            "t": 1.2666667,
+            "duration": 0.0666667,
+            "bytes": 269626,
+            "sha256": "2351fdae7e95db579171ae80894efdce6f607a51a7805435664ebfdac12eed47"
+          },
+          {
+            "file": "pottery_shop_SE/0081.png",
+            "frame": 81,
+            "t": 1.3333333,
+            "duration": 0.0666667,
+            "bytes": 271459,
+            "sha256": "f99d610aba574c457639cf6652ed8f0bbed18265f113230e396b0508fb7a3030"
+          },
+          {
+            "file": "pottery_shop_SE/0085.png",
+            "frame": 85,
+            "t": 1.4,
+            "duration": 0.0666667,
+            "bytes": 269637,
+            "sha256": "79d4dafdc30eb9d2f192577399f7a9ac9fd24211b967322010533ff2ec621d5d"
+          },
+          {
+            "file": "pottery_shop_SE/0089.png",
+            "frame": 89,
+            "t": 1.4666667,
+            "duration": 0.1,
+            "bytes": 266544,
+            "sha256": "598bc009413a2f79f6a0e1a81de08dc7c982aad674a83a14fb1cf67c523cb008"
+          },
+          {
+            "file": "pottery_shop_SE/0095.png",
+            "frame": 95,
+            "t": 1.5666667,
+            "duration": 0.1,
+            "bytes": 265628,
+            "sha256": "0fc051bfcd89b90a5bd1178e84756bbf6c783b72eaacf236cc306ff067f0cb01"
+          },
+          {
+            "file": "pottery_shop_SE/0101.png",
+            "frame": 101,
+            "t": 1.6666667,
+            "duration": 0.1333333,
+            "bytes": 266483,
+            "sha256": "867f9ca9f2de2c8c0a097fab2bdc5786e349df44a17d3f706573464f9dc3e43b"
+          },
+          {
+            "file": "pottery_shop_SE/0109.png",
+            "frame": 109,
+            "t": 1.8,
+            "duration": 0.1666667,
+            "bytes": 263365,
+            "sha256": "46baa2aa66a4aee6fa4faa3dd5e7caf3430fdbeaf36308ab2a0a5696a1d78512"
+          },
+          {
+            "file": "pottery_shop_SE/0119.png",
+            "frame": 119,
+            "t": 1.9666667,
+            "duration": 0.2333333,
+            "bytes": 212981,
+            "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+          },
+          {
+            "file": "pottery_shop_SE/0133.png",
+            "frame": 133,
+            "t": 2.2,
+            "duration": 0.2666667,
+            "bytes": 212981,
+            "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+          },
+          {
+            "file": "pottery_shop_SE/0149.png",
+            "frame": 149,
+            "t": 2.4666667,
+            "duration": 0.4166667,
+            "bytes": 212981,
+            "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+          },
+          {
+            "file": "pottery_shop_SE/0174.png",
+            "frame": 174,
+            "t": 2.8833333,
+            "duration": 0.0166667,
+            "bytes": 212981,
+            "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+          }
+        ],
+        "sync": {
+          "first": "not_synced:static_damaged_missing",
+          "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_pottery_shop_ruin_SE_000.png",
+          "first_hold_indices": [],
+          "last_hold_indices": [
+            29,
+            30,
+            31
+          ]
+        },
+        "r1212_merged": true,
+        "firstFrameNote": "damage source rejected (needs_art_rework); first frame not synced to installed static damage"
+      }
+    }
   },
-  "r60_tailor": {
-   "SE": {
-    "dir": "SE",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 443.219,
-    "pivot": [
-     0.497577,
-     0.102428
-    ],
-    "pivotPx648TopLeft": [
-     322.43,
-     581.63
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 1.12811,
-     "translate": [
-      236.263,
-      493.861
-     ],
-     "iou": 0.8797,
-     "cornerFit": {
-      "scale": 1.129332,
-      "translate": [
-       237.559,
-       491.334
-      ]
-     },
-     "derived": null
-    },
-    "colorGain": [
-     1.1143,
-     1.1085,
-     1.0726
-    ],
-    "official": {
-     "file": "r60_tailor_o0.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "TailorShop.blend rebuild (R8: wisteria boughs dynamic, grounded root) alpha; color-graded to official o0 mean.",
-    "frames": [
-     {
-      "file": "r60_tailor_SE/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 489649,
-      "sha256": "471fc473de0799ed56eea1935b4ef4bbb3b550b585192ec4867b23f6f58c3991"
-     },
-     {
-      "file": "r60_tailor_SE/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 491465,
-      "sha256": "7f36f5dd75ea232ef4e5460a1b919a88dfca2882744b92bad108d1f50743bd1b"
-     },
-     {
-      "file": "r60_tailor_SE/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 491313,
-      "sha256": "505ecd22ef798cbd714a203725e61ad804d55448e7552fdbd63789abf9d807fc"
-     },
-     {
-      "file": "r60_tailor_SE/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 488869,
-      "sha256": "55a0076ec32e61886ecc0ee0031a9a6728a8df9554ebb3a16d696c49f2afb93e"
-     },
-     {
-      "file": "r60_tailor_SE/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 489057,
-      "sha256": "3e6bf9ee3ff8c05978e509ebbc2617734b3882bd749713969f7d05a976a061ef"
-     },
-     {
-      "file": "r60_tailor_SE/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 487650,
-      "sha256": "b19e5bdab9cb251d4e5550804cf2efb60cf7c5ac7188b9c4d18271da91768176"
-     },
-     {
-      "file": "r60_tailor_SE/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 487647,
-      "sha256": "d47cfbe600f28394f4c84cb586a9dbbb28442b14296fa316b244945bf90d256b"
-     },
-     {
-      "file": "r60_tailor_SE/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 480907,
-      "sha256": "c1187a99dd4053534b56031660f8986a360a24e868cae43a58e183232e2f3ba8"
-     },
-     {
-      "file": "r60_tailor_SE/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 474667,
-      "sha256": "590abf21bbfc4ec5e2d7ff451f2e7144e1222ec6fdbde0d54521ce3d56ba5e86"
-     },
-     {
-      "file": "r60_tailor_SE/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 461653,
-      "sha256": "dd04e1ecd30985bdb1b376df0c22f83f4ab3aa9903b65c3970e990beb1bba2fc"
-     },
-     {
-      "file": "r60_tailor_SE/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 443768,
-      "sha256": "76163c2105e743d2dba24dc34e3d28d238f773de57a0a6c11df280e13c5fcf14"
-     },
-     {
-      "file": "r60_tailor_SE/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 424620,
-      "sha256": "a5ded5663c1964168722325bf483cac167cde267e67a794f7d3fcb5c0fc2c857"
-     },
-     {
-      "file": "r60_tailor_SE/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 406273,
-      "sha256": "c0664eeb1053936fbb7c00976860618a2493d8ac236885ced13be814ee25885a"
-     },
-     {
-      "file": "r60_tailor_SE/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 390061,
-      "sha256": "3e18354843ac6cca4cea0fc751b80a974163c18296b5367dad87aee19f7dbc39"
-     },
-     {
-      "file": "r60_tailor_SE/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 369457,
-      "sha256": "0642b43f2d8e88807aee888110fb7f3581f81dca65ba67cad7f62890c8e3d2c3"
-     },
-     {
-      "file": "r60_tailor_SE/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 351311,
-      "sha256": "977807bea344902e08008e6c71d1f3385df2d66dd731940d66975d766e849695"
-     },
-     {
-      "file": "r60_tailor_SE/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 334282,
-      "sha256": "df64feec4daef23f42fb15f6ba715e9a21a37f66c91861cfc55593d56e3cc3d7"
-     },
-     {
-      "file": "r60_tailor_SE/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 316172,
-      "sha256": "d4476c39f18add38f1ac1e228b25e3004dbc95116625e26c29d49894f7e7050f"
-     },
-     {
-      "file": "r60_tailor_SE/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 300929,
-      "sha256": "85322f345a784a0a52ee3bac37fd7f4a30e23368b9798d042e1050b29a7583db"
-     },
-     {
-      "file": "r60_tailor_SE/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 291824,
-      "sha256": "0de0468ab8d34ecc6bc03b4bfa8315c3e6430b9023313163631bdb79b7e18cff"
-     },
-     {
-      "file": "r60_tailor_SE/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 285613,
-      "sha256": "5028f12893f9f317d8431a05f08564b66277fd1d5da2fffdabe2dba4bc30e1ab"
-     },
-     {
-      "file": "r60_tailor_SE/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 281509,
-      "sha256": "40b302aaa7e49a7f4858a7d713c61e5dcb99c2c9a832d58d34bdaa3ec7133876"
-     },
-     {
-      "file": "r60_tailor_SE/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 278053,
-      "sha256": "71ce1a13737109a4454f8058c0651920ecf762bf6282e71ed67cf2f9ce15de77"
-     },
-     {
-      "file": "r60_tailor_SE/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 277911,
-      "sha256": "f8d3a998ab57ac5ce37d948bc21f04c3a9865c59dc50a4382ca2985a42df90d6"
-     },
-     {
-      "file": "r60_tailor_SE/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 279095,
-      "sha256": "6afa04e3f32c48b96d90dec0da16f6041de3e7faded8959e2ec36778ba7ddf25"
-     },
-     {
-      "file": "r60_tailor_SE/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 279672,
-      "sha256": "ef6140e3d399e6bc7dc98b6f842c7aa8ee82ae5928c90da94058b27c808b6746"
-     },
-     {
-      "file": "r60_tailor_SE/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 278425,
-      "sha256": "087e299916728ffde3dc8642a0643098a4aea4fdc38ce9e12171980757329965"
-     },
-     {
-      "file": "r60_tailor_SE/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 275774,
-      "sha256": "8191b5d9432b84d94bf3f2810a5d804a65128fa0bb2b7d459ec08b72ff902995"
-     },
-     {
-      "file": "r60_tailor_SE/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 278394,
-      "sha256": "53ce1208f0d36f4bde92f80eefa0d56587324c467a524d2d194ffa3789604fbd"
-     },
-     {
-      "file": "r60_tailor_SE/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 276921,
-      "sha256": "3c48b9aad5ae4b5cfac64b62c1cc6c630e252af14426349b962ab91ba9ccd34f"
-     },
-     {
-      "file": "r60_tailor_SE/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 277637,
-      "sha256": "c3f58047b06623319b0f33d2777be87d9777a9ca693706f5ad3469b38e68f64a"
-     },
-     {
-      "file": "r60_tailor_SE/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 278998,
-      "sha256": "94d5674bbd5b2cf36c1c7c8ae91b481a2a6feaa9aecf01b915d6270e652fbf41"
-     },
-     {
-      "file": "r60_tailor_SE/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 279417,
-      "sha256": "8788e44464ea1b65b842574a92dcdcc03b0854dc3643c8a86b288ad2b1f9ccdc"
-     }
-    ]
-   },
-   "SW": {
-    "dir": "SW",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 443.219,
-    "pivot": [
-     0.502247,
-     0.102428
-    ],
-    "pivotPx648TopLeft": [
-     325.46,
-     581.63
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 1.12811,
-     "translate": [
-      232.85,
-      493.861
-     ],
-     "iou": 0.8797,
-     "cornerFit": null,
-     "derived": "flip of SE around canvas centre (u -> 647-u)"
-    },
-    "colorGain": [
-     1.1143,
-     1.1085,
-     1.0726
-    ],
-    "official": {
-     "file": "r60_tailor_o1.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "Horizontal flip of R8 tailor SE frames; official r60_tailor_o1.png is a pixel-exact flip of o0 (scissors icon mirrors in official art; no text).",
-    "frames": [
-     {
-      "file": "r60_tailor_SW/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 490265,
-      "sha256": "576d828bee5b44a391fd657c77342a2170a7e2ac2080ac093eba3c255658d149"
-     },
-     {
-      "file": "r60_tailor_SW/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 492215,
-      "sha256": "5aa3653227871517ba35ef8d22cd1d9f80cea194e5888c1ab65d5d8118ca4283"
-     },
-     {
-      "file": "r60_tailor_SW/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 492088,
-      "sha256": "48414031bcd8c3e8b73ecc4042fd5384cba5a2ae8b3454e657c7d3400d8e1999"
-     },
-     {
-      "file": "r60_tailor_SW/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 490513,
-      "sha256": "2f1f3e579d53a4e1b7ab7c48e7b8dfe02bbfea28783711343d71a580b3227f72"
-     },
-     {
-      "file": "r60_tailor_SW/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 490798,
-      "sha256": "28e2fffdda7c54ab2e10cfc255acb57902ca2ac84341c2660351d1414d617b95"
-     },
-     {
-      "file": "r60_tailor_SW/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 489219,
-      "sha256": "57ee4af72e3167467cec13c679c2f0a8a9d24a6e640a7a95462102b3d56a488d"
-     },
-     {
-      "file": "r60_tailor_SW/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 488596,
-      "sha256": "4e22e643e5b93f07e1d3f3b7d69248b10ee9f664e9c8b7d8b0e07223eede90fe"
-     },
-     {
-      "file": "r60_tailor_SW/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 481352,
-      "sha256": "019fd82d6deb09ad1036c775f6a63fc8b2e06f425862ca2343e75e6e5e003e7e"
-     },
-     {
-      "file": "r60_tailor_SW/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 475624,
-      "sha256": "e200ed82f444753ddede019d839571bfee0154d26c81606ebc99314ee3f83651"
-     },
-     {
-      "file": "r60_tailor_SW/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 461816,
-      "sha256": "9ea72052df5fc5957c6fa83f3df717a13740a089fa6ecc4ca2ad8863cd2e293d"
-     },
-     {
-      "file": "r60_tailor_SW/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 443975,
-      "sha256": "3f59b5644894dcdae0a7210605df68b1e9d0292085ba9a71a1378b2b65e7316b"
-     },
-     {
-      "file": "r60_tailor_SW/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 423410,
-      "sha256": "d69263d50f753cb6887fa3f70c694bfa8f71848d9d20146cd83009530f7cd8c1"
-     },
-     {
-      "file": "r60_tailor_SW/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 405632,
-      "sha256": "aa0b4e346d1f4fee44660a9685bf1607acfb877b86c3cb1bc0e2397235613383"
-     },
-     {
-      "file": "r60_tailor_SW/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 390141,
-      "sha256": "32eda639408d448ebe3446a10a925584b0fd2ba786a48925497e9c19a874bbbf"
-     },
-     {
-      "file": "r60_tailor_SW/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 369560,
-      "sha256": "782a082d35f80cc53ccac6788cb35359dfc56f19dc93d5306839326ba5650f14"
-     },
-     {
-      "file": "r60_tailor_SW/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 351400,
-      "sha256": "08a57c5d086367d1cc1146e20274e2d176f8525d739638c517e0bccb61c5cb07"
-     },
-     {
-      "file": "r60_tailor_SW/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 335200,
-      "sha256": "88984b5aa75e030df7ed84823c304c32f82c0df70d98e6a71fbc12465c90b12e"
-     },
-     {
-      "file": "r60_tailor_SW/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 316894,
-      "sha256": "99d861433e2aba64ca71ac1a11048598235553f2906dbcc8d39fc91ef1074f01"
-     },
-     {
-      "file": "r60_tailor_SW/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 302496,
-      "sha256": "a472486bfc622d99c3b89dbbc52f538a54f4c812ea5a68f29970a83a7ed17017"
-     },
-     {
-      "file": "r60_tailor_SW/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 292358,
-      "sha256": "0f67f2ace030c2ec7b360acd59b90f5a5d8467ea87d8fc1a30a475e814999dac"
-     },
-     {
-      "file": "r60_tailor_SW/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 286229,
-      "sha256": "afcc5d5dac75fff78dabe288b68829b15739fc3662bf746cfc9a676f79b9a8fb"
-     },
-     {
-      "file": "r60_tailor_SW/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 281910,
-      "sha256": "91c7dd2a848590cd6c388f14279d1a0e3354918259a439b0e29d4fbf21dc2f62"
-     },
-     {
-      "file": "r60_tailor_SW/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 278688,
-      "sha256": "ff97aad057a151fe207d2e1ae3c42ff07f633f960afb726afd35f43afe2b148f"
-     },
-     {
-      "file": "r60_tailor_SW/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 278953,
-      "sha256": "d371bf0c2dc023508bfbafaca57e2cc87f18a6fd0e43484465de766b044dfcdc"
-     },
-     {
-      "file": "r60_tailor_SW/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 279784,
-      "sha256": "7bb3df81c5076e1e4ddf0093a5f67c527b27732f831cb2a1d9106e8846c501d2"
-     },
-     {
-      "file": "r60_tailor_SW/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 280515,
-      "sha256": "b47404c8a5d5540407b6f7baee125894df6bfbc4152fe5ffa78486aa3a6892b6"
-     },
-     {
-      "file": "r60_tailor_SW/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 278743,
-      "sha256": "c4064be21c7697c3aa66d330890e157403078115a3b6b5a8c66f921d68493a30"
-     },
-     {
-      "file": "r60_tailor_SW/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 276006,
-      "sha256": "4db385fa53ac49db9e3d9260977d5ee59da25b173a8dc8a46ae07bab1117397e"
-     },
-     {
-      "file": "r60_tailor_SW/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 279095,
-      "sha256": "06646856f5385e787343a63bd00dfb6e3da1cc35c397056713c39c57b627a2e3"
-     },
-     {
-      "file": "r60_tailor_SW/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 277623,
-      "sha256": "6523188bd98d2471876cae41e77f5057a849ec3f6277b207e2a54e53aa60bb19"
-     },
-     {
-      "file": "r60_tailor_SW/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 278177,
-      "sha256": "8e2ce0462fd8775a949a36f7d2401ba894b6e09305bb63b68de1b6618d648434"
-     },
-     {
-      "file": "r60_tailor_SW/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 279895,
-      "sha256": "20e08c48a3341079039ac821f17527f10b53c87d9a53bddaa2af341657447539"
-     },
-     {
-      "file": "r60_tailor_SW/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 280097,
-      "sha256": "b724ea8362b4479ce523356fa98f7e0725576d32599fa9b3e16cfaa6f7a7acd4"
-     }
-    ]
-   }
-  },
-  "r53_courtyard_house": {
-   "SE": {
-    "dir": "SE",
-    "variant": "A",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 231.127,
-    "pivot": [
-     0.499209,
-     0.156444
-    ],
-    "pivotPx648TopLeft": [
-     323.49,
-     546.62
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 2.16331,
-     "translate": [
-      -99.803,
-      -32.517
-     ],
-     "iou": 0.9212,
-     "cornerFit": {
-      "scale": 2.16331,
-      "translate": [
-       -99.803,
-       -32.517
+  "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9) | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art.",
+  "residenceSequences": {
+    "courtyard_house": {
+      "rid": "r53_courtyard_house",
+      "dirs": [
+        "SE",
+        "SE_B",
+        "SW",
+        "SW_B"
       ],
-      "rms": 7.948
-     },
-     "derived": null
-    },
-    "colorGain": [
-     1.0908,
-     1.0803,
-     1.0296
-    ],
-    "official": {
-     "file": "r53_warp04_8x8.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "Courtyard house 3D collapse variant A (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"door-side foundation fails first, chimney delayed\"; color-graded to official mean.",
-    "frames": [
-     {
-      "file": "r53_courtyard_house_SE/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 430073,
-      "sha256": "6fb72fe497c4fadced16ab27c4e501604f1457ff42f3a0ef81a932b09c72ea23"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 440183,
-      "sha256": "f62cedb984de5e546e9708eb1ec20fe1fe77fe97d1067bb14ff8532ae93dfdce"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 443323,
-      "sha256": "8520a2e4d4b102aa94f7fac59f265bd1837b84f0b6cdde03547b252b0121d6a9"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 442026,
-      "sha256": "701f23a8c2cbbd9842963bd6d203bbbd8bf3768d43babf3733bb9a58a015570f"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 438476,
-      "sha256": "3078c35b8933cf47d632738fc98a07807658932f7dc72b1f8494159f0d8e005b"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 430747,
-      "sha256": "6519d1be91af72a28ca6b342164624ea27951ff3f74390689a194eb03960d9e5"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 418632,
-      "sha256": "2c60c513078ace8cdf9ea9ada366a487216d266c97a5490051d8ef475240725e"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 406466,
-      "sha256": "9cdf7b7a9cf4383a8f590480fe421674e349a4ae7c9fac092caf9a58fa368111"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 396821,
-      "sha256": "153b8eb88f14e1db1a38e21d256c1b5f11b557037a8061f8e9cc662d941e762a"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 389070,
-      "sha256": "7fbcfa0479a508b7148a95b1b18bfb8475578a6b60753a11fb84db441103a76c"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 381417,
-      "sha256": "6368ca5f12e6f4dc45014c4a5fe8d06d19b5027e7b3186575496f2bf4bb01501"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 372316,
-      "sha256": "2f6814e35ae67e8adf2f75aacd3436471d61d3ec5d81fb641c8524f5f99e0fef"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 367034,
-      "sha256": "90968e9e9477d60e2aa9f1ee91e17df0c1b6ef355c492101200dee67c4f8f959"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 362093,
-      "sha256": "2f3aae76888e61b0cef59353e63165048ace91d4e0f0ed43c82ea4f63dc6d36a"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 357824,
-      "sha256": "d06acc5d7bf03fec6b37741cb72a87a54bee3a7fa5bad787904aea27312a9b07"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 350472,
-      "sha256": "61abe610f02760d265c7797a8b93267e4a2f63ae08e24f977203ddc1922a8566"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 343647,
-      "sha256": "c505cd1d8254c38f14cef955cbaa37eb86351fac0c0836ddb212a4e701dda48e"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 335046,
-      "sha256": "8330c652ca1c7a8f0fda55153467037ca6e731565594441d34afb231a800a8e3"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 328381,
-      "sha256": "9bbc85dc13f17d4a40250d1c13d3956523954fba7587bb2103a6d02b0be1eebd"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 327436,
-      "sha256": "fc7de7465689b4d059021e8f4ae08b36594c44e0415360d628b9641fc789b806"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 322293,
-      "sha256": "0adea8ca395382198df7c7d0375d48b446f1c6ea6d5e5cbe8ed0c60686fd82ac"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 314949,
-      "sha256": "c9356e38fecd25563dec96d420a5e0b3117860b82c126ee607ae36e36cedd525"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 308658,
-      "sha256": "e8c2ba284728eaf5096c6cd0558d0a2cd19348014000a07756d6109af76156c0"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 306648,
-      "sha256": "3b6beb4a870f770cf72c2f60cf803ae9bfec78a8671b2addf25bdc8c54f2fbec"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 305705,
-      "sha256": "81073a5e3dc8c8e9c42fde47593c91f44a4ead5a1f922f40664652fe9c2bd8e8"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 303816,
-      "sha256": "e4a9c8cc5ab35787634bb48fbc2ba9c9d46a0e63ab9df009e2d5a33fde911131"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 300504,
-      "sha256": "d747c755335bbe48d096c555446584e406be5150afa36cbc35b153be232e917d"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 300027,
-      "sha256": "ce0cd31585c3b2ca1255d8aedb6c0e359f431922e8df81b1c3a5c41e971ee7f0"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 299866,
-      "sha256": "7386df12fc8364bd4b212ad068377138eeb1b7d8657f636214e95e6fa0d291dd"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 299514,
-      "sha256": "08ebbd01367d1af8f4ff2b996fd4ee69e1d65962fbc62e78d9d962782f48b19d"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 299215,
-      "sha256": "c7f724d66762da8bff41bf0592bae5ea4c4fee29f7944c7ff091137efb0f224a"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 298818,
-      "sha256": "326b5cd12b22cf3e732cc87e1e86af9c439bfa1285aea59b8ff35e403379e086"
-     },
-     {
-      "file": "r53_courtyard_house_SE/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 298334,
-      "sha256": "d2971c1039d348640926e7de951913cb7041694e0307a686ac781f43184e0995"
-     }
-    ]
-   },
-   "SW": {
-    "dir": "SW",
-    "variant": "A",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 231.127,
-    "pivot": [
-     0.499962,
-     0.156445
-    ],
-    "pivotPx648TopLeft": [
-     323.98,
-     546.62
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 2.16331,
-     "translate": [
-      -100.859,
-      -32.517
-     ],
-     "iou": 0.9212,
-     "cornerFit": {
-      "scale": 2.16331,
-      "translate": [
-       -100.859,
-       -32.517
-      ],
-      "rms": 7.948
-     },
-     "derived": "horizontal flip of variant A SE frames (u -> 647-u); SW texture derived, official game only ships SE sprite"
-    },
-    "colorGain": [
-     1.0908,
-     1.0803,
-     1.0296
-    ],
-    "official": {
-     "file": "r53_warp04_8x8.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "Courtyard house 3D collapse variant A (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"door-side foundation fails first, chimney delayed\"; color-graded to official mean.",
-    "frames": [
-     {
-      "file": "r53_courtyard_house_SW/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 430717,
-      "sha256": "a6c7d3c3e8f9865610d83e101a8947b578e8e92e9646f1917d98369fb408ffc2"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 440355,
-      "sha256": "542873a56161f5c0497a3b492828c1e6a3e265454ec1062ea91fe325581bd049"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 443608,
-      "sha256": "bcaa81bddbff153d6efd0e572f582c40846e1baa956fa54342e94f11923a4224"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 442793,
-      "sha256": "1c7619290af89e3c90f2042983541ab2ef38399c2e00dfeac6cba7195a119f48"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 439173,
-      "sha256": "bb6056d6aaeb71404e3622fa4e537186016ed84ff1b802924e2ce83c5f46ee02"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 431964,
-      "sha256": "ed0684a7a3a6450f8b1ffc3bf842a24acae5adaeb2e32425b0ee1454c123f09b"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 420068,
-      "sha256": "e4a0a6bfe5fc99ebb3b2817e1c150933c3f7ce9ec1b67b24260d66187c53d3d4"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 406928,
-      "sha256": "e4f2e35b8053803bd851a592ad91594ebff83f67c233c91350d33fec057cfbbc"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 397196,
-      "sha256": "dc25c5ece372bc74493200ede0605fdfe3878c0d32496dc1e48536f730f90579"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 389223,
-      "sha256": "25d5fed9a68bb938986a8ecbda0507ba5a75e2dbd19eba25b5388dfe633f66bc"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 381218,
-      "sha256": "f29fb71cddc3dd91361c3c81bb54c3fe9b12c305dbf5d656dbc0e77964dfb016"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 372612,
-      "sha256": "7197355d6e518bfbc47dc3f9c2ba2d3b20afe427d4caa29518c5472e3d2d0777"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 366964,
-      "sha256": "5c74ec7556d8112a9d53d7ad709e24194b5ebbdb262f3ecc9b1e411e043f1b2b"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 363301,
-      "sha256": "5b4e047178268ca6ecd01277ad4e4b466ee8f34229e52354685a00e4ff3bf3ed"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 358331,
-      "sha256": "0fae6a64d044f89d89b8e566ee8b219b830a5c3eeb69ea9fc309918b09af2ec8"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 349920,
-      "sha256": "617389e852e43fe74c723bca6a853353e406111fcf4c10f9b0469cd75ba5394c"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 343018,
-      "sha256": "438ebbe34ba2437a90247872d99ea57be7fed008bd5355d76fb5338d836343e5"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 334709,
-      "sha256": "5584f5bb1052088e591c158e140df3bd1cc8f99687c9e5433159c287c9377482"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 328984,
-      "sha256": "5ef0c591f990c90262221f1c6cddcc7c51fe3e6585f24482741faf71de8958ca"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 328172,
-      "sha256": "7978245713cc919a7903d9d1300e62ba559499c39f2b38a02a2220d57d77b764"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 322430,
-      "sha256": "a8f8c5e70bd87ff07fa9e53d807d8be7887fd6f83e7dceaf7f35fbd03dfc367e"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 315440,
-      "sha256": "96020e0e678b77ca774ed9533a80822fb673daa145dacb8235962f7664d09f1b"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 309274,
-      "sha256": "f0969e01d4704939ad6bd886081f04cd1ecfae825d72f0ab5472fb4bb984f493"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 306932,
-      "sha256": "d3ecfbe99b0ebd20b65ac8cb361372abbe22394169cd151a9854ca48ad1c10db"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 306440,
-      "sha256": "d0f44c2d1c7b69bb61111b5ffe6049d29410787e057690229738ff8d51868f62"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 304769,
-      "sha256": "3f0c6dee57c8c55692aab7002fa15a318cd584d369362ec26bfad5da712b801b"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 301612,
-      "sha256": "3e6addbc758900ce348954319e76123a637094f09630a673c4dc1b4d91801839"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 300657,
-      "sha256": "8fa12afc3c2d615c50d26d595bd173f61bac487772d0c77f2b47acc1f8d9e5bd"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 301165,
-      "sha256": "24994d7579f1da41c3df5ade81793eb40eb1c0eb4ea79b89556bf8687c58b125"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 300417,
-      "sha256": "4847b0f659202012174cfdf1a1d2e4abf430e0d1b4675f56ea8811610d610214"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 300304,
-      "sha256": "1c74235df2234a1c4974c439c9c14fdf2d819a97fdc9715f7898ff2c46bc99c3"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 299757,
-      "sha256": "1d7c5ca8442550036bb21db92eb7af95f8aa2be8d17d895a11fdf3acb424b97f"
-     },
-     {
-      "file": "r53_courtyard_house_SW/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 299047,
-      "sha256": "9895e27f9b8e155cae96d659a2f5e8c85bf1635e7faba37d17f3524a8623acff"
-     }
-    ]
-   },
-   "SE_B": {
-    "dir": "SE_B",
-    "variant": "B",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 231.127,
-    "pivot": [
-     0.499209,
-     0.156444
-    ],
-    "pivotPx648TopLeft": [
-     323.49,
-     546.62
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 2.16331,
-     "translate": [
-      -99.803,
-      -32.517
-     ],
-     "iou": 0.9212,
-     "cornerFit": {
-      "scale": 2.16331,
-      "translate": [
-       -99.803,
-       -32.517
-      ],
-      "rms": 7.948
-     },
-     "derived": null
-    },
-    "colorGain": [
-     1.0905,
-     1.0802,
-     1.0287
-    ],
-    "official": {
-     "file": "r53_warp04_8x8.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "Courtyard house 3D collapse variant B (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"gable-end fails first, ridge drops, chimney early\"; color-graded to official mean.",
-    "frames": [
-     {
-      "file": "r53_courtyard_house_SE_B/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 429369,
-      "sha256": "574478d2e901b8104f1b3f2d617dbb89d0e70aa9e99946f56bafc6a9700950fb"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 436049,
-      "sha256": "8e1349398dfe6a2000a3635ade39ee5373d363a3f2944a2833abaafeef283a1e"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 436877,
-      "sha256": "773e032118bdbe5b20fefa302accf76d9349842febd648c15ca904dee806a877"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 433143,
-      "sha256": "b6b27e487ab03e4741e94464be19507a120e97def4643ae12e645e8afd3103b5"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 425497,
-      "sha256": "57a18e339a3bd798094f1ba140b105168ebdacb2d37df9f3b9795cd3dfbcf3ad"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 418543,
-      "sha256": "1bda078362b5ef0f318114cb7869eaa7c6773e8ab2b0b9d95ddc298da948b18e"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 408027,
-      "sha256": "8553b79b47ca5409bd25d8a42f7fb392132616bfa2bcf8b5dcc92c44a1608011"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 394559,
-      "sha256": "40c8a5ff64eef542b077712d8f8dd95c83996d96cbad93635add60779196723c"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 381749,
-      "sha256": "cc1125615929502782db2317583baa0451c2b1bc9f62bb41ea08942e5551d9cf"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 367681,
-      "sha256": "5b871cbf542caad8b72f1992c74c0dfed9400da3fb871932aaeac1d8da164e60"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 359985,
-      "sha256": "7aaa224f788976c3475d61898d190bff4e81bc79febf8ae93eb5eba9131417c9"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 351231,
-      "sha256": "4181744bad5cb298004896ad729231788ad1b9044681f0539799508120647bef"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 344763,
-      "sha256": "f5dcaa0f2d51492a2c57ec5742e4797b0dcce92da9a18230bca5c72513359fcf"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 335966,
-      "sha256": "3010e168f63b26ecb32fd2b21d13037ccb9e2d7f81af5f4aa982c87bc2dc9492"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 332319,
-      "sha256": "e77d07257c70810bc022d886adaa2e577dc7092ffe691144324495ff8de0c273"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 328701,
-      "sha256": "4803cb55ed8c85264acb3739927b717adb44034e12bc4a02ca8397f934561ba1"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 325848,
-      "sha256": "5a817daa19d70be93246206883840b2143e3fe4f919709266b4c81cf86c37d75"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 323630,
-      "sha256": "3c75f23d070d8f595df8a274965c75db24c5233ee85a07f83f26e385ab303852"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 322627,
-      "sha256": "5d071efd90daa4ae9e2c03dda2924364026142c246a773f9d88abf7b533ff25f"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 321947,
-      "sha256": "ad1a15942018ac9d4344d40c37a11a68e8d13dc8eb9d43f73073c1a67c8c03b5"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 319439,
-      "sha256": "8d5337f70f10414f6f206ec8b1ff5bb5a8f18bef8d548a47a1be8ee323a1b513"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 315985,
-      "sha256": "8c4e65beb2e8741a83177ce31e6ac0d338fe9d562ab0c09be804bee224e353b1"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 313204,
-      "sha256": "07237f388cc7f4b408e0add4434e5e52ea95ecacb71cdf8690bde60536b1a781"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 311106,
-      "sha256": "1b908039ca476ff7c49ed033f72524f586b7d163a3db573c4e647927c296e42d"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 310461,
-      "sha256": "74b83270ac018a27842fb4199f2abb985efbf15fd0c56d9cb4cee5c1633d6a54"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 308351,
-      "sha256": "20e360437145201bf7c34445b0129750e295ab208d870fa7959ec791181f63a9"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 306980,
-      "sha256": "9f9e13b9bde8cc0c500b1f760084333d3f9cb669876fb5002091f05f9bee8c67"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 306403,
-      "sha256": "ff2569e052cc0fbfa7ac1791d266a007018127bd246684004d1213c899c4730b"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 305167,
-      "sha256": "e6b4b674a3f357b2da621e7ca644dda104b98b7b63bbd7136031f719cb13c411"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 305434,
-      "sha256": "e58dcf6cdf61eaee71b162d1f56ba5970474a3e8549680b45eff5c882e3f50e6"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 304479,
-      "sha256": "01b43155da38bcb827dbd04a9477795a1b16293421a35ee5acc70c64526c2eba"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 304446,
-      "sha256": "debd874ff41eb185f9bfdf801ba7c0233c8dedd4f4f4dac047d365fb6a362d50"
-     },
-     {
-      "file": "r53_courtyard_house_SE_B/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 302844,
-      "sha256": "9596f546ea7a20e9539ce087e8e82b2c132294c267f12d786be944a712b6270e"
-     }
-    ]
-   },
-   "SW_B": {
-    "dir": "SW_B",
-    "variant": "B",
-    "frameCount": 33,
-    "durationSeconds": 2.9,
-    "holdSeconds": 0.0167,
-    "ppu": 231.127,
-    "pivot": [
-     0.499962,
-     0.156445
-    ],
-    "pivotPx648TopLeft": [
-     323.98,
-     546.62
-    ],
-    "align": {
-     "formula": "official1200 = scale * ours648 + translate (top-left px)",
-     "scale": 2.16331,
-     "translate": [
-      -100.859,
-      -32.517
-     ],
-     "iou": 0.9212,
-     "cornerFit": {
-      "scale": 2.16331,
-      "translate": [
-       -100.859,
-       -32.517
-      ],
-      "rms": 7.948
-     },
-     "derived": "horizontal flip of variant B SE frames (u -> 647-u); SW texture derived, official game only ships SE sprite"
-    },
-    "colorGain": [
-     1.0905,
-     1.0802,
-     1.0287
-    ],
-    "official": {
-     "file": "r53_warp04_8x8.png",
-     "size": [
-      1200,
-      1200
-     ],
-     "pivotTopLeft": [
-      600,
-      1150
-     ]
-    },
-    "note": "Courtyard house 3D collapse variant B (Blender 4.3.2, 1254^2 original + official warp04 texture projection); 648 compact canvas; \"gable-end fails first, ridge drops, chimney early\"; color-graded to official mean.",
-    "frames": [
-     {
-      "file": "r53_courtyard_house_SW_B/0001.png",
-      "frame": 1,
-      "t": 0.0,
-      "duration": 0.1666667,
-      "bytes": 430107,
-      "sha256": "a3649bac851959a944cb76b422f119bfca46ac266001bb8a754974272b48f723"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0011.png",
-      "frame": 11,
-      "t": 0.1666667,
-      "duration": 0.05,
-      "bytes": 436440,
-      "sha256": "8d7dda5336ec02357029a5af598030387232909910d95ca559e1408094ad98f1"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0014.png",
-      "frame": 14,
-      "t": 0.2166667,
-      "duration": 0.05,
-      "bytes": 436851,
-      "sha256": "79fe23eb1a78c0077dcff91bdeeb957f223e5767983c1790fd204ebeeedaa428"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0017.png",
-      "frame": 17,
-      "t": 0.2666667,
-      "duration": 0.05,
-      "bytes": 433541,
-      "sha256": "cd4b528ef85b1790176a8e86f02827c425a9fd328fdf6ed44a6e8066ad138933"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0020.png",
-      "frame": 20,
-      "t": 0.3166667,
-      "duration": 0.05,
-      "bytes": 426149,
-      "sha256": "5b6b13bc17369caf7a64dcc6b3171601616c0c69041c3bdc9dad80d680e8f0af"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0023.png",
-      "frame": 23,
-      "t": 0.3666667,
-      "duration": 0.05,
-      "bytes": 419781,
-      "sha256": "e12281bccf9fbdfdd9a9980bc0fe8ef424caf4bc2035f284b121d50364550b3f"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0026.png",
-      "frame": 26,
-      "t": 0.4166667,
-      "duration": 0.05,
-      "bytes": 408576,
-      "sha256": "313302ae9a7157e257c322b36c2d67597c8b4839ccce580464edb6f3f67086da"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0029.png",
-      "frame": 29,
-      "t": 0.4666667,
-      "duration": 0.05,
-      "bytes": 394025,
-      "sha256": "738ef010cbc9be06aeb7d8d269e33d9392b3d261b37e51c2a667c38a50640627"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0032.png",
-      "frame": 32,
-      "t": 0.5166667,
-      "duration": 0.05,
-      "bytes": 380348,
-      "sha256": "13b6edbad64d0957d4ea5fc2f253049d0350c8057d368514edafe237220245c6"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0035.png",
-      "frame": 35,
-      "t": 0.5666667,
-      "duration": 0.05,
-      "bytes": 367231,
-      "sha256": "d812ad1b3a8e41fce5f75476ecd6aca892c4d1e2a49acc73514523f4580277a4"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0038.png",
-      "frame": 38,
-      "t": 0.6166667,
-      "duration": 0.05,
-      "bytes": 359283,
-      "sha256": "3d849fa67b07d08e016b8c4a3912622dad01c04d19052c24347bc92516d8b72b"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0041.png",
-      "frame": 41,
-      "t": 0.6666667,
-      "duration": 0.05,
-      "bytes": 351168,
-      "sha256": "e320f5c17f7669eca3d407f4891e76f73b56e21c66bd7587d26bdb5e7985ffc9"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0044.png",
-      "frame": 44,
-      "t": 0.7166667,
-      "duration": 0.05,
-      "bytes": 344518,
-      "sha256": "411f1e85d4c99cc560f71c1f59606daa9ebfb1bd164d44bb074606af63f16a9c"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0047.png",
-      "frame": 47,
-      "t": 0.7666667,
-      "duration": 0.05,
-      "bytes": 336467,
-      "sha256": "cd6dc360af322acb40353a5bde3a681ebd67381ae0e18a8ab0c782861d502105"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0050.png",
-      "frame": 50,
-      "t": 0.8166667,
-      "duration": 0.05,
-      "bytes": 332904,
-      "sha256": "f0f9d3558c131cc13198fcd3eb187a9bcbc14e4bd819d455a3bb4fe1cd2f7dd3"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0053.png",
-      "frame": 53,
-      "t": 0.8666667,
-      "duration": 0.05,
-      "bytes": 328777,
-      "sha256": "c12d9587c87c79974299abdbade0647280ef47bb1d134501c0da38d1d03a89f6"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0056.png",
-      "frame": 56,
-      "t": 0.9166667,
-      "duration": 0.05,
-      "bytes": 325744,
-      "sha256": "42eb41011247a79d09cd72b0dc570ea09bb5452294b161e6f2a1263d4faa9597"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0059.png",
-      "frame": 59,
-      "t": 0.9666667,
-      "duration": 0.05,
-      "bytes": 323743,
-      "sha256": "6eebb0c9ad439c7f6bff7c587a555aa23978e82c38a6b9fdcaa7377d2b5efedb"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0062.png",
-      "frame": 62,
-      "t": 1.0166667,
-      "duration": 0.05,
-      "bytes": 322988,
-      "sha256": "513f934d940ab3ec54357b12467dfb2693636b9dc4bba0dcf3c01c4939243782"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0065.png",
-      "frame": 65,
-      "t": 1.0666667,
-      "duration": 0.0666667,
-      "bytes": 322252,
-      "sha256": "039dafa88ff66a97c4a24678f3dc0fb342b47ef39d35b52652ca378dfd457e28"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0069.png",
-      "frame": 69,
-      "t": 1.1333333,
-      "duration": 0.0666667,
-      "bytes": 320108,
-      "sha256": "f6d48068b8ca9ec221f31cbba9c57e12b9028e986fddd55c4a2f255a94915ced"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0073.png",
-      "frame": 73,
-      "t": 1.2,
-      "duration": 0.0666667,
-      "bytes": 316765,
-      "sha256": "bb8d395eb597c0f63539fa637afdb6eb39982a070afd96f50dae82d78fba412e"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0077.png",
-      "frame": 77,
-      "t": 1.2666667,
-      "duration": 0.0666667,
-      "bytes": 314139,
-      "sha256": "72f1a904ea1b5d7b3d36782f9d3255dbc3d2397bb6b2f535a11e3e076c182e8c"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0081.png",
-      "frame": 81,
-      "t": 1.3333333,
-      "duration": 0.0666667,
-      "bytes": 312062,
-      "sha256": "4f4d230e9b3ec49c194d1a8b05fef746258872e7d9ba41315f871cf1ffe50415"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0085.png",
-      "frame": 85,
-      "t": 1.4,
-      "duration": 0.0666667,
-      "bytes": 311151,
-      "sha256": "8ee711e2d1fde99c9b884831be5390caa24ccebaa78fb9e56f9049de3b051d4f"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0089.png",
-      "frame": 89,
-      "t": 1.4666667,
-      "duration": 0.1,
-      "bytes": 309175,
-      "sha256": "0002d46f333318e8edef8f6b85b4051a4c81fc93a077ef46ebd8cfb98eb66ec9"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0095.png",
-      "frame": 95,
-      "t": 1.5666667,
-      "duration": 0.1,
-      "bytes": 307865,
-      "sha256": "c419f397d5819216e5a6beb13d3dac4cdec5187c61e55404feebb70bb91a5a3f"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0101.png",
-      "frame": 101,
-      "t": 1.6666667,
-      "duration": 0.1333333,
-      "bytes": 306957,
-      "sha256": "1a4134417e1c7011665808f6c27d08b0fd261d0fdccfab973ca4dbc94d24e17f"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0109.png",
-      "frame": 109,
-      "t": 1.8,
-      "duration": 0.1666667,
-      "bytes": 306088,
-      "sha256": "50ea20fdd59d7680e7d3f831c3aa80daaa8679fc3d871cc7bfadda0ec57c3687"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0119.png",
-      "frame": 119,
-      "t": 1.9666667,
-      "duration": 0.2333333,
-      "bytes": 305648,
-      "sha256": "f2f7ce32edffbca6d08e1be0a7eff74ddb78fd037bb44453a2fda0bcbed227ba"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0133.png",
-      "frame": 133,
-      "t": 2.2,
-      "duration": 0.2666667,
-      "bytes": 306006,
-      "sha256": "57d6d0dbb35b03976ca791f1c6fd81a75e8ff84791c025b9d40d058670840274"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0149.png",
-      "frame": 149,
-      "t": 2.4666667,
-      "duration": 0.4166667,
-      "bytes": 305413,
-      "sha256": "c24c3ad598f4143a5aeef18e1f5b4bcfb0fe6c32a5c65883114e01369098dc66"
-     },
-     {
-      "file": "r53_courtyard_house_SW_B/0174.png",
-      "frame": 174,
-      "t": 2.8833333,
-      "duration": 0.0166667,
-      "bytes": 303569,
-      "sha256": "7b7d60530ab146fe27594ddfac2db450c61fbee5561175bdb8ee1cb6e0c43f17"
-     }
-    ]
-   }
+      "variants": {
+        "A": [
+          "SE",
+          "SW"
+        ],
+        "B": [
+          "SE_B",
+          "SW_B"
+        ]
+      },
+      "variantPick": "per-building deterministic hash of uid (both variants appear on dense streets)"
+    }
   }
- },
- "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9)",
- "residenceSequences": {
-  "courtyard_house": {
-   "rid": "r53_courtyard_house",
-   "dirs": [
-    "SE",
-    "SE_B",
-    "SW",
-    "SW_B"
-   ],
-   "variants": {
-    "A": [
-     "SE",
-     "SW"
-    ],
-    "B": [
-     "SE_B",
-     "SW_B"
-    ]
-   },
-   "variantPick": "per-building deterministic hash of uid (both variants appear on dense streets)"
-  }
- }
 }
