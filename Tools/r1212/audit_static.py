@@ -268,7 +268,7 @@ def lsd_axes(rgba):
     fams = {"u": [], "v": []}
     if lines is None:
         return {"u_n": 0, "v_n": 0, "u_strong_n": 0, "v_strong_n": 0, "u_worst": None, "v_worst": None}
-    for l in lines[:, 0]:
+    for l in lines.reshape(-1, 4):
         x1, y1, x2, y2 = [float(t) for t in l]
         dx, dy = x2 - x1, y2 - y1; L = math.hypot(dx, dy)
         if L < 40.0: continue
