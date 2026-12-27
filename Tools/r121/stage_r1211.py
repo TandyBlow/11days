@@ -442,7 +442,7 @@ def main():
 
 - 工程：`D:\\others\\TapTapGameJam\\11days_r117`（Unity 6000.3.31f1，Windows Release；单 Agent，未新建 worktree，未合并 main，未改真实存档与用户 `.vscode/settings.json`）
 - 分支：`experiment/r12-town-gameplay`；基线 `{BASE}`；R12.1.1 提交：{commits.replace(chr(10), '；')}；最终 HEAD `{head}`（已推送）
-- 构建：`Builds/Windows_Unity6/第十一日.exe`，SHA-256 `{exe_sha}`；provenance `05_测试与构建/第十一日.provenance.json`（来自已提交运行时代码）
+- 构建：`Builds/Windows_Unity6/第十一日.exe`，SHA-256 `{exe_sha}`；provenance `05_测试与构建/第十一日.provenance.json`，revision `{prov.get("revision","")}`（已提交运行时代码；后续提交仅工具/文档；dirty=true 来自用户 `.vscode/settings.json` 与本地未跟踪工作区，Assets/ProjectSettings 无改动）
 - 验收入口：`00_原题48问对照/R1211_48问逐项对照.md`（原题原文原编号 1–48）
 
 ## 本轮结论
