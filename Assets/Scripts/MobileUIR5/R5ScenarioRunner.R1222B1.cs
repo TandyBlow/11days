@@ -77,9 +77,9 @@ namespace MobileUIR5
         }
 
         private void B1Action(string actor, string type, string bid, int uid, int x, int y, int rot,
-            bool success, string denyReason, string denyLayer, B1Op op, string detail = null)
+            bool success, string denyReason, string denyLayer, B1Op op, string detail = null, int tOverride = -1)
         {
-            int t = B1Tick();
+            int t = tOverride >= 0 ? tOverride : B1Tick();
             var rec = new Dictionary<string, object>
             {
                 ["seq"] = b1ActionLog.Count + 1,
@@ -608,11 +608,12 @@ namespace MobileUIR5
             }
             float ti2 = Time.unscaledTime;
             ClickSafe("confirm-move", conf);
+            int tMove = B1Tick();
             op.injectS += Time.unscaledTime - ti2;
             yield return B1WaitOp(op, () => { return e.by_uid.TryGetValue(target.uid, out ER3Building nb) && nb.x == newX && nb.y == newY; }, 0.55f);
             bool ok = e.by_uid.TryGetValue(target.uid, out ER3Building ab) && ab.x == newX && ab.y == newY;
             B1EndOp(op, ok, ok ? null : "move no effect", ok ? null : "driver_failed", "from " + target.x + "," + target.y + " to " + newX + "," + newY);
-            if (ok) B1Action("engine", "move", ab.bid, ab.uid, ab.x, ab.y, ab.rot, true, null, null, op, "moved from " + target.x + "," + target.y);
+            if (ok) B1Action("engine", "move", ab.bid, ab.uid, ab.x, ab.y, ab.rot, true, null, null, op, "moved from " + target.x + "," + target.y, tMove);
             else if (ui.placement.CurrentMode == R5PlacementUi.Mode.Move) ui.HandleBack();
         }
 
@@ -656,12 +657,13 @@ namespace MobileUIR5
             }
             float ti2 = Time.unscaledTime;
             F9ClickButton(okBtn, "demolish-confirm");
+            int tDem = B1Tick();
             op.injectS += Time.unscaledTime - ti2;
             int uid = target.uid; string bid = target.bid;
             yield return B1WaitOp(op, () => !e.by_uid.ContainsKey(uid), 0.55f);
             bool ok = !e.by_uid.ContainsKey(uid);
             B1EndOp(op, ok, ok ? null : "demolish no effect", ok ? null : "driver_failed", "uid " + uid);
-            if (ok) B1Action("engine", "demolish", bid, uid, target.x, target.y, target.rot, true, null, null, op, "demolished");
+            if (ok) B1Action("engine", "demolish", bid, uid, target.x, target.y, target.rot, true, null, null, op, "demolished", tDem);
         }
 
         private IEnumerator RunR1222B1Probe()
