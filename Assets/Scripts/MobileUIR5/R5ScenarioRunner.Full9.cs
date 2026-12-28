@@ -918,6 +918,7 @@ namespace MobileUIR5
             B1Op confOp = B1StartOp("ui_confirm", bid, tx, ty, rotNow);
             float cf0 = Time.unscaledTime;
             ClickSafe("confirm-" + bid, conf);
+            int tConfirm = B1Tick();
             confOp.injectS = Time.unscaledTime - cf0;
             Func<bool> placedPred = () => e.buildings.Count > countBefore && !gmCurrentStateBuilding();
             yield return B1WaitOp(confOp, placedPred, 0.55f);
@@ -925,8 +926,8 @@ namespace MobileUIR5
             {
                 ER3Building nb = e.buildings[countBefore];
                 B1EndOp(confOp, true, null, null, "placed " + nb.bid + " uid=" + nb.uid + " at " + nb.x + "," + nb.y + " rot=" + nb.rot);
-                B1Action("engine", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "step " + step.kind + (it.autoSlot ? " autoSlot" : ""));
-                B1Action("strategy", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "plan " + bid + "@" + tx + "," + ty + " rot=" + rotNow);
+                B1Action("engine", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "step " + step.kind + (it.autoSlot ? " autoSlot" : ""), tConfirm);
+                B1Action("strategy", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "plan " + bid + "@" + tx + "," + ty + " rot=" + rotNow, tConfirm);
                 step.done = true;
                 step.kind = bid;
                 it.done = true;
@@ -1054,6 +1055,7 @@ namespace MobileUIR5
             B1Op confOp = B1StartOp("ui_confirm", "road", cx0, cy0, 0);
             float cf0 = Time.unscaledTime;
             ClickSafe("confirm-road", conf);
+            int tRoad = B1Tick();
             confOp.injectS = Time.unscaledTime - cf0;
             Func<bool> roadAdded = () => CountRoads() >= roadsBefore + chunk.Count && ui.placement.RoadPathCount == 0;
             yield return B1WaitOp(confOp, roadAdded, 0.55f);
@@ -1067,9 +1069,9 @@ namespace MobileUIR5
                 {
                     ER3Building rb = e.buildings[bi];
                     if (!rb.is_road) continue;
-                    B1Action("engine", "road_block_place", rb.bid, rb.uid, rb.x, rb.y, rb.rot, true, null, null, dragOp, "chunk from " + cx0 + "," + cy0 + " n=" + chunk.Count);
+                    B1Action("engine", "road_block_place", rb.bid, rb.uid, rb.x, rb.y, rb.rot, true, null, null, dragOp, "chunk from " + cx0 + "," + cy0 + " n=" + chunk.Count, tRoad);
                 }
-                B1Action("strategy", "road_path_drag", "road", -1, cx0, cy0, 0, true, null, null, dragOp, "chunk x" + chunk.Count + " from " + cx0 + "," + cy0);
+                B1Action("strategy", "road_path_drag", "road", -1, cx0, cy0, 0, true, null, null, dragOp, "chunk x" + chunk.Count + " from " + cx0 + "," + cy0, tRoad);
                 foreach (F9Item it in chunk) it.done = true;
                 string line = "placed road x" + chunk.Count + " from " + chunk[0].x + "," + chunk[0].y + " t=" + e.t + " day=" + GameManager.Instance.day + " price=" + price.ToString("0") + " funds=" + e.funds.ToString("0");
                 f9StepLog.Add(line);
@@ -1251,6 +1253,7 @@ namespace MobileUIR5
                 B1Op cropOp = B1StartOp("crop_switch", "farm", farm.x, farm.y, 0);
                 float ci0 = Time.unscaledTime;
                 ClickSafe("crop-" + target, cropC);
+                int tCrop = B1Tick();
                 cropOp.injectS = Time.unscaledTime - ci0;
                 yield return B1WaitOp(cropOp, () =>
                 {
@@ -1261,7 +1264,7 @@ namespace MobileUIR5
                 e.by_uid.TryGetValue(farm.uid, out after);
                 bool ok = after != null && after.crop == target;
                 B1EndOp(cropOp, ok, ok ? null : "crop not switched", ok ? null : "driver_failed", curCrop + "->" + target + " uid=" + farm.uid);
-                if (ok) B1Action("engine", "crop_switch", "farm", farm.uid, farm.x, farm.y, 0, true, null, null, cropOp, curCrop + "->" + target);
+                if (ok) B1Action("engine", "crop_switch", "farm", farm.uid, farm.x, farm.y, 0, true, null, null, cropOp, curCrop + "->" + target, tCrop);
                 F9Check("f9 crop switch in run " + curCrop + "->" + target, ok, "crop=" + (after != null ? after.crop : "null"));
                 yield return ShotWin("full9_farm_detail_crop.png");
             }
