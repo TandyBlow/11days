@@ -1,0 +1,78 @@
+{
+ "full9": "0,road,30,44,0;0,road,32,44,0;0,road,34,44,0;0,road,36,44,0;0,road,38,44,0;0,road,40,44,0;0,road,42,44,0;0,road,44,44,0;5,farm,39,46,0;10,garden_cabin,32,38,0;15,bakery,38,38,0;20,road,30,42,0;20,road,30,40,0;20,road,30,38,0;20,road,30,36,0;20,road,30,34,0;20,road,30,32,0;20,road,30,30,0;20,road,28,30,0;25,harbor_hut,26,36,0;35,harbor_hut,32,34,0;50,farm,26,32,0;65,harbor_hut,25,26,0;80,stall,32,32,0;95,road,26,30,0;95,road,24,30,0;95,road,22,30,0;95,road,20,30,0;95,road,18,30,0;95,road,18,32,0;95,road,18,34,0;95,road,18,36,0;100,harbor_hut,20,36,0;115,harbor_hut,14,37,0;130,farm,22,32,0;140,stall,37,46,0;150,harbor_hut,14,32,0;165,harbor_hut,20,26,0;175,stall,20,33,0;185,road,18,38,0;185,road,18,40,0;185,road,18,42,0;185,road,18,44,0;185,road,18,46,0;185,road,18,48,0;185,road,18,50,0;185,road,18,52,0;190,harbor_hut,20,40,0;195,farm,14,48,0;205,harbor_hut,14,52,0;215,stall,20,48,0;225,road,18,54,0;225,road,18,56,0;225,road,18,58,0;225,road,18,60,0;225,road,18,62,0;225,road,18,64,0;230,harbor_hut,20,65,0;235,harbor_hut,14,58,0;240,stall,20,61,0;250,harbor_hut,14,62,0;255,road,44,46,0;255,road,44,48,0;255,road,44,50,0;255,road,44,52,0;255,road,44,54,0;255,road,44,56,0;255,road,44,58,0;255,road,44,60,0;260,farm,40,61,0;265,stall,20,63,0;270,harbor_hut,46,49,0;275,harbor_hut,46,58,0;280,stall,42,50,0;285,road,44,62,0;285,road,44,64,0;285,road,44,66,0;285,road,44,68,0;285,road,44,70,0;285,road,42,70,0;285,road,40,70,0;285,road,38,70,0;290,harbor_hut,35,66,0;295,farm,40,65,0;300,harbor_hut,46,62,0;305,stall,42,52,0;310,garden_cabin,34,72,0;315,stall,20,46,0;320,harbor_hut,46,66,0;325,farm,40,72,0;330,road,36,70,0;330,road,34,70,0;330,road,32,70,0;330,road,30,70,0;330,road,28,70,0;330,road,26,70,0;335,garden_cabin,21,72,0;340,stall,42,55,0;345,road,44,42,0;350,stone_house,46,38,0;355,farm,24,66,0;360,stall,42,57,0;365,stall,42,59,0;370,road,32,30,0;370,road,34,30,0;370,road,36,30,0;375,stilt_house,36,32,0;380,stall,28,68,0;385,harbor_hut,32,26,0;390,orchard,36,24,0;395,road,18,66,0;400,road,16,44,0;400,road,14,44,0;400,road,12,44,0;405,stilt_house,10,46,0;410,stall,32,68,0;415,stone_house,10,38,0;420,stall,16,46,0;425,road,24,70,0;425,road,22,70,0;425,road,20,70,0;425,road,18,70,0;425,road,16,70,0;430,bakery,12,72,0;435,road,46,44,0;435,road,48,44,0;435,road,50,44,0;440,stilt_house,13,66,0;445,orchard,50,46,0;450,garden_cabin,50,38,0;455,road,46,56,0;455,road,48,56,0;455,road,50,56,0;460,stilt_house,50,52,0;465,bakery,50,58,0;470,road,46,70,0;470,road,48,70,0;470,road,50,70,0;475,stilt_house,50,66,0;480,stall,46,53,0;485,stone_house,46,72,0;490,orchard,50,72,0;495,road,44,40,0;495,road,44,38,0;495,road,44,36,0;500,grocery,40,33,0;505,stone_house,46,32,0;510,road,10,44,0;510,road,8,44,0;510,road,8,46,0;510,road,8,48,0;510,road,8,50,0;515,courtyard_house,0,46,0;520,road,16,56,0;520,road,14,56,0;520,road,12,56,0;520,road,10,56,0;520,road,8,56,0;520,road,8,58,0;525,fishery,42,12,0;530,bakery,2,58,0;535,stilt_house,10,50,0;540,road,8,60,0;540,road,8,62,0;540,road,8,64,0;545,grocery,10,58,0;550,stone_house,4,64,0;555,road,52,70,0;555,road,54,70,0;560,orchard,54,64,0;565,road,52,56,0;565,road,54,56,0;570,row_house,54,52,0;575,grocery,10,62,0;580,road,44,72,0;580,road,44,74,0;580,road,44,76,0;585,road,16,30,0;585,road,14,30,0;585,road,12,30,0;585,road,10,30,0;585,road,8,30,0;585,road,8,32,0;585,road,8,34,0;585,road,8,36,0;590,row_house,0,37,0;595,orchard,12,24,0;600,grocery,40,76,0;605,row_house,0,32,0;610,road,44,34,0",
+ "meta": {
+  "source": "python B1 balanced seed 5101 prefix 190",
+  "prefix_records": 190,
+  "full_run": {
+   "records": 349,
+   "est_plan_steps": 193,
+   "nonroad_records": 138,
+   "road_blocks": 211,
+   "day_counts": {
+    "1": 34,
+    "2": 25,
+    "3": 42,
+    "4": 38,
+    "5": 48,
+    "6": 41,
+    "7": 57,
+    "8": 40,
+    "9": 24
+   },
+   "t_last": 1075,
+   "sim_final": {
+    "coverage_total": 0.724,
+    "nonroad": 140,
+    "road_cells": 848,
+    "funds": 37045.83,
+    "pop": 1029,
+    "actions": 196,
+    "counts": {
+     "fountain": 1,
+     "road": 212,
+     "stall": 34,
+     "harbor_hut": 19,
+     "farm": 8,
+     "garden_cabin": 4,
+     "bakery": 4,
+     "stone_house": 5,
+     "stilt_house": 18,
+     "orchard": 6,
+     "grocery": 7,
+     "courtyard_house": 2,
+     "fishery": 10,
+     "row_house": 7,
+     "fish_shop": 1,
+     "cafe": 2,
+     "villa": 2,
+     "ranch": 2,
+     "coastal_restaurant": 2,
+     "apartment": 4,
+     "pottery_shop": 3
+    }
+   },
+   "prefix_steps": {
+    "100": 48,
+    "130": 68,
+    "160": 83,
+    "190": 100,
+    "220": 118
+   }
+  },
+  "prefix": {
+   "records": 190,
+   "est_plan_steps": 100,
+   "nonroad_records": 75,
+   "road_blocks": 115,
+   "day_counts": {
+    "1": 34,
+    "2": 25,
+    "3": 42,
+    "4": 38,
+    "5": 48,
+    "6": 3
+   },
+   "t_last": 610
+  }
+ }
+}
