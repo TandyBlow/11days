@@ -2597,7 +2597,7 @@
       1150
      ]
     },
-    "note": "Day10 C candidate / pottery_shop_o0 / SE / Blender textured fracture; verify alias and world scale",
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
     "frames": [
      {
       "file": "pottery_shop_SE/0001.png",
@@ -2605,282 +2605,293 @@
       "t": 0,
       "duration": 0.1666667,
       "bytes": 230165,
-      "sha256": "22e4e219b22b6eee113e9d2085b4cc514d63ee5730b5dbe3897ea253b8aa3a65",
-      "r1213_source": "_r1213/ext_day10/animation/0001.png"
+      "sha256": "22e4e219b22b6eee113e9d2085b4cc514d63ee5730b5dbe3897ea253b8aa3a65"
      },
      {
       "file": "pottery_shop_SE/0011.png",
       "frame": 11,
       "t": 0.1666667,
       "duration": 0.05,
-      "bytes": 249738,
-      "sha256": "2f4093b6b4eb3274e2be4aa6e04c6a3b1fe2f64df316b84e94c0ddd6cc37e419",
-      "r1213_source": "_r1213/ext_day10/Optional/0011.png"
+      "bytes": 223427,
+      "sha256": "eccff0e2d4865fa13426400cd3ffa119c352fad0071934d5ed167cfdb08a8b5b"
      },
      {
       "file": "pottery_shop_SE/0014.png",
       "frame": 14,
       "t": 0.2166667,
       "duration": 0.05,
-      "bytes": 240381,
-      "sha256": "f8d341ed01b152f8e769e2dece7a58f7e654bd9200653e2d3ee314707046c28e"
+      "bytes": 219906,
+      "sha256": "1111cfaf4c8d9b34c8905cf90fe04a99f4782283e906588654447e71e50da379"
      },
      {
       "file": "pottery_shop_SE/0017.png",
       "frame": 17,
       "t": 0.2666667,
       "duration": 0.05,
-      "bytes": 240857,
-      "sha256": "ae64307555b56f69f35c27f843d6585f4c327b310a8658de4572c3c9837f8195"
+      "bytes": 227542,
+      "sha256": "aa2e390b48ea4a50674d3e87bde2e4714f464715c1cb513375882d3df0d3fa75"
      },
      {
       "file": "pottery_shop_SE/0020.png",
       "frame": 20,
       "t": 0.3166667,
       "duration": 0.05,
-      "bytes": 241578,
-      "sha256": "62467761950db5197bd355cfe6daecb8b3f2329ab28469cb2ab470d072f48b82"
+      "bytes": 229028,
+      "sha256": "0c42e6a8a7f2e366941457a0ff6cb61ed69a05dfea553aaf6087d791107dde13"
      },
      {
       "file": "pottery_shop_SE/0023.png",
       "frame": 23,
       "t": 0.3666667,
       "duration": 0.05,
-      "bytes": 269334,
-      "sha256": "24334b62b1b4ecb30726d3f9d408882980adfd43c40e3d2cb4d3a8f7f6fede3c"
+      "bytes": 225624,
+      "sha256": "27916fa73a69f4d508c98b8485ce84ba4cd125dc212cf81117955a8f8c7296b5"
      },
      {
       "file": "pottery_shop_SE/0026.png",
       "frame": 26,
       "t": 0.4166667,
       "duration": 0.05,
-      "bytes": 270167,
-      "sha256": "dcb892fc96ab9ccdc7af94d953883f49695aad4faa69fe1696fd67d1d8f93125"
+      "bytes": 225089,
+      "sha256": "4953a6479bd1f8445b4b9e7228f829ac434f26b9c840ef1fe2048051c0b24ba6"
      },
      {
       "file": "pottery_shop_SE/0029.png",
       "frame": 29,
       "t": 0.4666667,
       "duration": 0.05,
-      "bytes": 270461,
-      "sha256": "75f1314dfb914f3b7b132f6fbdd51db3911b0be965a626885ca4bf88074b8718"
+      "bytes": 223242,
+      "sha256": "800fc4910567849e3de677d9276a67431cd2566b5b70182cdaafda3c588c6e4c"
      },
      {
       "file": "pottery_shop_SE/0032.png",
       "frame": 32,
       "t": 0.5166667,
       "duration": 0.05,
-      "bytes": 278139,
-      "sha256": "4af94d42b18633b7acfbd527f9f7f98ea2181034e1238466a578ee91f8ae5c8b"
+      "bytes": 221284,
+      "sha256": "4ad7e32e5a2ef1233d1fc41a41686e4691dae61a0cfae97b7d9a2add97282575"
      },
      {
       "file": "pottery_shop_SE/0035.png",
       "frame": 35,
       "t": 0.5666667,
       "duration": 0.05,
-      "bytes": 277633,
-      "sha256": "0b5f7894c238e51758b3d34fb450d3601fa88e4663b82ec4a69b1088a66ba0c9"
+      "bytes": 216844,
+      "sha256": "ddfcd888b44b43e1f203be0c104e34955c6282db3f3d02146b554ae734bef52b"
      },
      {
       "file": "pottery_shop_SE/0038.png",
       "frame": 38,
       "t": 0.6166667,
       "duration": 0.05,
-      "bytes": 275172,
-      "sha256": "4b40f363e504921ff5a8aca39135ddf0b3f097971a8cd7863083133e7984af34"
+      "bytes": 213050,
+      "sha256": "24cf7215e7f1431e770215bb1084a4e93c8f0d1583ea931c9ca7882b49f75c84"
      },
      {
       "file": "pottery_shop_SE/0041.png",
       "frame": 41,
       "t": 0.6666667,
       "duration": 0.05,
-      "bytes": 273217,
-      "sha256": "0f41b989ab9a424d0a047c3f9bd3f80fb174e03cc03b666aa6d72cdf6af8e219"
+      "bytes": 211129,
+      "sha256": "cc408f14551d99319428fbfd40ac0a229ec0c48b961970dfad0a9d78baff4428"
      },
      {
       "file": "pottery_shop_SE/0044.png",
       "frame": 44,
       "t": 0.7166667,
       "duration": 0.05,
-      "bytes": 272562,
-      "sha256": "06be3b5eed9fcd8267b464228174da21b1ff68e3e193e2baff01f2260404c40b"
+      "bytes": 214040,
+      "sha256": "4f303a3cdb0f9fce93d9cf3dc01a2a673e5d0cdd0224e8dcc401acc1925a03fe"
      },
      {
       "file": "pottery_shop_SE/0047.png",
       "frame": 47,
       "t": 0.7666667,
       "duration": 0.05,
-      "bytes": 273341,
-      "sha256": "cfc0b104adf68034d9cb46879b2f9a61ec45c7b6b55aa983776e9098efb995be"
+      "bytes": 214688,
+      "sha256": "c28c1022a78127034cc17d6db94850a3d336e5a5d3a21debd1dd4fc4bad989ef"
      },
      {
       "file": "pottery_shop_SE/0050.png",
       "frame": 50,
       "t": 0.8166667,
       "duration": 0.05,
-      "bytes": 271737,
-      "sha256": "611ec2e92745e2482d9471d02caa91558b57d2d6fab0035d3085c36f3a11860d"
+      "bytes": 215466,
+      "sha256": "e7e789a4900cc6a817e0de260f07e04725420a6bec3fc006f349ceb9da9fd9fa"
      },
      {
       "file": "pottery_shop_SE/0053.png",
       "frame": 53,
       "t": 0.8666667,
       "duration": 0.05,
-      "bytes": 268479,
-      "sha256": "9906a65d14c63834e713d30b778b2141984f8aeb9bc3d35644eaf8d7cf465508"
+      "bytes": 218052,
+      "sha256": "173a1fbac670f4c910658bdba5a6fe949089b571bca782a817c1ccabc20fcb5a"
      },
      {
       "file": "pottery_shop_SE/0056.png",
       "frame": 56,
       "t": 0.9166667,
       "duration": 0.05,
-      "bytes": 263445,
-      "sha256": "8904a55c0c6cc49930108680cb7498bd26ada5f328b05cf007591041cd4f4f5c"
+      "bytes": 219082,
+      "sha256": "8d5b86468bff90fd70c68bdb4cfde1ec54257240a86802cf8cd86ae6df73af04"
      },
      {
       "file": "pottery_shop_SE/0059.png",
       "frame": 59,
       "t": 0.9666667,
       "duration": 0.05,
-      "bytes": 260538,
-      "sha256": "7fc82bfc0aae8b9f48e7ee2b07ed5a0bd9e032666eae48b14397d7495ee9afb4"
+      "bytes": 220632,
+      "sha256": "f08a2b1f1a8186d0f62450ed4e6d524d680734504a12a3bb5183dfe7a6a8cc18"
      },
      {
       "file": "pottery_shop_SE/0062.png",
       "frame": 62,
       "t": 1.0166667,
       "duration": 0.05,
-      "bytes": 259654,
-      "sha256": "54ad94c57cc002585f1c1c3f6bc3ccf45cd8133d20dd337249bb1f050ff35eac"
+      "bytes": 221068,
+      "sha256": "ec6e9dfe6c79a0b0e4ed3a4fd35c42feba4a816dcc9784f31f4fbe82e92ab52b"
      },
      {
       "file": "pottery_shop_SE/0065.png",
       "frame": 65,
       "t": 1.0666667,
       "duration": 0.0666667,
-      "bytes": 261576,
-      "sha256": "36b51dd9cb4fa8921501442787262a0aa694e95033d73d65e23cd15409918096"
+      "bytes": 221124,
+      "sha256": "268978416ab93e3eb84484c7c4225f4a8bc8643608e182d7739eb656752bdf54"
      },
      {
       "file": "pottery_shop_SE/0069.png",
       "frame": 69,
       "t": 1.1333333,
       "duration": 0.0666667,
-      "bytes": 263732,
-      "sha256": "a9870a6fb5dd02eda497763202ce8b6f37ef1032bf47e3fd28d1d211a745a1c0"
+      "bytes": 212664,
+      "sha256": "892f1fd46f10e8a736a9c1fe773445a8575b7cfd0ebb4a0efe5db17081c1042c"
      },
      {
       "file": "pottery_shop_SE/0073.png",
       "frame": 73,
       "t": 1.2,
       "duration": 0.0666667,
-      "bytes": 268785,
-      "sha256": "617c015cef372a0ac86284dcf93dc035293f4969d5b5874e90ef2c9f814e203e"
+      "bytes": 216595,
+      "sha256": "c033a5880274422b87d3d65b8f8bad882bec37ed4181b8307c6d416694f2d8e4"
      },
      {
       "file": "pottery_shop_SE/0077.png",
       "frame": 77,
       "t": 1.2666667,
       "duration": 0.0666667,
-      "bytes": 269626,
-      "sha256": "2351fdae7e95db579171ae80894efdce6f607a51a7805435664ebfdac12eed47"
+      "bytes": 220619,
+      "sha256": "0da5b183fb0c437d6a0fd53ab74ffc6729295ed37a83a0dbf2cb753e2f54260e"
      },
      {
       "file": "pottery_shop_SE/0081.png",
       "frame": 81,
       "t": 1.3333333,
       "duration": 0.0666667,
-      "bytes": 271459,
-      "sha256": "f99d610aba574c457639cf6652ed8f0bbed18265f113230e396b0508fb7a3030"
+      "bytes": 223839,
+      "sha256": "fb4bf088f29c5185f95c7781733f0503b757d835d7280304d461b031d6c6cb8c"
      },
      {
       "file": "pottery_shop_SE/0085.png",
       "frame": 85,
       "t": 1.4,
       "duration": 0.0666667,
-      "bytes": 269637,
-      "sha256": "79d4dafdc30eb9d2f192577399f7a9ac9fd24211b967322010533ff2ec621d5d"
+      "bytes": 226233,
+      "sha256": "470fc650ba4587f156d61eb6c2e54a6ec3dadbcacf813f996e71656b2d400912"
      },
      {
       "file": "pottery_shop_SE/0089.png",
       "frame": 89,
       "t": 1.4666667,
       "duration": 0.1,
-      "bytes": 266544,
-      "sha256": "598bc009413a2f79f6a0e1a81de08dc7c982aad674a83a14fb1cf67c523cb008"
+      "bytes": 228707,
+      "sha256": "48770ec63afbd1b5776b726d45da2360a765247a1d42f9b08faf7086191373ec"
      },
      {
       "file": "pottery_shop_SE/0095.png",
       "frame": 95,
       "t": 1.5666667,
       "duration": 0.1,
-      "bytes": 265628,
-      "sha256": "0fc051bfcd89b90a5bd1178e84756bbf6c783b72eaacf236cc306ff067f0cb01"
+      "bytes": 230589,
+      "sha256": "49009f273b4f20d3c70f0e43a34f01d1737fbed8f27f7a3ba787393facbd2fcd"
      },
      {
       "file": "pottery_shop_SE/0101.png",
       "frame": 101,
       "t": 1.6666667,
       "duration": 0.1333333,
-      "bytes": 266483,
-      "sha256": "867f9ca9f2de2c8c0a097fab2bdc5786e349df44a17d3f706573464f9dc3e43b"
+      "bytes": 228234,
+      "sha256": "bb4802f50ac6ec02b965be91a2c9b4c4daba2d2a1efac8c2f1fc5027be442fb0"
      },
      {
       "file": "pottery_shop_SE/0109.png",
       "frame": 109,
       "t": 1.8,
       "duration": 0.1666667,
-      "bytes": 263365,
-      "sha256": "46baa2aa66a4aee6fa4faa3dd5e7caf3430fdbeaf36308ab2a0a5696a1d78512"
+      "bytes": 244953,
+      "sha256": "d1736ca76c00c0dec89d3c9d5b484821f69ff43c2b9409ee32c832ee78cb8ce7"
      },
      {
       "file": "pottery_shop_SE/0119.png",
       "frame": 119,
       "t": 1.9666667,
       "duration": 0.2333333,
-      "bytes": 212981,
-      "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+      "bytes": 244953,
+      "sha256": "d1736ca76c00c0dec89d3c9d5b484821f69ff43c2b9409ee32c832ee78cb8ce7"
      },
      {
       "file": "pottery_shop_SE/0133.png",
       "frame": 133,
       "t": 2.2,
       "duration": 0.2666667,
-      "bytes": 212981,
-      "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+      "bytes": 244953,
+      "sha256": "d1736ca76c00c0dec89d3c9d5b484821f69ff43c2b9409ee32c832ee78cb8ce7"
      },
      {
       "file": "pottery_shop_SE/0149.png",
       "frame": 149,
       "t": 2.4666667,
       "duration": 0.4166667,
-      "bytes": 212981,
-      "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+      "bytes": 244953,
+      "sha256": "d1736ca76c00c0dec89d3c9d5b484821f69ff43c2b9409ee32c832ee78cb8ce7"
      },
      {
       "file": "pottery_shop_SE/0174.png",
       "frame": 174,
       "t": 2.8833333,
       "duration": 0.0166667,
-      "bytes": 212981,
-      "sha256": "ac63467d6da7a98b080f77f931011b8957843abba8dd4b63d35a77738fdfd2b4"
+      "bytes": 244953,
+      "sha256": "d1736ca76c00c0dec89d3c9d5b484821f69ff43c2b9409ee32c832ee78cb8ce7"
      }
     ],
     "sync": {
-     "first": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_pottery_shop_damaged_SE_000.png",
-     "last": "synced_from:Assets\\StreamingAssets\\Day10R7\\Art01\\assets_destruction\\destroy\\d10_destroy_pottery_shop_ruin_SE_000.png",
+     "first": "kept_candidate_equals_r1213_formal_damaged_frame:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_pottery_shop_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_pottery_shop_ruin_SE_000.png",
      "first_hold_indices": [],
      "last_hold_indices": [
+      28,
       29,
       30,
-      31
+      31,
+      32
      ],
-     "second": "r1213_optional_0011:Assets\\StreamingAssets\\Day10R7\\Art03\\pottery_shop_SE\\0011.png",
-     "sequence_sha256_r1213": "16119044c1c1a50c197b5080fad299fd234709e2ac66ab1cd537f21b939e3e5a"
+     "first_note": "candidate 0001 == R12.1.3 installed synced formal damaged 0001 (sha 22e4e219b22b6eee113e9d2085b4cc514d63ee5730b5dbe3897ea253b8aa3a65)"
     },
-    "r1212_merged": true,
-    "firstFrameNote": "R12.1.3 first frame synced to reworked formal damaged (exact); second frame uses external Optional/0011 (candidate C) to keep roof damage continuous; residual outline/style transition at 0.167 s recorded for full 33-frame remake.",
-    "r1213_merged": true
+    "r1214_merged": true,
+    "r1214_batch": "C",
+    "r1214_mapping": {
+     "candidate_id": "pottery_shop",
+     "actual_rid": "pottery_shop",
+     "dir": "SE",
+     "variant": "o0",
+     "state_map_entry": "pottery_shop",
+     "normal_and_ngplus": "pottery_shop: normal and NG+ share same rid/dir/ppu/pivot/anchors; no separate NG+ art entry",
+     "input_frames_dir": "_r1214/c_batch/extracted/Art03/pottery_shop_SE",
+     "candidate_sha256": "67e54e17c83c7b70a3e2d1abbfa373e3cec7041671105551502bd3c996bf6a52",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_pottery_shop_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_pottery_shop_ruin_SE_000.png",
+     "old_backup_dir": "_r1214/backup_art03_c/Assets/StreamingAssets/Day10R7/Art03/pottery_shop_SE"
+    }
    }
   },
   "bakery": {
@@ -5178,9 +5189,1421 @@
      "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png"
     }
    }
+  },
+  "r56_fish_shop_v0": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "fish_shop_v0_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "r56_fish_shop_v0_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 418276,
+      "sha256": "33d51f837f86061505d35ba5a60e56dcb74ff674f713c8f7cb97c4c37f6a4c40"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 470338,
+      "sha256": "c149a284e861d9becc09187b4feb8e553da89d19c95506750ba68bf3ba07ed46"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 459640,
+      "sha256": "756918214743f070a0dc1ee71b23b62533d59988cb70d626466f42d42f7f797d"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 429612,
+      "sha256": "87af66906b8ca0178214031c043347efdaef1a3b5c29e7e61ded91a1cc12f0bc"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 404792,
+      "sha256": "ca3917ceee4806146067e395f7de6a7a16aacef54839c20b894bd8b3f2c6989b"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 373982,
+      "sha256": "8c58a67e6d5fbc26898d3871d4e213613888896ea670acc02f37d8b69675f0ff"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 345606,
+      "sha256": "c258ac83eac3a0d97f56e386e9972db23f272387f8830ec62361fd1437480754"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 328643,
+      "sha256": "c4f0ab5478f368284dc90ca65236b9a32a0f23ba16cfa91dd1944e66faba52c0"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 313210,
+      "sha256": "47c31f05189b8b079730f22ea9fc029ead6af563d191e320e0fffb329be27d7e"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 294299,
+      "sha256": "abf7f2e1a085fafbe1664ee2f167f936d6f8310605deaea4123040a3181df89d"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 272903,
+      "sha256": "0674815077324ea42153d13ea1aa86a02a87c5e243b807cfebd42c7a621c23e6"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 256878,
+      "sha256": "5b9025fdfdbb480bac241b991fad834837c9e8f01913f8dd81da36b6b419140e"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 243314,
+      "sha256": "56dfa9ddc9ea83ce5b3215faada6aed6cac6ddbaea07d0850a62adb619d8c094"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 235881,
+      "sha256": "780c54fea0322136b92341146b6501b529d36fc476fcf312df51e36a6123284a"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 230706,
+      "sha256": "ccd0bc16650db8c5bae593f91b7428104915e98839475264d9b171de97760ac0"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 233843,
+      "sha256": "5fd1f6319700b5cf371919913977958e292439e150ea670813f2aece7ef4dbaa"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 241226,
+      "sha256": "9b2f0a9f647dc9bb30bcfa7c488ad7906be543fa3b7c2e30ed3df3e5c4e3feb9"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 249255,
+      "sha256": "15907b4f55cfcd8ae10d7e4c8e652cee11201754d6942e383e8ce83340eb55b7"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 256864,
+      "sha256": "66ce8ecf7b3487f40ec7d75daeffe12c5b7b656650b71845ac48ef4322f9c484"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 263527,
+      "sha256": "6c354a7e30795ddd66ce74c7e7c7dabc3b996fdf05ea39c0d43a3d8bf45604d8"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 225717,
+      "sha256": "f4eae37493187317b24fcd4d33bc554b6b50018db2e0192f68b2d4a151d9b791"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 235120,
+      "sha256": "b9213db0e93227d176f279a94d16a71947334517ecc0d29e4771959fada6ea48"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 242266,
+      "sha256": "3a95d4dcebe16ffd5c06868cf05c8da0de78d1d29bf1a54a86fdca8e3a16bb50"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 246520,
+      "sha256": "b668e911b2bdbe6c6c54b92346ca2f5072e8f61089552e538026c8bef782dc7d"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 249237,
+      "sha256": "fec55a89190b250faa0722104260b9009677c4460e76fdd8a6ca1a91f032c19f"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 250283,
+      "sha256": "ebdcb5597da08c15fde48b1642b9ab6da614374d74256752f7cdb6bb6a1388dd"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 245994,
+      "sha256": "efb56d00faf6178641b840109d155e8c6bf7f813114f1c1bc978d7d96e052bf1"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 226382,
+      "sha256": "67d921c8741aacdbb15f8232699afb5bb3b53c9ffe3076840999beac4642a962"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 144585,
+      "sha256": "132422724c4e2e6fb7bf3a6139e98d2865eb11b7bfe719d0008ee29569effb59"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 144585,
+      "sha256": "132422724c4e2e6fb7bf3a6139e98d2865eb11b7bfe719d0008ee29569effb59"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 144585,
+      "sha256": "132422724c4e2e6fb7bf3a6139e98d2865eb11b7bfe719d0008ee29569effb59"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 144585,
+      "sha256": "132422724c4e2e6fb7bf3a6139e98d2865eb11b7bfe719d0008ee29569effb59"
+     },
+     {
+      "file": "r56_fish_shop_v0_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 144585,
+      "sha256": "132422724c4e2e6fb7bf3a6139e98d2865eb11b7bfe719d0008ee29569effb59"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ],
+     "presync_endpoint_diff": {
+      "first_vs_formal_damaged": {
+       "mean_abs": 1.4136,
+       "max": 255,
+       "px_gt8": 15841,
+       "px_gt24": 4265
+      },
+      "last_vs_formal_ruin": {
+       "mean_abs": 1.0815,
+       "max": 255,
+       "px_gt8": 23504,
+       "px_gt24": 7201
+      }
+     },
+     "presync_alignment_check": "alpha bbox + best pixel shift (-4..4) = 0; difference is resampling rounding; endpoints replaced by local formal static"
+    },
+    "r1214_merged": true,
+    "r1214_batch": "C",
+    "r1214_mapping": {
+     "candidate_id": "fish_shop_v0",
+     "actual_rid": "r56_fish_shop_v0",
+     "dir": "SE",
+     "variant": "o0",
+     "state_map_entry": [
+      "r56_fish_shop_v0",
+      "r56_fish_shop_v1",
+      "r56_fish_shop_v2"
+     ],
+     "normal_and_ngplus": "r56_fish_shop_v0: normal and NG+ share same rid/dir/ppu/pivot/anchors; no separate NG+ art entry",
+     "input_frames_dir": "_r1214/c_batch/extracted/Art03/fish_shop_v0_SE",
+     "candidate_sha256": "67e54e17c83c7b70a3e2d1abbfa373e3cec7041671105551502bd3c996bf6a52",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_fish_shop_v0_ruin_SE_000.png",
+     "old_backup_dir": ""
+    }
+   }
+  },
+  "r56_cafe_v0": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "cafe_v0_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "r56_cafe_v0_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 501292,
+      "sha256": "9073a75010f93bad63cd673744a7f9fed8eca4f9ba15f51d4c3ac3efec6a4dc5"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 582192,
+      "sha256": "6508a3d641b861cbccbaa1a95389b343a195c5b98c0d8b27066c1dfd288aee3f"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 577094,
+      "sha256": "20f870f702c8ff4560ad00c529a83e84121d12b121e8b89c63df7f8307550a26"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 576662,
+      "sha256": "7d31b0a63c59bc3bd5fa243731684166452f887e4ab490e6bd022120fc4a5482"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 569380,
+      "sha256": "6dd8b2859e9a42b85228c1cfdedba55181afc7a093185fce736eccacf0722f87"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 552502,
+      "sha256": "ad36dccea10428fef968e92273817f1f30a9e5e13588060adfd0a900e676a679"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 531679,
+      "sha256": "cd04b85bc51789113d051f791391703626931d7cbc7b12a744baae0dbfe0aa0d"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 512265,
+      "sha256": "bf49b1f96029a11c627a853e151796b962c206950d9f5cfb58a06bca48f616c9"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 496031,
+      "sha256": "c226ec776cd8ab028ac3f4b17db23637698c8432948183b5f9ccae8a425763f5"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 477746,
+      "sha256": "9bfb394c85a3642973218b223470c7f27d61657aada53b611b66297a6c3efe7c"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 459661,
+      "sha256": "977d4d7aa67f7ee4365cf307549f4d861af2f3edc64df746bca5ea3a79b3b22b"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 448137,
+      "sha256": "09250720d25dd46325e2b3797fd1aa9f3e5fb1d54696f9e2e301fcdda45db522"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 441264,
+      "sha256": "0b68416e6253f2d23d09aff4bf17543d3128129777dcbae25cbeed43aaeb3ab6"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 440350,
+      "sha256": "f82e6639a4190867e06b79e8ec57b30a5d7cae09585d20db0cb4d6c6d4c61a01"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 439572,
+      "sha256": "384443994ad61d5655d9cf3f5e10fd0c27e114043fb4edb4c2cc5cf6347b52d6"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 442523,
+      "sha256": "d6ba7fefb9ffc7fc5d00fad1beadbb3aead51734ef0ce081f01af9ee96425c51"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 445993,
+      "sha256": "014276290a665be7cdbefeb8216c1c459cd391483508f2e3663ab58a96934103"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 446896,
+      "sha256": "ebcf4b47b69021e60c3120bade0aca9ca598262774a3e043f30dcd712ddc19eb"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 447996,
+      "sha256": "c8d3b86ade304a5cb3d430639769f8b4503b9ae61d2a93c37911075127a04e26"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 443618,
+      "sha256": "1546f01b966a87c57526689b300c886a4675da940c1d5d1aaf4ed078f6000d82"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 430698,
+      "sha256": "d2778dc3eac45312d90dbda5ce548de0201ee7b640dddad93101ac2e310b6b25"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 433098,
+      "sha256": "b2fb651dffe36716241782635c91f84b033d90698e1181d2620a554d696bc289"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 436338,
+      "sha256": "99b9848f378ecf26447e5f3e410caf3aec5d522123a2789c72b63840d3eb3681"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 440690,
+      "sha256": "31d22bff4c43919adc509f02717113655a8c6f1f3264ed0b8dbc789de0bb45a5"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 446033,
+      "sha256": "c21dda5dc5caaed3f17a3f28ba67c5ecaf69918a2b353502034f8d8012cb96f2"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 451433,
+      "sha256": "21f3528bb3721697b1959815e7a61d541280f865adc39a180a7f1a69041dbcfb"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 455313,
+      "sha256": "fd31a7bc40008da0a6a51071d1b52ba15c443c29714e44acc0042d684f381587"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 455414,
+      "sha256": "e00298438fcc3add8c9cacf166fae7986470a0766c2dd766f77df1c704ed1fe1"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 390252,
+      "sha256": "55a432f1e8a34f8521c55bdecbea480ac695b970436e383e0fb494eb55c07599"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 390252,
+      "sha256": "55a432f1e8a34f8521c55bdecbea480ac695b970436e383e0fb494eb55c07599"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 390252,
+      "sha256": "55a432f1e8a34f8521c55bdecbea480ac695b970436e383e0fb494eb55c07599"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 390252,
+      "sha256": "55a432f1e8a34f8521c55bdecbea480ac695b970436e383e0fb494eb55c07599"
+     },
+     {
+      "file": "r56_cafe_v0_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 390252,
+      "sha256": "55a432f1e8a34f8521c55bdecbea480ac695b970436e383e0fb494eb55c07599"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ],
+     "presync_endpoint_diff": {
+      "first_vs_formal_damaged": {
+       "mean_abs": 1.798,
+       "max": 255,
+       "px_gt8": 10907,
+       "px_gt24": 8257
+      },
+      "last_vs_formal_ruin": {
+       "mean_abs": 2.9135,
+       "max": 255,
+       "px_gt8": 49515,
+       "px_gt24": 16812
+      }
+     },
+     "presync_alignment_check": "alpha bbox + best pixel shift (-4..4) = 0; difference is resampling rounding; endpoints replaced by local formal static"
+    },
+    "r1214_merged": true,
+    "r1214_batch": "C",
+    "r1214_mapping": {
+     "candidate_id": "cafe_v0",
+     "actual_rid": "r56_cafe_v0",
+     "dir": "SE",
+     "variant": "o0",
+     "state_map_entry": [
+      "r56_cafe_v0",
+      "r56_cafe_v1",
+      "r56_cafe_v2"
+     ],
+     "normal_and_ngplus": "r56_cafe_v0: normal and NG+ share same rid/dir/ppu/pivot/anchors; no separate NG+ art entry",
+     "input_frames_dir": "_r1214/c_batch/extracted/Art03/cafe_v0_SE",
+     "candidate_sha256": "67e54e17c83c7b70a3e2d1abbfa373e3cec7041671105551502bd3c996bf6a52",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_cafe_v0_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_cafe_v0_ruin_SE_000.png",
+     "old_backup_dir": ""
+    }
+   }
+  },
+  "r56_flower_shop_v0": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "flower_shop_v0_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "r56_flower_shop_v0_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 258357,
+      "sha256": "1cdbd7acf98e16c0a59c6aafff30c7a5a98c82aa877eb8b4bb72da890c12e9a7"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 279852,
+      "sha256": "916b14730e84671d1630a13d05a6b4a67d9fd33a95293afab1fa3667f18c7660"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 273512,
+      "sha256": "46b7c30bd1b09753c9ebb8cbe17b77a6256d77a99a6ba5e3abb8f239f23c6d4a"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 260475,
+      "sha256": "3210df5741deaee2512668930be48c8dc098679599fa416e33b5270775c8ed6f"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 249588,
+      "sha256": "fa76612a560f7bed66d22daa79b17d713462dc30830aa3ca46ede70454e6d874"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 238624,
+      "sha256": "fff77572d6b7e421a1fad0e1fb13783d90bc24352b03f10de5df4e4cdaf6c399"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 228815,
+      "sha256": "ac35d994138425c7dd5e2a4bb70b63abaf86676caa1d3cc3bb851852a30ff1e7"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 221637,
+      "sha256": "c8476355f3ca86f2f6ecac308bf4e40076be0040f1cb52112f1440a50d385cfa"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 210163,
+      "sha256": "d148d942fac09a0976a941ae094c7f9b56a24f5c0a1b72ce6f3831db0e04bbf2"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 196750,
+      "sha256": "39448772ebb6b5a235fa8a6db27e041276652f5fa3ab81d328bc8d46b7e9b0b1"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 182962,
+      "sha256": "a7896ad907dc6c01ddb224b3e84a9f24a4e690390058744763ea030dc5358a09"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 181969,
+      "sha256": "c2fb14831c6990ba1bc5f5fe0173338baec73f6967369370e9c1bcfefab8d6f0"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 184139,
+      "sha256": "6b2d8d6745b6a9fe525af19e75346f43b343b725bf4935a4816b8334fff0b6ee"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 189893,
+      "sha256": "6f127cbac268a3e5c99aef05093614689d37f240c1d365d7b9410cafc1b98e74"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 196665,
+      "sha256": "33f1aa9887c9e8c832ab86977c273c34766f5579e5af701a01d99ed7f0058c7d"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 203415,
+      "sha256": "2df2dff5912e4a71e5a85556d43c0c2d1d8a3d8e978180917cb6bcd2329a3295"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 208807,
+      "sha256": "eb45a3a5828b2bf966a2e52f8822872b04de4a85b49fa1bd88901f2a851910bc"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 215219,
+      "sha256": "351d82f186b9927130dfc944fdec92a60a6345b45f529fc1d951b3ce144f0f0e"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 220309,
+      "sha256": "80bcd2069cfab8d37341b001785a4474307624814a65f2910f3f00db2d37d02f"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 223032,
+      "sha256": "9320d6316a50b33f6dc0be497c2aabc202eb5f0fe3a76a47eec78769822504e2"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 195461,
+      "sha256": "2fda8ad5d1192ae3f3934a0103a91e27a8c1ac29d94f772ae826aeaa6ce37e8e"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 197790,
+      "sha256": "4405cbf2b229465ab072ce37845f6db850cc5da757eb36adc2230b54492fab7a"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 200058,
+      "sha256": "aa19a29e8f34e0482608da8d6d03d969e0915903584fc86c7c9b0b3ae4c1c64b"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 201858,
+      "sha256": "1282ab49c055b7f73e56edcc96cdd8540c94aaf741aa39da73b90586344de706"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 202745,
+      "sha256": "7485b39118585f3ee6d28b547d48a04e8a5b8596829a35364c920efd894214c9"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 201012,
+      "sha256": "f829b65eff0903c7a89c096606fb0f52b6056aa64bd629485434e8e3a3007c96"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 192549,
+      "sha256": "8d5e4f2f40521a26fef25a780276f0a56c3b0d965cb191590ce89cb360fe488f"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 169972,
+      "sha256": "b38bb8f35a598774ac9023645f16e3f7caecfd9d9c2403ca45c7899b321c12fc"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 94198,
+      "sha256": "0efd0fd3b7f72e7c9c8404674ed16a2478dcaff7fc4f429997227481c77da7fa"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 94198,
+      "sha256": "0efd0fd3b7f72e7c9c8404674ed16a2478dcaff7fc4f429997227481c77da7fa"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 94198,
+      "sha256": "0efd0fd3b7f72e7c9c8404674ed16a2478dcaff7fc4f429997227481c77da7fa"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 94198,
+      "sha256": "0efd0fd3b7f72e7c9c8404674ed16a2478dcaff7fc4f429997227481c77da7fa"
+     },
+     {
+      "file": "r56_flower_shop_v0_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 94198,
+      "sha256": "0efd0fd3b7f72e7c9c8404674ed16a2478dcaff7fc4f429997227481c77da7fa"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ],
+     "presync_endpoint_diff": {
+      "first_vs_formal_damaged": {
+       "mean_abs": 1.312,
+       "max": 255,
+       "px_gt8": 25373,
+       "px_gt24": 4564
+      },
+      "last_vs_formal_ruin": {
+       "mean_abs": 0.7063,
+       "max": 255,
+       "px_gt8": 14045,
+       "px_gt24": 3553
+      }
+     },
+     "presync_alignment_check": "alpha bbox + best pixel shift (-4..4) = 0; difference is resampling rounding; endpoints replaced by local formal static"
+    },
+    "r1214_merged": true,
+    "r1214_batch": "C",
+    "r1214_mapping": {
+     "candidate_id": "flower_shop_v0",
+     "actual_rid": "r56_flower_shop_v0",
+     "dir": "SE",
+     "variant": "o0",
+     "state_map_entry": [
+      "r56_flower_shop_v0",
+      "r56_flower_shop_v1",
+      "r56_flower_shop_v2"
+     ],
+     "normal_and_ngplus": "r56_flower_shop_v0: normal and NG+ share same rid/dir/ppu/pivot/anchors; no separate NG+ art entry",
+     "input_frames_dir": "_r1214/c_batch/extracted/Art03/flower_shop_v0_SE",
+     "candidate_sha256": "67e54e17c83c7b70a3e2d1abbfa373e3cec7041671105551502bd3c996bf6a52",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_r56_flower_shop_v0_ruin_SE_000.png",
+     "old_backup_dir": ""
+    }
+   }
+  },
+  "coastal_restaurant": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "coastal_restaurant_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "coastal_restaurant_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 554076,
+      "sha256": "25413c4851df8c013cb9c40dc081daef6ffd8c9ba5a3536208a6c112cecf4f5b"
+     },
+     {
+      "file": "coastal_restaurant_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 688551,
+      "sha256": "d1ffb4b91c08c7e7eed916a1a329881d7d5e6180c2b9170622d445b5beed28f0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 686091,
+      "sha256": "8b65245ba6ff86af4519f2a58f99803581b66a5457d72417e15cb1885bb0c7d2"
+     },
+     {
+      "file": "coastal_restaurant_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 655888,
+      "sha256": "fe9abd3b2b52ccea2961488002172e0eded57c13f4f14d6a374c4f38d5477ca4"
+     },
+     {
+      "file": "coastal_restaurant_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 626145,
+      "sha256": "bfba8282248a3e38f1a8adfae93098a14a9d402506b472114b44fa1b841b3c2a"
+     },
+     {
+      "file": "coastal_restaurant_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 588433,
+      "sha256": "c1ab8ee3bf4653e9b69c4ba2f9fca4e41877f23c2c4fddd525e5e5fe3bea52e6"
+     },
+     {
+      "file": "coastal_restaurant_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 557102,
+      "sha256": "369d92979dbc72ff22448e7f12563ab128cdeb18fc17fd2bf883b6dc8b869215"
+     },
+     {
+      "file": "coastal_restaurant_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 527068,
+      "sha256": "e9e191d7fdcac93f544e13d229bbbe4dcd1f3765477785ac0eac7a94ad0ecbfa"
+     },
+     {
+      "file": "coastal_restaurant_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 494209,
+      "sha256": "7c1c7751f86ca3b14c80e2415646e8cbd5997277fb8d65112b9564849f9a4ef0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 462338,
+      "sha256": "59bc6213088fd9fd6ef45fac72ebf70d18b23af4c1977d9dc30770efae6e8444"
+     },
+     {
+      "file": "coastal_restaurant_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 425785,
+      "sha256": "a8e7beced8bc89fb00da94f2708af99427ee5f185350d2e525f10c2e180841f7"
+     },
+     {
+      "file": "coastal_restaurant_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 399091,
+      "sha256": "6ceec78eaa5879741722042a84dd2d6876ae74bac23915cb307f1c3fe310965e"
+     },
+     {
+      "file": "coastal_restaurant_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 377542,
+      "sha256": "27fa7567bab837591f122440dee789f7abfc82ed767e008bd3cb7d84bebf7f58"
+     },
+     {
+      "file": "coastal_restaurant_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 357564,
+      "sha256": "a82600ee1cdc52e733e0885f609056a942a8eee78a072b6162a6cd5e3d4ecefb"
+     },
+     {
+      "file": "coastal_restaurant_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 355227,
+      "sha256": "80f7a0b2c7bb663d790a49bd0035a25fa67407f17b02088f5d481948d5ee1242"
+     },
+     {
+      "file": "coastal_restaurant_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 358506,
+      "sha256": "8c5a4c5157b0acc63245fd6f918212130e9bbd7053e4b93a1736213825a99ed8"
+     },
+     {
+      "file": "coastal_restaurant_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 369821,
+      "sha256": "2c66a7b68c2859197a8dd1d3272fdaa80ebcfa39998b43a098e061139f89b23e"
+     },
+     {
+      "file": "coastal_restaurant_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 386379,
+      "sha256": "a2957e8cb8bac66a92afc1cf0c172eda3c15676610fb2f4eae6a717767cfc9df"
+     },
+     {
+      "file": "coastal_restaurant_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 401972,
+      "sha256": "207ac0f93bd2336ee689f5587a36f90c4d330957eb1c1c6ddc5dc6598faf57ca"
+     },
+     {
+      "file": "coastal_restaurant_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 416880,
+      "sha256": "3cf60c0ac48dcdc57a666061bd8874a2b6941071308f6ce3543592ad58268aad"
+     },
+     {
+      "file": "coastal_restaurant_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 390628,
+      "sha256": "a29e5b67f958d0ce191cb07141bea0a481698735899b287726d8999c7ac43e02"
+     },
+     {
+      "file": "coastal_restaurant_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 402264,
+      "sha256": "d1f674b5dbecb357b963ede9e2b4d7775e3c9e03d6fbba1f52e87299cf13ca5b"
+     },
+     {
+      "file": "coastal_restaurant_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 409085,
+      "sha256": "acd739420db6d26619923f7b1acaaa0b5155f3f05dc35b18095d6ae8b4cac0c9"
+     },
+     {
+      "file": "coastal_restaurant_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 414799,
+      "sha256": "d61989530e1d67c5440091b0d57d9df89dae070562e7330ee94f9b41febe0eee"
+     },
+     {
+      "file": "coastal_restaurant_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 418815,
+      "sha256": "09f10c017d7b51263828b12b462f6cc137a806c701f1519c32f6b856730c2436"
+     },
+     {
+      "file": "coastal_restaurant_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 420802,
+      "sha256": "7dc2f477492c3d18025207b3820f7ad4a5c67573dccc47022a4c8ae8e6c4cfd1"
+     },
+     {
+      "file": "coastal_restaurant_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 414656,
+      "sha256": "2d58a61b575fad85a5597ff848414129761d0fca163dd3c7f18c0fd7e435e1e7"
+     },
+     {
+      "file": "coastal_restaurant_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 391207,
+      "sha256": "4822f94b71a9344574ee835ac5262d88abd3b6ba6e4677adbe3332f3d3ebd526"
+     },
+     {
+      "file": "coastal_restaurant_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 263835,
+      "sha256": "718178f246bd13fdb932f5746965fcd8f65d2b7df43afaafe33b990b9a8aa6e0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 263835,
+      "sha256": "718178f246bd13fdb932f5746965fcd8f65d2b7df43afaafe33b990b9a8aa6e0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 263835,
+      "sha256": "718178f246bd13fdb932f5746965fcd8f65d2b7df43afaafe33b990b9a8aa6e0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 263835,
+      "sha256": "718178f246bd13fdb932f5746965fcd8f65d2b7df43afaafe33b990b9a8aa6e0"
+     },
+     {
+      "file": "coastal_restaurant_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 263835,
+      "sha256": "718178f246bd13fdb932f5746965fcd8f65d2b7df43afaafe33b990b9a8aa6e0"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_coastal_restaurant_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ],
+     "presync_endpoint_diff": {
+      "first_vs_formal_damaged": {
+       "mean_abs": 1.4241,
+       "max": 255,
+       "px_gt8": 9182,
+       "px_gt24": 5431
+      },
+      "last_vs_formal_ruin": {
+       "mean_abs": 1.1922,
+       "max": 255,
+       "px_gt8": 11624,
+       "px_gt24": 4859
+      }
+     },
+     "presync_alignment_check": "alpha bbox + best pixel shift (-4..4) = 0; difference is resampling rounding; endpoints replaced by local formal static"
+    },
+    "r1214_merged": true,
+    "r1214_batch": "C",
+    "r1214_mapping": {
+     "candidate_id": "coastal_restaurant",
+     "actual_rid": "coastal_restaurant",
+     "dir": "SE",
+     "variant": "o0",
+     "state_map_entry": "coastal_restaurant",
+     "normal_and_ngplus": "coastal_restaurant: normal and NG+ share same rid/dir/ppu/pivot/anchors; no separate NG+ art entry",
+     "input_frames_dir": "_r1214/c_batch/extracted/Art03/coastal_restaurant_SE",
+     "candidate_sha256": "67e54e17c83c7b70a3e2d1abbfa373e3cec7041671105551502bd3c996bf6a52",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_coastal_restaurant_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_coastal_restaurant_ruin_SE_000.png",
+     "old_backup_dir": ""
+    }
+   }
   }
  },
- "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9) | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.3: pottery_shop SE frames 1/2 updated to candidate C; timing/pivot/ppu/other 31 frames unchanged. | R12.1.4: A/B Art03 7 sequences (bakery/garden_cabin/stall/apartment/stone_house/stilt_house/row_house SE) merged incrementally; 9 prior sequences preserved; first + ruin-hold frames aligned to formal R12.1.3 static art.",
+ "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9) | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.3: pottery_shop SE frames 1/2 updated to candidate C; timing/pivot/ppu/other 31 frames unchanged. | R12.1.4: A/B Art03 7 sequences (bakery/garden_cabin/stall/apartment/stone_house/stilt_house/row_house SE) merged incrementally; 9 prior sequences preserved; first + ruin-hold frames aligned to formal R12.1.3 static art. | R12.1.4 C: pottery_shop SE replaced (33 frames); r56_fish_shop_v0/r56_cafe_v0/r56_flower_shop_v0/coastal_restaurant SE v0 added; A/B and prior sequences preserved; new-4 endpoints aligned to formal static. | R12.1.4 C: pottery_shop SE replaced (33 frames); r56_fish_shop_v0/r56_cafe_v0/r56_flower_shop_v0/coastal_restaurant SE v0 added; A/B and prior sequences preserved; new-4 endpoints aligned to formal static. | R12.1.4 C: pottery_shop SE replaced (33 frames); r56_fish_shop_v0/r56_cafe_v0/r56_flower_shop_v0/coastal_restaurant SE v0 added; A/B and prior sequences preserved; new-4 endpoints aligned to formal static. | R12.1.4 C: pottery_shop SE replaced (33 frames); r56_fish_shop_v0/r56_cafe_v0/r56_flower_shop_v0/coastal_restaurant SE v0 added; A/B and prior sequences preserved; new-4 endpoints aligned to formal static. | R12.1.4 C: pottery_shop SE replaced (33 frames); r56_fish_shop_v0/r56_cafe_v0/r56_flower_shop_v0/coastal_restaurant SE v0 added; A/B and prior sequences preserved; new-4 endpoints aligned to formal static.",
  "residenceSequences": {
   "courtyard_house": {
    "rid": "r53_courtyard_house",

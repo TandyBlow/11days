@@ -20,6 +20,25 @@ namespace Day10R7
 
         public class DecodeJob { public byte[] pixels; public int w, h; public double ms; public bool ok; }
 
+        // R12.1.4 split timing counters (thread-safe Add for worker threads).
+        public class OpStats
+        {
+            readonly object gate = new object();
+            public int count; public double totalMs, maxMs;
+            public void Add(double ms)
+            {
+                lock (gate) { count++; totalMs += ms; if (ms > maxMs) maxMs = ms; }
+            }
+            public Dictionary<string, object> Dict()
+            {
+                lock (gate)
+                    return new Dictionary<string, object>
+                    {
+                        ["count"] = count, ["total_ms"] = Math.Round(totalMs, 2), ["max_ms"] = Math.Round(maxMs, 2),
+                    };
+            }
+        }
+
         public class Seq
         {
             public string rid, dir, key;
@@ -56,6 +75,23 @@ namespace Day10R7
         }
         public int PeakTextures { get; private set; }
         public long PeakTextureBytes { get; private set; }
+        // R12.1.4: process-wide live sequence texture accounting for title-return checks.
+        public static int LiveTextures { get; private set; }
+        public static long LiveTextureBytes { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLiveStats() { LiveTextures = 0; LiveTextureBytes = 0; }
+        static void AddLive(Texture2D tex)
+        {
+            if (tex == null) return;
+            LiveTextures++;
+            LiveTextureBytes += (long)tex.width * tex.height * 4L;
+        }
+        static void RemoveLive(Texture2D tex)
+        {
+            if (tex == null) return;
+            LiveTextures = Math.Max(0, LiveTextures - 1);
+            LiveTextureBytes = Math.Max(0, LiveTextureBytes - (long)tex.width * tex.height * 4L);
+        }
         public int TotalLoads { get; private set; }
         public double TotalLoadMs { get; private set; }
         public double LastLoadMs { get; private set; }
@@ -77,6 +113,16 @@ namespace Day10R7
         public int PhaseEvictions { get; private set; }
         public int PhasePeakTextures { get; private set; }
         public long PhasePeakBytes { get; private set; }
+        // R12.1.4 instrumentation and battle sync-suppression switch.
+        public bool suppressSyncLoad;
+        public int SyncSuppressed { get; private set; }
+        public int FrameMisses { get; private set; }
+        public readonly OpStats ReadWorker = new OpStats(), DecodeWorker = new OpStats(), DecodeFileWorker = new OpStats();
+        public readonly OpStats ReadMain = new OpStats(), DecodeMain = new OpStats(), SyncLoadMain = new OpStats();
+        public readonly OpStats TexCreateMain = new OpStats(), UploadMain = new OpStats();
+        public readonly OpStats SpriteCreateMain = new OpStats(), FitMain = new OpStats();
+        public readonly OpStats PumpMain = new OpStats(), EvictMain = new OpStats(), RequestMain = new OpStats();
+        static double Since(long t0) { return (Stopwatch.GetTimestamp() - t0) * 1000.0 / Stopwatch.Frequency; }
 
         static readonly SemaphoreSlim DecodeGate = new SemaphoreSlim(6);
 
@@ -169,6 +215,12 @@ namespace Day10R7
 
         public Sprite GetFrame(Seq s, int idx)
         {
+            return GetFrame(s, idx, !suppressSyncLoad);
+        }
+
+        // R12.1.4: battle mode never blocks the main thread on a missing frame; inspect keeps sync load.
+        public Sprite GetFrame(Seq s, int idx, bool allowSync)
+        {
             if (s == null) return null;
             if (idx < 0) idx = 0;
             if (idx > s.LastIndex) idx = s.LastIndex;
@@ -184,13 +236,26 @@ namespace Day10R7
                     DecodeJob dj = null;
                     try { dj = job.Result; } catch { }
                     if (dj != null && dj.ok) { Upload(s, idx, dj); if (s.sprites.TryGetValue(idx, out sp)) return sp; }
-                    else { s.loaded[idx] = true; Load(s, idx); return s.sprites.TryGetValue(idx, out sp) ? sp : null; }
+                    else
+                    {
+                        s.loaded[idx] = true;
+                        if (!allowSync) return null;
+                        Load(s, idx);
+                        return s.sprites.TryGetValue(idx, out sp) ? sp : null;
+                    }
                 }
                 Pump(s, 1);
                 if (s.sprites.TryGetValue(idx, out sp)) return sp;
                 if (SyncLog.Count < 40) SyncLog.Add(s.key + ":" + idx + " pending");
             }
             else if (SyncLog.Count < 40) SyncLog.Add(s.key + ":" + idx + " notrequested");
+            if (!allowSync)
+            {
+                SyncSuppressed++;
+                FrameMisses++;
+                if (s.jobs[idx] == null && !s.loaded[idx]) RequestFrame(s, idx);
+                return null;
+            }
             Load(s, idx);
             return s.sprites.TryGetValue(idx, out sp) ? sp : null;
         }
@@ -304,20 +369,25 @@ namespace Day10R7
             }
         }
 
-        static DecodeJob DecodeFile(string path)
+        DecodeJob DecodeFile(string path)
         {
             var sw = Stopwatch.StartNew();
             var j = new DecodeJob();
             try
             {
-                if (!File.Exists(path)) return j;
+                if (!File.Exists(path)) { j.ms = sw.Elapsed.TotalMilliseconds; DecodeFileWorker.Add(j.ms); return j; }
+                long t0 = Stopwatch.GetTimestamp();
                 byte[] bytes = File.ReadAllBytes(path);
+                ReadWorker.Add(Since(t0));
+                t0 = Stopwatch.GetTimestamp();
                 int w, h;
                 byte[] px = DecodePng(bytes, out w, out h);
+                DecodeWorker.Add(Since(t0));
                 if (px != null) { j.pixels = px; j.w = w; j.h = h; j.ok = true; }
             }
             catch { }
             j.ms = sw.Elapsed.TotalMilliseconds;
+            DecodeFileWorker.Add(j.ms);
             return j;
         }
 
@@ -325,6 +395,14 @@ namespace Day10R7
         public readonly List<string> SyncLog = new List<string>();
 
         public int RequestFrame(Seq s, int idx)
+        {
+            long t0 = Stopwatch.GetTimestamp();
+            int r = RequestFrameInner(s, idx);
+            RequestMain.Add(Since(t0));
+            return r;
+        }
+
+        int RequestFrameInner(Seq s, int idx)
         {
             if (s == null || idx < 0 || idx > s.LastIndex) return 0;
             if (s.loaded[idx] || s.jobs[idx] != null) return 0;
@@ -376,6 +454,14 @@ namespace Day10R7
         // Upload finished decodes on the main thread (bounded per call).
         public int Pump(Seq s, int maxUploads = 1)
         {
+            long t0 = Stopwatch.GetTimestamp();
+            int r = PumpInner(s, maxUploads);
+            PumpMain.Add(Since(t0));
+            return r;
+        }
+
+        int PumpInner(Seq s, int maxUploads)
+        {
             if (s == null || maxUploads <= 0) return 0;
             int done = 0;
             for (int i = 0; i < s.frames.Length && done < maxUploads; i++)
@@ -398,7 +484,7 @@ namespace Day10R7
                 else
                 {
                     s.loaded[i] = true;
-                    Load(s, i);
+                    if (!suppressSyncLoad) Load(s, i);
                 }
                 done++;
             }
@@ -420,14 +506,19 @@ namespace Day10R7
         {
             try
             {
-                var sw = Stopwatch.StartNew();
+                long t0 = Stopwatch.GetTimestamp();
                 var tex = new Texture2D(dj.w, dj.h, TextureFormat.RGBA32, false);
+                double texMs = Since(t0);
+                TexCreateMain.Add(texMs);
+                t0 = Stopwatch.GetTimestamp();
                 tex.LoadRawTextureData(dj.pixels);
                 tex.Apply(false, false);
-                sw.Stop();
-                UploadMsTotal += sw.Elapsed.TotalMilliseconds;
-                if (sw.Elapsed.TotalMilliseconds > UploadMsMax) UploadMsMax = sw.Elapsed.TotalMilliseconds;
-                FinishLoad(s, idx, tex, sw.Elapsed.TotalMilliseconds, dj.ms, false);
+                double upMs = Since(t0);
+                UploadMain.Add(upMs);
+                double total = texMs + upMs;
+                UploadMsTotal += total;
+                if (total > UploadMsMax) UploadMsMax = total;
+                FinishLoad(s, idx, tex, total, dj.ms, false);
             }
             catch (Exception e)
             {
@@ -442,11 +533,18 @@ namespace Day10R7
             tex.wrapMode = TextureWrapMode.Clamp;
             tex.filterMode = FilterMode.Bilinear;
             tex.name = "art03_" + s.key + "_" + idx;
+            long t0 = Stopwatch.GetTimestamp();
             Sprite raw = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(s.pivotX, s.pivotY), s.ppu, 0, SpriteMeshType.FullRect);
+            SpriteCreateMain.Add(Since(t0));
+            t0 = Stopwatch.GetTimestamp();
             Sprite sp = R114VisualFit.FitSprite(raw, s.rid, s.dir == "SW" ? 1 : 0, 1f);
             sp.name = tex.name;
             if (sp != raw) { if (Application.isPlaying) UnityEngine.Object.Destroy(raw); else UnityEngine.Object.DestroyImmediate(raw); }
+            FitMain.Add(Since(t0));
+            Texture2D oldTex;
+            if (s.textures.TryGetValue(idx, out oldTex) && oldTex != null) { RemoveLive(oldTex); Kill(oldTex); }
             s.textures[idx] = tex;
+            AddLive(tex);
             s.sprites[idx] = sp;
             if (sync) SyncFallbacks++; else AsyncDecodes++;
             DecodeMsTotal += decodeMs;
@@ -468,22 +566,31 @@ namespace Day10R7
 
         bool Load(Seq s, int idx)
         {
+            long tAll = Stopwatch.GetTimestamp();
             s.loaded[idx] = true;
             s.jobs[idx] = null;
             string path = s.frames[idx].path;
             if (!File.Exists(path)) { Note = "frame missing: " + path; return false; }
             try
             {
-                var sw = Stopwatch.StartNew();
+                long t0 = Stopwatch.GetTimestamp();
                 byte[] bytes = File.ReadAllBytes(path);
+                ReadMain.Add(Since(t0));
+                t0 = Stopwatch.GetTimestamp();
                 int w, h;
                 byte[] px = DecodePng(bytes, out w, out h);
+                double decMs = Since(t0);
+                DecodeMain.Add(decMs);
                 Texture2D tex;
                 if (px != null)
                 {
+                    t0 = Stopwatch.GetTimestamp();
                     tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                    TexCreateMain.Add(Since(t0));
+                    t0 = Stopwatch.GetTimestamp();
                     tex.LoadRawTextureData(px);
                     tex.Apply(false, false);
+                    UploadMain.Add(Since(t0));
                 }
                 else
                 {
@@ -494,10 +601,11 @@ namespace Day10R7
                         return false;
                     }
                 }
-                sw.Stop();
-                UploadMsTotal += sw.Elapsed.TotalMilliseconds;
-                if (sw.Elapsed.TotalMilliseconds > UploadMsMax) UploadMsMax = sw.Elapsed.TotalMilliseconds;
-                FinishLoad(s, idx, tex, sw.Elapsed.TotalMilliseconds, 0, true);
+                double total = Since(tAll);
+                UploadMsTotal += total;
+                if (total > UploadMsMax) UploadMsMax = total;
+                FinishLoad(s, idx, tex, total, decMs, true);
+                SyncLoadMain.Add(Since(tAll));
                 return true;
             }
             catch (Exception e)
@@ -593,17 +701,19 @@ namespace Day10R7
 
         bool Release(Seq s, int idx)
         {
+            long t0 = Stopwatch.GetTimestamp();
             Texture2D tex;
             bool had = s.textures.TryGetValue(idx, out tex);
             s.jobs[idx] = null;
             Sprite sp;
             if (s.sprites.TryGetValue(idx, out sp)) { if (sp != null) Kill(sp); s.sprites.Remove(idx); }
-            if (!had) return false;
-            if (tex != null) Kill(tex);
+            if (!had) { EvictMain.Add(Since(t0)); return false; }
+            if (tex != null) { Kill(tex); RemoveLive(tex); }
             s.textures.Remove(idx);
             s.loaded[idx] = false;
             Evictions++;
             PhaseEvictions++;
+            EvictMain.Add(Since(t0));
             return true;
         }
 
@@ -633,7 +743,7 @@ namespace Day10R7
             foreach (var s in seqs.Values)
             {
                 foreach (var kv in s.sprites) if (kv.Value != null) Kill(kv.Value);
-                foreach (var kv in s.textures) if (kv.Value != null) Kill(kv.Value);
+                foreach (var kv in s.textures) if (kv.Value != null) { Kill(kv.Value); RemoveLive(kv.Value); }
                 s.sprites.Clear();
                 s.textures.Clear();
                 if (s.jobs != null) for (int i = 0; i < s.jobs.Length; i++) s.jobs[i] = null;
@@ -666,6 +776,17 @@ namespace Day10R7
                 ["decodeMsTotal"] = Math.Round(DecodeMsTotal, 1), ["decodeMsMax"] = Math.Round(DecodeMsMax, 2),
                 ["uploadMsTotal"] = Math.Round(UploadMsTotal, 1), ["uploadMsMax"] = Math.Round(UploadMsMax, 2),
                 ["pendingTasks"] = PendingTasks, ["syncLog"] = new List<object>(SyncLog),
+                ["suppressSyncLoad"] = suppressSyncLoad, ["syncSuppressed"] = SyncSuppressed, ["frameMisses"] = FrameMisses,
+                ["loadedTextureBytes"] = LoadedTextureBytes, ["peakTextureBytes"] = PeakTextureBytes,
+                ["liveTextures"] = LiveTextures, ["liveTextureBytes"] = LiveTextureBytes,
+                ["ops"] = new Dictionary<string, object>
+                {
+                    ["read_worker"] = ReadWorker.Dict(), ["decode_worker"] = DecodeWorker.Dict(), ["decode_file_worker"] = DecodeFileWorker.Dict(),
+                    ["read_main"] = ReadMain.Dict(), ["decode_main"] = DecodeMain.Dict(), ["sync_load_main"] = SyncLoadMain.Dict(),
+                    ["tex_create_main"] = TexCreateMain.Dict(), ["upload_main"] = UploadMain.Dict(),
+                    ["sprite_create_main"] = SpriteCreateMain.Dict(), ["fit_main"] = FitMain.Dict(),
+                    ["pump_main"] = PumpMain.Dict(), ["evict_main"] = EvictMain.Dict(), ["request_main"] = RequestMain.Dict(),
+                },
             };
         }
     }

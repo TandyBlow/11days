@@ -44,7 +44,7 @@ namespace Day10R7
                 else
                 {
                     string scen = ArgValue("-r5scenario");
-                    if (!string.IsNullOrEmpty(scen)) on = scen.StartsWith("r7", StringComparison.Ordinal) || scen.StartsWith("r1212", StringComparison.Ordinal) || scen.StartsWith("r1213", StringComparison.Ordinal);
+                    if (!string.IsNullOrEmpty(scen)) on = scen.StartsWith("r7", StringComparison.Ordinal) || scen.StartsWith("r1212", StringComparison.Ordinal) || scen.StartsWith("r1213", StringComparison.Ordinal) || scen.StartsWith("r1214", StringComparison.Ordinal);
                     else on = !Application.isEditor;
                 }
                 cachedUseR7 = on ? 1 : 0;

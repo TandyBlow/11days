@@ -91,6 +91,9 @@ namespace Day10R7
             public SpriteRenderer glowSr;
             public float glowBase = 0.28f, glowFade = 1f;
             public bool residualSpawned;
+            public double seqFirstFrameWaitMs = -1, seqStallSince = -1;
+            public int seqStallFrames;
+            public double seqStallMs;
         }
 
         public R7Art02Library art;
@@ -2967,11 +2970,27 @@ namespace Day10R7
                             double el = viewTime - v.collapseStart;
                             if (el < 0) el = 0;
                             int idx = collapseSeq.IndexAt(v.seq, el);
-                            if (idx != v.seqFrame) SetSeqFrame(v, idx);
-                            collapseSeq.Touch(v.seq, viewTime);
-                            if (el >= v.seq.duration)
+                            bool atEnd = el >= v.seq.duration;
+                            bool shown = atEnd ? SetSeqFrame(v, v.seq.LastIndex) : (idx == v.seqFrame || SetSeqFrame(v, idx));
+                            if (v.seqFrame >= 0 && v.seqFirstFrameWaitMs < 0) v.seqFirstFrameWaitMs = Math.Max(0, (viewTime - v.collapseStart) * 1000.0);
+                            double tickDt = lastSeqTickView >= 0 ? Math.Min(0.25, Math.Max(0, viewTime - lastSeqTickView)) : 0;
+                            int want = atEnd ? v.seq.LastIndex : idx;
+                            if (v.seqFrame != want)
                             {
-                                SetSeqFrame(v, v.seq.LastIndex);
+                                if (tickDt > 0)
+                                {
+                                    SeqStallFrames++; SeqStallMs += tickDt * 1000.0;
+                                    v.seqStallFrames++; v.seqStallMs += tickDt * 1000.0;
+                                }
+                                if (v.seqStallSince < 0) v.seqStallSince = viewTime;
+                                double curStall = (viewTime - v.seqStallSince) * 1000.0;
+                                if (curStall > SeqStallMaxMs) SeqStallMaxMs = curStall;
+                                if (atEnd) collapseSeq.RequestFrame(v.seq, v.seq.LastIndex);
+                            }
+                            else v.seqStallSince = -1;
+                            collapseSeq.Touch(v.seq, viewTime);
+                            if (atEnd && shown && v.seqFrame == v.seq.LastIndex)
+                            {
                                 v.collapseDone = true;
                                 v.artState = "ruin";
                                 collapseSeq.ReleaseUser(v.seq);
@@ -3052,6 +3071,7 @@ namespace Day10R7
             if (buildingArt != null) buildingArt.PumpAsync(1);
             UpdateSeqPins();
             if (collapseSeq != null) { PreloadCollapseStep(); collapseSeq.PumpAll(1); TrimSeqWindows(viewTime); collapseSeq.ExpireIdle(viewTime); }
+            lastSeqTickView = viewTime;
             TickR9Visuals(viewTime);
         }
 
@@ -3140,6 +3160,27 @@ namespace Day10R7
 
         readonly List<BuildingView> seqPreloadActive = new List<BuildingView>();
         int seqPreloadTurn;
+        double lastSeqTickView = -1;
+        public int SeqStallFrames { get; private set; }
+        public double SeqStallMs { get; private set; }
+        public double SeqStallMaxMs { get; private set; }
+
+        public void ResetSeqPerfCounters()
+        {
+            SeqStallFrames = 0; SeqStallMs = 0; SeqStallMaxMs = 0;
+        }
+
+        public double CollapseFirstFrameWaitMs(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) ? v.seqFirstFrameWaitMs : -1;
+        }
+
+        public double CollapseStallMs(int bi)
+        {
+            BuildingView v;
+            return buildingViews.TryGetValue(bi, out v) ? v.seqStallMs : -1;
+        }
 
         // One frame load per Tick across all active collapses, round robin: keeps multi-building collapses from stacking loads.
         void PreloadCollapseStep()
@@ -3393,6 +3434,7 @@ namespace Day10R7
             v.destroyed = false; v.seqCollapse = false; v.collapseDone = false;
             v.seqWanted = false; v.seqFrame = -1; v.collapseStart = -1; v.collapseEnd = -1;
             v.artState = "intact"; v.missingArt = false; v.inspectLegacy = false;
+            v.seqFirstFrameWaitMs = -1; v.seqStallFrames = 0; v.seqStallMs = 0; v.seqStallSince = -1;
             if (v.overlayGo != null) v.overlayGo.SetActive(false);
             if (v.overlaySr != null) v.overlaySr.sprite = null;
             if (v.originalsHidden) ShowOriginals(v);
@@ -3444,7 +3486,7 @@ namespace Day10R7
             {
                 if (v.seq != null && collapseSeq != null && collapseSeq.HasFrame(v.seq, v.seq.LastIndex))
                 {
-                    Sprite sp = collapseSeq.GetFrame(v.seq, v.seq.LastIndex);
+                    Sprite sp = collapseSeq.GetFrame(v.seq, v.seq.LastIndex, true);
                     if (sp != null)
                     {
                         HideOriginals(v);
