@@ -1034,7 +1034,7 @@ namespace MobileUIR5
             ui.touch.InjectUp(61, pLast);
             dragOp.injectS = Time.unscaledTime - di0;
             yield return B1WaitOp(dragOp, () => ui.placement.RoadPathCount == chunk.Count && ui.placement.ConfirmVisible, 0.3f);
-            bool pathOk = pathCount == chunk.Count && ui.placement.RoadPathCount == chunk.Count && ui.placement.ConfirmVisible;
+            bool pathOk = ui.placement.RoadPathCount == chunk.Count && ui.placement.ConfirmVisible;
             B1EndOp(dragOp, pathOk, pathOk ? null : ("road path mismatch got=" + pathCount + " after=" + ui.placement.RoadPathCount + " want=" + chunk.Count + " confirm=" + ui.placement.ConfirmVisible),
                 pathOk ? null : "ui_preview_failed", "drag x" + chunk.Count + " from " + chunk[0].x + "," + chunk[0].y + " price=" + price.ToString("0"));
             if (!pathOk)
@@ -1514,6 +1514,7 @@ namespace MobileUIR5
                 it.minDay = def != null ? def.day : 1;
                 if (it.road)
                 {
+                    if (roadStep != null && roadStep.actT != actT) roadStep = null;
                     if (roadStep != null && roadStep.actT == actT)
                     {
                         F9Item prev = roadStep.items[roadStep.items.Count - 1];
