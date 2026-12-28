@@ -782,7 +782,6 @@ namespace MobileUIR5
             B1CloseWaitFunds(step);
             int tx = it.x, ty = it.y;
             Vector2Int fpw = R56Storefront.Footprint(data, rotNow);
-            int ox = Mathf.Max(0, fpw.x / 2 - 1), oy = Mathf.Max(0, fpw.y / 2 - 1);
             Vector2 panT = F9FreeFrac();
             if (!it.autoSlot)
             {
@@ -793,7 +792,9 @@ namespace MobileUIR5
                     F9Fail(step, bid + "@" + tx + "," + ty + " engine deny: " + why);
                     yield break;
                 }
-                yield return F9PanToCell(F9PlaceCellOk, tx + ox, ty + oy, panT);
+                Func<bool> centerPre = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpw));
+                if (!centerPre())
+                    yield return F9PanUntil(centerPre, () => F9FootprintCenterPx(tx, ty, fpw), 6, panT);
             }
             else
             {
