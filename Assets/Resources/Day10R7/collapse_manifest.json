@@ -2882,9 +2882,2305 @@
     "firstFrameNote": "R12.1.3 first frame synced to reworked formal damaged (exact); second frame uses external Optional/0011 (candidate C) to keep roof damage continuous; residual outline/style transition at 0.167 s recorded for full 33-frame remake.",
     "r1213_merged": true
    }
+  },
+  "bakery": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "bakery_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "bakery_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 281526,
+      "sha256": "d2f37d9ee886d0d10891a402afd28f3b53ccd0fff25af41cc0554298066a44b9"
+     },
+     {
+      "file": "bakery_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 334951,
+      "sha256": "0576686bc113e364972409e7d1a2184334bfc48ad12c9c92b9f4d88409c2b97a"
+     },
+     {
+      "file": "bakery_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 329894,
+      "sha256": "7fb145c06dc9b8a2c36f43490c23184733e28a9192989c63140e538155f2b02f"
+     },
+     {
+      "file": "bakery_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 308584,
+      "sha256": "94e63bd098777a24d2322dd8a986781f896ca28224c41149193da366f2509fa5"
+     },
+     {
+      "file": "bakery_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 296088,
+      "sha256": "ddae8b47c0eab31eca7f831bdcf915ea2811604158c1a2084e7a4d00dc658d60"
+     },
+     {
+      "file": "bakery_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 280506,
+      "sha256": "c8744cc2ab2f1d7f9e4a38a78fcbddd9aa5348cfd3e41805a44befdbbf107fc7"
+     },
+     {
+      "file": "bakery_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 266811,
+      "sha256": "2ad1fd8e91559d29be8064b1187ab2c4a3198f20a1b307a92e5fea711b579ee0"
+     },
+     {
+      "file": "bakery_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 251250,
+      "sha256": "fbf951f3ae4ce8c75d28e1fd89265873daeb112bdd7a07c69ecf126139b56626"
+     },
+     {
+      "file": "bakery_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 237045,
+      "sha256": "07b217e2186a0c522c9accc2019dde1cbcb0e7b7cbb78548f40316dac0d128f3"
+     },
+     {
+      "file": "bakery_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 224996,
+      "sha256": "f572c83ec521e0483086e4031fce5b46d7624aba78fae15b01631910308bd434"
+     },
+     {
+      "file": "bakery_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 212821,
+      "sha256": "abb83784a5b22a119fc901ff554ce92c800c6b89d44027b17614385a1e8b5aad"
+     },
+     {
+      "file": "bakery_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 204781,
+      "sha256": "6ef2b21821d552f86faf26c6b6b57b84020c6e626e99f06c4ee419f49ee7eec7"
+     },
+     {
+      "file": "bakery_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 241325,
+      "sha256": "24c9a947948df6ceafda0fdce586e50bcac78b61fb9cb84aca380a62800a6f70"
+     },
+     {
+      "file": "bakery_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 248473,
+      "sha256": "bc38e1927508f5c03f095116fc5cb64de50a122dd6e7c32c04b9f64630220c72"
+     },
+     {
+      "file": "bakery_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 250637,
+      "sha256": "dcee4f025a9598024ab8003eec72c294f83416dadb799d4221733373c96c0572"
+     },
+     {
+      "file": "bakery_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 253021,
+      "sha256": "669f14315c201557f545ae76711efe91561514ecbe89612913649f39ea0c86f6"
+     },
+     {
+      "file": "bakery_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 252361,
+      "sha256": "50c70f55c019255dc3fdeee9389bb6c1b8ba8847376f5b6758965f785288c18a"
+     },
+     {
+      "file": "bakery_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 253842,
+      "sha256": "3975da75494ec65aee801c73e5a1d0b88a35ff15cebb9e5e1c09c18bc3f05ff5"
+     },
+     {
+      "file": "bakery_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 255096,
+      "sha256": "d40331378d2f5d616784d821aa8662dc04cfad8f8957b6e9a5835dbfb2ad4b25"
+     },
+     {
+      "file": "bakery_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 254790,
+      "sha256": "ea3f7f3e5958dcc4ac5abe57e73e9201a7c7e00be1c225b5d64148b8a2dbdced"
+     },
+     {
+      "file": "bakery_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 226663,
+      "sha256": "f26c4e6666f22e10229ab333282b7a0e15e124c2df220002e3698f8eb73d6b33"
+     },
+     {
+      "file": "bakery_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 236713,
+      "sha256": "decfcdb9daa65038bf546d54c725904e18a92601f1830df51fe5f5fe104e3784"
+     },
+     {
+      "file": "bakery_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 247513,
+      "sha256": "5368b9702fb61890f3e6af8b65d4cda93c8278b17336aa596940b6fccc0aae70"
+     },
+     {
+      "file": "bakery_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 256934,
+      "sha256": "0ed203dc697aacd4dfe51f1536f8e48406ab9d963aa13a1ce01cc35b6bbfe04f"
+     },
+     {
+      "file": "bakery_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 263333,
+      "sha256": "7fa0d474b525986e0d59ee595c0dc56000cbba128ddd58dfe7290d74016564fd"
+     },
+     {
+      "file": "bakery_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 266760,
+      "sha256": "136cd14fbfcd0b9744d0d6d7acf822d9ae2229616e07f51f8bd87447eed081d6"
+     },
+     {
+      "file": "bakery_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 267244,
+      "sha256": "291c68c4c7b8ba4993c7b54bdbf3582b92c7f37a6ebbee58ebc8bde098ce6ff1"
+     },
+     {
+      "file": "bakery_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 258355,
+      "sha256": "c9edab810dda7975d0dd8521b5a57147cbe00bcd70a10c4a9056e4231b607540"
+     },
+     {
+      "file": "bakery_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 186452,
+      "sha256": "67e2bd3e14b63dbcfb87a89abf9ea304d07e9b25415b2af18260fa584ab7157b"
+     },
+     {
+      "file": "bakery_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 186452,
+      "sha256": "67e2bd3e14b63dbcfb87a89abf9ea304d07e9b25415b2af18260fa584ab7157b"
+     },
+     {
+      "file": "bakery_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 186452,
+      "sha256": "67e2bd3e14b63dbcfb87a89abf9ea304d07e9b25415b2af18260fa584ab7157b"
+     },
+     {
+      "file": "bakery_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 186452,
+      "sha256": "67e2bd3e14b63dbcfb87a89abf9ea304d07e9b25415b2af18260fa584ab7157b"
+     },
+     {
+      "file": "bakery_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 186452,
+      "sha256": "67e2bd3e14b63dbcfb87a89abf9ea304d07e9b25415b2af18260fa584ab7157b"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_bakery_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_bakery_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "A",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/A/Art03/bakery_SE",
+     "candidate_sha256": "f00cbcea435b6e2493fc960fd23cb623b3eb0d92b119a09e4521208462d23a9a",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_bakery_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_bakery_ruin_SE_000.png"
+    }
+   }
+  },
+  "garden_cabin": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "garden_cabin_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "garden_cabin_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 432274,
+      "sha256": "91a2252d0d1a3c92c3ba435b3732373d269df40f4edc02d37b901729b25aee17"
+     },
+     {
+      "file": "garden_cabin_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 502306,
+      "sha256": "976227e6c0300288b1b26b830ab525106a87be62fed56237aeb4aca6c710c528"
+     },
+     {
+      "file": "garden_cabin_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 482647,
+      "sha256": "9bdf982589a1f58a6ff2be15b40454c1395acc347e83f05372f48249b08fc7ad"
+     },
+     {
+      "file": "garden_cabin_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 449967,
+      "sha256": "521cf044d4e1d4c1d3a20d2ff8342973d2caedeac539e83f9b97fafdd7857169"
+     },
+     {
+      "file": "garden_cabin_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 415006,
+      "sha256": "03382d732f6868042669a7501e3163699fa04fb91bfb19389adb9a693e577d1c"
+     },
+     {
+      "file": "garden_cabin_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 386725,
+      "sha256": "2d2152e41390a366a0a89405b9f01524a254f611d5e21ea7526e8ef017806f58"
+     },
+     {
+      "file": "garden_cabin_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 360701,
+      "sha256": "08463f4854bdeb7d7c9ac75031eb3f7ad592a733cac86a11732e50eb3711388c"
+     },
+     {
+      "file": "garden_cabin_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 337026,
+      "sha256": "418c228bae5f54f5e5f04236610289b65cb760708392817459d1a45591350eba"
+     },
+     {
+      "file": "garden_cabin_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 314028,
+      "sha256": "7c6d6642b86867ba81d4fab477c5638b8fd02b5580327aade251e6760cd197e4"
+     },
+     {
+      "file": "garden_cabin_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 294292,
+      "sha256": "e504e1ababedd0089eaec481ec98a43352c590c0c225dd32e1cc50416f1fe0b2"
+     },
+     {
+      "file": "garden_cabin_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 278993,
+      "sha256": "02370cac7b8e5b5fd09bf0fa0ec682a897cfd4e68d9760e83366c30fd6ba668f"
+     },
+     {
+      "file": "garden_cabin_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 260849,
+      "sha256": "8a4ce9e3a6a3fe3ea9bd19def277daf82ef9e2bfad54c56fd35e5d0c2e31d952"
+     },
+     {
+      "file": "garden_cabin_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 285690,
+      "sha256": "30313497b62c064068e8169a6da5cab28396b77c28cf5a482e54dac9939a3d72"
+     },
+     {
+      "file": "garden_cabin_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 281090,
+      "sha256": "e1fdcf7ef525a30018ee0969870c768c2acfc0f0d95c7feb7d00106e0ff2834c"
+     },
+     {
+      "file": "garden_cabin_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 278777,
+      "sha256": "0cc2e373cb88ed78cd58b40fd33d055647c23ea912a9037bd4ba591623c1b923"
+     },
+     {
+      "file": "garden_cabin_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 279829,
+      "sha256": "0ca788d45ebd1eed1ede58881ff71af4f5df17c4358c77401b74616c3d34cd2e"
+     },
+     {
+      "file": "garden_cabin_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 279079,
+      "sha256": "4041517f33e9061d830cfe2aa319f3deac0a62ece68b2ab2bcc58cb0fcf1f468"
+     },
+     {
+      "file": "garden_cabin_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 280938,
+      "sha256": "e9d7a9b33cafce979262c46733074acad2e71a211553aa9f76e7cb9016b0740f"
+     },
+     {
+      "file": "garden_cabin_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 283947,
+      "sha256": "b2cfa2af179c2e3e1d2d5c45b73a18b5c9bcefa4b3676af24ee9e7396ecb0fa2"
+     },
+     {
+      "file": "garden_cabin_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 284832,
+      "sha256": "5ab1060ad47a4b677be7a1c22e87394cd1d22bcebfcf5da0da66d03aebfb8541"
+     },
+     {
+      "file": "garden_cabin_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 253864,
+      "sha256": "09875d878cc2c9a4183e86ff388a256ca465bd5615efe3b08c53db47e31dc1bf"
+     },
+     {
+      "file": "garden_cabin_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 258989,
+      "sha256": "78146aa6c8a70c6a80f9afb41bd04e607374f4bef963f8548a83e26ae26feff4"
+     },
+     {
+      "file": "garden_cabin_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 265420,
+      "sha256": "cb67fc667d07e433b5907760aebc1a49aa6ea1c8d262a6c0114a791542c4aa2f"
+     },
+     {
+      "file": "garden_cabin_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 273109,
+      "sha256": "12e749bc1f97bd8ce7b4937d313267ced34358523167e439657f0465ac02a6fe"
+     },
+     {
+      "file": "garden_cabin_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 278828,
+      "sha256": "995ed9f042cac38e5367f75a8f8787efb09754c4e1fe222955c5100c4411426c"
+     },
+     {
+      "file": "garden_cabin_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 284242,
+      "sha256": "2bba0e95e67aac6367b6b542d785e075a8be40a86c3e2c361b1ab202a57c175e"
+     },
+     {
+      "file": "garden_cabin_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 288051,
+      "sha256": "6ab153ed960f7dc889b9daa3c4fbdcb11059ede5162540720b2cd715e094f40c"
+     },
+     {
+      "file": "garden_cabin_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 281368,
+      "sha256": "d347daad5cc80d32fd8f1d2fed505da2d4b2c4e35fe011976d945664372497d7"
+     },
+     {
+      "file": "garden_cabin_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 209597,
+      "sha256": "38583e8d8ad462b24d22da866b9d5b87b1a5ebc7280e7bcb7f57aeed7a401bf9"
+     },
+     {
+      "file": "garden_cabin_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 209597,
+      "sha256": "38583e8d8ad462b24d22da866b9d5b87b1a5ebc7280e7bcb7f57aeed7a401bf9"
+     },
+     {
+      "file": "garden_cabin_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 209597,
+      "sha256": "38583e8d8ad462b24d22da866b9d5b87b1a5ebc7280e7bcb7f57aeed7a401bf9"
+     },
+     {
+      "file": "garden_cabin_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 209597,
+      "sha256": "38583e8d8ad462b24d22da866b9d5b87b1a5ebc7280e7bcb7f57aeed7a401bf9"
+     },
+     {
+      "file": "garden_cabin_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 209597,
+      "sha256": "38583e8d8ad462b24d22da866b9d5b87b1a5ebc7280e7bcb7f57aeed7a401bf9"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_garden_cabin_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_garden_cabin_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "A",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/A/Art03/garden_cabin_SE",
+     "candidate_sha256": "f00cbcea435b6e2493fc960fd23cb623b3eb0d92b119a09e4521208462d23a9a",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_garden_cabin_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_garden_cabin_ruin_SE_000.png"
+    }
+   }
+  },
+  "stall": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "stall_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "stall_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 134910,
+      "sha256": "5e9abb68465add85d0980687cbea387a5c69247dde255d46ed3f89511500158c"
+     },
+     {
+      "file": "stall_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 144899,
+      "sha256": "4d063dae2502624ab8a0a711507ad6fb8abf7ac207407b7f769c3a6b05530df9"
+     },
+     {
+      "file": "stall_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 139627,
+      "sha256": "8459f233fe05159472d11dd3a2bca319a82a50d71359021ab519afbc4e55888c"
+     },
+     {
+      "file": "stall_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 132860,
+      "sha256": "307a7f90d5a0108d53fedfd82ed83b16e22fd7ac1868b60d89d7c5ff821c461c"
+     },
+     {
+      "file": "stall_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 126483,
+      "sha256": "209eb9df2a1f4fa4ab8534d6996e30cc90fd2cff215384b560b6415cce4a399d"
+     },
+     {
+      "file": "stall_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 119615,
+      "sha256": "c45e683f6e13f19d4604f02e8d8b1ad966d136c890ecec78d10e1585f82c0707"
+     },
+     {
+      "file": "stall_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 111568,
+      "sha256": "4a8ce0062e4f59617c8cfc649caba892d4a9e38a32b320c0632eaa93d2aab275"
+     },
+     {
+      "file": "stall_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 103860,
+      "sha256": "d7ea6a29844dcfbf602c730b0557dddbe54d298b66fcfe921a5cfb92386b27df"
+     },
+     {
+      "file": "stall_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 107444,
+      "sha256": "64f01c57f76d89fc4594bb36e771e07b567a109d16f76cc8afc46e48b75639d0"
+     },
+     {
+      "file": "stall_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 108362,
+      "sha256": "68225aca013ec4a78af09a204e037d307afcecbbe7d3dbeb9a90bb2fe42d738c"
+     },
+     {
+      "file": "stall_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 106210,
+      "sha256": "88de5cf70c713c45a148f9a5d8fcd8b39ae6ca5c1a85bb45dc896df864dc3c8f"
+     },
+     {
+      "file": "stall_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 110487,
+      "sha256": "add3f8dbb23301fe118ef6cfc0c6eacb7a4a13a622dac35285a30a0c0cf7cb38"
+     },
+     {
+      "file": "stall_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 121878,
+      "sha256": "f1e6cfce1348a2c0e42c6a458eb0f6d6f3b57e6a6d578f06ff94b5ec9c8dbd55"
+     },
+     {
+      "file": "stall_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 127149,
+      "sha256": "690daa954cb4c84827bd0e6ac78074f115e04a1f25011ccd6a135e9a423e1a48"
+     },
+     {
+      "file": "stall_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 129799,
+      "sha256": "bc41ebd194776f660e38b86bb941bf62284272c65cc3bda91405b5261bff5276"
+     },
+     {
+      "file": "stall_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 130047,
+      "sha256": "1dd88baff063242e806ba1313c7ef56ef879393453de1fe6b2549383866d8e86"
+     },
+     {
+      "file": "stall_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 130383,
+      "sha256": "e18b812462b7673d5dbc9d4b8993729ce04e05ede60f1b95085b06c46025b12c"
+     },
+     {
+      "file": "stall_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 133121,
+      "sha256": "342ec5d4818803d19c3899bd7debf3881af0f85f2cd3823b8f040a2e70f56793"
+     },
+     {
+      "file": "stall_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 134672,
+      "sha256": "b72ff8256bf23bf3739d5b2c256ddb5caa1f461142f9b6ad7744e0320bb39802"
+     },
+     {
+      "file": "stall_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 134957,
+      "sha256": "83cee1f1a825df2a822dff7e587c8b9f0f178814dbfe4bf31335765bbb6dae37"
+     },
+     {
+      "file": "stall_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 115438,
+      "sha256": "35af20446b08059897facda869a44218f2c5d82d190d51f1302cd024e268bd96"
+     },
+     {
+      "file": "stall_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 120248,
+      "sha256": "112845818da6a2c080ec112e18454a8fb9f10a92fff677d09dfba0c02c25526c"
+     },
+     {
+      "file": "stall_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 125370,
+      "sha256": "f980df503f4b67ff4f17c1399813409e61dbb0c0da76fda0bc1af5df36661e8a"
+     },
+     {
+      "file": "stall_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 129065,
+      "sha256": "00ec7f23b866656316cd7d90416d9b1eb9d33d6813366581f3c28286029dce5c"
+     },
+     {
+      "file": "stall_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 130645,
+      "sha256": "23516f193f74f70ffeaf85397324fb85d9c39f754dece0cba1cdc6de96410775"
+     },
+     {
+      "file": "stall_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 131858,
+      "sha256": "3f54167b5d6352dfc847aaf7f0b9cf138d460a823b4c388f9c02136a1652c353"
+     },
+     {
+      "file": "stall_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 131520,
+      "sha256": "eca4a7d78d0f0e949fa123a386c23b3104c31f3536a90308f21fee9a033d094a"
+     },
+     {
+      "file": "stall_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 124921,
+      "sha256": "401fe9a29c12b6009e94789670ccdbd4cb633ee4695ee0018582c316ad4cb98a"
+     },
+     {
+      "file": "stall_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 87879,
+      "sha256": "30d155c6a9d4cd5df843e64e4d4dd5b8b1a1a3d7d30ac958e0397f0940f641bc"
+     },
+     {
+      "file": "stall_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 87879,
+      "sha256": "30d155c6a9d4cd5df843e64e4d4dd5b8b1a1a3d7d30ac958e0397f0940f641bc"
+     },
+     {
+      "file": "stall_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 87879,
+      "sha256": "30d155c6a9d4cd5df843e64e4d4dd5b8b1a1a3d7d30ac958e0397f0940f641bc"
+     },
+     {
+      "file": "stall_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 87879,
+      "sha256": "30d155c6a9d4cd5df843e64e4d4dd5b8b1a1a3d7d30ac958e0397f0940f641bc"
+     },
+     {
+      "file": "stall_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 87879,
+      "sha256": "30d155c6a9d4cd5df843e64e4d4dd5b8b1a1a3d7d30ac958e0397f0940f641bc"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stall_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stall_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "A",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/A/Art03/stall_SE",
+     "candidate_sha256": "f00cbcea435b6e2493fc960fd23cb623b3eb0d92b119a09e4521208462d23a9a",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stall_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stall_ruin_SE_000.png"
+    }
+   }
+  },
+  "apartment": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "apartment_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "apartment_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 395783,
+      "sha256": "49daebc1d7a95c1f1ed4dceee27ad8327196153b060da72ec6db6335fd76266d"
+     },
+     {
+      "file": "apartment_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 466731,
+      "sha256": "74136ef9d5ce5a9b823d1c8ee9b1112b799d7fa4b2153614f836812ed4bdcef4"
+     },
+     {
+      "file": "apartment_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 463903,
+      "sha256": "996c0b73531b68719db1527c134f100122f10771a64c37486271730b2a138ec7"
+     },
+     {
+      "file": "apartment_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 476715,
+      "sha256": "05dd377e71672d9431fab02309d0fb29fbe4cac71c7989926781039a93e06b71"
+     },
+     {
+      "file": "apartment_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 465492,
+      "sha256": "5e0151ec16dfdcca179c4d73fb4855f7e2f5549817b8ae15d189c19895ea0c7a"
+     },
+     {
+      "file": "apartment_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 451762,
+      "sha256": "b303853a890ccd2eaa63f1378b6530877d5f2b6d3d1748364a1efe0b7b7b7091"
+     },
+     {
+      "file": "apartment_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 436224,
+      "sha256": "ae5ad3c48716c41098b075a0db2ebd64a282856d0932e7a41a6b751e89d8d68b"
+     },
+     {
+      "file": "apartment_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 422177,
+      "sha256": "0b290e1ed7c5ee3a1c51bab57f20525448d57eb91c4a91acab699521f612d452"
+     },
+     {
+      "file": "apartment_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 409847,
+      "sha256": "c86cba136b3ec90b7742312c0829eee2a98d4b26a9cf5ea876b607d126e48ca1"
+     },
+     {
+      "file": "apartment_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 395068,
+      "sha256": "41e6fa197cd33aab5f38de570cd5e222de2545adcf9ac6e718b2cee3179e7e73"
+     },
+     {
+      "file": "apartment_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 377670,
+      "sha256": "ae0f5412b9d5aa3764eaf27d68602206d62b061f32dfdb137d0f87e748cbfa5b"
+     },
+     {
+      "file": "apartment_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 365390,
+      "sha256": "d04d69160ae56613ccaf7abad6e8ad4f1d5f2d469bf7f8354cf0c1ad6870256c"
+     },
+     {
+      "file": "apartment_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 352492,
+      "sha256": "066f54c92148753d5b74dc6dd415127701d7ca28450ae166591f04b04abb1baa"
+     },
+     {
+      "file": "apartment_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 348100,
+      "sha256": "03037b586db84eba80aecd809e6242a9a0b58e2c3c7a2ba772db81c972ba535b"
+     },
+     {
+      "file": "apartment_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 347910,
+      "sha256": "92bd2976927666b6293115c36648fdef760129a82127f92d72db4f90eace9d77"
+     },
+     {
+      "file": "apartment_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 355276,
+      "sha256": "31e9ff6145da051f4a6877e23e9529b7772edaf4d65bbd4d73f2470d366ed123"
+     },
+     {
+      "file": "apartment_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 354369,
+      "sha256": "27f0566d1156fff2e28e930451d9a88498ee6f6d4695aaff2f17dd612950d1f0"
+     },
+     {
+      "file": "apartment_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 360156,
+      "sha256": "2fc1edc2fd2ea6c23bd52535418ba4bfb6b411d42b7f56d0c386c3244c69b3de"
+     },
+     {
+      "file": "apartment_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 360956,
+      "sha256": "53c8ba9231b3846acc972570f5f60c3d33d9332ff1d18000db17492bfbc0e741"
+     },
+     {
+      "file": "apartment_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 361536,
+      "sha256": "fe46cde2725e3d94bd7ffcd045b81d39689fd47eef7deae65befa893e864653c"
+     },
+     {
+      "file": "apartment_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 363009,
+      "sha256": "d664ee20aa408a5496e2531b2ceabad30e60dbf5354abd4203fa674b99d172e3"
+     },
+     {
+      "file": "apartment_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 374132,
+      "sha256": "4bf1b29603875ec3239c23b2b22c3979b568d26f856d5aae05aff2ef91c227ee"
+     },
+     {
+      "file": "apartment_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 384776,
+      "sha256": "e5a21a1a990d76e12fe92ec92fdf4eb85e0a64951c276c53d00ec7bdf4f2775c"
+     },
+     {
+      "file": "apartment_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 393447,
+      "sha256": "88d1624e2b0a5dd6853f2c0a3d23d763d354ca58585fd2764e418e6d850076ad"
+     },
+     {
+      "file": "apartment_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 400930,
+      "sha256": "f8323e4b20565f1292b57581d09beaf70965d383cef573574e28f7efa2eb224c"
+     },
+     {
+      "file": "apartment_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 406933,
+      "sha256": "fa3ce675e969624d1d63833a59be00348abec28fea938aa67164481d671df722"
+     },
+     {
+      "file": "apartment_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 410655,
+      "sha256": "e3f175a37c315eb9994ce8462964c11b6a9f9887fc1f07578d988ef75ea803b7"
+     },
+     {
+      "file": "apartment_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 401605,
+      "sha256": "1b792b26f3e200823a9119a876cf31f93dbba2534f41b3bb83435b22843ffb36"
+     },
+     {
+      "file": "apartment_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 304654,
+      "sha256": "465b2c8d07703e4ff267e4c46181e9fdd2cf69ec61f0dc8a990a6d7599cf5fab"
+     },
+     {
+      "file": "apartment_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 304654,
+      "sha256": "465b2c8d07703e4ff267e4c46181e9fdd2cf69ec61f0dc8a990a6d7599cf5fab"
+     },
+     {
+      "file": "apartment_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 304654,
+      "sha256": "465b2c8d07703e4ff267e4c46181e9fdd2cf69ec61f0dc8a990a6d7599cf5fab"
+     },
+     {
+      "file": "apartment_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 304654,
+      "sha256": "465b2c8d07703e4ff267e4c46181e9fdd2cf69ec61f0dc8a990a6d7599cf5fab"
+     },
+     {
+      "file": "apartment_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 304654,
+      "sha256": "465b2c8d07703e4ff267e4c46181e9fdd2cf69ec61f0dc8a990a6d7599cf5fab"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_apartment_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_apartment_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "B",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/B/Art03/apartment_SE",
+     "candidate_sha256": "ae9e63480a671ffa3c0e29c2f688a2e1ca28650b82ab4198ebdf9a442f97e391",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_apartment_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_apartment_ruin_SE_000.png"
+    }
+   }
+  },
+  "stone_house": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "stone_house_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "stone_house_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 191301,
+      "sha256": "978efc324052925f175e24a20286866bcfcc01c5809b32033020e3fa7771908b"
+     },
+     {
+      "file": "stone_house_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 220240,
+      "sha256": "cdea737cd5b3f66276f4ca684c64077e33765178fef373b062a6577003839cc7"
+     },
+     {
+      "file": "stone_house_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 217986,
+      "sha256": "8570143b275c0567ce71d9b034353a13aa4e3bd3f7883f34a540fd3282359b72"
+     },
+     {
+      "file": "stone_house_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 216586,
+      "sha256": "64d23dad4d5adccb5094a856ae3091d9a7d3e112a642ea499ee9adf8b645b80f"
+     },
+     {
+      "file": "stone_house_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 210890,
+      "sha256": "13501af87c0c4c0d5c5d44dadf4727a073924917ea54c55852f11eb8bb17f643"
+     },
+     {
+      "file": "stone_house_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 205887,
+      "sha256": "d79b810473665b69dd4596349a4defc9790ded0cfd3b8177ae4f8ca3375bf291"
+     },
+     {
+      "file": "stone_house_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 200789,
+      "sha256": "8c11af8b524640dab52316b0e83b59a1237aa2a158dce915633980d2494709a2"
+     },
+     {
+      "file": "stone_house_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 195793,
+      "sha256": "fd9ea4a63221ae5348aa429f2bd36e971f40ef068602701459ce6259ac152128"
+     },
+     {
+      "file": "stone_house_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 189804,
+      "sha256": "4cb44a0594f51af3d7f6690b87f35064eded7df913293ee09765e926b2f62333"
+     },
+     {
+      "file": "stone_house_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 184435,
+      "sha256": "9495606dbb230d215630a91c2560c5ca6a1e4ba0a5ba889f005e9cbf26d166d2"
+     },
+     {
+      "file": "stone_house_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 181452,
+      "sha256": "b7e9eedfaac253f8ac8f7e98ea6efe91acb57f71f054300011cb558de980c1c4"
+     },
+     {
+      "file": "stone_house_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 179915,
+      "sha256": "94737481f373e408bb980fff2c9d02d1d5d25477ff348c57904ad6c55306f8ec"
+     },
+     {
+      "file": "stone_house_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 181896,
+      "sha256": "aa80e950e15b10960e20f50cc6bc10a96ab1933413b43edb0aa97e30729a13bf"
+     },
+     {
+      "file": "stone_house_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 184709,
+      "sha256": "185eaa0557e69d6af046e3fbd22649d0ab44c0778dc6b8bf1daa0ffc3d929f76"
+     },
+     {
+      "file": "stone_house_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 187822,
+      "sha256": "e4ca0ec5e5184f8fb94837bac45899f82910aac5703da5daa343fbf6d7a30cf4"
+     },
+     {
+      "file": "stone_house_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 192800,
+      "sha256": "da87de93b8469b7c7608185417a8c78c283449468d88907cce5791a2ceb4a3d5"
+     },
+     {
+      "file": "stone_house_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 194677,
+      "sha256": "ed8951abb0b22d0559ad0f61817fac0521cc867c2da77e87a22952be17d907cd"
+     },
+     {
+      "file": "stone_house_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 199663,
+      "sha256": "1ce581d8f36555657427107d72afd14bce2a7d64f484030ec1e113445359435d"
+     },
+     {
+      "file": "stone_house_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 203902,
+      "sha256": "8218bf07f17503b4e43a59f1c483a2beb4edabf3eed4ceda9a07508646673a37"
+     },
+     {
+      "file": "stone_house_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 206652,
+      "sha256": "84e4d9af172d8d6282addecbf8f06d3cac0ef89b987a70fa43eceb80c007c53a"
+     },
+     {
+      "file": "stone_house_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 197022,
+      "sha256": "4767415a826e8527ab6f12f067ba975a1f8f69a01fd94ee6976467e3bc23826a"
+     },
+     {
+      "file": "stone_house_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 203774,
+      "sha256": "c7875d083faea4f150d1731502fe8820e6a3552a7b410c018742940fe43b2840"
+     },
+     {
+      "file": "stone_house_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 210278,
+      "sha256": "d6d527cfef1962d214c26aaea01db625e97ac20b62df00a451df37ab290e0c14"
+     },
+     {
+      "file": "stone_house_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 214796,
+      "sha256": "f671ae64a31058f29db4c4ed7ae26c59c08a1a974556485ff5ae4dcee83fb29c"
+     },
+     {
+      "file": "stone_house_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 218282,
+      "sha256": "d848fb8baf248007c06d76b17a016e817396492979ef05f9c885aae9296c7176"
+     },
+     {
+      "file": "stone_house_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 221072,
+      "sha256": "90ae75b6dd952282e30f7febbd5e00dc7de5aac51209b4ba3e413c25e7e64a41"
+     },
+     {
+      "file": "stone_house_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 222140,
+      "sha256": "34877301ed56f1a6acc47cd37e8b3f2a52f6bdfc6ceced43204531e4279c66fe"
+     },
+     {
+      "file": "stone_house_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 214054,
+      "sha256": "c16171225aae89275ec4fc3975e5d5738b94b788344485a262e9d22fbe320c8a"
+     },
+     {
+      "file": "stone_house_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 163443,
+      "sha256": "a8be50c52c3fc51473dbee737296b756795c99152f9c2341ac4267ea343bca90"
+     },
+     {
+      "file": "stone_house_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 163443,
+      "sha256": "a8be50c52c3fc51473dbee737296b756795c99152f9c2341ac4267ea343bca90"
+     },
+     {
+      "file": "stone_house_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 163443,
+      "sha256": "a8be50c52c3fc51473dbee737296b756795c99152f9c2341ac4267ea343bca90"
+     },
+     {
+      "file": "stone_house_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 163443,
+      "sha256": "a8be50c52c3fc51473dbee737296b756795c99152f9c2341ac4267ea343bca90"
+     },
+     {
+      "file": "stone_house_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 163443,
+      "sha256": "a8be50c52c3fc51473dbee737296b756795c99152f9c2341ac4267ea343bca90"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stone_house_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stone_house_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "B",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/B/Art03/stone_house_SE",
+     "candidate_sha256": "ae9e63480a671ffa3c0e29c2f688a2e1ca28650b82ab4198ebdf9a442f97e391",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stone_house_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stone_house_ruin_SE_000.png"
+    }
+   }
+  },
+  "stilt_house": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "stilt_house_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "stilt_house_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 215943,
+      "sha256": "3be27867bd4bdd7e9febd9cd61a39b3e19e956b508ccdd241572bc5f1f9fdbaf"
+     },
+     {
+      "file": "stilt_house_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 239191,
+      "sha256": "06c14025d2a8abcb1ac6ebd049b57993f305c37c238e621a2eb8076294a66ed4"
+     },
+     {
+      "file": "stilt_house_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 238194,
+      "sha256": "7a4d45f14bfab84ecfb07e82c739c0554ac5bf98fdc38cc74e5e436f76a4eac9"
+     },
+     {
+      "file": "stilt_house_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 238205,
+      "sha256": "ea474f812682742810019e4eea14af442036cc97d9df3b91d7a59ab6ddec871f"
+     },
+     {
+      "file": "stilt_house_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 234932,
+      "sha256": "4434a750a8f09f9dcb99b00d27e103ae1db6e3652742ae35d1cd10bd68cf6da8"
+     },
+     {
+      "file": "stilt_house_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 230349,
+      "sha256": "cb23da81148a638e4526a36f392f6fb4c1ea7bd68aed2940f25e95ffb1f9917d"
+     },
+     {
+      "file": "stilt_house_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 221751,
+      "sha256": "00c72a87a454bb78e3af5911e353727b9c767a1662860d386fb388781f0a01a2"
+     },
+     {
+      "file": "stilt_house_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 216837,
+      "sha256": "54692132ff5ceade6efe9ca116a425417de6898992429e31b46d5af3fd4b6153"
+     },
+     {
+      "file": "stilt_house_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 211846,
+      "sha256": "aaf9031b2a7f7508c1d79ae357c6fb975f1762231119169a54bec1acefbb8b0d"
+     },
+     {
+      "file": "stilt_house_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 207663,
+      "sha256": "95ff3554786b99ed3d22df603319577ee3e0a44ae9a012c649cbabd189589418"
+     },
+     {
+      "file": "stilt_house_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 205161,
+      "sha256": "6ce79c8def817f3220e9709f0fdfa7824eff9e4f587343c980a742261051062b"
+     },
+     {
+      "file": "stilt_house_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 205501,
+      "sha256": "4b753a3eeb33d488db2c6b14ac3a3c2c60b1868cf0dc02545e4a3f6cb97438ac"
+     },
+     {
+      "file": "stilt_house_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 207857,
+      "sha256": "1b21844fcf76e5fadd9a2cdc63732c85b692b8011c5e53195fe4822c72911d97"
+     },
+     {
+      "file": "stilt_house_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 213347,
+      "sha256": "31d9dcfddfd8b29aca795617d0fc3cd9ae749365324426c1e9561458daf4e2fd"
+     },
+     {
+      "file": "stilt_house_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 212108,
+      "sha256": "cf1b5b00ec6a377fbb327a9445c47540e2e83f09d50ff143da7c4b0738957e15"
+     },
+     {
+      "file": "stilt_house_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 214434,
+      "sha256": "c97f5703779ddc655466ec100260d23fbf7603777c9c70459539e8d4c5baf223"
+     },
+     {
+      "file": "stilt_house_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 218259,
+      "sha256": "d2b127f4628344fa20acd864bd4a2b0d3972d655c9db2c2edbad9097e08c4e93"
+     },
+     {
+      "file": "stilt_house_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 221438,
+      "sha256": "00afeeef58fba803f870b1ffe79086faced436c28fcf6a95396345a6748f54cb"
+     },
+     {
+      "file": "stilt_house_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 221982,
+      "sha256": "bf8486b912cad67e33ad9280950e1c51482ec6572aed5215bd63af71bb371162"
+     },
+     {
+      "file": "stilt_house_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 223718,
+      "sha256": "e4269fc60cb7887205e0ace8f02137ddf0030ea34a1af80eb69a13d75739168b"
+     },
+     {
+      "file": "stilt_house_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 217037,
+      "sha256": "fef0681b94ec5e320c8def2fccd0b1d529e0abbdad1334c22d62a00bfbac5774"
+     },
+     {
+      "file": "stilt_house_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 221101,
+      "sha256": "6f999456c598b39d10408639136a813fc799a00208be34a826af5979f95a776c"
+     },
+     {
+      "file": "stilt_house_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 225074,
+      "sha256": "4d5fac806dbbcea1c9b666c138eeb65b11a84cbe1559bd16782ae6b811d70083"
+     },
+     {
+      "file": "stilt_house_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 228523,
+      "sha256": "5cf83fd2fe58d489bf74e8961fceb17ce7b27d836f0dfa1eb66551ae56aea82c"
+     },
+     {
+      "file": "stilt_house_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 231864,
+      "sha256": "4af2430584c1cec2c14a96fe8e651d1e92d2df766cbfc648425aa16fddab18bf"
+     },
+     {
+      "file": "stilt_house_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 234396,
+      "sha256": "341dd86fa6857c4fc4aaf271155b4927a954ed248f6da3c5a6877538e202824e"
+     },
+     {
+      "file": "stilt_house_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 235695,
+      "sha256": "f39cae9f62f2fdc552b64ba1ecc4e1781a551948cf1ba4ce921a568cd350aea7"
+     },
+     {
+      "file": "stilt_house_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 230738,
+      "sha256": "ba7e4fd28787ad93f15419c85b10fb58c32f79686132d28c4a0a3052d35a334e"
+     },
+     {
+      "file": "stilt_house_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 186424,
+      "sha256": "74c8f667891c0a8a218bccb03d75a759ebfa58213f2d4be52553a5f39f9ea1df"
+     },
+     {
+      "file": "stilt_house_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 186424,
+      "sha256": "74c8f667891c0a8a218bccb03d75a759ebfa58213f2d4be52553a5f39f9ea1df"
+     },
+     {
+      "file": "stilt_house_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 186424,
+      "sha256": "74c8f667891c0a8a218bccb03d75a759ebfa58213f2d4be52553a5f39f9ea1df"
+     },
+     {
+      "file": "stilt_house_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 186424,
+      "sha256": "74c8f667891c0a8a218bccb03d75a759ebfa58213f2d4be52553a5f39f9ea1df"
+     },
+     {
+      "file": "stilt_house_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 186424,
+      "sha256": "74c8f667891c0a8a218bccb03d75a759ebfa58213f2d4be52553a5f39f9ea1df"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stilt_house_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stilt_house_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "B",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/B/Art03/stilt_house_SE",
+     "candidate_sha256": "ae9e63480a671ffa3c0e29c2f688a2e1ca28650b82ab4198ebdf9a442f97e391",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stilt_house_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_stilt_house_ruin_SE_000.png"
+    }
+   }
+  },
+  "row_house": {
+   "SE": {
+    "dir": "SE",
+    "frameCount": 33,
+    "durationSeconds": 2.9,
+    "holdSeconds": 0.0167,
+    "ppu": 270,
+    "pivot": [
+     0.5,
+     0.041666666666666664
+    ],
+    "pivotPx648TopLeft": [
+     324,
+     621
+    ],
+    "align": {
+     "formula": "source1200 = scale * frame648 + translate",
+     "scale": 1.8518518518518519,
+     "translate": [
+      0,
+      0
+     ]
+    },
+    "colorGain": [
+     1,
+     1,
+     1
+    ],
+    "official": {
+     "file": "row_house_o0.png",
+     "size": [
+      1200,
+      1200
+     ],
+     "pivotTopLeft": [
+      600,
+      1150
+     ]
+    },
+    "note": "Blender articulated volumetric fracture, rendered to matched watercolour endpoints",
+    "frames": [
+     {
+      "file": "row_house_SE/0001.png",
+      "frame": 1,
+      "t": 0,
+      "duration": 0.1666667,
+      "bytes": 157569,
+      "sha256": "eaa20c0d8ee6714424adf661182e90f8b3c7064e4aa160d21c9d763d5630a6f5"
+     },
+     {
+      "file": "row_house_SE/0011.png",
+      "frame": 11,
+      "t": 0.1666667,
+      "duration": 0.05,
+      "bytes": 189875,
+      "sha256": "0d72003f9e9d6e0baaf4bb11faa6dfac484aae9a554dcd4e70bf2814a80766c4"
+     },
+     {
+      "file": "row_house_SE/0014.png",
+      "frame": 14,
+      "t": 0.2166667,
+      "duration": 0.05,
+      "bytes": 189070,
+      "sha256": "cf8381b33b24e4894a3806bea97c04601639b4514661f2d829832c1096a7ecba"
+     },
+     {
+      "file": "row_house_SE/0017.png",
+      "frame": 17,
+      "t": 0.2666667,
+      "duration": 0.05,
+      "bytes": 195207,
+      "sha256": "1959d5b133e6d9bc2f9dbc4106317b92cda7d2423f19056e5fb322a55dcefd7e"
+     },
+     {
+      "file": "row_house_SE/0020.png",
+      "frame": 20,
+      "t": 0.3166667,
+      "duration": 0.05,
+      "bytes": 195979,
+      "sha256": "df1079065c28dc408f8dbb44f6db2c4db1f1c890bf03dd8c0464fb91aff6814f"
+     },
+     {
+      "file": "row_house_SE/0023.png",
+      "frame": 23,
+      "t": 0.3666667,
+      "duration": 0.05,
+      "bytes": 195310,
+      "sha256": "6ef31802246af8f65a28a080b690244d6805f254456a4ad7ac42d708025ba204"
+     },
+     {
+      "file": "row_house_SE/0026.png",
+      "frame": 26,
+      "t": 0.4166667,
+      "duration": 0.05,
+      "bytes": 195792,
+      "sha256": "a7650bb9dfbaf90adb39287837553612acb4ed9f5df4251b4dcab9b8991fc5f6"
+     },
+     {
+      "file": "row_house_SE/0029.png",
+      "frame": 29,
+      "t": 0.4666667,
+      "duration": 0.05,
+      "bytes": 197205,
+      "sha256": "7ba36a2f0ff94a77de97726db652919419c1b3ece05147ea035b6ce44612dd98"
+     },
+     {
+      "file": "row_house_SE/0032.png",
+      "frame": 32,
+      "t": 0.5166667,
+      "duration": 0.05,
+      "bytes": 195021,
+      "sha256": "8aa7eb417d1d257269af56141130b73b9421d3f9277f16724ced48c5a593a56d"
+     },
+     {
+      "file": "row_house_SE/0035.png",
+      "frame": 35,
+      "t": 0.5666667,
+      "duration": 0.05,
+      "bytes": 194065,
+      "sha256": "b5a128e6d7d8be88cd3177e05eb9f1b1c5904cc91c38cde8c7bc955deb75ad1d"
+     },
+     {
+      "file": "row_house_SE/0038.png",
+      "frame": 38,
+      "t": 0.6166667,
+      "duration": 0.05,
+      "bytes": 195852,
+      "sha256": "23b97efa0d65d375d877460b9411d223a74525e9a0a85749ce0778c890fadd21"
+     },
+     {
+      "file": "row_house_SE/0041.png",
+      "frame": 41,
+      "t": 0.6666667,
+      "duration": 0.05,
+      "bytes": 204249,
+      "sha256": "3cef6b36b7f5df766412571fb976f4a04cb185fc394613d7936263f142eacb25"
+     },
+     {
+      "file": "row_house_SE/0044.png",
+      "frame": 44,
+      "t": 0.7166667,
+      "duration": 0.05,
+      "bytes": 214636,
+      "sha256": "ed232015b55cf82cbae8e8a04cc51c85e39a4433ec5b1c5409b39fc1b5e3f4b9"
+     },
+     {
+      "file": "row_house_SE/0047.png",
+      "frame": 47,
+      "t": 0.7666667,
+      "duration": 0.05,
+      "bytes": 221432,
+      "sha256": "0710db059a202130d348fc7d3fd2219d1300f95f03393e409447bb73edd09758"
+     },
+     {
+      "file": "row_house_SE/0050.png",
+      "frame": 50,
+      "t": 0.8166667,
+      "duration": 0.05,
+      "bytes": 228792,
+      "sha256": "e6b1457229eff8b7f5d2ea89e879a2db7c01427a27d246786a847a4af7d4be76"
+     },
+     {
+      "file": "row_house_SE/0053.png",
+      "frame": 53,
+      "t": 0.8666667,
+      "duration": 0.05,
+      "bytes": 237484,
+      "sha256": "cf57a547566f1e04f19d815671ec1886b58b068fd24550acc10975d8809ce6e5"
+     },
+     {
+      "file": "row_house_SE/0056.png",
+      "frame": 56,
+      "t": 0.9166667,
+      "duration": 0.05,
+      "bytes": 242068,
+      "sha256": "72dc14185f9ccb8f699681ac0a8f6af7acb591066a10d882bc6056aa8ca3616a"
+     },
+     {
+      "file": "row_house_SE/0059.png",
+      "frame": 59,
+      "t": 0.9666667,
+      "duration": 0.05,
+      "bytes": 248325,
+      "sha256": "48bc8945934b8123b09bae7961cc0c19897f7e64bda6983292ad55e0c42a3d9a"
+     },
+     {
+      "file": "row_house_SE/0062.png",
+      "frame": 62,
+      "t": 1.0166667,
+      "duration": 0.05,
+      "bytes": 251743,
+      "sha256": "0c7193da47decdd92dfef726b59a472ccaf0b68046988ad7077668bf29e2fd98"
+     },
+     {
+      "file": "row_house_SE/0065.png",
+      "frame": 65,
+      "t": 1.0666667,
+      "duration": 0.0666667,
+      "bytes": 254070,
+      "sha256": "97d24059a6d816a1552566fada145de8fa54199ab67726c036918900d0d07724"
+     },
+     {
+      "file": "row_house_SE/0069.png",
+      "frame": 69,
+      "t": 1.1333333,
+      "duration": 0.0666667,
+      "bytes": 250834,
+      "sha256": "13ff47744d5fa5023e65140542a2ff29c763d23d9fd67f391925257e3dee86ae"
+     },
+     {
+      "file": "row_house_SE/0073.png",
+      "frame": 73,
+      "t": 1.2,
+      "duration": 0.0666667,
+      "bytes": 255043,
+      "sha256": "565a1da10f19d90fa8b30f8891fb313c3ff50f88123616c04e1f9a82cf30509e"
+     },
+     {
+      "file": "row_house_SE/0077.png",
+      "frame": 77,
+      "t": 1.2666667,
+      "duration": 0.0666667,
+      "bytes": 259602,
+      "sha256": "5394b0ed185f6345b6b3cd1a9e82a05d6939664c326dd97cc888a2f36b16509a"
+     },
+     {
+      "file": "row_house_SE/0081.png",
+      "frame": 81,
+      "t": 1.3333333,
+      "duration": 0.0666667,
+      "bytes": 263560,
+      "sha256": "6bb3a358c6f4673361c9186e2f6e9668acb796c1d427f75c1cfe4ff9161ab1fd"
+     },
+     {
+      "file": "row_house_SE/0085.png",
+      "frame": 85,
+      "t": 1.4,
+      "duration": 0.0666667,
+      "bytes": 267224,
+      "sha256": "d9f0c85dc82b0645c5d855e9b74c7f947d742b1b7e78b144c1d04a6f42f119fd"
+     },
+     {
+      "file": "row_house_SE/0089.png",
+      "frame": 89,
+      "t": 1.4666667,
+      "duration": 0.1,
+      "bytes": 268635,
+      "sha256": "41395929cfedb121a5e579a1ec73e9a52b39144300872dce1f9452623f84d9ea"
+     },
+     {
+      "file": "row_house_SE/0095.png",
+      "frame": 95,
+      "t": 1.5666667,
+      "duration": 0.1,
+      "bytes": 266918,
+      "sha256": "0c803b5d817e0d5a97717db60c3b177e84657d673bd44f222727fa5607b1e97e"
+     },
+     {
+      "file": "row_house_SE/0101.png",
+      "frame": 101,
+      "t": 1.6666667,
+      "duration": 0.1333333,
+      "bytes": 253697,
+      "sha256": "c69a02e91b7133115789878f57160d036610b51b61867d40eb5bd88b30fc2f94"
+     },
+     {
+      "file": "row_house_SE/0109.png",
+      "frame": 109,
+      "t": 1.8,
+      "duration": 0.1666667,
+      "bytes": 191072,
+      "sha256": "07027e6d4e1c4f60a5dae3c0300b94518b60dbc9e13d44d40e29125c15d535f3"
+     },
+     {
+      "file": "row_house_SE/0119.png",
+      "frame": 119,
+      "t": 1.9666667,
+      "duration": 0.2333333,
+      "bytes": 191072,
+      "sha256": "07027e6d4e1c4f60a5dae3c0300b94518b60dbc9e13d44d40e29125c15d535f3"
+     },
+     {
+      "file": "row_house_SE/0133.png",
+      "frame": 133,
+      "t": 2.2,
+      "duration": 0.2666667,
+      "bytes": 191072,
+      "sha256": "07027e6d4e1c4f60a5dae3c0300b94518b60dbc9e13d44d40e29125c15d535f3"
+     },
+     {
+      "file": "row_house_SE/0149.png",
+      "frame": 149,
+      "t": 2.4666667,
+      "duration": 0.4166667,
+      "bytes": 191072,
+      "sha256": "07027e6d4e1c4f60a5dae3c0300b94518b60dbc9e13d44d40e29125c15d535f3"
+     },
+     {
+      "file": "row_house_SE/0174.png",
+      "frame": 174,
+      "t": 2.8833333,
+      "duration": 0.0166667,
+      "bytes": 191072,
+      "sha256": "07027e6d4e1c4f60a5dae3c0300b94518b60dbc9e13d44d40e29125c15d535f3"
+     }
+    ],
+    "sync": {
+     "first": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_row_house_damaged_SE_000.png",
+     "last": "synced_from:Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png",
+     "first_hold_indices": [],
+     "last_hold_indices": [
+      28,
+      29,
+      30,
+      31,
+      32
+     ]
+    },
+    "r1214_merged": true,
+    "r1214_batch": "B",
+    "r1214_mapping": {
+     "input_frames_dir": "_r1214/inputs/B/Art03/row_house_SE",
+     "candidate_sha256": "ae9e63480a671ffa3c0e29c2f688a2e1ca28650b82ab4198ebdf9a442f97e391",
+     "formal_damaged": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_row_house_damaged_SE_000.png",
+     "formal_ruin": "Assets/StreamingAssets/Day10R7/Art01/assets_destruction/destroy/d10_destroy_row_house_ruin_SE_000.png"
+    }
+   }
   }
  },
- "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9) | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.3: pottery_shop SE frames 1/2 updated to candidate C; timing/pivot/ppu/other 31 frames unchanged.",
+ "note": "sequence duration 2.9 s = 174 source frames @60fps (last keyframe t=2.8833 held to 2.9) | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.2: 7 candidate sequences merged incrementally; tailor preserved; first/last synced to installed static art. | R12.1.3: pottery_shop SE frames 1/2 updated to candidate C; timing/pivot/ppu/other 31 frames unchanged. | R12.1.4: A/B Art03 7 sequences (bakery/garden_cabin/stall/apartment/stone_house/stilt_house/row_house SE) merged incrementally; 9 prior sequences preserved; first + ruin-hold frames aligned to formal R12.1.3 static art.",
  "residenceSequences": {
   "courtyard_house": {
    "rid": "r53_courtyard_house",
