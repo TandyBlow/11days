@@ -68,9 +68,10 @@ CASES_1214 = [
 
 def main():
     V.procs = _procs
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for p in OUT.iterdir():
+        if p.is_dir():
+            shutil.rmtree(p)
     before = V.real_hashes()
     res = []
     for prefix, cases, ver in (("R12.1.3_", CASES_1213, "R12.1.3"), ("R12.1.4_", CASES_1214, "R12.1.4")):
@@ -83,14 +84,15 @@ def main():
             r["marker_found"] = (marker in log) if marker else True
             r["bat_exists"] = (BUILD / bat).exists()
             store = "R12.1.3试玩存档" if ver == "R12.1.3" else "R12.1.4试玩存档"
-            r["profile_dir"] = (BUILD / store / profile).exists()
+            cn = (PROFILES_1213 if ver == "R12.1.3" else PROFILES_1214).get(tag, tag)
+            r["profile_dir"] = (BUILD / store / (ver + "_" + cn)).exists()
             res.append(r)
             print(json.dumps({k: r.get(k) for k in ("bat", "seconds", "alive", "log", "marker_found", "profile_dir")}, ensure_ascii=False), flush=True)
     after = V.real_hashes()
     out = {"real_before": before, "real_after": after, "real_save_unchanged": before == after,
            "formal_launcher_exists": (BUILD / "启动R12.1.3正式游戏.bat").exists(),
-           "kept_1213_bats": len([p for p in BUILD.glob("*.bat") if "R12.1.3" in p.name]),
-           "new_1214_bats": len([p for p in BUILD.glob("*.bat") if "R12.1.4" in p.name]),
+           "kept_1213_bats": len([p for p in BUILD.glob("*.bat") if p.name.startswith("试玩R12.1.3")]),
+           "new_1214_bats": len([p for p in BUILD.glob("*.bat") if p.name.startswith("试玩R12.1.4")]),
            "results": res}
     (OUT / "verify_launchers.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print("real_save_unchanged", out["real_save_unchanged"], "kept", out["kept_1213_bats"], "new", out["new_1214_bats"])
