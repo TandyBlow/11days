@@ -13,6 +13,10 @@ import b1_lib as L  # noqa: E402
 import snapshot as S  # noqa: E402
 
 
+# Replay mirrors Unity cadence: every place/move/demolish refreshes the route graph
+# (Unity recomputes accessible for all buildings on any placement; Python only when dirty_routes).
+
+
 def engine_actions(log):
     by_t = {}
     notes = []
@@ -69,6 +73,8 @@ class Replay:
                 ok = sim.set_crop(int(rec[1]), rec[2])
             if ok:
                 self.applied += 1
+                if kind in ("place", "move", "demolish"):
+                    sim.dirty_routes = True
             else:
                 self.failed += 1
                 self.log.append({"seq": seq, "t": t, "kind": kind, "rec": list(rec[1:])})
