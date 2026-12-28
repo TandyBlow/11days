@@ -18,7 +18,7 @@ namespace MobileUIR5
 
         private class F9Item
         {
-            public int actT, x, y, minDay;
+            public int actT, x, y, minDay, rot;
             public string bid;
             public bool road, autoSlot, done, failed;
             public string note = "";
@@ -31,6 +31,8 @@ namespace MobileUIR5
             public string kind = "";
             public float nextTryAt;
             public int waits;
+            public int panTries;
+            public float waitSince = -1f;
             public List<F9Item> items = new List<F9Item>();
         }
 
@@ -583,8 +585,14 @@ namespace MobileUIR5
             if (ui.catalog.SelectedCat != cat)
             {
                 Vector2 tc;
+                B1Op navOp = B1StartOp("ui_navigation", bid, -1, -1, 0, "tab");
+                float ti = Time.unscaledTime;
                 if (ui.catalog.TryGetTabCenterSafe(cat, out tc)) ClickSafe("tab" + cat, tc);
-                yield return WaitReal(0.35f);
+                navOp.injectS = Time.unscaledTime - ti;
+                yield return B1WaitOp(navOp, () => ui.catalog.SelectedCat == cat, 0.35f);
+                bool okTab = ui.catalog.SelectedCat == cat;
+                B1EndOp(navOp, okTab, okTab ? null : "tab did not switch want=" + cat + " got=" + ui.catalog.SelectedCat,
+                    okTab ? null : "catalog_or_card_failed", "tab " + cat);
             }
             int wantPage = card / 5;
             Rect vp;
@@ -601,8 +609,14 @@ namespace MobileUIR5
                     from = new Vector2(vp.xMin + vp.width * 0.10f, vp.center.y);
                     to = new Vector2(vp.xMax - vp.width * 0.10f, vp.center.y);
                 }
+                B1Op pageOp = B1StartOp("ui_navigation", bid, -1, -1, 0, "page");
+                float ti = Time.unscaledTime;
                 yield return UiDragSafe("cat-swipe", from, to, 12);
-                yield return WaitReal(0.6f);
+                pageOp.injectS = Time.unscaledTime - ti;
+                yield return B1WaitOp(pageOp, () => ui.catalog.SelectedPage == wantPage, 0.6f);
+                bool okPage = ui.catalog.SelectedPage == wantPage;
+                B1EndOp(pageOp, okPage, okPage ? null : "page not switched want=" + wantPage + " got=" + ui.catalog.SelectedPage,
+                    okPage ? null : "catalog_or_card_failed", "page " + wantPage + " try " + (tries + 1));
             }
             string cid; bool unl; double cost;
             if (ui.catalog.SelectedCat == cat && ui.catalog.SelectedPage == wantPage
@@ -610,6 +624,12 @@ namespace MobileUIR5
             {
                 f9CardIdx = card;
                 f9CardOk = true;
+            }
+            else
+            {
+                B1FailUi("ui_card_select", bid, -1, -1, 0,
+                    "card not reachable bid=" + bid + " cat=" + ui.catalog.SelectedCat + " page=" + ui.catalog.SelectedPage + " wantCat=" + cat + " wantPage=" + wantPage,
+                    "catalog_or_card_failed");
             }
         }
 
@@ -713,17 +733,7 @@ namespace MobileUIR5
 
         private IEnumerator F9PanToCell(Func<int, int, bool> ok, int x, int y, Vector2? target = null)
         {
-            Vector2 tn = target ?? new Vector2(0.47f, 0.50f);
-            Vector2 center = new Vector2(Screen.width * tn.x, Screen.height * tn.y);
-            for (int i = 0; i < 6; i++)
-            {
-                if (ok(x, y)) yield break;
-                Vector2 cur = CellPx(x, y);
-                Vector2 delta = center - cur;
-                float maxD = 0.30f * Screen.width;
-                if (delta.magnitude > maxD) delta = delta.normalized * maxD;
-                yield return F9PanDrag(cur, delta, center);
-            }
+            yield return F9PanUntil(() => ok(x, y), () => CellPx(x, y), 6, target);
         }
 
         private bool F9FindAutoSlot(string bid, out int px, out int py)
@@ -741,8 +751,8 @@ namespace MobileUIR5
                 for (int x = 8; x <= 72 - data.width; x++)
                 {
                     if (!r3.CanPlaceBuilding(data, x, y)) continue;
-                    // Tap corner must be free
-                    if (!F9TapOk(F9GridCornerPx(x + fpw.x / 2, y + fpw.y / 2))) continue;
+                    // Footprint center (the preview tap point) must be free
+                    if (!F9TapOk(F9FootprintCenterPx(x, y, fpw))) continue;
                     float sc = Mathf.Abs(x + data.width * 0.5f - fcx) + Mathf.Abs(y + data.height * 0.5f - fcy);
                     if (sc < best) { best = sc; px = x; py = y; }
                 }
@@ -757,27 +767,29 @@ namespace MobileUIR5
             string line = "FAILED " + step.kind + " " + why;
             f9StepLog.Add(line);
             Debug.Log("[R5Full9] " + line);
+            B1LogStepFail(step, why);
         }
 
         private IEnumerator F9PlaceBuildStep(F9Step step)
         {
             F9Item it = step.items[0];
             string bid = it.bid;
+            int rotNow = it.rot & 1;
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             ER3Engine e = r3.engine;
             BuildingData data = R5Data.DataFor(bid, false);
             if (data == null) { F9Fail(step, bid + " no data"); yield break; }
+            B1CloseWaitFunds(step);
             int tx = it.x, ty = it.y;
-            // Tap cell = preview anchor cell; preview lands with its top-left at the tapped cell.
-            Vector2Int fpw = R56Storefront.Footprint(data, 0);
+            Vector2Int fpw = R56Storefront.Footprint(data, rotNow);
             int ox = Mathf.Max(0, fpw.x / 2 - 1), oy = Mathf.Max(0, fpw.y / 2 - 1);
             Vector2 panT = F9FreeFrac();
             if (!it.autoSlot)
             {
-                if (!r3.CanPlaceBuilding(data, tx, ty))
+                if (!r3.CanPlaceBuildingRot(data, tx, ty, rotNow))
                 {
-                    string why = r3.DenyReason(data, tx, ty);
-                    if (why == "现金不足" || why == "未解锁") { step.nextTryAt = Time.unscaledTime + 1.5f; step.kind = "wait-" + why + "(" + bid + ")"; yield break; }
+                    string why = r3.DenyReasonRot(data, tx, ty, rotNow);
+                    if (why == "现金不足" || why == "未解锁") { step.nextTryAt = Time.unscaledTime + 1.5f; step.kind = "wait-" + why + "(" + bid + ")"; step.waitSince = Time.unscaledTime; yield break; }
                     F9Fail(step, bid + "@" + tx + "," + ty + " engine deny: " + why);
                     yield break;
                 }
@@ -788,15 +800,14 @@ namespace MobileUIR5
                 int cx, cy;
                 if (!F9FindAutoSlot(bid, out cx, out cy))
                 {
-                    if (e.funds + 1e-6 < R5Data.UnitCost(data)) { step.nextTryAt = Time.unscaledTime + 1.5f; step.kind = "wait-现金不足(" + bid + ")"; yield break; }
+                    if (e.funds + 1e-6 < R5Data.UnitCost(data)) { step.nextTryAt = Time.unscaledTime + 1.5f; step.kind = "wait-现金不足(" + bid + ")"; step.waitSince = Time.unscaledTime; yield break; }
                     F9Fail(step, bid + " no auto slot");
                     yield break;
                 }
                 tx = cx; ty = cy;
-                int agx = tx + fpw.x / 2, agy = ty + fpw.y / 2;
-                if (!F9TapOk(F9GridCornerPx(agx, agy)))
-                    yield return F9PanToCell((x, y) => F9TapOk(F9GridCornerPx(x, y)), agx, agy, panT);
-                if (!r3.CanPlaceBuilding(data, tx, ty)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
+                if (!F9TapOk(F9FootprintCenterPx(tx, ty, fpw)))
+                    yield return F9PanUntil(() => F9TapOk(F9FootprintCenterPx(tx, ty, fpw)), () => F9FootprintCenterPx(tx, ty, fpw), 6, panT);
+                if (!r3.CanPlaceBuildingRot(data, tx, ty, rotNow)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             }
             if (!ui.catalog.IsOpen)
             {
@@ -804,11 +815,17 @@ namespace MobileUIR5
                 if (!BoundsCenter("action.build", out bc))
                 {
                     if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
+                    B1FailUi("ui_catalog_open", "catalog", tx, ty, rotNow, "no build button bounds", "driver_failed");
                     F9Fail(step, "no build button bounds"); yield break;
                 }
+                B1Op catOp = B1StartOp("ui_catalog_open", "catalog", tx, ty, rotNow);
+                float ci0 = Time.unscaledTime;
                 ClickSafe("build", bc);
-                yield return WaitReal(0.5f);
-                if (!ui.catalog.IsOpen) { F9Fail(step, "catalog did not open"); yield break; }
+                catOp.injectS = Time.unscaledTime - ci0;
+                yield return B1WaitOp(catOp, () => ui.catalog.IsOpen, 0.5f);
+                bool catOk = ui.catalog.IsOpen;
+                B1EndOp(catOp, catOk, catOk ? null : "catalog did not open", catOk ? null : "catalog_or_card_failed");
+                if (!catOk) { F9Fail(step, "catalog did not open"); yield break; }
             }
             yield return F9GotoCard(bid, false);
             if (!f9CardOk) { F9Fail(step, bid + " card not found in catalog"); yield return F9CloseCatalog(); yield break; }
@@ -819,38 +836,67 @@ namespace MobileUIR5
             {
                 step.nextTryAt = Time.unscaledTime + 1.5f;
                 step.kind = "wait-funds(" + bid + " need=" + cost.ToString("0") + " have=" + e.funds.ToString("0") + ")";
+                step.waitSince = Time.unscaledTime;
                 yield return F9CloseCatalog();
                 yield break;
             }
             Vector2 cc;
-            if (!ui.catalog.TryGetCardCenterSafe(f9CardIdx, out cc)) { F9Fail(step, "no card center"); yield return F9CloseCatalog(); yield break; }
+            if (!ui.catalog.TryGetCardCenterSafe(f9CardIdx, out cc))
+            {
+                B1FailUi("ui_card_select", bid, tx, ty, rotNow, "no card center", "catalog_or_card_failed");
+                F9Fail(step, "no card center"); yield return F9CloseCatalog(); yield break;
+            }
+            B1Op cardOp = B1StartOp("ui_card_select", bid, tx, ty, rotNow);
+            float ck0 = Time.unscaledTime;
             ClickSafe("card-" + bid, cc);
-            yield return WaitReal(0.5f);
-            if (ui.placement.CurrentMode != R5PlacementUi.Mode.Place || gmCurrentStateBuilding() == false)
+            cardOp.injectS = Time.unscaledTime - ck0;
+            Func<bool> placeModeOk = () => ui.placement.CurrentMode == R5PlacementUi.Mode.Place && gmCurrentStateBuilding();
+            yield return B1WaitOp(cardOp, placeModeOk, 0.5f);
+            bool cardOk = placeModeOk();
+            B1EndOp(cardOp, cardOk, cardOk ? null : "card click no placement mode=" + ui.placement.CurrentMode + " state=" + GameManager.Instance.CurrentState,
+                cardOk ? null : "catalog_or_card_failed", "toast=" + ui.LastToast);
+            if (!cardOk)
             {
                 F9Fail(step, bid + " card click no placement mode=" + ui.placement.CurrentMode + " state=" + GameManager.Instance.CurrentState + " toast=" + ui.LastToast);
                 if (gmCurrentStateBuilding()) ui.CancelPlacement();
                 yield return F9CloseCatalog();
                 yield break;
             }
-            int baseGx = tx + fpw.x / 2, baseGy = ty + fpw.y / 2, sx = 0, sy = 0;
-            Func<int, int, bool> tapOk = (x, y) => F9TapOk(F9GridCornerPx(x, y));
-            for (int k = 0; k < 5; k++)
+            if (rotNow == 1)
             {
-                int gx = baseGx + sx, gy = baseGy + sy;
-                if (!tapOk(gx, gy)) yield return F9PanToCell(tapOk, gx, gy, panT);
-                if (!tapOk(gx, gy)) { yield return WaitReal(0.2f); continue; }
-                Vector2 fp = F9GridCornerPx(gx, gy);
+                ui.bm.ExternalRotatePreview();
+                yield return null;
+                yield return WaitReal(0.15f);
+            }
+            B1Op prevOp = B1StartOp("ui_preview", bid, tx, ty, rotNow);
+            bool previewOk = false;
+            Vector2Int fpNow = ui.bm.PreviewFootprint;
+            for (int k = 0; k < 4; k++)
+            {
+                fpNow = ui.bm.PreviewFootprint;
+                Func<bool> centerOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpNow));
+                if (!centerOk())
+                    yield return F9PanUntil(centerOk, () => F9FootprintCenterPx(tx, ty, fpNow), 6, panT);
+                Vector2 fp = F9FootprintCenterPx(tx, ty, fpNow);
+                if (!F9TapOk(fp))
+                {
+                    Debug.Log("[R5Full9] place retry " + bid + " center not free " + fp.ToString("0") + " hit=" + UiHitName(fp) + " inRegion=" + F9PointInRegion(fp));
+                    yield return WaitReal(0.2f);
+                    continue;
+                }
+                float ti0 = Time.unscaledTime;
                 ui.touch.InjectDown(60, fp);
                 yield return null; yield return null;
                 ui.touch.InjectUp(60, fp);
-                yield return WaitReal(0.35f);
-                if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) break;
+                prevOp.injectS += Time.unscaledTime - ti0;
+                yield return B1WaitOp(prevOp, () => ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty, 0.35f);
+                if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) { previewOk = true; break; }
                 Vector2Int got = ui.bm.PreviewCell;
-                Debug.Log("[R5Full9] place retry " + bid + " corner=" + gx + "," + gy + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
-                sx += tx - got.x; sy += ty - got.y;
+                Debug.Log("[R5Full9] place retry " + bid + " center=" + fp.ToString("0") + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " fp=" + fpNow.x + "x" + fpNow.y);
             }
-            if (!ui.bm.HasPreview || ui.bm.PreviewCell.x != tx || ui.bm.PreviewCell.y != ty)
+            B1EndOp(prevOp, previewOk, previewOk ? null : ("preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview),
+                previewOk ? null : "ui_preview_failed", "center tap fp=" + fpNow.x + "x" + fpNow.y + " rot=" + rotNow);
+            if (!previewOk)
             {
                 F9Fail(step, bid + " preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
                 yield return F9CancelPlacement();
@@ -864,11 +910,23 @@ namespace MobileUIR5
             }
             int countBefore = e.buildings.Count;
             Vector2 conf;
-            if (!BoundsCenter("placement.confirm", out conf)) { F9Fail(step, "no confirm bounds"); yield return F9CancelPlacement(); yield break; }
+            if (!BoundsCenter("placement.confirm", out conf))
+            {
+                B1FailUi("ui_confirm", bid, tx, ty, rotNow, "no confirm bounds", "driver_failed");
+                F9Fail(step, "no confirm bounds"); yield return F9CancelPlacement(); yield break;
+            }
+            B1Op confOp = B1StartOp("ui_confirm", bid, tx, ty, rotNow);
+            float cf0 = Time.unscaledTime;
             ClickSafe("confirm-" + bid, conf);
-            yield return WaitReal(0.55f);
+            confOp.injectS = Time.unscaledTime - cf0;
+            Func<bool> placedPred = () => e.buildings.Count > countBefore && !gmCurrentStateBuilding();
+            yield return B1WaitOp(confOp, placedPred, 0.55f);
             if (e.buildings.Count == countBefore + 1 && !gmCurrentStateBuilding())
             {
+                ER3Building nb = e.buildings[countBefore];
+                B1EndOp(confOp, true, null, null, "placed " + nb.bid + " uid=" + nb.uid + " at " + nb.x + "," + nb.y + " rot=" + nb.rot);
+                B1Action("engine", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "step " + step.kind + (it.autoSlot ? " autoSlot" : ""));
+                B1Action("strategy", "building_place", nb.bid, nb.uid, nb.x, nb.y, nb.rot, true, null, null, confOp, "plan " + bid + "@" + tx + "," + ty + " rot=" + rotNow);
                 step.done = true;
                 step.kind = bid;
                 it.done = true;
@@ -879,7 +937,9 @@ namespace MobileUIR5
             }
             else
             {
-                F9Fail(step, bid + "@" + tx + "," + ty + " confirm no effect state=" + GameManager.Instance.CurrentState + " delta=" + (e.buildings.Count - countBefore) + " toast=" + ui.LastToast);
+                string why = "confirm no effect state=" + GameManager.Instance.CurrentState + " delta=" + (e.buildings.Count - countBefore) + " toast=" + ui.LastToast;
+                B1EndOp(confOp, false, why, "driver_failed", "confirm " + bid + "@" + tx + "," + ty);
+                F9Fail(step, bid + "@" + tx + "," + ty + " " + why);
                 if (gmCurrentStateBuilding()) yield return F9CancelPlacement();
             }
         }
@@ -896,17 +956,24 @@ namespace MobileUIR5
         {
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             ER3Engine e = r3.engine;
+            int cx0 = chunk[0].x, cy0 = chunk[0].y;
             if (!ui.catalog.IsOpen)
             {
                 Vector2 bc;
                 if (!BoundsCenter("action.build", out bc))
                 {
                     if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
+                    B1FailUi("ui_catalog_open", "catalog", cx0, cy0, 0, "road: no build button bounds", "driver_failed");
                     F9Fail(step, "road: no build button bounds"); yield break;
                 }
+                B1Op catOp = B1StartOp("ui_catalog_open", "catalog", cx0, cy0, 0);
+                float ci0 = Time.unscaledTime;
                 ClickSafe("build", bc);
-                yield return WaitReal(0.5f);
-                if (!ui.catalog.IsOpen) { F9Fail(step, "road: catalog did not open"); yield break; }
+                catOp.injectS = Time.unscaledTime - ci0;
+                yield return B1WaitOp(catOp, () => ui.catalog.IsOpen, 0.5f);
+                bool catOk = ui.catalog.IsOpen;
+                B1EndOp(catOp, catOk, catOk ? null : "road: catalog did not open", catOk ? null : "catalog_or_card_failed");
+                if (!catOk) { F9Fail(step, "road: catalog did not open"); yield break; }
             }
             yield return F9GotoCard("road", false);
             if (!f9CardOk) { F9Fail(step, "road card not found"); yield return F9CloseCatalog(); yield break; }
@@ -916,26 +983,41 @@ namespace MobileUIR5
             {
                 step.nextTryAt = Time.unscaledTime + 1.5f;
                 step.kind = "wait-funds(road x" + chunk.Count + ")";
+                step.waitSince = Time.unscaledTime;
                 yield return F9CloseCatalog();
                 yield break;
             }
             Vector2 cc;
-            if (!ui.catalog.TryGetCardCenterSafe(f9CardIdx, out cc)) { F9Fail(step, "road: no card center"); yield return F9CloseCatalog(); yield break; }
+            if (!ui.catalog.TryGetCardCenterSafe(f9CardIdx, out cc))
+            {
+                B1FailUi("ui_card_select", "road", cx0, cy0, 0, "road: no card center", "catalog_or_card_failed");
+                F9Fail(step, "road: no card center"); yield return F9CloseCatalog(); yield break;
+            }
+            B1Op cardOp = B1StartOp("ui_card_select", "road", cx0, cy0, 0);
+            float ck0 = Time.unscaledTime;
             ClickSafe("card-road", cc);
-            yield return WaitReal(0.5f);
-            if (ui.placement.CurrentMode != R5PlacementUi.Mode.Road) { F9Fail(step, "road: card click no road mode=" + ui.placement.CurrentMode); yield return F9CancelPlacement(); yield break; }
+            cardOp.injectS = Time.unscaledTime - ck0;
+            yield return B1WaitOp(cardOp, () => ui.placement.CurrentMode == R5PlacementUi.Mode.Road, 0.5f);
+            bool cardOk = ui.placement.CurrentMode == R5PlacementUi.Mode.Road;
+            B1EndOp(cardOp, cardOk, cardOk ? null : "road: card click no road mode=" + ui.placement.CurrentMode, cardOk ? null : "catalog_or_card_failed");
+            if (!cardOk) { F9Fail(step, "road: card click no road mode=" + ui.placement.CurrentMode); yield return F9CancelPlacement(); yield break; }
             for (int c = 0; c < chunk.Count; c++)
             {
                 if (!F9RoadCellOk(chunk[c].x, chunk[c].y))
                 {
                     Vector2 badPx = CellPx(chunk[c].x, chunk[c].y);
                     Debug.Log("[R5Full9] road post-card cell bad " + chunk[c].x + "," + chunk[c].y + " px=" + badPx.ToString("0") + " screen=" + Screen.width + "x" + Screen.height + " inRegion=" + F9PointInRegion(badPx) + " overUi=" + ui.touch.IsOverUi(badPx) + " hit=" + UiHitName(badPx) + " cam=" + cam.transform.position);
+                    B1FailUi("ui_camera_pan", "road", chunk[c].x, chunk[c].y, 0,
+                        "post-card cell bad " + chunk[c].x + "," + chunk[c].y + " hit=" + UiHitName(badPx), "camera_pan_failed");
                     yield return F9CancelPlacement();
                     step.nextTryAt = Time.unscaledTime + 0.4f;
                     step.kind = "road-pan";
                     yield break;
                 }
             }
+            int bBefore = e.buildings.Count;
+            B1Op dragOp = B1StartOp("road_path_drag", "road", cx0, cy0, 0);
+            float di0 = Time.unscaledTime;
             Vector2 p0 = CellPx(chunk[0].x, chunk[0].y);
             ui.touch.InjectDown(61, p0);
             yield return null; yield return null;
@@ -950,8 +1032,12 @@ namespace MobileUIR5
             double price = ui.placement.RoadPrice;
             Vector2 pLast = CellPx(chunk[chunk.Count - 1].x, chunk[chunk.Count - 1].y);
             ui.touch.InjectUp(61, pLast);
-            yield return WaitReal(0.3f);
-            if (pathCount != chunk.Count || ui.placement.RoadPathCount != chunk.Count || !ui.placement.ConfirmVisible)
+            dragOp.injectS = Time.unscaledTime - di0;
+            yield return B1WaitOp(dragOp, () => ui.placement.RoadPathCount == chunk.Count && ui.placement.ConfirmVisible, 0.3f);
+            bool pathOk = pathCount == chunk.Count && ui.placement.RoadPathCount == chunk.Count && ui.placement.ConfirmVisible;
+            B1EndOp(dragOp, pathOk, pathOk ? null : ("road path mismatch got=" + pathCount + " after=" + ui.placement.RoadPathCount + " want=" + chunk.Count + " confirm=" + ui.placement.ConfirmVisible),
+                pathOk ? null : "ui_preview_failed", "drag x" + chunk.Count + " from " + chunk[0].x + "," + chunk[0].y + " price=" + price.ToString("0"));
+            if (!pathOk)
             {
                 F9Fail(step, "road path mismatch got=" + pathCount + " after=" + ui.placement.RoadPathCount + " want=" + chunk.Count + " confirm=" + ui.placement.ConfirmVisible);
                 yield return F9ExitRoadMode();
@@ -959,16 +1045,31 @@ namespace MobileUIR5
             }
             int roadsBefore = CountRoads();
             double fundsBefore = R5Data.Funds();
-            float tRoad = Time.unscaledTime;
             Vector2 conf;
-            if (!BoundsCenter("placement.confirm", out conf)) { F9Fail(step, "road: no confirm bounds"); yield return F9ExitRoadMode(); yield break; }
+            if (!BoundsCenter("placement.confirm", out conf))
+            {
+                B1FailUi("ui_confirm", "road", cx0, cy0, 0, "road: no confirm bounds", "driver_failed");
+                F9Fail(step, "road: no confirm bounds"); yield return F9ExitRoadMode(); yield break;
+            }
+            B1Op confOp = B1StartOp("ui_confirm", "road", cx0, cy0, 0);
+            float cf0 = Time.unscaledTime;
             ClickSafe("confirm-road", conf);
-            yield return WaitReal(0.55f);
-            double elapsed = Time.unscaledTime - tRoad;
+            confOp.injectS = Time.unscaledTime - cf0;
+            Func<bool> roadAdded = () => CountRoads() >= roadsBefore + chunk.Count && ui.placement.RoadPathCount == 0;
+            yield return B1WaitOp(confOp, roadAdded, 0.55f);
+            double elapsed = Time.unscaledTime - cf0;
             int added = CountRoads() - roadsBefore;
             bool chargeOk = Math.Abs((R5Data.Funds() - fundsBefore) + chunk.Count * unit) <= FundsTol(elapsed);
             if (added == chunk.Count && chargeOk)
             {
+                B1EndOp(confOp, true, null, null, "road confirm added=" + added + " price=" + price.ToString("0"));
+                for (int bi = bBefore; bi < e.buildings.Count; bi++)
+                {
+                    ER3Building rb = e.buildings[bi];
+                    if (!rb.is_road) continue;
+                    B1Action("engine", "road_block_place", rb.bid, rb.uid, rb.x, rb.y, rb.rot, true, null, null, dragOp, "chunk from " + cx0 + "," + cy0 + " n=" + chunk.Count);
+                }
+                B1Action("strategy", "road_path_drag", "road", -1, cx0, cy0, 0, true, null, null, dragOp, "chunk x" + chunk.Count + " from " + cx0 + "," + cy0);
                 foreach (F9Item it in chunk) it.done = true;
                 string line = "placed road x" + chunk.Count + " from " + chunk[0].x + "," + chunk[0].y + " t=" + e.t + " day=" + GameManager.Instance.day + " price=" + price.ToString("0") + " funds=" + e.funds.ToString("0");
                 f9StepLog.Add(line);
@@ -976,7 +1077,9 @@ namespace MobileUIR5
             }
             else
             {
-                F9Fail(step, "road confirm added=" + added + " want=" + chunk.Count + " chargeOk=" + chargeOk + " toast=" + ui.LastToast);
+                string why = "road confirm added=" + added + " want=" + chunk.Count + " chargeOk=" + chargeOk + " toast=" + ui.LastToast;
+                B1EndOp(confOp, false, why, "engine_deny", "road confirm");
+                F9Fail(step, why);
             }
             yield return F9ExitRoadMode();
         }
@@ -1007,6 +1110,7 @@ namespace MobileUIR5
                 prev = it;
             }
             if (chunks.Count == 0) { F9Fail(step, "road no valid cells"); yield break; }
+            B1CloseWaitFunds(step);
             // pan camera before selecting card if any chunk cell is hidden
             for (int c = 0; c < chunks.Count; c++)
             {
@@ -1017,9 +1121,25 @@ namespace MobileUIR5
                     Vector2 bp = CellPx(bad.x, bad.y);
                     Debug.Log("[R5Full9] road pre-card bad " + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " inRegion=" + F9PointInRegion(bp) + " overUi=" + ui.touch.IsOverUi(bp) + " hit=" + UiHitName(bp));
                     if (ui.catalog.IsOpen) yield return F9CloseCatalog();
-                    yield return F9PanToCell(F9RoadCellOk, bad.x, bad.y, new Vector2(0.32f, 0.55f));
+                    if (step.panTries >= 10)
+                    {
+                        string pwhy = "camera_pan_failed retries=" + step.panTries + " cell=" + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " hit=" + UiHitName(bp);
+                        B1FailUi("ui_camera_pan", "road", bad.x, bad.y, 0, pwhy, "camera_pan_failed", "pan retries exhausted");
+                        F9Fail(step, pwhy);
+                        yield break;
+                    }
+                    step.panTries++;
+                    Vector2 panTarget = F9SafePanTarget();
+                    B1Op panOp = B1StartOp("ui_camera_pan", "road", bad.x, bad.y, 0);
+                    float pi0 = Time.unscaledTime;
+                    yield return F9PanUntil(() => F9RoadCellOk(bad.x, bad.y), () => CellPx(bad.x, bad.y), 6, panTarget);
                     Vector2 ap = CellPx(bad.x, bad.y);
-                    Debug.Log("[R5Full9] road after pan " + bad.x + "," + bad.y + " px=" + ap.ToString("0") + " ok=" + F9RoadCellOk(bad.x, bad.y) + " cam=" + cam.transform.position);
+                    bool panOk = F9RoadCellOk(bad.x, bad.y);
+                    panOp.responseS = panOk ? Mathf.Max(0f, Time.unscaledTime - pi0) : -1f;
+                    panOp.waitS = 0f;
+                    Debug.Log("[R5Full9] road after pan " + bad.x + "," + bad.y + " px=" + ap.ToString("0") + " ok=" + panOk + " try=" + step.panTries + " target=" + panTarget.ToString("0.00") + " hit=" + UiHitName(ap) + " cam=" + cam.transform.position);
+                    B1EndOp(panOp, panOk, panOk ? null : ("pan try " + step.panTries + " target=" + panTarget + " hit=" + UiHitName(ap) + " cell=" + bad.x + "," + bad.y),
+                        panOk ? null : "camera_pan_failed", "pre-card");
                     step.nextTryAt = Time.unscaledTime + 0.3f;
                     step.kind = "road-pan";
                     yield break;
@@ -1119,11 +1239,20 @@ namespace MobileUIR5
             }
             if (target != null)
             {
+                B1Op cropOp = B1StartOp("crop_switch", "farm", farm.x, farm.y, 0);
+                float ci0 = Time.unscaledTime;
                 ClickSafe("crop-" + target, cropC);
-                yield return WaitReal(0.65f);
+                cropOp.injectS = Time.unscaledTime - ci0;
+                yield return B1WaitOp(cropOp, () =>
+                {
+                    ER3Building cb;
+                    return e.by_uid.TryGetValue(farm.uid, out cb) && cb != null && cb.crop == target;
+                }, 0.65f);
                 ER3Building after;
                 e.by_uid.TryGetValue(farm.uid, out after);
                 bool ok = after != null && after.crop == target;
+                B1EndOp(cropOp, ok, ok ? null : "crop not switched", ok ? null : "driver_failed", curCrop + "->" + target + " uid=" + farm.uid);
+                if (ok) B1Action("engine", "crop_switch", "farm", farm.uid, farm.x, farm.y, 0, true, null, null, cropOp, curCrop + "->" + target);
                 F9Check("f9 crop switch in run " + curCrop + "->" + target, ok, "crop=" + (after != null ? after.crop : "null"));
                 yield return ShotWin("full9_farm_detail_crop.png");
             }
@@ -1330,6 +1459,7 @@ namespace MobileUIR5
             float t0 = Time.realtimeSinceStartup;
             f9Report.Clear(); f9Shots.Clear(); f9StepLog.Clear(); f9DayLog.Clear(); f9TransLog.Clear();
             f9CropDone = false;
+            B1Init();
             yield return DriveEntryFlow(false);
             GameManager gm = GameManager.Instance;
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
@@ -1343,6 +1473,7 @@ namespace MobileUIR5
             F9Check("f9 normal speed", Mathf.Approximately(Time.timeScale, 1f), "ts=" + Time.timeScale);
             yield return WaitReal(0.4f);
             yield return ShotWin("full9_04_town_day1.png");
+            B1WriteSnapshot(e, "day01_start");
 
             // build steps from plan (group straight contiguous road runs)
             string planStr = Full9Plan;
@@ -1368,7 +1499,8 @@ namespace MobileUIR5
                 if (bid != "big_tree" && bid != "road" && r3.DataFor(bid, false) == null) { Debug.Log("[R5Full9] plan bid missing: " + bid); continue; }
                 int actT = int.Parse(f[0]);
                 int px = int.Parse(f[2]), py = int.Parse(f[3]);
-                var it = new F9Item { actT = actT, bid = bid, x = px, y = py, autoSlot = f[1] == "T", road = bid == "road" };
+                int rotIn = f.Length > 4 ? int.Parse(f[4]) : 0;
+                var it = new F9Item { actT = actT, bid = bid, x = px, y = py, rot = rotIn, autoSlot = f[1] == "T", road = bid == "road" };
                 ER3BuildingDef def = e.Def(bid);
                 it.minDay = def != null ? def.day : 1;
                 if (it.road)
@@ -1458,9 +1590,11 @@ namespace MobileUIR5
                 if (gm.day != lastDay)
                 {
                     if (gm.day == 9) day9StartBuildings = e.buildings.Count;
+                    B1CloseWaitFunds(pendingStep);
                     lastDay = gm.day;
                     dayChangedAt = Time.unscaledTime;
                     f9DayLog.Add("day=" + gm.day + " real=" + F9Rel(t0) + " engineDay=" + e.day + " t=" + e.t + " buildings=" + e.buildings.Count + " pop=" + e.TotalPop() + " funds=" + e.funds.ToString("0"));
+                    B1WriteSnapshot(e, "day" + (gm.day - 1).ToString("00") + "_end");
                 }
                 if (Time.unscaledTime >= nextMemAt)
                 {
@@ -1505,6 +1639,7 @@ namespace MobileUIR5
                     if (next != null && e.t >= next.actT && gm.day >= next.minDay && Time.unscaledTime >= next.nextTryAt)
                     {
                         pendingStep = next;
+                        B1CloseWaitFunds(next);
                         pending = next.roadRun ? F9PlaceRoadStep(next) : F9PlaceBuildStep(next);
                     }
                     else if (!f9CropDone && e.t >= 150 && e.t < 1000 && gm.day >= 2 && Time.unscaledTime >= f9CropNextAt)
@@ -1545,6 +1680,8 @@ namespace MobileUIR5
             }
             int day9End = e.buildings.Count;
             if (gm.day < 10 && gm.CurrentState != GameState.Finale && e.day >= 9) day9EndBuildings = day9End;
+            B1CloseWaitFunds(pendingStep);
+            B1WriteSnapshot(e, "final_pre_battle");
             R7ExportFull9(e);
             F9Check("f9 reached day10 finale", gm.day >= 10 && gm.CurrentState == GameState.Finale,
                 "day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count);
@@ -1813,6 +1950,7 @@ namespace MobileUIR5
             catch (Exception ex) { Debug.LogError("[R5Full9] report write failed: " + ex.Message); }
             F9Check("f9 steps not all failed", CountSteps(steps, true) > 0, "done=" + CountSteps(steps, true) + " failed=" + CountSteps(steps, false));
             F9Check("f9 full run under 40min", Time.realtimeSinceStartup - t0 < 2400f, "elapsed=" + F9Rel(t0));
+            B1WriteLogs();
             Debug.Log("[R5Full9] done elapsed=" + F9Rel(t0) + " done=" + CountSteps(steps, true) + " failed=" + CountSteps(steps, false));
         }
 

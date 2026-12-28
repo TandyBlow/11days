@@ -83,7 +83,7 @@ namespace MobileUIR5
         private IEnumerator RunAll()
         {
             int code = 0;
-            bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r7_r73" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial"
+            bool keepEntryScene = scenario == "r5_full9" || scenario == "r7_full9" || scenario == "r7_town" || scenario == "r7_r72" || scenario == "r7_r73" || scenario == "r5_entry" || scenario == "r5_tail" || scenario == "r6_tutorial" || scenario == "r1222b1_probe"
                 || scenario == "r6_skin_load" || scenario == "r6_skin_restart" || scenario == "r6_load_check" || scenario == "r6_badsave"
                 || scenario == "r61_formal_reload" || scenario == "r114_town" || scenario == "r114_reload"
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
@@ -160,6 +160,7 @@ namespace MobileUIR5
                 case "r1214_perf": body = RunR1214Perf(); break;
                 case "r1214_c": body = RunR1214C(); break;
                 case "r1214_shots": body = RunR1214Shots(); break;
+                case "r1222b1_probe": body = RunR1222B1Probe(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
