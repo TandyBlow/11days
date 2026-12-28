@@ -70,6 +70,11 @@ namespace Day10R7
         private GameObject prepCover;
         private float prepStartT;
         private Dictionary<string, object> prepReport = new Dictionary<string, object>();
+        private float[] visSeconds, visMinX, visMaxX, visMinY, visMaxY;
+        private bool[] visDestroyed;
+        private readonly List<int> visPendingDestroyed = new List<int>();
+        private bool visReady;
+        private double visLastNow;
 
         void OnDestroy()
         {
@@ -118,6 +123,7 @@ namespace Day10R7
             var swBuild = System.Diagnostics.Stopwatch.StartNew();
             world = gameObject.AddComponent<R7BattleWorld>();
             world.Initialize(this, snap, sim, cfg);
+            InitCameraVisibility();
             hud = gameObject.AddComponent<R7Hud>();
             hud.Initialize(this);
             cameraDirector = gameObject.AddComponent<R9CameraDirector>();
@@ -197,6 +203,57 @@ namespace Day10R7
         bool WorldPrewarmDone(int pumped)
         {
             return pumped == 0 && world != null && world.PrewarmPending == 0;
+        }
+
+        void InitCameraVisibility()
+        {
+            visReady = false;
+            if (snap == null || snap.buildings == null || world == null) return;
+            int n = snap.buildings.Count;
+            visSeconds = new float[n]; visDestroyed = new bool[n];
+            visMinX = new float[n]; visMaxX = new float[n]; visMinY = new float[n]; visMaxY = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                D10.SnapshotBuilding b = snap.buildings[i];
+                Vector3 a = world.CellToWorld(b.x, b.y), c = world.CellToWorld(b.x + b.w, b.y + b.h);
+                visMinX[i] = Mathf.Min(a.x, c.x); visMaxX[i] = Mathf.Max(a.x, c.x);
+                visMinY[i] = Mathf.Min(a.y, c.y); visMaxY[i] = Mathf.Max(a.y, c.y);
+            }
+            visLastNow = sim != null ? sim.now : 0;
+            visReady = true;
+        }
+
+        void TrackCameraVisibility()
+        {
+            if (!visReady || snap == null || world == null || sim == null) return;
+            Camera c = Camera.main;
+            if (c == null || !c.orthographic) return;
+            float hh = c.orthographicSize, hw = hh * c.aspect;
+            Vector3 cp = c.transform.position;
+            float vx0 = cp.x - hw, vx1 = cp.x + hw, vy0 = cp.y - hh, vy1 = cp.y + hh;
+            if (visPendingDestroyed.Count > 0)
+            {
+                for (int k = 0; k < visPendingDestroyed.Count; k++)
+                {
+                    int bi = visPendingDestroyed[k];
+                    if (bi >= 0 && bi < visMaxX.Length && visMaxX[bi] >= vx0 && visMinX[bi] <= vx1 && visMaxY[bi] >= vy0 && visMinY[bi] <= vy1)
+                        visDestroyed[bi] = true;
+                }
+                visPendingDestroyed.Clear();
+            }
+            double now = sim.now;
+            double dt = now - visLastNow;
+            visLastNow = now;
+            if (dt <= 0 || paused || finished || OpeningActive) return;
+            if (dt > 0.5) dt = 0.5;
+            int len = Mathf.Min(snap.buildings.Count, visMaxX.Length);
+            for (int i = 0; i < len; i++)
+            {
+                D10.SnapshotBuilding b = snap.buildings[i];
+                if (b.kind == D10.BuildingKind.Road || b.kind == D10.BuildingKind.Decoration) continue;
+                if (sim.bAlive != null && i < sim.bAlive.Length && !sim.bAlive[i]) continue;
+                if (visMaxX[i] >= vx0 && visMinX[i] <= vx1 && visMaxY[i] >= vy0 && visMinY[i] <= vy1) visSeconds[i] += (float)dt;
+            }
         }
 
         public void SetPaused(bool p)
@@ -342,6 +399,7 @@ namespace Day10R7
                 world.Tick(endViewTime, sim.now, true, speed, eventsSeen);
                 hud.Tick();
                 if (cameraDirector != null && !camLocked) cameraDirector.Tick();
+                TrackCameraVisibility();
                 if (debug != null) debug.Tick();
                 if (endingDelay <= 0f) CompleteFinish();
                 return;
@@ -383,6 +441,7 @@ namespace Day10R7
                 ["cam_ms"] = Math.Round((pT4 - pT3) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
                 ["debug_ms"] = Math.Round((pT5 - pT4) * 1000.0 / System.Diagnostics.Stopwatch.Frequency, 2),
             };
+            TrackCameraVisibility();
         }
 
         void DrainEvents()
@@ -393,6 +452,12 @@ namespace Day10R7
                 eventsSeen++;
                 try
                 {
+                    string ety = D10.Json.Str(e, "type", "");
+                    if (ety == "building_destroyed" || ety == "ocean_heart_destroyed")
+                    {
+                        int dbi = D10.Json.Int(e, "building", -1);
+                        if (dbi >= 0) visPendingDestroyed.Add(dbi);
+                    }
                     world.HandleEvent(e);
                     hud.HandleEvent(e);
                     if (opening != null) opening.HandleEvent(e);
@@ -515,6 +580,7 @@ namespace Day10R7
                 ["perDecoShop"] = summary != null && summary.data.ContainsKey("perDecoShop") ? summary.data["perDecoShop"] : null,
                 ["art01"] = world != null ? world.Art01Report() : null,
                 ["art03"] = world != null ? world.CollapseReport() : null,
+                ["camera_visibility"] = world != null && visReady ? world.CameraVisibilityReport(visSeconds, visDestroyed) : null,
                 ["r9_lighting"] = world != null ? world.BattleLightingReport() : null,
                 ["r9_camera"] = cameraDirector != null ? cameraDirector.Report() : null,
                 ["realSeconds"] = Math.Round(battleRealSeconds, 2),

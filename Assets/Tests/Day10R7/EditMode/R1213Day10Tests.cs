@@ -292,15 +292,15 @@ public class R1213Day10Tests
             Assert.AreEqual(33, frames.Count);
             var f0 = D10.Json.Obj(frames[0]);
             var f1 = D10.Json.Obj(frames[1]);
-            Assert.AreEqual("_r1213/ext_day10/animation/0001.png", D10.Json.Str(f0, "r1213_source", ""));
-            Assert.AreEqual("_r1213/ext_day10/Optional/0011.png", D10.Json.Str(f1, "r1213_source", ""));
             Assert.AreEqual("22e4e219b22b6eee113e9d2085b4cc514d63ee5730b5dbe3897ea253b8aa3a65", D10.Json.Str(f0, "sha256", ""));
-            Assert.AreEqual("2f4093b6b4eb3274e2be4aa6e04c6a3b1fe2f64df316b84e94c0ddd6cc37e419", D10.Json.Str(f1, "sha256", ""));
+            Assert.AreEqual("eccff0e2d4865fa13426400cd3ffa119c352fad0071934d5ed167cfdb08a8b5b", D10.Json.Str(f1, "sha256", ""));
             var sync = D10.Json.Obj(pot["sync"]);
-            Assert.AreEqual("16119044c1c1a50c197b5080fad299fd234709e2ac66ab1cd537f21b939e3e5a", D10.Json.Str(sync, "sequence_sha256_r1213", ""));
+            Assert.IsTrue(D10.Json.Str(sync, "first", "").Contains("kept_candidate_equals_r1213_formal_damaged_frame"));
+            Assert.IsTrue(D10.Json.Str(sync, "last", "").Contains("synced_from:"));
             var hold = D10.Json.Arr(sync["last_hold_indices"]);
-            Assert.AreEqual(3, hold.Count);
-            Assert.AreEqual(29, Convert.ToInt32(hold[0]));
+            Assert.AreEqual(5, hold.Count);
+            Assert.AreEqual(28, Convert.ToInt32(hold[0]));
+            Assert.AreEqual(32, Convert.ToInt32(hold[4]));
 
             int w, h;
             byte[] px0 = R7CollapseSequenceLibrary.DecodePng(File.ReadAllBytes(seq.frames[0].path), out w, out h);

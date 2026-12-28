@@ -162,9 +162,9 @@ def main():
     OUT.mkdir(parents=True)
     prev_fg = user32.GetForegroundWindow()
     rb = real_hashes()
-    prof = Path(a.profile_dir) if a.profile_dir else None
+    prof = Path(a.profile_dir).resolve() if a.profile_dir else None
     if prof is not None and a.seed_src:
-        copy_seed(Path(a.seed_src), prof)
+        copy_seed(Path(a.seed_src).resolve(), prof)
     prof_before = profile_summary(prof) if prof is not None else {}
     log = OUT / "player.log"
     args = ["-screen-width", str(a.width), "-screen-height", str(a.height), "-screen-fullscreen", "0", "-logFile", str(log)]

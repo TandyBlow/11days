@@ -158,6 +158,8 @@ namespace MobileUIR5
                 case "r1213_shots": body = RunR1213Shots(); break;
                 case "r1213_dense": body = RunR1213Dense(); break;
                 case "r1214_perf": body = RunR1214Perf(); break;
+                case "r1214_c": body = RunR1214C(); break;
+                case "r1214_shots": body = RunR1214Shots(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

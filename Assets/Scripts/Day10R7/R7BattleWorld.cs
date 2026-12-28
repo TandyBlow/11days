@@ -189,6 +189,7 @@ namespace Day10R7
             buildingArt = new R7BuildingArtLibrary();
             if (!buildingArt.ManifestLoaded) Debug.LogWarning("[R7] Art01 manifest not loaded: " + buildingArt.Note);
             collapseSeq = new R7CollapseSequenceLibrary();
+            if (collapseSeq != null) collapseSeq.suppressSyncLoad = !Application.isEditor && !R1212InspectMode.Requested;
             if (!collapseSeq.ManifestLoaded) Debug.LogWarning("[R7] Art03 collapse manifest not loaded: " + collapseSeq.Note);
             worldArt = new R7Art01World();
             if (!worldArt.Loaded) Debug.LogWarning("[R7] Art01 world manifest not loaded: " + worldArt.LoadError);
@@ -1671,7 +1672,7 @@ namespace Day10R7
                 if (v.seq != null)
                 {
                     v.seqWanted = true;
-                    if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 6);
+                    if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 1);
                 }
                 else if (buildingArt != null && !v.heart && !string.IsNullOrEmpty(v.rid))
                 {
@@ -1817,7 +1818,7 @@ namespace Day10R7
             if (v.seq != null)
             {
                 v.seqWanted = true;
-                if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 6);
+                if (collapseSeq != null) collapseSeq.RequestWindow(v.seq, 0, 1);
                 // Collapse sequence owns the ruin frame; static ruin sprites do not exist for these buildings.
                 if (stage == "ruin") return;
             }
@@ -1929,10 +1930,10 @@ namespace Day10R7
             if (v.seqVariant == "A") houseSeqA++; else if (v.seqVariant == "B") houseSeqB++;
             collapseSeq.AddUser(v.seq);
             collapseSeq.Touch(v.seq, t);
-            collapseSeq.RequestWindow(v.seq, 0, 10);
+            collapseSeq.RequestWindow(v.seq, 0, 0);
             SetSeqFrame(v, collapseSeq.IndexAt(v.seq, 0.0));
             SpawnCollapseFx(v, t);
-            SpawnResiduals(v);
+            SpawnResiduals(v, true, t);
             Sfx("hit", 0.15f, 0.85f, 0.6f);
             Sfx("monster_die", 0.15f, 0.35f, 0.6f);
         }
@@ -1986,21 +1987,35 @@ namespace Day10R7
             for (int i = 0; i < gp.Length; i++)
             {
                 double t0 = t + 0.165 + i * 0.022;
-                var gl = SpawnFx(12, gp[i], gp[i], t0, t0 + 0.24);
-                gl.scale = 0.26f + (float)rng.NextDouble() * 0.12f;
-                gl.thickness = (float)rng.NextDouble();
-                gl.color = new Color(0.86f, 0.96f, 1f, 0.95f);
-                gl.order = baseOrder + 8 + i;
+                float glScale = 0.26f + (float)rng.NextDouble() * 0.12f;
+                float glThick = (float)rng.NextDouble();
+                Vector3 p = gp[i]; int ord = baseOrder + 8 + i;
+                QueueSpawn(t0, () =>
+                {
+                    var gl = SpawnFx(12, p, p, t0, t0 + 0.24);
+                    gl.scale = glScale;
+                    gl.thickness = glThick;
+                    gl.color = new Color(0.86f, 0.96f, 1f, 0.95f);
+                    gl.order = ord;
+                });
             }
             for (int i = 0; i < 10; i++)
             {
                 Vector3 p0 = (i % 2 == 0 ? g2 : g1) + new Vector3(((float)rng.NextDouble() - 0.5f) * w * 0.5f, ((float)rng.NextDouble() - 0.5f) * 0.22f, 0f);
                 double t0 = t + 0.165 + rng.NextDouble() * 0.04;
-                var sl = SpawnFx(10, p0, p0, t0, t0 + 0.50 + rng.NextDouble() * 0.22);
+                double end = t0 + 0.50 + rng.NextDouble() * 0.22;
                 float side = (float)(rng.NextDouble() * 2.0 - 1.0);
-                sl.v0 = new Vector3(side * (0.35f + (float)rng.NextDouble() * 0.55f), 0.45f + (float)rng.NextDouble() * 0.75f, 0f);
-                sl.scale = 0.018f + (float)rng.NextDouble() * 0.014f;
-                sl.color = i % 3 == 0 ? new Color(1f, 1f, 1f, 1f) : new Color(0.78f, 0.93f, 0.95f, 1f);
+                float vx = side * (0.35f + (float)rng.NextDouble() * 0.55f);
+                float vy = 0.45f + (float)rng.NextDouble() * 0.75f;
+                float slScale = 0.018f + (float)rng.NextDouble() * 0.014f;
+                Color col = i % 3 == 0 ? new Color(1f, 1f, 1f, 1f) : new Color(0.78f, 0.93f, 0.95f, 1f);
+                QueueSpawn(t0, () =>
+                {
+                    var sl = SpawnFx(10, p0, p0, t0, end);
+                    sl.v0 = new Vector3(vx, vy, 0f);
+                    sl.scale = slScale;
+                    sl.color = col;
+                });
             }
 
             // watercolor dust along the base rim (kept low; does not cover the building)
@@ -2032,10 +2047,18 @@ namespace Day10R7
             {
                 Vector3 p0 = Vector3.Lerp(i % 2 == 0 ? left : front, i % 2 == 0 ? front : right, (float)rng.NextDouble()) + up * (0.25f + (float)rng.NextDouble() * 0.55f);
                 double t0 = t + 0.30 + rng.NextDouble() * 0.90;
-                var mote = SpawnFx(10, p0, p0, t0, t0 + 0.9 + rng.NextDouble() * 0.7);
-                mote.v0 = new Vector3(((float)rng.NextDouble() - 0.5f) * 0.30f, 0.12f + (float)rng.NextDouble() * 0.22f, 0f);
-                mote.scale = 0.012f + (float)rng.NextDouble() * 0.012f;
-                mote.color = new Color(0.80f, 0.85f, 0.96f, 0.5f + (float)rng.NextDouble() * 0.25f);
+                double end = t0 + 0.9 + rng.NextDouble() * 0.7;
+                float vx = ((float)rng.NextDouble() - 0.5f) * 0.30f;
+                float vy = 0.12f + (float)rng.NextDouble() * 0.22f;
+                float moteScale = 0.012f + (float)rng.NextDouble() * 0.012f;
+                float alpha = 0.5f + (float)rng.NextDouble() * 0.25f;
+                QueueSpawn(t0, () =>
+                {
+                    var mote = SpawnFx(10, p0, p0, t0, end);
+                    mote.v0 = new Vector3(vx, vy, 0f);
+                    mote.scale = moteScale;
+                    mote.color = new Color(0.80f, 0.85f, 0.96f, alpha);
+                });
             }
 
             // debris landing: tile/plaster specks from the eaves hitting the ground around 0.6-0.9 s
@@ -2043,22 +2066,33 @@ namespace Day10R7
             {
                 Vector3 p0 = Vector3.Lerp(i % 2 == 0 ? left : front, i % 2 == 0 ? front : right, 0.25f + (float)rng.NextDouble() * 0.5f) + up * (1.05f + (float)rng.NextDouble() * 0.25f);
                 double t0 = t + 0.55 + rng.NextDouble() * 0.14;
-                var db = SpawnFx(10, p0, p0, t0, t0 + 0.42 + rng.NextDouble() * 0.22);
+                double end = t0 + 0.42 + rng.NextDouble() * 0.22;
                 float side = (float)(rng.NextDouble() * 2.0 - 1.0);
-                db.v0 = new Vector3(side * (0.20f + (float)rng.NextDouble() * 0.45f), 0.15f + (float)rng.NextDouble() * 0.45f, 0f);
-                db.scale = 0.022f + (float)rng.NextDouble() * 0.018f;
+                float vx = side * (0.20f + (float)rng.NextDouble() * 0.45f);
+                float vy = 0.15f + (float)rng.NextDouble() * 0.45f;
+                float dbScale = 0.022f + (float)rng.NextDouble() * 0.018f;
                 int kind = rng.Next(3);
-                db.color = kind == 0 ? new Color(0.80f, 0.44f, 0.30f, 1f) : kind == 1 ? new Color(0.88f, 0.82f, 0.70f, 1f) : new Color(0.62f, 0.36f, 0.30f, 1f);
+                Color col = kind == 0 ? new Color(0.80f, 0.44f, 0.30f, 1f) : kind == 1 ? new Color(0.88f, 0.82f, 0.70f, 1f) : new Color(0.62f, 0.36f, 0.30f, 1f);
+                QueueSpawn(t0, () =>
+                {
+                    var db = SpawnFx(10, p0, p0, t0, end);
+                    db.v0 = new Vector3(vx, vy, 0f);
+                    db.scale = dbScale;
+                    db.color = col;
+                });
             }
         }
 
         void SeqPuff(double t0, double dur, Vector3 pos, float scale, float alpha, Color tint, int order)
         {
-            var fx = SpawnFx(0, pos, pos, t0, t0 + dur);
-            fx.clipA = R7Art02Library.FxId("dust_dissolve");
-            fx.scale = scale;
-            fx.color = new Color(tint.r, tint.g, tint.b, alpha);
-            fx.order = order;
+            QueueSpawn(t0, () =>
+            {
+                var fx = SpawnFx(0, pos, pos, t0, t0 + dur);
+                fx.clipA = R7Art02Library.FxId("dust_dissolve");
+                fx.scale = scale;
+                fx.color = new Color(tint.r, tint.g, tint.b, alpha);
+                fx.order = order;
+            });
         }
 
         void OnHeartDestroyed(Dictionary<string, object> e, double t)
@@ -3070,7 +3104,15 @@ namespace Day10R7
             }
             if (buildingArt != null) buildingArt.PumpAsync(1);
             UpdateSeqPins();
-            if (collapseSeq != null) { PreloadCollapseStep(); collapseSeq.PumpAll(1); TrimSeqWindows(viewTime); collapseSeq.ExpireIdle(viewTime); }
+            if (collapseSeq != null)
+            {
+                PreloadCollapseStep();
+                bool burst = ActiveCollapseCount >= 8;
+                collapseSeq.PumpAll(burst ? 6 : 4, 13.0);
+                TrimSeqWindows(viewTime);
+                collapseSeq.ExpireIdle(viewTime);
+            }
+            DrainPendingSpawns(lastSeqTickView >= 0 && viewTime <= lastSeqTickView + 1e-9);
             lastSeqTickView = viewTime;
             TickR9Visuals(viewTime);
         }
@@ -3092,7 +3134,7 @@ namespace Day10R7
         }
 
         // Persistent ground residuals for destroyed buildings (visual only; never touches layout or sim).
-        void SpawnResiduals(BuildingView v)
+        void SpawnResiduals(BuildingView v, bool defer = false, double t = 0)
         {
             if (v.residualSpawned || rootResidual == null || dotSprite == null) return;
             v.residualSpawned = true;
@@ -3112,14 +3154,21 @@ namespace Day10R7
             if (spill.sqrMagnitude < 0.0001f) spill = new Vector3(0f, -1f, 0f);
             spill.Normalize();
             int baseOrder = OverlayOrder(b);
-            AddResidualDot(go.transform, c + new Vector3(0f, -0.035f, 0f), wl * 1.12f, hl * 0.90f, 0f, new Color(0.09f, 0.10f, 0.14f, 0.30f), baseOrder - 3);
-            AddResidualDot(go.transform, c + new Vector3(0f, 0.01f, 0f), wl * 0.90f, hl * 0.68f, (float)(rng.NextDouble() - 0.5) * 16f, new Color(0.30f, 0.29f, 0.31f, 0.30f), baseOrder - 2);
-            AddResidualDot(go.transform, c + spill * radius * 0.10f + new Vector3(0f, 0.03f, 0f), wl * 0.62f, hl * 0.52f, (float)(rng.NextDouble() - 0.5) * 30f, new Color(0.62f, 0.59f, 0.57f, 0.22f), baseOrder - 2);
+            int dotOrd = 0;
+            Action<Transform, Vector3, float, float, float, Color, int> emit = (parent, pos, sx, sy, rot, col, order) =>
+            {
+                if (!defer) { AddResidualDot(parent, pos, sx, sy, rot, col, order); return; }
+                double due = t + (dotOrd++) * 0.002;
+                QueueSpawn(due, () => AddResidualDot(parent, pos, sx, sy, rot, col, order));
+            };
+            emit(go.transform, c + new Vector3(0f, -0.035f, 0f), wl * 1.12f, hl * 0.90f, 0f, new Color(0.09f, 0.10f, 0.14f, 0.30f), baseOrder - 3);
+            emit(go.transform, c + new Vector3(0f, 0.01f, 0f), wl * 0.90f, hl * 0.68f, (float)(rng.NextDouble() - 0.5) * 16f, new Color(0.30f, 0.29f, 0.31f, 0.30f), baseOrder - 2);
+            emit(go.transform, c + spill * radius * 0.10f + new Vector3(0f, 0.03f, 0f), wl * 0.62f, hl * 0.52f, (float)(rng.NextDouble() - 0.5) * 30f, new Color(0.62f, 0.59f, 0.57f, 0.22f), baseOrder - 2);
             float spillAng = Mathf.Atan2(spill.y, spill.x) * Mathf.Rad2Deg;
             for (int i = 0; i < 3; i++)
             {
                 Vector3 p = c + spill * radius * (0.34f + 0.12f * i) + new Vector3((float)(rng.NextDouble() - 0.5) * 0.3f, (float)(rng.NextDouble() - 0.5) * 0.18f, 0f);
-                AddResidualDot(go.transform, p, wl * (0.46f + 0.08f * i), hl * 0.16f, spillAng + (float)(rng.NextDouble() - 0.5) * 18f, new Color(0.58f, 0.55f, 0.53f, 0.18f), baseOrder - 3);
+                emit(go.transform, p, wl * (0.46f + 0.08f * i), hl * 0.16f, spillAng + (float)(rng.NextDouble() - 0.5) * 18f, new Color(0.58f, 0.55f, 0.53f, 0.18f), baseOrder - 3);
             }
             Color[] cols =
             {
@@ -3139,7 +3188,7 @@ namespace Day10R7
                 col.a *= 0.75f + 0.25f * (float)rng.NextDouble();
                 float rot = ang + (float)(rng.NextDouble() - 0.5) * 160f;
                 int order = -(int)(p.y * 100f) + 5;
-                AddResidualDot(go.transform, p + new Vector3(0f, 0.015f, 0f), sz * (1f + (float)rng.NextDouble() * 0.8f), sz, rot, col, order);
+                emit(go.transform, p + new Vector3(0f, 0.015f, 0f), sz * (1f + (float)rng.NextDouble() * 0.8f), sz, rot, col, order);
             }
         }
 
@@ -3160,7 +3209,52 @@ namespace Day10R7
 
         readonly List<BuildingView> seqPreloadActive = new List<BuildingView>();
         int seqPreloadTurn;
+        class PendingSpawn { public double due; public long seq; public Action spawn; }
+        readonly List<PendingSpawn> pendingSpawns = new List<PendingSpawn>();
+        int pendingSpawnHead; long pendingSpawnSeq; bool pendingSpawnDirty;
         double lastSeqTickView = -1;
+
+        void QueueSpawn(double due, Action spawn)
+        {
+            pendingSpawns.Add(new PendingSpawn { due = due, seq = pendingSpawnSeq++, spawn = spawn });
+            pendingSpawnDirty = true;
+        }
+
+        void ClearPendingSpawns()
+        {
+            pendingSpawns.Clear();
+            pendingSpawnHead = 0;
+            pendingSpawnDirty = false;
+        }
+
+        // Create fx/residual objects on a per-frame budget; they stay invisible until their own t0.
+        void DrainPendingSpawns(bool injectTick = false)
+        {
+            if (pendingSpawnHead >= pendingSpawns.Count)
+            {
+                if (pendingSpawns.Count > 0) ClearPendingSpawns();
+                return;
+            }
+            if (pendingSpawnDirty)
+            {
+                if (pendingSpawnHead > 0) { pendingSpawns.RemoveRange(0, pendingSpawnHead); pendingSpawnHead = 0; }
+                pendingSpawns.Sort((a, b) => a.due != b.due ? a.due.CompareTo(b.due) : a.seq.CompareTo(b.seq));
+                pendingSpawnDirty = false;
+            }
+            int budget = injectTick ? 20 : (ActiveCollapseCount >= 8 ? 72 : 36);
+            while (pendingSpawnHead < pendingSpawns.Count && budget-- > 0)
+            {
+                PendingSpawn ps = pendingSpawns[pendingSpawnHead];
+                pendingSpawns[pendingSpawnHead++] = null;
+                if (ps != null && ps.spawn != null) ps.spawn();
+            }
+            if (pendingSpawnHead >= pendingSpawns.Count) ClearPendingSpawns();
+            else if (pendingSpawnHead > 256)
+            {
+                pendingSpawns.RemoveRange(0, pendingSpawnHead);
+                pendingSpawnHead = 0;
+            }
+        }
         public int SeqStallFrames { get; private set; }
         public double SeqStallMs { get; private set; }
         public double SeqStallMaxMs { get; private set; }
@@ -3182,28 +3276,25 @@ namespace Day10R7
             return buildingViews.TryGetValue(bi, out v) ? v.seqStallMs : -1;
         }
 
-        // One frame load per Tick across all active collapses, round robin: keeps multi-building collapses from stacking loads.
+        // Round-robin one prefetch request per active collapse; lookahead windows drain decoders without bursts.
         void PreloadCollapseStep()
         {
             seqPreloadActive.Clear();
             foreach (var kv in buildingViews)
             {
                 BuildingView v = kv.Value;
-                if (v != null && v.seqCollapse && !v.collapseDone && v.seq != null && v.seqFrame >= 0) seqPreloadActive.Add(v);
+                if (v != null && v.seqCollapse && !v.collapseDone && v.seq != null) seqPreloadActive.Add(v);
             }
             int n = seqPreloadActive.Count;
             if (n == 0) return;
-            int budget = 3;
+            int budget = 5, served = 0;
             for (int k = 0; k < n && budget > 0; k++)
             {
                 BuildingView v = seqPreloadActive[(seqPreloadTurn + k) % n];
-                for (int q = 0; q < 2 && budget > 0; q++)
-                {
-                    if (collapseSeq.RequestOne(v.seq, v.seqFrame + 1, v.seqFrame + 6) > 0) budget--;
-                    else break;
-                }
+                int from = Math.Max(0, v.seqFrame + 1);
+                if (collapseSeq.RequestOne(v.seq, from, from + 2) > 0) { budget--; served++; }
             }
-            seqPreloadTurn = (seqPreloadTurn + 1) % n;
+            seqPreloadTurn = (seqPreloadTurn + Math.Max(1, served)) % n;
         }
 
         readonly HashSet<R7CollapseSequenceLibrary.Seq> seqPinSet = new HashSet<R7CollapseSequenceLibrary.Seq>();
@@ -3235,8 +3326,7 @@ namespace Day10R7
             {
                 BuildingView v = kv.Value;
                 if (v == null || !v.seqCollapse || v.collapseDone || v.seq == null) continue;
-                double el = viewTime - v.collapseStart;
-                if (el < 0) el = 0;
+                double el = v.seqFrame >= 0 && v.seqFrame < v.seq.frames.Length ? v.seq.frames[v.seqFrame].t : 0.0;
                 double cur;
                 if (!seqMinElapsed.TryGetValue(v.seq, out cur) || el < cur) seqMinElapsed[v.seq] = el;
             }
@@ -3426,6 +3516,29 @@ namespace Day10R7
             cam.backgroundColor = Color.Lerp(skyAmber, skyEmber, k);
         }
 
+        public List<Dictionary<string, object>> CameraVisibilityReport(float[] seconds, bool[] inCamDestroyed)
+        {
+            var list = new List<Dictionary<string, object>>();
+            foreach (var kv in buildingViews)
+            {
+                BuildingView v = kv.Value;
+                if (v == null || v.b == null) continue;
+                int i = kv.Key;
+                list.Add(new Dictionary<string, object>
+                {
+                    ["index"] = i, ["uid"] = v.b.uid, ["rid"] = v.rid ?? "", ["dir"] = v.dir ?? "",
+                    ["styleId"] = v.b.styleId ?? "", ["baseId"] = v.b.baseId ?? "", ["kind"] = v.b.kind.ToString(),
+                    ["rot"] = v.b.rot, ["isTrue"] = v.b.isTrue,
+                    ["seqKey"] = v.seq != null ? v.seq.key : "", ["seqVariant"] = v.seqVariant ?? "",
+                    ["destroyed"] = v.destroyed, ["destroyedAt"] = v.destroyed && v.collapseStart >= 0 ? Math.Round(v.collapseStart, 3) : -1.0,
+                    ["visibleSeconds"] = seconds != null && i >= 0 && i < seconds.Length ? Math.Round(seconds[i], 3) : 0.0,
+                    ["inCameraDestroyed"] = inCamDestroyed != null && i >= 0 && i < inCamDestroyed.Length && inCamDestroyed[i],
+                });
+            }
+            list.Sort((a, b) => ((int)a["index"]).CompareTo((int)b["index"]));
+            return list;
+        }
+
         // Inspection entry hooks: reuse the real views, loaders and sequence player.
         void InspectResetView(BuildingView v)
         {
@@ -3462,6 +3575,7 @@ namespace Day10R7
 
         public void InspectResetAll()
         {
+            ClearPendingSpawns();
             foreach (var kv in buildingViews) InspectResetView(kv.Value);
         }
 
@@ -3735,6 +3849,7 @@ namespace Day10R7
 
         public void CleanupForEnding()
         {
+            ClearPendingSpawns();
             for (int i = 0; i < allRes.Count; i++) if (allRes[i].go != null) allRes[i].go.SetActive(false);
             for (int i = 0; i < fxList.Count; i++)
             {
@@ -3779,6 +3894,7 @@ namespace Day10R7
 
         void OnDestroy()
         {
+            ClearPendingSpawns();
             if (art != null) art.Dispose();
             if (buildingArt != null) buildingArt.Dispose();
             if (collapseSeq != null) collapseSeq.Dispose();

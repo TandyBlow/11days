@@ -116,7 +116,17 @@ public class R1212Tests
         try
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
-            Assert.AreEqual(9, lib.SequenceCount);
+            Assert.AreEqual(20, lib.SequenceCount);
+            foreach (string rid in new[] { "bakery", "garden_cabin", "stall", "apartment", "stone_house", "stilt_house", "row_house",
+                "r56_fish_shop_v0", "r56_cafe_v0", "r56_flower_shop_v0", "coastal_restaurant" })
+            {
+                var ns = lib.Find(rid, "SE");
+                Assert.IsNotNull(ns, "r1214 sequence " + rid);
+                Assert.AreEqual(33, ns.frames.Length, rid);
+                Assert.AreEqual(2.9, ns.duration, 1e-6, rid);
+            }
+            Assert.IsNull(lib.Find("r56_cafe_v1", "SE"));
+            Assert.IsNull(lib.Find("r56_flower_shop_v2", "SE"));
             var pairs = new[]
             {
                 new[] { "r60_clock_shop", "SE" }, new[] { "r60_clock_shop", "SW" }, new[] { "pottery_shop", "SE" },

@@ -194,7 +194,7 @@ public class R7Day10PlayTests
         try
         {
             Assert.IsTrue(art03.ManifestLoaded, art03.Note);
-            Assert.AreEqual(9, art03.SequenceCount);
+            Assert.AreEqual(20, art03.SequenceCount);
             var seq = art03.Find("r60_clock_shop", "SE");
             Assert.IsNotNull(seq);
             Assert.AreEqual(33, seq.frames.Length);

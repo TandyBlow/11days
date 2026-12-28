@@ -481,7 +481,10 @@ public class R7Day10EditTests
         try
         {
             Assert.IsTrue(lib.ManifestLoaded, lib.Note);
-            Assert.AreEqual(9, lib.SequenceCount);
+            Assert.AreEqual(20, lib.SequenceCount);
+            Assert.IsNotNull(lib.Find("bakery", "SE"));
+            Assert.IsNotNull(lib.Find("r56_cafe_v0", "SE"));
+            Assert.IsNull(lib.Find("r56_cafe_v1", "SE"));
             foreach (string rid in new[] { "r60_clock_shop", "r60_tailor" })
             {
                 foreach (string dir in new[] { "SE", "SW" })

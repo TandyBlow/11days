@@ -31,6 +31,16 @@ namespace MobileUIR5
             return "d10_destroy_" + rid + "_" + state + "_" + dir + "_000.png";
         }
 
+        bool R1213ResourceOk(string res, string rid, string state, string dir)
+        {
+            res = (res ?? "").Replace('\\', '/');
+            if (res.EndsWith(R1213ExpectedFile(rid, state, dir))) return true;
+            if (state != "ruin" && state != "ruin_smolder") return false;
+            var seq = r8w != null && r8w.collapseSeq != null ? r8w.collapseSeq.Find(rid, dir) : null;
+            if (seq == null) return false;
+            return res.EndsWith(seq.frames[seq.LastIndex].path.Replace('\\', '/'));
+        }
+
         bool r1213ShotHouses;
         string r1213ShotDir;
 
@@ -191,13 +201,13 @@ namespace MobileUIR5
                         R8TickAt(r8ViewTime);
                         info = r8w.InspectInfo(bi, r8ViewTime);
                         if (applied && info != null && (info["state"] as string) == st && !(bool)info["fallback"]
-                            && !string.IsNullOrEmpty(info["resource"] as string) && ((string)info["resource"]).Replace('\\', '/').EndsWith(R1213ExpectedFile(rid, st, dir)))
+                            && !string.IsNullOrEmpty(info["resource"] as string) && R1213ResourceOk(info["resource"] as string, rid, st, dir))
                             break;
                         yield return null;
                     }
                     string res = info != null ? (info["resource"] as string ?? "") : "";
                     bool ok = applied && info != null && (info["state"] as string) == st
-                        && !(bool)info["fallback"] && res.Replace('\\', '/').EndsWith(R1213ExpectedFile(rid, st, dir))
+                        && !(bool)info["fallback"] && R1213ResourceOk(res, rid, st, dir)
                         && (info["dir"] as string) == dir && (info["rid"] as string) == rid
                         && r8w.MissingDamageCount == missA && r8w.MissingRuinCount == missRA && r8w.FallbackRuinCount == fbA;
                     if (!ok) fails.Add(req + " " + rid + "#" + dir + "#" + st + " state=" + (info != null ? info["state"] : "null")
@@ -462,7 +472,7 @@ namespace MobileUIR5
                         info = r8w.InspectInfo(bi, r8ViewTime);
                         string res = info != null ? (info["resource"] as string ?? "") : "";
                         if (info != null && (info["state"] as string) == st && !(bool)info["fallback"]
-                            && res.Replace('\\', '/').EndsWith(R1213ExpectedFile(rid, st, dir))) break;
+                            && R1213ResourceOk(res, rid, st, dir)) break;
                         yield return null;
                     }
                     R8ApplyCamera(center, 2.6f);
@@ -571,6 +581,7 @@ namespace MobileUIR5
         {
             yield return R1212Begin();
             if (r8c == null || r8w == null) yield break;
+            r8w.collapseSeq.suppressSyncLoad = false;
             var fails = new List<string>();
             var report = new Dictionary<string, object>
             {
