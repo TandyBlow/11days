@@ -29,8 +29,25 @@ from r1201lib import common as C  # noqa: E402
 from r120lib import baseline  # noqa: E402
 from econlab.engine import Sim  # noqa: E402
 from r1221lib import overrides  # noqa: E402
+import econlab.maps as MP  # noqa: E402
 
 _MAP = baseline.load_map()
+_ORIG_MAKE_MAP = MP.make_map
+_MP_PATCHED = False
+
+
+def patch_maps():
+    """Unity exports map kind unity_sample_scene; map it to the formal R55 layout."""
+    global _MP_PATCHED
+    if _MP_PATCHED:
+        return
+
+    def _make_map(kind, seed):
+        if kind == "unity_sample_scene":
+            return _MAP
+        return _ORIG_MAKE_MAP(kind, seed)
+    MP.make_map = _make_map
+    _MP_PATCHED = True
 
 
 def sha256(path):
@@ -98,7 +115,8 @@ def new_sim():
 
 def state_to_sim(state):
     """Build a Sim from a Unity ER3Engine export state (econlab-state-2)."""
-    sim_data, pol, ctx = overrides.build_context({})
+    patch_maps()
+    sim_data = C.config_spec("B1")[2]
     sim = Sim.from_state(state, sim_data)
     if getattr(sim, "summary_data", None) is None:
         sim._finalize_game()

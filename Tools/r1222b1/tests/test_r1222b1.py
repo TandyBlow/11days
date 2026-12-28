@@ -15,7 +15,7 @@ import analyze as AN  # noqa: E402
 import replay as RP  # noqa: E402
 import snapshot as S  # noqa: E402
 
-PROBE = os.path.join(L.RAW, "probe_02", "out")
+PROBE = os.path.join(L.RAW, "probe_03", "out")
 
 
 def _probe_snap(tag):
@@ -68,7 +68,7 @@ class SchemaTests(unittest.TestCase):
 class PythonSnapshotTests(unittest.TestCase):
     def test_python_snapshot_matches_unity_day01_start(self):
         if not os.path.exists(os.path.join(PROBE, "r1222b1", "snapshot_day01_start.json")):
-            self.skipTest("probe_02 not available")
+            self.skipTest("probe_03 not available")
         u = _probe_snap("day01_start")
         sim = L.new_sim()
         while sim.t < u["t"] and sim.day == u["day"]:
