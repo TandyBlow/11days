@@ -15,7 +15,7 @@ SAMPLES = ["B_plan_01", "B_plan_02", "C_plan_01", "C_plan_02", "parity_full9"]
 
 
 def probe_start_compare():
-    p = os.path.join(L.RAW, "probe_05", "out", "r1222b1", "snapshot_day01_start.json")
+    p = os.path.join(L.RAW, "probe_06", "out", "r1222b1", "snapshot_day01_start.json")
     if not os.path.exists(p):
         return None
     u = L.load_json(p)
@@ -30,9 +30,9 @@ def main():
     lines = ["# Python vs Unity 字段对比数据（自动生成）", ""]
     pc = probe_start_compare()
     if pc:
-        lines.append("- probe_05 day01_start (day=%s t=%s): checked=%d diffs=%d skipped=%s" % (
-            L.load_json(os.path.join(L.RAW, "probe_05", "out", "r1222b1", "snapshot_day01_start.json"))["day"],
-            L.load_json(os.path.join(L.RAW, "probe_05", "out", "r1222b1", "snapshot_day01_start.json"))["t"],
+        lines.append("- probe_06 day01_start (day=%s t=%s): checked=%d diffs=%d skipped=%s" % (
+            L.load_json(os.path.join(L.RAW, "probe_06", "out", "r1222b1", "snapshot_day01_start.json"))["day"],
+            L.load_json(os.path.join(L.RAW, "probe_06", "out", "r1222b1", "snapshot_day01_start.json"))["t"],
             pc["checked"], pc["diff_count"], pc.get("skipped")))
     lines.append("")
     for n in SAMPLES:

@@ -1,0 +1,497 @@
+Mono path[0] = 'D:/others/TapTapGameJam/11days_r1222b1/Builds/Windows_Unity6/第十一日_Data/Managed'
+Mono config path = 'D:/others/TapTapGameJam/11days_r1222b1/Builds/Windows_Unity6/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.3.31f1 (52445af23368)
+[Subsystems] Discovering subsystems at path D:/others/TapTapGameJam/11days_r1222b1/Builds/Windows_Unity6/第十一日_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 4060 Laptop GPU (ID=0x28e0)
+    Vendor:   NVIDIA
+    VRAM:     7956 MB
+    Driver:   32.0.15.9174
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.097 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+<RI> Input initialized.
+UnloadTime: 21.996600 ms
+[R59] injected buildings=81 total=99 fountain=r55_fountain_8x8 stallNoPad=True | r57Enabled=True scheme=C end=round decor=True sidewalk=True shader=R54/Road baseMats=0 ovMats=0 baseSp=True ovSp=True lastRefreshMs=0.00 lastTiles=0
+[R61] injected decorations=32 total=131
+[BuildAutoPlay] 存档隔离：D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R1222B1] init run=probe_04 dir=D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\out\r1222b1 build=5f783035efe4faa9e51690ce13e08980343133ab88edf1e0937c7b8511e98332 git=ab1cfafc672dbd0e34e6148833abefb264e44ac8
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 7.741200 ms
+Unloading 1775 unused Assets to reduce memory usage. Loaded Objects now: 1895.
+Total: 32.179400 ms (FindLiveObjects: 0.130000 ms CreateObjectMapping: 0.057900 ms MarkObjects: 1.957900 ms  DeleteObjects: 30.033300 ms)
+
+[R5Scenario] PASS f9 menu controller (first)
+[R5Full9] shot full9_00_menu.png exists=True
+[R5Scenario] PASS f9 fresh save has no completion flag
+[R5Scenario] PASS f9 menu new-game button
+[WaterlineInput] 00:34:56.230 u=8.417 click #1 NewGameButton
+[WaterlineEnter] 00:34:56.298 t=0.000 begin kind=NewGame short=False silent=False camY=0.00 ortho=5.40
+[WaterlineLifecycle] 00:34:56.298 u=8.417 begin-enter kind=NewGame source=NewGameButton
+[R5Touch] click menu-newgame -> NewGameButton handler=NewGameButton
+[R5Scenario] PASS f9 menu new-game click
+[WaterlineEnter] 00:34:56.320 t=0.104 load-start progress=0.00
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+[WaterlineLifecycle] 00:35:00.620 u=12.819 commit newgame ngplus=False prologue=True
+[WaterlineEnter] 00:35:00.620 t=4.402 commit kind=NewGame t=4.402 loadProgress=0.90
+UnloadTime: 7.068500 ms
+Unloading 10 unused Assets to reduce memory usage. Loaded Objects now: 1617.
+Total: 1.675100 ms (FindLiveObjects: 0.050700 ms CreateObjectMapping: 0.017700 ms MarkObjects: 1.587700 ms  DeleteObjects: 0.018800 ms)
+
+[R5Scenario] PASS f9 menu to prologue
+[R5Full9] PASS f9 menu to prologue | scene=Prologue
+[R5Full9] shot full9_01_prologue_hand.png exists=True
+[R5Scenario] PASS f9 prologue hand interaction
+[R5Full9] PASS f9 prologue hand interaction | cg=3 line=view
+[R5Full9] shot full9_02_prologue_cloud.png exists=True
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.655800 ms
+所有建筑解锁状态已重置。
+<color=cyan>建筑已解锁: harbor_hut</color>
+<color=cyan>建筑已解锁: garden_cabin</color>
+<color=cyan>建筑已解锁: stall</color>
+<color=cyan>建筑已解锁: bakery</color>
+<color=cyan>建筑已解锁: farm</color>
+<color=cyan>建筑已解锁: big_tree</color>
+<color=cyan>建筑已解锁: road</color>
+<color=cyan>建筑已解锁: r61_hydrangea_bush</color>
+<color=cyan>建筑已解锁: r61_sunflower_bed</color>
+<color=cyan>建筑已解锁: r61_pot_plants</color>
+<color=cyan>建筑已解锁: r61_fence_white</color>
+<color=cyan>建筑已解锁: r61_red_mailbox</color>
+<color=cyan>建筑已解锁: r61_wood_signpost</color>
+<color=cyan>建筑已解锁: r61_clothesline</color>
+[R3] new game pFalse funds=800 stock=120 fountain=27,52
+相机平移范围已按岛屿边界适配：(-4.81, -5.68) ~ (12.55, 6.90)
+[TownHud] hierarchy:
+  DayGrade [0x0 @(0, 0)] img=1 txt=0
+  Panel(off) [1920x1172 @(0, 0)] img=5 txt=3
+  BuildMenuPanel [896x285 @(2000, 0)] img=12 txt=5
+  Kira(off) [100x100 @(0, 0)] img=28 txt=1
+  KiraSpeechBubble(off) [440x180 @(390, 560)] img=2 txt=1
+  Button [150x150 @(-115, 118)] img=1 txt=1
+  DemolishButton(off) [112x112 @(-96, 262)] img=1 txt=1
+  R3Summary [470x186 @(-22, -132)] img=1 txt=1
+  R3Notice(off) [880x54 @(0, -220)] img=1 txt=1
+  R3Detail(off) [620x500 @(22, 22)] img=2 txt=3
+  PopulationChip [190x76 @(735, -22)] img=2 txt=2
+  ObjectiveCard [660x64 @(0, -132)] img=2 txt=2
+  SupplyStrip [620x40 @(40, 112)] img=1 txt=1
+  FocusChip [170x40 @(400, 112)] img=1 txt=1
+  PauseButton [94x94 @(-36, -22)] img=1 txt=1
+  R5Root [0x0 @(0, 0)] img=476 txt=227
+[R5Scenario] PASS f9 prologue to game
+[R5Full9] PASS f9 prologue to game | scene=SampleScene
+Unloading 391 unused Assets to reduce memory usage. Loaded Objects now: 22946.
+Total: 3.564500 ms (FindLiveObjects: 1.030400 ms CreateObjectMapping: 0.161400 ms MarkObjects: 2.172600 ms  DeleteObjects: 0.199800 ms)
+
+[R5Scenario] PASS f9 r3 engine started
+[R5Full9] PASS f9 r3 engine started | day=1 funds=800 b=1
+[PrologueHandoff] step=0 obj=点右下角的建造按钮，打开建造菜单
+[PrologueHandoff] tutorial-start skipped=False tailSkip=False t=6.75
+[R5Scenario] PASS f9 tutorial started
+[R5Full9] PASS f9 tutorial started | stage=Tutorial t=6.75 reveal=0.00 title=0.00 step=0 tailSkip=False storySkip=False obj=点右下角的建造按钮，打开建造菜单 glowBuild=True glowTab=False glowCard=False roads=0 kira=board board=True retract=False dock=0.00/False line='先点右下角的建造按钮|打开菜单，选「道路」' dialogue=False next=False typing=False hud=False oldKira=False objCard=False gameState=Normal money=800
+[R5Scenario] PASS f9 tutorial r5 active
+[R5Full9] PASS f9 tutorial r5 active | active=True hud=True
+[R5Scenario] PASS f9 tutorial legacy roots hidden
+[R5Full9] PASS f9 tutorial legacy roots hidden | visible=0 names=
+[R5Scenario] PASS f9 tutorial r5 kira hidden
+[R5Full9] PASS f9 tutorial r5 kira hidden | visible=False
+[R5Full9] shot full9_03_tutorial.png exists=True
+[R5Scenario] PASS f9 tutorial step0
+[R5Full9] PASS f9 tutorial step0 | step=0
+[R5Scenario] PASS f9 tutorial build button
+[R5Touch] click tutorial-build -> BuildButton handler=BuildButton
+[PrologueHandoff] step=1 obj=点一下「道路」卡片
+[R5Scenario] PASS f9 tutorial step1 menu
+[R5Full9] PASS f9 tutorial step1 menu | step=1 open=True cat=5
+[R5Full9] shot full9_03b_tutorial_catalog.png exists=True
+[R5Scenario] PASS f9 tutorial road card found
+[R5Full9] PASS f9 tutorial road card found | idx=0
+进入建造模式
+[R5Touch] click tutorial-road-card -> Card_road handler=Card_road
+[PrologueHandoff] step=2 obj=先从喷泉广场旁边铺一段路吧！沿着亮起来的地方开始铺路
+[R5Scenario] PASS f9 tutorial step2 road
+[R5Full9] PASS f9 tutorial step2 road | step=2 state=Building mode=Road
+[R5Scenario] PASS f9 tutorial road cell
+[R5Full9] PASS f9 tutorial road cell | 25,44
+[R5Road] tap start=25,44 end=25,44 path=1 valid=True dragging=False reason=
+[R5Scenario] PASS f9 tutorial road start
+[R5Full9] PASS f9 tutorial road start | path=1
+[R5Scenario] PASS f9 tutorial confirm visible
+[R5Full9] PASS f9 tutorial confirm visible | got=True vis=True
+[PrologueHandoff] step=3 obj=已接入喷泉路网！继续铺路或点下方取消结束
+在 (25,44) 放置了建筑 road。
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Road] confirm placed=1 cleared
+[R5Touch] click tutorial-confirm -> Confirm handler=Confirm
+[R5Scenario] PASS f9 tutorial road in r3
+[R5Full9] PASS f9 tutorial road in r3 | step=3
+[R5Full9] shot full9_03c_tutorial_road.png exists=True
+[R5Scenario] PASS f9 tutorial cancel visible
+[R5Full9] PASS f9 tutorial cancel visible | got=True vis=True
+退出建造模式
+[R5Touch] click tutorial-cancel -> Cancel handler=Cancel
+[PrologueHandoff] step=4 obj=已接入喷泉路网！继续铺路或点下方取消结束
+[R5Scenario] PASS f9 tutorial step4
+[R5Full9] PASS f9 tutorial step4 | step=4 state=Normal cat=False
+进入建造模式
+在 (27,44) 放置了建筑 stall。
+退出建造模式
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+进入建造模式
+在 (26,40) 放置了建筑 harbor_hut。
+退出建造模式
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Scenario] PASS f9 tutorial res+shop placed
+[R5Full9] PASS f9 tutorial res+shop placed | res=4 shop=3
+[PrologueHandoff] tutorial-finish roads=1 money=0
+[R5Scenario] PASS f9 tutorial finished
+[R5Full9] PASS f9 tutorial finished | step=4 gross=0.97 active=False
+[R5Scenario] PASS f9 tutorial economy running
+[R5Full9] PASS f9 tutorial economy running | gross=0.97
+[R1222B1] snapshot day01_start day=1 t=7 funds=644.94 buildings=4 actions=0
+[R5Full9] road pre-card bad 29,44 px=(1015, 329) inRegion=True overUi=True hit=KiraTownPortrait<R5Kira<HudLayer<SafeRoot<R5Root
+[R5Full9] road after pan 29,44 px=(698, 543) ok=True try=1 target=(0.50, 0.66) n=6 hit= cam=(4.61, -1.38, -10.00)
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab5 -> Tab_road handler=Tab_road
+进入建造模式
+[R5Touch] click card-road -> Card_road handler=Card_road
+[R5Road] drag start=29,44 end=30,44 path=1 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=31,44 path=2 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=31,44 path=2 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=32,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=32,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=33,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=33,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=34,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=34,44 path=3 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=35,44 path=4 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=35,44 path=4 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=36,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=36,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=37,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=37,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=38,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=38,44 path=5 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=39,44 path=6 valid=True dragging=True reason=
+[R5Road] drag start=29,44 end=39,44 path=6 valid=True dragging=True reason=
+[R5Road] up start=29,44 end=39,44 path=6 valid=True dragging=False reason=
+在 (29,44) 放置了建筑 road。
+在 (31,44) 放置了建筑 road。
+在 (33,44) 放置了建筑 road。
+在 (35,44) 放置了建筑 road。
+在 (37,44) 放置了建筑 road。
+在 (39,44) 放置了建筑 road。
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Road] confirm placed=6 cleared
+[R5Touch] click confirm-road -> Confirm handler=Confirm
+[R5Full9] placed road x6 from 29,44 t=8 day=1 price=30 funds=616
+退出建造模式
+[R5Touch] click catalog-close -> Close handler=Close
+[R5Scenario] PASS b1probe road span x29..40 y=44
+[R5Full9] PASS b1probe road span x29..40 y=44 | done=True failed=False panTries=1 guard=2
+[R1222B1] snapshot day01_after_road day=1 t=9 funds=616.88 buildings=10 actions=13
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab1 -> Tab_commerce handler=Tab_commerce
+进入建造模式
+[R5Touch] click card-stall -> Card_stall handler=Card_stall
+在 (19,55) 放置了建筑 stall。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-stall -> Confirm handler=Confirm
+[R5Full9] placed stall@19,55 t=11 day=1 funds=550
+[R1222B1] probe placed=True failed=False stall rot=0 at 19,55 fp=2x2
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-stall -> Card_stall handler=Card_stall
+在 (30,42) 放置了建筑 stall。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-stall -> Confirm handler=Confirm
+[R5Full9] placed stall@30,42 t=12 day=1 funds=482
+[R1222B1] probe placed=True failed=False stall rot=1 at 30,42 fp=2x2
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab0 -> Tab_residence handler=Tab_residence
+进入建造模式
+[R5Touch] click card-harbor_hut -> Card_harbor_hut handler=Card_harbor_hut
+在 (17,51) 放置了建筑 harbor_hut。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-harbor_hut -> Confirm handler=Confirm
+[R5Full9] placed harbor_hut@17,51 t=14 day=1 funds=401
+[R1222B1] probe placed=True failed=False harbor_hut rot=0 at 17,51 fp=4x4
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-garden_cabin -> Card_garden_cabin handler=Card_garden_cabin
+在 (28,34) 放置了建筑 garden_cabin。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-garden_cabin -> Confirm handler=Confirm
+[R5Full9] placed garden_cabin@28,34 t=15 day=1 funds=230
+[R1222B1] probe placed=True failed=False garden_cabin rot=0 at 28,34 fp=6x6
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-garden_cabin -> Card_garden_cabin handler=Card_garden_cabin
+在 (19,42) 放置了建筑 garden_cabin。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-garden_cabin -> Confirm handler=Confirm
+[R5Full9] placed garden_cabin@19,42 t=16 day=1 funds=59
+[R1222B1] probe placed=True failed=False garden_cabin rot=1 at 19,42 fp=6x6
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab4 -> Tab_scenery handler=Tab_scenery
+进入建造模式
+[R5Touch] click card-big_tree -> Card_big_tree handler=Card_big_tree
+在 (30,40) 放置了建筑 big_tree。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-big_tree -> Confirm handler=Confirm
+[R5Full9] placed big_tree@30,40 t=18 day=1 funds=33
+[R1222B1] probe placed=True failed=False big_tree rot=0 at 30,40 fp=2x2
+[R5Touch] click action-move -> MoveButton handler=MoveButton
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-move -> Confirm handler=Confirm
+进入拆除模式：第一次点击选中，再点同一栋确认拆除。
+[R5Touch] click action-demolish -> DemolishButton handler=DemolishButton
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+拆除了 大树，返还 19.6。
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click demolish-confirm -> Confirm handler=Confirm
+退出拆除模式
+<color=cyan>建筑已解锁: stone_house</color>
+<color=cyan>建筑已解锁: grocery</color>
+<color=cyan>建筑已解锁: orchard</color>
+<color=cyan>建筑已解锁: well</color>
+<color=cyan>建筑已解锁: flowerbed</color>
+<color=cyan>建筑已解锁: bench</color>
+<color=cyan>建筑已解锁: r61_rose_arch</color>
+<color=cyan>建筑已解锁: r61_lavender_field</color>
+<color=cyan>建筑已解锁: r61_lemon_pot</color>
+<color=cyan>建筑已解锁: r61_notice_board</color>
+<color=cyan>建筑已解锁: r61_bike_rack</color>
+<color=cyan>建筑已解锁: r61_stone_wall</color>
+<color=cyan>建筑已解锁: r61_picnic_mat</color>
+<color=cyan>建筑已解锁: r61_garden_rocker</color>
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-bench -> Card_bench handler=Card_bench
+在 (30,41) 放置了建筑 bench。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-bench -> Confirm handler=Confirm
+[R5Full9] placed bench@30,41 t=121 day=2 funds=287
+[R1222B1] probe placed=True failed=False bench rot=0 at 30,41 fp=2x1
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-bench -> Card_bench handler=Card_bench
+在 (32,42) 放置了建筑 bench。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-bench -> Confirm handler=Confirm
+[R5Full9] placed bench@32,42 t=122 day=2 funds=235
+[R1222B1] probe placed=True failed=False bench rot=1 at 32,42 fp=1x2
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-flowerbed -> Card_flowerbed handler=Card_flowerbed
+在 (33,42) 放置了建筑 flowerbed。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-flowerbed -> Confirm handler=Confirm
+[R5Full9] placed flowerbed@33,42 t=123 day=2 funds=190
+[R1222B1] probe placed=True failed=False flowerbed rot=0 at 33,42 fp=2x2
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-flowerbed -> Card_flowerbed handler=Card_flowerbed
+在 (21,48) 放置了建筑 flowerbed。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-flowerbed -> Confirm handler=Confirm
+[R5Full9] placed flowerbed@21,48 t=124 day=2 funds=144
+[R1222B1] probe placed=True failed=False flowerbed rot=1 at 21,48 fp=2x2
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab3 -> Tab_public handler=Tab_public
+进入建造模式
+[R5Touch] click card-well -> Card_well handler=Card_well
+在 (32,40) 放置了建筑 well。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-well -> Confirm handler=Confirm
+[R5Full9] placed well@32,40 t=125 day=2 funds=23
+[R1222B1] probe placed=True failed=False well rot=0 at 32,40 fp=2x2
+[R1222B1] probe skip funds well
+[R1222B1] probe skip funds farm
+[R1222B1] probe skip funds farm
+[R1222B1] probe skip funds orchard
+[R1222B1] probe skip funds orchard
+[R1222B1] probe skip funds stone_house
+[R1222B1] probe skip funds stone_house
+<color=cyan>建筑已解锁: stilt_house</color>
+<color=cyan>建筑已解锁: fish_shop</color>
+<color=cyan>建筑已解锁: fishery</color>
+<color=cyan>建筑已解锁: clinic</color>
+<color=cyan>建筑已解锁: lamp</color>
+<color=cyan>建筑已解锁: r61_drinking_fountain</color>
+<color=cyan>建筑已解锁: r61_street_lamp</color>
+<color=cyan>建筑已解锁: r61_cafe_table</color>
+<color=cyan>建筑已解锁: r61_wooden_swing</color>
+<color=cyan>建筑已解锁: r61_seesaw</color>
+<color=cyan>建筑已解锁: r61_outdoor_easel</color>
+<color=cyan>建筑已解锁: r61_birdbath</color>
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click intro -> Backdrop handler=Backdrop
+[R5Touch] click build -> BuildButton handler=BuildButton
+[R5Touch] click tab4 -> Tab_scenery handler=Tab_scenery
+进入建造模式
+[R5Touch] click card-lamp -> Card_lamp handler=Card_lamp
+在 (25,46) 放置了建筑 lamp。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-lamp -> Confirm handler=Confirm
+[R5Full9] placed lamp@25,46 t=241 day=3 funds=319
+[R1222B1] probe placed=True failed=False lamp rot=0 at 25,46 fp=1x1
+[R5Touch] click build -> BuildButton handler=BuildButton
+进入建造模式
+[R5Touch] click card-lamp -> Card_lamp handler=Card_lamp
+在 (21,50) 放置了建筑 lamp。
+退出建造模式
+Coroutine couldn't be started because the the game object 'Kira' is inactive!
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[R5Touch] click confirm-lamp -> Confirm handler=Confirm
+[R5Full9] placed lamp@21,50 t=242 day=3 funds=253
+[R1222B1] probe placed=True failed=False lamp rot=1 at 21,50 fp=1x1
+[R1222B1] snapshot final day=3 t=242 funds=253.28 buildings=22 actions=100
+[R1222B1] probe done day=3 buildings=22 ops=65 pass=27 fail=0
+游戏已保存至: D:\others\TapTapGameJam\11days_r1222b1\_r1222b1\probe_04\save\savegame.json
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+GarbageCollector disposing of ComputeBuffer. Please use ComputeBuffer.Release() or .Dispose() to manually release the buffer.

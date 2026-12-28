@@ -1,0 +1,6 @@
+{
+ "scenario": "r1222b1_probe",
+ "game_dll_sha256": "cc32ed933747bed9cf47043d97145613d2d133a8a493cb06854610b59d59d026",
+ "git_head": "e463cd14eb905bdb87bdf976cae0d07e1eeb67f9",
+ "note": "build6 final, pre-card pan targets footprint center"
+}

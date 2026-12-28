@@ -75,8 +75,8 @@ def main():
 
     bdir = os.path.join(d, "builds")
     for src, name in ((os.path.join(L.DOCS, "build", "build_info.json"), "build_info.json"),
-                      (os.path.join(L.DOCS, "build", "provenance5.json"), "provenance.json"),
-                      (os.path.join(L.DOCS, "build", "build5.log"), "build.log")):
+                      (os.path.join(L.DOCS, "build", "provenance6.json"), "provenance.json"),
+                      (os.path.join(L.DOCS, "build", "build6.log"), "build.log")):
         copy_file(src, os.path.join(bdir, name))
     copy_file(os.path.join(os.path.dirname(L.EXE), "第十一日_Data", "Managed", "Game.dll"), os.path.join(bdir, "Game.dll"))
 
@@ -110,8 +110,8 @@ def main():
     if os.path.exists(vsum):
         copy_file(vsum, os.path.join(d, "raw", "verify_summary.json"))
 
-    p5 = os.path.join(L.RAW, "probe_05")
-    rd = os.path.join(d, "raw", "probe_05")
+    p5 = os.path.join(L.RAW, "probe_06")
+    rd = os.path.join(d, "raw", "probe_06")
     for fn in ("r1222b1_probe_report.json",):
         p = os.path.join(p5, "out", fn)
         if os.path.exists(p):
@@ -127,7 +127,7 @@ def main():
     bf = os.path.join(L.DOCS, "raw_before")
     if os.path.isdir(bf):
         copy_tree_filtered(bf, os.path.join(hist, "before_driver"))
-    for name in ("probe_01", "probe_02", "probe_03", "probe_04"):
+    for name in ("probe_01", "probe_02", "probe_03", "probe_04", "probe_05"):
         pd = os.path.join(L.RAW, name, "out")
         for fn in ("player.log", "result_r1222b1_probe.json", "_run.json"):
             p = os.path.join(pd, fn)

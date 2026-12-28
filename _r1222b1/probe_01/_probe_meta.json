@@ -1,0 +1,6 @@
+{
+ "scenario": "r1222b1_probe",
+ "game_dll_sha256": "f0b1a40ed494112f530af35135d1d0360d86e31e61a7958ff681ec2cf5f0e680",
+ "git_head": "65923b5ebc226823f40671f87d30c981bc2b4c7f",
+ "note": "build1, old probe order and single-cell pan predicate"
+}

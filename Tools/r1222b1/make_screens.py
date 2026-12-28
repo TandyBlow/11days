@@ -36,12 +36,12 @@ def main():
             dst = os.path.join(out, "%s_%s.webp" % (n, fn[len("full9_"):-4]))
             to_webp(src, dst)
             made.append(dst)
-    pdir = os.path.join(L.RAW, "probe_05", "out")
+    pdir = os.path.join(L.RAW, "probe_06", "out")
     for fn in PROBE_SHOTS:
         src = os.path.join(pdir, fn)
         if not os.path.exists(src):
             continue
-        dst = os.path.join(out, "probe_05_%s.webp" % fn[len("full9_"):-4])
+        dst = os.path.join(out, "probe_06_%s.webp" % fn[len("full9_"):-4])
         to_webp(src, dst)
         made.append(dst)
     print("screens:", len(made), "total_bytes:", sum(os.path.getsize(p) for p in made))

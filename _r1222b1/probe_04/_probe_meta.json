@@ -1,0 +1,6 @@
+{
+ "scenario": "r1222b1_probe",
+ "game_dll_sha256": "5f783035efe4faa9e51690ce13e08980343133ab88edf1e0937c7b8511e98332",
+ "git_head": "ab1cfafc672dbd0e34e6148833abefb264e44ac8",
+ "note": "build4, road step actT split + post-up path check"
+}

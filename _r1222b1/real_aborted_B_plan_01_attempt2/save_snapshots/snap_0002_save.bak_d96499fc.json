@@ -1,0 +1,63 @@
+{
+    "version": 4,
+    "day": 1,
+    "money": 726,
+    "goods": 120,
+    "population": 0,
+    "placedBuildings": [
+        {
+            "buildingName": "fountain",
+            "gridX": 27,
+            "gridY": 52,
+            "currentState": 3,
+            "timer": 0.0,
+            "stockCounter": 0,
+            "cropType": 1,
+            "constructionStage": -1,
+            "rotation": 0
+        },
+        {
+            "buildingName": "road",
+            "gridX": 25,
+            "gridY": 44,
+            "currentState": 3,
+            "timer": 0.0,
+            "stockCounter": 0,
+            "cropType": 1,
+            "constructionStage": -1,
+            "rotation": 0
+        },
+        {
+            "buildingName": "stall",
+            "gridX": 27,
+            "gridY": 44,
+            "currentState": 3,
+            "timer": 0.0,
+            "stockCounter": 0,
+            "cropType": 1,
+            "constructionStage": 0,
+            "rotation": 0
+        }
+    ],
+    "unlockedBuildingNames": [
+        "harbor_hut",
+        "garden_cabin",
+        "stall",
+        "bakery",
+        "farm",
+        "big_tree",
+        "road",
+        "r61_hydrangea_bush",
+        "r61_sunflower_bed",
+        "r61_pot_plants",
+        "r61_fence_white",
+        "r61_red_mailbox",
+        "r61_wood_signpost",
+        "r61_clothesline"
+    ],
+    "isNewGamePlus": false,
+    "suggestionCount": 0,
+    "misleadingSuggestionCount": 0,
+    "misleadingSuggestionTexts": [],
+    "economyR3State": "{\"r3_version\":1,\"config_version\":\"r2_rec\",\"config_schema\":\"economy-r3-config-1\",\"map_kind\":\"unity_sample_scene\",\"map_hash\":\"0ea767c63fd0\",\"engine\":{\"schema\":\"econlab-state-2\",\"map\":{\"kind\":\"unity_sample_scene\",\"seed\":0,\"terrain_hash\":\"0ea767c63fd0\"},\"playthrough\":1,\"free_mode\":false,\"t\":0,\"day\":1,\"funds\":726,\"stock\":120,\"next_uid\":4,\"cap\":400,\"buildings\":[{\"uid\":1,\"bid\":\"fountain\",\"x\":27,\"y\":52,\"rot\":0,\"state\":1,\"finish_at\":0,\"paid\":0,\"down_until\":-1,\"crop\":null,\"next_yield\":null,\"stocked_out\":false,\"restock_at\":-1,\"shortage_t\":0,\"shortage_active\":false,\"moved_at\":-1,\"is_gift\":true,\"is_true\":false,\"income_total\":0,\"day_income\":0},{\"uid\":2,\"bid\":\"road\",\"x\":25,\"y\":44,\"rot\":0,\"state\":1,\"finish_at\":0,\"paid\":5,\"down_until\":-1,\"crop\":null,\"next_yield\":null,\"stocked_out\":false,\"restock_at\":-1,\"shortage_t\":0,\"shortage_active\":false,\"moved_at\":-1,\"is_gift\":false,\"is_true\":false,\"income_total\":0,\"day_income\":0},{\"uid\":3,\"bid\":\"stall\",\"x\":27,\"y\":44,\"rot\":0,\"state\":0,\"finish_at\":1,\"paid\":69,\"down_until\":-1,\"crop\":null,\"next_yield\":null,\"stocked_out\":false,\"restock_at\":-1,\"shortage_t\":0,\"shortage_active\":false,\"moved_at\":-1,\"is_gift\":false,\"is_true\":false,\"income_total\":0,\"day_income\":0}],\"actions\":2,\"failed_actions\":0,\"_acted_at\":0,\"_last_status\":null,\"wait_can_buy\":0,\"wait_broke\":0,\"saving_ticks\":0,\"idle_ticks\":0,\"cooldown_ticks\":0,\"observing_ticks\":0,\"flow\":{\"spend\":74,\"spend_true\":0,\"spend_normal\":74,\"refund\":0,\"income_res\":0,\"income_shop\":0,\"goods_in\":0,\"goods_harbor\":0,\"goods_refund\":0,\"goods_life\":0,\"goods_sold\":0,\"goods_waste\":0,\"life_short\":0,\"demand_unsold\":0},\"day_stats\":{\"gross_res\":0,\"gross_shop\":0,\"spend\":74,\"refund\":0,\"prod\":0,\"harbor_goods\":0,\"bakery_refund\":0,\"life\":0,\"sold\":0,\"waste\":0,\"life_short\":0,\"unsold\":0,\"shortage_seconds\":0,\"shortage_events\":0,\"actions\":2,\"failed_actions\":0,\"wait_can_buy\":0,\"wait_broke\":0,\"saving_ticks\":0,\"idle_ticks\":0,\"cooldown_ticks\":0,\"observing_ticks\":0,\"start_funds\":800,\"start_stock\":120,\"start_pop\":0,\"start_buildings\":0,\"start_area\":0,\"wait_ticks\":0,\"active_ticks\":0,\"prod_by_type\":{},\"sold_by_type\":{},\"income_by_type\":{},\"spend_by_type\":{\"road\":5,\"stall\":69},\"bought_normal\":{\"road\":1,\"stall\":1},\"bought_true\":{}},\"daily\":[],\"built_days\":[\"road\",\"stall\"],\"first_build_day\":{\"road\":1,\"stall\":1},\"true_built_days\":[],\"true_first_day\":{},\"bought_normal\":{\"road\":1,\"stall\":1},\"bought_true\":{},\"true_res_shop_bought\":0,\"normal_res_shop_bought\":1,\"true_spend\":0,\"normal_spend\":74,\"shortage_events\":0,\"max_shortage_streak\":0,\"stockout_events\":0,\"restock_events\":0,\"waste_events\":0,\"triggers\":{\"effect_building_days\":{},\"event_counts\":{}},\"events\":[],\"r12\":{\"moves_today\":0,\"moves_total\":0,\"move_fee_total\":0,\"combo_rebate_total\":0,\"combo_rebated_combos\":[],\"combo_discovered\":[],\"r12_flow\":{\"potential_demand\":0,\"reachable_demand\":0,\"decay_loss\":0,\"fulfilled\":0,\"unmet_capacity\":0,\"unmet_stock\":0,\"unmet_no_route\":0,\"combo_rebate\":0,\"move_fee\":0},\"last_move_fee\":0}},\"day_timer\":119.09192657470703,\"day_duration\":120,\"saved_at_utc\":\"2026-12-28T16:29:05.7407638Z\"}"
+}

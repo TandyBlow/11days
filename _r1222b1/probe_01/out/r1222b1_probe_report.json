@@ -1,0 +1,11 @@
+{
+ "scenario": "r1222b1_probe",
+ "day": 3,
+ "t": 244,
+ "funds": 22.9450000000006,
+ "buildings": 19,
+ "actions": 102,
+ "ui_ops": 68,
+ "checks_pass": 27,
+ "checks_fail": 1
+}

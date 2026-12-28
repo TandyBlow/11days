@@ -1,0 +1,6 @@
+{
+ "scenario": "r1222b1_probe",
+ "game_dll_sha256": "e54b88d80391e3d1c32d26e5faeb2a510075f669b77e61961687715fdd30eb86",
+ "git_head": "a0ddc7ddbcf90555dfbc8dcaaaf191bd9f6d6c6f",
+ "note": "build2, probe order fixed (road first)"
+}

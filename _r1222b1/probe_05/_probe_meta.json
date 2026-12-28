@@ -1,0 +1,6 @@
+{
+ "scenario": "r1222b1_probe",
+ "game_dll_sha256": "76b0cb51f589726f9461e12ecafea1974e03195e6bff9438c1a5b5183116ae36",
+ "git_head": "f8491ba029d402a3ad678cb5480e31423441e0d2",
+ "note": "build5, exact engine tick on effect records"
+}

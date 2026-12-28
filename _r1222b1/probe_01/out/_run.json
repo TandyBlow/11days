@@ -1,0 +1,68 @@
+{
+ "scenario": "r1222b1_probe",
+ "exe": "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+ "exe_sha256": "87d5c08b532f525632680bdf1306a28104094e106528eb793b9e5519167b28ff",
+ "args": [
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+  "-screen-fullscreen",
+  "0",
+  "-screen-width",
+  "1600",
+  "-screen-height",
+  "900",
+  "-r5scenario",
+  "r1222b1_probe",
+  "-r5out",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_01\\out",
+  "-savedir",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_01\\save",
+  "-logFile",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_01\\out\\player.log",
+  "-r61formal",
+  "1",
+  "-r1222runid",
+  "probe_01",
+  "-r1222buildsha",
+  "87d5c08b532f525632680bdf1306a28104094e106528eb793b9e5519167b28ff",
+  "-r1222githead",
+  "65923b5ebc226823f40671f87d30c981bc2b4c7f"
+ ],
+ "rc": 1,
+ "seconds": 316.2,
+ "out": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_01\\out",
+ "save": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_01\\save",
+ "frames": null,
+ "framelog": null,
+ "result": {
+  "pass": 27,
+  "fail": 1,
+  "elapsed_seconds": 294.8
+ },
+ "fails": [
+  "FAIL b1probe road span x29..40 y=44 | done=False failed=True panTries=1 guard=3"
+ ],
+ "real_before": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_after": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_unchanged": true,
+ "focus_restores": 0,
+ "isolated_desktop": true,
+ "time": "2026-12-28 23:39:47"
+}

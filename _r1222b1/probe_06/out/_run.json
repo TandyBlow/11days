@@ -1,0 +1,66 @@
+{
+ "scenario": "r1222b1_probe",
+ "exe": "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+ "exe_sha256": "87d5c08b532f525632680bdf1306a28104094e106528eb793b9e5519167b28ff",
+ "args": [
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+  "-screen-fullscreen",
+  "0",
+  "-screen-width",
+  "1600",
+  "-screen-height",
+  "900",
+  "-r5scenario",
+  "r1222b1_probe",
+  "-r5out",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_06\\out",
+  "-savedir",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_06\\save",
+  "-logFile",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_06\\out\\player.log",
+  "-r61formal",
+  "1",
+  "-r1222runid",
+  "probe_06",
+  "-r1222buildsha",
+  "cc32ed933747bed9cf47043d97145613d2d133a8a493cb06854610b59d59d026",
+  "-r1222githead",
+  "e463cd14eb905bdb87bdf976cae0d07e1eeb67f9"
+ ],
+ "rc": 0,
+ "seconds": 299.9,
+ "out": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_06\\out",
+ "save": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\probe_06\\save",
+ "frames": null,
+ "framelog": null,
+ "result": {
+  "pass": 27,
+  "fail": 0,
+  "elapsed_seconds": 293.2
+ },
+ "fails": [],
+ "real_before": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_after": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_unchanged": true,
+ "focus_restores": 0,
+ "isolated_desktop": true,
+ "time": "2026-12-29 01:18:14"
+}

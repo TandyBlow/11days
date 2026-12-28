@@ -1,0 +1,64 @@
+{
+ "scenario": "r7_full9",
+ "exe": "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+ "exe_sha256": "87d5c08b532f525632680bdf1306a28104094e106528eb793b9e5519167b28ff",
+ "args": [
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\Builds\\Windows_Unity6\\第十一日.exe",
+  "-screen-fullscreen",
+  "0",
+  "-screen-width",
+  "1600",
+  "-screen-height",
+  "900",
+  "-r5scenario",
+  "r7_full9",
+  "-r5out",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\real\\B_plan_01\\out",
+  "-savedir",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\real\\B_plan_01\\save",
+  "-logFile",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\real\\B_plan_01\\out\\player.log",
+  "-r7plan",
+  "D:\\others\\TapTapGameJam\\11days_r1222b1\\Tools\\r1222b1\\plans\\B_plan_01.json",
+  "-r61formal",
+  "1",
+  "-r1222runid",
+  "B_plan_01",
+  "-r1222buildsha",
+  "d412bd22560acb434bb7dafeb94d624f23212c36ae765e9d9459f251dd5f0399",
+  "-r1222githead",
+  "e3e3c73e2c6b8f2f4ceb04ccbeb7dbf2dd805fba"
+ ],
+ "rc": 4294967295,
+ "seconds": 227.2,
+ "out": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\real\\B_plan_01\\out",
+ "save": "D:\\others\\TapTapGameJam\\11days_r1222b1\\_r1222b1\\real\\B_plan_01\\save",
+ "frames": null,
+ "framelog": null,
+ "result": null,
+ "fails": [],
+ "real_before": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_after": {
+  "savegame.json": {
+   "sha256": "a355f7b7003df2d392e14273ed0b6f580c38175e63bd3ab8de935c2aa3b6f339",
+   "mtime": 1798258798.2406507
+  },
+  "freebuild_layout.json": {
+   "sha256": "164346f32a93438f27f14763b7b2b1aa69b931ce5c09de16f1168ec83cf48e2d",
+   "mtime": 1797329100.100256
+  }
+ },
+ "real_unchanged": true,
+ "focus_restores": 0,
+ "isolated_desktop": true,
+ "time": "2026-12-29 00:32:21"
+}
