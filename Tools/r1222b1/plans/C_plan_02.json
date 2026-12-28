@@ -1,0 +1,62 @@
+{
+ "full9": "12,road,23,44,0;12,road,21,44,0;12,road,19,44,0;12,road,17,44,0;12,road,15,44,0;12,road,13,44,0;12,road,11,44,0;12,road,9,44,0;12,road,7,44,0;12,road,5,44,0;13,road,29,44,0;13,road,31,44,0;13,road,33,44,0;13,road,35,44,0;13,road,37,44,0;13,road,39,44,0;16,garden_cabin,30,38,0;24,garden_cabin,15,46,0;32,garden_cabin,41,45,0;40,harbor_hut,22,40,0;56,harbor_hut,36,40,0;72,harbor_hut,18,40,0;88,harbor_hut,41,41,0;96,farm,11,46,0;136,garden_cabin,5,46,0;144,harbor_hut,14,40,0;152,harbor_hut,10,40,0;160,harbor_hut,6,40,0;176,harbor_hut,1,45,0;184,harbor_hut,1,41,0;192,harbor_hut,17,54,0;200,harbor_hut,41,54,0;208,farm,29,66,0;216,harbor_hut,13,54,0;224,farm,45,54,0;256,garden_cabin,28,70,0;264,garden_cabin,15,58,0;272,harbor_hut,41,58,0;280,harbor_hut,25,66,0;288,farm,33,66,0;296,farm,39,62,0;304,harbor_hut,21,64,0;312,farm,29,34,0;320,farm,9,54,0;328,farm,49,54,0;336,harbor_hut,45,58,0;344,farm,37,66,0;376,garden_cabin,22,70,0;384,garden_cabin,34,70,0;392,harbor_hut,25,36,0;400,harbor_hut,11,50,0;408,farm,47,50,0;416,farm,11,58,0;424,harbor_hut,43,62,0;432,farm,17,64,0;440,farm,29,76,0;448,farm,29,30,0;456,harbor_hut,33,34,0;464,farm,5,54,0;496,garden_cabin,53,53,0;504,garden_cabin,41,66,0;512,harbor_hut,49,58,0;520,harbor_hut,18,68,0;528,farm,25,32,0;536,farm,21,36,0;544,farm,37,36,0;552,harbor_hut,47,46,0;560,farm,7,58,0;568,farm,11,62,0;576,farm,47,62,0;584,harbor_hut,33,76,0;616,garden_cabin,28,24,0;624,garden_cabin,51,47,0;632,harbor_hut,33,30,0;640,harbor_hut,1,54,0;648,farm,13,66,0;656,farm,41,37,0;664,farm,45,41,0;672,harbor_hut,53,59,0;680,farm,18,72,0;688,farm,40,72,0;696,farm,21,32,0;704,harbor_hut,37,32,0;736,garden_cabin,59,53,0;744,garden_cabin,15,34,0;752,harbor_hut,3,58,0;760,harbor_hut,7,62,0;768,farm,47,66,0;776,farm,37,76,0;784,farm,24,28,0;792,harbor_hut,51,63,0;800,farm,14,70,0;808,farm,49,42,0;816,farm,1,50,0;824,harbor_hut,9,66,0;856,garden_cabin,28,18,0;864,garden_cabin,34,24,0;872,harbor_hut,41,33,0;880,farm,45,37,0;888,harbor_hut,57,49,0;896,farm,57,59,0;904,farm,44,72,0;912,farm,36,80,0;920,harbor_hut,3,62,0;928,farm,41,76,0;936,farm,24,24,0;944,farm,20,28,0;976,garden_cabin,53,41,0;984,garden_cabin,55,63,0;992,harbor_hut,51,67,0;1000,harbor_hut,10,70,0;1008,harbor_hut,14,74,0;1016,farm,11,36,0;1024,farm,49,38,0;1032,farm,65,54,0;1040,harbor_hut,5,66,0;1048,farm,48,71,0;1056,farm,40,28,0;1064,farm,16,30,0",
+ "meta": {
+  "records": 119,
+  "est_plan_steps": 105,
+  "nonroad_records": 103,
+  "road_blocks": 16,
+  "day_counts": {
+   "1": 24,
+   "2": 11,
+   "3": 12,
+   "4": 12,
+   "5": 12,
+   "6": 12,
+   "7": 12,
+   "8": 12,
+   "9": 12
+  },
+  "day_actions": {
+   "1": 8,
+   "2": 11,
+   "3": 12,
+   "4": 12,
+   "5": 12,
+   "6": 12,
+   "7": 12,
+   "8": 12,
+   "9": 12
+  },
+  "t_last": 1064,
+  "sim_final": {
+   "coverage_total": 0.4432,
+   "nonroad": 105,
+   "road_cells": 68,
+   "funds": 169.62,
+   "pop": 100,
+   "empty": 2633,
+   "counts": {
+    "fountain": 1,
+    "road": 17,
+    "stall": 1,
+    "harbor_hut": 40,
+    "garden_cabin": 18,
+    "farm": 46
+   }
+  },
+  "style": "highcov",
+  "seed": 6202,
+  "slots_done": 103,
+  "slots_skipped": 5,
+  "nonroad_counts": {
+   "garden_cabin": 18,
+   "harbor_hut": 39,
+   "farm": 46
+  },
+  "funds_end": 169.62,
+  "income_total": 9113.62,
+  "pop_end": 100,
+  "plan_name": "C_plan_02",
+  "kind": "C high coverage plan"
+ }
+}

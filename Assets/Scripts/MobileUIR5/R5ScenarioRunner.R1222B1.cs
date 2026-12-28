@@ -432,19 +432,39 @@ namespace MobileUIR5
             }
         }
 
-        // A pan target outside HUD/default-button boxes; IsOverUi is evaluated live.
-        private Vector2 F9SafePanTarget(Func<Vector2, bool> accept = null)
+        // Clickable road point: inside map region and outside HUD/default-button boxes.
+        private bool F9RoadPointOk(Vector2 p)
         {
-            float[] xs = { 0.42f, 0.50f, 0.34f, 0.58f, 0.46f, 0.30f, 0.66f, 0.26f, 0.70f, 0.38f, 0.24f, 0.72f };
-            float[] ys = { 0.42f, 0.46f, 0.34f, 0.38f, 0.60f, 0.62f, 0.44f, 0.48f, 0.58f, 0.64f, 0.30f, 0.32f };
+            return F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !F9PointInDefaultButtons(p);
+        }
+
+        private bool F9ChunkRoadOk(List<F9Item> chunk, out F9Item bad)
+        {
+            foreach (F9Item it in chunk) if (!F9RoadCellOk(it.x, it.y)) { bad = it; return false; }
+            bad = null;
+            return true;
+        }
+
+        // Pan target fraction where every chunk cell stays clickable after panning the mid cell there.
+        private Vector2 F9FindChunkPanTarget(List<F9Item> chunk, out bool fits)
+        {
+            int mid = chunk.Count / 2;
+            Vector2 midP = CellPx(chunk[mid].x, chunk[mid].y);
+            float[] xs = { 0.50f, 0.47f, 0.53f, 0.30f, 0.26f, 0.34f, 0.42f, 0.56f, 0.70f, 0.74f, 0.22f, 0.38f, 0.60f, 0.66f };
+            float[] ys = { 0.66f, 0.66f, 0.66f, 0.44f, 0.44f, 0.44f, 0.40f, 0.38f, 0.44f, 0.44f, 0.46f, 0.60f, 0.62f, 0.62f };
             for (int i = 0; i < xs.Length; i++)
             {
                 Vector2 p = new Vector2(Screen.width * xs[i], Screen.height * ys[i]);
-                if (!F9PointInRegion(p) || ui.touch.IsOverUi(p) || F9PointInDefaultButtons(p)) continue;
-                if (accept != null && !accept(p)) continue;
-                return new Vector2(xs[i], ys[i]);
+                Vector2 d = p - midP;
+                bool ok = true;
+                foreach (F9Item it in chunk)
+                {
+                    if (!F9RoadPointOk(CellPx(it.x, it.y) + d)) { ok = false; break; }
+                }
+                if (ok) { fits = true; return new Vector2(xs[i], ys[i]); }
             }
-            return new Vector2(0.30f, 0.42f);
+            fits = false;
+            return new Vector2(0.50f, 0.66f);
         }
 
         // ===== R12.2.2-B1 probe scenario: preview anchor regression, road pan regression, move/demolish timing

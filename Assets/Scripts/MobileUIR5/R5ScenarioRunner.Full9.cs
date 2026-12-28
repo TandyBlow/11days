@@ -1111,39 +1111,48 @@ namespace MobileUIR5
             }
             if (chunks.Count == 0) { F9Fail(step, "road no valid cells"); yield break; }
             B1CloseWaitFunds(step);
-            // pan camera before selecting card if any chunk cell is hidden
+            // pan camera before selecting card until every chunk cell is clickable
             for (int c = 0; c < chunks.Count; c++)
             {
-                F9Item bad = null;
-                foreach (F9Item it in chunks[c]) if (!F9RoadCellOk(it.x, it.y)) { bad = it; break; }
-                if (bad != null)
+                List<F9Item> ch = chunks[c];
+                F9Item bad;
+                if (F9ChunkRoadOk(ch, out bad)) continue;
+                Vector2 bp = CellPx(bad.x, bad.y);
+                Debug.Log("[R5Full9] road pre-card bad " + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " inRegion=" + F9PointInRegion(bp) + " overUi=" + ui.touch.IsOverUi(bp) + " hit=" + UiHitName(bp));
+                if (ui.catalog.IsOpen) yield return F9CloseCatalog();
+                if (step.panTries >= 10)
                 {
-                    Vector2 bp = CellPx(bad.x, bad.y);
-                    Debug.Log("[R5Full9] road pre-card bad " + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " inRegion=" + F9PointInRegion(bp) + " overUi=" + ui.touch.IsOverUi(bp) + " hit=" + UiHitName(bp));
-                    if (ui.catalog.IsOpen) yield return F9CloseCatalog();
-                    if (step.panTries >= 10)
-                    {
-                        string pwhy = "camera_pan_failed retries=" + step.panTries + " cell=" + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " hit=" + UiHitName(bp);
-                        B1FailUi("ui_camera_pan", "road", bad.x, bad.y, 0, pwhy, "camera_pan_failed", "pan retries exhausted");
-                        F9Fail(step, pwhy);
-                        yield break;
-                    }
-                    step.panTries++;
-                    Vector2 panTarget = F9SafePanTarget();
-                    B1Op panOp = B1StartOp("ui_camera_pan", "road", bad.x, bad.y, 0);
-                    float pi0 = Time.unscaledTime;
-                    yield return F9PanUntil(() => F9RoadCellOk(bad.x, bad.y), () => CellPx(bad.x, bad.y), 6, panTarget);
-                    Vector2 ap = CellPx(bad.x, bad.y);
-                    bool panOk = F9RoadCellOk(bad.x, bad.y);
-                    panOp.responseS = panOk ? Mathf.Max(0f, Time.unscaledTime - pi0) : -1f;
-                    panOp.waitS = 0f;
-                    Debug.Log("[R5Full9] road after pan " + bad.x + "," + bad.y + " px=" + ap.ToString("0") + " ok=" + panOk + " try=" + step.panTries + " target=" + panTarget.ToString("0.00") + " hit=" + UiHitName(ap) + " cam=" + cam.transform.position);
-                    B1EndOp(panOp, panOk, panOk ? null : ("pan try " + step.panTries + " target=" + panTarget + " hit=" + UiHitName(ap) + " cell=" + bad.x + "," + bad.y),
-                        panOk ? null : "camera_pan_failed", "pre-card");
-                    step.nextTryAt = Time.unscaledTime + 0.3f;
-                    step.kind = "road-pan";
+                    string pwhy = "camera_pan_failed retries=" + step.panTries + " cell=" + bad.x + "," + bad.y + " px=" + bp.ToString("0") + " hit=" + UiHitName(bp);
+                    B1FailUi("ui_camera_pan", "road", bad.x, bad.y, 0, pwhy, "camera_pan_failed", "pan retries exhausted");
+                    F9Fail(step, pwhy);
                     yield break;
                 }
+                bool fits;
+                Vector2 panTarget = F9FindChunkPanTarget(ch, out fits);
+                if (!fits)
+                {
+                    string pwhy = "camera_pan_failed no clickable strip for chunk n=" + ch.Count + " cell=" + bad.x + "," + bad.y;
+                    B1FailUi("ui_camera_pan", "road", bad.x, bad.y, 0, pwhy, "camera_pan_failed", "chunk does not fit");
+                    F9Fail(step, pwhy);
+                    yield break;
+                }
+                step.panTries++;
+                int mid = ch.Count / 2;
+                B1Op panOp = B1StartOp("ui_camera_pan", "road", bad.x, bad.y, 0);
+                float pi0 = Time.unscaledTime;
+                yield return F9PanUntil(() => { F9Item b2; return F9ChunkRoadOk(ch, out b2); },
+                    () => CellPx(ch[mid].x, ch[mid].y), 6, panTarget);
+                Vector2 ap = CellPx(bad.x, bad.y);
+                F9Item badAfter;
+                bool panOk = F9ChunkRoadOk(ch, out badAfter);
+                panOp.responseS = panOk ? Mathf.Max(0f, Time.unscaledTime - pi0) : -1f;
+                panOp.waitS = 0f;
+                Debug.Log("[R5Full9] road after pan " + bad.x + "," + bad.y + " px=" + ap.ToString("0") + " ok=" + panOk + " try=" + step.panTries + " target=" + panTarget.ToString("0.00") + " n=" + ch.Count + " hit=" + UiHitName(ap) + " cam=" + cam.transform.position);
+                B1EndOp(panOp, panOk, panOk ? null : ("pan try " + step.panTries + " target=" + panTarget + " hit=" + UiHitName(ap) + " cell=" + (badAfter != null ? badAfter.x + "," + badAfter.y : "")),
+                    panOk ? null : "camera_pan_failed", "pre-card");
+                step.nextTryAt = Time.unscaledTime + 0.3f;
+                step.kind = "road-pan";
+                yield break;
             }
             for (int c = 0; c < chunks.Count; c++)
             {
