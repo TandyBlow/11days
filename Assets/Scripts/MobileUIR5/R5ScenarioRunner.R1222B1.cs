@@ -660,13 +660,13 @@ namespace MobileUIR5
             yield return WaitReal(0.8f);
             B1WriteSnapshot(e, "day01_start");
 
-            // Day 1 sizes: 2x2, 4x4, 6x6; rot 0/1
-            foreach (string bid in new[] { "stall", "big_tree", "harbor_hut", "farm", "garden_cabin", "bakery" })
-                for (int rot = 0; rot <= 1; rot++) yield return B1ProbePlace(bid, rot);
-
-            // Road pan regression: x=29..39 at y=44 (6 blocks)
+            // Road pan regression first: x=29..39 at y=44 (6 blocks)
             yield return B1ProbeRoadSpan(29, 44, 6);
             B1WriteSnapshot(e, "day01_after_road");
+
+            // Day 1 sizes: 2x2, 4x4, 6x6; rot 0/1 (budget ~615 after road)
+            foreach (string s in new[] { "stall:0", "stall:1", "harbor_hut:0", "garden_cabin:0", "garden_cabin:1", "big_tree:0" })
+                yield return B1ProbePlace(s.Split(':')[0], int.Parse(s.Split(':')[1]));
 
             // Move + demolish timing
             yield return B1ProbeMove();
@@ -676,15 +676,16 @@ namespace MobileUIR5
             yield return B1ProbeWaitDay(gm, 2, 200f);
             if (e.day >= 2)
             {
-                foreach (string bid in new[] { "bench", "stone_house", "well", "grocery", "orchard", "flowerbed" })
-                    for (int rot = 0; rot <= 1; rot++) yield return B1ProbePlace(bid, rot);
+                foreach (string s in new[] { "bench:0", "bench:1", "flowerbed:0", "flowerbed:1", "well:0", "well:1",
+                                             "farm:0", "farm:1", "orchard:0", "orchard:1", "stone_house:0", "stone_house:1" })
+                    yield return B1ProbePlace(s.Split(':')[0], int.Parse(s.Split(':')[1]));
             }
             // Day 3: lamp 1x1
             yield return B1ProbeWaitDay(gm, 3, 200f);
             if (e.day >= 3)
             {
-                foreach (string bid in new[] { "lamp" })
-                    for (int rot = 0; rot <= 1; rot++) yield return B1ProbePlace(bid, rot);
+                foreach (string s in new[] { "lamp:0", "lamp:1" })
+                    yield return B1ProbePlace(s.Split(':')[0], int.Parse(s.Split(':')[1]));
             }
             yield return F9CropSwitch();
             B1WriteSnapshot(e, "final");
