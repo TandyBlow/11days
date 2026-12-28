@@ -1,0 +1,67 @@
+{
+  "schema": "r1221-arms-1",
+  "strategies": ["balanced", "district", "grid_infill", "themed_districts", "civic_beautify", "max_coverage"],
+  "terrain_strategies": ["balanced", "grid_infill", "themed_districts", "civic_beautify"],
+  "groups": [
+    {
+      "id": "A",
+      "strategy": "balanced",
+      "control": "baseline_balanced",
+      "arms": [
+        {"id": "A1_interval_4.0", "overrides": {"order_interval": 4.0}},
+        {"id": "A1_interval_3.0", "overrides": {"order_interval": 3.0}},
+        {"id": "A1_interval_2.0", "overrides": {"order_interval": 2.0}},
+        {"id": "A1_interval_1.0", "overrides": {"order_interval": 1.0}},
+        {"id": "A2_cap_24", "overrides": {"order_interval": 1.0, "daily_action_cap": 24}},
+        {"id": "A2_cap_48", "overrides": {"order_interval": 1.0, "daily_action_cap": 48}},
+        {"id": "A2_cap_96", "overrides": {"order_interval": 1.0, "daily_action_cap": 96}},
+        {"id": "A3_build_time_3.0", "overrides": {"build_time": 3.0}},
+        {"id": "A3_build_time_2.0", "overrides": {"build_time": 2.0}},
+        {"id": "A3_build_time_0.0", "overrides": {"build_time": 0.0}}
+      ]
+    },
+    {
+      "id": "B",
+      "strategy": "balanced",
+      "control": "baseline_balanced",
+      "arms": [
+        {"id": "B1_skeleton_450", "overrides": {"skeleton": "450"}},
+        {"id": "B2_road_cost_3", "overrides": {"road_cost": 3.0}},
+        {"id": "B2_road_cost_8", "overrides": {"road_cost": 8.0}},
+        {"id": "B3_road_batch_1", "overrides": {"road_batch": 1}},
+        {"id": "B3_road_batch_4", "overrides": {"road_batch": 4}},
+        {"id": "B3_road_batch_16", "overrides": {"road_batch": 16}},
+        {"id": "B4_rotated_slot_candidates", "overrides": {"rotated_slots": true}}
+      ]
+    },
+    {
+      "id": "C",
+      "probes": ["civic_probe", "civic_decor_probe"],
+      "control_arm": "C0_control",
+      "arms": [
+        {"id": "C0_control", "overrides": {}},
+        {"id": "C1_unlock_early", "overrides": {"public_unlock": {"well": 1, "clinic": 1, "market": 2, "clock_tower": 3, "lookout": 4}}},
+        {"id": "C2_public_cost_0.5", "overrides": {"public_cost_mult": 0.5}},
+        {"id": "C2_public_cost_0.75", "overrides": {"public_cost_mult": 0.75}},
+        {"id": "C2_public_cost_1.25", "overrides": {"public_cost_mult": 1.25}},
+        {"id": "C3_public_aura_1.5", "overrides": {"public_aura_mult": 1.5}},
+        {"id": "C3_public_aura_2.0", "overrides": {"public_aura_mult": 2.0}},
+        {"id": "C4_public_footprint_small", "overrides": {"public_footprint": {"clinic": [4, 4], "market": [6, 6], "clock_tower": [2, 2], "lookout": [2, 2]}}}
+      ]
+    },
+    {
+      "id": "D",
+      "probes": ["decor_probe", "civic_decor_probe"],
+      "control_arm": "D0_control",
+      "arms": [
+        {"id": "D0_control", "overrides": {}},
+        {"id": "D1_decor_cost_0.5", "overrides": {"decor_cost_mult": 0.5}},
+        {"id": "D1_decor_cost_0.75", "overrides": {"decor_cost_mult": 0.75}},
+        {"id": "D1_decor_cost_1.5", "overrides": {"decor_cost_mult": 1.5}},
+        {"id": "D2_decor_adj_1.5", "overrides": {"decor_adjacency_mult": 1.5}},
+        {"id": "D2_decor_adj_2.0", "overrides": {"decor_adjacency_mult": 2.0}},
+        {"id": "D3_no_bigtree", "overrides": {"probe_overrides": {"decor_type_caps": {"big_tree": 0}}}}
+      ]
+    }
+  ]
+}

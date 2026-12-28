@@ -1,0 +1,24 @@
+{
+  "schema": "r1221-probes-1",
+  "core": {
+    "supply_ratio": 1.15,
+    "shop_ratio": 1.10,
+    "public_order": ["well", "clinic", "market", "clock_tower", "lookout"],
+    "public_caps": {"well": 2, "clinic": 1, "market": 1, "clock_tower": 1, "lookout": 1},
+    "public_anchor": {"well": "production", "clinic": "residence", "market": "commerce", "clock_tower": "residence", "lookout": "commerce"},
+    "public_cost_buffer": 1.2,
+    "decor_start_day": 2,
+    "decor_ratio": 0.35,
+    "decor_cap": 30,
+    "decor_min_res": 2,
+    "decor_funds_floor": 300,
+    "decor_type_caps": {"big_tree": 8, "flowerbed": 8, "bench": 8, "lamp": 8},
+    "decor_anchor": {"big_tree": "residence", "bench": "residence", "flowerbed": "commerce", "lamp": "commerce"},
+    "decor_order": ["flowerbed", "lamp", "bench", "big_tree"]
+  },
+  "probes": {
+    "civic_probe": {"public": true, "decor": false},
+    "decor_probe": {"public": false, "decor": true},
+    "civic_decor_probe": {"public": true, "decor": true}
+  }
+}
