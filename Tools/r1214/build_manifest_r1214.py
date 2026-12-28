@@ -19,7 +19,7 @@ def main():
     root = Path(a.root)
     files = []
     for p in sorted(root.rglob("*")):
-        if not p.is_file() or p.name == "MANIFEST.json":
+        if not p.is_file() or p.name in ("MANIFEST.json", "文件清单.txt"):
             continue
         files.append({"path": str(p.relative_to(root)).replace("\\", "/"), "bytes": p.stat().st_size, "sha256": sha(p)})
     out = {"schema": "r1214-delivery-manifest-1", "root": root.name, "file_count": len(files),
