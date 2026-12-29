@@ -60,21 +60,8 @@ public class R55PlazaVisual : MonoBehaviour
         sr.sprite = Resources.Load<Sprite>("R55/Plaza/r55_plaza_" + Cells);
         sr.sortingLayerID = rootSr != null ? rootSr.sortingLayerID : 0;
         sr.sortingOrder = PlazaOrder;
+        // 广场外围整圈阴影已移除（R12.3 #09），只保留广场铺地本身
 
-        var sgo = new GameObject("Shadow");
-        sgo.transform.SetParent(transform, false);
-        shadowSr = sgo.AddComponent<SpriteRenderer>();
-        shadowSr.sprite = Resources.Load<Sprite>("R55/FountainFx/plaza_shadow");
-        shadowSr.sortingLayerID = sr.sortingLayerID;
-        shadowSr.sortingOrder = ShadowOrder;
-        float pxPerWorld = 100f;
-        if (shadowSr.sprite != null)
-        {
-            Vector2 sz = shadowSr.sprite.bounds.size;
-            float w = Cells * 0.2f * 1.06f, h = Cells * 0.1f * 1.10f;
-            sgo.transform.localScale = new Vector3(w / Mathf.Max(0.01f, sz.x), h / Mathf.Max(0.01f, sz.y), 1f);
-        }
-        sgo.transform.localPosition = new Vector3(0f, -0.03f, 0f);
         if (sr.sprite != null)
         {
             // 贴图按 500 PPU 导入；节点再乘父级 0.2、自身 5 抵消
@@ -86,11 +73,14 @@ public class R55PlazaVisual : MonoBehaviour
         Active.RemoveAll(p => p == null);
         Active.Add(this);
         ApplyVisible();
+        R123PlazaConnectors.RefreshAll();
     }
 
     private void OnDestroy()
     {
         Active.Remove(this);
+        if (gameObject != null && gameObject.scene.IsValid() && gameObject.scene.isLoaded)
+            R123PlazaConnectors.RefreshAll();
     }
 
     private void ApplyVisible()
@@ -117,18 +107,34 @@ public class R55PlazaVisual : MonoBehaviour
         Vector3 cell = (p00 + p11 + p10 + p01) * 0.25f;
         foreach (R55PlazaVisual p in Active)
         {
-            BuildingInstance bi = p.owner;
-            if (bi == null) continue;
-            BuildingData d = bi.GetBuildingData();
-            if (d == null) continue;
-            grid.GetXY(bi.transform.position, out int ox, out int oy);
-            Vector3 center = grid.GetWorldPosition(ox + d.width / 2, oy + d.height / 2);
-            float a = Cells * 0.1f;
-            float b = Cells * 0.05f;
+            if (!TryEllipseOf(grid, p, out Vector3 center, out float a, out float b)) continue;
             float dx = (cell.x - center.x) / a;
             float dy = (cell.y - center.y) / b;
             if (dx * dx + dy * dy <= EllipseScale) return true;
         }
         return false;
+    }
+
+    public static bool TryPlazaEllipse(GridSystem grid, out Vector3 center, out float a, out float b)
+    {
+        center = Vector3.zero; a = 0f; b = 0f;
+        if (grid == null || Hidden) return false;
+        Active.RemoveAll(p => p == null);
+        for (int i = 0; i < Active.Count; i++)
+            if (TryEllipseOf(grid, Active[i], out center, out a, out b)) return true;
+        return false;
+    }
+
+    private static bool TryEllipseOf(GridSystem grid, R55PlazaVisual p, out Vector3 center, out float a, out float b)
+    {
+        center = Vector3.zero; a = 0f; b = 0f;
+        if (p == null || p.owner == null) return false;
+        BuildingData d = p.owner.GetBuildingData();
+        if (d == null) return false;
+        grid.GetXY(p.owner.transform.position, out int ox, out int oy);
+        center = grid.GetWorldPosition(ox + d.width / 2, oy + d.height / 2);
+        a = Cells * 0.1f;
+        b = Cells * 0.05f;
+        return true;
     }
 }

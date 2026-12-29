@@ -68,6 +68,7 @@ public static class R57RoadStyle
                 }
             }
         }
+        R123PlazaConnectors.RefreshAll();
         sw.Stop();
         LastRefreshMs = (float)sw.Elapsed.TotalMilliseconds;
         LastRefreshTiles = n;
@@ -98,6 +99,7 @@ public static class R57RoadStyle
             BuildingData d = bi != null ? bi.GetBuildingData() : null;
             if (d != null && d.name != "r55_boardwalk_2x2") bi.RefreshRoadSprite();
         }
+        R123PlazaConnectors.RefreshAll();
         sw.Stop();
         LastRefreshMs = (float)sw.Elapsed.TotalMilliseconds;
         LastRefreshTiles = seen.Count;

@@ -12,6 +12,8 @@ public class R54SoftShadow : MonoBehaviour
     {
         if (instance == null || data == null) return;
         if (data.buildingType == BuildingType.Road || data.buildingType == BuildingType.Farmland) return;
+        // 喷泉广场不加地面接触阴影（R12.3 #09）
+        if (WatercolorBuildingMap.IsFountain(data.name)) return;
         if (instance.GetComponent<R54SoftShadow>() != null) return;
         SpriteRenderer owner = instance.GetComponent<SpriteRenderer>();
         if (owner == null) return;

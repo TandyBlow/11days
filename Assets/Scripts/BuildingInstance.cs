@@ -627,16 +627,12 @@ public class BuildingInstance : MonoBehaviour
 
         grid.GetXY(transform.position, out int x, out int y);
         int mask = 0;
-        int nx, ny;
         bool plazaEnabled = R55LabRuntime.IsEnabled || R57LabRuntime.IsEnabled || R6Integration.TownActive;
-        nx = x + buildingData.width; ny = y + buildingData.height / 2;
-        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 1;
-        nx = x + buildingData.width / 2; ny = y + buildingData.height;
-        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 2;
-        nx = x - 1; ny = y + buildingData.height / 2;
-        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 4;
-        nx = x + buildingData.width / 2; ny = y - 1;
-        if (HasRoadAt(grid, nx, ny) || (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, nx, ny))) mask |= 8;
+        int w = buildingData.width, h = buildingData.height;
+        if (EdgeHasConnector(grid, x, y, w, h, 0, plazaEnabled)) mask |= 1;
+        if (EdgeHasConnector(grid, x, y, w, h, 1, plazaEnabled)) mask |= 2;
+        if (EdgeHasConnector(grid, x, y, w, h, 2, plazaEnabled)) mask |= 4;
+        if (EdgeHasConnector(grid, x, y, w, h, 3, plazaEnabled)) mask |= 8;
 
         SpriteRenderer renderer = GetComponent<SpriteRenderer>();
         if (R54RoadStyle.Active)
@@ -661,6 +657,23 @@ public class BuildingInstance : MonoBehaviour
         }
 
         if (renderer != null && roadSprites[mask] != null) renderer.sprite = roadSprites[mask];
+    }
+
+    // 整条边逐格检测：错位/偏移的路块也能接上（R12.3 #10）
+    private static bool EdgeHasConnector(GridSystem grid, int x, int y, int w, int h, int side, bool plazaEnabled)
+    {
+        int n = side == 0 || side == 2 ? h : w;
+        for (int i = 0; i < n; i++)
+        {
+            int cx, cy;
+            if (side == 0) { cx = x + w; cy = y + i; }
+            else if (side == 1) { cx = x + i; cy = y + h; }
+            else if (side == 2) { cx = x - 1; cy = y + i; }
+            else { cx = x + i; cy = y - 1; }
+            if (HasRoadAt(grid, cx, cy)) return true;
+            if (plazaEnabled && R55PlazaVisual.IsCellInPlaza(grid, cx, cy)) return true;
+        }
+        return false;
     }
 
     private static bool HasRoadAt(GridSystem grid, int x, int y)
