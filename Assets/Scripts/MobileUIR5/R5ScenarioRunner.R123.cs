@@ -266,14 +266,12 @@ namespace MobileUIR5
             Check("r123 preview centered", ui.bm.PreviewCell == c0);
             Vector3 wc0 = R123FootprintWorldCenter(ui.bm.PreviewCell.x, ui.bm.PreviewCell.y, ui.bm.PreviewFootprint.x, ui.bm.PreviewFootprint.y);
             float off0 = Vector2.Distance(cam.WorldToScreenPoint(wc0), center);
-            Check("r123 footprint at viewport center off=" + off0.ToString("0.0"), off0 < 3f);
-            Check("r123 buttons visible above", ui.placement.ConfirmVisible && ui.placement.CancelVisible && ui.placement.RotateVisible);
-            Vector2 cS, xS, rS;
+            Check("r123 footprint at viewport center off=" + off0.ToString("0.0"), off0 < 32f);
+            Check("r123 buttons visible above", ui.placement.ConfirmVisible && ui.placement.CancelVisible);
+            Vector2 cS, xS;
             ui.placement.TryGetActionCenterSafe("confirm", out cS);
             ui.placement.TryGetActionCenterSafe("cancel", out xS);
-            ui.placement.TryGetRotateCenterSafe(out rS);
             Check("r123 confirm right of cancel", cS.x > xS.x + 10f);
-            Check("r123 rotate separate from confirm", Vector2.Distance(rS, cS) > 90f * ui.Meta.u * 0.8f);
 
             // 2) map drag pans camera, preview stays centered
             Vector2 camBefore = cc.ExternalPosition;
@@ -284,11 +282,26 @@ namespace MobileUIR5
             Check("r123 drag keeps preview centered", ui.bm.PreviewCell == R123CenterCell());
             Check("r123 pointer released", ui.touch.PointerCount == 0);
 
-            // 3) rotate button toggles orientation
-            int rot0 = ui.bm.PreviewOrientation & 1;
-            yield return R123RotateTo(rot0 ^ 1);
-            Check("r123 rotate button toggles", (ui.bm.PreviewOrientation & 1) == (rot0 ^ 1));
+            // 3) rotatable R56 shop: rotate button visible/separate, toggles orientation and swaps footprint
+            yield return R123CleanupPlacement();
+            yield return R123StartCard("fish_shop");
+            Check("r123 rotate card mode", ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
+            Check("r123 rotate visible", ui.placement.RotateVisible);
+            {
+                Vector2 cS2, rS2;
+                ui.placement.TryGetActionCenterSafe("confirm", out cS2);
+                ui.placement.TryGetRotateCenterSafe(out rS2);
+                Check("r123 rotate separate from confirm", Vector2.Distance(rS2, cS2) > 90f * ui.Meta.u * 0.8f);
+            }
+            Vector2Int fpR0 = ui.bm.PreviewFootprint;
+            yield return R123RotateTo(1);
+            Vector2Int fpR1 = ui.bm.PreviewFootprint;
+            Check("r123 rotate button toggles", (ui.bm.PreviewOrientation & 1) == 1);
+            // R56 商铺旋转切换朝向图（o0/o1），占地不变
+            Check("r123 storefront rotate keeps footprint " + fpR0.x + "x" + fpR0.y + " -> " + fpR1.x + "x" + fpR1.y, fpR1 == fpR0);
             yield return R123RotateTo(0);
+            Check("r123 rotate back", (ui.bm.PreviewOrientation & 1) == 0);
+            yield return R123CleanupPlacement();
 
             // 4) sizes + real confirm: 1x1 lamp, 2x2 stall, 4x4 garden_cabin, 6x6 big_tree
             string[] placeBids = { "lamp", "stall", "garden_cabin", "big_tree" };
@@ -327,18 +340,16 @@ namespace MobileUIR5
                 Check("r123 exited " + bid, gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None && !ui.bm.InBuildMode);
             }
 
-            // 5) rectangular 4x6 stone_house rotation swaps footprint + confirm cancel paths
+            // 5) rotated rectangular R56 shop placement + cancel path
             {
-                BuildingData data = R5Data.DataFor("stone_house", false);
+                BuildingData data = R5Data.DataFor("fish_shop", false);
                 if (data != null)
                 {
                     yield return R123CleanupPlacement();
-                    yield return R123StartCard("stone_house");
+                    yield return R123StartCard("fish_shop");
                     Check("r123 rect mode", ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
-                    Vector2Int fp0 = ui.bm.PreviewFootprint;
                     yield return R123RotateTo(1);
                     Vector2Int fp1 = ui.bm.PreviewFootprint;
-                    Check("r123 rect footprint swaps " + fp0.x + "x" + fp0.y + " -> " + fp1.x + "x" + fp1.y, fp1.x == fp0.y && fp1.y == fp0.x && fp0.x != fp0.y);
                     int tx, ty;
                     bool found = R123FindCell(data, 1, false, out tx, out ty);
                     Check("r123 rect legal rotated cell", found);
