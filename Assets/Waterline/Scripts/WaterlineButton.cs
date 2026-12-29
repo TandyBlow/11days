@@ -12,11 +12,13 @@ public class WaterlineButton : MonoBehaviour,
     public Button Button { get; private set; }
     public RectTransform Rect { get; private set; }
     public int SlotIndex { get; private set; }
+    public Vector2 BasePosition => layoutHome;
     public bool BubbleVisible => bubbleMaterial != null && (grow > 0.01f || burst > 0.001f);
     public bool Engaged => !disabled && ((!blocked && (hovered || selected)) || enterHold || pressing || releasePending);
     public bool IsPointerEventClick => pointerUpFrame >= 0 && pointerUpFrame == Time.frameCount;
 
     private const float MinPress = 0.12f;
+    private const int MaxParticles = 8;
 
     private WaterlineAudio audio;
     private TextMeshProUGUI label;
@@ -26,11 +28,18 @@ public class WaterlineButton : MonoBehaviour,
     private Image ringImage;
     private Material bubbleMaterial;
     private CanvasGroup group;
-    private readonly Image[] drops = new Image[6];
-    private readonly Image[] rises = new Image[6];
+    private readonly Image[] particles = new Image[MaxParticles];
+    private readonly Vector2[] partPos = new Vector2[MaxParticles];
+    private readonly Vector2[] partVel = new Vector2[MaxParticles];
+    private readonly float[] partSize = new float[MaxParticles];
+    private readonly float[] partAge = new float[MaxParticles];
+    private readonly float[] partLife = new float[MaxParticles];
+    private readonly float[] partAlpha = new float[MaxParticles];
+    private int particleCursor;
 
     private Vector2 textHome;
     private Vector2 bubbleHome;
+    private Vector2 layoutHome;
     private Color normalColor = new Color(0.90f, 0.97f, 1f, 0.94f);
     private Color hoverColor = new Color(0.99f, 1f, 1f, 1f);
     private Color disabledColor = new Color(0.66f, 0.80f, 0.92f, 0.38f);
@@ -39,9 +48,6 @@ public class WaterlineButton : MonoBehaviour,
     private float growVelocity;
     private float burst;
     private float burstTimer = -1f;
-    private float dropTimer = -1f;
-    private bool dropBurst;
-    private float riseTimer = -1f;
     private bool hovered;
     private bool selected;
     private bool disabled;
@@ -56,7 +62,7 @@ public class WaterlineButton : MonoBehaviour,
     private float padX;
     private Action onRelease;
 
-    // 每个按钮独立的漂动与旋转参数
+    // 每个按钮独立的慢速漂浮与轻微倾斜参数（按新反馈收敛幅度）
     private float driftAmpX, driftAmpY, driftPeriodX, driftPeriodY, driftPhaseX, driftPhaseY;
     private float driftDirX, driftDirY, rotAmp, rotPeriod, rotPhase, rotDir;
 
@@ -71,6 +77,7 @@ public class WaterlineButton : MonoBehaviour,
     {
         Button = button;
         Rect = (RectTransform)transform;
+        layoutHome = Rect.anchoredPosition;
         audio = wlAudio;
         SlotIndex = slotIndex;
         label = text;
@@ -103,10 +110,10 @@ public class WaterlineButton : MonoBehaviour,
             ringImage.color = c;
         }
 
-        for (int i = 0; i < drops.Length; i++)
+        for (int i = 0; i < MaxParticles; i++)
         {
-            drops[i] = MakeBubble(dotSprite, compact ? 7f : 10f, "Drop" + i, 0f);
-            rises[i] = MakeBubble(bubbleSprite, compact ? 11f : 16f, "Rise" + i, 0f);
+            particles[i] = MakeBubble(dotSprite, compact ? 7f : 10f, "Drop" + i);
+            partLife[i] = 0f;
         }
     }
 
@@ -118,18 +125,25 @@ public class WaterlineButton : MonoBehaviour,
 
     private void SeedMotion(float seed)
     {
-        driftAmpX = 3.0f + Hash(seed, 1) * 2.6f;
-        driftAmpY = 2.0f + Hash(seed, 2) * 2.0f;
-        driftPeriodX = 7.0f + Hash(seed, 3) * 5.5f;
-        driftPeriodY = 8.5f + Hash(seed, 4) * 5.0f;
+        // 上下 3–5px，周期 8–12s，旋转 ±1°，横向只留很小分量
+        driftAmpX = 1.1f + Hash(seed, 1) * 0.9f;
+        driftAmpY = 3.0f + Hash(seed, 2) * 2.0f;
+        driftPeriodX = 9.0f + Hash(seed, 3) * 4.0f;
+        driftPeriodY = 8.0f + Hash(seed, 4) * 4.0f;
         driftDirX = Hash(seed, 5) > 0.5f ? 1f : -1f;
         driftDirY = Hash(seed, 6) > 0.5f ? 1f : -1f;
         driftPhaseX = seed * 1.7f;
         driftPhaseY = seed * 2.3f + 0.8f;
-        rotAmp = 4.0f + Hash(seed, 7) * 1.0f;
-        rotPeriod = 6.0f + Hash(seed, 8) * 5.5f;
+        rotAmp = 0.8f + Hash(seed, 7) * 0.2f;
+        rotPeriod = 8.0f + Hash(seed, 8) * 4.0f;
         rotDir = Hash(seed, 9) > 0.5f ? 1f : -1f;
         rotPhase = seed * 3.1f;
+    }
+
+    public void SetLayoutPosition(Vector2 pos)
+    {
+        layoutHome = pos;
+        if (Rect != null) Rect.anchoredPosition = pos;
     }
 
     public void SetReleaseHandler(Action handler)
@@ -137,7 +151,7 @@ public class WaterlineButton : MonoBehaviour,
         onRelease = handler;
     }
 
-    private Image MakeBubble(Sprite sprite, float size, string name, float alpha)
+    private Image MakeBubble(Sprite sprite, float size, string name)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         go.transform.SetParent(bubbleRect.parent, false);
@@ -148,7 +162,7 @@ public class WaterlineButton : MonoBehaviour,
         var img = go.GetComponent<Image>();
         img.sprite = sprite;
         img.raycastTarget = false;
-        img.color = new Color(0.86f, 0.97f, 1f, alpha);
+        img.color = new Color(0.86f, 0.97f, 1f, 0f);
         return img;
     }
 
@@ -214,8 +228,7 @@ public class WaterlineButton : MonoBehaviour,
     public void PlayBurst()
     {
         burstTimer = 0f;
-        dropTimer = 0.0001f;
-        dropBurst = true;
+        SpawnParticles(6 + UnityEngine.Random.Range(0, 3), 1f);
     }
 
     public void CancelPress()
@@ -227,6 +240,39 @@ public class WaterlineButton : MonoBehaviour,
     public void SimulateEnter() { OnPointerEnter(null); }
     public void SimulateExit() { OnPointerExit(null); }
     public void SimulateSelect(bool on) { if (on) OnSelect(null); else OnDeselect(null); }
+
+    // count 枚粒子在泡泡边缘随机落点，方向/速度/大小/寿命各不相同；槽位不够时复用最旧的
+    private void SpawnParticles(int count, float burstScale)
+    {
+        float halfW = Mathf.Max(24f, labelWidth * 0.5f + padX * 0.62f);
+        float halfH = (compact ? 35f : 56f) * 0.92f;
+        for (int n = 0; n < count; n++)
+        {
+            int slot = -1;
+            for (int k = 0; k < MaxParticles; k++)
+            {
+                int i = (particleCursor + k) % MaxParticles;
+                if (partLife[i] <= 0f || partAge[i] >= partLife[i]) { slot = i; break; }
+            }
+            if (slot < 0)
+            {
+                slot = particleCursor;
+                particleCursor = (particleCursor + 1) % MaxParticles;
+            }
+            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+            float rx = Mathf.Cos(ang) * halfW * UnityEngine.Random.Range(0.72f, 0.98f);
+            float ry = Mathf.Sin(ang) * halfH * UnityEngine.Random.Range(0.66f, 0.94f);
+            partPos[slot] = new Vector2(rx, ry);
+            float outSpd = UnityEngine.Random.Range(8f, 20f) * burstScale;
+            partVel[slot] = new Vector2(Mathf.Cos(ang) * outSpd + UnityEngine.Random.Range(-4f, 4f),
+                Mathf.Sin(ang) * outSpd * 0.6f + UnityEngine.Random.Range(14f, 34f) * burstScale);
+            float baseSize = compact ? 5.5f : 7.5f;
+            partSize[slot] = baseSize * UnityEngine.Random.Range(0.75f, 1.65f);
+            partLife[slot] = UnityEngine.Random.Range(0.46f, 0.78f) + (burstScale > 1f ? 0.08f : 0f);
+            partAge[slot] = 0f;
+            partAlpha[slot] = UnityEngine.Random.Range(0.30f, 0.52f) * (compact ? 0.9f : 1f);
+        }
+    }
 
     private void Update()
     {
@@ -268,28 +314,34 @@ public class WaterlineButton : MonoBehaviour,
             burst = 0f;
         }
 
+        // 四边形四周留出透明边距，形状尺寸不变，防止描边与侧边水滴被裁切
         float bubbleW = labelWidth + padX * 2f;
         float bubbleH = compact ? 70f : 112f;
-        bubbleRect.sizeDelta = new Vector2(bubbleW, bubbleH);
+        float padQX = compact ? 24f : 44f;
+        float padQY = compact ? 16f : 26f;
+        bubbleRect.sizeDelta = new Vector2(bubbleW + padQX * 2f, bubbleH + padQY * 2f);
         if (bubbleMaterial != null)
         {
             bubbleMaterial.SetFloat("_Grow", grow);
             bubbleMaterial.SetFloat("_Burst", burst);
             bubbleMaterial.SetFloat("_Aspect", bubbleW / bubbleH);
+            bubbleMaterial.SetFloat("_PadX", (bubbleW + padQX * 2f) / bubbleW);
+            bubbleMaterial.SetFloat("_PadY", (bubbleH + padQY * 2f) / bubbleH);
         }
 
-        // 每个按钮独立相位/周期/方向缓慢漂动并平滑旋转；整组文字与泡泡一起动，热区保持不变
-        float driftX = driftAmpX * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodX * driftDirX + driftPhaseX);
-        float driftY = driftAmpY * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodY * driftDirY + driftPhaseY);
-        float rotW = t * Mathf.PI * 2f / rotPeriod * rotDir;
-        float rot = rotAmp * (0.78f * Mathf.Sin(rotW + rotPhase) + 0.22f * Mathf.Sin(rotW * 0.37f + rotPhase * 1.7f));
+        // 缓慢漂浮 + 轻微倾斜；整个按钮（含点击热区）一起移动，热区与视觉始终一致
+        float wobble = 1f - 0.85f * grow;
+        float driftX = driftAmpX * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodX * driftDirX + driftPhaseX) * wobble;
+        float driftY = driftAmpY * Mathf.Sin(t * Mathf.PI * 2f / driftPeriodY * driftDirY + driftPhaseY) * wobble;
+        float rot = rotAmp * Mathf.Sin(t * Mathf.PI * 2f / rotPeriod * rotDir + rotPhase) * wobble;
         float lift = (1f - grow) * (compact ? 5f : 9f);
         float rise = entranceTimer >= 0f ? -18f * (1f - group.alpha) : 0f;
-        Vector2 bubbleOff = new Vector2(driftX, driftY + lift);
-        bubbleRect.anchoredPosition = bubbleHome + bubbleOff;
-        bubbleRect.localRotation = Quaternion.Euler(0f, 0f, rot * 0.6f);
-        textRect.anchoredPosition = textHome + new Vector2(driftX, driftY + rise);
-        textRect.localRotation = Quaternion.Euler(0f, 0f, rot);
+        Rect.anchoredPosition = layoutHome + new Vector2(driftX, driftY + lift);
+        Rect.localRotation = Quaternion.Euler(0f, 0f, rot);
+        bubbleRect.anchoredPosition = bubbleHome;
+        bubbleRect.localRotation = Quaternion.identity;
+        textRect.anchoredPosition = textHome + new Vector2(0f, rise);
+        textRect.localRotation = Quaternion.identity;
 
         if (ringImage != null)
         {
@@ -298,7 +350,7 @@ public class WaterlineButton : MonoBehaviour,
                 float s = Mathf.Lerp(0.55f, 2.6f, burst);
                 ringImage.rectTransform.localScale = new Vector3(s, s, 1f);
                 var c = ringImage.color;
-                c.a = (1f - burst) * 0.42f;
+                c.a = (1f - burst) * 0.36f;
                 ringImage.color = c;
             }
             else
@@ -309,47 +361,41 @@ public class WaterlineButton : MonoBehaviour,
             }
         }
 
-        if (dropTimer >= 0f)
-        {
-            dropTimer += dt;
-            float d = Mathf.Clamp01(dropTimer / 0.62f);
-            for (int i = 0; i < drops.Length; i++)
-            {
-                float a = (i / (float)drops.Length) * Mathf.PI * 2f + phase + 0.6f;
-                float dist = (dropBurst ? 78f : 30f) * d;
-                float up = (dropBurst ? 24f : 52f) * d;
-                drops[i].rectTransform.anchoredPosition = bubbleOff +
-                    new Vector2(Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.55f + up);
-                var c = drops[i].color;
-                c.a = (1f - d) * (dropBurst ? 0.5f : 0.34f);
-                drops[i].color = c;
-                float s = (compact ? 0.8f : 1f) * (1f + d * 0.7f);
-                drops[i].rectTransform.localScale = new Vector3(s, s, 1f);
-            }
-            if (dropTimer >= 0.62f) dropTimer = -1f;
-        }
-
-        if (riseTimer >= 0f)
-        {
-            riseTimer += dt;
-            float d = Mathf.Clamp01(riseTimer / 0.72f);
-            float half = labelWidth * 0.5f + padX * 0.55f;
-            for (int i = 0; i < rises.Length; i++)
-            {
-                float f = (i + 0.5f) / rises.Length;
-                float x = Mathf.Lerp(-half, half, f) + Mathf.Sin(d * 4.2f + i) * 3f;
-                float y = 8f + d * (36f + i * 3f);
-                rises[i].rectTransform.anchoredPosition = bubbleOff + new Vector2(x, y);
-                var c = rises[i].color;
-                c.a = Mathf.Sin(d * Mathf.PI) * 0.55f;
-                rises[i].color = c;
-                float s = (compact ? 0.8f : 1f) * (0.8f + d * 0.5f);
-                rises[i].rectTransform.localScale = new Vector3(s, s, 1f);
-            }
-            if (riseTimer >= 0.72f) riseTimer = -1f;
-        }
-
+        UpdateParticles(dt);
         Recolor();
+    }
+
+    private void UpdateParticles(float dt)
+    {
+        for (int i = 0; i < MaxParticles; i++)
+        {
+            Image img = particles[i];
+            if (img == null) continue;
+            if (partLife[i] <= 0f) continue;
+            partAge[i] += dt;
+            float life = partLife[i];
+            float u = partAge[i] / life;
+            if (u >= 1f)
+            {
+                partLife[i] = 0f;
+                var off = img.color;
+                off.a = 0f;
+                img.color = off;
+                continue;
+            }
+            Vector2 v = partVel[i];
+            partPos[i] += v * dt;
+            v *= Mathf.Max(0f, 1f - 1.5f * dt);
+            v.y += 5f * dt;
+            partVel[i] = v;
+            var rt = img.rectTransform;
+            rt.anchoredPosition = partPos[i];
+            float size = partSize[i] * Mathf.Lerp(0.85f, 1.35f, u);
+            rt.sizeDelta = new Vector2(size, size);
+            var c = img.color;
+            c.a = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI) * partAlpha[i] * (1f - 0.35f * u);
+            img.color = c;
+        }
     }
 
     private void Recolor()
@@ -386,7 +432,7 @@ public class WaterlineButton : MonoBehaviour,
     public void OnPointerExit(PointerEventData eventData)
     {
         if (!hovered && !pressing && !releasePending) return;
-        if (grow > 0.05f) riseTimer = 0.0001f;
+        if (grow > 0.05f && !blocked && !disabled) SpawnParticles(UnityEngine.Random.Range(3, 6), 0.85f);
         hovered = false;
         if (pressing || releasePending)
         {
@@ -430,7 +476,7 @@ public class WaterlineButton : MonoBehaviour,
     public void OnDeselect(BaseEventData eventData)
     {
         if (!selected) return;
-        if (grow > 0.05f) riseTimer = 0.0001f;
+        if (grow > 0.05f && !blocked && !disabled) SpawnParticles(UnityEngine.Random.Range(3, 5), 0.8f);
         selected = false;
         LogInput("deselect");
         if (!hovered && !enterHold) audio?.Blur(this, "keyboard-deselect");

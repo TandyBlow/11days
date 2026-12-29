@@ -7,6 +7,8 @@ Shader "Waterline/Bubble"
         _Grow ("Grow", Range(0,1)) = 0
         _Burst ("Burst", Range(0,1)) = 0
         _Aspect ("Aspect", Float) = 4
+        _PadX ("Quad Pad X", Float) = 1
+        _PadY ("Quad Pad Y", Float) = 1
         _Seed ("Seed", Float) = 0
         _Rim ("Rim", Range(0,2)) = 1
         _Fill ("Fill", Range(0,1)) = 0.05
@@ -86,6 +88,8 @@ Shader "Waterline/Bubble"
             float _Grow;
             float _Burst;
             float _Aspect;
+            float _PadX;
+            float _PadY;
             float _Seed;
             float _Rim;
             float _Fill;
@@ -168,7 +172,8 @@ Shader "Waterline/Bubble"
                 float t = _WTime;
                 float g = _Grow;
                 float br = _Burst;
-                float2 p = (i.texcoord - 0.5) * float2(_Aspect, 1.0);
+                // 四边形比泡泡形状四周多留一圈透明边，避免描边/光晕/侧边水滴被裁切
+                float2 p = (i.texcoord - 0.5) * float2(_Aspect * _PadX, _PadY);
                 float spread = max(0.18, _Aspect * 0.5 - 0.55);
 
                 float d = map(p, g, br);

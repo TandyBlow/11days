@@ -73,7 +73,6 @@ public class PrologueDirector : MonoBehaviour
     private RawImage[] choicePaperBg = new RawImage[2];
     private RawImage[] choiceBrush = new RawImage[2];
     private TextMeshProUGUI[] choiceText = new TextMeshProUGUI[2];
-    private TextMeshProUGUI choiceHintText;
     private float[] choiceSelT = new float[2];
     private float choiceAlpha;
     private int choiceSelected;
@@ -391,9 +390,6 @@ public class PrologueDirector : MonoBehaviour
             label.characterSpacing = 2f;
             choiceText[i] = label;
         }
-        choiceHintText = PrologueR2Ui.Text(choiceRoot, "Hint", "点击选择 · A/D 切换 · 空格/回车 确认", 18f,
-            new Color(0.10f, 0.18f, 0.34f, 0.62f), TextAlignmentOptions.Left);
-        PrologueR2Ui.TopLeft(choiceHintText.rectTransform, 12f, 182f, 520f, 24f);
         choiceRoot.gameObject.SetActive(false);
     }
 
@@ -580,7 +576,8 @@ public class PrologueDirector : MonoBehaviour
         Phase = StagePhase.Transition;
         SetCallVisible(false);
         SetupCg(1);
-        SetEyes(2);
+        // 首次出现保持正常睁眼，不再做“闭眼→睁→闭→睁”的固定动作
+        SetEyes(0);
         SetMouth(-1);
         AutoBlink = false;
         eyelidMat.SetFloat("_Mode", 0f);
@@ -597,22 +594,11 @@ public class PrologueDirector : MonoBehaviour
             yield return null;
         }
         eyelidRaw.gameObject.SetActive(false);
-        yield return Wait(0.10f);
-        // 短暂睁眼 → 闭上 → 完全睁开
-        SetEyes(1); yield return Wait(0.22f);
-        if (skipRequested) yield break;
-        SetEyes(0); yield return Wait(0.42f);
-        if (skipRequested) yield break;
-        SetEyes(1); yield return Wait(0.09f);
-        if (skipRequested) yield break;
-        SetEyes(2); yield return Wait(0.36f);
-        if (skipRequested) yield break;
-        SetEyes(1); yield return Wait(0.09f);
-        if (skipRequested) yield break;
-        SetEyes(0); yield return Wait(0.14f);
+        yield return Wait(0.30f);
         if (skipRequested) yield break;
         AutoBlink = !DebugNoBlink;
-        nextBlinkAt = now + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(3f, 7f));
+        // 稳定出现后才开始眨眼计时，首次眨眼与出场拉开距离
+        nextBlinkAt = now + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(4f, 8f));
         Phase = StagePhase.Cg;
     }
 
@@ -1281,12 +1267,6 @@ public class PrologueDirector : MonoBehaviour
                 }
                 if (choiceRowRect[i] != null)
                     choiceRowRect[i].localScale = Vector3.one * Mathf.Lerp(0.94f, 1f, choiceAlpha) * Mathf.Lerp(1f, 1.03f, t * 0.5f);
-            }
-            if (choiceHintText != null)
-            {
-                var hc = choiceHintText.color;
-                hc.a = 0.62f * choiceAlpha;
-                choiceHintText.color = hc;
             }
         }
         // 手掌柔光提示

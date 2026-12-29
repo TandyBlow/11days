@@ -154,9 +154,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   logoImage: {fileID: 277466483}
   nextSceneName: MainMenu_Waterline
-  fadeInDuration: 1
-  fadeOutDuration: 1
-  holdDuration: 1
+  fadeInDuration: 0.6
+  fadeOutDuration: 0.6
+  holdDuration: 0.8
 --- !u!4 &13168545
 Transform:
   m_ObjectHideFlags: 0
@@ -229,7 +229,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: debfc344c57510e439b98f55d0261544, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 0e4c2ce487cc40509c889fedaf3e8ce8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -351,7 +351,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  m_BackGroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0

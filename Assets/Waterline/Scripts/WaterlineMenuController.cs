@@ -17,6 +17,7 @@ public class WaterlineTestState
 
 public class WaterlineMenuController : MonoBehaviour
 {
+    public const string MainMenuSceneName = "MainMenu_Waterline";
     private const float RefW = 1920f;
     private const float RefH = 1080f;
     public const string GameScene = "SampleScene";
@@ -52,6 +53,7 @@ public class WaterlineMenuController : MonoBehaviour
     private float dim;
     private float dimTarget;
     private float enterFade;
+    private Color fadeBaseColor = Color.black;
 
     private WaterlineButton continueButton;
     private WaterlineButton newButton;
@@ -94,7 +96,7 @@ public class WaterlineMenuController : MonoBehaviour
     public bool SaveCorruptState => saveCorrupt;
     public int SavedDay => savedDay;
     public bool ContinueVisible => continueButton != null && continueButton.gameObject.activeSelf;
-    public bool NewGameAtPrimary => newButton != null && Mathf.Abs(((RectTransform)newButton.transform).anchoredPosition.y - MainY) < 1f;
+    public bool NewGameAtPrimary => newButton != null && Mathf.Abs(newButton.BasePosition.y - MainY) < 1f;
     public float EnterFade => enterFade;
     public bool NoticeVisible => noticeText != null && noticeText.gameObject.activeSelf;
     public string NoticeText => noticeText != null ? noticeText.text : "";
@@ -104,6 +106,12 @@ public class WaterlineMenuController : MonoBehaviour
         PrologueHost.DestroyExisting();
         PrologueBridge.ResetAll();
         ApplyTestIsolation();
+        // 从启动画面进来时，首帧遮罩用启动画面的同款灰，避免灰→黑闪一下
+        if (SplashScreenController.CameFromSplash)
+        {
+            fadeBaseColor = SplashScreenController.BackdropColor;
+            SplashScreenController.CameFromSplash = false;
+        }
         redSea = SaveManager.HasCompletionFlag();
         ResolveCamera();
         backdrop = gameObject.AddComponent<WaterlineBackdrop>();
@@ -132,12 +140,7 @@ public class WaterlineMenuController : MonoBehaviour
         if (enter != null) enter.Tick(dt);
         if (audio != null) audio.Tick(dt);
 
-        if (charObj != null)
-        {
-            float bob = Mathf.Sin(t * Mathf.PI * 2f / 9.5f) * 0.022f;
-            float drift = Mathf.Sin(t * Mathf.PI * 2f / 13.0f) * 0.010f;
-            charObj.transform.position = charHome + new Vector3(drift, bob, 0f);
-        }
+        if (charObj != null) charObj.transform.position = charHome;
         if (titleObj != null)
         {
             // 窄屏(4:3)把标题左移回画面内
@@ -155,7 +158,8 @@ public class WaterlineMenuController : MonoBehaviour
 
         introTime += dt;
         float intro = Mathf.Clamp01(introTime / 0.9f);
-        if (fade != null && quitPendingAt < 0f) fade.color = new Color(0f, 0f, 0f, 1f - intro * intro * (3f - 2f * intro));
+        if (fade != null && quitPendingAt < 0f)
+            fade.color = new Color(fadeBaseColor.r, fadeBaseColor.g, fadeBaseColor.b, 1f - intro * intro * (3f - 2f * intro));
         if (titleMat != null)
         {
             float k = Mathf.Clamp01(introTime / 1.2f);
@@ -325,7 +329,8 @@ public class WaterlineMenuController : MonoBehaviour
             if (charMat != null)
             {
                 charMat.SetTexture("_MainTex", charTex);
-                charMat.SetFloat("_SwayAmp", 1f);
+                // 关闭人物网格形变：保持原画轮廓稳定
+                charMat.SetFloat("_SwayAmp", 0f);
                 charMat.SetFloat("_Fade", 1f);
                 charMat.SetColor("_Tint", Color.white);
             }
@@ -488,7 +493,7 @@ public class WaterlineMenuController : MonoBehaviour
         fr.offsetMin = Vector2.zero;
         fr.offsetMax = Vector2.zero;
         fade = fadeGo.GetComponent<Image>();
-        fade.color = Color.black;
+        fade.color = fadeBaseColor;
         fade.raycastTarget = false;
         fadeGo.transform.SetAsLastSibling();
 
@@ -564,7 +569,7 @@ public class WaterlineMenuController : MonoBehaviour
         var bubbleRt = (RectTransform)bubbleGo.transform;
         bubbleRt.anchorMin = bubbleRt.anchorMax = new Vector2(0.5f, 0.5f);
         bubbleRt.pivot = new Vector2(0.5f, 0.5f);
-        bubbleRt.sizeDelta = new Vector2(size.x + 140f, compact ? 76f : 120f);
+        bubbleRt.sizeDelta = new Vector2(size.x + 140f + (compact ? 48f : 88f), (compact ? 76f : 120f) + (compact ? 32f : 52f));
         bubbleRt.anchoredPosition = Vector2.zero;
         var bubbleImg = bubbleGo.GetComponent<Image>();
         bubbleImg.material = bubbleMat;
@@ -681,20 +686,18 @@ public class WaterlineMenuController : MonoBehaviour
     private void ApplyLayout()
     {
         if (continueButton == null || newButton == null || auxButtons.Count < 3) return;
-        var cRt = (RectTransform)continueButton.transform;
-        var nRt = (RectTransform)newButton.transform;
         float auxY = saveFileExists ? AuxY : SecondY;
         if (saveFileExists)
         {
-            cRt.anchoredPosition = new Vector2(0f, MainY);
-            nRt.anchoredPosition = new Vector2(0f, SecondY);
+            continueButton.SetLayoutPosition(new Vector2(0f, MainY));
+            newButton.SetLayoutPosition(new Vector2(0f, SecondY));
         }
         else
         {
-            nRt.anchoredPosition = new Vector2(0f, MainY);
+            newButton.SetLayoutPosition(new Vector2(0f, MainY));
         }
         for (int i = 0; i < 3; i++)
-            ((RectTransform)auxButtons[i].transform).anchoredPosition = new Vector2((i - 1) * 270f, auxY);
+            auxButtons[i].SetLayoutPosition(new Vector2((i - 1) * 270f, auxY));
 
         var navN = new Navigation { mode = Navigation.Mode.Explicit };
         navN.selectOnUp = saveFileExists ? continueButton.Button : newButton.Button;

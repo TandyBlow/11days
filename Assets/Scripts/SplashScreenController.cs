@@ -6,6 +6,10 @@ using System.Collections;
 
 public class SplashScreenController : MonoBehaviour
 {
+    // 与 ProjectSettings 里 Unity 启动画面背景色一致，避免灰→黑/蓝跳变
+    public static readonly Color BackdropColor = new Color(0.13725491f, 0.12156863f, 0.1254902f, 1f);
+    public static bool CameFromSplash;
+
     [SerializeField]
     private Image logoImage;
 
@@ -13,26 +17,33 @@ public class SplashScreenController : MonoBehaviour
     private string nextSceneName = "MainMenu_Waterline";
 
     [SerializeField]
-    private float fadeInDuration = 0.5f;
+    private float fadeInDuration = 0.6f;
 
     [SerializeField]
-    private float fadeOutDuration = 0.35f;
+    private float fadeOutDuration = 0.6f;
 
     [SerializeField]
-    private float holdDuration = 0.85f;
+    private float holdDuration = 0.8f;
 
-    private static readonly Color SeaColor = new Color(0.55f, 0.76f, 0.92f, 1f);
     private bool skipping;
     private float startAt;
+    private AsyncOperation preload;
+
+    void Awake()
+    {
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = BackdropColor;
+        }
+        SetLogoAlpha(0f);
+        PreloadNext();
+    }
 
     void Start()
     {
-        if (logoImage != null)
-        {
-            var c = logoImage.color;
-            c.a = 0f;
-            logoImage.color = c;
-        }
+        SetLogoAlpha(0f);
         StartCoroutine(FadeSequence());
     }
 
@@ -45,10 +56,33 @@ public class SplashScreenController : MonoBehaviour
         if (skip) skipping = true;
     }
 
+    private string ResolveTarget()
+    {
+        string target = !string.IsNullOrEmpty(nextSceneName) ? nextSceneName : "MainMenu_Waterline";
+        if (!Application.CanStreamedLevelBeLoaded(target)) target = "MainMenu_Waterline";
+        return target;
+    }
+
+    private void PreloadNext()
+    {
+        string target = ResolveTarget();
+        if (!Application.CanStreamedLevelBeLoaded(target)) return;
+        preload = SceneManager.LoadSceneAsync(target);
+        if (preload != null) preload.allowSceneActivation = false;
+    }
+
+    private void SetLogoAlpha(float a)
+    {
+        if (logoImage == null) return;
+        var c = logoImage.color;
+        c.a = a;
+        logoImage.color = c;
+    }
+
     private IEnumerator FadeSequence()
     {
         startAt = Time.unscaledTime;
-        yield return Fade(logoImage, 0f, 1f, fadeInDuration);
+        yield return FadeAlpha(0f, 1f, fadeInDuration);
 
         float hold = 0f;
         while (hold < holdDuration && !skipping)
@@ -58,36 +92,29 @@ public class SplashScreenController : MonoBehaviour
         }
 
         float outDur = skipping ? 0.18f : fadeOutDuration;
-        yield return Fade(logoImage, 1f, 0f, outDur, true);
-        string target = !string.IsNullOrEmpty(nextSceneName) && Application.CanStreamedLevelBeLoaded(nextSceneName)
-            ? nextSceneName : "MainMenu_Waterline";
-        if (!Application.CanStreamedLevelBeLoaded(target)) target = "MainMenu_Waterline";
-        SceneManager.LoadScene(target);
+        yield return FadeAlpha(1f, 0f, outDur);
+
+        CameFromSplash = true;
+        if (preload != null)
+        {
+            preload.allowSceneActivation = true;
+            yield break;
+        }
+        string target = ResolveTarget();
+        if (Application.CanStreamedLevelBeLoaded(target)) SceneManager.LoadScene(target);
     }
 
-    private IEnumerator Fade(Image image, float fromAlpha, float toAlpha, float duration, bool seaIn = false)
+    private IEnumerator FadeAlpha(float fromAlpha, float toAlpha, float duration)
     {
-        Camera cam = Camera.main;
-        Color camStart = cam != null ? cam.backgroundColor : Color.black;
         float timer = 0f;
         while (timer < duration)
         {
             timer += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(timer / duration);
-            if (image != null)
-            {
-                var c = image.color;
-                c.a = Mathf.Lerp(fromAlpha, toAlpha, k);
-                image.color = c;
-            }
-            if (seaIn && cam != null) cam.backgroundColor = Color.Lerp(camStart, SeaColor, k * k);
+            float k = Mathf.Clamp01(timer / Mathf.Max(0.01f, duration));
+            k = k * k * (3f - 2f * k);
+            SetLogoAlpha(Mathf.Lerp(fromAlpha, toAlpha, k));
             yield return null;
         }
-        if (image != null)
-        {
-            var c = image.color;
-            c.a = toAlpha;
-            image.color = c;
-        }
+        SetLogoAlpha(toAlpha);
     }
 }
