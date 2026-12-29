@@ -31,6 +31,7 @@ namespace MobileUIR5
             public string kind = "";
             public float nextTryAt;
             public int waits;
+            public int pvRetries;
             public int panTries;
             public float waitSince = -1f;
             public List<F9Item> items = new List<F9Item>();
@@ -699,7 +700,7 @@ namespace MobileUIR5
                 if (F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger))
                     return new Vector2(xs[i], ys[i]);
             }
-            return new Vector2(0.40f, 0.42f);
+            return new Vector2(0.30f, 0.44f);
         }
 
         private bool F9RoadCellOk(int x, int y)
@@ -710,6 +711,11 @@ namespace MobileUIR5
 
         private IEnumerator F9PanDrag(Vector2 from, Vector2 delta, Vector2 center)
         {
+            if (delta.magnitude < 40f)
+            {
+                Debug.Log("[R5Full9] pan skip small delta " + delta.ToString("0") + " " + B1UiDiag());
+                yield break;
+            }
             Vector2 start = from;
             Vector2 end = from + delta;
             if (!F9PointInRegion(start) || ui.touch.IsOverUi(start))
@@ -728,6 +734,11 @@ namespace MobileUIR5
             yield return null;
             for (int k = 1; k <= 10; k++) { ui.touch.InjectMove(70, Vector2.Lerp(start, end, k / 10f)); yield return null; }
             ui.touch.InjectUp(70, end);
+            if (ui.detail != null && ui.detail.IsOpen)
+            {
+                Debug.Log("[R5Full9] pan ghost detail close uid=" + ui.detail.Uid);
+                ui.detail.Close();
+            }
             yield return WaitReal(0.25f);
         }
 
@@ -815,6 +826,13 @@ namespace MobileUIR5
                 Vector2 bc;
                 if (!BoundsCenter("action.build", out bc))
                 {
+                    if (ui.detail != null && ui.detail.IsOpen)
+                    {
+                        Debug.Log("[R5Full9] driver closes stray detail uid=" + ui.detail.Uid + " " + B1UiDiag());
+                        ui.detail.Close();
+                        step.nextTryAt = Time.unscaledTime + 0.12f;
+                        yield break;
+                    }
                     if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
                     B1FailUi("ui_catalog_open", "catalog", tx, ty, rotNow, "no build button bounds", "driver_failed");
                     F9Fail(step, "no build button bounds " + B1UiDiag()); yield break;
@@ -870,22 +888,35 @@ namespace MobileUIR5
                 yield return WaitReal(0.15f);
             }
             B1Op prevOp = B1StartOp("ui_preview", bid, tx, ty, rotNow);
-            bool previewOk = false;
+            bool previewOk = false, previewWait = false;
             Vector2Int fpNow = ui.bm.PreviewFootprint;
+            Vector2 lastFp = Vector2.zero;
             for (int k = 0; k < 4; k++)
             {
                 fpNow = ui.bm.PreviewFootprint;
-                Func<bool> centerOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpNow));
-                if (!centerOk())
-                    yield return F9PanUntil(centerOk, () => F9FootprintCenterPx(tx, ty, fpNow), 6, panT);
+                if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) { previewOk = true; break; }
                 Vector2 fp = F9FootprintCenterPx(tx, ty, fpNow);
-                if (!F9TapOk(fp))
+                lastFp = fp;
+                Func<bool> softOk = () =>
                 {
-                    Vector2 fgr = fp - new Vector2(0f, 0.085f * Screen.height);
-                    Debug.Log("[R5Full9] place retry " + bid + " center not free " + fp.ToString("0") + " hit=" + UiHitName(fp) + " hitF=" + UiHitName(fgr) + " inRegion=" + F9PointInRegion(fp) + " ov=" + ui.touch.IsOverUi(fp) + "/" + ui.touch.IsOverUi(fgr) + " dead=" + F9PointInDefaultButtons(fgr) + " " + B1UiDiag());
-                    yield return WaitReal(0.2f);
-                    continue;
+                    Vector2 q = F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint);
+                    Vector2 qf = q - new Vector2(0f, 0.085f * Screen.height);
+                    return F9PointInRegion(q) && !ui.touch.IsOverUi(q) && !ui.touch.IsOverUi(qf);
+                };
+                bool hardOk = F9TapOk(fp);
+                if (!hardOk && !softOk())
+                {
+                    if (gmCurrentStateBuilding()) { previewWait = true; break; }
+                    Func<bool> centerOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint));
+                    yield return F9PanUntil(centerOk, () => F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint), 6, panT);
+                    fpNow = ui.bm.PreviewFootprint;
+                    fp = F9FootprintCenterPx(tx, ty, fpNow);
+                    lastFp = fp;
+                    hardOk = F9TapOk(fp);
+                    if (!hardOk && !softOk()) { previewWait = true; break; }
                 }
+                if (!hardOk)
+                    Debug.Log("[R5Full9] preview soft tap " + bid + " " + fp.ToString("0") + " deadOnly=" + F9PointInDefaultButtons(fp - new Vector2(0f, 0.085f * Screen.height)) + " " + B1UiDiag());
                 float ti0 = Time.unscaledTime;
                 ui.touch.InjectDown(60, fp);
                 yield return null; yield return null;
@@ -896,11 +927,22 @@ namespace MobileUIR5
                 Vector2Int got = ui.bm.PreviewCell;
                 Debug.Log("[R5Full9] place retry " + bid + " center=" + fp.ToString("0") + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " fp=" + fpNow.x + "x" + fpNow.y + " " + B1UiDiag());
             }
-            B1EndOp(prevOp, previewOk, previewOk ? null : ("preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview),
+            if (!previewOk && previewWait && step.pvRetries < 12)
+            {
+                step.pvRetries++;
+                step.kind = "wait-preview(" + bid + ")";
+                step.nextTryAt = Time.unscaledTime + 0.9f;
+                string why = "HUD over center " + lastFp.ToString("0") + " hit=" + UiHitName(lastFp) + " " + B1UiDiag();
+                Debug.Log("[R5Full9] preview defer " + bid + " try=" + step.pvRetries + " " + why);
+                B1EndOp(prevOp, false, "deferred: " + why, "ui_preview_failed", "wait retry " + step.pvRetries);
+                yield return F9CancelPlacement();
+                yield break;
+            }
+            B1EndOp(prevOp, previewOk, previewOk ? null : ("preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " center=" + lastFp.ToString("0") + " " + B1UiDiag()),
                 previewOk ? null : "ui_preview_failed", "center tap fp=" + fpNow.x + "x" + fpNow.y + " rot=" + rotNow);
             if (!previewOk)
             {
-                F9Fail(step, bid + " preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview);
+                F9Fail(step, bid + " preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " center=" + lastFp.ToString("0") + " " + B1UiDiag());
                 yield return F9CancelPlacement();
                 yield break;
             }
@@ -965,9 +1007,16 @@ namespace MobileUIR5
                 Vector2 bc;
                 if (!BoundsCenter("action.build", out bc))
                 {
+                    if (ui.detail != null && ui.detail.IsOpen)
+                    {
+                        Debug.Log("[R5Full9] driver closes stray detail uid=" + ui.detail.Uid + " " + B1UiDiag());
+                        ui.detail.Close();
+                        step.nextTryAt = Time.unscaledTime + 0.12f;
+                        yield break;
+                    }
                     if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
                     B1FailUi("ui_catalog_open", "catalog", cx0, cy0, 0, "road: no build button bounds", "driver_failed");
-                    F9Fail(step, "road: no build button bounds"); yield break;
+                    F9Fail(step, "road: no build button bounds " + B1UiDiag()); yield break;
                 }
                 B1Op catOp = B1StartOp("ui_catalog_open", "catalog", cx0, cy0, 0);
                 float ci0 = Time.unscaledTime;
