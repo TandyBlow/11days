@@ -1,10 +1,10 @@
 @echo off
-chcp 65001 >nul
+chcp 936 >nul
 cd /d "%~dp0"
-set "EXE=%~dp0Builds\Windows_Unity6\ç¬¬åä¸€æ—¥.exe"
+set "EXE=%~dp0Builds\Windows_Unity6\µÚÊ®Ò»ÈÕ.exe"
 if not exist "%EXE%" (
-  echo æ‰¾ä¸åˆ° Builds\Windows_Unity6\ç¬¬åä¸€æ—¥.exe
+  echo ÕÒ²»µ½ Builds\Windows_Unity6\µÚÊ®Ò»ÈÕ.exe
   pause
   exit /b 1
 )
-call "%~dp0Builds\Windows_Unity6\00_å…¨æ–°å¼€å§‹_R1234.bat" %*
+call "%~dp0Builds\Windows_Unity6\00_È«ĞÂ¿ªÊ¼_R1234.bat" %*
