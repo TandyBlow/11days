@@ -84,6 +84,12 @@ namespace MobileUIR5
         private RectTransform content;
         private R5DragScroll scroll;
         private Button moveBtn, demolishBtn;
+        private Button actionBtn;
+        private Image actionBg;
+        private TextMeshProUGUI actionText;
+        private RectTransform actionRt;
+        private string actionCode = "";
+        private bool actionUsable;
         private readonly HashSet<string> expanded = new HashSet<string>();
         private readonly List<R5RowSpec> specs = new List<R5RowSpec>();
         private readonly List<R5RowRef> rowRefs = new List<R5RowRef>();
@@ -189,7 +195,8 @@ namespace MobileUIR5
             thumb.type = Image.Type.Simple;
 
             // rows viewport
-            float buttonsTopFromBottom = 34f * u + 88f * u + 18f * u;
+            bool manualNow = R5Data.Engine != null && R5Data.Engine.manual;
+            float buttonsTopFromBottom = 34f * u + 88f * u + 18f * u + (manualNow ? 98f * u : 0f);
             float viewTop = 276f * u;
             float viewH = panelH - viewTop - buttonsTopFromBottom;
             viewport = R5UiKit.Rect(panel, "Viewport");
@@ -237,6 +244,21 @@ namespace MobileUIR5
             R5PressFx dFx = demRt.gameObject.AddComponent<R5PressFx>();
             dFx.visual = dv;
             dFx.button = demolishBtn;
+
+            // 手动经营主操作按钮（施工/种植/收获/补货/收取）
+            actionRt = R5UiKit.Rect(panel, "ActionButton");
+            R5UiKit.Place(actionRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, startX, 34f * u + btnH + 14f * u, btnW * 2f + gap, 84f * u);
+            actionBtn = R5UiKit.MakeButton(actionRt, OnActionClick, "ui_click", 0.7f);
+            RectTransform actVisual = R5UiKit.Stretch(actionRt, "Visual");
+            actionBg = R5UiKit.Sliced(actVisual, "primary", 0.62f * u, Color.white, false);
+            actionText = R5UiKit.Text(actVisual, "Text", "", 30f * u, Color.white, TextAlignmentOptions.Center, false, true);
+            actionText.rectTransform.anchorMin = Vector2.zero; actionText.rectTransform.anchorMax = Vector2.one;
+            actionText.rectTransform.offsetMin = new Vector2(10f * u, 0f); actionText.rectTransform.offsetMax = new Vector2(-10f * u, 0f);
+            actionText.enableAutoSizing = true; actionText.fontSizeMin = 20f * u; actionText.fontSizeMax = 30f * u;
+            R5PressFx aFx = actionRt.gameObject.AddComponent<R5PressFx>();
+            aFx.visual = actVisual;
+            aFx.button = actionBtn;
+            actionRt.gameObject.SetActive(false);
 
             // close button overlapping top-right corner
             Button closeBtn = R5UiKit.IconButton(panel, "Close", "close", 70f, 110f, () => Close(), u, "ui_click", 0.7f);
@@ -425,11 +447,111 @@ namespace MobileUIR5
             ui.BeginDemolishFromDetail(inst);
         }
 
+        private void OnActionClick()
+        {
+            if (uid < 0 || legacyTarget != null) return;
+            EconomyR3Runtime rt = EconomyR3Runtime.Instance;
+            if (rt == null || rt.engine == null || !rt.engine.manual) return;
+            if (!actionUsable)
+            {
+                ui.Toast(string.IsNullOrEmpty(actionCode) ? "暂无可执行操作" : actionText.text, 2.2f);
+                return;
+            }
+            var res = rt.DoBuildingAction(uid, string.IsNullOrEmpty(actionCode) ? null : actionCode);
+            if (res != null)
+            {
+                bool ok = J.Bool(res, "ok");
+                string lab = J.Str(res, "label", "");
+                string reason = J.Str(res, "reason", "");
+                if (ok) AudioManager.PlaySfx("ui_click", 0.45f);
+                else AudioManager.PlaySfx("error", 0.5f);
+                ui.Toast(ok ? (string.IsNullOrEmpty(lab) ? "完成" : lab) : (string.IsNullOrEmpty(reason) ? "当前无法操作" : reason), 2.4f);
+            }
+            dirty = true;
+            RefreshData(true, true);
+        }
+
+        // 手动经营：详情内显示当前状态并驱动唯一主操作按钮
+        private void ApplyManualAction(Dictionary<string, object> ms)
+        {
+            if (actionRt == null) return;
+            if (ms == null)
+            {
+                actionRt.gameObject.SetActive(false);
+                actionCode = "";
+                actionUsable = false;
+                return;
+            }
+            string act = J.Str(ms, "action", "none");
+            bool can = J.Bool(ms, "can_act");
+            string label = J.Str(ms, "label", "");
+            string reason = J.Str(ms, "reason", "");
+            string txt = "";
+            switch (act)
+            {
+                case "advance":
+                    txt = can ? ("继续施工 " + J.Int(ms, "stage") + "/" + J.Int(ms, "stages")) : "施工中…";
+                    break;
+                case "plant":
+                    txt = "播种" + (string.IsNullOrEmpty(J.Str(ms, "crop")) ? "" : "（" + CropName(lastDetail, J.Str(ms, "crop")) + "）");
+                    break;
+                case "harvest":
+                    txt = can ? ("收获 +" + J.Num(ms, "yield").ToString("0.#")) : "收获（仓库已满）";
+                    break;
+                case "restock":
+                    txt = can ? ("补货（−" + J.Num(ms, "restock").ToString("0.#") + " 库存）") : "补货（" + (string.IsNullOrEmpty(reason) ? "库存不足" : reason) + "）";
+                    break;
+                case "collect":
+                    txt = "收取 +¥" + J.Num(ms, "amount").ToString("0.##");
+                    break;
+            }
+            if (string.IsNullOrEmpty(txt))
+            {
+                actionRt.gameObject.SetActive(false);
+                actionCode = "";
+                actionUsable = false;
+                return;
+            }
+            actionCode = act;
+            actionUsable = can;
+            actionText.text = txt;
+            actionBg.color = can ? Color.white : new Color(0.78f, 0.76f, 0.72f, 1f);
+            actionRt.gameObject.SetActive(true);
+        }
+
         private void OnCropClick(string cropId)
         {
             if (uid < 0 || legacyTarget != null || !R5Data.R3) return;
             EconomyR3Runtime rt = EconomyR3Runtime.Instance;
             if (rt == null) return;
+            if (rt.engine != null && rt.engine.manual)
+            {
+                // 手动经营：选作物即播种，空闲/成熟后可操作
+                if (!rt.SetCrop(uid, cropId))
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    ui.Toast("生长中无法改种");
+                    return;
+                }
+                var res = rt.DoBuildingAction(uid, "plant");
+                bool plantOk = res != null && J.Bool(res, "ok");
+                if (plantOk)
+                {
+                    AudioManager.PlaySfx("harvest", 0.55f);
+                    var cd = R5Data.Engine != null ? R5Data.Engine.config.cropById : null;
+                    string nm = cd != null && cd.ContainsKey(cropId) ? cd[cropId].name : cropId;
+                    ui.Toast("播种：" + nm, 2.4f);
+                }
+                else
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    string rr = res != null ? J.Str(res, "reason", "") : "";
+                    ui.Toast(string.IsNullOrEmpty(rr) ? "当前无法播种" : rr, 2.4f);
+                }
+                dirty = true;
+                RefreshData(true, true);
+                return;
+            }
             string beforeCrop = lastDetail != null ? J.Str(lastDetail, "crop") : null;
             if (beforeCrop == cropId)
             {
@@ -583,9 +705,12 @@ namespace MobileUIR5
             comboRowActions.Clear();
             int currentDay = R5Data.CurrentDay();
 
+            Dictionary<string, object> manualState = null;
+            bool manualMode = R5Data.Engine != null && R5Data.Engine.manual;
             if (d != null)
             {
                 bid = J.Str(d, "bid");
+                if (manualMode && uid >= 0) manualState = R5Data.Engine.ManualStateOf(uid);
                 isGift = J.Bool(d, "is_gift");
                 isTrue = J.Bool(d, "is_true");
                 int state = J.Int(d, "state", 1);
@@ -640,6 +765,17 @@ namespace MobileUIR5
                     else if (statusProblem) { chipCol = R5Colors.Coral; chipInk = Color.white; }
                     else { chipCol = R5Colors.Mint; chipInk = R5Colors.Hex("1E6B3A"); }
                 }
+                if (manualState != null)
+                {
+                    string ml = J.Str(manualState, "label", "");
+                    if (!string.IsNullOrEmpty(ml))
+                    {
+                        status = ml;
+                        if (J.Bool(manualState, "can_act")) { chipCol = R5Colors.Mint; chipInk = R5Colors.Hex("1E6B3A"); }
+                        else if (ml.Contains("未") || ml.Contains("满") || ml.Contains("不足")) { chipCol = R5Colors.Coral; chipInk = Color.white; }
+                        else { chipCol = R5Colors.PaperShade; chipInk = R5Colors.DeepInk; }
+                    }
+                }
                 if (string.IsNullOrEmpty(effectText) && R5Data.R3)
                 {
                     ER3BuildingDef def0 = R5Data.Engine.Def(bid);
@@ -648,10 +784,22 @@ namespace MobileUIR5
 
                 if (constructing)
                 {
-                    double remain = J.Num(d, "remaining_construct");
-                    AddRow("state", "状态", "施工中", false, null, false, R5Colors.DeepInk);
-                    AddRow("remain", "剩余时间", Mathf.CeilToInt((float)remain) + " 秒", false, null, false, R5Colors.DeepInk);
-                    AddRow("note", "提示", "完工后开始生效", false, null, false, R5Colors.InkSoft);
+                    if (manualState != null && J.Str(manualState, "mode") == "construction")
+                    {
+                        int mStage = J.Int(manualState, "stage");
+                        int mStages = Mathf.Max(1, J.Int(manualState, "stages"));
+                        string mLabel = J.Str(manualState, "label", "施工中");
+                        AddRow("state", "施工进度", mStage + " / " + mStages + " 阶段", false, null, false, R5Colors.DeepInk);
+                        AddRow("m_state", "当前状态", mLabel, false, null, false, R5Colors.DeepInk);
+                        AddRow("note", "操作", "点击下方按钮推进一阶段施工", false, null, false, R5Colors.InkSoft);
+                    }
+                    else
+                    {
+                        double remain = J.Num(d, "remaining_construct");
+                        AddRow("state", "状态", "施工中", false, null, false, R5Colors.DeepInk);
+                        AddRow("remain", "剩余时间", Mathf.CeilToInt((float)remain) + " 秒", false, null, false, R5Colors.DeepInk);
+                        AddRow("note", "提示", "完工后开始生效", false, null, false, R5Colors.InkSoft);
+                    }
                 }
                 else if (cat == "residence")
                 {
@@ -675,6 +823,15 @@ namespace MobileUIR5
                         AddRow("warn_short", "状态", "缺粮减收中", false, null, false, R5Colors.CoralDark);
                     if (!accessible)
                         AddRow("warn_road", "状态", "未接入喷泉路网", false, null, false, R5Colors.CoralDark);
+                    if (manualState != null)
+                    {
+                        double pend = J.Num(manualState, "pending_income");
+                        bool ready = J.Bool(manualState, "can_act") || pend > 0.001;
+                        string incTxt = pend > 0.001 ? "¥" + R5Fmt.Num2(pend) + (ready ? "（待收取）" : "") : "计时中";
+                        AddRow("m_income", "待收收益", incTxt, false, null, false, pend > 0.001 ? R5Colors.DeepInk : R5Colors.InkSoft);
+                        if (R5Data.Engine != null && R5Data.Engine.config != null && R5Data.Engine.config.manual != null)
+                            AddRow("m_cycle", "收益周期", R5Fmt.Num2(R5Data.Engine.config.manual.residence_cycle_sec) + " 秒", false, null, false, R5Colors.DeepInk);
+                    }
                 }
                 else if (cat == "commerce")
                 {
@@ -705,6 +862,15 @@ namespace MobileUIR5
                     AddRow("price", "当前售价", R5Fmt.Num2(price), true, priceChildren, true, R5Colors.DeepInk);
                     if (stockOut) AddRow("warn_stock", "状态", "缺货等待补货", false, null, false, R5Colors.CoralDark);
                     if (!accessible) AddRow("warn_road", "状态", "未接入喷泉路网", false, null, false, R5Colors.CoralDark);
+                    if (manualState != null)
+                    {
+                        string mLabel = J.Str(manualState, "label", "");
+                        AddRow("m_phase", "经营状态", mLabel, false, null, false, R5Colors.DeepInk);
+                        AddRow("m_restock", "每次补货", R5Fmt.Num2(J.Num(manualState, "restock")) + " 库存", false, null, false, R5Colors.DeepInk);
+                        double pend = J.Num(manualState, "pending_income");
+                        if (pend > 0.001 || J.Int(manualState, "phase") == 2)
+                            AddRow("m_pending", "待收收入", "¥" + R5Fmt.Num2(pend), false, null, false, R5Colors.DeepInk);
+                    }
                 }
                 else if (cat == "production")
                 {
@@ -729,6 +895,15 @@ namespace MobileUIR5
                     if (firstCycle > 0) period += " · 首次 " + R5Fmt.Num2(firstCycle) + " 秒";
                     AddRow("cycle", "生产周期", period, false, null, false, R5Colors.DeepInk);
                     string progTxt = remainS >= 0 ? Mathf.RoundToInt((float)(progress * 100)) + "% · 剩余 " + Mathf.CeilToInt((float)remainS) + " 秒" : "—";
+                    if (isFarm && manualState != null)
+                    {
+                        int mph = J.Int(manualState, "phase");
+                        double mprog = J.Num(manualState, "progress");
+                        double ripeAt = J.Num(manualState, "ripe_at");
+                        double mrem = ripeAt > eT ? ripeAt - eT : 0;
+                        progTxt = mph == 2 ? "已成熟，等待收获" : mph == 1 ? Mathf.RoundToInt((float)(mprog * 100)) + "% · 剩余 " + Mathf.CeilToInt((float)mrem) + " 秒" : "空闲，等待播种";
+                        AddRow("m_farm", "农田状态", J.Str(manualState, "label", ""), false, null, false, R5Colors.DeepInk);
+                    }
                     AddRow("progress", "生长进度", progTxt, false, null, false, R5Colors.DeepInk);
                     AddRow("yield", "下次产量", R5Fmt.Num2(yield) + " 货", false, null, false, R5Colors.DeepInk);
                     AddRow("permin", "每分钟产量", R5Fmt.Num2(J.Num(d, "output_per_min")) + " /分", false, null, false, R5Colors.DeepInk);
@@ -960,6 +1135,8 @@ namespace MobileUIR5
                     AddRow("none", "状态", "暂无数据", false, null, false, R5Colors.InkSoft);
                 }
             }
+
+            ApplyManualAction(manualState);
 
             // header
             string name = d != null ? J.Str(d, "name", bid) : R5Data.UnlockName(bid);

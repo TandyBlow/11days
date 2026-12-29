@@ -184,11 +184,73 @@ namespace EconomyR3
         }
     }
 
+    public class ER3ManualRules
+    {
+        public bool enabled = false;
+        public double stage_anim_sec = 0.45, residence_cycle_sec = 14, shop_open_max_sec = 30;
+        public bool residence_accumulate = false;
+        public double shop_default_restock = 12;
+        public List<double[]> stage_area_rules = new List<double[]>
+        {
+            new[] { 16.0, 2.0 }, new[] { 24.0, 3.0 }, new[] { 36.0, 4.0 }, new[] { 1000000.0, 5.0 },
+        };
+        public Dictionary<string, int> stages_by_bid = new Dictionary<string, int>();
+        public Dictionary<string, double> restock_by_bid = new Dictionary<string, double>
+        {
+            ["grocery"] = 16, ["bakery"] = 10, ["fish_shop"] = 10, ["flower_shop"] = 8,
+            ["cafe"] = 12, ["pottery_shop"] = 10, ["coastal_restaurant"] = 18, ["stall"] = 8,
+        };
+
+        public int StagesFor(string bid, int area)
+        {
+            if (!string.IsNullOrEmpty(bid) && stages_by_bid.TryGetValue(bid, out int s) && s > 0) return s;
+            foreach (var r in stage_area_rules)
+                if (r != null && r.Length >= 2 && area <= r[0] + 1e-9) return Math.Max(1, (int)Math.Round(r[1]));
+            return 5;
+        }
+
+        public double RestockFor(string bid)
+        {
+            if (!string.IsNullOrEmpty(bid) && restock_by_bid.TryGetValue(bid, out double n) && n > 0) return n;
+            return shop_default_restock;
+        }
+
+        public static ER3ManualRules FromJson(Dictionary<string, object> d)
+        {
+            var m = new ER3ManualRules();
+            if (d == null) return m;
+            m.enabled = J.Bool(d, "enabled", m.enabled);
+            m.stage_anim_sec = J.Num(d, "stage_anim_sec", m.stage_anim_sec);
+            m.residence_cycle_sec = J.Num(d, "residence_cycle_sec", m.residence_cycle_sec);
+            m.shop_open_max_sec = J.Num(d, "shop_open_max_sec", m.shop_open_max_sec);
+            m.residence_accumulate = J.Bool(d, "residence_accumulate", m.residence_accumulate);
+            m.shop_default_restock = J.Num(d, "shop_default_restock", m.shop_default_restock);
+            var rules = J.Arr(d, "stage_area_rules");
+            if (rules != null)
+            {
+                m.stage_area_rules = new List<double[]>();
+                foreach (var o in rules)
+                {
+                    var pair = J.Arr(o);
+                    if (pair != null && pair.Count >= 2)
+                        m.stage_area_rules.Add(new[] { J.Num(pair[0]), J.Num(pair[1]) });
+                }
+                m.stage_area_rules.Sort((a, b) => a[0].CompareTo(b[0]));
+            }
+            var sb = J.Obj(d, "stages_by_bid");
+            if (sb != null) foreach (var kv in sb) m.stages_by_bid[kv.Key] = (int)Math.Round(J.Num(kv.Value));
+            var rb = J.Obj(d, "restock_by_bid");
+            if (rb != null) foreach (var kv in rb) m.restock_by_bid[kv.Key] = J.Num(kv.Value);
+            return m;
+        }
+    }
+
     public class ER3Config
     {
         public string schema = "", version = "", versionLabel = "";
         public Dictionary<string, object> source;
         public ER3Rules rules = new ER3Rules();
+        public ER3ManualRules manual = new ER3ManualRules();
         public ER3R12Rules r12;
         public List<ER3CropDef> crops = new List<ER3CropDef>();
         public Dictionary<string, ER3CropDef> cropById = new Dictionary<string, ER3CropDef>();
@@ -206,6 +268,7 @@ namespace EconomyR3
             c.versionLabel = J.Str(root, "versionLabel", "");
             c.source = J.Obj(root, "source");
             c.rules = ER3Rules.FromJson(J.Obj(root, "rules"));
+            c.manual = ER3ManualRules.FromJson(J.Obj(root, "manual"));
             var cr = J.Arr(root, "crops");
             if (cr != null)
             {

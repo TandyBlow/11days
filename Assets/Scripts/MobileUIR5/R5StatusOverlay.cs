@@ -323,14 +323,20 @@ namespace MobileUIR5
                 slot.uid = c.uid;
                 slot.entry = c.top;
                 string iconCode = J.Str(c.top, "icon", "work");
+                string iconKey = iconCode == "road_off" ? "warning" : iconCode;
+                bool rich = R5TownArt.IsBubbleStatus(iconKey);
                 slot.icon.sprite = R5TownArt.StatusIcon(iconCode);
                 slot.icon.enabled = slot.icon.sprite != null;
+                // 水彩气泡图标自带圆框：不再叠圆底与描边环（R12.3 #13E）
+                if (slot.bg != null && slot.bg.transform.parent != null) slot.bg.transform.parent.gameObject.SetActive(!rich);
+                if (slot.ring != null && slot.ring.transform.parent != null) slot.ring.transform.parent.gameObject.SetActive(!rich);
+                slot.icon.rectTransform.sizeDelta = rich ? new Vector2(64f * u, 64f * u) : new Vector2(36f * u, 36f * u);
                 Color ringCol = sev >= 90 ? R5Colors.Coral : (sev >= 60 ? R5Colors.Amber : R5Colors.Teal);
                 slot.ring.color = ringCol;
                 slot.bg.color = R5Colors.A(phase ? R5Colors.PaperShade : R5Colors.Paper, 0.94f);
                 int extra = c.entries.Count - 1;
-                slot.count.text = extra > 0 ? (extra + 1).ToString() : "";
-                if (slot.count.transform.parent != null) slot.count.transform.parent.gameObject.SetActive(extra > 0);
+                slot.count.text = (extra > 0 && !rich) ? (extra + 1).ToString() : "";
+                if (slot.count.transform.parent != null) slot.count.transform.parent.gameObject.SetActive(extra > 0 && !rich);
                 slot.rt.anchoredPosition = chosen;
                 if (!slot.rt.gameObject.activeSelf) slot.rt.gameObject.SetActive(true);
                 renderedUids.Add(c.uid);
@@ -363,8 +369,23 @@ namespace MobileUIR5
             string label = J.Str(slot.entry, "label", "");
             string reason = J.Str(slot.entry, "reason", "");
             string sol = J.Str(slot.entry, "solution", "");
-            LastReasonText = label + "：" + reason + " " + sol;
             EconomyR3Runtime rt = EconomyR3Runtime.Instance;
+            // 手动经营：点图标执行一次该建筑的主操作，不自动弹详情（R12.3 #13E）
+            if (rt != null && rt.engine != null && rt.engine.manual)
+            {
+                string code = J.Str(slot.entry, "code", "");
+                if (code == "build" || code == "sow" || code == "harvest" || code == "restock" || code == "collect")
+                {
+                    var res = rt.DoBuildingAction(slot.uid, null);
+                    string lab = res != null ? J.Str(res, "label", label) : label;
+                    string rsn = res != null ? J.Str(res, "reason", "") : "";
+                    bool ok = res != null && J.Bool(res, "ok");
+                    LastReasonText = string.IsNullOrEmpty(rsn) ? lab : (ok ? lab + "：" + rsn : rsn);
+                    ui.Toast(LastReasonText, 2.6f);
+                    return;
+                }
+            }
+            LastReasonText = label + "：" + reason + " " + sol;
             BuildingInstance inst = rt != null ? rt.InstanceForUid(slot.uid) : null;
             if (inst != null) ui.OpenDetailFor(inst);
             ui.Toast(LastReasonText, 4.5f);

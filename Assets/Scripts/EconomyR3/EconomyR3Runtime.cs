@@ -12,6 +12,24 @@ namespace EconomyR3
     {
         public static EconomyR3Runtime Instance { get; private set; }
         public static bool Active => Instance != null && Instance.engine != null;
+        // -1 默认跟随运行参数，0 强制自动，1 强制手动
+        public static int ForceManualOverride = -1;
+
+        public static bool CommandLineHas(string key) => EconomyR3Mode.HasArg(key);
+
+        public static bool ResolveManualMode()
+        {
+            if (ForceManualOverride == 0) return false;
+            if (ForceManualOverride == 1) return true;
+            if (CommandLineHas("-r3auto")) return false;
+            // JSON enabled 默认 false 仅作离线数据缺省；正式运行默认手动经营
+            return true;
+        }
+
+        private void ApplyManualMode()
+        {
+            if (engine != null) engine.manual = ResolveManualMode();
+        }
 
         public ER3Engine engine;
         public ER3Config config;
@@ -31,6 +49,7 @@ namespace EconomyR3
         public event Action<List<Dictionary<string, object>>> ComboFirstDiscovered;
         public event Action<int, string> BuildingReady;
         public event Action<Dictionary<string, object>> PlanCommitted;
+        public event Action<int, string, Dictionary<string, object>> ActionPerformed;
         // Perf probes (ms), filled only with -r3perf.
         public double lastAdvanceMs, lastFlushMs, lastVisualSyncMs, lastRoadRefreshMs;
         private readonly System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -74,6 +93,7 @@ namespace EconomyR3
             config = EconomyR3Mode.Config;
             map = EconomyR3Mode.RealMap;
             perfProbe = EconomyR3Mode.HasArg("-r3perf");
+            ApplyManualMode();
             GameManager.OnDayStart += OnDayStart;
             GameManager.OnDayEnd += OnDayEnd;
         }
@@ -136,6 +156,7 @@ namespace EconomyR3
             {
                 skinByUid.Clear();
                 engine = new ER3Engine(map, config, playthrough: gm.isNewGamePlus ? 2 : 1, init_fountain: true);
+                ApplyManualMode();
                 clock.Reset(0, 0);
                 SpawnBuilding(engine.fountain);
                 engine.EnsureComputed();
@@ -189,6 +210,8 @@ namespace EconomyR3
         {
             GameManager gm = GameManager.Instance;
             if (gm == null || engine == null) return;
+            if (ForceManualOverride >= 0 && engine.manual != (ForceManualOverride == 1))
+                engine.manual = ForceManualOverride == 1;
             if (Time.timeScale > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
                 && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave
                 && !PlanActive && Time.frameCount != skipAdvanceFrame)
@@ -461,6 +484,7 @@ namespace EconomyR3
                     }
                 }
                 inst.Er3SetConnected(IsConnectedVisual(b));
+                if (engine.manual) R123ConstructionVisual.Set(inst, b);
                 prevState[b.uid] = b.state;
             }
             if (perfProbe) { sw.Stop(); lastVisualSyncMs = sw.Elapsed.TotalMilliseconds; }
@@ -632,6 +656,29 @@ namespace EconomyR3
             inst.PlayPlacementPop();
         }
 
+        public Dictionary<string, object> DoBuildingAction(int uid, string action = null)
+        {
+            if (engine == null)
+                return new Dictionary<string, object>
+                {
+                    ["ok"] = false, ["action"] = action ?? "", ["code"] = "missing", ["reason"] = "尚未开始经营",
+                    ["label"] = "尚未开始经营", ["funds_gain"] = 0.0, ["stock_delta"] = 0.0, ["finished"] = false,
+                };
+            if (ForceManualOverride >= 0) engine.manual = ForceManualOverride == 1;
+            var res = engine.DoAction(uid, action);
+            if (res != null && J.Bool(res, "ok"))
+            {
+                engine.EnsureComputed();
+                SyncHud();
+                SyncAllVisuals();
+                EconomyR3Api.RaiseStateChanged();
+                string act = J.Str(res, "action", action ?? "");
+                try { ActionPerformed?.Invoke(uid, act, res); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+            return res;
+        }
+
         // ------------------------------------------------------------------ R12.1.1 plan draft API
 
         public bool BeginPlan()
@@ -801,7 +848,7 @@ namespace EconomyR3
                     throw new FormatException("map hash mismatch " + mapHash + " vs " + map.terrainHash);
                 var engState = J.Obj(root, "engine");
                 if (engState == null) throw new FormatException("engine state missing");
-                engine = ER3Engine.FromState(engState, config, map);
+                engine = ER3Engine.FromState(engState, config, map, manualOverride: ResolveManualMode());
                 BackupIfLegacyPlazaOccupied(engine);
                 data.isNewGamePlus = engine.ng;
                 var skinObj = J.Obj(root, "r6_skins");

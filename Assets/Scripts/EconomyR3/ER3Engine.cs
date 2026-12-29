@@ -46,6 +46,14 @@ namespace EconomyR3
         public HashSet<string> effects = new HashSet<string>();
         public ER3Buffs b = new ER3Buffs();
         public double income_total, day_income;
+        public int build_stage, build_stages;
+        public double stage_until;
+        public int crop_phase;
+        public double ripe_at;
+        public int shop_phase;
+        public double lot_goods, open_at, pending_income;
+        public double next_income_at;
+        public bool income_ready;
     }
 
     public class ER3Exception : Exception
@@ -65,6 +73,9 @@ namespace EconomyR3
         public byte[] cells;
         public byte[] wdist;
         public ER3Rules rules;
+        public bool manual;
+        public Dictionary<string, int> stats_actions = new Dictionary<string, int>();
+        public ER3ManualRules ManualRules => config.manual ?? (config.manual = new ER3ManualRules());
         public bool ng;
         public bool free_mode;
         public bool ledger_on;
@@ -147,6 +158,7 @@ namespace EconomyR3
             this.wdist = map.waterDist;
             this.rules = config.rules;
             this.r12 = config.r12;
+            this.manual = config.manual != null && config.manual.enabled;
             this.ng = playthrough == 2;
             this.ledger_on = ledger;
             this.ledger = ledger ? new List<Dictionary<string, object>>() : null;
@@ -184,6 +196,8 @@ namespace EconomyR3
                 ["start_pop"] = TotalPop(), ["start_buildings"] = buildings.Count,
                 ["start_area"] = TotalArea(),
                 ["wait_ticks"] = 0, ["active_ticks"] = 0,
+                ["clicks_build"] = 0, ["plants"] = 0, ["harvests"] = 0, ["restocks"] = 0, ["collects"] = 0,
+                ["pending_buildings"] = 0,
                 ["prod_by_type"] = new Dictionary<string, double>(), ["sold_by_type"] = new Dictionary<string, double>(),
                 ["income_by_type"] = new Dictionary<string, double>(), ["spend_by_type"] = new Dictionary<string, double>(),
                 ["bought_normal"] = new Dictionary<string, int>(), ["bought_true"] = new Dictionary<string, int>(),
@@ -438,12 +452,19 @@ namespace EconomyR3
             }
             if (bid == "farm" && crop == null) crop = string.IsNullOrEmpty(d.crop) ? "wheat" : d.crop;
             Footprint(d, rot, out int fw, out int fh);
+            bool manualStaged = manual && state == 0 && !is_road && (d.cat == "residence" || d.cat == "commerce");
             var b = new ER3Building
             {
                 uid = uid, bid = bid, d = d, x = x, y = y, w = fw, h = fh, rot = rot,
                 state = state, finish_at = finish, paid = cost, crop = crop,
                 is_gift = free, is_true = is_true, is_road = is_road,
             };
+            if (manualStaged)
+            {
+                b.build_stages = ManualRules.StagesFor(bid, fw * fh);
+                b.build_stage = 0;
+                b.stage_until = t;
+            }
             buildings.Add(b);
             by_uid[uid] = b;
             SetCells(b, uid);
@@ -483,7 +504,7 @@ namespace EconomyR3
                     if (!true_first_day.ContainsKey(bid)) true_first_day[bid] = day;
                 }
             }
-            if (state == 0 && !is_road) PushPending(finish, uid);
+            if (state == 0 && !is_road && !manualStaged) PushPending(finish, uid);
             if (is_road || bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (is_road || d.cat == "residence" || d.cat == "commerce" || bid == "lookout") dirty_routes = true;
@@ -998,6 +1019,7 @@ namespace EconomyR3
             double prev_stock = f_stock;
             foreach (var b in prod_list)
             {
+                if (manual && b.bid == "farm") continue;
                 if (b.next_yield == null) continue;
                 double ny = b.next_yield.Value;
                 double yld = b.b.yield, cyc = b.b.cycle;
@@ -1035,7 +1057,7 @@ namespace EconomyR3
                 last_waste_t = t0;
                 EventCount("waste_tick");
             }
-            if (prev_stock <= EPS && f_stock > EPS) ScheduleRestock(t0);
+            if (!manual && prev_stock <= EPS && f_stock > EPS) ScheduleRestock(t0);
 
             // 2) life consumption
             double total_need = 0.0;
@@ -1111,7 +1133,7 @@ namespace EconomyR3
             {
                 sold_tick = TickShoppingR12(res_list, shops, night, dt, ref f_stock, ref f_funds, ref refund_goods, stockout_uids, ds, fl);
             }
-            else
+            else if (!manual)
             {
             foreach (var r in res_list)
             {
@@ -1188,11 +1210,33 @@ namespace EconomyR3
                     last_waste_t = t0;
                     EventCount("waste_tick");
                 }
-                if (prev2 <= EPS && f_stock > EPS) ScheduleRestock(t0);
+                if (!manual && prev2 <= EPS && f_stock > EPS) ScheduleRestock(t0);
+            }
+            if (manual)
+            {
+                double maxOpen = ManualRules.shop_open_max_sec;
+                foreach (var b in shops)
+                {
+                    if (b.shop_phase != 1) continue;
+                    bool empty = b.lot_goods <= EPS;
+                    if (!empty && !(maxOpen > 0 && t0 + EPS >= b.open_at + maxOpen)) continue;
+                    if (!empty)
+                    {
+                        fl["goods_waste"] += b.lot_goods;
+                        DsAdd("waste", b.lot_goods);
+                        waste_events++;
+                        last_waste_t = t0;
+                        EventCount("waste_tick");
+                        b.lot_goods = 0.0;
+                    }
+                    b.shop_phase = 2;
+                }
             }
             if (sold_tick > 0.0 && ledger != null) LedgerAdd("sales", 0.0, -sold_tick, "tick");
 
             // 4) residential income
+            if (!manual)
+            {
             foreach (var b in res_list)
             {
                 double inc = b.b.income_ps * dt;
@@ -1210,8 +1254,16 @@ namespace EconomyR3
                 DsAdd("gross_res", inc);
                 DsMapAdd("income_by_type", b.bid, inc);
             }
+            }
+            else
+            {
+                ManualTickResidence(res_list, t0, dt);
+                foreach (var b in prod_list)
+                    if (b.bid == "farm" && b.crop_phase == 1 && t0 + EPS >= b.ripe_at) b.crop_phase = 2;
+            }
             funds = f_funds;
             stock = f_stock;
+            if (manual) RefreshPendingBuildings();
             bool acted_now = actions != actions_before;
             bool cd_left = t0 - acted_at < rules.order_interval - EPS;
             if (acted_now) DsInc("active_ticks");
@@ -1256,7 +1308,11 @@ namespace EconomyR3
             var available_types = UnlockedTypes();
             if (ledger != null) LedgerAdd("day_close", 0, 0, "day" + day);
             bool cash_ok = Math.Abs((Ds("start_funds") + Ds("gross_res") + Ds("gross_shop") + Ds("refund") - Ds("spend")) - funds) < 1e-5;
-            bool goods_ok = Math.Abs((Ds("start_stock") + Ds("prod") + Ds("harbor_goods") + Ds("bakery_refund") - Ds("life") - Ds("sold") - Ds("waste")) - stock) < 1e-5;
+            double shopLots = 0.0;
+            if (manual)
+                foreach (var b in buildings)
+                    if (b.d.cat == "commerce" && b.shop_phase == 1) shopLots += b.lot_goods;
+            bool goods_ok = Math.Abs((Ds("start_stock") + Ds("prod") + Ds("harbor_goods") + Ds("bakery_refund") - Ds("life") - Ds("sold") - Ds("waste")) - (stock + shopLots)) < 1e-5;
             if (!(cash_ok && goods_ok))
                 throw new ER3Exception("conservation fail day " + day + ": cash=" + cash_ok + " goods=" + goods_ok + " funds=" + funds + " stock=" + stock);
             foreach (var b in buildings)
@@ -1410,6 +1466,393 @@ namespace EconomyR3
                 default:
                     throw new FormatException("unknown action op: " + op);
             }
+        }
+
+        // ---------- manual mode ----------
+
+        Dictionary<string, object> ManualResult(bool ok, string action, string code, string reason, string label,
+            double fundsGain = 0.0, double stockDelta = 0.0, bool finished = false)
+        {
+            return new Dictionary<string, object>
+            {
+                ["ok"] = ok, ["action"] = action ?? "", ["code"] = code ?? "", ["reason"] = reason ?? "",
+                ["label"] = label ?? "", ["funds_gain"] = fundsGain, ["stock_delta"] = stockDelta, ["finished"] = finished,
+            };
+        }
+
+        string CropNameOf(string id) => config.cropById.TryGetValue(id, out var c) ? c.name : id;
+
+        void ManualActionCount(string action)
+        {
+            string act = action ?? "";
+            stats_actions.TryGetValue(act, out int cur);
+            stats_actions[act] = cur + 1;
+            string key = act == "advance" ? "clicks_build"
+                : act == "plant" ? "plants"
+                : act == "harvest" ? "harvests"
+                : act == "restock" ? "restocks"
+                : act == "collect" ? "collects" : null;
+            if (key != null)
+            {
+                if (!day_stats.ContainsKey(key)) day_stats[key] = 0;
+                DsInc(key);
+            }
+            RefreshPendingBuildings();
+        }
+
+        bool ManualCanAct(ER3Building b)
+        {
+            if (b == null) return false;
+            if (b.d.cat == "residence" || b.d.cat == "commerce")
+            {
+                if (b.state != 1)
+                {
+                    int stages = b.build_stages > 0 ? b.build_stages : ManualRules.StagesFor(b.bid, b.w * b.h);
+                    return b.build_stage < stages && t + EPS >= b.stage_until;
+                }
+                if (b.d.cat == "residence") return b.income_ready;
+                if (b.shop_phase == 0) return t + EPS >= b.down_until && stock + EPS >= ManualRules.RestockFor(b.bid);
+                return b.shop_phase == 2;
+            }
+            if (b.bid == "farm" && b.state == 1)
+            {
+                if (b.crop_phase == 0) return true;
+                if (b.crop_phase == 2) return stock + b.b.yield <= cap + EPS;
+            }
+            return false;
+        }
+
+        public void RefreshPendingBuildings()
+        {
+            if (!manual || day_stats == null) return;
+            int n = 0;
+            foreach (var b in buildings) if (ManualCanAct(b)) n++;
+            day_stats["pending_buildings"] = n;
+        }
+
+        void ManualTickResidence(List<ER3Building> resList, double t0, double dt)
+        {
+            var mr = ManualRules;
+            double cyc = mr.residence_cycle_sec > 0 ? mr.residence_cycle_sec : 14.0;
+            foreach (var b in resList)
+            {
+                if (b.next_income_at <= 0.0) b.next_income_at = t0 + cyc;
+                if (b.income_ready && !mr.residence_accumulate) continue;
+                if (!b.accessible)
+                {
+                    if (b.next_income_at > t0) b.next_income_at += dt;
+                    continue;
+                }
+                if (t0 + EPS < b.next_income_at) continue;
+                double amt = b.b.income_ps * cyc;
+                if (b.shortage_active && amt > 0.0)
+                {
+                    double pen = b.d.shortage_penalty > 0 ? b.d.shortage_penalty : rules.shortage_income_mult;
+                    amt *= 1.0 - pen;
+                    EventCount("shortage_penalty_tick");
+                }
+                b.pending_income = (mr.residence_accumulate && b.income_ready) ? b.pending_income + amt : amt;
+                b.income_ready = true;
+                b.next_income_at = t0 + cyc;
+            }
+        }
+
+        public Dictionary<string, object> AdvanceStage(int uid)
+        {
+            const string act = "advance";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            EnsureComputed();
+            if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (b.is_road || b.bid == "fountain" || b.state != 0 || (b.d.cat != "residence" && b.d.cat != "commerce"))
+                return ManualResult(false, act, "phase", "phase", "当前不能施工");
+            var mr = ManualRules;
+            if (b.build_stages <= 0) b.build_stages = mr.StagesFor(b.bid, b.w * b.h);
+            if (b.build_stage < 0) b.build_stage = 0;
+            if (b.build_stage >= b.build_stages) b.build_stage = b.build_stages - 1;
+            if (t + EPS < b.stage_until)
+                return ManualResult(false, act, "busy", "施工中", "施工中");
+            b.build_stage++;
+            b.stage_until = t + mr.stage_anim_sec;
+            bool finished = b.build_stage >= b.build_stages;
+            if (finished)
+            {
+                b.build_stage = b.build_stages;
+                b.state = 1;
+                b.finish_at = t;
+                if (b.d.cat == "residence")
+                {
+                    b.pending_income = 0.0;
+                    b.income_ready = false;
+                    b.next_income_at = t + mr.residence_cycle_sec;
+                }
+                dirty = true;
+                dirty_routes = true;
+                LogEvent("built", new Dictionary<string, object> { ["bid"] = b.bid, ["uid"] = b.uid });
+            }
+            ManualActionCount(act);
+            return ManualResult(true, act, "ok", "", "施工 " + b.build_stage + "/" + b.build_stages, 0, 0, finished);
+        }
+
+        public Dictionary<string, object> Plant(int uid, string cropId = null)
+        {
+            const string act = "plant";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            EnsureComputed();
+            if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (b.bid != "farm") return ManualResult(false, act, "phase", "不是农田", "不是农田");
+            if (b.state != 1) return ManualResult(false, act, "phase", "还在施工", "还在施工");
+            if (b.crop_phase != 0) return ManualResult(false, act, "phase", "农田正忙", "农田正忙");
+            string cid = string.IsNullOrEmpty(cropId) ? b.crop : cropId;
+            if (string.IsNullOrEmpty(cid)) cid = config.crops.Count > 0 ? config.crops[0].id : "";
+            if (string.IsNullOrEmpty(cid) || !config.cropById.ContainsKey(cid))
+                return ManualResult(false, act, "phase", "未知作物", "未知作物");
+            b.crop = cid;
+            dirty = true;
+            EnsureComputed();
+            double cyc = b.b.cycle > 0 ? b.b.cycle : config.cropById[cid].cycle;
+            b.crop_phase = 1;
+            b.ripe_at = t + cyc;
+            ManualActionCount(act);
+            return ManualResult(true, act, "ok", "", "种植 " + CropNameOf(cid));
+        }
+
+        public Dictionary<string, object> Harvest(int uid)
+        {
+            const string act = "harvest";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            EnsureComputed();
+            if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (b.bid != "farm") return ManualResult(false, act, "phase", "不是农田", "不是农田");
+            if (b.state != 1) return ManualResult(false, act, "phase", "还在施工", "还在施工");
+            if (b.crop_phase != 2) return ManualResult(false, act, "phase", "作物未成熟", "作物未成熟");
+            double yld = b.b.yield;
+            if (stock + yld > cap + EPS)
+                return ManualResult(false, act, "cap", "cap", "仓库已满");
+            stock += yld;
+            flow["goods_in"] += yld;
+            DsAdd("prod", yld);
+            DsMapAdd("prod_by_type", b.bid, yld);
+            b.crop_phase = 0;
+            b.ripe_at = 0.0;
+            ManualActionCount(act);
+            return ManualResult(true, act, "ok", "", "收获 +" + yld.ToString("0.#") + " 货物", 0, yld);
+        }
+
+        public Dictionary<string, object> Restock(int uid)
+        {
+            const string act = "restock";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            EnsureComputed();
+            if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (b.is_road || b.d.cat != "commerce") return ManualResult(false, act, "phase", "phase", "不是商铺");
+            if (b.state != 1 || b.shop_phase != 0) return ManualResult(false, act, "phase", "phase", "当前不能补货");
+            if (t + EPS < b.down_until) return ManualResult(false, act, "busy", "busy", "暂时无法营业");
+            double n = ManualRules.RestockFor(b.bid);
+            if (stock + EPS < n) return ManualResult(false, act, "stock", "stock", "库存不足");
+            stock -= n;
+            b.lot_goods = n;
+            b.open_at = t;
+            b.pending_income = 0.0;
+            b.shop_phase = 1;
+            if (ledger != null) LedgerAdd("restock", 0, -n, b.bid);
+            ManualActionCount(act);
+            return ManualResult(true, act, "ok", "", "-" + n.ToString("0.#") + " 库存", 0, -n);
+        }
+
+        public Dictionary<string, object> Collect(int uid)
+        {
+            const string act = "collect";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            EnsureComputed();
+            if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (b.d.cat == "residence")
+            {
+                if (b.state != 1 || !b.income_ready)
+                    return ManualResult(false, act, "phase", "phase", "没有可收取的收益");
+                double amt = b.pending_income;
+                b.pending_income = 0.0;
+                b.income_ready = false;
+                b.next_income_at = t + ManualRules.residence_cycle_sec;
+                funds += amt;
+                flow["income_res"] += amt;
+                DsAdd("gross_res", amt);
+                DsMapAdd("income_by_type", b.bid, amt);
+                b.income_total += amt;
+                b.day_income += amt;
+                if (ledger != null) LedgerAdd("collect", amt, 0, b.bid);
+                ManualActionCount(act);
+                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), amt, 0);
+            }
+            if (b.d.cat == "commerce" && !b.is_road)
+            {
+                if (b.state != 1 || b.shop_phase != 2)
+                    return ManualResult(false, act, "phase", "phase", "没有可收取的收入");
+                double amt = b.pending_income;
+                b.pending_income = 0.0;
+                b.shop_phase = 0;
+                b.lot_goods = 0.0;
+                funds += amt;
+                flow["income_shop"] += amt;
+                DsAdd("gross_shop", amt);
+                DsMapAdd("income_by_type", b.bid, amt);
+                b.income_total += amt;
+                b.day_income += amt;
+                if (ledger != null) LedgerAdd("collect", amt, 0, b.bid);
+                ManualActionCount(act);
+                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), amt, 0);
+            }
+            return ManualResult(false, act, "phase", "phase", "没有可收取的收益");
+        }
+
+        public Dictionary<string, object> ManualStateOf(int uid)
+        {
+            EnsureComputed();
+            var o = new Dictionary<string, object>
+            {
+                ["uid"] = uid, ["bid"] = "", ["cat"] = "", ["mode"] = "other", ["phase"] = 0,
+                ["can_act"] = false, ["action"] = "none", ["label"] = "", ["reason"] = "",
+                ["progress"] = 0.0, ["amount"] = 0.0,
+            };
+            if (!by_uid.TryGetValue(uid, out var b)) { o["reason"] = "建筑不存在"; return o; }
+            o["bid"] = b.bid; o["cat"] = b.d.cat; o["name"] = b.d.name;
+            if (!manual) { o["reason"] = "自动模式"; return o; }
+            var mr = ManualRules;
+            if (b.d.cat == "residence" || b.d.cat == "commerce")
+            {
+                if (b.state != 1)
+                {
+                    int stages = b.build_stages > 0 ? b.build_stages : mr.StagesFor(b.bid, b.w * b.h);
+                    int stage = Math.Max(0, Math.Min(stages, b.build_stage));
+                    bool locked = t + EPS < b.stage_until;
+                    bool done = stage >= stages;
+                    bool can = !locked && !done;
+                    o["mode"] = "construction";
+                    o["phase"] = stage;
+                    o["stages"] = stages; o["stage"] = stage;
+                    o["phase_text"] = stage + "/" + stages;
+                    o["progress"] = stages > 0 ? (double)stage / stages : 1.0;
+                    o["action"] = "advance";
+                    o["can_act"] = can;
+                    o["label"] = done ? "已完工" : (can ? "可施工" : "施工中");
+                    o["reason"] = can || done ? "" : "施工中";
+                    o["amount"] = Math.Max(0, stages - stage);
+                    return o;
+                }
+                if (b.d.cat == "residence")
+                {
+                    o["mode"] = "residence";
+                    if (b.income_ready)
+                    {
+                        o["phase"] = 1; o["can_act"] = true; o["action"] = "collect";
+                        o["label"] = "可收取"; o["reason"] = ""; o["progress"] = 1.0;
+                        o["amount"] = b.pending_income; o["pending_income"] = b.pending_income;
+                    }
+                    else
+                    {
+                        o["phase"] = 0; o["can_act"] = false; o["action"] = "none";
+                        o["label"] = b.accessible ? "计时中" : "道路未连通";
+                        o["reason"] = b.accessible ? "收益计时中" : "道路未接通";
+                        double cyc = mr.residence_cycle_sec;
+                        if (cyc > 0 && b.next_income_at > t)
+                            o["progress"] = Math.Max(0.0, Math.Min(1.0, 1.0 - (b.next_income_at - t) / cyc));
+                        else o["progress"] = 0.0;
+                        o["amount"] = 0.0;
+                        o["next_income_at"] = b.next_income_at;
+                    }
+                    return o;
+                }
+                o["mode"] = "shop";
+                double n = mr.RestockFor(b.bid);
+                o["restock"] = n;
+                if (b.shop_phase == 1)
+                {
+                    o["phase"] = 1; o["can_act"] = false; o["action"] = "none";
+                    o["label"] = "营业中"; o["reason"] = "营业中";
+                    o["progress"] = mr.shop_open_max_sec > 0
+                        ? Math.Max(0.0, Math.Min(1.0, (t - b.open_at) / mr.shop_open_max_sec)) : 0.0;
+                    o["amount"] = b.pending_income;
+                    o["pending_income"] = b.pending_income;
+                    o["lot_goods"] = b.lot_goods;
+                }
+                else if (b.shop_phase == 2)
+                {
+                    o["phase"] = 2; o["can_act"] = true; o["action"] = "collect";
+                    o["label"] = "可收取"; o["reason"] = ""; o["progress"] = 1.0;
+                    o["amount"] = b.pending_income; o["pending_income"] = b.pending_income;
+                }
+                else
+                {
+                    bool busy = t + EPS < b.down_until;
+                    bool enough = stock + EPS >= n;
+                    bool can = !busy && enough;
+                    o["phase"] = 0; o["can_act"] = can; o["action"] = "restock";
+                    o["label"] = "需补货";
+                    o["reason"] = busy ? "暂时无法营业" : (enough ? "" : "库存不足");
+                    o["progress"] = 0.0; o["amount"] = n;
+                }
+                return o;
+            }
+            if (b.bid == "farm")
+            {
+                o["mode"] = "farm";
+                o["crop"] = b.crop; o["yield"] = b.b.yield;
+                if (b.state != 1)
+                {
+                    o["phase"] = 0; o["can_act"] = false; o["action"] = "none";
+                    o["label"] = "施工中"; o["reason"] = "施工中";
+                    return o;
+                }
+                if (b.crop_phase == 1)
+                {
+                    double cyc = b.b.cycle > 0 ? b.b.cycle
+                        : (config.cropById.TryGetValue(b.crop ?? "", out var cd) ? cd.cycle : 0.0);
+                    o["phase"] = 1; o["can_act"] = false; o["action"] = "none";
+                    o["label"] = "生长中"; o["reason"] = "生长中";
+                    o["progress"] = cyc > 0 ? Math.Max(0.0, Math.Min(1.0, 1.0 - (b.ripe_at - t) / cyc)) : 0.0;
+                    o["amount"] = b.b.yield;
+                    o["ripe_at"] = b.ripe_at;
+                }
+                else if (b.crop_phase == 2)
+                {
+                    bool room = stock + b.b.yield <= cap + EPS;
+                    o["phase"] = 2; o["can_act"] = room; o["action"] = "harvest";
+                    o["label"] = "可收获"; o["reason"] = room ? "" : "仓库已满";
+                    o["progress"] = 1.0; o["amount"] = b.b.yield;
+                }
+                else
+                {
+                    o["phase"] = 0; o["can_act"] = true; o["action"] = "plant";
+                    o["label"] = "可种植"; o["reason"] = ""; o["progress"] = 0.0;
+                    o["amount"] = b.b.yield;
+                }
+                return o;
+            }
+            return o;
+        }
+
+        public Dictionary<string, object> DoAction(int uid, string action = null)
+        {
+            EnsureComputed();
+            string act = action ?? "";
+            if (!manual) return ManualResult(false, act, "manual_off", "自动模式", "自动模式");
+            if (!by_uid.ContainsKey(uid)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
+            if (act.Length == 0)
+            {
+                var ms = ManualStateOf(uid);
+                act = ms.TryGetValue("action", out var av) ? av as string ?? "none" : "none";
+            }
+            Dictionary<string, object> res;
+            switch (act)
+            {
+                case "advance": res = AdvanceStage(uid); break;
+                case "plant": res = Plant(uid, null); break;
+                case "harvest": res = Harvest(uid); break;
+                case "restock": res = Restock(uid); break;
+                case "collect": res = Collect(uid); break;
+                case "none": return ManualResult(false, "none", "none", "暂无可执行操作", "暂无可执行操作");
+                default: return ManualResult(false, act, "unknown", "未知操作", "未知操作");
+            }
+            return res;
         }
     }
 }

@@ -626,7 +626,7 @@ namespace EconomyR3
             for (int i = 0; i < shopList.Count; i++)
             {
                 var b = shopList[i];
-                bool ok = b.accessible && t >= b.down_until && t >= b.restock_at;
+                bool ok = b.accessible && t >= b.down_until && t >= b.restock_at && (!manual || b.shop_phase == 1);
                 if (ok)
                 {
                     double sps = b.b.sales_ps;
@@ -671,7 +671,35 @@ namespace EconomyR3
                         continue;
                     }
                     double c = rem[idx];
+                    if (manual && shopList[idx].shop_phase != 1) { spill = share; spillReason = "stock"; continue; }
                     if (c <= 1e-12) { spill = share; spillReason = "cap"; continue; }
+                    if (manual)
+                    {
+                        var mshop = shopList[idx];
+                        if (mshop.lot_goods <= EPS) { spill = share; spillReason = "stock"; continue; }
+                        double mamt = share;
+                        if (c < mamt) mamt = c;
+                        if (mshop.lot_goods < mamt) mamt = mshop.lot_goods;
+                        if (mamt <= 1e-12) { spill = share; spillReason = "stock"; continue; }
+                        mshop.lot_goods -= mamt;
+                        rem[idx] = c - mamt;
+                        double mrev = mamt * mshop.b.price;
+                        mshop.pending_income += mrev;
+                        fl["goods_sold"] += mamt;
+                        DsAdd("sold", mamt);
+                        DsMapAdd("sold_by_type", mshop.bid, mamt);
+                        soldTick += mamt;
+                        r12_flow["fulfilled"] += mamt;
+                        double mleft = share - mamt;
+                        if (mleft > 1e-12) { spill = mleft; spillReason = c < share ? "cap" : "stock"; }
+                        if (mshop.b.refund)
+                        {
+                            double per = mshop.d.bakery_refund_per > 0 ? mshop.d.bakery_refund_per : 5.0;
+                            refund_goods += mamt / per;
+                            EventCount("bakery_refund_tick");
+                        }
+                        continue;
+                    }
                     if (f_stock <= EPS) { stockoutSet.Add(suid); spill = share; spillReason = "stock"; continue; }
                     var shop = shopList[idx];
                     double amt = share;

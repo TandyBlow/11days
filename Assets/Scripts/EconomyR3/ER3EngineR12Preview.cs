@@ -91,6 +91,51 @@ namespace EconomyR3
             }
             string code = StNormal;
             string detail = "";
+            if (manual)
+            {
+                if (b.state != 1)
+                {
+                    code = StConstructing;
+                    if (b.d.cat == "residence" || b.d.cat == "commerce")
+                    {
+                        int stages = b.build_stages > 0 ? b.build_stages : ManualRules.StagesFor(b.bid, b.w * b.h);
+                        detail = "施工阶段 " + b.build_stage + "/" + stages;
+                    }
+                    else detail = "施工中";
+                }
+                else if (b.is_road)
+                {
+                    if (!b.accessible) { code = StNoRoad; detail = "道路没有连到喷泉广场"; }
+                }
+                else if (b.d.cat == "residence")
+                {
+                    if (!b.accessible) { code = StNoRoad; detail = "周围没有通向喷泉的道路"; }
+                    else
+                    {
+                        code = StNormal;
+                        detail = b.income_ready ? "可收取收益 ¥" + b.pending_income.ToString("0.##") : "收益计时中";
+                    }
+                }
+                else if (b.d.cat == "commerce")
+                {
+                    if (!b.accessible) { code = StNoRoad; detail = "周围没有通向喷泉的道路"; }
+                    else if (b.shop_phase == 0) { code = StOutOfStock; detail = "需要补货"; }
+                    else if (b.shop_phase == 1) { code = StNormal; detail = "营业中"; }
+                    else { code = StNormal; detail = "可收取收入 ¥" + b.pending_income.ToString("0.##"); }
+                }
+                else if (b.bid == "farm")
+                {
+                    code = StNormal;
+                    detail = b.crop_phase == 1 ? "生长中" : b.crop_phase == 2 ? "可收获" : "空闲可种植";
+                }
+                res["code"] = code;
+                res["label"] = StatusLabel(code);
+                res["detail"] = detail;
+                res["problem"] = StatusIsProblem(code);
+                res["shortage_active"] = b.shortage_active;
+                res["stock_empty"] = stock <= EPS;
+                return res;
+            }
             if (b.state != 1)
             {
                 code = StConstructing;
@@ -192,6 +237,65 @@ namespace EconomyR3
                     ["solution"] = solution, ["severity"] = severity, ["phase"] = phase,
                 });
             }
+            if (manual)
+            {
+                bool stagedCat = b.d.cat == "residence" || b.d.cat == "commerce";
+                if (b.state == 0)
+                {
+                    if (stagedCat)
+                    {
+                        int stages = b.build_stages > 0 ? b.build_stages : ManualRules.StagesFor(b.bid, b.w * b.h);
+                        if (b.build_stage < stages && t + EPS >= b.stage_until)
+                            Add("build", "可施工", "还需 " + (stages - b.build_stage) + " 阶段完工。", "点击推进施工。", 84, true);
+                    }
+                    else Add("work", "施工中", "还在施工，完成后就能营业。", "稍等一会儿，完工后会自动开始经营。", 40, true);
+                }
+                if (b.is_road)
+                {
+                    if (!b.accessible)
+                        Add("road_off", "道路断路", "这段路没有连到喷泉广场。", "把断开的路接回喷泉广场附近的路网。", 100, false);
+                }
+                else if (b.bid != "fountain")
+                {
+                    if (stagedCat && b.state == 1 && !b.accessible)
+                    {
+                        if (HasAnyAdjacentRoad(b))
+                            Add("road_off", "道路未接喷泉", "门前有路，但这段路还没有连到喷泉广场。", "检查附近断开的道路，把路接回喷泉广场。", 86, false);
+                        else
+                            Add("road_off", "没有接路", "这栋建筑周围还没有接通道路。", "在建筑旁边接一段路，连到喷泉广场。", 86, false);
+                    }
+                    if (b.state == 1 && b.d.cat == "residence")
+                    {
+                        if (b.income_ready)
+                            Add("collect", "可收取", "待收收益 ¥" + b.pending_income.ToString("0.##") + "。", "点击收取。", 96, false);
+                    }
+                    else if (b.state == 1 && b.d.cat == "commerce")
+                    {
+                        double need = ManualRules.RestockFor(b.bid);
+                        if (b.shop_phase == 0)
+                        {
+                            bool enough = stock + EPS >= need;
+                            Add("restock", "需补货", enough ? "货架空了，需要补货。" : "库存不足，无法补货。", "从仓库补货后开始营业。", 88, true);
+                        }
+                        else if (b.shop_phase == 2)
+                            Add("collect", "可收取", "待收收入 ¥" + b.pending_income.ToString("0.##") + "。", "点击收取。", 96, false);
+                    }
+                    else if (b.state == 1 && b.bid == "farm")
+                    {
+                        if (b.crop_phase == 0)
+                            Add("sow", "可种植", "农田空闲，可以种植。", "点击种植作物。", 80, true);
+                        else if (b.crop_phase == 2)
+                            Add("harvest", "可收获", stock + b.b.yield <= cap + EPS ? "作物成熟，可以收获。" : "作物成熟，但仓库已满。", "点击收获入库。", 92, false);
+                    }
+                    else if (b.state == 1 && b.d.cat == "production")
+                    {
+                        if (stock >= cap - 1e-6 && t - last_waste_t <= 12)
+                            Add("stock_full", "仓库已满", "仓库已经装满了，继续生产会有货物溢出。", "多开几家商店，或者少生产一些。", 60, false);
+                    }
+                }
+            }
+            else
+            {
             if (b.state == 0)
                 Add("work", "施工中", "还在施工，完成后就能营业。", "稍等一会儿，完工后会自动开始经营。", 40, true);
             if (b.is_road)
@@ -241,6 +345,7 @@ namespace EconomyR3
                         Add("stock_full", "仓库已满", "仓库已经装满了，继续生产会有货物溢出。", "多开几家商店，或者少生产一些。", 60, false);
                 }
             }
+            }
             l.Sort((x, y) =>
             {
                 int c = ((int)y["severity"]).CompareTo((int)x["severity"]);
@@ -284,6 +389,8 @@ namespace EconomyR3
         {
             CloneCount++;
             var c = new ER3Engine(map, config, ng ? 2 : 1, false, init_fountain: false);
+            c.manual = manual;
+            c.stats_actions = new Dictionary<string, int>(stats_actions);
             c.t = t; c.day = day; c.funds = funds; c.stock = stock; c.cap = cap;
             c.next_uid = next_uid; c.actions = actions; c.failed_actions = failed_actions;
             c.acted_at = acted_at; c.last_status = last_status;
@@ -319,6 +426,10 @@ namespace EconomyR3
                     crop = b.crop, next_yield = b.next_yield, stocked_out = b.stocked_out,
                     shortage_active = b.shortage_active, is_road = b.is_road, is_gift = b.is_gift, is_true = b.is_true,
                     income_total = b.income_total, day_income = b.day_income, road_cells = b.road_cells,
+                    build_stage = b.build_stage, build_stages = b.build_stages, stage_until = b.stage_until,
+                    crop_phase = b.crop_phase, ripe_at = b.ripe_at,
+                    shop_phase = b.shop_phase, lot_goods = b.lot_goods, open_at = b.open_at, pending_income = b.pending_income,
+                    next_income_at = b.next_income_at, income_ready = b.income_ready,
                 };
                 c.buildings.Add(nb);
                 c.by_uid[nb.uid] = nb;

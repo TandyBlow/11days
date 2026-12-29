@@ -58,6 +58,11 @@ namespace EconomyR3
                     ["shortage_t"] = b.shortage_t, ["shortage_active"] = b.shortage_active,
                     ["moved_at"] = b.moved_at, ["is_gift"] = b.is_gift, ["is_true"] = b.is_true,
                     ["income_total"] = b.income_total, ["day_income"] = b.day_income,
+                    ["build_stage"] = b.build_stage, ["build_stages"] = b.build_stages, ["stage_until"] = b.stage_until,
+                    ["crop_phase"] = b.crop_phase, ["ripe_at"] = b.ripe_at,
+                    ["shop_phase"] = b.shop_phase, ["lot_goods"] = b.lot_goods, ["open_at"] = b.open_at,
+                    ["pending_income"] = b.pending_income, ["next_income_at"] = b.next_income_at,
+                    ["income_ready"] = b.income_ready,
                 });
             }
             var bd = new List<string>(built_days); bd.Sort(StringComparer.Ordinal);
@@ -94,6 +99,7 @@ namespace EconomyR3
                 },
                 ["events"] = CloneObj(events),
                 ["r12"] = ExportR12State(),
+                ["stats_actions"] = new Dictionary<string, int>(stats_actions),
             };
         }
 
@@ -157,13 +163,14 @@ namespace EconomyR3
             return r;
         }
 
-        public static ER3Engine FromState(Dictionary<string, object> state, ER3Config config, ER3Map map)
+        public static ER3Engine FromState(Dictionary<string, object> state, ER3Config config, ER3Map map, bool? manualOverride = null)
         {
             var ms = J.Obj(state, "map");
             string th = ms != null ? J.Str(ms, "terrain_hash") : null;
             if (!string.IsNullOrEmpty(th) && th != map.terrainHash)
                 throw new ER3Exception("terrain hash mismatch: " + map.terrainHash + " vs " + th);
             var sim = new ER3Engine(map, config, playthrough: J.Int(state, "playthrough", 1), init_fountain: false);
+            if (manualOverride.HasValue) sim.manual = manualOverride.Value;
             sim.free_mode = J.Bool(state, "free_mode");
             sim.t = J.Int(state, "t");
             sim.day = J.Int(state, "day", 1);
@@ -221,6 +228,8 @@ namespace EconomyR3
                 ["saving_ticks"] = 0, ["idle_ticks"] = 0, ["cooldown_ticks"] = 0, ["observing_ticks"] = 0,
                 ["start_funds"] = sim.funds, ["start_stock"] = sim.stock, ["start_pop"] = 0,
                 ["start_buildings"] = 0, ["start_area"] = 0, ["wait_ticks"] = 0, ["active_ticks"] = 0,
+                ["clicks_build"] = 0, ["plants"] = 0, ["harvests"] = 0, ["restocks"] = 0, ["collects"] = 0,
+                ["pending_buildings"] = 0,
                 ["prod_by_type"] = new Dictionary<string, double>(), ["sold_by_type"] = new Dictionary<string, double>(),
                 ["income_by_type"] = new Dictionary<string, double>(), ["spend_by_type"] = new Dictionary<string, double>(),
                 ["bought_normal"] = new Dictionary<string, int>(), ["bought_true"] = new Dictionary<string, int>(),
@@ -285,12 +294,46 @@ namespace EconomyR3
                     b.moved_at = J.Num(bd, "moved_at", -1.0);
                     b.income_total = J.Num(bd, "income_total");
                     b.day_income = J.Num(bd, "day_income");
+                    var mr = sim.ManualRules;
+                    bool hasStageFields = bd.ContainsKey("build_stage") || bd.ContainsKey("build_stages");
+                    b.build_stages = bd.ContainsKey("build_stages") ? J.Int(bd, "build_stages", 0) : mr.StagesFor(bid, fw * fh);
+                    if (b.build_stages <= 0 && !bd.ContainsKey("build_stages")) b.build_stages = mr.StagesFor(bid, fw * fh);
+                    b.build_stage = bd.ContainsKey("build_stage") ? J.Int(bd, "build_stage", 0) : b.build_stages;
+                    b.stage_until = J.Num(bd, "stage_until", 0.0);
+                    b.crop_phase = J.Int(bd, "crop_phase", 0);
+                    b.ripe_at = J.Num(bd, "ripe_at", 0.0);
+                    b.shop_phase = J.Int(bd, "shop_phase", 0);
+                    b.lot_goods = J.Num(bd, "lot_goods", 0.0);
+                    b.open_at = J.Num(bd, "open_at", 0.0);
+                    b.pending_income = J.Num(bd, "pending_income", 0.0);
+                    b.next_income_at = bd.ContainsKey("next_income_at")
+                        ? J.Num(bd, "next_income_at", 0.0) : sim.t + mr.residence_cycle_sec;
+                    b.income_ready = bd.ContainsKey("income_ready") && J.Bool(bd, "income_ready");
                     sim.buildings.Add(b);
                     sim.by_uid[b.uid] = b;
                     sim.SetCells(b, b.uid);
                     if (b.is_road) sim.RegisterRoad(b, b.uid);
                     if (b.bid == "fountain") sim.fountain = b;
-                    if (b.state == 0 && !b.is_road) sim.pending.Add(new KeyValuePair<double, int>(b.finish_at, b.uid));
+                    if (b.state == 0 && !b.is_road)
+                    {
+                        bool stagedCat = b.d.cat == "residence" || b.d.cat == "commerce";
+                        if (sim.manual && stagedCat)
+                        {
+                            if (!hasStageFields)
+                            {
+                                // 旧自动存档的未完工建筑在手动模式下直接完工兼容
+                                b.state = 1;
+                                b.finish_at = sim.t;
+                                b.build_stage = b.build_stages;
+                                if (b.d.cat == "residence") b.next_income_at = sim.t + mr.residence_cycle_sec;
+                            }
+                            // 手动存档的施工中建筑保留阶段进度，不进入自动 pending
+                        }
+                        else
+                        {
+                            sim.pending.Add(new KeyValuePair<double, int>(b.finish_at, b.uid));
+                        }
+                    }
                 }
             }
             sim.HeapifyPending();
@@ -298,6 +341,7 @@ namespace EconomyR3
             sim.dirty_routes = true;
             sim.min_entry = sim.CalcMinEntry();
             if (state.ContainsKey("r12")) sim.RestoreR12State(state["r12"]);
+            sim.stats_actions = ToIntMap(state.ContainsKey("stats_actions") ? state["stats_actions"] : null);
             sim.Recompute();
             if (sim.comboDiscoveredMissing)
             {

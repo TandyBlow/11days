@@ -30,12 +30,25 @@ namespace MobileUIR5
             return sp;
         }
 
+        // R12.3 水彩气泡图标（自带圆框与指向尖角）；旧图标继续走 R1213 圆形组件
+        private static readonly HashSet<string> BubbleIcons = new HashSet<string>
+        {
+            "build", "sow", "harvest", "restock", "collect", "warning",
+        };
+
+        public static bool IsBubbleStatus(string id)
+        {
+            return !string.IsNullOrEmpty(id) && BubbleIcons.Contains(id);
+        }
+
         public static Sprite StatusIcon(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
+            if (id == "road_off") id = "warning";
             Sprite sp;
             if (statusSprites.TryGetValue(id, out sp)) return sp;
-            sp = LoadSprite("R1213/Status/" + id);
+            sp = LoadSprite("R123/Status/" + id);
+            if (sp == null) sp = LoadSprite("R1213/Status/" + id);
             statusSprites[id] = sp;
             return sp;
         }
