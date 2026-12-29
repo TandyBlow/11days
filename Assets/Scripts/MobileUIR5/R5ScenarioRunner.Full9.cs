@@ -691,13 +691,13 @@ namespace MobileUIR5
         private Vector2 F9FreeFrac()
         {
             float foff = 0.085f * Screen.height;
-            float[] xs = { 0.42f, 0.50f, 0.36f, 0.58f, 0.45f, 0.30f, 0.65f, 0.38f, 0.55f, 0.24f };
-            float[] ys = { 0.42f, 0.50f, 0.35f, 0.45f, 0.58f, 0.50f, 0.45f, 0.65f, 0.30f, 0.55f };
+            float[] xs = { 0.42f, 0.50f, 0.36f, 0.58f, 0.45f, 0.30f, 0.65f, 0.38f, 0.55f, 0.24f, 0.50f, 0.34f, 0.66f, 0.20f, 0.78f, 0.50f };
+            float[] ys = { 0.42f, 0.50f, 0.35f, 0.45f, 0.58f, 0.50f, 0.45f, 0.65f, 0.30f, 0.55f, 0.68f, 0.68f, 0.68f, 0.68f, 0.68f, 0.66f };
             for (int i = 0; i < xs.Length; i++)
             {
                 Vector2 p = new Vector2(Screen.width * xs[i], Screen.height * ys[i]);
                 Vector2 finger = p - new Vector2(0f, foff);
-                if (F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger))
+                if (F9PointInRegion(p) && !ui.touch.IsOverUi(p) && !ui.touch.IsOverUi(finger) && !F9PointInDefaultButtons(finger) && !F9BlockedUi(p))
                     return new Vector2(xs[i], ys[i]);
             }
             return new Vector2(0.30f, 0.44f);
@@ -803,7 +803,7 @@ namespace MobileUIR5
                     F9Fail(step, bid + "@" + tx + "," + ty + " engine deny: " + why);
                     yield break;
                 }
-                Func<bool> centerPre = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpw));
+                Func<bool> centerPre = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpw)) && !F9BlockedUi(F9FootprintCenterPx(tx, ty, fpw));
                 if (!centerPre())
                     yield return F9PanUntil(centerPre, () => F9FootprintCenterPx(tx, ty, fpw), 6, panT);
             }
@@ -901,18 +901,18 @@ namespace MobileUIR5
                 {
                     Vector2 q = F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint);
                     Vector2 qf = q - new Vector2(0f, 0.085f * Screen.height);
-                    return F9PointInRegion(q) && !ui.touch.IsOverUi(q) && !ui.touch.IsOverUi(qf);
+                    return F9PointInRegion(q) && !ui.touch.IsOverUi(q) && !ui.touch.IsOverUi(qf) && !F9BlockedUi(q);
                 };
-                bool hardOk = F9TapOk(fp);
+                bool hardOk = F9TapOk(fp) && !F9BlockedUi(fp);
                 if (!hardOk && !softOk())
                 {
                     if (gmCurrentStateBuilding()) { previewWait = true; break; }
-                    Func<bool> centerOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint));
+                    Func<bool> centerOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint)) && !F9BlockedUi(F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint));
                     yield return F9PanUntil(centerOk, () => F9FootprintCenterPx(tx, ty, ui.bm.PreviewFootprint), 6, panT);
                     fpNow = ui.bm.PreviewFootprint;
                     fp = F9FootprintCenterPx(tx, ty, fpNow);
                     lastFp = fp;
-                    hardOk = F9TapOk(fp);
+                    hardOk = F9TapOk(fp) && !F9BlockedUi(fp);
                     if (!hardOk && !softOk()) { previewWait = true; break; }
                 }
                 if (!hardOk)
@@ -933,6 +933,7 @@ namespace MobileUIR5
                 step.kind = "wait-preview(" + bid + ")";
                 step.nextTryAt = Time.unscaledTime + 0.9f;
                 string why = "HUD over center " + lastFp.ToString("0") + " hit=" + UiHitName(lastFp) + " " + B1UiDiag();
+                if (step.pvRetries == 1) F9CaptureBlockUi(lastFp);
                 Debug.Log("[R5Full9] preview defer " + bid + " try=" + step.pvRetries + " " + why);
                 B1EndOp(prevOp, false, "deferred: " + why, "ui_preview_failed", "wait retry " + step.pvRetries);
                 yield return F9CancelPlacement();

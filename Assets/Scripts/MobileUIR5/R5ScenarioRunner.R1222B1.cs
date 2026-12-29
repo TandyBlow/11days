@@ -435,6 +435,33 @@ namespace MobileUIR5
                 + " pb=" + PrologueBridge.TailActive + "/" + PrologueBridge.SessionActive + "/" + PrologueBridge.TutorialActive + ")";
         }
 
+        private readonly List<Rect> f9BlockRectsPx = new List<Rect>();
+
+        // Remember screen rects of live HUD items that covered a failed tap point.
+        private void F9CaptureBlockUi(Vector2 hitPx)
+        {
+            if (ui == null) return;
+            foreach (KeyValuePair<string, Rect> kv in ui.CollectLayoutBounds())
+            {
+                Vector2 a = ui.SafeToScreen(new Vector2(kv.Value.xMin, kv.Value.yMin));
+                Vector2 b = ui.SafeToScreen(new Vector2(kv.Value.xMax, kv.Value.yMax));
+                Rect pr = Rect.MinMaxRect(Mathf.Min(a.x, b.x) - 12f, Mathf.Min(a.y, b.y) - 12f,
+                                          Mathf.Max(a.x, b.x) + 12f, Mathf.Max(a.y, b.y) + 12f);
+                if (pr.Contains(hitPx))
+                {
+                    f9BlockRectsPx.Add(pr);
+                    Debug.Log("[R5Full9] block rect " + kv.Key + " " + pr.xMin.ToString("0") + "," + pr.yMin.ToString("0") + ".." + pr.xMax.ToString("0") + "," + pr.yMax.ToString("0"));
+                }
+            }
+            if (f9BlockRectsPx.Count > 12) f9BlockRectsPx.RemoveRange(0, f9BlockRectsPx.Count - 12);
+        }
+
+        private bool F9BlockedUi(Vector2 p)
+        {
+            for (int i = 0; i < f9BlockRectsPx.Count; i++) if (f9BlockRectsPx[i].Contains(p)) return true;
+            return false;
+        }
+
         private IEnumerator F9PanUntil(Func<bool> ok, Func<Vector2> pxOf, int maxIter, Vector2? target = null)
         {
             Vector2 tn = target ?? new Vector2(0.47f, 0.50f);
