@@ -51,10 +51,10 @@ namespace MobileUIR5
         private Chip chipContinuous, chipExit, chipRotate, chipVariant, chipHint;
 
         // cancel/confirm
-        private RectTransform cancelRt, confirmRt;
-        private CanvasGroup cancelGroup, confirmGroup;
-        private Button cancelBtn, confirmBtn;
-        private RectTransform cancelImgRt, confirmImgRt;
+        private RectTransform cancelRt, confirmRt, rotateRt;
+        private CanvasGroup cancelGroup, confirmGroup, rotateGroup;
+        private Button cancelBtn, confirmBtn, rotateBtn;
+        private RectTransform cancelImgRt, confirmImgRt, rotateImgRt;
         private bool confirmInteractable;
 
         // road bottom action bar
@@ -63,12 +63,10 @@ namespace MobileUIR5
         private RectTransform roadLenIconRt, roadCostIconRt;
         private TextMeshProUGUI roadLenText, roadCostText, roadReasonText, roadTipText, roadHintText;
         private float roadBarBottom;
-        private const float RoadBarW = 860f;
-        private const float RoadBarH = 116f;
-        private const float RoadBarBtnVis = 104f;
-        private const float RoadBarBtnHit = 112f;
-        private const float RoadBarPadR = 68f;
-        private const float RoadBarPadL = 94f;
+        private const float RoadBarW = R123PlacementConfig.RoadBarW;
+        private const float RoadBarH = R123PlacementConfig.RoadBarH;
+        private const float RoadBarPadR = R123PlacementConfig.RoadBarPadR;
+        private const float RoadBarPadL = R123PlacementConfig.RoadBarPadL;
 
         // modal
         private RectTransform modalRt;
@@ -90,6 +88,10 @@ namespace MobileUIR5
         private bool roadMode;
         private bool roadHasStart;
         private bool roadDragging;
+        private R123RoadPhase roadPhase = R123RoadPhase.Start;
+        private Vector2Int roadLockedStart;
+        private Vector2Int prevRoadCenter = new Vector2Int(int.MinValue, int.MinValue);
+        private Vector2Int prevRoadFp = Vector2Int.zero;
         private Vector2Int roadStart;
         private Vector2Int roadEnd;
         private Vector2Int roadDownCell;
@@ -117,9 +119,12 @@ namespace MobileUIR5
         private BuildingInstance lastCarryInstance;
 
         public const float FingerOffsetRatio = 0.085f;
-        private const float ActionCirclePx = 150f;
+        private const float ActionCirclePx = R123PlacementConfig.ActionButtonRadius * 2f;
 
         public Mode CurrentMode { get { return mode; } }
+        public bool MapDragPansCamera { get { return mode == Mode.Place || mode == Mode.Road || mode == Mode.Demolish; } }
+        public bool MapTapIgnored { get { return mode == Mode.Place || mode == Mode.Road; } }
+        public R123RoadPhase RoadPhase { get { return roadPhase; } }
         public bool ModalOpen { get { return modalOpen; } }
         public bool Continuous { get { return continuousOn; } }
         public bool Dragging { get { return draggingFinger; } }
@@ -129,7 +134,9 @@ namespace MobileUIR5
         public bool ConfirmVisible { get { return confirmRt != null && confirmRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
         public bool CancelVisible { get { return cancelRt != null && cancelRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
         public int RoadPathCount { get { return roadPath.Count; } }
-        public bool RoadHasStart { get { return roadHasStart; } }
+        public IReadOnlyList<Vector2Int> RoadPathCells { get { return roadPath; } }
+        public bool RoadAllCellsValid { get { return roadAllValid && roadAffordable >= roadPath.Count; } }
+        public bool RoadHasStart { get { return roadHasStart && roadPhase == R123RoadPhase.End; } }
         public bool RoadDragging { get { return roadDragging; } }
         public bool RoadPathConnected { get { return roadConnected; } }
         public string RoadHintText { get { return roadHintText != null ? roadHintText.text : ""; } }
@@ -144,6 +151,8 @@ namespace MobileUIR5
         public int DemolishRefund { get { return demolishRefund; } }
         public RectTransform CancelRect { get { return cancelRt; } }
         public RectTransform ConfirmRect { get { return confirmRt; } }
+        public RectTransform RotateRect { get { return rotateRt; } }
+        public bool RotateVisible { get { return rotateRt != null && rotateRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
 
         public R5PlacementUi(R5MobileUI owner)
         {
@@ -241,6 +250,9 @@ namespace MobileUIR5
             confirmRt = MakeActionCircle("Confirm", "confirm", ActionCirclePx, () => OnConfirmClick(), out confirmImgRt);
             confirmGroup = confirmRt.GetComponent<CanvasGroup>();
             confirmBtn = confirmRt.GetComponent<Button>();
+            rotateRt = MakeRotateButton(R123PlacementConfig.RotateButtonRadius * 2f, out rotateImgRt);
+            rotateGroup = rotateRt.GetComponent<CanvasGroup>();
+            rotateBtn = rotateRt.GetComponent<Button>();
 
             // demolish modal
             modalRt = R5UiKit.Stretch(root, "DemolishModal");
@@ -308,16 +320,49 @@ namespace MobileUIR5
             return hitRt;
         }
 
+        private RectTransform MakeRotateButton(float visualPx, out RectTransform imgRt)
+        {
+            RectTransform hitRt = R5UiKit.Rect(root, "Rotate");
+            float hit = visualPx * u;
+            hitRt.sizeDelta = new Vector2(hit, hit);
+            Button b = R5UiKit.MakeButton(hitRt, () => RotatePreview(), "ui_click", 0.6f);
+            RectTransform vis = R5UiKit.Stretch(hitRt, "Visual");
+            imgRt = R5UiKit.Rect(vis, "Image");
+            imgRt.sizeDelta = new Vector2(hit, hit);
+            Sprite sp = R5Sprites.Get("primary");
+            Image img = R5UiKit.AddImage(imgRt, sp != null ? sp : R5Glyphs.SoftRect(1f), sp != null ? Color.white : R5Colors.Paper, false);
+            if (sp == null) { img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 1f / (0.85f * u); }
+            img.preserveAspect = sp != null;
+            TextMeshProUGUI t = R5UiKit.Text(hitRt, "Label", "转", 28f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
+            t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one;
+            t.rectTransform.offsetMin = Vector2.zero; t.rectTransform.offsetMax = Vector2.zero;
+            R5PressFx fx = hitRt.gameObject.AddComponent<R5PressFx>();
+            fx.visual = vis;
+            fx.button = b;
+            fx.pressScale = 0.94f;
+            R5UiKit.Group(hitRt).blocksRaycasts = true;
+            hitRt.gameObject.SetActive(false);
+            return hitRt;
+        }
+
+        public void RotatePreview()
+        {
+            if (mode != Mode.Place || ui.bm == null || !ui.bm.CanRotateSelected) return;
+            ui.bm.ExternalRotatePreview();
+            AudioManager.PlaySfx("ui_click", 0.55f);
+            overlayDirty = true;
+        }
+
         private void BuildRoadBar(R5Metrics m)
         {
-            roadBarBottom = Mathf.Max(0.022f * m.H, 18f * u);
+            roadBarBottom = Mathf.Max(R123PlacementConfig.RoadBarBottomRatio * m.H, R123PlacementConfig.RoadBarBottomMin * u);
             roadBarRt = R5UiKit.Rect(root, "RoadBar");
             R5UiKit.Place(roadBarRt, R5UiKit.BottomCenter, R5UiKit.BottomCenter, 0f, roadBarBottom, RoadBarW * u, RoadBarH * u);
             // 纸面背景同时拦截点击，避免点操作栏落到下方网格
             roadBarBg = R5UiKit.Sliced(roadBarRt, "placement", 0.8f * u, Color.white, true);
-            float contentW = (RoadBarW - RoadBarPadR - RoadBarBtnHit * 2f - 6f - 16f - RoadBarPadL) * u;
+            float contentW = (RoadBarW - RoadBarPadR - RoadBarPadL) * u;
 
-            roadHintText = R5UiKit.Text(roadBarRt, "Hint", "从喷泉广场边缘开始铺路吧", 26f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
+            roadHintText = R5UiKit.Text(roadBarRt, "Hint", R123PlacementConfig.RoadStartHint, 26f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
             roadHintText.enableWordWrapping = false;
             roadHintText.enableAutoSizing = true;
             roadHintText.fontSizeMin = 20f * u;
@@ -349,19 +394,6 @@ namespace MobileUIR5
             roadBarRt.gameObject.SetActive(false);
         }
 
-        private Vector2 RoadBarConfirmCenter()
-        {
-            float barLeft = (ui.Meta.W - RoadBarW * u) * 0.5f;
-            return new Vector2(barLeft + (RoadBarW - RoadBarPadR - RoadBarBtnHit * 0.5f) * u, roadBarBottom + 58f * u);
-        }
-
-        private Vector2 RoadBarCancelCenter()
-        {
-            Vector2 c = RoadBarConfirmCenter();
-            c.x -= (RoadBarBtnHit + 6f) * u;
-            return c;
-        }
-
         public RectTransform RoadBarRect { get { return roadBarRt; } }
 
         public bool RoadBarVisible { get { return roadBarRt != null && roadBarRt.gameObject.activeSelf && root != null && root.gameObject.activeSelf; } }
@@ -377,6 +409,24 @@ namespace MobileUIR5
         private void RefreshRoadBar()
         {
             if (roadBarRt == null) return;
+            bool startPhase = R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.Start;
+            if (startPhase)
+            {
+                bool bad = roadPath.Count > 0 && (!roadAllValid || roadAffordable < roadPath.Count);
+                SetActiveSafe(roadHintText.gameObject, true);
+                SetActiveSafe(roadLenIconRt.gameObject, false);
+                SetActiveSafe(roadLenText.gameObject, false);
+                SetActiveSafe(roadCostIconRt.gameObject, false);
+                SetActiveSafe(roadCostText.gameObject, false);
+                SetActiveSafe(roadTipText.gameObject, false);
+                SetActiveSafe(roadReasonText.gameObject, bad);
+                if (roadHintText.text != R123PlacementConfig.RoadStartHint) roadHintText.text = R123PlacementConfig.RoadStartHint;
+                string startReason = bad ? (string.IsNullOrEmpty(roadReason) ? "无法铺路" : roadReason) : "";
+                if (bad && roadReasonText.text != startReason) roadReasonText.text = startReason;
+                labelTextCache = "";
+                reasonCache = startReason;
+                return;
+            }
             bool has = roadHasStart && roadPath.Count > 0;
             bool invalid = has && (!roadAllValid || roadAffordable < roadPath.Count);
             string reason = invalid ? (roadReason ?? "") : "";
@@ -389,12 +439,11 @@ namespace MobileUIR5
             SetActiveSafe(roadReasonText.gameObject, has && invalid);
             if (!has)
             {
-                if (roadHintText.text != "从喷泉广场边缘开始铺路吧") roadHintText.text = "从喷泉广场边缘开始铺路吧";
                 labelTextCache = "";
                 reasonCache = "";
                 return;
             }
-            float cy = 74f * u;
+            float cy = R123PlacementConfig.RoadRowY * u;
             float x = RoadBarPadL * u;
             string lenStr = "长度 " + roadPath.Count + " 格";
             if (roadLenText.text != lenStr) roadLenText.text = lenStr;
@@ -419,7 +468,7 @@ namespace MobileUIR5
             {
                 string tip = R5Data.R3
                     ? (roadConnected ? "已接入喷泉路网" : "这段路还没有连到喷泉广场")
-                    : "拖两端可调整，点其它格重选起点";
+                    : "点 ✓ 铺路，点 ✕ 返回起点";
                 if (roadTipText.text != tip) roadTipText.text = tip;
                 roadTipText.color = R5Data.R3 && !roadConnected ? R5Colors.Amber : R5Colors.InkSoft;
             }
@@ -440,25 +489,9 @@ namespace MobileUIR5
         {
             lastPointer = screenPos;
             pointerTouch = ui.PointerIsTouch;
-            if (mode == Mode.Place && !roadMode)
+            if (mode == Mode.Place || mode == Mode.Road)
             {
                 draggingFinger = true;
-                UpdatePlacePreview(screenPos, true);
-            }
-            else if (mode == Mode.Road)
-            {
-                draggingFinger = true;
-                roadDragging = false;
-                roadDragEnd = 0;
-                Vector2Int cell;
-                roadDownValid = GroundCell(screenPos, out cell);
-                roadDownCell = cell;
-                if (roadDownValid && roadHasStart && roadPath.Count > 1)
-                {
-                    // 从起点或终点开始拖：拖动该端点；其它位置开始新的一段
-                    if (cell == roadStart) roadDragEnd = 1;
-                    else if (cell == roadEnd) roadDragEnd = 2;
-                }
             }
             else if (mode == Mode.Move)
             {
@@ -489,28 +522,9 @@ namespace MobileUIR5
         public void OnMapDrag(Vector2 screenPos, Vector2 delta)
         {
             lastPointer = screenPos;
-            if (mode == Mode.Place && !roadMode && draggingFinger)
+            if (mode == Mode.Place || mode == Mode.Road)
             {
-                UpdatePlacePreview(screenPos, true);
-            }
-            else if (mode == Mode.Road && draggingFinger)
-            {
-                Vector2Int cell;
-                if (!GroundCell(screenPos, out cell)) return;
-                if (!roadDragging)
-                {
-                    if (!roadDownValid) return;
-                    roadDragging = true;
-                    if (roadDragEnd == 0)
-                    {
-                        roadStart = roadDownCell;
-                        roadEnd = roadDownCell;
-                        roadHasStart = true;
-                        roadDragEnd = 2;
-                    }
-                }
-                DragRoadTo(cell);
-                overlayDirty = true;
+                return;
             }
             else if (mode == Mode.Move && carrying)
             {
@@ -522,16 +536,9 @@ namespace MobileUIR5
         {
             lastPointer = screenPos;
             draggingFinger = false;
-            if (mode == Mode.Place && !roadMode)
+            if (mode == Mode.Place || mode == Mode.Road)
             {
-                UpdatePlacePreview(screenPos, pointerTouch);
-            }
-            else if (mode == Mode.Road)
-            {
-                roadDragging = false;
-                if (roadHasStart) RecomputeRoadPath();
                 overlayDirty = true;
-                LogRoad("up");
             }
             else if (mode == Mode.Move && carrying)
             {
@@ -543,26 +550,10 @@ namespace MobileUIR5
         {
             lastPointer = screenPos;
             pointerTouch = ui.PointerIsTouch;
-            if (mode == Mode.Place && !roadMode)
+            if (mode == Mode.Place || mode == Mode.Road)
             {
                 draggingFinger = false;
-                UpdatePlacePreview(screenPos, false);
-            }
-            else if (mode == Mode.Road)
-            {
-                draggingFinger = false;
-                roadDragging = false;
-                // 单点始终重选为以该格为起点的单格预览（含批量预览中改点其它格）
-                Vector2Int cell;
-                if (GroundCell(screenPos, out cell))
-                {
-                    roadStart = roadEnd = cell;
-                    roadHasStart = true;
-                    roadDragEnd = 0;
-                    BuildRoadPath();
-                    overlayDirty = true;
-                    LogRoad("tap");
-                }
+                return;
             }
             else if (mode == Mode.Move)
             {
@@ -606,26 +597,57 @@ namespace MobileUIR5
             return finger;
         }
 
-        private void UpdatePlacePreview(Vector2 fingerScreen, bool dragging)
+        private void UpdateCenterPlacement()
         {
-            if (ui.bm == null) return;
-            ui.bm.ExternalSetPreviewAt(PlacePointer(fingerScreen, dragging));
-            overlayDirty = true;
+            if (ui.bm == null || ui.bm.SelectedBuilding == null) return;
+            Vector2 center = ui.SafeViewportCenterScreen();
+            if (mode == Mode.Place)
+            {
+                ui.bm.UpdateCenterPreviewFromViewport(center);
+                overlayDirty = true;
+                return;
+            }
+            if (mode != Mode.Road) return;
+            Vector2Int cell;
+            if (!ui.bm.TryGetCenterPlacementCell(center, out cell)) return;
+            Vector2Int fp = ui.bm.PreviewFootprint;
+            bool endPhase = R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.End;
+            if (!endPhase)
+            {
+                if (cell != prevRoadCenter || fp != prevRoadFp)
+                {
+                    prevRoadCenter = cell;
+                    prevRoadFp = fp;
+                    roadEnd = cell;
+                    if (!roadHasStart) roadStart = cell;
+                    BuildRoadPath();
+                    overlayDirty = true;
+                }
+                ui.bm.UpdateCenterPreviewFromViewport(center);
+                return;
+            }
+            Vector2Int endCell = BuildManager.SnapRoadEnd(roadStart, cell, fp.x, fp.y);
+            if (endCell != prevRoadCenter || fp != prevRoadFp)
+            {
+                prevRoadCenter = endCell;
+                prevRoadFp = fp;
+                roadEnd = endCell;
+                BuildRoadPath();
+                overlayDirty = true;
+            }
+            ui.bm.ExternalSetPreviewAt(FootprintCenterScreen(endCell, fp));
         }
 
-        private void DragRoadTo(Vector2Int cell)
+        private Vector2 FootprintCenterScreen(Vector2Int cell, Vector2Int fp)
         {
-            if (!roadDownValid) return;
-            if (roadDragEnd == 1) roadStart = cell;
-            else roadEnd = cell;
-            BuildRoadPath();
-            LogRoad("drag");
-        }
-
-        private void LogRoad(string tag)
-        {
-            Debug.Log("[R5Road] " + tag + " start=" + roadStart.x + "," + roadStart.y + " end=" + roadEnd.x + "," + roadEnd.y
-                + " path=" + roadPath.Count + " valid=" + roadAllValid + " dragging=" + roadDragging + " reason=" + roadReason);
+            GridSystem grid = ui.Grid;
+            Camera cam = Camera.main;
+            if (grid == null || cam == null) return ui.SafeViewportCenterScreen();
+            Vector3 p0 = grid.GetWorldPosition(cell.x, cell.y);
+            Vector3 ex = grid.GetWorldPosition(cell.x + 1, cell.y) - p0;
+            Vector3 ey = grid.GetWorldPosition(cell.x, cell.y + 1) - p0;
+            Vector3 sp = cam.WorldToScreenPoint(p0 + ex * (fp.x * 0.5f) + ey * (fp.y * 0.5f));
+            return new Vector2(sp.x, sp.y);
         }
 
         private void BuildRoadPath()
@@ -633,20 +655,14 @@ namespace MobileUIR5
             BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
             if (data == null) return;
             int w = Mathf.Max(1, data.width), h = Mathf.Max(1, data.height);
-            int dx = roadEnd.x - roadStart.x, dy = roadEnd.y - roadStart.y;
-            int nx = Mathf.RoundToInt(dx / (float)w);
-            int ny = Mathf.RoundToInt(dy / (float)h);
-            if (Mathf.Abs(nx) >= Mathf.Abs(ny)) ny = 0;
-            else nx = 0;
-            int steps = Mathf.Max(Mathf.Abs(nx), Mathf.Abs(ny));
-            roadPath.Clear();
-            roadPath.Add(roadStart);
-            for (int i = 1; i <= steps; i++)
+            if (roadPhase == R123RoadPhase.Start || !R123PlacementConfig.RoadTwoPhase)
             {
-                int tx = roadStart.x + Mathf.RoundToInt(nx * i / (float)steps) * w;
-                int ty = roadStart.y + Mathf.RoundToInt(ny * i / (float)steps) * h;
-                var c = new Vector2Int(tx, ty);
-                if (!roadPath.Contains(c)) roadPath.Add(c);
+                roadPath.Clear();
+                roadPath.Add(roadStart);
+            }
+            else
+            {
+                BuildManager.ComputeRoadPath(roadStart, roadEnd, w, h, roadPath);
             }
             RecomputeRoadPath();
         }
@@ -838,6 +854,10 @@ namespace MobileUIR5
         {
             roadHasStart = false;
             roadDragging = false;
+            roadPhase = R123RoadPhase.Start;
+            roadLockedStart = Vector2Int.zero;
+            prevRoadCenter = new Vector2Int(int.MinValue, int.MinValue);
+            prevRoadFp = Vector2Int.zero;
             roadStart = Vector2Int.zero;
             roadEnd = Vector2Int.zero;
             roadUnitCost = 0;
@@ -870,6 +890,11 @@ namespace MobileUIR5
                 if (ui.overlay != null) ui.overlay.ClearPulse();
                 return;
             }
+            if (mode == Mode.Road && R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.End)
+            {
+                ReturnToRoadStart();
+                return;
+            }
             if (mode == Mode.Place || mode == Mode.Road)
             {
                 ResetRoad();
@@ -892,8 +917,68 @@ namespace MobileUIR5
                 if (ui.overlay != null) ui.overlay.ClearPulse();
                 return;
             }
+            if (mode == Mode.Road && R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.End)
+            {
+                ReturnToRoadStart();
+                return;
+            }
             ResetRoad();
             ui.CancelPlacement();
+        }
+
+        private void LockRoadStart()
+        {
+            if (roadPath.Count == 0 || !roadAllValid || roadAffordable < roadPath.Count)
+            {
+                AudioManager.PlaySfx("error", 0.5f);
+                reasonPulse = 0.3f;
+                if (ui.bm != null) ui.bm.NoteR3Denied();
+                if (!string.IsNullOrEmpty(roadReason)) ui.Toast(roadReason);
+                return;
+            }
+            roadLockedStart = roadStart;
+            roadPhase = R123RoadPhase.End;
+            roadHasStart = true;
+            roadEnd = roadStart;
+            prevRoadCenter = roadLockedStart;
+            prevRoadFp = ui.bm != null ? ui.bm.PreviewFootprint : Vector2Int.one;
+            BuildRoadPath();
+            overlayDirty = true;
+            AudioManager.PlaySfx("ui_click", 0.6f);
+        }
+
+        private void ReturnToRoadStart()
+        {
+            Vector2Int locked = roadLockedStart;
+            RecenterCameraOnCell(locked);
+            roadPhase = R123RoadPhase.Start;
+            roadHasStart = false;
+            roadStart = locked;
+            roadEnd = locked;
+            roadLockedStart = locked;
+            prevRoadCenter = locked;
+            prevRoadFp = ui.bm != null ? ui.bm.PreviewFootprint : Vector2Int.one;
+            BuildRoadPath();
+            overlayDirty = true;
+            AudioManager.PlaySfx("ui_click", 0.5f);
+        }
+
+        private void RecenterCameraOnCell(Vector2Int cell)
+        {
+            if (ui.bm == null || ui.Grid == null || ui.CameraCtrl == null) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            BuildingData data = ui.bm.SelectedBuilding;
+            int w = data != null ? Mathf.Max(1, data.width) : 1;
+            int h = data != null ? Mathf.Max(1, data.height) : 1;
+            GridSystem grid = ui.Grid;
+            Vector3 p0 = grid.GetWorldPosition(cell.x, cell.y);
+            Vector3 ex = grid.GetWorldPosition(cell.x + 1, cell.y) - p0;
+            Vector3 ey = grid.GetWorldPosition(cell.x, cell.y + 1) - p0;
+            Vector3 target = p0 + ex * (w * 0.5f) + ey * (h * 0.5f);
+            Vector3 centerWorld;
+            if (!GroundPicker.TryScreenToGround(cam, ui.SafeViewportCenterScreen(), out centerWorld)) return;
+            ui.CameraCtrl.ExternalPanByWorld(new Vector3(target.x - centerWorld.x, target.y - centerWorld.y, 0f));
         }
 
         private void OnConfirmClick()
@@ -902,17 +987,32 @@ namespace MobileUIR5
             if (ui.bm == null) return;
             if (mode == Mode.Place)
             {
-                bool ok = ui.bm.ExternalConfirmPlacement(continuousOn);
+                if (!ui.bm.PreviewCanBuild || !ui.bm.HasPreview)
+                {
+                    reasonPulse = 0.3f;
+                    AudioManager.PlaySfx("error", 0.5f);
+                    if (!string.IsNullOrEmpty(ui.bm.PreviewDenyReason)) ui.Toast(ui.bm.PreviewDenyReason);
+                    return;
+                }
+                bool ok = ui.bm.ExternalConfirmPlacement(false);
                 if (!ok)
                 {
                     reasonPulse = 0.3f;
                     AudioManager.PlaySfx("error", 0.5f);
                     if (!string.IsNullOrEmpty(ui.bm.PreviewDenyReason)) ui.Toast(ui.bm.PreviewDenyReason);
                 }
-                overlayDirty = true;
+                else
+                {
+                    overlayDirty = true;
+                }
             }
             else if (mode == Mode.Road)
             {
+                if (R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.Start)
+                {
+                    LockRoadStart();
+                    return;
+                }
                 if (!roadHasStart || roadPath.Count == 0)
                 {
                     AudioManager.PlaySfx("error", 0.4f);
@@ -935,7 +1035,8 @@ namespace MobileUIR5
                     AudioManager.PlaySfx("build", 0.85f);
                     ui.Toast("已铺 " + placed + " 格道路" + (connected ? " · 已接入喷泉路网" : " · 还没有连到喷泉广场"));
                     ResetRoad();
-                    continuousOn = true;
+                    continuousOn = false;
+                    ui.FinishPlacement();
                     Debug.Log("[R5Road] confirm placed=" + placed + " cleared");
                 }
                 else
@@ -985,6 +1086,11 @@ namespace MobileUIR5
                 carrying = false;
                 return true;
             }
+            if (mode == Mode.Road && R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.End)
+            {
+                ReturnToRoadStart();
+                return true;
+            }
             CancelToCatalog();
             return true;
         }
@@ -1021,11 +1127,7 @@ namespace MobileUIR5
                 carrying = false;
                 roadMode = want == Mode.Road;
                 if (want == Mode.Road || lastMode == Mode.Road || (want != Mode.Place && want != Mode.Road)) ResetRoad();
-                if (want == Mode.Place)
-                {
-                    // entering a fresh placement: keep previous continuous toggle off
-                    if (lastMode != Mode.Place) continuousOn = false;
-                }
+                if (want == Mode.Place || want == Mode.Road || lastMode != want) continuousOn = false;
                 if (want == Mode.None)
                 {
                     if (bm != null && !bm.InBuildMode && ui.overlay != null) ui.overlay.ClearStatic();
@@ -1047,7 +1149,8 @@ namespace MobileUIR5
 
             // dragging flags from bm for move (detail-triggered move starts carrying externally)
             if (mode == Mode.Move && bm != null) carrying = bm.IsCarrying;
-            if (mode == Mode.Place && !bm.HasPreview && draggingFinger) { }
+            UpdateCenterPlacement();
+            if (mode == Mode.Place && !modalOpen && Input.GetKeyDown(KeyCode.R)) RotatePreview();
 
             RefreshChips();
             RefreshActionButtons(dt);
@@ -1108,13 +1211,7 @@ namespace MobileUIR5
             if (vx == 0f && vy == 0f) return;
             float speed = 16f * (H / 1080f) * Mathf.Clamp01(dt * 60f);
             cc.ExternalPan(new Vector2(vx * speed, vy * speed));
-            if (mode == Mode.Place && !roadMode) UpdatePlacePreview(lastPointer, true);
-            else if (mode == Mode.Road && roadDragging)
-            {
-                Vector2Int cell;
-                if (GroundCell(lastPointer, out cell)) { DragRoadTo(cell); overlayDirty = true; }
-            }
-            else if (mode == Mode.Move && carrying) UpdateMovePreview(lastPointer);
+            if (mode == Mode.Move && carrying) UpdateMovePreview(lastPointer);
         }
 
         private void RefreshChips()
@@ -1130,31 +1227,22 @@ namespace MobileUIR5
                 double funds = R5Data.Funds();
                 int remain = unit > 0 ? Mathf.FloorToInt((float)((funds + 1e-6) / unit)) : 0;
                 RemainingAffordable = remain;
-                chipContinuous.active = true;
-                chipContinuous.label.text = continuousOn ? ("连续建造 · 剩余 " + remain + " 栋") : "连续建造：关";
-                chipContinuous.bg.color = continuousOn ? R5Colors.Teal : R5Colors.Paper;
-                chipContinuous.label.color = continuousOn ? Color.white : R5Colors.DeepInk;
-                chipExit.active = continuousOn;
-                chipExit.label.text = "退出";
+                chipHint.active = true;
+                chipHint.label.text = "拖动地图平移 · 对准中心";
+                chipHint.bg.color = R5Colors.Paper;
+                chipHint.label.color = R5Colors.DeepInk;
                 R56Storefront tmpl = data.prefab != null ? R56Storefront.Of(data.prefab) : null;
-                bool orientable = data.prefab != null && (R55Orientable.Has(data.prefab) || R56Storefront.Has(data.prefab));
                 bool storefront = tmpl != null && tmpl.VariantCount > 1;
-                chipRotate.active = orientable;
-                chipRotate.label.text = "朝向";
                 chipVariant.active = storefront;
                 chipVariant.label.text = "外观";
             }
             else if (mode == Mode.Road && bm != null)
             {
                 RemainingAffordable = 0;
-                chipContinuous.active = true;
-                chipContinuous.label.text = "道路";
-                chipContinuous.bg.color = R5Colors.Teal;
-                chipContinuous.label.color = Color.white;
-                chipExit.active = true;
-                chipExit.label.text = "退出";
-                chipRotate.active = false;
-                chipVariant.active = false;
+                chipHint.active = true;
+                chipHint.label.text = roadPhase == R123RoadPhase.Start ? "拖动地图 · 对准起点" : "拖动地图 · 连到终点";
+                chipHint.bg.color = R5Colors.Paper;
+                chipHint.label.color = R5Colors.DeepInk;
             }
             else if (mode == Mode.Move)
             {
@@ -1209,51 +1297,64 @@ namespace MobileUIR5
             bool roadModeNow = mode == Mode.Road;
             if (roadBarRt != null && roadBarRt.gameObject.activeSelf != roadModeNow)
                 roadBarRt.gameObject.SetActive(roadModeNow);
+            GridSystem grid = ui.Grid;
             if (roadModeNow)
             {
-                // 道路模式：确认/取消固定在屏幕底部操作栏，不再跟随起点格
                 RefreshRoadBar();
-                bool has = roadHasStart && roadPath.Count > 0;
-                confirmInteractable = has && !roadDragging && roadAllValid && roadAffordable >= roadPath.Count;
-                float barHit = RoadBarBtnHit * u, barVis = RoadBarBtnVis * u;
-                PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, RoadBarConfirmCenter(), barHit, barVis, confirmInteractable);
-                PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, RoadBarCancelCenter(), barHit, barVis, true);
+                BuildingData rdata = ui.bm != null ? ui.bm.SelectedBuilding : null;
+                confirmInteractable = false;
+                Vector2 rTop = Vector2.zero;
+                bool rHas = false;
+                if (grid != null && rdata != null && roadPath.Count > 0)
+                {
+                    Vector2Int cell = R123PlacementConfig.RoadTwoPhase && roadPhase == R123RoadPhase.End ? roadEnd : roadStart;
+                    Vector2Int rfp = ui.bm != null ? ui.bm.PreviewFootprint : new Vector2Int(Mathf.Max(1, rdata.width), Mathf.Max(1, rdata.height));
+                    rHas = FootprintAnchor(grid, cell.x, cell.y, rfp.x, rfp.y, true, out rTop);
+                    confirmInteractable = roadAllValid && roadAffordable >= roadPath.Count;
+                }
+                if (!rHas)
+                {
+                    if (cancelRt.gameObject.activeSelf) cancelRt.gameObject.SetActive(false);
+                    if (confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(false);
+                    if (rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(false);
+                    return;
+                }
+                ShowAboveButtons(rTop, true, confirmInteractable);
+                if (rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(false);
                 return;
             }
 
             bool showButtons = false;
-            Vector2 anchorLocal = Vector2.zero;
-            bool hasAnchor = false;
             bool showConfirm = true;
+            bool showRotate = false;
+            Vector2 anchorTop = Vector2.zero;
+            Vector2 rotateAnchor = Vector2.zero;
+            bool hasAnchor = false;
+            bool hasRotate = false;
             confirmInteractable = false;
 
             if (mode == Mode.Place)
             {
-                GridSystem grid = ui.Grid;
                 BuildingData data = ui.bm != null ? ui.bm.SelectedBuilding : null;
-                bool hasCell = ui.bm != null && ui.bm.HasPreview;
-                if (grid != null && data != null && hasCell)
+                if (grid != null && data != null && ui.bm.HasPreview)
                 {
                     Vector2Int cell = ui.bm.PreviewCell;
                     Vector2Int fp = ui.bm.PreviewFootprint;
-                    if (FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, false, out anchorLocal))
-                    {
-                        hasAnchor = true;
-                        showButtons = true;
-                    }
+                    hasAnchor = FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, true, out anchorTop);
+                    showButtons = hasAnchor;
+                    hasRotate = ui.bm.CanRotateSelected && FootprintRightAnchor(grid, cell.x, cell.y, fp.x, fp.y, out rotateAnchor);
+                    showRotate = hasRotate;
+                    confirmInteractable = ui.bm.PreviewCanBuild;
                 }
-                showConfirm = !draggingFinger;
-                confirmInteractable = ui.bm != null && ui.bm.PreviewCanBuild;
             }
             else if (mode == Mode.Move)
             {
                 if (carrying)
                 {
-                    GridSystem grid = ui.Grid;
                     BuildingData data = ui.bm.CarriedData;
                     Vector2Int target = ui.bm.CarriedTarget;
                     Vector2Int fp = ui.bm.CarriedFootprint;
-                    if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, fp.x, fp.y, false, out anchorLocal))
+                    if (grid != null && data != null && FootprintAnchor(grid, target.x, target.y, fp.x, fp.y, false, out anchorTop))
                     {
                         hasAnchor = true;
                         showButtons = true;
@@ -1267,20 +1368,67 @@ namespace MobileUIR5
             {
                 if (cancelRt.gameObject.activeSelf) cancelRt.gameObject.SetActive(false);
                 if (confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(false);
+                if (rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(false);
                 return;
             }
+            if (mode == Mode.Move)
+            {
+                float hit = ActionCirclePx * u;
+                float offset = 90f * u;
+                PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, anchorTop + new Vector2(-offset, -offset * 0.72f), hit, hit, true);
+                if (showConfirm) PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, anchorTop + new Vector2(offset, -offset * 0.72f), hit, hit, confirmInteractable);
+                else if (confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(false);
+                if (rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(false);
+                return;
+            }
+            ShowAboveButtons(anchorTop, showConfirm, confirmInteractable);
+            if (showRotate && hasRotate)
+            {
+                float rHit = R123PlacementConfig.RotateButtonRadius * 2f * u;
+                Vector2 rc = rotateAnchor + new Vector2((R123PlacementConfig.RotateSideGap + R123PlacementConfig.RotateButtonRadius) * u, 0f);
+                PlaceRotateButton(rc, rHit);
+            }
+            else if (rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(false);
+        }
+
+        private void ShowAboveButtons(Vector2 anchorTop, bool showConfirm, bool confirmOn)
+        {
             float hit = ActionCirclePx * u;
-            float offset = 90f * u;
-            PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, anchorLocal + new Vector2(-offset, -offset * 0.72f), hit, hit, true);
+            float spread = R123PlacementConfig.ActionSpread * u;
+            float above = (R123PlacementConfig.ActionAboveGap + R123PlacementConfig.ActionButtonRadius) * u;
+            PlaceActionCircle(cancelRt, cancelGroup, cancelImgRt, anchorTop + new Vector2(-spread, above), hit, hit, true);
             if (showConfirm)
-            {
-                bool on = confirmInteractable;
-                PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, anchorLocal + new Vector2(offset, -offset * 0.72f), hit, hit, on);
-            }
-            else if (confirmRt.gameObject.activeSelf)
-            {
-                confirmRt.gameObject.SetActive(false);
-            }
+                PlaceActionCircle(confirmRt, confirmGroup, confirmImgRt, anchorTop + new Vector2(spread, above), hit, hit, confirmOn);
+            else if (confirmRt.gameObject.activeSelf) confirmRt.gameObject.SetActive(false);
+        }
+
+        private void PlaceRotateButton(Vector2 local, float hit)
+        {
+            if (!rotateRt.gameObject.activeSelf) rotateRt.gameObject.SetActive(true);
+            Vector2 p = ClampToBounds(local, hit);
+            R5UiKit.Place(rotateRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, p.x - hit * 0.5f, p.y - hit * 0.5f, hit, hit);
+            if (rotateImgRt != null) rotateImgRt.sizeDelta = new Vector2(hit, hit);
+            rotateGroup.alpha = 1f;
+            rotateGroup.blocksRaycasts = true;
+            if (rotateBtn != null) rotateBtn.interactable = true;
+        }
+
+        private bool FootprintRightAnchor(GridSystem grid, int x, int y, int w, int h, out Vector2 local)
+        {
+            local = Vector2.zero;
+            Vector3 p0 = grid.GetWorldPosition(x, y);
+            Vector3 ex = grid.GetWorldPosition(x + 1, y) - p0;
+            Vector3 ey = grid.GetWorldPosition(x, y + 1) - p0;
+            Vector3 c0 = p0;
+            Vector3 c1 = p0 + ex * w;
+            Vector3 c2 = p0 + ex * w + ey * h;
+            Vector3 c3 = p0 + ey * h;
+            Vector2 l0, l1, l2, l3;
+            if (!WorldToSafe(c0, out l0) || !WorldToSafe(c1, out l1) || !WorldToSafe(c2, out l2) || !WorldToSafe(c3, out l3)) return false;
+            float meanY = (l0.y + l1.y + l2.y + l3.y) * 0.25f;
+            float maxX = Mathf.Max(Mathf.Max(l0.x, l1.x), Mathf.Max(l2.x, l3.x));
+            local = new Vector2(maxX, meanY);
+            return true;
         }
 
         private void PlaceActionCircle(RectTransform rt, CanvasGroup cg, RectTransform imgRt, Vector2 local, float hit, float vis, bool enabled)
@@ -1291,13 +1439,16 @@ namespace MobileUIR5
             if (imgRt != null) imgRt.sizeDelta = new Vector2(vis, vis);
             cg.alpha = enabled ? 1f : 0.5f;
             cg.blocksRaycasts = true;
+            if (rt == confirmRt && confirmBtn != null) confirmBtn.interactable = enabled;
+            else if (rt == cancelRt && cancelBtn != null) cancelBtn.interactable = true;
         }
 
         private Vector2 ClampToBounds(Vector2 p, float hit)
         {
             float half = hit * 0.5f;
-            float minX = half + 6f * u, maxX = ui.Meta.W - half - 6f * u;
-            float minY = half + 6f * u, maxY = ui.Meta.H - half - 6f * u;
+            float margin = R123PlacementConfig.SafeClampMargin * u;
+            float minX = half + margin, maxX = ui.Meta.W - half - margin;
+            float minY = half + margin, maxY = ui.Meta.H - half - margin;
             return new Vector2(Mathf.Clamp(p.x, minX, maxX), Mathf.Clamp(p.y, minY, maxY));
         }
 
@@ -1338,7 +1489,9 @@ namespace MobileUIR5
             bool invalid = false;
             string reason = "";
             Vector2 anchorTop = Vector2.zero;
+            Vector2 anchorBottom = Vector2.zero;
             bool hasTop = false;
+            bool hasBottom = false;
             Color costColor = R5Colors.DeepInk;
 
             if (mode == Mode.Place && ui.bm != null && ui.bm.SelectedBuilding != null)
@@ -1351,6 +1504,8 @@ namespace MobileUIR5
                     Vector2Int fp = ui.bm.PreviewFootprint;
                     if (FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, true, out anchorTop))
                     {
+                        hasBottom = FootprintAnchor(grid, cell.x, cell.y, fp.x, fp.y, false, out anchorBottom);
+                        if (!hasBottom) anchorBottom = anchorTop;
                         hasTop = true;
                         showLabel = true;
                         name = data.buildingName;
@@ -1454,8 +1609,12 @@ namespace MobileUIR5
             float labelW = Mathf.Clamp(x + padR, 300f * u, ui.Meta.W - 24f * u);
             labelTextCache = name + " " + cost + " " + size;
             labelRt.sizeDelta = new Vector2(labelW, contentH);
-            float lx = Mathf.Clamp(anchorTop.x - labelW * 0.5f, 10f * u, ui.Meta.W - labelW - 10f * u);
-            float ly = Mathf.Clamp(anchorTop.y + 18f * u, 10f * u, ui.Meta.H - contentH - 10f * u);
+            bool belowPreview = mode == Mode.Place && hasBottom;
+            float anchorX = belowPreview ? anchorBottom.x : anchorTop.x;
+            float lx = Mathf.Clamp(anchorX - labelW * 0.5f, 10f * u, ui.Meta.W - labelW - 10f * u);
+            float ly = belowPreview
+                ? Mathf.Clamp(anchorBottom.y - R123PlacementConfig.LabelBelowGap * u - contentH, 10f * u, ui.Meta.H - contentH - 10f * u)
+                : Mathf.Clamp(anchorTop.y + 18f * u, 10f * u, ui.Meta.H - contentH - 10f * u);
             labelRt.anchoredPosition = new Vector2(lx, ly);
 
             // preview info bubble above label (only on valid, unchanged cell; throttled while dragging)
@@ -1511,7 +1670,9 @@ namespace MobileUIR5
                 for (int ci = 0; ci < infoShown.Length; ci++) if (infoShown[ci] == '\n') lines++;
                 float ih = 54f * u + 30f * u * (lines - 1);
                 infoRt.sizeDelta = new Vector2(labelW, ih);
-                float iy = Mathf.Min(ly + contentH + 8f * u, ui.Meta.H - ih - 10f * u);
+                float iy = belowPreview
+                    ? Mathf.Clamp(ly - R123PlacementConfig.BubbleGap * u - ih, 10f * u, ui.Meta.H - ih - 10f * u)
+                    : Mathf.Min(ly + contentH + 8f * u, ui.Meta.H - ih - 10f * u);
                 infoRt.anchoredPosition = new Vector2(lx, iy);
                 infoBg.color = (lastPv != null && J.Arr(lastPv, "combos_new") != null && J.Arr(lastPv, "combos_new").Count > 0)
                     ? new Color(1f, 0.93f, 0.72f, 0.97f) : new Color(1f, 1f, 1f, 0.96f);
@@ -1526,8 +1687,17 @@ namespace MobileUIR5
                 if (reasonText.text != reason) reasonText.text = reason;
                 float rw = Mathf.Min(ui.Meta.W - 40f * u, reasonText.GetPreferredValues(reason).x + 56f * u);
                 reasonRt.sizeDelta = new Vector2(rw, 52f * u);
-                float rx = Mathf.Clamp(anchorTop.x - rw * 0.5f, 10f * u, ui.Meta.W - rw - 10f * u);
-                float ry = Mathf.Clamp(anchorTop.y - 54f * u, 10f * u, ui.Meta.H - 60f * u);
+                float rx = Mathf.Clamp(anchorX - rw * 0.5f, 10f * u, ui.Meta.W - rw - 10f * u);
+                float ry;
+                if (belowPreview)
+                {
+                    float topRef = infoRt != null && infoRt.gameObject.activeSelf ? infoRt.anchoredPosition.y : ly;
+                    ry = Mathf.Clamp(topRef - R123PlacementConfig.BubbleGap * u - 52f * u, 10f * u, ui.Meta.H - 60f * u);
+                }
+                else
+                {
+                    ry = Mathf.Clamp(anchorTop.y - 54f * u, 10f * u, ui.Meta.H - 60f * u);
+                }
                 reasonRt.anchoredPosition = new Vector2(rx, ry);
                 float pulse = reasonPulse > 0f ? 1f + 0.06f * Mathf.Sin((0.3f - reasonPulse) / 0.3f * Mathf.PI * 3f) : 1f;
                 reasonRt.localScale = new Vector3(pulse, pulse, 1f);
@@ -1764,6 +1934,11 @@ namespace MobileUIR5
             return ui.RectCenterSafe(rt, out c);
         }
 
+        public bool TryGetRotateCenterSafe(out Vector2 c)
+        {
+            return ui.RectCenterSafe(rotateRt, out c);
+        }
+
         public bool TryGetChipCenterSafe(string name, out Vector2 c)
         {
             c = Vector2.zero;
@@ -1793,6 +1968,7 @@ namespace MobileUIR5
             if (reasonRt != null && reasonRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.reason", reasonRt, space);
             if (cancelRt != null && cancelRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.cancel", cancelRt, space);
             if (confirmRt != null && confirmRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.confirm", confirmRt, space);
+            if (rotateRt != null && rotateRt.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.rotate", rotateRt, space);
             foreach (Chip c in chips) if (c.active && c.root.gameObject.activeSelf) R5Catalog.AddBounds(outList, "placement.chip." + c.root.name, c.root, space);
             if (modalRt != null && modalRt.gameObject.activeSelf)
             {

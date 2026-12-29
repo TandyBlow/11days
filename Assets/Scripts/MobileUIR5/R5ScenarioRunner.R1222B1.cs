@@ -548,8 +548,6 @@ namespace MobileUIR5
                 for (int x = 6; x <= e.w - fp0.x - 6; x++)
                 {
                     if (!r3.CanPlaceBuildingRot(data, x, y, rot)) continue;
-                    Vector2 pc = F9FootprintCenterPx(x, y, fp0);
-                    if (!F9PointInRegion(pc) && !useAutoSlot) continue;
                     float d = Mathf.Abs(x + fp0.x * 0.5f - (e.map.fountainX + 4f)) + Mathf.Abs(y + fp0.y * 0.5f - (e.map.fountainY + 4f));
                     if (d < best) { best = d; tx = x; ty = y; }
                 }

@@ -802,7 +802,7 @@ public class PrologueHandoff : MonoBehaviour
                 R5MobileUI r5 = R5MobileUI.Instance;
                 if (r5 != null)
                 {
-                    bool hasStart = r5.placement != null && r5.placement.RoadPathCount > 0;
+                    bool hasStart = r5.placement != null && r5.placement.RoadPhase == R123RoadPhase.End;
                     if (hasStart) isolatedRoadHint = false;
                     SetObjective(hasStart
                         ? PrologueTutorialCopy.Step2ObjectiveConfirm

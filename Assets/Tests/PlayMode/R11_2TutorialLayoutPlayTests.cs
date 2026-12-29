@@ -435,6 +435,29 @@ public class R11_2TutorialLayoutPlayTests
         Assert.GreaterOrEqual(BoardFontPx(), 30f, "原位牌面应恢复原字号");
     }
 
+    private static IEnumerator PanFootprintToCenter(R5MobileUI ui, int x, int y, int w, int h)
+    {
+        Vector2 centerScr = ui.SafeToScreen(new Vector2(ui.Meta.W * 0.5f, ui.Meta.H * 0.5f));
+        Vector3 cw;
+        Assert.IsTrue(GroundPicker.TryScreenToGround(Camera.main, centerScr, out cw), "中心地面拾取失败");
+        GridSystem grid = ui.Grid;
+        Vector3 p0 = grid.GetWorldPosition(x, y);
+        Vector3 ex = grid.GetWorldPosition(x + 1, y) - p0;
+        Vector3 ey = grid.GetWorldPosition(x, y + 1) - p0;
+        Vector3 target = p0 + ex * (w * 0.5f) + ey * (h * 0.5f);
+        Assert.IsNotNull(ui.CameraCtrl, "缺少 CameraController");
+        ui.CameraCtrl.ExternalPanByWorld(new Vector3(target.x - cw.x, target.y - cw.y, 0f));
+        yield return null;
+        yield return null;
+    }
+
+    private static bool ClickAction(R5MobileUI ui, string which)
+    {
+        Vector2 c;
+        if (!ui.placement.TryGetActionCenterSafe(which, out c)) return false;
+        return ClickScreen(ui.SafeToScreen(c));
+    }
+
     [UnityTest]
     public IEnumerator Tutorial_IsolatedRoad_DoesNotAdvance_AndPromptsConnect()
     {
@@ -453,33 +476,36 @@ public class R11_2TutorialLayoutPlayTests
         yield return WaitReal(0.7f);
         Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"));
         BuildingData road = ui.bm.SelectedBuilding;
+        int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
         int ax = -1, ay = -1;
         for (int y = 34; y <= 90 && ax < 0; y++)
             for (int x = 6; x <= 80; x++)
             {
                 if (!RoadCellLegal(ui, road, x, y)) continue;
                 bool touches = false;
-                for (int dx = 0; dx < Mathf.Max(1, road.width); dx++)
-                    for (int dy = 0; dy < Mathf.Max(1, road.height); dy++)
+                for (int dx = 0; dx < rw; dx++)
+                    for (int dy = 0; dy < rh; dy++)
                         if (FountainZone.IsAdjacentToPlaza(x + dx, y + dy) || FountainZone.IsPlazaCell(x + dx, y + dy)) touches = true;
                 if (touches) continue;
-                Vector2 sc = ScreenAtCell(x, y);
-                if (!OnClearScreen(sc) || ui.touch.IsOverUi(sc) || CellAt(sc) != new Vector2Int(x, y)) continue;
                 ax = x; ay = y; break;
             }
         Assert.IsTrue(ax >= 0, "找不到孤立道路测试格");
-        InjectTap(ui, ScreenAtCell(ax, ay));
-        yield return null; yield return null;
+        yield return PanFootprintToCenter(ui, ax, ay, rw, rh);
+        Assert.AreEqual(new Vector2Int(ax, ay), ui.placement.RoadStartCell, "起点应吸附中心格");
+        Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase);
+        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectivePick, ui.TutorialObjectiveText);
+        Assert.IsTrue(ClickAction(ui, "confirm"), "起点确认未响应");
+        yield return WaitReal(0.35f);
+        Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "应进入终点阶段");
+        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, ui.TutorialObjectiveText, "锁定起点后应提示确认铺路");
         Assert.IsFalse(ui.placement.RoadPathConnected, "孤立路不应显示已接入");
         Assert.AreEqual("这段路还没有连到喷泉广场", ui.placement.RoadTipText);
-        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, ui.TutorialObjectiveText);
-        Vector2 confirmC;
-        Assert.IsTrue(ui.placement.TryGetActionCenterSafe("confirm", out confirmC));
-        Assert.IsTrue(ClickScreen(ui.SafeToScreen(confirmC)));
+        Assert.IsTrue(ClickAction(ui, "confirm"), "终点确认未响应");
         yield return WaitReal(0.8f);
         Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"), "孤立道路不应推进到步骤 3");
         Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, Prop<string>(hand, "ObjectiveText"));
         Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, ui.TutorialObjectiveText);
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
     }
 
     [UnityTest]
@@ -511,16 +537,18 @@ public class R11_2TutorialLayoutPlayTests
         yield return WaitReal(0.7f);
         Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"), "点道路卡片后应进入步骤 2");
         Assert.AreEqual(R5PlacementUi.Mode.Road, ui.placement.CurrentMode, "应进入道路模式");
-        Assert.IsTrue(ui.placement.RoadBarVisible, "应显示底部道路操作栏");
+        Assert.IsTrue(ui.placement.RoadBarVisible, "应显示底部道路信息栏");
+        Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase, "应处于起点阶段");
         Assert.AreEqual(PrologueTutorialCopy.Step2ObjectivePick, Prop<string>(hand, "ObjectiveText"));
         Assert.AreEqual(PrologueTutorialCopy.Step2ObjectivePick, ui.TutorialObjectiveText, "顶部教程提示应与目标一致");
         yield return WaitReal(0.6f);
         Assert.IsFalse(Prop<bool>(hand, "BoardVisible"), "步骤 2 举牌应收回");
         Assert.LessOrEqual(RigRect().width, 0.5f, "步骤 2 举牌不应再显示在界面上");
 
-        // 选起点：动态找合法格
+        // 拖地图把起点对准喷泉广场旁合法格
         BuildingData road = ui.bm != null ? ui.bm.SelectedBuilding : null;
         Assert.IsNotNull(road, "缺少道路数据");
+        int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
         int ax = -1, ay = -1;
         for (int y = 56; y >= 34 && ax < 0; y--)
         {
@@ -528,53 +556,43 @@ public class R11_2TutorialLayoutPlayTests
             {
                 if (!RoadCellLegal(ui, road, x, y)) continue;
                 bool touchesPlaza = false;
-                for (int dx = 0; dx < Mathf.Max(1, road.width); dx++)
-                    for (int dy = 0; dy < Mathf.Max(1, road.height); dy++)
+                for (int dx = 0; dx < rw; dx++)
+                    for (int dy = 0; dy < rh; dy++)
                         if (FountainZone.IsAdjacentToPlaza(x + dx, y + dy)) touchesPlaza = true;
                 if (!touchesPlaza) continue;
-                Vector2 sc = ScreenAtCell(x, y);
-                if (!OnClearScreen(sc) || ui.touch.IsOverUi(sc) || CellAt(sc) != new Vector2Int(x, y)) continue;
                 ax = x; ay = y; break;
             }
         }
         Assert.IsTrue(ax >= 0, "找不到可用于教程测试的合法道路格");
-        InjectTap(ui, ScreenAtCell(ax, ay));
-        yield return null; yield return null;
-        Assert.IsTrue(ui.placement.RoadHasStart, "单击应选出起点");
-        Assert.AreEqual(1, ui.placement.RoadPathCount, "单击应为单格预览");
-        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, Prop<string>(hand, "ObjectiveText"), "有起点后应提示确认按钮");
+        yield return PanFootprintToCenter(ui, ax, ay, rw, rh);
+        Assert.AreEqual(new Vector2Int(ax, ay), ui.placement.RoadStartCell, "起点应吸附中心格");
+        Assert.AreEqual(1, ui.placement.RoadPathCount, "起点应为单格预览");
+        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectivePick, Prop<string>(hand, "ObjectiveText"));
+
+        // 起点 ✓ 锁定 → 提示终点确认
+        Assert.IsTrue(ClickAction(ui, "confirm"), "起点确认未响应");
+        yield return WaitReal(0.35f);
+        Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "起点 ✓ 后应进入终点阶段");
+        Assert.IsTrue(ui.placement.RoadHasStart, "起点应被锁定");
+        Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, Prop<string>(hand, "ObjectiveText"), "锁定起点后应提示确认按钮");
         Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, ui.TutorialObjectiveText);
 
-        // 确认铺路 → 步骤 3
-        Vector2 confirmC;
-        Assert.IsTrue(ui.placement.TryGetActionCenterSafe("confirm", out confirmC), "缺少确认按钮");
-        Assert.IsTrue(ClickScreen(ui.SafeToScreen(confirmC)), "确认按钮未响应");
-        yield return WaitReal(0.8f);
-        Assert.AreEqual(3, Prop<int>(hand, "TutorialStep"), "确认铺路后应进入步骤 3");
-        Assert.AreEqual(PrologueTutorialCopy.Step3Objective, Prop<string>(hand, "ObjectiveText"));
-        Assert.AreEqual(PrologueTutorialCopy.Step3Objective, ui.TutorialObjectiveText);
-        Assert.IsTrue(Prop<bool>(hand, "GlowActive"), "步骤 3 应高亮取消按钮");
-        Assert.AreEqual("Cancel", Prop<string>(hand, "GlowTargetName"), "高亮目标应为底部操作栏取消按钮");
-        Rect glow;
-        Assert.IsTrue(TryGlow(out glow), "缺少高亮矩形");
-        Rect cancelSafe;
-        Assert.IsTrue(ui.RectSafe(ui.placement.CancelRect, out cancelSafe), "缺少取消按钮");
-        Rect cancelScr = SafeRectToScreen(ui, cancelSafe);
-        Assert.IsTrue(glow.Contains(cancelScr.center), "高亮应落在取消按钮上");
-        Assert.IsFalse(Prop<bool>(hand, "BoardVisible"), "步骤 3 举牌不应显示");
-        Assert.LessOrEqual(RigRect().width, 0.5f, "步骤 3 举牌不应遮挡操作栏");
-
-        // 取消 → 步骤 4 经营引导
-        Vector2 cancelC;
-        Assert.IsTrue(ui.placement.TryGetActionCenterSafe("cancel", out cancelC), "缺少取消按钮");
-        Assert.IsTrue(ClickScreen(ui.SafeToScreen(cancelC)), "取消按钮未响应");
-        yield return WaitReal(0.9f);
-        Assert.AreEqual(4, Prop<int>(hand, "TutorialStep"), "取消后应进入步骤 4");
+        // 终点 ✓ 一次铺路并退出 → 步骤 4 经营引导
+        Assert.IsTrue(ClickAction(ui, "confirm"), "终点确认未响应");
+        float waitT = 0f;
+        while (waitT < 5f && Prop<int>(hand, "TutorialStep") < 4)
+        {
+            waitT += Time.unscaledDeltaTime;
+            yield return null;
+        }
+        Assert.AreEqual(4, Prop<int>(hand, "TutorialStep"), "铺路确认后应进入步骤 4");
+        yield return WaitReal(0.3f);
         Assert.AreEqual(PrologueTutorialCopy.Step4NeedHouse, Prop<string>(hand, "ObjectiveText"), "经营引导应指向海滨渔屋");
         Assert.AreEqual(PrologueTutorialCopy.Step4NeedHouse, ui.TutorialObjectiveText);
         Assert.IsFalse(Prop<string>(hand, "ObjectiveText").Contains("港口小屋"), "旧建筑名不应出现");
         Assert.IsTrue(ui.TutorialObjectiveVisible, "经营引导条应显示");
         Assert.IsFalse(Prop<bool>(hand, "BoardVisible"), "步骤 4 举牌不应遮挡顶部引导条");
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
         Rect objRect;
         if (TryBound(ui, "tutorial.objective", out objRect))
             Assert.IsFalse(RigRect().width > 0.5f && RigRect().Overlaps(objRect), "举牌遮挡顶部引导条");

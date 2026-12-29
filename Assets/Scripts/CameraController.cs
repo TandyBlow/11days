@@ -70,6 +70,40 @@ public class CameraController : MonoBehaviour
         if (mainCamera == null) return;
         ZoomCamera(targetSize, anchorScreen);
     }
+    private bool panLimitsPushed;
+    private Vector2 savedPanLimitMin, savedPanLimitMax;
+    public void ExternalPanByWorld(Vector3 worldDelta)
+    {
+        if (mainCamera == null) return;
+        PanCameraByWorld(worldDelta);
+    }
+    public void PushBuildablePanLimits()
+    {
+        if (panLimitsPushed) return;
+        BuildableArea area = FindObjectOfType<BuildableArea>();
+        if (area == null || !area.TryGetWorldBounds(out Bounds bounds)) return;
+        savedPanLimitMin = panLimitMin;
+        savedPanLimitMax = panLimitMax;
+        panLimitsPushed = true;
+        panLimitMin = new Vector2(bounds.min.x, bounds.min.y);
+        panLimitMax = new Vector2(bounds.max.x, bounds.max.y);
+        ClampPositionToPanLimits();
+    }
+    public void PopBuildablePanLimits()
+    {
+        if (!panLimitsPushed) return;
+        panLimitsPushed = false;
+        panLimitMin = savedPanLimitMin;
+        panLimitMax = savedPanLimitMax;
+        ClampPositionToPanLimits();
+    }
+    private void ClampPositionToPanLimits()
+    {
+        Vector3 p = transform.position;
+        p.x = Mathf.Clamp(p.x, panLimitMin.x, panLimitMax.x);
+        p.y = Mathf.Clamp(p.y, panLimitMin.y, panLimitMax.y);
+        transform.position = p;
+    }
 
     /// <summary>脚本运镜期间忽略拖拽/缩放。</summary>
     public void SetCinematic(bool locked)

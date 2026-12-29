@@ -13,12 +13,12 @@ public static class PrologueTutorialCopy
     public const string Step1Objective = "点一下「道路」卡片";
     public const string Step1Board1 = "先从喷泉广场旁边铺路吧！";
     public const string Step1Board2 = "点一下「道路」卡片。";
-    public const string Step2ObjectivePick = "先从喷泉广场旁边铺一段路吧！沿着亮起来的地方开始铺路";
-    public const string Step2ObjectiveConfirm = "点下方确认按钮铺路（要连到喷泉广场）";
-    public const string Step2Isolated = "这段路还没有连到喷泉广场，沿广场边亮起来的位置再铺一段吧";
+    public const string Step2ObjectivePick = "拖动地图，把起点对准喷泉广场旁亮起来的位置";
+    public const string Step2ObjectiveConfirm = "拖动地图，把路径连到喷泉广场，再点 ✓ 确认按钮铺路";
+    public const string Step2Isolated = "这段路还没有连到喷泉广场，点 ✕ 返回起点，沿广场边亮起来的位置重铺";
     public const string Step2LegacyPick = "在地面上点一下选点，再点确认按钮铺路（绿色格子可铺）";
     public const string Step2LegacyConfirm = "再点一下相同位置确认铺路（可连续铺路）";
-    public const string Step3Objective = "已接入喷泉路网！继续铺路或点下方取消结束";
+    public const string Step3Objective = "已接入喷泉路网！继续建造住宅和商铺吧";
     public const string Step3LegacyObjective = "已接入喷泉路网！再点右下角的取消按钮结束连续铺路";
     public const string Step4NeedRoad = "道路还没连到喷泉广场，先沿广场边把路接上";
     public const string Step4NeedHouseMenu = "菜单已打开：点「住宅」选海滨渔屋，建在路边";

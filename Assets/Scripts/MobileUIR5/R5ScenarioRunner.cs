@@ -161,6 +161,8 @@ namespace MobileUIR5
                 case "r1214_c": body = RunR1214C(); break;
                 case "r1214_shots": body = RunR1214Shots(); break;
                 case "r1222b1_probe": body = RunR1222B1Probe(); break;
+                case "r123_place": body = RunR123Place(); break;
+                case "r123_road": body = RunR123Road(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
@@ -858,54 +860,34 @@ namespace MobileUIR5
                 Check("detail closed", !ui.detail.IsOpen);
             }
 
-            // D courtyard-house placement
+            // D courtyard-house placement (center-fixed preview, pan by injected map drag)
             BuildingData chData = R5Data.DataFor("courtyard_house", false);
             Check("courtyard data", chData != null);
             if (chData != null)
             {
                 ui.catalog.Open(0);
                 yield return WaitReal(0.2f);
+                bool oldInject = ui.touch.InjectMode;
+                ui.touch.InjectMode = true;
                 ui.BeginPlacement(chData, null);
                 yield return WaitReal(0.35f);
                 Check("placement mode place", ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
                 GameManager gm = GameManager.Instance;
                 Check("state building", gm != null && gm.CurrentState == GameState.Building);
-                // pick a valid cell near the town for a clear preview
                 GridSystem grid = ui.Grid;
                 int px = -1, py = -1;
-                if (grid != null)
-                {
-                    ER3Building f = R5Data.Engine.fountain;
-                    int ax = f != null ? f.x : grid.width / 2;
-                    int ay = f != null ? f.y : grid.height / 2;
-                    int bestD = 99999;
-                    for (int r = 2; r <= 12 && px < 0; r++)
-                    {
-                        for (int dy = -r; dy <= r; dy++)
-                            for (int dx = -r; dx <= r; dx++)
-                            {
-                                if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != r) continue;
-                                int x = ax + dx, y = ay + dy;
-                                if (!EconomyR3Runtime.Instance.CanPlaceBuilding(chData, x, y)) continue;
-                                int d = dx * dx + dy * dy;
-                                if (d < bestD) { bestD = d; px = x; py = y; }
-                            }
-                    }
-                }
+                if (grid != null) R123FindCell(chData, 0, false, out px, out py);
                 Check("placement valid cell found " + px + "," + py, px >= 0);
                 if (px >= 0 && grid != null)
                 {
-                    Vector3 p0 = grid.GetWorldPosition(px, py);
-                    Vector3 ex = grid.GetWorldPosition(px + 1, py) - p0;
-                    Vector3 ey = grid.GetWorldPosition(px, py + 1) - p0;
-                    Vector3 cellCenter = p0 + (ex + ey) * 0.5f;
-                    Vector3 sp = cam.WorldToScreenPoint(cellCenter);
-                    ui.bm.ExternalSetPreviewAt(new Vector2(sp.x, sp.y));
-                    yield return WaitReal(0.45f);
+                    var target = new Vector2Int(px, py);
+                    yield return R123PanToCell(px, py, chData.width, chData.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell == target);
+                    yield return null;
                     LogPlacementDiag(px, py, chData);
-                    bool has = ui.bm.HasPreview;
-                    Check("preview created", has);
+                    Check("preview created", ui.bm.HasPreview);
                     Check("preview valid", ui.bm.PreviewCanBuild);
+                    Check("preview centered", ui.bm.PreviewCell == R123CenterCell());
                     Debug.Log("[R5Scenario] placement cell=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " can=" + ui.bm.PreviewCanBuild + " label=" + ui.placement.LabelText + " reason=" + ui.placement.ReasonText);
                     SaveLayout("D_placement");
                     yield return Grab("ref_D_placement.png");
@@ -918,22 +900,15 @@ namespace MobileUIR5
                         ui.boundsOverlay.SetVisible(false);
                         yield return WaitFrames(1);
                     }
-                    // invalid preview over fountain
-                    if (R5Data.Engine.fountain != null)
-                    {
-                        ER3Building f = R5Data.Engine.fountain;
-                        Vector3 fp0 = grid.GetWorldPosition(f.x, f.y);
-                        Vector3 fex = grid.GetWorldPosition(f.x + 1, f.y) - fp0;
-                        Vector3 fey = grid.GetWorldPosition(f.x, f.y + 1) - fp0;
-                        Vector3 fsp = cam.WorldToScreenPoint(fp0 + (fex + fey) * 0.5f);
-                        ui.bm.ExternalSetPreviewAt(new Vector2(fsp.x, fsp.y));
-                        yield return WaitReal(0.45f);
-                        Check("invalid preview rejected", !ui.bm.PreviewCanBuild);
-                        Check("invalid reason shown", !string.IsNullOrEmpty(ui.placement.ReasonText));
-                        Debug.Log("[R5Scenario] invalid reason=" + ui.placement.ReasonText);
-                        yield return Grab("ref_D_placement_invalid.png");
-                    }
-                    // cancel returns to catalog
+                    // invalid preview over fountain/plaza
+                    Vector2Int plaza = FountainZone.InteriorCells[0];
+                    yield return R123PanToCell(plaza.x, plaza.y, chData.width, chData.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell == plaza, 6f);
+                    yield return null;
+                    Check("invalid preview rejected", ui.bm.HasPreview && !ui.bm.PreviewCanBuild);
+                    Check("invalid reason shown", !string.IsNullOrEmpty(ui.placement.ReasonText));
+                    Debug.Log("[R5Scenario] invalid reason=" + ui.placement.ReasonText);
+                    yield return Grab("ref_D_placement_invalid.png");
                     ui.HandleBack();
                     yield return WaitReal(0.45f);
                     Check("cancel exits building state", gm.CurrentState == GameState.Normal);
@@ -941,6 +916,12 @@ namespace MobileUIR5
                     ui.catalog.Close();
                     yield return WaitReal(0.3f);
                 }
+                else
+                {
+                    ui.FinishPlacement();
+                    yield return WaitReal(0.3f);
+                }
+                ui.touch.InjectMode = oldInject;
             }
             yield return EndRt();
         }
@@ -1394,7 +1375,8 @@ namespace MobileUIR5
                 Check("swipe back page 1 got=" + ui.catalog.SelectedPage, ui.catalog.SelectedPage == 0);
             }
 
-            // 9) select residence card -> drag placement -> confirm
+            // 9) select residence card -> centered preview -> pan map -> confirm
+            ER3Building f = e.fountain;
             int cardIdx = -1; string selId = null; double selCost = 0;
             for (int i = 0; i < ui.catalog.CardCount; i++)
             {
@@ -1408,43 +1390,29 @@ namespace MobileUIR5
             yield return WaitReal(0.5f);
             Check("card click enters placement", ui.placement.CurrentMode == R5PlacementUi.Mode.Place && gm.CurrentState == GameState.Building);
             Check("catalog collapsed on select", !ui.catalog.IsOpen);
-            ER3Building f = e.fountain;
-            int px, py;
-            FindValidCellUiFree(selId, f.x, f.y, true, new Vector2(0f, fingerOff), out px, out py);
-            Check("valid unconnected cell for " + selId + " -> " + px + "," + py, px >= 0);
-            double fundsBefore = R5Data.Funds();
-            float fundsT = Time.unscaledTime;
-            int countBefore = CountBuildings(selId);
-            if (px >= 0)
+            BuildingData selData = selId != null ? R5Data.DataFor(selId, false) : null;
+            int px = -1, py = -1;
+            if (selData != null) R123FindCell(selData, 0, false, out px, out py);
+            Check("valid cell for " + selId + " -> " + px + "," + py, px >= 0);
+            if (selData != null && px >= 0)
             {
-                Vector2 target = CellPx(px, py);
-                Vector2 finger = target - new Vector2(0f, fingerOff);
-                Debug.Log("[R5Touch] place pre finger=" + finger.ToString("0") + " target=" + target.ToString("0") + " hit=" + UiHitName(finger)
-                    + " overUi=" + ui.touch.IsOverUi(finger) + " preview=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y
-                    + " has=" + ui.bm.HasPreview + " confirm=" + ui.placement.ConfirmVisible + " cancel=" + ui.placement.CancelVisible
-                    + " cam=" + cam.transform.position.ToString("0.000") + " ortho=" + cc.ExternalOrthoSize.ToString("0.000")
-                    + " screen=" + Screen.width + "x" + Screen.height);
-                ui.touch.InjectDown(11, finger);
-                yield return WaitFrames(2);
-                for (int i = 1; i <= 4; i++) { ui.touch.InjectMove(11, finger + new Vector2(6f * i, -3f * i)); yield return null; }
-                Check("confirm hidden while dragging", !ui.placement.ConfirmVisible);
-                ui.touch.InjectMove(11, finger); yield return null;
-                ui.touch.InjectUp(11, finger);
-                yield return WaitReal(0.3f);
-                Check("preview kept after release", ui.bm.HasPreview);
-                Check("no auto charge on release", Math.Abs(R5Data.Funds() - fundsBefore) <= FundsTol(Time.unscaledTime - fundsT) + 0.05);
-                Check("confirm visible after release", ui.placement.ConfirmVisible && ui.placement.CancelVisible);
+                double fundsBefore = R5Data.Funds();
+                float fundsT = Time.unscaledTime;
+                int countBefore = CountBuildings(selId);
+                yield return R123PanToCell(px, py, selData.width, selData.height,
+                    () => ui.bm.HasPreview && ui.bm.PreviewCell.x == px && ui.bm.PreviewCell.y == py);
+                yield return null;
                 Debug.Log("[R5Touch] preview cell=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + px + "," + py + " can=" + ui.bm.PreviewCanBuild + " reason=" + ui.bm.PreviewDenyReason);
-                Check("preview on target cell", ui.bm.PreviewCell.x == px && ui.bm.PreviewCell.y == py);
-                Check("preview valid", ui.bm.PreviewCanBuild);
+                Check("preview on target cell", ui.bm.HasPreview && ui.bm.PreviewCell.x == px && ui.bm.PreviewCell.y == py);
+                Check("preview valid", ui.bm.PreviewCanBuild && ui.placement.ConfirmVisible && ui.placement.CancelVisible);
                 yield return Grab("touch_placement.png");
                 Vector2 confirmC, cancelC;
                 Check("confirm bounds", BoundsCenter("placement.confirm", out confirmC));
                 Check("cancel bounds", BoundsCenter("placement.cancel", out cancelC));
-                ClickSafe("confirm", confirmC);
+                bool clicked = R123ClickAction("confirm");
                 yield return WaitReal(0.5f);
-                Check("built " + selId + " count", CountBuildings(selId) == countBefore + 1);
-                Check("funds charged once", Math.Abs((R5Data.Funds() - fundsBefore) + selCost) <= FundsTol(Time.unscaledTime - fundsT));
+                Check("built " + selId + " count clicked=" + clicked + " toast=" + ui.LastToast, CountBuildings(selId) == countBefore + 1);
+                Check("funds charged once", Mathf.Abs((float)((R5Data.Funds() - fundsBefore) + selCost)) <= (float)FundsTol(Time.unscaledTime - fundsT) + 0.05f);
                 Check("single placement exits build state", gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None);
                 bool kiraShown = false; float kw = 0f;
                 while (kw < 9f)
@@ -1458,8 +1426,13 @@ namespace MobileUIR5
                 Check("kira reminder bubble shown", kiraShown);
                 yield return Grab("touch_kira_warning.png");
             }
+            else
+            {
+                ui.FinishPlacement();
+                yield return WaitReal(0.3f);
+            }
 
-            // 10) invalid preview over fountain -> denied -> cancel returns catalog
+            // 10) illegal plaza preview -> disabled confirm -> X cancel returns catalog
             Vector2 buildC2;
             BoundsCenter("action.build", out buildC2);
             if (!ui.catalog.IsOpen) { ClickSafe("build-btn2", buildC2); yield return WaitReal(0.5f); }
@@ -1470,91 +1443,81 @@ namespace MobileUIR5
                 string cid; bool unl; double ccost;
                 if (ui.catalog.TryGetCardItem(i, out cid, out unl, out ccost) && unl) { selId = cid; selCost = ccost; cardIdx = i; break; }
             }
-            if (cardIdx >= 0)
+            if (cardIdx >= 0 && ui.catalog.TryGetCardCenterSafe(cardIdx, out cardC))
             {
-                ui.catalog.TryGetCardCenterSafe(cardIdx, out cardC);
                 ClickSafe("card2-" + selId, cardC);
                 yield return WaitReal(0.5f);
                 Check("second placement entered", ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
+                BuildingData d2 = R5Data.DataFor(selId, false);
                 Vector2Int interior = FountainZone.InteriorCells[0];
-                Vector2 fcell = CellPx(interior.x, interior.y);
-                ui.touch.InjectDown(12, fcell - new Vector2(0f, fingerOff)); yield return null;
-                ui.touch.InjectUp(12, fcell - new Vector2(0f, fingerOff));
-                yield return WaitReal(0.4f);
+                if (d2 != null)
+                    yield return R123PanToCell(interior.x, interior.y, d2.width, d2.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell.x == interior.x && ui.bm.PreviewCell.y == interior.y, 6f);
+                yield return null;
                 Check("invalid preview rejected", !ui.bm.PreviewCanBuild);
                 Check("invalid reason non-empty", !string.IsNullOrEmpty(ui.placement.ReasonText));
                 Check("confirm not interactable on invalid", !ui.placement.ConfirmInteractable);
                 int cntBefore2 = CountBuildings(selId);
-                Vector2 confirmC2;
-                BoundsCenter("placement.confirm", out confirmC2);
-                ClickSafe("confirm-invalid", confirmC2);
+                R123ClickAction("confirm");
                 yield return WaitReal(0.4f);
-                Check("invalid confirm does nothing", CountBuildings(selId) == cntBefore2);
+                Check("invalid confirm does nothing", CountBuildings(selId) == cntBefore2 && gm.CurrentState == GameState.Building);
                 yield return Grab("touch_invalid.png");
-                Vector2 cancelC2;
-                BoundsCenter("placement.cancel", out cancelC2);
-                ClickSafe("cancel", cancelC2);
+                R123ClickAction("cancel");
                 yield return WaitReal(0.55f);
-                Check("cancel exits + reopens catalog", gm.CurrentState == GameState.Normal && ui.catalog.IsOpen && ui.catalog.SelectedCat == 0);
+                Check("cancel exits + reopens catalog", gm.CurrentState == GameState.Normal && ui.catalog.IsOpen && ui.placement.CurrentMode == R5PlacementUi.Mode.None);
+                ui.catalog.Close();
+                yield return WaitReal(0.25f);
             }
 
-            // 11) continuous build: toggle chip, build twice, exit chip
-            cardIdx = -1;
+            // 11) single placement never auto-continues
+            if (!ui.catalog.IsOpen)
+            {
+                BoundsCenter("action.build", out buildC2);
+                ClickSafe("build-btn3", buildC2);
+                yield return WaitReal(0.45f);
+            }
+            cardIdx = -1; selId = null;
             for (int i = 0; i < ui.catalog.CardCount; i++)
             {
                 string cid; bool unl; double ccost;
                 if (ui.catalog.TryGetCardItem(i, out cid, out unl, out ccost) && unl) { selId = cid; selCost = ccost; cardIdx = i; break; }
             }
-            if (cardIdx >= 0)
+            if (cardIdx >= 0 && ui.catalog.TryGetCardCenterSafe(cardIdx, out cardC))
             {
-                ui.catalog.TryGetCardCenterSafe(cardIdx, out cardC);
                 ClickSafe("card3-" + selId, cardC);
                 yield return WaitReal(0.5f);
-                Vector2 chipC;
-                Check("continuous chip bounds", ui.placement.TryGetChipCenterSafe("continuous", out chipC));
-                ClickSafe("continuous-chip", chipC);
-                yield return WaitReal(0.25f);
-                Check("continuous on", ui.placement.Continuous);
-                Vector2 chipExitC;
-                Check("exit chip shown", ui.placement.TryGetChipCenterSafe("exit", out chipExitC));
-                int placedCount = 0;
-                int contBefore = CountBuildings(selId);
-                double fundsBeforeCont = R5Data.Funds();
-                double tCont = Time.unscaledTime;
-                for (int k = 0; k < 2; k++)
+                BuildingData d3 = R5Data.DataFor(selId, false);
+                int cx = -1, cy = -1;
+                if (d3 != null) R123FindCell(d3, 0, false, out cx, out cy);
+                Check("step11 cell found", cx >= 0);
+                if (d3 != null && cx >= 0)
                 {
-                    int cx, cy;
-                    BuildingData d2 = FindValidCellUiFree(selId, f.x + 4, f.y + 4, false, new Vector2(0f, fingerOff), out cx, out cy);
-                    if (d2 == null || cx < 0) break;
-                    Vector2 t2 = CellPx(cx, cy);
-                    Vector2 f2 = t2 - new Vector2(0f, fingerOff);
-                    ui.touch.InjectDown(20 + k, f2); yield return null; yield return null;
-                    ui.touch.InjectUp(20 + k, f2); yield return WaitReal(0.35f);
-                    Debug.Log("[R5Touch] cont tap k=" + k + " hit=" + UiHitName(f2) + " cell=" + cx + "," + cy + " pcell=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " can=" + ui.bm.PreviewCanBuild + " hasPrev=" + ui.bm.HasPreview + " state=" + gm.CurrentState + " mode=" + ui.placement.CurrentMode + " drag=" + ui.placement.Dragging + " confirm=" + ui.placement.ConfirmVisible);
-                    if (!ui.bm.PreviewCanBuild) { Debug.Log("[R5Touch] cont preview invalid " + ui.bm.PreviewDenyReason); break; }
-                    Vector2 confirmC3;
-                    bool gotC3 = BoundsCenter("placement.confirm", out confirmC3);
-                    ClickSafe("confirm-cont" + k, confirmC3);
+                    yield return R123PanToCell(cx, cy, d3.width, d3.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell.x == cx && ui.bm.PreviewCell.y == cy);
+                    yield return null;
+                    Vector2 chipTmp;
+                    Check("continuous chip removed", !ui.placement.Continuous && !ui.placement.TryGetChipCenterSafe("continuous", out chipTmp));
+                    int beforeCont = CountBuildings(selId);
+                    R123ClickAction("confirm");
                     yield return WaitReal(0.5f);
-                    placedCount = CountBuildings(selId) - contBefore;
-                    Debug.Log("[R5Touch] cont after confirm k=" + k + " gotC=" + gotC3 + " placed=" + placedCount + " state=" + gm.CurrentState + " inBuild=" + ui.bm.InBuildMode + " sel=" + (ui.bm.SelectedBuilding != null ? ui.bm.SelectedBuilding.name : "null") + " mode=" + ui.placement.CurrentMode + " cont=" + ui.placement.Continuous + " toast=" + ui.LastToast);
-                    if (gm.CurrentState != GameState.Building) break;
+                    Check("single confirm placed one", CountBuildings(selId) == beforeCont + 1);
+                    Check("no auto continuous", gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None && !ui.bm.InBuildMode && !ui.catalog.IsOpen);
                 }
-                double elapsedCont = Time.unscaledTime - tCont;
-                Check("continuous placed 2 got " + placedCount, placedCount == 2);
-                Check("continuous stays in build mode", gm.CurrentState == GameState.Building && ui.placement.CurrentMode == R5PlacementUi.Mode.Place);
-                Check("continuous funds charged twice", Math.Abs((R5Data.Funds() - fundsBeforeCont) + selCost * 2) <= FundsTol(elapsedCont));
-                if (ui.placement.TryGetChipCenterSafe("exit", out chipExitC))
+                else
                 {
-                    ClickSafe("exit-chip", chipExitC);
-                    yield return WaitReal(0.5f);
+                    yield return R123CleanupPlacement();
                 }
-                Check("exit chip returns catalog", gm.CurrentState == GameState.Normal && ui.catalog.IsOpen);
             }
 
-            // 12) continuous road drag
+            // 12) two-phase road: select card -> pan start -> confirm -> pan end -> confirm
             Vector2 tabRoad;
-            if (ui.catalog.TryGetTabCenterSafe(5, out tabRoad)) ClickSafe("tab-road", tabRoad);
+            if (!ui.catalog.IsOpen)
+            {
+                BoundsCenter("action.build", out buildC2);
+                ClickSafe("build-btn4", buildC2);
+                yield return WaitReal(0.45f);
+            }
+            if (ui.catalog.IsOpen && ui.catalog.TryGetTabCenterSafe(5, out tabRoad)) ClickSafe("tab-road", tabRoad);
             yield return WaitReal(0.35f);
             Check("road tab selected", ui.catalog.SelectedCat == 5);
             int roadCard = -1;
@@ -1572,50 +1535,44 @@ namespace MobileUIR5
                 yield return WaitReal(0.5f);
                 Check("road placement mode", ui.placement.CurrentMode == R5PlacementUi.Mode.Road && gm.CurrentState == GameState.Building);
                 BuildingData roadData = R5Data.DataFor("road", false);
-                int rw = roadData.width, rh = roadData.height;
-                int sx = -1, sy = -1; bool horiz = true;
-                for (int ry = f.y - 6; ry <= f.y + 10 && sx < 0; ry++)
-                    for (int rx = f.x - 6; rx <= f.x + 10 && sx < 0; rx++)
-                    {
-                        if (r3.CanPlaceBuilding(roadData, rx, ry) && r3.CanPlaceBuilding(roadData, rx + rw, ry) && r3.CanPlaceBuilding(roadData, rx + rw * 2, ry)) { sx = rx; sy = ry; horiz = true; }
-                        else if (r3.CanPlaceBuilding(roadData, rx, ry) && r3.CanPlaceBuilding(roadData, rx, ry + rh) && r3.CanPlaceBuilding(roadData, rx, ry + rh * 2)) { sx = rx; sy = ry; horiz = false; }
-                    }
-                Check("road run found " + sx + "," + sy, sx >= 0);
-                if (sx >= 0)
+                Vector2Int rs = Vector2Int.zero, re = Vector2Int.zero;
+                List<Vector2Int> rpath = new List<Vector2Int>();
+                bool plan = roadData != null && R123FindRoadPlan(roadData, out rs, out re, out rpath);
+                Check("road plan " + rs.x + "," + rs.y + " -> " + re.x + "," + re.y + " n=" + rpath.Count, plan);
+                if (plan)
                 {
-                    Vector2 p0 = CellPx(sx, sy);
-                    Vector2 p1 = horiz ? CellPx(sx + rw, sy) : CellPx(sx, sy + rh);
-                    Vector2 p2 = horiz ? CellPx(sx + rw * 2, sy) : CellPx(sx, sy + rh * 2);
+                    int rw = Mathf.Max(1, roadData.width), rh = Mathf.Max(1, roadData.height);
+                    yield return R123PanToCell(rs.x, rs.y, rw, rh,
+                        () => ui.placement.RoadStartCell == rs && ui.placement.RoadPhase == R123RoadPhase.Start, 6f);
+                    yield return null;
+                    Check("road start centered", ui.placement.RoadStartCell == rs && ui.placement.ConfirmInteractable);
+                    R123ClickAction("confirm");
+                    yield return WaitReal(0.3f);
+                    Check("road start locked", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadHasStart && ui.placement.RoadStartCell == rs);
                     int roadsBefore = CountRoads();
                     double fundsBeforeRoad = R5Data.Funds();
                     double tRoad = Time.unscaledTime;
-                    ui.touch.InjectDown(30, p0); yield return null; yield return null;
-                    for (int i = 1; i <= 4; i++) { ui.touch.InjectMove(30, Vector2.Lerp(p0, p1, i / 4f)); yield return null; }
-                    for (int i = 1; i <= 4; i++) { ui.touch.InjectMove(30, Vector2.Lerp(p1, p2, i / 4f)); yield return null; }
-                    yield return WaitReal(0.2f);
+                    yield return R123PanToCell(re.x, re.y, rw, rh,
+                        () => ui.placement.RoadEndCell == re && ui.placement.RoadPathCount == rpath.Count, 6f);
+                    yield return null;
                     int pathCount = ui.placement.RoadPathCount;
                     double roadPrice = ui.placement.RoadPrice;
                     Debug.Log("[R5Touch] road path=" + pathCount + " price=" + roadPrice + " unit=" + selCost);
-                    Check("road path 3 cells got " + pathCount, pathCount == 3);
-                    Check("road price = cells x unit", Math.Abs(roadPrice - pathCount * selCost) < 0.01);
-                    Check("confirm hidden while road dragging", !ui.placement.ConfirmVisible);
+                    Check("road path cells got " + pathCount + " want=" + rpath.Count, pathCount == rpath.Count);
+                    Check("road price = cells x unit", Mathf.Abs((float)(roadPrice - pathCount * selCost)) < 0.01f);
+                    Check("road end confirm enabled", ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable);
                     yield return Grab("touch_road_drag.png");
-                    ui.touch.InjectUp(30, p2);
-                    yield return WaitReal(0.35f);
-                    Check("road path kept after release", ui.placement.RoadPathCount == pathCount && ui.placement.ConfirmVisible);
-                    Vector2 confirmC4;
-                    BoundsCenter("placement.confirm", out confirmC4);
-                    ClickSafe("confirm-road", confirmC4);
+                    R123ClickAction("confirm");
                     yield return WaitReal(0.55f);
                     double elapsedRoad = Time.unscaledTime - tRoad;
                     int roadsAdded = CountRoads() - roadsBefore;
                     Check("road placed " + roadsAdded + " segments", roadsAdded == pathCount);
-                    Check("road charged once", Math.Abs((R5Data.Funds() - fundsBeforeRoad) + pathCount * selCost) <= FundsTol(elapsedRoad));
-                    ui.HandleBack();
-                    yield return WaitReal(0.5f);
-                    Check("back cancels road + returns road tab", gm.CurrentState == GameState.Normal && ui.catalog.IsOpen && ui.catalog.SelectedCat == 5);
-                    ui.catalog.Close();
-                    yield return WaitReal(0.35f);
+                    Check("road charged once", Mathf.Abs((float)((R5Data.Funds() - fundsBeforeRoad) + pathCount * selCost)) <= (float)FundsTol(elapsedRoad) + 0.08f);
+                    Check("road confirm exits", gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None);
+                }
+                else
+                {
+                    yield return R123CleanupPlacement();
                 }
             }
 

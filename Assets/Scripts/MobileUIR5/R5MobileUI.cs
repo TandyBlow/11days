@@ -169,6 +169,7 @@ namespace MobileUIR5
             if (comboCeremony != null) comboCeremony.Dispose();
             if (statusOverlay != null) statusOverlay.Dispose();
             if (kira != null) kira.Dispose();
+            if (CameraCtrl != null) CameraCtrl.PopBuildablePanLimits();
             if (owning)
             {
                 BuildManager.ExternalInputActive = false;
@@ -462,6 +463,13 @@ namespace MobileUIR5
             kira.Tick(dt);
             actionBar.Tick(dt);
             placement.Tick(dt);
+            if (CameraCtrl != null)
+            {
+                if (placement.CurrentMode == R5PlacementUi.Mode.Place || placement.CurrentMode == R5PlacementUi.Mode.Road)
+                    CameraCtrl.PushBuildablePanLimits();
+                else
+                    CameraCtrl.PopBuildablePanLimits();
+            }
             planUi.Tick(dt);
             detail.Tick(dt);
             catalog.Tick(dt);
@@ -722,7 +730,7 @@ namespace MobileUIR5
             if (placement.AcceptsMapPointer())
             {
                 placement.OnMapDrag(pos, delta);
-                if (placement.CurrentMode == R5PlacementUi.Mode.Demolish && CameraCtrl != null)
+                if (placement.MapDragPansCamera && CameraCtrl != null)
                     CameraCtrl.ExternalPan(delta);
                 return;
             }
@@ -750,7 +758,11 @@ namespace MobileUIR5
             if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnMapTap(pos); return; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return; }
             if (kira.PanelOpen) { kira.ClosePanel(); return; }
-            if (placement.AcceptsMapPointer()) { placement.OnMapTap(pos); return; }
+            if (placement.AcceptsMapPointer())
+            {
+                if (!placement.MapTapIgnored) placement.OnMapTap(pos);
+                return;
+            }
             if (catalog.IsOpen) { catalog.Close(); return; }
             BuildingInstance hit = bm != null ? bm.PickBuildingAtScreen(pos) : null;
             if (hit != null) OpenDetailFor(hit);
@@ -913,16 +925,7 @@ namespace MobileUIR5
             gm.RequestEnterBuildMode(data);
             if (bm.InBuildMode && bm.SelectedBuilding == data)
             {
-                if (data.buildingType == BuildingType.Road)
-                {
-                    // 道路不自动给起点或默认路段，等玩家点选/拖动
-                    bm.ExternalClearPreview();
-                }
-                else
-                {
-                    Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-                    bm.ExternalSetPreviewAt(center);
-                }
+                bm.BeginCenterPlacement(SafeViewportCenterScreen());
             }
             else
             {
@@ -932,11 +935,21 @@ namespace MobileUIR5
 
         public void CancelPlacement()
         {
+            FinishPlacement();
+            if (!PrologueBridge.TutorialActive) ReopenCatalog();
+        }
+
+        public void FinishPlacement()
+        {
             if (bm != null && bm.InBuildMode) bm.ExternalCancelBuild();
             GameManager gm = GameManager.Instance;
             if (gm != null && gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
             if (overlay != null) overlay.ClearStatic();
-            if (!PrologueBridge.TutorialActive) ReopenCatalog();
+        }
+
+        public Vector2 SafeViewportCenterScreen()
+        {
+            return SafeToScreen(new Vector2(meta.W * 0.5f, meta.H * 0.5f));
         }
 
         private void ReopenCatalog()

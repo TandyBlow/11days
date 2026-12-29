@@ -127,10 +127,10 @@ public class R11_2TutorialLayoutEditTests
         StringAssert.Contains("「道路」", PrologueTutorialCopy.Step0Board2);
         StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectivePick);
         StringAssert.Contains("亮起来", PrologueTutorialCopy.Step2ObjectivePick);
+        StringAssert.Contains("拖动地图", PrologueTutorialCopy.Step2ObjectivePick);
         StringAssert.Contains("确认按钮", PrologueTutorialCopy.Step2ObjectiveConfirm);
         StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectiveConfirm);
         StringAssert.Contains("没有连到喷泉广场", PrologueTutorialCopy.Step2Isolated);
-        StringAssert.Contains("取消", PrologueTutorialCopy.Step3Objective);
         StringAssert.Contains("喷泉路网", PrologueTutorialCopy.Step3Objective);
         StringAssert.Contains("海滨渔屋", PrologueTutorialCopy.Step4NeedHouse);
         StringAssert.Contains("「住宅」", PrologueTutorialCopy.Step4NeedHouse);
@@ -163,16 +163,17 @@ public class R11_2TutorialLayoutEditTests
     }
 
     [Test]
-    public void HelpRoadPage_MatchesSingleTapDragConfirmCancelFlow()
+    public void HelpRoadPage_MatchesCenterPanTwoPhaseFlow()
     {
         string road = GameHelpContent.Pages[2].text;
-        StringAssert.Contains("按住拖动", road);
+        StringAssert.Contains("拖动地图", road);
         StringAssert.Contains("确认", road);
-        StringAssert.Contains("取消", road);
-        StringAssert.Contains("连续铺路", road);
-        Assert.IsFalse(road.Contains("点起点再点终点"), "旧的两次点击铺路说明应移除");
+        StringAssert.Contains("返回起点", road);
         StringAssert.Contains("喷泉", road);
+        Assert.IsFalse(road.Contains("按住拖动"), "旧的拖拽铺路说明应移除");
+        Assert.IsFalse(road.Contains("连续铺路"), "连续铺路说明应移除");
         StringAssert.Contains("右下角", GameHelpContent.Pages[1].text);
+        StringAssert.Contains("拖动地图", GameHelpContent.Pages[1].text);
     }
 
     [Test]

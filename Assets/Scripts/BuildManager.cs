@@ -49,7 +49,9 @@ public class BuildManager : MonoBehaviour
     public bool CanRedo => redoStack.Count > 0;
     public bool CanClearIsland => grid != null && grid.GetAllPlacedObjects().Count > 0;
     public bool IsCarrying => carried != null;
+    public int PreviewOrientation => previewOrientation;
     private int PreviewState => previewOrientation + 2 * previewVariant;
+    public bool CanRotateSelected => selectedBuilding != null && (SelectedIsOrientable() || SelectedIsStorefront());
     public Vector2Int PreviewFootprint => selectedBuilding != null ? R56Storefront.Footprint(selectedBuilding, PreviewState) : Vector2Int.one;
     public Vector2Int CarriedFootprint => carried != null && carried.instance != null
         ? R56Storefront.FootprintOfInstance(carried.instance, carried.instance.GetBuildingData())
@@ -2640,6 +2642,87 @@ public class BuildManager : MonoBehaviour
     {
         ExternalPointerScreen = screenPos;
         if (isInBuildMode && !isDraggingRoad) UpdateBuildPreview();
+    }
+
+    public void BeginCenterPlacement(Vector2 screenCenter)
+    {
+        if (!isInBuildMode || selectedBuilding == null) return;
+        ExternalPointerScreen = screenCenter;
+        ExternalCenterPointer = true;
+        ExternalInputActive = true;
+        r53PointerOverride = null;
+        UpdateBuildPreview();
+    }
+
+    public void UpdateCenterPreviewFromViewport(Vector2 screenCenter)
+    {
+        if (!isInBuildMode || selectedBuilding == null) return;
+        ExternalPointerScreen = screenCenter;
+        ExternalCenterPointer = true;
+        UpdateBuildPreview();
+    }
+
+    public bool TryGetCenterPlacementCell(Vector2 screenCenter, out Vector2Int cell)
+    {
+        cell = Vector2Int.zero;
+        if (selectedBuilding == null || grid == null) return false;
+        Camera cam = Camera.main;
+        Vector3 ground;
+        if (cam == null || !GroundPicker.TryScreenToGround(cam, screenCenter, out ground)) return false;
+        grid.GetXY(ground, out int x, out int y);
+        Vector2Int fp = PreviewFootprint;
+        CenterExternalCell(grid, ground, fp, ref x, ref y);
+        cell = new Vector2Int(x, y);
+        return true;
+    }
+
+    public bool TryGetPreviewWorldCenter(out Vector3 world)
+    {
+        world = Vector3.zero;
+        if (selectedBuilding == null || grid == null) return false;
+        Vector2Int fp = PreviewFootprint;
+        Vector3 p0 = grid.GetWorldPosition(previewPosition.x, previewPosition.y);
+        Vector3 ex = grid.GetWorldPosition(previewPosition.x + 1, previewPosition.y) - p0;
+        Vector3 ey = grid.GetWorldPosition(previewPosition.x, previewPosition.y + 1) - p0;
+        world = p0 + ex * (fp.x * 0.5f) + ey * (fp.y * 0.5f);
+        return true;
+    }
+
+    // 终点按起点与道路占地对齐，避免 2x2 路块错位重叠
+    public static Vector2Int SnapRoadEnd(Vector2Int start, Vector2Int end, int w, int h)
+    {
+        w = Mathf.Max(1, w);
+        h = Mathf.Max(1, h);
+        int nx = Mathf.RoundToInt((end.x - start.x) / (float)w);
+        int ny = Mathf.RoundToInt((end.y - start.y) / (float)h);
+        return new Vector2Int(start.x + nx * w, start.y + ny * h);
+    }
+
+    // L 形道路路径：主轴先走，再走次轴；按道路占地步进
+    public static void ComputeRoadPath(Vector2Int start, Vector2Int end, int w, int h, List<Vector2Int> outPath)
+    {
+        if (outPath == null) return;
+        outPath.Clear();
+        outPath.Add(start);
+        w = Mathf.Max(1, w);
+        h = Mathf.Max(1, h);
+        end = SnapRoadEnd(start, end, w, h);
+        if (start == end) return;
+        int nx = (end.x - start.x) / w;
+        int ny = (end.y - start.y) / h;
+        int sx = nx == 0 ? 0 : (nx > 0 ? 1 : -1);
+        int sy = ny == 0 ? 0 : (ny > 0 ? 1 : -1);
+        Vector2Int cur = start;
+        if (Mathf.Abs(nx) >= Mathf.Abs(ny))
+        {
+            for (int i = 0; i < Mathf.Abs(nx); i++) { cur.x += sx * w; outPath.Add(cur); }
+            for (int i = 0; i < Mathf.Abs(ny); i++) { cur.y += sy * h; outPath.Add(cur); }
+        }
+        else
+        {
+            for (int i = 0; i < Mathf.Abs(ny); i++) { cur.y += sy * h; outPath.Add(cur); }
+            for (int i = 0; i < Mathf.Abs(nx); i++) { cur.x += sx * w; outPath.Add(cur); }
+        }
     }
 
     public void ExternalClearPreview()
