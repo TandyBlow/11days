@@ -100,6 +100,7 @@ public class R55PlazaVisual : MonoBehaviour
         if (grid == null || Hidden) return false;
         Active.RemoveAll(p => p == null);
         if (Active.Count == 0) return false;
+        if (FountainZone.IsPlazaCell(cx, cy)) return true; // 与引擎广场格一致
         Vector3 p00 = grid.GetWorldPosition(cx, cy);
         Vector3 p11 = grid.GetWorldPosition(cx + 1, cy + 1);
         Vector3 p10 = grid.GetWorldPosition(cx + 1, cy);
