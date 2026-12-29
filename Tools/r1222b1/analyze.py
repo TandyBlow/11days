@@ -328,7 +328,7 @@ def write_csv(path, cols, rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(L.DOCS, "csv"))
+    ap.add_argument("--out", default=L.DOCS)
     ap.add_argument("--samples", default="B_plan_01,B_plan_02,C_plan_01,C_plan_02")
     a = ap.parse_args()
     names = [n for n in a.samples.split(",") if n]

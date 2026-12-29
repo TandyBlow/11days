@@ -417,6 +417,24 @@ namespace MobileUIR5
             return new Vector2(s.x, s.y);
         }
 
+        // Compact UI gating snapshot for action.build / placement failures.
+        private string B1UiDiag()
+        {
+            if (ui == null) return "diag(ui=null)";
+            string det = ui.detail == null ? "na" : (ui.detail.IsOpen ? "1#" + ui.detail.Uid : "0");
+            string plan = ui.planUi == null ? "na" : (ui.planUi.Active ? "1" : "0");
+            string cat = ui.catalog == null ? "na" : (ui.catalog.IsOpen ? "1" : "0");
+            string intro = ui.dayIntro == null ? "na" : (ui.dayIntro.Visible ? "1" : "0");
+            string cb = ui.comboBook == null ? "na" : (ui.comboBook.IsOpen ? "1" : "0");
+            string cer = ui.comboCeremony == null ? "na" : (ui.comboCeremony.Active ? "1" : "0");
+            string kira = ui.kira == null ? "na" : (ui.kira.PanelOpen ? "1" : "0");
+            string bm = ui.bm == null ? "na" : ((ui.bm.InBuildMode ? "B" : "-") + (ui.bm.IsInMoveMode ? "M" : "-") + (ui.bm.IsInDemolishMode ? "D" : "-"));
+            return "diag(act=" + ui.Active + " hud=" + ui.HudVisible + " intro=" + intro + " cat=" + cat + " det=" + det
+                + " mode=" + ui.placement.CurrentMode + " modal=" + ui.placement.ModalOpen + " plan=" + plan
+                + " combo=" + cb + " cer=" + cer + " kira=" + kira + " bm=" + bm
+                + " pb=" + PrologueBridge.TailActive + "/" + PrologueBridge.SessionActive + "/" + PrologueBridge.TutorialActive + ")";
+        }
+
         private IEnumerator F9PanUntil(Func<bool> ok, Func<Vector2> pxOf, int maxIter, Vector2? target = null)
         {
             Vector2 tn = target ?? new Vector2(0.47f, 0.50f);

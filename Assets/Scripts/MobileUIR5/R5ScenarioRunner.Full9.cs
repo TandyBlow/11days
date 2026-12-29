@@ -817,7 +817,7 @@ namespace MobileUIR5
                 {
                     if (step.waits++ < 10) { step.nextTryAt = Time.unscaledTime + 0.35f; yield break; }
                     B1FailUi("ui_catalog_open", "catalog", tx, ty, rotNow, "no build button bounds", "driver_failed");
-                    F9Fail(step, "no build button bounds"); yield break;
+                    F9Fail(step, "no build button bounds " + B1UiDiag()); yield break;
                 }
                 B1Op catOp = B1StartOp("ui_catalog_open", "catalog", tx, ty, rotNow);
                 float ci0 = Time.unscaledTime;
@@ -881,7 +881,8 @@ namespace MobileUIR5
                 Vector2 fp = F9FootprintCenterPx(tx, ty, fpNow);
                 if (!F9TapOk(fp))
                 {
-                    Debug.Log("[R5Full9] place retry " + bid + " center not free " + fp.ToString("0") + " hit=" + UiHitName(fp) + " inRegion=" + F9PointInRegion(fp));
+                    Vector2 fgr = fp - new Vector2(0f, 0.085f * Screen.height);
+                    Debug.Log("[R5Full9] place retry " + bid + " center not free " + fp.ToString("0") + " hit=" + UiHitName(fp) + " hitF=" + UiHitName(fgr) + " inRegion=" + F9PointInRegion(fp) + " ov=" + ui.touch.IsOverUi(fp) + "/" + ui.touch.IsOverUi(fgr) + " dead=" + F9PointInDefaultButtons(fgr) + " " + B1UiDiag());
                     yield return WaitReal(0.2f);
                     continue;
                 }
@@ -893,7 +894,7 @@ namespace MobileUIR5
                 yield return B1WaitOp(prevOp, () => ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty, 0.35f);
                 if (ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty) { previewOk = true; break; }
                 Vector2Int got = ui.bm.PreviewCell;
-                Debug.Log("[R5Full9] place retry " + bid + " center=" + fp.ToString("0") + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " fp=" + fpNow.x + "x" + fpNow.y);
+                Debug.Log("[R5Full9] place retry " + bid + " center=" + fp.ToString("0") + " got=" + got.x + "," + got.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview + " fp=" + fpNow.x + "x" + fpNow.y + " " + B1UiDiag());
             }
             B1EndOp(prevOp, previewOk, previewOk ? null : ("preview mismatch got=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y + " want=" + tx + "," + ty + " has=" + ui.bm.HasPreview),
                 previewOk ? null : "ui_preview_failed", "center tap fp=" + fpNow.x + "x" + fpNow.y + " rot=" + rotNow);
@@ -1625,7 +1626,7 @@ namespace MobileUIR5
                 {
                     nextLogAt = Time.unscaledTime + 20f;
                     string fbDbg = fb && FlashbackR6.FlashbackR6Runtime.Player != null ? " fb=" + FlashbackR6.FlashbackR6Runtime.Player.DebugState() : "";
-                    Debug.Log("[R5Full9] day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count + " funds=" + e.funds.ToString("0") + " pop=" + e.TotalPop() + " pending=" + (pending != null) + fbDbg);
+                    Debug.Log("[R5Full9] day=" + gm.day + " state=" + gm.CurrentState + " t=" + e.t + " real=" + F9Rel(t0) + " b=" + e.buildings.Count + " funds=" + e.funds.ToString("0") + " pop=" + e.TotalPop() + " pending=" + (pending != null) + fbDbg + " " + B1UiDiag());
                 }
                 if (gm.day >= 10 || gm.CurrentState == GameState.Finale) break;
                 if (ui != null && ui.dayIntro.Visible)

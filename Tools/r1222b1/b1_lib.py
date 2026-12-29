@@ -106,11 +106,15 @@ def save_summary(path):
     return info
 
 
-def new_sim():
+def new_sim(tutorial=True):
     sim_data, pol, ctx = overrides.build_context({})
-    sim = C.make_sim(config="B1", data=sim_data)
+    sim = C.make_sim(config="B1", data=sim_data, tutorial=tutorial)
     sim.rules["order_interval"] = 0.0
     return sim
+
+
+def place_tutorial(sim):
+    baseline.place_tutorial(sim)
 
 
 def state_to_sim(state):

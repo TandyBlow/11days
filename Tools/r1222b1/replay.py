@@ -91,7 +91,16 @@ def replay_run(out_dir, dest_dir=None):
     targets.sort(key=lambda z: (z[0], z[1]))
     action_log = L.load_json(os.path.join(snap_dir, "action_log.json"))
     by_t, notes = engine_actions(action_log["action_log"])
-    sim = L.new_sim()
+    # Unity intro places the tutorial at engine tick t0 (varies 0/1); road finish_at == placement tick.
+    tut_t = 0
+    if targets:
+        tut_t = int(next((b.get("finish_at", 0) for b in (targets[0][3].get("buildings") or [])
+                          if b.get("uid") == 2 and b.get("bid") == "road"), 0) or 0)
+    sim = L.new_sim(tutorial=False)
+    if targets:
+        while sim.t < tut_t and sim.t < targets[0][0]:
+            sim._tick(None)
+    L.place_tutorial(sim)
     rp = Replay(by_t)
     reports = {}
     ti = 0

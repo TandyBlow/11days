@@ -135,8 +135,8 @@ def main():
                 copy_file(p, os.path.join(hist, name, fn))
         for p in sorted(glob.glob(os.path.join(pd, "r1222b1", "*.json"))):
             copy_file(p, os.path.join(hist, name, "r1222b1", os.path.basename(p)))
-    for name in ("real_aborted_B_plan_01_attempt1", "real_aborted_B_plan_01_attempt2", "real_aborted_B_plan_01_attempt3"):
-        ad = os.path.join(L.RAW, name)
+    for ad in sorted(glob.glob(os.path.join(L.RAW, "real_aborted_*")) + glob.glob(os.path.join(L.RAW, "real", "real_aborted_*"))):
+        name = os.path.basename(ad)
         for dp, dns, fns in os.walk(ad):
             for fn in fns:
                 if fn in ("player.log",) or fn.startswith("snapshot_") or fn.endswith("_probe_meta.json"):
