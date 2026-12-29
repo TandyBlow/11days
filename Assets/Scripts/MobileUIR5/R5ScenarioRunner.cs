@@ -89,7 +89,7 @@ namespace MobileUIR5
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
                 || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
-                || scenario == "r123_manual_e2e";
+                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -167,6 +167,9 @@ namespace MobileUIR5
                 case "r123_tutorial_manual": body = RunR123TutorialManual(); break;
                 case "r123_manual_e2e": body = RunR123ManualE2E(); break;
                 case "r123_const_art": body = RunR123ConstArt(); break;
+                case "r123_seams": body = RunR123Seams(); break;
+                case "r123_menu_showcase": body = RunR123MenuShowcase(); break;
+                case "r123_full9_manual": body = RunR123Full9Manual(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
