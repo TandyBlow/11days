@@ -817,8 +817,9 @@ namespace MobileUIR5
                     yield break;
                 }
                 tx = cx; ty = cy;
-                if (!F9TapOk(F9FootprintCenterPx(tx, ty, fpw)))
-                    yield return F9PanUntil(() => F9TapOk(F9FootprintCenterPx(tx, ty, fpw)), () => F9FootprintCenterPx(tx, ty, fpw), 6, panT);
+                Func<bool> slotOk = () => F9TapOk(F9FootprintCenterPx(tx, ty, fpw)) && !F9BlockedUi(F9FootprintCenterPx(tx, ty, fpw));
+                if (!slotOk())
+                    yield return F9PanUntil(slotOk, () => F9FootprintCenterPx(tx, ty, fpw), 6, panT);
                 if (!r3.CanPlaceBuildingRot(data, tx, ty, rotNow)) { step.nextTryAt = Time.unscaledTime + 0.5f; yield break; }
             }
             if (!ui.catalog.IsOpen)
