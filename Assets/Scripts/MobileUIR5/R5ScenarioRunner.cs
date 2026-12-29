@@ -166,6 +166,7 @@ namespace MobileUIR5
                 case "r123_road": body = RunR123Road(); break;
                 case "r123_tutorial_manual": body = RunR123TutorialManual(); break;
                 case "r123_manual_e2e": body = RunR123ManualE2E(); break;
+                case "r123_const_art": body = RunR123ConstArt(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
