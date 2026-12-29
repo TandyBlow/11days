@@ -43,7 +43,23 @@ public static class PrologueBridge
     public static bool TailActive;
     public static bool TutorialActive;
     public static bool TutorialRoadTab;
+    // 手动教程阶段4放开经营状态图标，并允许读档续接教学
+    public static bool TutorialAllowOverlay;
+    public static bool ResumeTutorial;
+    public static int ResumeTutorialStep;
+    public static int TutorialSaveStep;
+    public static Action<int> ResumeTutorialHandler;
     public static bool SkippedStory;
+
+    // 由序章程序集注册；Game.asmdef 不直接引用 PrologueHandoff
+    public static void RequestTutorialResume(int step)
+    {
+        ResumeTutorial = true;
+        ResumeTutorialStep = Mathf.Max(0, step);
+        SessionActive = true;
+        TutorialActive = true;
+        if (ResumeTutorialHandler != null) ResumeTutorialHandler(step);
+    }
 
     public static void ResetAll()
     {
@@ -53,6 +69,10 @@ public static class PrologueBridge
         TailActive = false;
         TutorialActive = false;
         TutorialRoadTab = false;
+        TutorialAllowOverlay = false;
+        ResumeTutorial = false;
+        ResumeTutorialStep = 0;
+        TutorialSaveStep = 0;
         SkippedStory = false;
     }
 

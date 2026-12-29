@@ -534,46 +534,15 @@ namespace MobileUIR5
             yield return F9Wait(() => F9HStep(handoff) == 4, 5f);
             F9Check("f9 tutorial step4", F9HStep(handoff) == 4 && gm2.CurrentState == GameState.Normal && !ui.catalog.IsOpen,
                 "step=" + F9HStep(handoff) + " state=" + gm2.CurrentState + " cat=" + ui.catalog.IsOpen);
-            BuildingData resData = R5Data.DataFor("harbor_hut", false);
-            BuildingData shopData = R5Data.DataFor("stall", false);
-            int rUid = -1, sUid = -1;
-            if (roadB != null)
-            {
-                var cells = new List<Vector2Int>();
-                ER3Engine e2 = rt2.engine;
-                float fcx = e2.map.fountainX + 4f, fcy = e2.map.fountainY + 4f;
-                for (int y = 0; y < e2.h; y++) for (int x = 0; x < e2.w; x++) cells.Add(new Vector2Int(x, y));
-                cells.Sort((a, b) =>
-                {
-                    float da = Mathf.Abs(a.x - fcx) + Mathf.Abs(a.y - fcy);
-                    float db = Mathf.Abs(b.x - fcx) + Mathf.Abs(b.y - fcy);
-                    return da != db ? da.CompareTo(db) : (a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
-                });
-                foreach (var c in cells)
-                {
-                    if (rUid < 0 && c.x + resData.width <= e2.w && c.y + resData.height <= e2.h
-                        && F9RectAdjacent(c.x, c.y, resData.width, resData.height, roadB.x, roadB.y, roadB.w, roadB.h)
-                        && rt2.CanPlaceBuilding(resData, c.x, c.y))
-                    {
-                        if (F9PlaceReal(resData, c.x, c.y)) rUid = rt2.engine.buildings[rt2.engine.buildings.Count - 1].uid;
-                    }
-                    if (sUid < 0 && c.x + shopData.width <= e2.w && c.y + shopData.height <= e2.h
-                        && F9RectAdjacent(c.x, c.y, shopData.width, shopData.height, roadB.x, roadB.y, roadB.w, roadB.h)
-                        && rt2.CanPlaceBuilding(shopData, c.x, c.y))
-                    {
-                        if (F9PlaceReal(shopData, c.x, c.y)) sUid = rt2.engine.buildings[rt2.engine.buildings.Count - 1].uid;
-                    }
-                    if (rUid >= 0 && sUid >= 0) break;
-                }
-            }
-            F9Check("f9 tutorial res+shop placed", rUid >= 0 && sUid >= 0, "res=" + rUid + " shop=" + sUid);
-            yield return F9Wait(() => !PrologueBridge.TutorialActive || (rt2.engine != null && rt2.engine.buildings.Exists(b => b.bid == "harbor_hut" && b.state == 1)
-                && J.Num(rt2.engine.day_stats, "gross_res") + J.Num(rt2.engine.day_stats, "gross_shop") > 0), 40f);
+            yield return F9ManualTutorialPilot(handoff);
             yield return WaitReal(0.4f);
             bool tutorialDone = !PrologueBridge.TutorialActive;
             double gross = rt2.engine != null ? J.Num(rt2.engine.day_stats, "gross_res") + J.Num(rt2.engine.day_stats, "gross_shop") : 0;
-            F9Check("f9 tutorial finished", tutorialDone, "step=" + F9HStep(handoff) + " gross=" + gross.ToString("0.###") + " active=" + PrologueBridge.TutorialActive);
-            F9Check("f9 tutorial economy running", gross > 0, "gross=" + gross.ToString("0.###"));
+            if (gross <= 0 && rt2.engine != null)
+                gross = F9ManualTutorialIncome(rt2.engine);
+            F9Check("f9 tutorial finished", tutorialDone, "step=" + F9HStep(handoff) + " gross=" + gross.ToString("0.###") + " active=" + PrologueBridge.TutorialActive
+                + (string.IsNullOrEmpty(r123TutLastErr) ? "" : " err=" + r123TutLastErr));
+            F9Check("f9 tutorial economy running", gross > 0, "gross=" + gross.ToString("0.###") + " actions=" + r123TutUiActions + " phases=" + r123TutPhases);
         }
 
         // ===== catalog / placement helpers

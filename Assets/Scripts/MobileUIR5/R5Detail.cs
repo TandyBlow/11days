@@ -90,6 +90,8 @@ namespace MobileUIR5
         private RectTransform actionRt;
         private string actionCode = "";
         private bool actionUsable;
+        private int lastActionUid = -1;
+        private float lastActionAt = -99f;
         private readonly HashSet<string> expanded = new HashSet<string>();
         private readonly List<R5RowSpec> specs = new List<R5RowSpec>();
         private readonly List<R5RowRef> rowRefs = new List<R5RowRef>();
@@ -450,6 +452,9 @@ namespace MobileUIR5
         private void OnActionClick()
         {
             if (uid < 0 || legacyTarget != null) return;
+            if (uid == lastActionUid && Time.unscaledTime - lastActionAt < 0.35f) return;
+            lastActionUid = uid;
+            lastActionAt = Time.unscaledTime;
             EconomyR3Runtime rt = EconomyR3Runtime.Instance;
             if (rt == null || rt.engine == null || !rt.engine.manual) return;
             if (!actionUsable)
@@ -1548,6 +1553,17 @@ namespace MobileUIR5
                     if (r.chevron.sprite != sp) r.chevron.sprite = sp;
                 }
             }
+        }
+
+        public string ActionText { get { return actionText != null ? actionText.text : ""; } }
+        public string ActionCode { get { return actionCode; } }
+        public bool ActionUsable { get { return actionUsable; } }
+
+        public bool TryGetActionCenterSafe(out Vector2 c)
+        {
+            c = Vector2.zero;
+            if (actionRt == null || !actionRt.gameObject.activeInHierarchy || !IsOpen) return false;
+            return ui.RectCenterSafe(actionRt, out c);
         }
 
         // automation accessor: crop cell center in safe-local coords

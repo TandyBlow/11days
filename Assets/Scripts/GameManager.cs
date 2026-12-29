@@ -497,6 +497,11 @@ public class GameManager : MonoBehaviour
         SuggestionTracker.CopyTextsTo(data.misleadingSuggestionTexts);
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
             EconomyR3.EconomyR3Runtime.Instance.FillSaveData(data);
+        if (PrologueBridge.TutorialActive)
+        {
+            data.tutorialActive = true;
+            data.tutorialStep = PrologueBridge.TutorialSaveStep;
+        }
         SaveManager.SaveGame(data);
     }
     public void LoadGameState()
@@ -557,6 +562,7 @@ public class GameManager : MonoBehaviour
             BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
         RecalculateKiraMood();
         StartNewDay();
+        if (data.tutorialActive) PrologueBridge.RequestTutorialResume(data.tutorialStep);
     }
 
     // 情绪不进存档：读档/新开局按世界重建，不携带上一局

@@ -862,6 +862,12 @@ namespace MobileUIR5
             return null;
         }
 
+        public RectTransform CardRect(int index)
+        {
+            if (index < 0 || index >= cards.Count || cards[index] == null) return null;
+            return cards[index].root;
+        }
+
         public RectTransform RoadCardRect()
         {
             for (int i = 0; i < cards.Count; i++)

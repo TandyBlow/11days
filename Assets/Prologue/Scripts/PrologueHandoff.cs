@@ -1,6 +1,7 @@
 // PrologueHandoff.cs
 using System.Collections;
 using System.Collections.Generic;
+using EconomyR3;
 using MobileUIR5;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -44,6 +45,25 @@ public class PrologueHandoff : MonoBehaviour
     public bool RigBoardLineFits(int i) => rig == null || rig.BoardLineFits(i);
     public Vector4 RigBoardLineNormRect(int i) => rig != null ? rig.BoardLineNormRect(i) : Vector4.zero;
     public string GlowTargetName => host != null && host.GlowRect != null ? host.GlowRect.name : "";
+    public string ManualPhase => manualPhase;
+    public int ManualFocusUid => manualFocusUid;
+
+    public static void AttachForResume(int savedStep)
+    {
+        PrologueBridge.ResumeTutorial = true;
+        PrologueBridge.ResumeTutorialStep = Mathf.Max(0, savedStep);
+        PrologueBridge.TutorialSaveStep = PrologueBridge.ResumeTutorialStep;
+        PrologueBridge.SessionActive = true;
+        PrologueBridge.TutorialActive = true;
+        if (FindObjectOfType<PrologueHandoff>() == null)
+            new GameObject("[PrologueHandoff]").AddComponent<PrologueHandoff>();
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterResumeHook()
+    {
+        PrologueBridge.ResumeTutorialHandler = AttachForResume;
+    }
 
     private PrologueHost host;
     private Camera cam;
@@ -102,6 +122,8 @@ public class PrologueHandoff : MonoBehaviour
     private bool isolatedRoadHint;
     private string step4GlowCat = "";
     private bool subscribed;
+    private string manualPhase = "None";
+    private int manualFocusUid = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -119,7 +141,7 @@ public class PrologueHandoff : MonoBehaviour
     private static void TryAttach()
     {
         if (SceneManager.GetActiveScene().name != "SampleScene") return;
-        if (!PrologueBridge.TailActive) return;
+        if (!PrologueBridge.TailActive && !PrologueBridge.ResumeTutorial) return;
         if (FindObjectOfType<PrologueHandoff>() != null) return;
         new GameObject("[PrologueHandoff]").AddComponent<PrologueHandoff>();
     }
@@ -203,6 +225,14 @@ public class PrologueHandoff : MonoBehaviour
         t = 0f;
         framesReady = 0;
         ApplyCameraStart();
+        if (PrologueBridge.ResumeTutorial)
+        {
+            PrologueBridge.ResumeTutorial = false;
+            int savedStep = PrologueBridge.ResumeTutorialStep;
+            int resumeStep = savedStep >= 2 && TutorialRoadConnected() ? 4 : 0;
+            Debug.Log($"[PrologueHandoff] tutorial-resume savedStep={savedStep} resumeStep={resumeStep}");
+            BeginTutorialState(resumeStep);
+        }
     }
 
     private static GameObject FindChild(Transform parent, string name)
@@ -536,6 +566,13 @@ public class PrologueHandoff : MonoBehaviour
     private void StartTutorial()
     {
         if (tutorialStarted) return;
+        BeginTutorialState(0);
+        Debug.Log($"[PrologueHandoff] tutorial-start skipped={PrologueBridge.SkippedStory} tailSkip={tailSkipped} t={t:F2}");
+    }
+
+    private void BeginTutorialState(int startStep)
+    {
+        if (tutorialStarted) return;
         tutorialStarted = true;
         stage = Stage.Tutorial;
         titleAlpha = 0f;
@@ -543,7 +580,7 @@ public class PrologueHandoff : MonoBehaviour
         inputLockUntil = Time.unscaledTime + 0.35f;
         PrologueBridge.TailActive = false;
         PrologueBridge.TutorialActive = true;
-        PrologueBridge.TutorialRoadTab = true;
+        PrologueBridge.TutorialRoadTab = startStep <= 2;
         PrologueBridge.SessionActive = true;
         if (host != null)
         {
@@ -578,12 +615,11 @@ public class PrologueHandoff : MonoBehaviour
             rig.HideAll(false);
             rig.SetIdle(false);
             rig.SetBoard(true);
-            rig.SetRetract(false);
+            rig.SetRetract(startStep >= 2);
             rig.Layout(GetCanvasWidth(), 1080f);
         }
         failRetry = false;
-        EnterStep(0);
-        Debug.Log($"[PrologueHandoff] tutorial-start skipped={PrologueBridge.SkippedStory} tailSkip={tailSkipped} t={t:F2}");
+        EnterStep(startStep);
     }
 
     private float GetCanvasWidth()
@@ -596,7 +632,9 @@ public class PrologueHandoff : MonoBehaviour
     {
         step = newStep;
         stepTime = 0f;
+        PrologueBridge.TutorialSaveStep = newStep;
         PrologueBridge.TutorialRoadTab = newStep <= 2;
+        PrologueBridge.TutorialAllowOverlay = newStep >= 4;
         switch (newStep)
         {
             case 0:
@@ -695,6 +733,9 @@ public class PrologueHandoff : MonoBehaviour
                 step4GlowCat = "";
                 isolatedRoadHint = false;
                 postRoadTime = 0f;
+                nextPostRoadRefresh = 0f;
+                manualPhase = "None";
+                manualFocusUid = -1;
                 HudDirector.SetObjectiveHidden(false);
                 RestoreBuildButtonLabel();
                 break;
@@ -833,6 +874,15 @@ public class PrologueHandoff : MonoBehaviour
         postRoadTime += dt;
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
         {
+            var engM = EconomyR3.EconomyR3Api.Engine;
+            if (engM != null && engM.manual)
+            {
+                UpdateManualPostRoad(engM);
+                return;
+            }
+        }
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+        {
             var eng = EconomyR3.EconomyR3Api.Engine;
             if (eng == null) return;
             eng.EnsureComputed();
@@ -964,6 +1014,311 @@ public class PrologueHandoff : MonoBehaviour
         }
     }
 
+    private void SetManualPhase(string phase, int focusUid, string objective, string glowKind = "")
+    {
+        if (manualPhase != phase || manualFocusUid != focusUid)
+        {
+            manualPhase = phase;
+            manualFocusUid = focusUid;
+            Debug.Log($"[PrologueHandoff] manual-phase={phase} uid={focusUid} focus={glowKind}");
+        }
+        if (objective != null) SetObjective(objective);
+    }
+
+    private void HideTutorialGlow()
+    {
+        glowOnBuild = false; glowOnTab = false; glowOnCard = false;
+        if (host != null) host.HideGlow();
+    }
+
+    private void ShowTutorialGlow(RectTransform target, string kind)
+    {
+        if (target == null || host == null) { HideTutorialGlow(); return; }
+        host.ShowGlow(target, new Vector2(14f, 14f), new Color(1f, 0.86f, 0.52f, 0.95f), 34f);
+        glowOnBuild = kind == "build";
+        glowOnTab = kind == "tab";
+        glowOnCard = kind == "card";
+    }
+
+    private void GuideManualIcon(int uid, string code, string objective)
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        if (r5 == null || r5.statusOverlay == null)
+        {
+            if (objective != null) SetObjective(objective);
+            HideTutorialGlow();
+            return;
+        }
+        if (objective != null) SetObjective(objective);
+        if (r5.statusOverlay.TryGetSlot(uid, out RectTransform rt, out _, out string slotCode) && slotCode == code)
+            ShowTutorialGlow(rt, "icon");
+        else HideTutorialGlow();
+    }
+
+    private static bool IsResidence(ER3Building b) => b != null && b.d != null && b.d.cat == "residence";
+    private static bool IsCommerce(ER3Building b) => b != null && b.d != null && b.d.cat == "commerce";
+
+    private void GuideManualPlace(string bid, int catIndex, BuildingType btype,
+        string menuObj, string cardObj, string pageObj, string placeObj, string confirmObj, string cancelObj)
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        GameManager gm2 = GameManager.Instance;
+        if (r5 == null || gm2 == null) return;
+        BuildingData sel = buildManager != null ? buildManager.SelectedBuilding : null;
+        bool inBuild = gm2.CurrentState == GameState.Building && r5.placement.CurrentMode != R5PlacementUi.Mode.None;
+        if (inBuild)
+        {
+            if (sel == null || sel.buildingType != btype || r5.placement.CurrentMode != R5PlacementUi.Mode.Place)
+            {
+                SetObjective(cancelObj);
+                ShowTutorialGlow(r5.placement.CancelRect, "cancel");
+                return;
+            }
+            if (r5.bm != null && r5.bm.PreviewCanBuild && r5.placement.ConfirmInteractable)
+            {
+                SetObjective(confirmObj);
+                ShowTutorialGlow(r5.placement.ConfirmRect, "confirm");
+            }
+            else
+            {
+                SetObjective(placeObj);
+                HideTutorialGlow();
+            }
+            return;
+        }
+        if (TutorialMenuOpen())
+        {
+            if (r5.catalog.SelectedCat != catIndex)
+            {
+                SetObjective(menuObj);
+                ShowTutorialGlow(r5.catalog.TabRect(catIndex == 5 ? "road" : catIndex == 1 ? "commerce" : "residence"), "tab");
+                return;
+            }
+            int cardIndex = -1;
+            for (int i = 0; i < r5.catalog.CardCount; i++)
+            {
+                string cid; bool unl; double cost;
+                if (r5.catalog.TryGetCardItem(i, out cid, out unl, out cost) && cid == bid) { cardIndex = i; break; }
+            }
+            if (cardIndex >= 0)
+            {
+                SetObjective(cardObj);
+                ShowTutorialGlow(r5.catalog.CardRect(cardIndex), "card");
+            }
+            else
+            {
+                SetObjective(pageObj);
+                HideTutorialGlow();
+            }
+            return;
+        }
+        SetObjective(menuObj);
+        ShowTutorialGlow(TutorialBuildRect(), "build");
+    }
+
+    private void GuideManualRoad(string goal)
+    {
+        R5MobileUI r5 = R5MobileUI.Instance;
+        GameManager gm2 = GameManager.Instance;
+        if (r5 == null || gm2 == null) return;
+        if (gm2.CurrentState == GameState.Building && r5.placement.CurrentMode == R5PlacementUi.Mode.Road)
+        {
+            if (r5.placement.RoadPhase == R123RoadPhase.End)
+            {
+                SetObjective(PrologueTutorialCopy.Step2ObjectiveConfirm);
+                if (r5.placement.ConfirmInteractable) ShowTutorialGlow(r5.placement.ConfirmRect, "confirm");
+                else HideTutorialGlow();
+            }
+            else
+            {
+                SetObjective(PrologueTutorialCopy.Step2ObjectivePick);
+                if (r5.placement.ConfirmInteractable) ShowTutorialGlow(r5.placement.ConfirmRect, "confirm");
+                else HideTutorialGlow();
+            }
+            return;
+        }
+        if (gm2.CurrentState == GameState.Building && r5.placement.CurrentMode != R5PlacementUi.Mode.None)
+        {
+            SetObjective("先点 ✕ 取消当前选择，再选道路");
+            ShowTutorialGlow(r5.placement.CancelRect, "cancel");
+            return;
+        }
+        if (TutorialMenuOpen())
+        {
+            if (r5.catalog.SelectedCat != 5)
+            {
+                SetObjective("点「道路」分类");
+                ShowTutorialGlow(r5.catalog.TabRect("road"), "tab");
+            }
+            else
+            {
+                RectTransform card = r5.catalog.RoadCardRect();
+                if (card != null) { SetObjective("点一下「道路」卡片"); ShowTutorialGlow(card, "card"); }
+                else { SetObjective(goal); HideTutorialGlow(); }
+            }
+            return;
+        }
+        SetObjective(goal);
+        ShowTutorialGlow(TutorialBuildRect(), "build");
+    }
+
+    private void UpdateManualPostRoad(ER3Engine eng)
+    {
+        if (Time.unscaledTime < nextPostRoadRefresh) return;
+        nextPostRoadRefresh = Time.unscaledTime + 0.12f;
+        if (eng == null) return;
+        eng.EnsureComputed();
+        R5MobileUI r5 = R5MobileUI.Instance;
+        GameManager gm2 = GameManager.Instance;
+        if (r5 == null || gm2 == null) return;
+        bool connectedRoad = false;
+        ER3Building resB = null, shopB = null;
+        foreach (var b in eng.buildings)
+        {
+            if (b.is_road)
+            {
+                if (b.accessible) connectedRoad = true;
+                continue;
+            }
+            if (b.bid == "fountain" || b.bid == "heart_of_sea") continue;
+            if (resB == null && IsResidence(b)) resB = b;
+            if (shopB == null && IsCommerce(b)) shopB = b;
+        }
+        bool inPlace = gm2.CurrentState == GameState.Building || r5.placement.CurrentMode != R5PlacementUi.Mode.None;
+        bool menuOpen = r5.catalog != null && r5.catalog.IsOpen;
+        bool surfaceFree = !inPlace && !menuOpen;
+
+        if (!connectedRoad)
+        {
+            SetManualPhase("RoadFix", -1, PrologueTutorialCopy.Step4NeedRoad);
+            GuideManualRoad(PrologueTutorialCopy.Step4NeedRoad);
+            return;
+        }
+        if (resB != null && shopB != null && resB.income_total > 0 && shopB.income_total > 0)
+        {
+            SetManualPhase("Done", -1, "", "");
+            HideTutorialGlow();
+            FinishTutorial();
+            return;
+        }
+        if (resB == null)
+        {
+            SetManualPhase("PlaceHouse", -1, PrologueTutorialCopy.Step4BuildHouse);
+            GuideManualPlace("harbor_hut", 0, BuildingType.Residential,
+                PrologueTutorialCopy.Step4BuildHouse, PrologueTutorialCopy.Step4HouseCard, PrologueTutorialCopy.Step4HousePage,
+                PrologueTutorialCopy.Step4HousePlace, PrologueTutorialCopy.Step4HouseConfirm, PrologueTutorialCopy.Step4HouseCancelWrong);
+            return;
+        }
+        if (resB.state == 0)
+        {
+            if (!resB.accessible)
+            {
+                SetManualPhase("HouseRoadFix", resB.uid, PrologueTutorialCopy.Step4HouseRoadFix);
+                GuideManualRoad(PrologueTutorialCopy.Step4HouseRoadFix);
+                return;
+            }
+            var ms = eng.ManualStateOf(resB.uid);
+            int stage = ms.ContainsKey("stage") ? System.Convert.ToInt32(ms["stage"]) : resB.build_stage;
+            int stages = ms.ContainsKey("stages") ? System.Convert.ToInt32(ms["stages"]) : resB.build_stages;
+            bool can = ms.ContainsKey("can_act") && ms["can_act"] is bool cb && cb;
+            if (!can)
+            {
+                SetManualPhase("BuildHouseBusy", resB.uid, PrologueTutorialCopy.Step4HouseBusy);
+                HideTutorialGlow();
+                return;
+            }
+            string obj = string.Format(PrologueTutorialCopy.Step4HouseConstruct, stage, stages);
+            SetManualPhase("BuildHouse", resB.uid, obj, "icon:build");
+            GuideManualIcon(resB.uid, "build", obj);
+            return;
+        }
+        if (resB.state == 1 && !resB.accessible)
+        {
+            SetManualPhase("HouseRoadFix", resB.uid, PrologueTutorialCopy.Step4HouseRoadFix);
+            GuideManualRoad(PrologueTutorialCopy.Step4HouseRoadFix);
+            return;
+        }
+        if (resB.income_ready && resB.pending_income > 0.001 && surfaceFree)
+        {
+            SetManualPhase("CollectHouse", resB.uid, PrologueTutorialCopy.Step4HouseCollect, "icon:collect");
+            GuideManualIcon(resB.uid, "collect", PrologueTutorialCopy.Step4HouseCollect);
+            return;
+        }
+        if (shopB == null)
+        {
+            SetManualPhase("PlaceShop", -1, PrologueTutorialCopy.Step4ShopBuild);
+            GuideManualPlace("stall", 1, BuildingType.Commercial,
+                PrologueTutorialCopy.Step4ShopBuild, PrologueTutorialCopy.Step4ShopCard, PrologueTutorialCopy.Step4ShopPage,
+                PrologueTutorialCopy.Step4ShopPlace, PrologueTutorialCopy.Step4ShopConfirm, PrologueTutorialCopy.Step4ShopCancelWrong);
+            return;
+        }
+        if (shopB.state == 0)
+        {
+            if (!shopB.accessible)
+            {
+                SetManualPhase("ShopRoadFix", shopB.uid, PrologueTutorialCopy.Step4ShopRoadFix);
+                GuideManualRoad(PrologueTutorialCopy.Step4ShopRoadFix);
+                return;
+            }
+            var ms = eng.ManualStateOf(shopB.uid);
+            int stage = ms.ContainsKey("stage") ? System.Convert.ToInt32(ms["stage"]) : shopB.build_stage;
+            int stages = ms.ContainsKey("stages") ? System.Convert.ToInt32(ms["stages"]) : shopB.build_stages;
+            bool can = ms.ContainsKey("can_act") && ms["can_act"] is bool cb && cb;
+            if (!can)
+            {
+                SetManualPhase("BuildShopBusy", shopB.uid, PrologueTutorialCopy.Step4ShopBusy);
+                HideTutorialGlow();
+                return;
+            }
+            string obj = string.Format(PrologueTutorialCopy.Step4ShopConstruct, stage, stages);
+            SetManualPhase("BuildShop", shopB.uid, obj, "icon:build");
+            GuideManualIcon(shopB.uid, "build", obj);
+            return;
+        }
+        if (shopB.state == 1 && !shopB.accessible)
+        {
+            SetManualPhase("ShopRoadFix", shopB.uid, PrologueTutorialCopy.Step4ShopRoadFix);
+            GuideManualRoad(PrologueTutorialCopy.Step4ShopRoadFix);
+            return;
+        }
+        if (shopB.shop_phase == 0)
+        {
+            if (resB.income_ready && resB.pending_income > 0.001 && surfaceFree)
+            {
+                SetManualPhase("CollectHouse", resB.uid, PrologueTutorialCopy.Step4HouseCollect, "icon:collect");
+                GuideManualIcon(resB.uid, "collect", PrologueTutorialCopy.Step4HouseCollect);
+                return;
+            }
+            var ms = eng.ManualStateOf(shopB.uid);
+            bool can = ms.ContainsKey("can_act") && ms["can_act"] is bool cb && cb;
+            if (!can)
+            {
+                SetManualPhase("RestockWait", shopB.uid, PrologueTutorialCopy.Step4ShopNoStock);
+                HideTutorialGlow();
+                return;
+            }
+            SetManualPhase("Restock", shopB.uid, PrologueTutorialCopy.Step4ShopRestock, "icon:restock");
+            GuideManualIcon(shopB.uid, "restock", PrologueTutorialCopy.Step4ShopRestock);
+            return;
+        }
+        if (shopB.shop_phase == 2)
+        {
+            string obj = shopB.pending_income > 0.001 ? PrologueTutorialCopy.Step4ShopCollect : PrologueTutorialCopy.Step4ShopZero;
+            string ph = shopB.pending_income > 0.001 ? "CollectShop" : "ShopZero";
+            SetManualPhase(ph, shopB.uid, obj, "icon:collect");
+            GuideManualIcon(shopB.uid, "collect", obj);
+            return;
+        }
+        if (shopB.shop_phase == 1)
+        {
+            SetManualPhase("ShopOpen", shopB.uid, PrologueTutorialCopy.Step4ShopOpen);
+            HideTutorialGlow();
+            return;
+        }
+        SetManualPhase("Wait", -1, PrologueTutorialCopy.Step4AllSet);
+        HideTutorialGlow();
+    }
+
     // 菜单展开时把举牌立绘收到右上空白区，按实际渲染的菜单/顶栏边界避让
     private void UpdateRigDock()
     {
@@ -1028,7 +1383,10 @@ public class PrologueHandoff : MonoBehaviour
         Debug.Log($"[PrologueHandoff] tutorial-finish roads={roadPlacedCount} money={gm.totalMoneyCollected}");
         PrologueBridge.TutorialActive = false;
         PrologueBridge.TutorialRoadTab = false;
+        PrologueBridge.TutorialAllowOverlay = false;
         PrologueBridge.SessionActive = false;
+        manualPhase = "Done";
+        manualFocusUid = -1;
         HudDirector.SetHintOverride(null);
         HudDirector.SetObjectiveHidden(false);
         RestoreBuildButtonLabel();

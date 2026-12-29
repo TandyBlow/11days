@@ -27,6 +27,34 @@ public static class PrologueTutorialCopy
     public const string Step4NeedShopMenu = "有住宅了：点「商业」选路边摊，让货物变成现金";
     public const string Step4NeedShop = "有住宅了！再点建造按钮，从「商业」选路边摊，让货物变成现金";
     public const string Step4AllSet = "住宅和商铺都在营业啦，稍等片刻就有第一笔收入";
+
+    // R12.3.4 手动经营教程：每一步只指向当前真实按钮
+    public const string Step4BuildHouse = "点右下角「建造」，在路边空地盖一间海滨渔屋";
+    public const string Step4HouseCat = "选「住宅」分类里的海滨渔屋";
+    public const string Step4HouseCard = "点一下「海滨渔屋」卡片";
+    public const string Step4HousePage = "左右翻页，找到「海滨渔屋」卡片";
+    public const string Step4HousePlace = "拖动地图，把渔屋预览放到路边空地";
+    public const string Step4HouseConfirm = "点 ✓ 确认放置渔屋";
+    public const string Step4HouseCancelWrong = "先点 ✕ 取消当前选择，再选海滨渔屋";
+    public const string Step4HouseConstruct = "点渔屋上方的施工图标（{0}/{1}）";
+    public const string Step4HouseBusy = "施工中，稍等片刻再点一次施工图标";
+    public const string Step4HouseRoadFix = "渔屋没接上路：点「建造」→「道路」接到渔屋门口";
+    public const string Step4ShopBuild = "点右下角「建造」，在路边空地盖一个路边摊";
+    public const string Step4ShopCat = "选「商业」分类里的路边摊";
+    public const string Step4ShopCard = "点一下「路边摊」卡片";
+    public const string Step4ShopPage = "左右翻页，找到「路边摊」卡片";
+    public const string Step4ShopPlace = "拖动地图，把路边摊预览放到路边空地";
+    public const string Step4ShopConfirm = "点 ✓ 确认放置路边摊";
+    public const string Step4ShopCancelWrong = "先点 ✕ 取消当前选择，再选路边摊";
+    public const string Step4ShopConstruct = "点路边摊上方的施工图标（{0}/{1}）";
+    public const string Step4ShopBusy = "施工中，稍等片刻再点一次施工图标";
+    public const string Step4ShopRoadFix = "路边摊没接上路：点「建造」→「道路」接到摊子门口";
+    public const string Step4ShopRestock = "点路边摊上方的补货图标，从仓库上架商品";
+    public const string Step4HouseCollect = "点渔屋上方的收取图标，收下第一笔租金";
+    public const string Step4ShopCollect = "点路边摊上方的收取图标，收下营业款";
+    public const string Step4ShopOpen = "路边摊营业中，等收取图标出现后点它";
+    public const string Step4ShopZero = "摊子没卖出去：点收取图标结束营业后再补货";
+    public const string Step4ShopNoStock = "仓库库存不足，先补货或等农田收获";
 }
 
 public static class PrologueDockLayout

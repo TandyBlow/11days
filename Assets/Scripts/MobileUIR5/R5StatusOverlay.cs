@@ -35,6 +35,8 @@ namespace MobileUIR5
         private float lastU = -1f;
         private bool bound;
         private float refreshAt;
+        private int lastActionUid = -1;
+        private float lastActionAt = -99f;
         private readonly Dictionary<int, float> readyUntil = new Dictionary<int, float>();
         private readonly Dictionary<int, float> comboUntil = new Dictionary<int, float>();
         private readonly Dictionary<int, string> comboName = new Dictionary<int, string>();
@@ -173,7 +175,7 @@ namespace MobileUIR5
             if (ui.comboBook != null && ui.comboBook.IsOpen) { why = "combo_book"; return true; }
             if (ui.placement != null && (ui.placement.CurrentMode != R5PlacementUi.Mode.None || ui.placement.ModalOpen)) { why = "placement"; return true; }
             if (ui.kira != null && ui.kira.StoryBusy) { why = "story"; return true; }
-            if (PrologueBridge.SessionActive || PrologueBridge.TailActive || PrologueBridge.TutorialActive) { why = "story"; return true; }
+            if (PrologueBridge.TailActive || ((PrologueBridge.SessionActive || PrologueBridge.TutorialActive) && !PrologueBridge.TutorialAllowOverlay)) { why = "story"; return true; }
             GameManager gm = GameManager.Instance;
             if (gm == null || (gm.CurrentState != GameState.Normal && gm.CurrentState != GameState.Building)) { why = "not_normal"; return true; }
             return false;
@@ -269,9 +271,10 @@ namespace MobileUIR5
             Camera cam = Camera.main;
             if (cam == null) return;
             float ortho = cam.orthographicSize;
-            bool hidePhase = ortho > 4.7f;
-            bool hideSecondary = ortho > 5.6f;
-            bool onlyCritical = ortho > 6.6f;
+            bool tut = PrologueBridge.TutorialAllowOverlay;
+            bool hidePhase = !tut && ortho > 4.7f;
+            bool hideSecondary = !tut && ortho > 5.6f;
+            bool onlyCritical = !tut && ortho > 6.6f;
             int shown = 0;
             for (int i = 0; i < candidates.Count; i++)
             {
@@ -365,6 +368,10 @@ namespace MobileUIR5
         private void OnClick(IconSlot slot)
         {
             if (slot == null || slot.uid < 0 || slot.entry == null) return;
+            // 双击同一图标只执行一次，避免收完立即误触下一动作（补货/播种）
+            if (slot.uid == lastActionUid && Time.unscaledTime - lastActionAt < 0.35f) return;
+            lastActionUid = slot.uid;
+            lastActionAt = Time.unscaledTime;
             LastClickedUid = slot.uid;
             string label = J.Str(slot.entry, "label", "");
             string reason = J.Str(slot.entry, "reason", "");
@@ -410,6 +417,22 @@ namespace MobileUIR5
             if (i < 0 || i >= renderedScreen.Count) return false;
             screen = renderedScreen[i];
             return true;
+        }
+
+        public bool TryGetSlot(int uid, out RectTransform rect, out Vector2 safeCenter, out string code)
+        {
+            rect = null; safeCenter = Vector2.zero; code = "";
+            if (root == null || !root.gameObject.activeInHierarchy || HideReason != "") return false;
+            for (int k = 0; k < pool.Count; k++)
+            {
+                IconSlot s = pool[k];
+                if (s.uid != uid || s.rt == null || !s.rt.gameObject.activeInHierarchy) continue;
+                rect = s.rt;
+                safeCenter = s.rt.anchoredPosition;
+                code = s.entry != null ? J.Str(s.entry, "code", "") : "";
+                return true;
+            }
+            return false;
         }
     }
 }

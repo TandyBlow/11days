@@ -88,7 +88,8 @@ namespace MobileUIR5
                 || scenario == "r61_formal_reload" || scenario == "r114_town" || scenario == "r114_reload"
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
-                || scenario == "r1211_make_save" || scenario == "r1211_verify_seed";
+                || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
+                || scenario == "r123_manual_e2e";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -163,6 +164,8 @@ namespace MobileUIR5
                 case "r1222b1_probe": body = RunR1222B1Probe(); break;
                 case "r123_place": body = RunR123Place(); break;
                 case "r123_road": body = RunR123Road(); break;
+                case "r123_tutorial_manual": body = RunR123TutorialManual(); break;
+                case "r123_manual_e2e": body = RunR123ManualE2E(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
