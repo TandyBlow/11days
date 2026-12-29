@@ -111,7 +111,6 @@ namespace MobileUIR5
             lines["think_plan"] = new[] { "先别急着动工，我帮你把路线再看一遍。", "这么挪一下，会不会更顺路呢？" };
             lines["think_missing"] = new[] { "好像还差一样建筑，就能凑成组合了。", "要是再补上它，这条街就更完整了。" };
             lines["think_reconsider"] = new[] { "别灰心，换个位置再试试看。", "我们再想想，也许还有更合适的摆法。" };
-            lines["map_road"] = new[] { "前面的路断开了，得把路接回喷泉那边才行。", "路没接上，大家出门都绕远了呢。" };
             lines["map_service"] = new[] { "这里买东西不太方便，要不要在附近添家店？", "住宅离商店有点远，大家跑一趟可累了。" };
             lines["map_stock"] = new[] { "仓库快装不下啦，多开几家店怎么样？", "货堆得满满的，得让它们卖出去才行。" };
             lines["sleepy_evening"] = new[] { "天快黑了，今天辛苦啦，早点歇一会儿吧。", "呼……忙了一天，剩下的交给明天吧。" };
@@ -300,7 +299,9 @@ namespace MobileUIR5
 
         public void NotifyMap(string reason)
         {
-            string key = reason == "road" ? "map_road" : reason == "stock" ? "map_stock" : "map_service";
+            // 道路断开不再由琪拉播报，只保留建筑头顶提示（R12.3 #12）
+            if (reason == "road") return;
+            string key = reason == "stock" ? "map_stock" : "map_service";
             Enqueue("Map", key, 0.1f);
         }
 
@@ -443,8 +444,7 @@ namespace MobileUIR5
             int day = R5Data.CurrentDay();
             if (day < 1 || day > 9) return;
             e.EnsureComputed();
-            int cuts = 0, unconnected = 0, noShop = 0, tooFar = 0, fullShop = 0, noRes = 0;
-            foreach (var b in e.buildings)
+            int cuts = 0, unconnected = 0, noShop = 0, tooFar = 0, fullShop = 0, noRes = 0;            foreach (var b in e.buildings)
             {
                 if (b.is_road) { if (!b.accessible) cuts++; continue; }
                 if (b.state != 1) continue;
@@ -464,9 +464,7 @@ namespace MobileUIR5
                     else if (code == ER3Engine.StTooFar) tooFar++;
                 }
             }
-            bool roadBad = cuts > 0 || unconnected > 0;
-            if (roadBad) { if (roadBadSince < 0) roadBadSince = now; if (now - roadBadSince >= 4f) { NotifyMap("road"); roadBadSince = now + 20f; } }
-            else roadBadSince = -1f;
+            bool roadBad = false;
             bool serviceBad = noShop + tooFar + fullShop + noRes >= 2;
             if (serviceBad) { if (serviceBadSince < 0) serviceBadSince = now; if (now - serviceBadSince >= 5f) { NotifyMap("service"); serviceBadSince = now + 20f; } }
             else serviceBadSince = -1f;

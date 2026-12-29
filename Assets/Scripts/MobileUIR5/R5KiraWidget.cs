@@ -554,7 +554,8 @@ namespace MobileUIR5
                         counts.TryGetValue(kind, out c);
                         counts[kind] = c + 1;
                     }
-                    string[] order = { "no_road", "food_shortage", "stockout", "road_unconnected", "overflow" };
+                    // 道路断开/未接入不再用琪拉气泡提醒（R12.3 #12）
+                    string[] order = { "food_shortage", "stockout", "overflow" };
                     foreach (string k in order)
                     {
                         int c;
