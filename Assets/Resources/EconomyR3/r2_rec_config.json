@@ -82,7 +82,12 @@
       "pottery_shop": 3,
       "coastal_restaurant": 3,
       "fish_shop": 3,
-      "cafe": 3
+      "cafe": 3,
+      "harbor_hut": 3,
+      "courtyard_house": 3,
+      "villa": 3,
+      "grocery": 3,
+      "flower_shop": 3
     },
     "residence_cycle_sec": 14,
     "residence_accumulate": false,

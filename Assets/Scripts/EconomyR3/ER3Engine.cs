@@ -181,7 +181,7 @@ namespace EconomyR3
         }
 
         // ---------- stats helpers ----------
-        public Dictionary<string, object> NewDayStats()
+        public Dictionary<string, object> NewDayStats(double startStockExtra = 0.0)
         {
             var ds = new Dictionary<string, object>
             {
@@ -192,7 +192,7 @@ namespace EconomyR3
                 ["actions"] = 0, ["failed_actions"] = 0,
                 ["wait_can_buy"] = 0.0, ["wait_broke"] = 0.0,
                 ["saving_ticks"] = 0, ["idle_ticks"] = 0, ["cooldown_ticks"] = 0, ["observing_ticks"] = 0,
-                ["start_funds"] = funds, ["start_stock"] = stock,
+                ["start_funds"] = funds, ["start_stock"] = stock + startStockExtra,
                 ["start_pop"] = TotalPop(), ["start_buildings"] = buildings.Count,
                 ["start_area"] = TotalArea(),
                 ["wait_ticks"] = 0, ["active_ticks"] = 0,
@@ -1401,7 +1401,7 @@ namespace EconomyR3
             day++;
             if (day <= rules.days)
             {
-                NewDayStats();
+                NewDayStats(shopLots);
                 min_entry = CalcMinEntry();
             }
             if (R12) moves_today = 0;
