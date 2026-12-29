@@ -4,16 +4,15 @@ import os
 
 ROOT = r"D:\others\TapTapGameJam\11days_r123"
 BUILD = os.path.join(ROOT, "Builds", "Windows_Unity6")
+CRLF = chr(13) + chr(10)
 
-HEAD = """@echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-set "EXE=%~dp0第十一日.exe"
-"""
+
+def head_lines():
+    return ["@echo off", "chcp 936 >nul", 'cd /d "%~dp0"', 'set "EXE=%~dp0第十一日.exe"']
 
 
 def profile_bat(prof, fresh=False, extra=""):
-    lines = [HEAD.rstrip("\n")]
+    lines = head_lines()
     lines.append('set "PROF=%~dp0R1234试玩存档\\' + prof + '"')
     lines.append('if not exist "%PROF%" mkdir "%PROF%"')
     if fresh:
@@ -24,30 +23,33 @@ def profile_bat(prof, fresh=False, extra=""):
         lines.append('  del "%PROF%\\savegame.json" >nul')
         lines.append(")")
     lines.append('start "" "%EXE%" -savedir "%PROF%" ' + ((extra + ' ') if extra else '') + '%*')
-    return "\r\n".join(lines) + "\r\n"
+    return CRLF.join(lines) + CRLF
 
 
 def scenario_bat(name, prof, scenario, extra=""):
-    lines = [HEAD.rstrip("\n")]
+    lines = head_lines()
     lines.append('set "PROF=%~dp0R1234试玩存档\\' + prof + '"')
     lines.append('set "OUT=%~dp0R1234启动器输出\\' + name + '"')
     lines.append('if not exist "%PROF%" mkdir "%PROF%"')
     lines.append('if not exist "%OUT%" mkdir "%OUT%"')
     lines.append('start "" "%EXE%" -savedir "%PROF%" -r5scenario ' + scenario + ' -r5out "%OUT%" ' + ((extra + ' ') if extra else '') + '%*')
-    return "\r\n".join(lines) + "\r\n"
+    return CRLF.join(lines) + CRLF
 
 
-ROOT_BAT = """@echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-set "EXE=%~dp0Builds\\Windows_Unity6\\第十一日.exe"
-if not exist "%EXE%" (
-  echo 找不到 Builds\\Windows_Unity6\\第十一日.exe
-  pause
-  exit /b 1
-)
-call "%~dp0Builds\\Windows_Unity6\\00_全新开始_R1234.bat" %*
-"""
+def root_bat():
+    lines = [
+        "@echo off",
+        "chcp 936 >nul",
+        'cd /d "%~dp0"',
+        'set "EXE=%~dp0Builds\\Windows_Unity6\\第十一日.exe"',
+        'if not exist "%EXE%" (',
+        "  echo 找不到 Builds\\Windows_Unity6\\第十一日.exe",
+        "  pause",
+        "  exit /b 1",
+        ")",
+        'call "%~dp0Builds\\Windows_Unity6\\00_全新开始_R1234.bat" %*',
+    ]
+    return CRLF.join(lines) + CRLF
 
 
 def main():
@@ -61,11 +63,11 @@ def main():
         ("05_高密度_R1234.bat", profile_bat("高密度", fresh=False, extra="-r7Town debug_Town100")),
     ]
     for name, content in bats:
-        with open(os.path.join(BUILD, name), "w", encoding="utf-8", newline="") as f:
+        with open(os.path.join(BUILD, name), "w", encoding="gbk", newline="") as f:
             f.write(content)
         print("bat", name)
-    with open(os.path.join(ROOT, "点击试玩第十一日_R1234.bat"), "w", encoding="utf-8", newline="") as f:
-        f.write(ROOT_BAT)
+    with open(os.path.join(ROOT, "点击试玩第十一日_R1234.bat"), "w", encoding="gbk", newline="") as f:
+        f.write(root_bat())
     print("root bat ok")
 
 
