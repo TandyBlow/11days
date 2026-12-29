@@ -75,8 +75,10 @@ def main():
 
     bdir = os.path.join(d, "builds")
     for src, name in ((os.path.join(L.DOCS, "build", "build_info.json"), "build_info.json"),
-                      (os.path.join(L.DOCS, "build", "provenance6.json"), "provenance.json"),
-                      (os.path.join(L.DOCS, "build", "build6.log"), "build.log")):
+                      (os.path.join(L.DOCS, "build", "provenance10.json"), "provenance.json"),
+                      (os.path.join(L.DOCS, "build", "provenance9.json"), "provenance_build9.json"),
+                      (os.path.join(L.DOCS, "build", "build10.log"), "build.log"),
+                      (os.path.join(L.DOCS, "build", "build9.log"), "build9.log")):
         copy_file(src, os.path.join(bdir, name))
     copy_file(os.path.join(os.path.dirname(L.EXE), "第十一日_Data", "Managed", "Game.dll"), os.path.join(bdir, "Game.dll"))
 
@@ -135,14 +137,24 @@ def main():
                 copy_file(p, os.path.join(hist, name, fn))
         for p in sorted(glob.glob(os.path.join(pd, "r1222b1", "*.json"))):
             copy_file(p, os.path.join(hist, name, "r1222b1", os.path.basename(p)))
-    for ad in sorted(glob.glob(os.path.join(L.RAW, "real_aborted_*")) + glob.glob(os.path.join(L.RAW, "real", "real_aborted_*"))):
+    extra_hist = (glob.glob(os.path.join(L.RAW, "real_aborted_*")) + glob.glob(os.path.join(L.RAW, "real", "real_aborted_*"))
+                  + glob.glob(os.path.join(L.RAW, "real", "attempt*")) + glob.glob(os.path.join(L.RAW, "real", "diag_build7*")))
+    for ad in sorted(extra_hist):
         name = os.path.basename(ad)
-        for dp, dns, fns in os.walk(ad):
-            for fn in fns:
-                if fn in ("player.log",) or fn.startswith("snapshot_") or fn.endswith("_probe_meta.json"):
-                    s = os.path.join(dp, fn)
-                    rel = os.path.relpath(s, ad)
-                    copy_file(s, os.path.join(hist, "aborted_" + name, rel))
+        outd = os.path.join(ad, "out")
+        for fn in ("collect_manifest.json", "result_r7_full9.json", "_run.json"):
+            p = os.path.join(ad, fn)
+            if os.path.exists(p):
+                copy_file(p, os.path.join(hist, name, fn))
+        for fn in ("player.log", "full9_report.json", "r1222b1_probe_report.json"):
+            p = os.path.join(outd, fn)
+            if os.path.exists(p):
+                copy_file(p, os.path.join(hist, name, fn))
+        if not name.startswith("attempt1_build6_"):
+            for p in sorted(glob.glob(os.path.join(outd, "r1222b1", "*.json"))):
+                copy_file(p, os.path.join(hist, name, "r1222b1", os.path.basename(p)))
+        if os.path.exists(os.path.join(ad, "_probe_meta.json")):
+            copy_file(os.path.join(ad, "_probe_meta.json"), os.path.join(hist, name, "_probe_meta.json"))
     ref = os.path.join(L.DOCS, "ref_r1222a")
     if os.path.isdir(ref):
         copy_tree_filtered(ref, os.path.join(hist, "a_round_reference"))

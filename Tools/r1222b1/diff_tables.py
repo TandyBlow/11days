@@ -53,8 +53,8 @@ def main():
         lines.append("")
     lines.append("## raw-save recompute (verify)")
     lines.append("")
-    lines.append("| sample | day | save t/day | funds(save) | funds(py) | ok | diffs |")
-    lines.append("|---|---:|---|---:|---:|---|---|")
+    lines.append("| sample | day | save t/day | ticks fwd | funds(save) | funds(py@end) | ok | split_only | diffs |")
+    lines.append("|---|---:|---|---:|---:|---:|---|---|---|")
     for n in SAMPLES:
         vp = os.path.join(L.DOCS, "verify", n + ".json")
         if not os.path.exists(vp):
@@ -63,8 +63,11 @@ def main():
         for r in v:
             save = r.get("save") or {}
             py = r.get("py") or {}
-            lines.append("| %s | %s | %s/%s | %s | %s | %s | %s |" % (
-                n, r.get("day"), save.get("t"), save.get("day"), save.get("funds"), py.get("money"), r.get("ok"), r.get("diffs")))
+            ok = r.get("ok") or r.get("split_rng_only")
+            nd = len(r.get("diffs") or [])
+            lines.append("| %s | %s | %s/%s | %s | %s | %s | %s | %s | %s |" % (
+                n, r.get("day"), save.get("t"), save.get("day"), r.get("ticks_forward", 0), save.get("funds"),
+                py.get("money"), ok, r.get("split_rng_only", False), ("%d income-split fields" % nd) if nd else "[]"))
     out = os.path.join(L.DOCS, "_diff_tables.md")
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

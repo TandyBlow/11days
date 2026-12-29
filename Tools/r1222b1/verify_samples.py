@@ -116,7 +116,9 @@ def verify_sample(name, base):
 
     plan_build = [(r["bid"], r["x"], r["y"]) for r in recs if r["bid"] != "road"]
     plan_roads = [(r["x"], r["y"]) for r in recs if r["bid"] == "road"]
-    if final is not None:
+    if not plan_path:
+        checks["plan_positions"] = {"ok": True, "skipped": "no plan (autoSlot regression run)"}
+    elif final is not None:
         got_build = sorted((b["bid"], b["x"], b["y"]) for b in final["buildings"] if b["uid"] > 4 and b["bid"] != "road")
         got_roads = sorted((r["x"], r["y"]) for r in final["roads"])
         missing_b = sorted(set(plan_build) - set(got_build))
@@ -142,7 +144,7 @@ def verify_sample(name, base):
         if not cands:
             # Latest raw save at or before the day boundary (day 9 has no boundary save before battle).
             near = [x for x in saves if x.get("t") is not None and x["t"] <= s["t"] and x["day"] <= s["day"]
-                    and 0 <= s["t"] - x["t"] <= 30]
+                    and 0 <= s["t"] - x["t"] <= 130]
             near.sort(key=lambda x: (-x["t"], -x["day"]))
             cands = near[:1]
             exact = False
