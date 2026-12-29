@@ -9,6 +9,7 @@ public static class R123PlazaConnectors
     private const int Rows = 6;
     private const float InnerTuck = 0.05f;
     private const float OuterTuck = 0.14f;
+    private const float MaxGap = 0.24f;
 
     private static GameObject root;
     private static Mesh mesh;
@@ -19,12 +20,13 @@ public static class R123PlazaConnectors
 
     public static void RefreshAll()
     {
-        if (!(R57LabRuntime.IsEnabled || R6Integration.TownActive)) return;
+        if (!(R57LabRuntime.IsEnabled || R6Integration.TownActive)) { Debug.Log("[R123Plaza] skipped inactive"); return; }
         BuildManager bm = BuildManager.Instance;
         GridSystem grid = bm != null ? bm.GetGrid() : null;
         if (bm == null || grid == null || bm.buildingParent == null) return;
         if (!R55PlazaVisual.TryPlazaEllipse(grid, out Vector3 center, out float ea, out float eb))
         {
+            Debug.Log("[R123Plaza] no ellipse active=" + R55PlazaVisual.ActiveCount + " hidden=" + R55PlazaVisual.Hidden);
             Clear();
             return;
         }
@@ -39,17 +41,20 @@ public static class R123PlazaConnectors
         var tris = new List<int>();
         int layer = 0;
         bool hasLayer = false;
+        int roadsN = 0, addN = 0;
 
         foreach (BuildingInstance bi in bm.buildingParent.GetComponentsInChildren<BuildingInstance>(true))
         {
             if (bi == null) continue;
             BuildingData d = bi.GetBuildingData();
             if (d == null || d.buildingType != BuildingType.Road || d.name == "r55_boardwalk_2x2") continue;
+            roadsN++;
             grid.GetXY(bi.transform.position, out int x, out int y);
             for (int s = 0; s < 4; s++)
             {
-                if (!IsPlazaJoin(grid, x, y, d.width, d.height, s)) continue;
+                if (SideHasRoad(grid, x, y, d.width, d.height, s)) continue;
                 if (!AddSide(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, verts, uvs, cols, tris)) continue;
+                addN++;
                 if (!hasLayer)
                 {
                     SpriteRenderer sr = bi.GetComponent<SpriteRenderer>();
@@ -57,6 +62,8 @@ public static class R123PlazaConnectors
                 }
             }
         }
+        if (addN > 0 || roadsN > 0)
+            Debug.Log("[R123Plaza] roads=" + roadsN + " sides=" + addN + " verts=" + verts.Count + " layer=" + hasLayer + " ellipse=" + center.x.ToString("0.00") + "," + center.y.ToString("0.00") + "/" + ea.ToString("0.00") + "," + eb.ToString("0.00"));
         if (verts.Count == 0) { Clear(); return; }
         if (!hasLayer) { Clear(); return; }
 
@@ -85,7 +92,11 @@ public static class R123PlazaConnectors
         {
             Shader sh = Resources.Load<Shader>("Shaders/R123Paving");
             Texture2D surface = Resources.Load<Texture2D>("R57/Textures/road_ivory");
-            if (sh == null || surface == null) return false;
+            if (sh == null || surface == null)
+            {
+                Debug.LogWarning("[R123Plaza] missing shader=" + (sh == null) + " surface=" + (surface == null));
+                return false;
+            }
             mat = new Material(sh)
             {
                 name = "R123PlazaPaving",
@@ -118,11 +129,10 @@ public static class R123PlazaConnectors
         return d != null && d.buildingType == BuildingType.Road;
     }
 
-    /// <summary>该边是否只贴着广场（没有任何相邻道路格）。</summary>
-    private static bool IsPlazaJoin(GridSystem grid, int x, int y, int w, int h, int side)
+    /// <summary>该边是否贴着其他道路格（道路与道路之间不需要过渡片）。</summary>
+    private static bool SideHasRoad(GridSystem grid, int x, int y, int w, int h, int side)
     {
         int n = side == 0 || side == 2 ? h : w;
-        bool plaza = false;
         for (int i = 0; i < n; i++)
         {
             int cx, cy;
@@ -130,10 +140,9 @@ public static class R123PlazaConnectors
             else if (side == 1) { cx = x + i; cy = y + h; }
             else if (side == 2) { cx = x - 1; cy = y + i; }
             else { cx = x + i; cy = y - 1; }
-            if (IsRoadCell(grid, cx, cy)) return false;
-            if (R55PlazaVisual.IsCellInPlaza(grid, cx, cy)) plaza = true;
+            if (IsRoadCell(grid, cx, cy)) return true;
         }
-        return plaza;
+        return false;
     }
 
     private static Vector3 W(Vector3 o, Vector3 ax, Vector3 ay, float gx, float gy)
@@ -161,6 +170,8 @@ public static class R123PlazaConnectors
         Vector2 perp = d - e * Vector2.Dot(d, e);
         if (perp.magnitude < 1e-3f) return false;
         Vector2 n = perp.normalized;
+        // 边到广场椭圆的实际空隙超过阈值就不铺
+        if (!RayHitEllipse(m - n * InnerTuck, n, c2, ea, eb, out float gate) || (gate > 0f && gate > MaxGap)) return false;
 
         int baseIndex = verts.Count;
         int row = 0;
@@ -168,7 +179,8 @@ public static class R123PlazaConnectors
         {
             Vector2 inner = m + e * (col * half) - n * InnerTuck;
             if (!RayHitEllipse(inner, n, c2, ea, eb, out float tFar)) return false;
-            Vector2 outer = inner + n * (tFar + OuterTuck);
+            float ext = tFar > 0f ? tFar : 0f;
+            Vector2 outer = inner + n * (ext + OuterTuck);
             for (int r = 0; r <= Rows; r++)
             {
                 float t = (float)r / Rows;
@@ -207,7 +219,12 @@ public static class R123PlazaConnectors
         float qc = ux * ux + uy * uy - 1f;
         float disc = qb * qb - 4f * qa * qc;
         if (disc < 0f) return false;
-        tFar = (-qb + Mathf.Sqrt(disc)) / (2f * qa);
-        return tFar > 0f;
+        if (qc < 0f) { tFar = -1f; return true; }
+        float sq = Mathf.Sqrt(disc);
+        float r1 = (-qb - sq) / (2f * qa);
+        if (r1 > 0f) { tFar = r1; return true; }
+        float r2 = (-qb + sq) / (2f * qa);
+        if (r2 > 0f) { tFar = 0f; return true; }
+        return false;
     }
 }
