@@ -6,6 +6,8 @@ using System.IO;
 using System.Text;
 using EconomyR3;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 namespace MobileUIR5
 {
@@ -367,6 +369,182 @@ namespace MobileUIR5
                 yield return WaitReal(1.2f);
             }
             try { File.WriteAllText(Path.Combine(outDir, "status_icon_alignment.csv"), string.Join("\n", rows) + "\n", new UTF8Encoding(false)); } catch { }
+        }
+
+        private bool R1236PickRoadEnd(EconomyR3Runtime r3, ER3Engine e, BuildingData road, Vector2Int sc, out Vector2Int ec, out int n)
+        {
+            ec = sc; n = 0;
+            int rw = road.width, rh = road.height;
+            int[][] dirs = { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 } };
+            var tmp = new List<Vector2Int>();
+            for (int li = 0; li < 2; li++)
+            {
+                int steps = li == 0 ? 3 : 2;
+                for (int di = 0; di < dirs.Length; di++)
+                {
+                    int ex = sc.x + dirs[di][0] * rw * (steps - 1), ey = sc.y + dirs[di][1] * rh * (steps - 1);
+                    if (ex < 0 || ey < 0 || ex + rw > e.w || ey + rh > e.h) continue;
+                    Vector2Int ee = new Vector2Int(ex, ey);
+                    BuildManager.ComputeRoadPathStraight(sc, ee, rw, rh, tmp);
+                    if (tmp.Count != steps) continue;
+                    bool ok = true;
+                    for (int i = 0; ok && i < tmp.Count; i++)
+                    {
+                        Vector2Int c = tmp[i];
+                        if (c.x < 0 || c.y < 0 || c.x + rw > e.w || c.y + rh > e.h || !r3.CanPlaceBuilding(road, c.x, c.y)) { ok = false; break; }
+                        Vector2 p = CellPx(c.x, c.y);
+                        if (p.x < 100f || p.y < 160f || p.x > Screen.width - 100f || p.y > Screen.height - 200f) ok = false;
+                    }
+                    if (!ok) continue;
+                    ec = ee; n = steps; return true;
+                }
+            }
+            return false;
+        }
+
+        // 真实菜单“继续”进入城镇后演示放置拖拽与道路两阶段流程，供正常速度录像
+        private IEnumerator RunR1236Play()
+        {
+            Application.runInBackground = true;
+            f9Report.Clear(); f9Shots.Clear();
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9FindComp("WaterlineMenuController") != null, 40f);
+            object ctrl = F9FindComp("WaterlineMenuController");
+            Check("r1236 play reaches menu", ctrl != null);
+            if (ctrl == null) yield break;
+            yield return WaitReal(2.4f);
+            R123FrameRecorder.Mark("menu_ready");
+            yield return WaitReal(1.0f);
+            object b0 = F9CallRet(ctrl, "ButtonRef", 0);
+            Button cb = b0 != null ? F9Prop(b0, "Button") as Button : null;
+            bool contVisible = F9BoolProp(ctrl, "ContinueVisible");
+            bool clicked = contVisible && cb != null && F9ClickButton(cb, "play-continue");
+            if (!clicked) F9Call(ctrl, "ClickButton", 0);
+            Check("r1236 play continue clicked cont=" + contVisible + " px=" + clicked, contVisible);
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "SampleScene", 45f);
+            yield return WaitActive(20f);
+            ui = R5MobileUI.Instance;
+            GameManager gm = GameManager.Instance;
+            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            ER3Engine e = r3 != null ? r3.engine : null;
+            yield return F9Wait(() => gm != null && e != null && ui != null && ui.Active && !PrologueBridge.TutorialActive && gm.CurrentState == GameState.Normal, 30f);
+            yield return WaitReal(2.0f);
+            if (cam == null) cam = Camera.main;
+            if (ui.dayIntro != null && ui.dayIntro.Visible) ui.dayIntro.HideImmediate();
+            yield return WaitReal(0.8f);
+            R123FrameRecorder.Mark("town_ready");
+            Check("r1236 play town ready", gm != null && e != null && ui != null && ui.Active && !PrologueBridge.TutorialActive, "state=" + (gm != null ? gm.CurrentState.ToString() : "null"));
+            if (gm == null || e == null || ui == null) yield break;
+            ui.touch.InjectMode = true;
+            CameraController cc = ui.CameraCtrl;
+
+            // 1) 建筑卡片 → 居中预览 → 拖地图预览保持居中吸附 → 确认放置
+            yield return R123StartCard("stall");
+            yield return WaitReal(1.4f);
+            R123FrameRecorder.Mark("place_card");
+            Check("r1236 play place mode", ui.placement.CurrentMode == R5PlacementUi.Mode.Place && ui.bm.HasPreview, "mode=" + ui.placement.CurrentMode);
+            Vector2 center = R123ViewportCenterPx();
+            yield return R123InjectDrag(center, new Vector2(-150f, 64f), 77);
+            yield return WaitReal(1.0f);
+            Check("r1236 play drag keeps centered snap", ui.bm.HasPreview && ui.bm.PreviewCell == R123CenterCell(), "cell=" + ui.bm.PreviewCell.x + "," + ui.bm.PreviewCell.y);
+            R123FrameRecorder.Mark("place_drag");
+            yield return WaitReal(0.8f);
+            if (!(ui.bm.PreviewCanBuild && ui.placement.ConfirmInteractable))
+            {
+                BuildingData sd = R5Data.DataFor("stall", false);
+                int tx, ty;
+                if (sd != null && R123FindCell(sd, 0, false, out tx, out ty))
+                    yield return R123PanToCell(tx, ty, sd.width, sd.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell.x == tx && ui.bm.PreviewCell.y == ty);
+                yield return WaitReal(0.8f);
+            }
+            Check("r1236 play place valid", ui.bm.PreviewCanBuild && ui.placement.ConfirmInteractable, "reason=" + ui.bm.PreviewDenyReason);
+            int n0 = CountBuildings("stall");
+            bool conf = R123ClickAction("confirm");
+            yield return WaitReal(1.6f);
+            Check("r1236 play place confirm", conf && CountBuildings("stall") == n0 + 1, "conf=" + conf + " n=" + CountBuildings("stall"));
+            R123FrameRecorder.Mark("place_done");
+            yield return R123CleanupPlacement();
+            yield return WaitReal(1.0f);
+
+            // 2) 道路：居中起点 → 勾锁定 → 起点拖出直线 → 终点叉取消整次
+            BuildingData road = R5Data.DataFor("road", false);
+            Check("r1236 play road data", road != null);
+            if (road == null) yield break;
+            yield return R123StartCard("road");
+            Vector2Int startC, endC, badEnd; List<Vector2Int> path;
+            bool roadPlan = R123FindRoadPlan(road, out startC, out endC, out path, out badEnd);
+            Check("r1236 play road plan", roadPlan && path.Count >= 2, "start=" + startC.x + "," + startC.y + " end=" + endC.x + "," + endC.y + " n=" + path.Count);
+            if (roadPlan)
+                yield return R123PanToCell(startC.x, startC.y, road.width, road.height,
+                    () => ui.placement.RoadStartCell == startC && ui.placement.RoadPhase == R123RoadPhase.Start, 8f);
+            yield return WaitReal(1.2f);
+            Check("r1236 play road start", ui.placement.CurrentMode == R5PlacementUi.Mode.Road && ui.placement.RoadPhase == R123RoadPhase.Start && ui.placement.ConfirmInteractable, "phase=" + ui.placement.RoadPhase + " confirm=" + ui.placement.ConfirmInteractable + " cell=" + ui.placement.RoadStartCell.x + "," + ui.placement.RoadStartCell.y);
+            R123FrameRecorder.Mark("road_start");
+            yield return WaitReal(1.0f);
+            R123ClickAction("confirm");
+            yield return WaitReal(1.4f);
+            R123FrameRecorder.Mark("road_locked");
+            Check("r1236 play road locked", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadHasStart && !ui.placement.MapDragPansCamera, "phase=" + ui.placement.RoadPhase);
+            if (roadPlan)
+            {
+                int steps = path.Count;
+                Vector2 sp = R123FootprintCenterPx(startC.x, startC.y, road.width, road.height);
+                Vector2 ep = R123FootprintCenterPx(endC.x, endC.y, road.width, road.height);
+                ui.touch.InjectMode = true;
+                ui.touch.InjectDown(79, sp);
+                yield return null;
+                for (int i = 1; i <= 10; i++) { ui.touch.InjectMove(79, Vector2.Lerp(sp, ep, i / 10f)); yield return null; }
+                R123FrameRecorder.Mark("road_dragging");
+                yield return WaitReal(0.7f);
+                ui.touch.InjectUp(79, ep);
+                yield return WaitReal(1.4f);
+                Check("r1236 play road end", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadPathCount == steps && ui.placement.ConfirmInteractable, "phase=" + ui.placement.RoadPhase + " n=" + ui.placement.RoadPathCount + " want=" + steps + " confirm=" + ui.placement.ConfirmInteractable);
+                R123FrameRecorder.Mark("road_end");
+                yield return WaitReal(1.8f);
+                int rBefore = CountRoads();
+                R123ClickAction("cancel");
+                yield return WaitReal(1.4f);
+                Check("r1236 play road cancel exits", ui.placement.CurrentMode == R5PlacementUi.Mode.None && CountRoads() == rBefore, "mode=" + ui.placement.CurrentMode);
+                R123FrameRecorder.Mark("road_cancel");
+                yield return WaitReal(1.0f);
+            }
+            else yield return R123CleanupPlacement();
+
+            // 3) 再铺一条：终点勾一次生成整条道路
+            yield return R123StartCard("road");
+            Vector2Int startC2, endC2, badEnd2; List<Vector2Int> path2;
+            bool roadPlan2 = R123FindRoadPlan(road, out startC2, out endC2, out path2, out badEnd2);
+            Check("r1236 play road2 plan", roadPlan2 && path2.Count >= 2, "start=" + startC2.x + "," + startC2.y + " end=" + endC2.x + "," + endC2.y);
+            if (roadPlan2)
+                yield return R123PanToCell(startC2.x, startC2.y, road.width, road.height,
+                    () => ui.placement.RoadStartCell == startC2 && ui.placement.RoadPhase == R123RoadPhase.Start, 8f);
+            yield return WaitReal(0.9f);
+            R123ClickAction("confirm");
+            yield return WaitReal(1.2f);
+            if (roadPlan2)
+            {
+                int steps2 = path2.Count;
+                Vector2 sp = R123FootprintCenterPx(startC2.x, startC2.y, road.width, road.height);
+                Vector2 ep = R123FootprintCenterPx(endC2.x, endC2.y, road.width, road.height);
+                ui.touch.InjectMode = true;
+                ui.touch.InjectDown(80, sp);
+                yield return null;
+                for (int i = 1; i <= 10; i++) { ui.touch.InjectMove(80, Vector2.Lerp(sp, ep, i / 10f)); yield return null; }
+                yield return WaitReal(0.6f);
+                ui.touch.InjectUp(80, ep);
+                yield return WaitReal(1.4f);
+                R123FrameRecorder.Mark("road2_end");
+                yield return WaitReal(1.0f);
+                Check("r1236 play road2 end", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadPathCount == steps2 && ui.placement.ConfirmInteractable, "phase=" + ui.placement.RoadPhase + " n=" + ui.placement.RoadPathCount + " want=" + steps2);
+                int rBefore = CountRoads(); double fBefore = R5Data.Funds();
+                R123ClickAction("confirm");
+                yield return WaitReal(1.6f);
+                Check("r1236 play road confirm places all", CountRoads() == rBefore + steps2 && ui.placement.CurrentMode == R5PlacementUi.Mode.None, "roads=" + (CountRoads() - rBefore) + " want=" + steps2 + " mode=" + ui.placement.CurrentMode + " fundsΔ=" + (R5Data.Funds() - fBefore).ToString("0.##"));
+                R123FrameRecorder.Mark("road2_done");
+                yield return WaitReal(1.4f);
+            }
+            else yield return R123CleanupPlacement();
+            Debug.Log("[R1236Play] done");
         }
     }
 }

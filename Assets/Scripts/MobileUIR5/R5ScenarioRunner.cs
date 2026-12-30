@@ -89,7 +89,7 @@ namespace MobileUIR5
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
                 || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
-                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink";
+                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -175,6 +175,7 @@ namespace MobileUIR5
                 case "r1236_click": body = RunR1236Click(EconomyR3Mode.Enabled); break;
                 case "r1236_icons": body = RunR1236Icons(); break;
                 case "r1236_blink": body = RunR1236Blink(); break;
+                case "r1236_play": body = RunR1236Play(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
