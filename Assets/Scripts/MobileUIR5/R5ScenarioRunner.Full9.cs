@@ -1268,7 +1268,7 @@ namespace MobileUIR5
                 F9Check("tail continue day9", gmC != null && gmC.day == 9, "day=" + (gmC != null ? gmC.day : -1));
                 Vector2 pauseLocal;
                 bool pauseOk = false;
-                if (TopButtonLocal(0, out pauseLocal))
+                if (TopButtonLocal(1, out pauseLocal))
                 {
                     yield return F9WaitFadeClear(pauseLocal, 6f);
                     for (int pr = 0; pr < 4 && !(ui != null && ui.PausedNow); pr++)
@@ -1814,7 +1814,7 @@ namespace MobileUIR5
 
                 // return to menu through pause overlay
                 Vector2 pauseLocal;
-                if (TopButtonLocal(0, out pauseLocal))
+                if (TopButtonLocal(1, out pauseLocal))
                 {
                     yield return F9WaitFadeClear(pauseLocal, 6f);
                     for (int pr = 0; pr < 4 && !(ui != null && ui.PausedNow); pr++)
