@@ -8,6 +8,7 @@ public class IslandStyleR52 : MonoBehaviour
 {
     private static int available = -1;
     private Material plateMaterial;
+    private Material backdropMaterial;
     private SpriteRenderer backdrop;
 
     public static bool Available
@@ -51,15 +52,26 @@ public class IslandStyleR52 : MonoBehaviour
         Shader shader = Resources.Load<Shader>("Shaders/R52IslandSea");
         if (shader == null) yield break;
 
-        Texture2D mask = Resources.Load<Texture2D>("IslandR52/island_r52_mask");
+        Texture2D mask = LoadMask("IslandR52/island_r52_mask");
+        if (mask == null) yield break; // no mask: keep plain sprite, never animate land
         plateMaterial = new Material(shader) { name = "R52IslandSea (Plate)" };
-        if (mask != null) plateMaterial.SetTexture("_MaskTex", mask);
+        plateMaterial.SetTexture("_MaskTex", mask);
         plateMaterial.SetFloat("_UseMask", 1f);
         plateMaterial.SetFloat("_Feather", 0.035f);
         plateMaterial.SetFloat("_Aspect", (float)plate.rect.width / plate.rect.height);
+        plateMaterial.SetFloat("_FlowSpeed", 1f);
         island.sharedMaterial = plateMaterial;
 
         BuildBackdrop(go, island, shader);
+    }
+
+    // mask may be imported as Default texture or Sprite
+    private static Texture2D LoadMask(string path)
+    {
+        Texture2D tex = Resources.Load<Texture2D>(path);
+        if (tex != null) return tex;
+        Sprite sprite = Resources.Load<Sprite>(path);
+        return sprite != null ? sprite.texture : null;
     }
 
     private void BuildBackdrop(GameObject islandGo, SpriteRenderer island, Shader shader)
@@ -72,14 +84,21 @@ public class IslandStyleR52 : MonoBehaviour
         backdrop.sortingLayerID = island.sortingLayerID;
         backdrop.sortingOrder = island.sortingOrder - 20;
         bgo.transform.position = islandGo.transform.position;
-        var mat = new Material(shader) { name = "R52IslandSea (Backdrop)" };
-        mat.SetFloat("_UseMask", 0f);
-        mat.SetFloat("_Feather", 0f);
-        mat.SetFloat("_RippleStrength", 0.06f);
-        mat.SetFloat("_Glint", 0.05f);
-        mat.SetFloat("_FoamShimmer", 0f);
-        mat.SetFloat("_ShoreShimmer", 0f);
-        mat.SetFloat("_FlowSpeed", 0.8f);
-        backdrop.sharedMaterial = mat;
+        backdropMaterial = new Material(shader) { name = "R52IslandSea (Backdrop)" };
+        backdropMaterial.SetFloat("_UseMask", 0f);
+        backdropMaterial.SetFloat("_Feather", 0.03f);
+        backdropMaterial.SetFloat("_Aspect", (float)sprite.rect.width / sprite.rect.height);
+        backdropMaterial.SetFloat("_RippleStrength", 0.06f);
+        backdropMaterial.SetFloat("_Glint", 0.05f);
+        backdropMaterial.SetFloat("_FoamShimmer", 0f);
+        backdropMaterial.SetFloat("_ShoreShimmer", 0f);
+        backdropMaterial.SetFloat("_FlowSpeed", 0.8f);
+        backdrop.sharedMaterial = backdropMaterial;
+    }
+
+    private void OnDestroy()
+    {
+        if (plateMaterial != null) Destroy(plateMaterial);
+        if (backdropMaterial != null) Destroy(backdropMaterial);
     }
 }

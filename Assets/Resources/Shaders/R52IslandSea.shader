@@ -3,16 +3,16 @@ Shader "Round52/IslandSea"
     Properties
     {
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
-        _MaskTex ("Sea Mask (R open, G shore, B foam, A land)", 2D) = "black" {}
+        _MaskTex ("Sea Mask (R foam, G shore, B open sea, A land)", 2D) = "black" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _UseMask ("Use Mask", Float) = 1
         _Feather ("Edge Feather (uv)", Range(0, 0.25)) = 0.035
         _Aspect ("Canvas Aspect", Float) = 1.155
         _FlowSpeed ("Flow Speed", Float) = 1.0
-        _RippleStrength ("Ripple Strength", Range(0, 0.5)) = 0.10
-        _Glint ("Glint", Range(0, 0.5)) = 0.10
-        _FoamShimmer ("Foam Shimmer", Range(0, 1)) = 0.35
-        _ShoreShimmer ("Shore Shimmer", Range(0, 1)) = 0.22
+        _RippleStrength ("Ripple Strength", Range(0, 0.5)) = 0.085
+        _Glint ("Glint", Range(0, 0.5)) = 0.075
+        _FoamShimmer ("Foam Shimmer", Range(0, 1)) = 0.28
+        _ShoreShimmer ("Shore Shimmer", Range(0, 1)) = 0.30
     }
 
     SubShader
@@ -112,32 +112,46 @@ Shader "Round52/IslandSea"
                 float t = _Time.y * _FlowSpeed;
                 fixed3 col = tex2D(_MainTex, uv).rgb;
                 fixed4 mask = tex2D(_MaskTex, uv);
-                float shore = saturate(mask.g);
-                float sea = saturate(mask.r + mask.g * 0.8) * (1.0 - mask.a);
-                sea = lerp(1.0, sea, saturate(_UseMask));
 
-                // slow light patches drifting over painted strokes
-                float2 p = uv * float2(38.0, 33.0);
-                float w1 = fbm(p + float2(t * 0.035, -t * 0.022));
-                float w2 = fbm(p * 2.1 + float2(-t * 0.030, t * 0.018) + 13.7);
+                // R foam accent, G shore gradient, B open sea, A land; black default mask = no effect
+                float maskOn = saturate(_UseMask);
+                float wet = 1.0 - saturate(mask.a);
+                float openWater = lerp(1.0, saturate(mask.b) * wet, maskOn);
+                float shoreline = saturate(mask.g) * wet * maskOn;
+                float foam = saturate(mask.r) * wet * maskOn;
+                float wetEdge = smoothstep(0.0, 0.22, wet);
+
+                float2 p = float2(uv.x * _Aspect, uv.y);
+                float phase = (vnoise(p * 4.6 + 3.1) - 0.5) * 6.2831; // per-region phase
+
+                // slow light patches drifting over painted strokes, open water only
+                float2 flow = float2(t * 0.016, -t * 0.010);
+                float w1 = fbm(p * 9.0 + flow + phase * 0.3);
+                float w2 = fbm(p * 18.0 - flow * 1.3 + 11.3);
                 float shade = (w1 - 0.5) * 0.6 + (w2 - 0.5) * 0.4;
-                float rip = _RippleStrength * sea;
-                col *= 1.0 + shade * rip * 1.6;
-                col += fixed3(0.03, 0.05, 0.07) * saturate(shade * 2.5) * rip;
+                float rip = _RippleStrength * openWater * wetEdge;
+                col *= 1.0 + shade * rip * 1.5;
+                col += fixed3(0.03, 0.05, 0.07) * saturate(shade * 2.2) * rip;
 
-                // sparse moving glints in open water
-                float sp = vnoise(uv * float2(190.0, 165.0) + float2(t * 0.55, -t * 0.33));
-                sp = pow(saturate(sp * 2.4 - 1.75), 2.0);
-                col += fixed3(0.95, 0.99, 1.0) * sp * _Glint * sea;
+                // sparse glints slowly appearing and fading, different phase per region
+                float2 gp = p * 22.0 + float2(t * 0.05, -t * 0.032);
+                float g1 = vnoise(gp + phase);
+                float g2 = vnoise(gp * 1.9 + 5.2 - float2(t * 0.02, t * 0.015));
+                float twinkle = 0.55 + 0.45 * sin(t * 0.22 + phase * 2.7 + g2 * 5.0);
+                float spark = pow(saturate(g1 * 2.2 - 1.62), 3.0) * twinkle;
+                col += fixed3(0.92, 0.97, 1.0) * spark * _Glint * openWater;
 
-                // foam streaks breathe slightly
-                float fo = (vnoise(uv * float2(230.0, 200.0) + float2(t * 0.45, -t * 0.2)) - 0.45);
-                col += fo * mask.b * _FoamShimmer * 0.3 * sea;
+                // small reciprocating shore waves along the shore gradient, fading into open water
+                float env = smoothstep(0.0, 0.30, shoreline) * wetEdge;
+                float swA = sin(shoreline * 12.0 - t * 0.55 + phase * 1.6);
+                float swB = sin(shoreline * 19.0 + t * 0.36 + phase * 2.4 + 2.1);
+                float sw = (swA * 0.62 + swB * 0.38) * env;
+                col += fixed3(0.42, 0.58, 0.66) * sw * _ShoreShimmer * 0.28;
+                col *= 1.0 + sw * _ShoreShimmer * 0.10;
 
-                // waterline shimmer close to shore
-                float band = 0.5 + 0.5 * sin(t * 1.15 + uv.x * 105.0 + uv.y * 140.0 + fbm(uv * 26.0 + t * 0.08) * 5.0);
-                band = smoothstep(0.66, 0.96, band) * shore * sea;
-                col = lerp(col, fixed3(0.96, 0.99, 1.0), band * _ShoreShimmer * 0.55);
+                // foam flecks breathe slightly
+                float fo = vnoise(p * 34.0 + float2(t * 0.10, -t * 0.07) + phase) - 0.5;
+                col += fixed3(0.85, 0.93, 0.97) * fo * foam * _FoamShimmer * 0.5;
 
                 float d = min(uv.x, 1.0 - uv.x) * _Aspect;
                 d = min(d, min(uv.y, 1.0 - uv.y));
