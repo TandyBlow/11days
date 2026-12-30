@@ -261,10 +261,10 @@ namespace MobileUIR5
             int h = footprintH > 0 ? footprintH : data.height;
             Color okLine = accent ?? R5Colors.MintLine;
             Color badLine = R5Colors.Coral;
-            Color okFill = accent.HasValue ? new Color(accent.Value.r, accent.Value.g, accent.Value.b, 0.22f) : new Color(0.56f, 0.95f, 0.72f, 0.20f);
-            Color badFill = new Color(1f, 0.44f, 0.35f, 0.24f);
-            Color gridLine = new Color(1f, 1f, 1f, 0.30f);
-            Color gridFill = new Color(1f, 1f, 1f, 0.07f);
+            Color okFill = accent.HasValue ? new Color(accent.Value.r, accent.Value.g, accent.Value.b, 0.24f) : new Color(0.56f, 0.95f, 0.72f, 0.24f);
+            Color badFill = new Color(1f, 0.44f, 0.35f, 0.28f);
+            Color gridLine = new Color(1f, 1f, 1f, 0.20f);
+            Color gridFill = new Color(1f, 1f, 1f, 0.05f);
 
             if (roadMode)
             {
@@ -285,9 +285,9 @@ namespace MobileUIR5
                 return;
             }
 
-            // grid around footprint (+-4 cells), only buildable / inside bounds
-            int gx0 = Mathf.Max(0, cell.x - 4), gy0 = Mathf.Max(0, cell.y - 4);
-            int gx1 = Mathf.Min(grid.width - 1, cell.x + w + 3), gy1 = Mathf.Min(grid.height - 1, cell.y + h + 3);
+            // 局部网格只留占地周围 +-2 格，避免整图网格噪声
+            int gx0 = Mathf.Max(0, cell.x - 2), gy0 = Mathf.Max(0, cell.y - 2);
+            int gx1 = Mathf.Min(grid.width - 1, cell.x + w + 1), gy1 = Mathf.Min(grid.height - 1, cell.y + h + 1);
             for (int y = gy0; y <= gy1; y++)
             {
                 for (int x = gx0; x <= gx1; x++)
@@ -327,7 +327,7 @@ namespace MobileUIR5
                 }
             }
 
-            AddOutline(pa, pb, pc, pd, (accent.HasValue ? 5f : 4f) * u, valid ? okLine : badLine);
+            AddOutline(pa, pb, pc, pd, (accent.HasValue ? 6f : 5f) * u, valid ? okLine : badLine);
             if (valid && accent.HasValue && highlightUids != null && highlightUids.Count > 0)
             {
                 ER3Engine e = R5Data.Engine;
@@ -339,31 +339,13 @@ namespace MobileUIR5
                         AddSelectionTo(staticMesh, grid, hb.x, hb.y, hb.w, hb.h, 3f * u, okLine, new Color(okLine.r, okLine.g, okLine.b, 0.14f));
                     }
             }
-            float brLen = 26f * u;
-            float brW = 5.5f * u;
+            float brLen = 30f * u;
+            float brW = 6f * u;
             AddCornerPair(pa, pb, pd, brLen, brW, Color.white);
             AddCornerPair(pb, pa, pc, brLen, brW, Color.white);
             AddCornerPair(pc, pb, pd, brLen, brW, Color.white);
             AddCornerPair(pd, pa, pc, brLen, brW, Color.white);
-
-            if (showEntrance)
-            {
-                // front edge is the south edge (pa -> pb), arrow points into it
-                Vector2 mid = (pa + pb) * 0.5f;
-                Vector2 edge = pb - pa;
-                if (edge.sqrMagnitude > 0.001f)
-                {
-                    edge.Normalize();
-                    Vector2 outDir = (pa + pd) * 0.5f - mid;
-                    if (outDir.sqrMagnitude < 0.001f) outDir = new Vector2(0, -1);
-                    outDir.Normalize();
-                    Vector2 tip = mid + outDir * (4f * u);
-                    Vector2 baseCenter = mid + outDir * (42f * u);
-                    Vector2 side = edge * (19f * u);
-                    staticMesh.AddTri(tip, baseCenter + side, baseCenter - side, R5Colors.GlyphBlue);
-                    staticMesh.AddTri(tip, baseCenter - side, baseCenter + side, R5Colors.GlyphBlue);
-                }
-            }
+            // showEntrance 已废弃：入口三角会盖住建筑底部，不再绘制
         }
 
         public void ShowRoadHints(GridSystem grid, int w, int h)

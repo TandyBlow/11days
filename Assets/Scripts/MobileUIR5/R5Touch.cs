@@ -16,6 +16,8 @@ namespace MobileUIR5
             public bool isMap;
             public bool dragging;
             public bool inert;
+            public bool raw;
+            public bool longFired;
         }
 
         private R5MobileUI ui;
@@ -53,7 +55,7 @@ namespace MobileUIR5
             foreach (var kv in ptrs)
             {
                 Ptr p = kv.Value;
-                if (p.isMap && !p.inert && p.dragging) ui.OnMapPointerUp(p.pos, true);
+                if (p.isMap && !p.inert && (p.dragging || p.raw)) ui.OnMapPointerUp(p.pos, true);
             }
             ptrs.Clear();
             multiUsed = false;
@@ -66,7 +68,7 @@ namespace MobileUIR5
             {
                 Ptr p = kv.Value;
                 if (!p.isMap || p.inert) continue;
-                if (p.dragging) ui.OnMapPointerUp(p.pos, true);
+                if (p.dragging || p.raw) ui.OnMapPointerUp(p.pos, true);
                 p.dragging = false;
                 p.inert = true;
             }
@@ -118,6 +120,11 @@ namespace MobileUIR5
             {
                 p.isMap = false;
             }
+            else if (ui.PointerCapturesRaw)
+            {
+                // 锁定后的道路拖拽跳过位移阈值，按下即开始
+                p.raw = true;
+            }
         }
 
         public void Move(int id, Vector2 pos)
@@ -133,11 +140,14 @@ namespace MobileUIR5
             }
             if (!p.dragging)
             {
-                float dz = MoveSlop();
-                if ((pos - p.downPos).sqrMagnitude < dz * dz)
+                if (!p.raw)
                 {
-                    p.lastPos = pos;
-                    return;
+                    float dz = MoveSlop();
+                    if ((pos - p.downPos).sqrMagnitude < dz * dz)
+                    {
+                        p.lastPos = pos;
+                        return;
+                    }
                 }
                 p.dragging = true;
                 DragCount++;
@@ -159,9 +169,17 @@ namespace MobileUIR5
                 {
                     ui.OnMapPointerUp(pos, true);
                 }
+                else if (p.raw)
+                {
+                    ui.OnMapPointerUp(pos, canceled);
+                }
                 else if (p.dragging || canceled)
                 {
                     ui.OnMapPointerUp(pos, true);
+                }
+                else if (p.longFired)
+                {
+                    // 长按已触发，松手不再算轻点
                 }
                 else
                 {
@@ -240,18 +258,34 @@ namespace MobileUIR5
                 else if (Input.GetMouseButtonUp(0)) Up(-1, mp, false);
                 if (Input.GetMouseButtonDown(1)) ui.HandleRightClick();
                 float wheel = Input.mouseScrollDelta.y;
-                if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(mp) && !AnyMapDragging())
+                if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(mp) && !AnyMapDragging() && !ui.PointerCapturesRaw)
                 {
                     CameraController cc = ui.CameraCtrl;
                     if (cc != null) cc.ExternalZoom(cc.ExternalOrthoSize * (1f - wheel * 0.15f), mp);
                 }
             }
+            if (!InjectMode) TickLongPress();
             UpdatePinch();
+        }
+
+        private const float LongPressSeconds = 0.45f;
+
+        private void TickLongPress()
+        {
+            if (!ui.CanMapLongPress) return;
+            foreach (var kv in ptrs)
+            {
+                Ptr p = kv.Value;
+                if (!p.isMap || p.inert || p.overUi || p.dragging || p.longFired) continue;
+                if (Time.unscaledTime - p.downTime < LongPressSeconds) continue;
+                p.longFired = true;
+                ui.OnMapLongPress(p.pos);
+            }
         }
 
         private void UpdatePinch()
         {
-            if (!ui.Active)
+            if (!ui.Active || ui.PointerCapturesRaw)
             {
                 pinchActive = false;
                 return;

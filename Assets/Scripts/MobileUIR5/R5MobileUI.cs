@@ -337,7 +337,7 @@ namespace MobileUIR5
             tutorialObjText.fontSizeMin = 18f * u;
             tutorialObjText.fontSizeMax = 28f * u;
             tutorialObjText.text = tutorialObjective;
-            tutorialObjRt.gameObject.SetActive(!string.IsNullOrEmpty(tutorialObjective));
+            tutorialObjRt.gameObject.SetActive(TutorialObjectiveShouldShow);
         }
 
         public void SetTutorialObjective(string text)
@@ -345,12 +345,32 @@ namespace MobileUIR5
             tutorialObjective = text ?? "";
             if (tutorialObjText == null) return;
             tutorialObjText.text = tutorialObjective;
-            bool show = !string.IsNullOrEmpty(tutorialObjective);
-            if (tutorialObjRt.gameObject.activeSelf != show) tutorialObjRt.gameObject.SetActive(show);
+            RefreshTutorialObjectiveVisibility();
         }
 
         public string TutorialObjectiveText { get { return tutorialObjective; } }
+        // 放置界面开着时大蓝条让位给紧凑 chip，不再重复弹整条目标
         public bool TutorialObjectiveVisible { get { return tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf; } }
+        private bool TutorialObjectiveShouldShow { get { return !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
+        private void RefreshTutorialObjectiveVisibility()
+        {
+            if (tutorialObjRt == null) return;
+            bool show = TutorialObjectiveShouldShow;
+            if (tutorialObjRt.gameObject.activeSelf != show) tutorialObjRt.gameObject.SetActive(show);
+        }
+        public bool PointerCapturesRaw { get { return placement != null && placement.CapturesRawPointer && placement.AcceptsMapPointer(); } }
+        public bool CanMapLongPress
+        {
+            get
+            {
+                if (!Active || !HudVisible || dayIntro.Visible) return false;
+                if (placement == null || placement.CurrentMode != R5PlacementUi.Mode.None) return false;
+                if (planUi != null && planUi.AcceptsMapPointer()) return false;
+                if (comboBook != null && comboBook.IsOpen) return false;
+                if (catalog.IsOpen || detail.IsOpen || kira.PanelOpen) return false;
+                return true;
+            }
+        }
         public bool Owning { get { return owning; } }
         public bool Built { get { return built; } }
         public float HudAlpha { get { return hudGroup != null ? hudGroup.alpha : 0f; } }
@@ -463,6 +483,8 @@ namespace MobileUIR5
             kira.Tick(dt);
             actionBar.Tick(dt);
             placement.Tick(dt);
+            placement.SetTutorialHint(placement.IsVisible ? tutorialObjective : "");
+            RefreshTutorialObjectiveVisibility();
             if (CameraCtrl != null)
             {
                 if (placement.CurrentMode == R5PlacementUi.Mode.Place || placement.CurrentMode == R5PlacementUi.Mode.Road)
@@ -765,8 +787,17 @@ namespace MobileUIR5
             }
             if (catalog.IsOpen) { catalog.Close(); return; }
             BuildingInstance hit = bm != null ? bm.PickBuildingAtScreen(pos) : null;
-            if (hit != null) OpenDetailFor(hit);
+            if (hit != null)
+            {
+                if (!R1236DirectInteract.TryHandleBuildingTap(this, hit)) OpenDetailFor(hit);
+            }
             else if (detail.IsOpen) detail.Close();
+        }
+
+        public void OnMapLongPress(Vector2 pos)
+        {
+            if (!CanMapLongPress) return;
+            R1236DirectInteract.OnLongPress(this, pos);
         }
 
         public void HandleRightClick()

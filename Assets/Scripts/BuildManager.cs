@@ -482,7 +482,8 @@ public class BuildManager : MonoBehaviour
         PreviewCanBuild = canBuild;
         PreviewDenyReason = canBuild ? null : DenyReasonForSelected(x, y);
         TintPreview(canBuild);
-        UpdatePlacementHighlight(x, y, fp.x, fp.y);
+        if (!ExternalInputActive) UpdatePlacementHighlight(x, y, fp.x, fp.y);
+        else ClearHighlights();
         UpdateOccludersAt(x, y, fp.x, fp.y, null);
         if (canBuild)
         {
@@ -759,7 +760,7 @@ public class BuildManager : MonoBehaviour
         if (isInDemolishMode) ExitDemolishMode();
         DestroyPreview();
         isInMoveMode = true;
-        ShowGridVisual();
+        if (!ExternalInputActive) ShowGridVisual();
         HudDirector.Toast("移动模式：拖动建筑到新位置 · 右键/ESC 退出");
     }
 
@@ -921,7 +922,8 @@ public class BuildManager : MonoBehaviour
             ? EconomyR3.EconomyR3Runtime.Instance.MoveDenyReason(carried.instance, tx, ty)
             : BuildDenyReasonFor(tx, ty, fp.x, fp.y));
         ApplyCarryTint(valid);
-        UpdatePlacementHighlight(tx, ty, fp.x, fp.y);
+        if (!ExternalInputActive) UpdatePlacementHighlight(tx, ty, fp.x, fp.y);
+        else ClearHighlights();
         UpdateOccludersAt(tx, ty, fp.x, fp.y, carried.instance);
         if (valid) HideHint();
         else ShowHint(PreviewDenyReason, true);
@@ -1057,6 +1059,16 @@ public class BuildManager : MonoBehaviour
         return mask[pxY * tex.width + pxX] > 24;
     }
 
+    private static void TryArtHit(SpriteRenderer sr, Vector3 ground, ref bool hit, ref int order)
+    {
+        if (sr == null || sr.sprite == null) return;
+        Bounds b = sr.bounds;
+        if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) return;
+        if (!SpriteAlphaHit(sr, ground)) return;
+        hit = true;
+        if (sr.sortingOrder > order) order = sr.sortingOrder;
+    }
+
     public void PickPointerTargets(Vector2 screenPosition, out BuildingInstance top, out BuildingInstance solid)
     {
         top = null;
@@ -1074,12 +1086,6 @@ public class BuildManager : MonoBehaviour
         {
             BuildingInstance inst = placed != null ? placed.GetInstance() : null;
             if (inst == null || (carried != null && inst == carried.instance)) continue;
-            SpriteRenderer sr = inst.GetComponent<SpriteRenderer>();
-            if (sr == null || sr.sprite == null) continue;
-            BoxCollider box = inst.GetComponent<BoxCollider>();
-            Bounds b = box != null ? box.bounds : sr.bounds;
-            if (ground.x < b.min.x || ground.x > b.max.x || ground.y < b.min.y || ground.y > b.max.y) continue;
-            if (!SpriteAlphaHit(sr, ground)) continue;
             // 命中优先级：占地格归属 > 排序层；避免邻栋屋檐抢走中心点击
             bool owns = false;
             BuildingData data = inst.GetBuildingData();
@@ -1090,17 +1096,33 @@ public class BuildManager : MonoBehaviour
                 int ax = Mathf.RoundToInt(ix), ay = Mathf.RoundToInt(iy);
                 owns = tapX >= ax && tapX < ax + fp.x && tapY >= ay && tapY < ay + fp.y;
             }
+            SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+            int hitOrder = int.MinValue;
+            bool artHit = false;
+            // 施工中主图被禁用，命中可见的施工/脚手架/气泡子图
+            if (main != null && main.enabled) TryArtHit(main, ground, ref artHit, ref hitOrder);
+            for (int ci = 0; ci < inst.transform.childCount; ci++)
+            {
+                Transform ch = inst.transform.GetChild(ci);
+                string cn = ch.name;
+                if (cn != "[R123Construction]" && cn != "Scaffold" && cn.IndexOf("Bubble", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                SpriteRenderer csr = ch.GetComponent<SpriteRenderer>();
+                if (csr != null && csr.enabled && csr.gameObject.activeInHierarchy) TryArtHit(csr, ground, ref artHit, ref hitOrder);
+            }
+            // 点在建筑占地上也算命中，避免透明边缘/屋顶处点不到
+            if (!artHit && !owns) continue;
+            if (hitOrder == int.MinValue) hitOrder = main != null ? main.sortingOrder : 0;
             if (owns)
             {
-                if (!bestOwns || sr.sortingOrder > bestOrder) { best = inst; bestOrder = sr.sortingOrder; bestOwns = true; }
-                if (inst.GetComponent<R54TreeVisual>() == null && (!bestSolidOwns || sr.sortingOrder > bestSolidOrder))
-                { bestSolid = inst; bestSolidOrder = sr.sortingOrder; bestSolidOwns = true; }
+                if (!bestOwns || hitOrder > bestOrder) { best = inst; bestOrder = hitOrder; bestOwns = true; }
+                if (inst.GetComponent<R54TreeVisual>() == null && (!bestSolidOwns || hitOrder > bestSolidOrder))
+                { bestSolid = inst; bestSolidOrder = hitOrder; bestSolidOwns = true; }
             }
             else
             {
-                if (!bestOwns && sr.sortingOrder > bestOrder) { best = inst; bestOrder = sr.sortingOrder; }
-                if (!bestSolidOwns && sr.sortingOrder > bestSolidOrder && inst.GetComponent<R54TreeVisual>() == null)
-                { bestSolid = inst; bestSolidOrder = sr.sortingOrder; }
+                if (!bestOwns && hitOrder > bestOrder) { best = inst; bestOrder = hitOrder; }
+                if (!bestSolidOwns && hitOrder > bestSolidOrder && inst.GetComponent<R54TreeVisual>() == null)
+                { bestSolid = inst; bestSolidOrder = hitOrder; }
             }
         }
         top = best;
@@ -1698,7 +1720,7 @@ public class BuildManager : MonoBehaviour
             DestroyPreview();
             ClearHighlights();
             HideHint();
-            ShowGridVisual();
+            if (!ExternalInputActive) ShowGridVisual();
             UpdateBuildPreview();
         }
     }
@@ -1736,11 +1758,12 @@ public class BuildManager : MonoBehaviour
     {
         isInBuildMode = true;
         isInMoveMode = false;
-        ShowGridVisual();
+        // R5 自带局部网格叠加，不再显示整张可建网格
+        if (!ExternalInputActive) ShowGridVisual();
 
         UpdateBuildPreview();
         // 触屏没有悬停位置时也要给出虚影，否则玩家仍然在盲点
-        if (!Input.mousePresent && previewObject == null)
+        if (!Input.mousePresent && previewObject == null && !ExternalInputActive)
         {
             CreatePreviewNearCamera();
         }
@@ -2230,7 +2253,12 @@ public class BuildManager : MonoBehaviour
         previewPosition = new Vector2Int(x, y);
 
         // 虚影不跑逻辑
-        if (previewObject.TryGetComponent<BuildingInstance>(out var instance)) instance.enabled = false;
+        if (previewObject.TryGetComponent<BuildingInstance>(out var instance))
+        {
+            instance.enabled = false;
+            // 与落地建筑同一块柔和落地底板，避免虚影悬空
+            R54SoftShadow.Attach(instance, selectedBuilding);
+        }
         if (previewObject.TryGetComponent<IsometricSorter>(out var sorter)) sorter.enabled = false;
 
         // 虚影自带的碰撞体会被射线打到，导致虚影自己骗自己的位置
@@ -2255,6 +2283,15 @@ public class BuildManager : MonoBehaviour
     private void SetPreviewVisible(bool visible)
     {
         if (previewRenderer != null) previewRenderer.enabled = visible;
+        if (previewObject != null)
+        {
+            Transform sh = previewObject.transform.Find("R54SoftShadow");
+            if (sh != null)
+            {
+                SpriteRenderer ssr = sh.GetComponent<SpriteRenderer>();
+                if (ssr != null && ssr.enabled != visible) ssr.enabled = visible;
+            }
+        }
     }
 
     private void DestroyPreview()
@@ -2270,13 +2307,19 @@ public class BuildManager : MonoBehaviour
         if (selectedBuilding == null) return;
 
         Vector2Int fp = PreviewFootprint;
-        if (Camera.main != null &&
-            TryGetTargetCell(Camera.main.transform.position, out int cameraX, out int cameraY) &&
-            grid.CanBuildArea(cameraX, cameraY, fp.x, fp.y) &&
-            !FountainZone.HitsInterior(cameraX, cameraY, fp.x, fp.y))
+        Vector3 groundCenter;
+        // 兜底也必须走中心吸附，不能按镜头 Transform 落格
+        if (Camera.main != null
+            && GroundPicker.TryScreenToGround(Camera.main, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), out groundCenter))
         {
-            CreatePreview(cameraX, cameraY);
-            return;
+            grid.GetXY(groundCenter, out int cameraX, out int cameraY);
+            CenterExternalCell(grid, groundCenter, fp, ref cameraX, ref cameraY);
+            if (InsideGrid(cameraX, cameraY, fp.x, fp.y) && grid.CanBuildArea(cameraX, cameraY, fp.x, fp.y)
+                && !FountainZone.HitsInterior(cameraX, cameraY, fp.x, fp.y))
+            {
+                CreatePreview(cameraX, cameraY);
+                return;
+            }
         }
 
         // 镜头中心也被占时，退而求其次找第一块空地
@@ -2722,6 +2765,31 @@ public class BuildManager : MonoBehaviour
         {
             for (int i = 0; i < Mathf.Abs(ny); i++) { cur.y += sy * h; outPath.Add(cur); }
             for (int i = 0; i < Mathf.Abs(nx); i++) { cur.x += sx * w; outPath.Add(cur); }
+        }
+    }
+
+    // 直线道路路径：只沿一条网格轴按占地步进，斜向输入取主轴（R12.3 #07）
+    public static void ComputeRoadPathStraight(Vector2Int start, Vector2Int end, int w, int h, List<Vector2Int> outPath)
+    {
+        if (outPath == null) return;
+        outPath.Clear();
+        outPath.Add(start);
+        w = Mathf.Max(1, w);
+        h = Mathf.Max(1, h);
+        int dx = end.x - start.x;
+        int dy = end.y - start.y;
+        if (dx == 0 && dy == 0) return;
+        if (Mathf.Abs(dx) >= Mathf.Abs(dy))
+        {
+            int n = Mathf.RoundToInt(dx / (float)w);
+            int s = n > 0 ? 1 : -1;
+            for (int i = 1; i <= Mathf.Abs(n); i++) outPath.Add(new Vector2Int(start.x + s * i * w, start.y));
+        }
+        else
+        {
+            int n = Mathf.RoundToInt(dy / (float)h);
+            int s = n > 0 ? 1 : -1;
+            for (int i = 1; i <= Mathf.Abs(n); i++) outPath.Add(new Vector2Int(start.x, start.y + s * i * h));
         }
     }
 
