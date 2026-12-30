@@ -89,7 +89,7 @@ namespace MobileUIR5
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
                 || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
-                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual";
+                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -170,6 +170,11 @@ namespace MobileUIR5
                 case "r123_seams": body = RunR123Seams(); break;
                 case "r123_menu_showcase": body = RunR123MenuShowcase(); break;
                 case "r123_full9_manual": body = RunR123Full9Manual(); break;
+                case "r1236_menu": body = RunR1236Menu(); break;
+                case "r1236_hud": body = RunR1236Hud(); break;
+                case "r1236_click": body = RunR1236Click(EconomyR3Mode.Enabled); break;
+                case "r1236_icons": body = RunR1236Icons(); break;
+                case "r1236_blink": body = RunR1236Blink(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
@@ -1290,8 +1295,8 @@ namespace MobileUIR5
 
             // 6) speed & pause
             Vector2 speedLocal = Vector2.zero, pauseLocal = Vector2.zero, settingsLocal = Vector2.zero;
-            TopButtonLocal(1, out speedLocal);
-            TopButtonLocal(0, out pauseLocal);
+            TopButtonLocal(0, out speedLocal);
+            TopButtonLocal(1, out pauseLocal);
             TopButtonLocal(2, out settingsLocal);
             ClickSafe("speed", speedLocal);
             yield return WaitReal(0.15f);
@@ -1560,9 +1565,11 @@ namespace MobileUIR5
                     int roadsBefore = CountRoads();
                     double fundsBeforeRoad = R5Data.Funds();
                     double tRoad = Time.unscaledTime;
-                    yield return R123PanToCell(re.x, re.y, rw, rh,
-                        () => ui.placement.RoadEndCell == re && ui.placement.RoadPathCount == rpath.Count, 6f);
-                    yield return null;
+                    Vector2 dragFrom = R123RoadStartPx(rs, rw, rh);
+                    Vector2 dragTo = R123FootprintCenterPx(re.x, re.y, rw, rh);
+                    yield return R123InjectRoadDrag(dragFrom, dragTo - dragFrom, 68);
+                    yield return WaitReal(0.2f);
+                    Check("road drag endpoint", ui.placement.RoadEndCell == re);
                     int pathCount = ui.placement.RoadPathCount;
                     double roadPrice = ui.placement.RoadPrice;
                     Debug.Log("[R5Touch] road path=" + pathCount + " price=" + roadPrice + " unit=" + selCost);

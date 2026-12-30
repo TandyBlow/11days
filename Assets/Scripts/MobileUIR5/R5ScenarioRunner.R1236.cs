@@ -1,0 +1,402 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using EconomyR3;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace MobileUIR5
+{
+    // R12.3.6 evidence scenarios: menu bubbles/mask, HUD hidden entries and swapped time controls.
+    public partial class R5ScenarioRunner
+    {
+        private static object R1236Field(object o, string name)
+        {
+            if (o == null) return null;
+            Type t = o.GetType();
+            while (t != null)
+            {
+                FieldInfo f = t.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                if (f != null) return f.GetValue(o);
+                t = t.BaseType;
+            }
+            return null;
+        }
+
+        private static float R1236Float(object o, string name, float def = -1f)
+        {
+            object v = R1236Field(o, name);
+            return v is float f ? f : def;
+        }
+
+        private static string R1236Label(object btn)
+        {
+            object lab = R1236Field(btn, "label");
+            if (lab == null) return "";
+            object txt = F9Prop(lab, "text");
+            return txt as string ?? "";
+        }
+
+        private static object R1236WbCall(object b, string m)
+        {
+            if (b == null) return null;
+            MethodInfo mi = b.GetType().GetMethod(m, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            return mi != null ? mi.Invoke(b, null) : null;
+        }
+
+        private static IList R1236BurstList()
+        {
+            object v = F9StaticField("WaterlineButton", "BurstSamples");
+            return v as IList;
+        }
+
+        private static void R1236BurstClear()
+        {
+            Type t = F9Type("WaterlineButton");
+            if (t == null) return;
+            MethodInfo m = t.GetMethod("ClearBurstSamples", BindingFlags.Static | BindingFlags.Public);
+            if (m != null) m.Invoke(null, null);
+        }
+
+        private static string R1236BurstDump()
+        {
+            Type t = F9Type("WaterlineButton");
+            if (t == null) return "";
+            MethodInfo m = t.GetMethod("DumpBurstSamples", BindingFlags.Static | BindingFlags.Public);
+            if (m == null) return "";
+            return m.Invoke(null, new object[] { "burst,trigger,slot,preset,count,delay,x,y,size,vx,vy,life,alpha" }) as string ?? "";
+        }
+
+        private static object R1236RowField(object row, string name)
+        {
+            FieldInfo f = row.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public);
+            return f != null ? f.GetValue(row) : null;
+        }
+
+        private IEnumerator RunR1236Menu()
+        {
+            f9Report.Clear(); f9Shots.Clear();
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9FindComp("WaterlineMenuController") != null, 40f);
+            object ctrl = F9FindComp("WaterlineMenuController");
+            Check("r1236 menu reaches MainMenu", ctrl != null && SceneManager.GetActiveScene().name == "MainMenu_Waterline", "scene=" + SceneManager.GetActiveScene().name);
+            if (ctrl == null) yield break;
+            yield return WaitReal(2.2f);
+            Type wbType = F9Type("WaterlineButton");
+            var btns = new List<object>();
+            if (wbType != null)
+            {
+                foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsByType(wbType, FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    btns.Add(o);
+            }
+            btns.Sort((a, b) => Convert.ToInt32(F9Prop(a, "SlotIndex")).CompareTo(Convert.ToInt32(F9Prop(b, "SlotIndex"))));
+            Check("r1236 menu buttons found", btns.Count >= 5, "count=" + btns.Count);
+            R1236BurstClear();
+            IList rows = R1236BurstList();
+            int cyclesDone = 0;
+            var counts = new HashSet<int>();
+            var presets = new HashSet<string>();
+            var sizesAll = new HashSet<int>();
+            var dirsAll = new HashSet<int>();
+            var summary = new List<string> { "slot,label,bursts,droplets,distinct_counts,distinct_presets,distinct_sizes,distinct_dirs,max_grow,last_preset" };
+            for (int bi = 0; bi < btns.Count; bi++)
+            {
+                object b = btns[bi];
+                int before = rows != null ? rows.Count : 0;
+                float maxGrow = 0f;
+                for (int c = 0; c < 12; c++)
+                {
+                    R1236WbCall(b, "SimulateEnter");
+                    yield return WaitReal(0.55f);
+                    maxGrow = Mathf.Max(maxGrow, R1236Float(b, "grow", 0f));
+                    R1236WbCall(b, "SimulateExit");
+                    yield return WaitReal(0.5f);
+                    R1236WbCall(b, "SimulateEnter");
+                    yield return WaitReal(0.22f);
+                    R1236WbCall(b, "SimulateExit");
+                    yield return WaitReal(0.12f);
+                    cyclesDone++;
+                }
+                var seenBurst = new HashSet<int>();
+                var bCounts = new HashSet<int>(); var bPresets = new HashSet<string>(); var bSizes = new HashSet<int>(); var bDirs = new HashSet<int>();
+                int after = rows != null ? rows.Count : 0;
+                for (int i = before; i < after; i++)
+                {
+                    object row = rows[i];
+                    seenBurst.Add(Convert.ToInt32(R1236RowField(row, "burst")));
+                    int ct = Convert.ToInt32(R1236RowField(row, "count"));
+                    string pr = Convert.ToString(R1236RowField(row, "preset"));
+                    counts.Add(ct); presets.Add(pr); bCounts.Add(ct); bPresets.Add(pr);
+                    float sz = Convert.ToSingle(R1236RowField(row, "size"));
+                    float vx = Convert.ToSingle(R1236RowField(row, "vx"));
+                    float vy = Convert.ToSingle(R1236RowField(row, "vy"));
+                    int szi = Mathf.RoundToInt(sz * 10f);
+                    sizesAll.Add(szi); bSizes.Add(szi);
+                    int ang = Mathf.RoundToInt(Mathf.Atan2(vy, vx) * 100f);
+                    dirsAll.Add(ang); bDirs.Add(ang);
+                }
+                int slot = Convert.ToInt32(F9Prop(b, "SlotIndex"));
+                string label = R1236Label(b);
+                string lastPreset = Convert.ToString(F9Prop(b, "LastBurstPreset") ?? "");
+                int droplets = after - before;
+                summary.Add(slot + "," + CsvField(label) + "," + seenBurst.Count + "," + droplets + "," + bCounts.Count + "," + bPresets.Count + "," + bSizes.Count + "," + bDirs.Count + "," + maxGrow.ToString("0.00", inv) + "," + lastPreset);
+                Check("r1236 menu bubbles slot " + slot + " " + label, seenBurst.Count >= 20 && droplets >= 40 && maxGrow > 0.8f,
+                    "bursts=" + seenBurst.Count + " droplets=" + droplets + " presets=" + bPresets.Count + " maxGrow=" + maxGrow.ToString("0.00", inv));
+                yield return WaitReal(0.12f);
+            }
+            string csvPath = Path.Combine(outDir, "button_burst_samples.csv");
+            try
+            {
+                File.WriteAllText(csvPath, R1236BurstDump(), new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(outDir, "button_burst_summary.csv"), string.Join("\n", summary) + "\n", new UTF8Encoding(false));
+            }
+            catch (Exception ex) { Check("r1236 menu burst csv written", false, ex.Message); }
+            Check("r1236 menu burst csv exists", File.Exists(csvPath), csvPath);
+            Check("r1236 menu burst variety counts", counts.Count >= 6, "distinctCounts=" + counts.Count);
+            Check("r1236 menu burst variety presets", presets.Count >= 3, "presets=" + presets.Count + " list=" + string.Join("/", new List<string>(presets).ToArray()));
+            Check("r1236 menu burst variety sizes", sizesAll.Count >= 20, "distinctSizes=" + sizesAll.Count);
+            Check("r1236 menu burst variety directions", dirsAll.Count >= 24, "distinctAngles=" + dirsAll.Count);
+            Check("r1236 menu all buttons cycles", cyclesDone == btns.Count * 12, "cycles=" + cyclesDone);
+            yield return ShotWin("menu_bubbles_after_cycles.png");
+
+            // surface-scratch mask: material _Grow must follow grow 0/25/50/75/100%
+            object pick = null;
+            for (int i = 0; i < btns.Count; i++) if (R1236Label(btns[i]).Contains("新游戏")) { pick = btns[i]; break; }
+            if (pick == null && btns.Count > 1) pick = btns[1];
+            Check("r1236 menu mask button picked", pick != null, pick != null ? R1236Label(pick) : "none");
+            if (pick != null)
+            {
+                for (int i = 0; i < btns.Count; i++) if (btns[i] != pick) R1236WbCall(btns[i], "SimulateExit");
+                Material mat = R1236Field(pick, "bubbleMaterial") as Material;
+                Check("r1236 menu mask material", mat != null && mat.HasProperty("_Grow"), mat != null ? mat.name : "null");
+                R1236WbCall(pick, "SimulateExit");
+                float wait0 = Time.unscaledTime + 1.2f;
+                while (Time.unscaledTime < wait0) yield return null;
+                var growRows = new List<string> { "label,target,actual_grow,mat_grow,shot" };
+                float[] targets = { 0f, 0.25f, 0.5f, 0.75f, 1f };
+                int[] captured = new int[targets.Length];
+                string[] shots = { "bubble_grow_00.png", "bubble_grow_25.png", "bubble_grow_50.png", "bubble_grow_75.png", "bubble_grow_100.png" };
+                float g0 = R1236Float(pick, "grow", -1f);
+                float m0 = mat != null ? mat.GetFloat("_Grow") : -1f;
+                yield return ShotWin(shots[0]);
+                growRows.Add(CsvField(R1236Label(pick)) + ",0," + g0.ToString("0.000", inv) + "," + m0.ToString("0.000", inv) + "," + shots[0]);
+                captured[0] = 1;
+                Check("r1236 mask grow 0 hidden", Mathf.Abs(m0) < 0.02f, "matGrow=" + m0.ToString("0.000", inv));
+                R1236WbCall(pick, "SimulateEnter");
+                float tEnd = Time.unscaledTime + 2.4f;
+                while (Time.unscaledTime < tEnd)
+                {
+                    float g = R1236Float(pick, "grow", 0f);
+                    for (int ti = 1; ti < targets.Length; ti++)
+                    {
+                        if (captured[ti] != 0 || g < targets[ti] - 0.05f) continue;
+                        float gNow = R1236Float(pick, "grow", 0f);
+                        float mNow = mat != null ? mat.GetFloat("_Grow") : -1f;
+                        yield return ShotWin(shots[ti]);
+                        growRows.Add(CsvField(R1236Label(pick)) + "," + targets[ti].ToString("0.00", inv) + "," + gNow.ToString("0.000", inv) + "," + mNow.ToString("0.000", inv) + "," + shots[ti]);
+                        captured[ti] = 1;
+                    }
+                    if (captured[1] + captured[2] + captured[3] + captured[4] == 4) break;
+                    yield return null;
+                }
+                try { File.WriteAllText(Path.Combine(outDir, "bubble_grow_mask.csv"), string.Join("\n", growRows) + "\n", new UTF8Encoding(false)); } catch { }
+                bool allCap = captured[1] + captured[2] + captured[3] + captured[4] == 4;
+                Check("r1236 mask grow growth captured", allCap, "cap=" + captured[1] + captured[2] + captured[3] + captured[4]);
+                yield return WaitReal(0.5f);
+                float gFull = R1236Float(pick, "grow", -1f);
+                float mFull = mat != null ? mat.GetFloat("_Grow") : -1f;
+                Check("r1236 mask grow 100 follows grow", gFull > 0.9f && Mathf.Abs(mFull - gFull) < 0.08f, "grow=" + gFull.ToString("0.000", inv) + " mat=" + mFull.ToString("0.000", inv));
+                R1236WbCall(pick, "SimulateExit");
+                yield return WaitReal(0.8f);
+                float mAfter = mat != null ? mat.GetFloat("_Grow") : -1f;
+                Check("r1236 mask grow 0 after exit", mAfter < 0.05f, "mat=" + mAfter.ToString("0.000", inv));
+                yield return ShotWin("bubble_grow_00_after_exit.png");
+            }
+            yield return WaitReal(0.4f);
+            Debug.Log("[R1236Menu] done buttons=" + btns.Count + " cycles=" + cyclesDone);
+        }
+
+        private IEnumerator RunR1236Hud()
+        {
+            yield return WaitActive();
+            yield return StageTown();
+            yield return WaitActive();
+            ui = R5MobileUI.Instance;
+            yield return PrepareDay(2);
+            ui = R5MobileUI.Instance;
+            if (ui.dayIntro.Visible) { ui.dayIntro.Skip(); yield return WaitReal(0.4f); }
+            ui.touch.InjectMode = true;
+            int[][] sizes = { new[] { Screen.width, Screen.height } };
+            CultureInfo inv = CultureInfo.InvariantCulture;
+            var rows = new List<string> { "resolution,plan_entry_visible,combo_visible,tutorial_banner_visible,speed_x,pause_x,pause_y,speed_left_of_pause,resources_center_off_px,bar0_w,bar1_w,date_visible,res_visible,buttons_visible" };
+            bool allHidden = true, allSwap = true, allCentered = true;
+            foreach (int[] sz in sizes)
+            {
+                yield return BeginRt(sz[0], sz[1]);
+                yield return WaitFrames(2);
+                yield return WaitReal(0.2f);
+                bool planVis = BoundsCenter("plan.entry", out _) || ui.planUi.TryGetButtonCenterSafe("entry", out _);
+                bool comboVis = BoundsCenter("topbar.combo", out _);
+                if (ui.comboBook != null && ui.comboBook.IsOpen) comboVis = true;
+                bool tutVis = ui.TutorialObjectiveVisible;
+                Component speedComp = R1236Field(ui.topBar, "speedBtn") as Component;
+                Component pauseComp = R1236Field(ui.topBar, "pauseBtn") as Component;
+                RectTransform speedRt = speedComp != null ? speedComp.transform as RectTransform : null;
+                RectTransform pauseRt = pauseComp != null ? pauseComp.transform as RectTransform : null;
+                Rect sr = default(Rect), pr = default(Rect);
+                bool sOk = ui.RectSafe(speedRt, out sr);
+                bool pOk = ui.RectSafe(pauseRt, out pr);
+                bool swap = sOk && pOk && sr.center.x < pr.center.x - 10f * ui.Meta.u && Mathf.Abs(sr.center.y - pr.center.y) < 2f;
+                Vector2 resC;
+                bool resVis = BoundsCenter("topbar.resources", out resC);
+                bool dateVis = BoundsCenter("topbar.date", out _);
+                bool btnVis = BoundsCenter("topbar.buttons", out _);
+                float offPx = resVis ? Mathf.Abs(resC.x - ui.Meta.W * 0.5f) : -1f;
+                float b0 = -1f, b1 = -1f;
+                List<KeyValuePair<string, Rect>> bounds = ui.CollectLayoutBounds();
+                for (int i = 0; i < bounds.Count; i++)
+                {
+                    if (bounds[i].Key == "topbar.bar0") b0 = bounds[i].Value.width;
+                    if (bounds[i].Key == "topbar.bar1") b1 = bounds[i].Value.width;
+                }
+                rows.Add(sz[0] + "x" + sz[1] + "," + (planVis ? 1 : 0) + "," + (comboVis ? 1 : 0) + "," + (tutVis ? 1 : 0) + ","
+                    + (sOk ? sr.center.x.ToString("0.0", inv) : "") + ","
+                    + (pOk ? pr.center.x.ToString("0.0", inv) : "") + ","
+                    + (pOk ? pr.center.y.ToString("0.0", inv) : "") + ","
+                    + (swap ? 1 : 0) + "," + offPx.ToString("0.0", inv) + ","
+                    + b0.ToString("0.0", inv) + "," + b1.ToString("0.0", inv) + ","
+                    + (dateVis ? 1 : 0) + "," + (resVis ? 1 : 0) + "," + (btnVis ? 1 : 0));
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " plan/combo/tutorial hidden", !planVis && !comboVis && !tutVis, "plan=" + planVis + " combo=" + comboVis + " tut=" + tutVis);
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " speed left pause right", swap, "s=" + (sOk ? sr.center.ToString() : "null") + " p=" + (pOk ? pr.center.ToString() : "null"));
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " resources centered", resVis && offPx < ui.Meta.W * 0.06f, "offPx=" + offPx.ToString("0.0") + " W=" + ui.Meta.W);
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " bars readable", b0 > 40f && b1 > 40f, "bar0=" + b0.ToString("0.0") + " bar1=" + b1.ToString("0.0"));
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " date/resources/buttons visible", dateVis && resVis && btnVis, "date=" + dateVis + " res=" + resVis + " btn=" + btnVis);
+                allHidden &= !planVis && !comboVis && !tutVis;
+                allSwap &= swap;
+                allCentered &= resVis && offPx < ui.Meta.W * 0.06f;
+                yield return Grab("hud_" + sz[0] + "x" + sz[1] + ".png");
+                yield return EndRt();
+                yield return WaitReal(0.15f);
+            }
+            try { File.WriteAllText(Path.Combine(outDir, "hud_resolution_matrix.csv"), string.Join("\n", rows) + "\n", new UTF8Encoding(false)); } catch { }
+            Check("r1236 hud all resolutions", allHidden && allSwap && allCentered, "hidden=" + allHidden + " swap=" + allSwap + " centered=" + allCentered);
+
+            // functionality: speed cycles on left button, pause toggles on right button
+            yield return BeginRt(Screen.width, Screen.height);
+            yield return WaitFrames(2);
+            RectTransform sRt = (R1236Field(ui.topBar, "speedBtn") as Component)?.transform as RectTransform;
+            RectTransform pRt = (R1236Field(ui.topBar, "pauseBtn") as Component)?.transform as RectTransform;
+            Rect sRect, pRect;
+            ui.RectSafe(sRt, out sRect); ui.RectSafe(pRt, out pRect);
+            int speed0 = ui.SpeedIndex;
+            bool c1 = ClickPx("r1236-speed", ui.SafeToScreen(sRect.center));
+            yield return WaitReal(0.25f);
+            int speed1 = ui.SpeedIndex;
+            Check("r1236 hud speed left cycles", c1 && speed1 != speed0, "from=" + speed0 + " to=" + speed1);
+            bool c2 = ClickPx("r1236-pause", ui.SafeToScreen(pRect.center));
+            yield return WaitReal(0.5f);
+            bool paused = ui.PausedNow;
+            Check("r1236 hud pause right pauses", c2 && paused, "clicked=" + c2 + " paused=" + paused);
+            if (paused) { ui.Resume(); yield return WaitReal(0.4f); }
+            bool resumed = !ui.PausedNow;
+            Check("r1236 hud resume", resumed, "pausedNow=" + ui.PausedNow);
+            yield return EndRt();
+            ui.touch.InjectMode = false;
+        }
+
+        private static string R1236Arg(string key)
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == key) return a[i + 1];
+            return null;
+        }
+
+        // 从主菜单新游戏进入序章，测量面部首次可见到首次眨眼；-r123blinklog 写逐次记录
+        private IEnumerator RunR1236Blink()
+        {
+            string mode = R1236Arg("-r1236blinkmode") ?? "idle";
+            f9Report.Clear(); f9Shots.Clear();
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9FindComp("WaterlineMenuController") != null, 40f);
+            object ctrl = F9FindComp("WaterlineMenuController");
+            Check("r1236 blink menu", ctrl != null);
+            if (ctrl == null) yield break;
+            yield return WaitReal(1.0f);
+            object b1 = F9CallRet(ctrl, "ButtonRef", 1);
+            Button nb = b1 != null ? F9Prop(b1, "Button") as Button : null;
+            bool clickedPx = nb != null && F9ClickButton(nb, "menu-newgame");
+            if (!clickedPx) F9Call(ctrl, "ClickButton", 1);
+            yield return WaitReal(0.7f);
+            if (SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9BoolProp(ctrl, "PanelOpen"))
+            {
+                F9Call(ctrl, "ConfirmNewGame");
+                yield return WaitReal(0.3f);
+            }
+            yield return F9Wait(() => SceneManager.GetActiveScene().name == "Prologue", 30f);
+            yield return F9Wait(() => F9PrologueDir() != null, 10f);
+            object dir = F9PrologueDir();
+            Check("r1236 blink reaches prologue", dir != null);
+            if (dir == null) yield break;
+            yield return F9Wait(() => F9Line(dir) == "call", 12f);
+            yield return WaitReal(0.4f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "call2", 6f);
+            yield return WaitReal(0.4f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "awake" && F9Fully(dir), 12f);
+            float t0 = Time.unscaledTime;
+            int clicks = 0;
+            float advAt = 0f;
+            float interval = mode == "rapid" ? 0.22f : (mode == "normal" ? 2.2f : 999f);
+            while (Time.unscaledTime - t0 < 14f)
+            {
+                if (F9IntProp(dir, "BlinkCount") > 0) break;
+                if (interval < 900f && Time.unscaledTime >= advAt)
+                {
+                    advAt = Time.unscaledTime + interval;
+                    F9Advance(dir);
+                    clicks++;
+                }
+                yield return null;
+            }
+            float firstBlink = F9Prop(dir, "FirstBlinkAt") is float fb ? fb : -1f;
+            int cnt = F9IntProp(dir, "BlinkCount");
+            if (mode == "idle")
+            {
+                float w = Time.unscaledTime;
+                while (Time.unscaledTime - w < 9f && F9IntProp(dir, "BlinkCount") < 2) yield return null;
+            }
+            float total = Time.unscaledTime - t0;
+            Check("r1236 blink mode=" + mode + " first=" + firstBlink.ToString("0.00") + "s count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks,
+                cnt > 0 && firstBlink >= 0f && firstBlink <= 5.5f,
+                "firstBlinkAt=" + firstBlink.ToString("0.00") + " count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks + " total=" + total.ToString("0.0") + " line=" + F9Line(dir) + " cg=" + F9Cg(dir));
+            float hold = 0f;
+            float.TryParse(R1236Arg("-r1236blinkhold") ?? "0", NumberStyles.Float, CultureInfo.InvariantCulture, out hold);
+            if (hold > 0.5f)
+            {
+                float h0 = Time.unscaledTime;
+                float nextClick = h0 + 3.0f;
+                int hClicks = 0;
+                while (Time.unscaledTime - h0 < hold)
+                {
+                    if (Time.unscaledTime >= nextClick)
+                    {
+                        nextClick = Time.unscaledTime + 3.0f;
+                        if (F9IsChoice(dir))
+                        {
+                            if (F9ChoiceVisible(dir)) { F9Choose(dir, 0); hClicks++; }
+                        }
+                        else { F9Advance(dir); hClicks++; }
+                    }
+                    yield return null;
+                }
+                Debug.Log("[R1236Blink] hold=" + hold.ToString("0.0") + " clicks=" + hClicks + " blinks=" + F9IntProp(dir, "BlinkCount") + " line=" + F9Line(dir));
+            }
+            Debug.Log("[R1236Blink] mode=" + mode + " firstBlinkAt=" + firstBlink.ToString("0.00") + " count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks);
+        }
+    }
+}

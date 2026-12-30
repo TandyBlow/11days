@@ -190,11 +190,12 @@ public class R11_3PlazaPlayTests
     }
 
     [UnityTest]
-    public IEnumerator RoadMode_TwoPhase_StartLock_PathStates_ReturnStart_ExitClearsOverlay()
+    public IEnumerator RoadMode_TwoPhase_StraightDrag_EndCancelExits_StartCancelExits()
     {
         yield return LoadR5();
         R5MobileUI ui = R5MobileUI.Instance;
         ER3Engine e = R5Data.Engine;
+        ui.touch.InjectMode = true;
         BuildingData road = EconomyR3Runtime.Instance.DataFor("road", false);
         Assert.IsNotNull(road);
         int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
@@ -205,7 +206,6 @@ public class R11_3PlazaPlayTests
         Assert.IsFalse(ui.placement.RoadHasStart, "起点阶段不应有锁定起点");
         Assert.AreEqual(R123PlacementConfig.RoadStartHint, ui.placement.RoadHintText);
         Assert.IsTrue(ui.placement.RoadBarVisible, "道路信息栏应显示");
-        Assert.IsTrue(ui.overlay.HasStatic, "起点阶段应显示接路提示");
         Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.CancelVisible, "起点阶段应显示 ✕/✓");
         Assert.IsFalse(ui.placement.RotateVisible, "道路模式不应显示旋转按钮");
 
@@ -226,32 +226,74 @@ public class R11_3PlazaPlayTests
         Assert.IsTrue(ui.placement.RoadPathConnected, "贴广场外缘应显示已接入");
         Assert.AreEqual("已接入喷泉路网", ui.placement.RoadTipText);
         Assert.IsTrue(ui.placement.ConfirmInteractable, "单格合法路径应可确认");
+        Assert.IsFalse(ui.placement.MapDragPansCamera, "锁定后不应再拖动镜头");
         int roadsAfterLock = 0;
         foreach (ER3Building b in e.buildings) if (b.is_road) roadsAfterLock++;
         Assert.AreEqual(roadsBeforeLock, roadsAfterLock, "锁定起点不应落路");
         Assert.LessOrEqual(R5Data.Funds(), fundsBeforeLock + 1e-6, "锁定起点不应扣费");
 
-        Vector2Int plaza = FountainZone.InteriorCells[0];
-        yield return PanFootprintToCenter(ui, plaza.x, plaza.y, rw, rh);
-        Assert.AreEqual(plaza, ui.placement.RoadEndCell, "终点应跟随视口中心格");
-        Assert.IsFalse(ui.placement.ConfirmInteractable, "压入广场的路径不可确认");
-        Assert.AreEqual(FountainZone.DenyReason, ui.placement.ReasonText);
-        Assert.AreEqual(FountainZone.DenyReason, ui.placement.RoadReasonText);
+        Rect startRect;
+        Assert.IsTrue(ui.placement.TryGetRoadStartSafeRect(out startRect), "缺少锁定起点热区");
+        Vector2 startPx = ui.SafeToScreen(startRect.center);
+        Vector2Int bad = FindIllegalRoadEnd(e, conn, rw, rh);
+        Assert.GreaterOrEqual(bad.x, 0, "找不到邻近非法终点");
+        Vector3 badSp = Camera.main.WorldToScreenPoint(FootprintCenterWorld(ui, bad.x, bad.y, rw, rh));
+        yield return RoadDragPx(ui, startPx, new Vector2(badSp.x, badSp.y));
+        yield return WaitReal(0.2f);
+        Assert.AreEqual(bad, ui.placement.RoadEndCell, "终点应跟随拖拽位置");
+        Assert.IsFalse(ui.placement.ConfirmInteractable, "非法终点不可确认");
+        Assert.IsFalse(string.IsNullOrEmpty(ui.placement.RoadReasonText), "应显示非法原因");
+        if (FountainZone.HitsInterior(bad.x, bad.y, rw, rh))
+            Assert.AreEqual(FountainZone.DenyReason, ui.placement.RoadReasonText);
+        double fundsBad = R5Data.Funds();
+        int roadsBad = 0;
+        foreach (ER3Building b in e.buildings) if (b.is_road) roadsBad++;
+        ClickAction(ui, "confirm");
+        yield return WaitReal(0.3f);
+        int roadsBad2 = 0;
+        foreach (ER3Building b in e.buildings) if (b.is_road) roadsBad2++;
+        Assert.AreEqual(roadsBad, roadsBad2, "非法终点确认不应落路");
+        Assert.LessOrEqual(R5Data.Funds(), fundsBad + 1e-6, "非法终点确认不应扣费");
+        Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "非法确认不应退出终点阶段");
 
-        // 终点 ✕ 回起点阶段并保留原起点格
+        // 终点 ✕：取消整条道路并退出
         Assert.IsTrue(ClickAction(ui, "cancel"), "终点取消按钮未响应");
-        yield return WaitReal(0.4f);
-        Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase, "终点 ✕ 应返回起点阶段");
-        Assert.IsFalse(ui.placement.RoadHasStart);
-        Assert.AreEqual(conn, ui.placement.RoadStartCell, "返回起点阶段应保留原起点格");
-        Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.CancelVisible, "应重新显示起点 ✕/✓");
-
-        // 起点 ✕ 退出并清理
-        Assert.IsTrue(ClickAction(ui, "cancel"), "起点取消按钮未响应");
-        yield return WaitReal(0.5f);
-        Assert.AreEqual(R5PlacementUi.Mode.None, ui.placement.CurrentMode);
+        yield return WaitReal(0.45f);
+        Assert.AreEqual(R5PlacementUi.Mode.None, ui.placement.CurrentMode, "终点 ✕ 应退出道路模式");
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState, "终点 ✕ 应退出建造");
         Assert.IsFalse(ui.placement.RoadBarVisible);
         Assert.IsFalse(ui.overlay.HasStatic, "退出道路模式后应清空辅助叠加");
-        Assert.IsTrue(ui.placement.RoadPhase == R123RoadPhase.Start, "退出后阶段应重置为起点");
+        Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase, "退出后阶段应重置为起点");
+        int roadsEnd = 0;
+        foreach (ER3Building b in e.buildings) if (b.is_road) roadsEnd++;
+        Assert.AreEqual(roadsBeforeLock, roadsEnd, "终点 ✕ 不应落路");
+        Assert.LessOrEqual(R5Data.Funds(), fundsBeforeLock + 1e-6, "终点 ✕ 不应扣费");
+        if (ui.catalog.IsOpen) ui.catalog.Close();
+        yield return WaitReal(0.2f);
+        ui.touch.InjectMode = false;
+    }
+
+    private static Vector2Int FindIllegalRoadEnd(ER3Engine e, Vector2Int start, int rw, int rh)
+    {
+        int[][] steps = { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 } };
+        for (int n = 1; n <= 3; n++)
+            for (int i = 0; i < steps.Length; i++)
+            {
+                int bx = start.x + steps[i][0] * rw * n, by = start.y + steps[i][1] * rh * n;
+                if (bx < 0 || by < 0 || bx + rw > e.w || by + rh > e.h) continue;
+                if (e.CanPlace("road", bx, by)) continue;
+                return new Vector2Int(bx, by);
+            }
+        return new Vector2Int(-1, -1);
+    }
+
+    private static IEnumerator RoadDragPx(R5MobileUI ui, Vector2 from, Vector2 to)
+    {
+        ui.touch.InjectDown(1, from);
+        yield return null;
+        for (int i = 1; i <= 6; i++) { ui.touch.InjectMove(1, Vector2.Lerp(from, to, i / 6f)); yield return null; }
+        ui.touch.InjectUp(1, to);
+        yield return null;
+        yield return null;
     }
 }

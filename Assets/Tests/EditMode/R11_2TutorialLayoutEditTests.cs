@@ -128,8 +128,11 @@ public class R11_2TutorialLayoutEditTests
         StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectivePick);
         StringAssert.Contains("亮起来", PrologueTutorialCopy.Step2ObjectivePick);
         StringAssert.Contains("拖动地图", PrologueTutorialCopy.Step2ObjectivePick);
-        StringAssert.Contains("确认按钮", PrologueTutorialCopy.Step2ObjectiveConfirm);
-        StringAssert.Contains("喷泉广场", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        StringAssert.Contains("起点", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        StringAssert.Contains("直线", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        StringAssert.Contains("拖到终点", PrologueTutorialCopy.Step2ObjectiveConfirm);
+        Assert.IsFalse(PrologueTutorialCopy.Step2ObjectiveConfirm.Contains("确认按钮"));
+        Assert.IsFalse(PrologueTutorialCopy.Step2ObjectiveConfirm.Contains("喷泉广场"));
         StringAssert.Contains("没有连到喷泉广场", PrologueTutorialCopy.Step2Isolated);
         StringAssert.Contains("喷泉路网", PrologueTutorialCopy.Step3Objective);
         StringAssert.Contains("海滨渔屋", PrologueTutorialCopy.Step4NeedHouse);
@@ -160,18 +163,46 @@ public class R11_2TutorialLayoutEditTests
             Assert.IsFalse(s.Contains("放下路"), "残留旧操作描述: " + s);
             Assert.IsFalse(s.Contains("右键") || s.Contains("滚轮"), "电脑专属操作不应出现在教程: " + s);
         }
+
+        string[] manual =
+        {
+            PrologueTutorialCopy.Step4HouseConstruct, PrologueTutorialCopy.Step4HouseBusy,
+            PrologueTutorialCopy.Step4ShopConstruct, PrologueTutorialCopy.Step4ShopBusy,
+            PrologueTutorialCopy.Step4ShopRestock, PrologueTutorialCopy.Step4HouseCollect,
+            PrologueTutorialCopy.Step4ShopCollect, PrologueTutorialCopy.Step4ShopOpen,
+            PrologueTutorialCopy.Step4ShopZero,
+        };
+        foreach (string s in manual)
+        {
+            Assert.IsFalse(string.IsNullOrEmpty(s));
+            Assert.IsFalse(s.Contains("图标"), "手动教程应点建筑本体: " + s);
+            Assert.IsFalse(s.Contains("小锤"), "手动教程不应提小锤: " + s);
+        }
+        StringAssert.Contains("渔屋", PrologueTutorialCopy.Step4HouseConstruct);
+        StringAssert.Contains("{0}/{1}", PrologueTutorialCopy.Step4HouseConstruct);
+        StringAssert.Contains("渔屋", PrologueTutorialCopy.Step4HouseBusy);
+        StringAssert.Contains("路边摊", PrologueTutorialCopy.Step4ShopConstruct);
+        StringAssert.Contains("{0}/{1}", PrologueTutorialCopy.Step4ShopConstruct);
+        StringAssert.Contains("路边摊", PrologueTutorialCopy.Step4ShopBusy);
+        StringAssert.Contains("点一下", PrologueTutorialCopy.Step4ShopRestock);
+        StringAssert.Contains("点一下", PrologueTutorialCopy.Step4HouseCollect);
+        StringAssert.Contains("点一下", PrologueTutorialCopy.Step4ShopCollect);
+        StringAssert.Contains("点一下", PrologueTutorialCopy.Step4ShopOpen);
+        StringAssert.Contains("点一下", PrologueTutorialCopy.Step4ShopZero);
     }
 
     [Test]
-    public void HelpRoadPage_MatchesCenterPanTwoPhaseFlow()
+    public void HelpRoadPage_MatchesStraightDragFlow()
     {
         string road = GameHelpContent.Pages[2].text;
-        StringAssert.Contains("拖动地图", road);
-        StringAssert.Contains("确认", road);
-        StringAssert.Contains("返回起点", road);
+        StringAssert.Contains("起点", road);
+        StringAssert.Contains("按住起点", road);
+        StringAssert.Contains("直线", road);
+        StringAssert.Contains("取消整段", road);
         StringAssert.Contains("喷泉", road);
-        Assert.IsFalse(road.Contains("按住拖动"), "旧的拖拽铺路说明应移除");
+        Assert.IsFalse(road.Contains("返回起点"), "旧的中心拖动两段式说明应移除");
         Assert.IsFalse(road.Contains("连续铺路"), "连续铺路说明应移除");
+        Assert.IsFalse(road.Contains("按住拖动"), "旧的拖拽铺路说明应移除");
         StringAssert.Contains("右下角", GameHelpContent.Pages[1].text);
         StringAssert.Contains("拖动地图", GameHelpContent.Pages[1].text);
     }

@@ -54,8 +54,8 @@ public class R1213UiAssetsEditTests
         {
             Sprite sp = R5TownArt.StatusIcon(id);
             Assert.IsNotNull(sp, "missing status icon " + id);
-            // R12.3：断路改用 512 水彩气泡 warning 图标，其余沿用 128 旧图标
-            int expect = id == "road_off" ? 512 : 128;
+            // R12.3.6：恢复旧版断路/补货/收钱/施工图标，九类统一为 128 旧图
+            int expect = 128;
             Assert.AreEqual(expect, sp.texture.width, id);
             Assert.AreEqual(expect, sp.texture.height, id);
         }

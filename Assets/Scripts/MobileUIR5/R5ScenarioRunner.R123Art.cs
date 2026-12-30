@@ -112,6 +112,7 @@ namespace MobileUIR5
                 "placed=" + freshPlaced + " open=" + freshOpen + " day=" + dayAtEnd + " sold=" + freshSold.ToString("0.###") + " waste=" + freshWaste.ToString("0.###"));
 
             var rows = new List<Dictionary<string, object>>();
+            var stageTally = new Dictionary<int, int>();
             int okStages = 0, okRestore = 0, okOrder = 0, okVariant = 0, combosDone = 0;
             float spanBase = 0f;
             Vector3 worldMin = new Vector3(1e9f, 1e9f, 0f), worldMax = new Vector3(-1e9f, -1e9f, 0f);
@@ -166,7 +167,9 @@ namespace MobileUIR5
                 Sprite originalSprite = main != null ? main.sprite : null;
                 string originalName = originalSprite != null ? originalSprite.name : "";
                 int stagesCount = b.build_stages;
-                bool stagesOk = stagesCount == 3;
+                int expectedStages = live.ManualRules.StagesFor(c.bid, b.w * b.h);
+                bool stagesOk = stagesCount == expectedStages && stagesCount >= 2 && stagesCount <= 5;
+                if (stageTally.ContainsKey(stagesCount)) stageTally[stagesCount]++; else stageTally[stagesCount] = 1;
                 bool orderOk = true;
                 bool restoreOk = false;
                 bool variantOk = store != null ? (store.Orientation == c.orientation && store.Variant == c.variant) : true;
@@ -194,24 +197,24 @@ namespace MobileUIR5
                 string filePrefix = c.bid + "__" + c.vkey;
                 yield return null;
 
-                for (int s = 0; s <= 3; s++)
+                for (int s = 0; s <= stagesCount; s++)
                 {
                     if (s > 0)
                     {
                         b.stage_until = 0;
                         var adv = live.AdvanceStage(b.uid);
                         bool advOk = adv != null && J.Bool(adv, "ok");
-                        if (s < 3 && !advOk) orderOk = false;
-                        if (s == 3 && !advOk) orderOk = false;
+                        if (!advOk) orderOk = false;
                         live.EnsureComputed();
                         r3.SyncAllVisuals();
                         yield return null;
                     }
-                    string wantStage = s < 3 ? J.Str(c.stages[s], "sprite", "") : "";
+                    int imgIdx = Mathf.Min(s, c.stages.Count - 1);
+                    string wantStage = s < stagesCount ? J.Str(c.stages[imgIdx], "sprite", "") : "";
                     Transform child = inst.transform.Find("[R123Construction]");
                     SpriteRenderer childSr = child != null ? child.GetComponent<SpriteRenderer>() : null;
                     bool childActive = child != null && child.gameObject.activeInHierarchy && childSr != null && childSr.enabled;
-                    if (s < 3)
+                    if (s < stagesCount)
                     {
                         Sprite want = wantStage.Length > 0 ? Resources.Load<Sprite>(wantStage) : null;
                         bool match = childActive && childSr.sprite == want && b.build_stage == s && b.state == 0;
@@ -223,7 +226,7 @@ namespace MobileUIR5
                             float sc = child.localScale.x;
                             if (prevScale > 0f) maxScaleJump = Mathf.Max(maxScaleJump, Mathf.Abs(sc / prevScale - 1f));
                             prevScale = sc;
-                            var an = J.Arr(c.stages[s], "anchor");
+                            var an = J.Arr(c.stages[imgIdx], "anchor");
                             float axv = an != null && an.Count >= 2 ? (float)J.Num(an[0], 0.5) : 0.5f;
                             float ayv = an != null && an.Count >= 2 ? (float)J.Num(an[1], 0.04) : 0.04f;
                             Rect rect = childSr.sprite != null ? childSr.sprite.rect : new Rect();
@@ -241,13 +244,13 @@ namespace MobileUIR5
                             && main != null && main.enabled && main.sprite == originalSprite && main.sprite != null;
                         if (main != null && main.flipX) restoreOk = false;
                     }
-                    if (s < 3 && main != null && main.enabled) orderOk = false;
-                    string label = s < 3 ? ("stage" + (s + 1)) : "complete";
+                    if (s < stagesCount && main != null && main.enabled) orderOk = false;
+                    string label = s < stagesCount ? ("stage" + (s + 1)) : "complete";
                     string shot = filePrefix + "__" + label + ".png";
                     yield return R61CaptureRaw("const_art/" + shot, shotW, shotH);
                     shots.Add(shot);
 
-                    if (s == 3)
+                    if (s == stagesCount)
                     {
                         Renderer r = inst.GetComponentInChildren<Renderer>();
                         if (r != null)
@@ -269,6 +272,7 @@ namespace MobileUIR5
                 if (restoreOk) okRestore++;
                 if (variantOk) okVariant++;
                 row["build_stages"] = stagesCount;
+                row["expected_stages"] = expectedStages;
                 row["observed_stage_sprites"] = observedStages;
                 row["stages_ok"] = stagesOk;
                 row["order_ok"] = orderOk;
@@ -304,6 +308,7 @@ namespace MobileUIR5
                 ["order_ok"] = okOrder,
                 ["restore_ok"] = okRestore,
                 ["variant_ok"] = okVariant,
+                ["stage_tally"] = stageTally,
                 ["day_boundary_fresh_day"] = dayAtEnd,
                 ["resolution_grocery"] = "1280x720",
                 ["resolution_others"] = "960x540",

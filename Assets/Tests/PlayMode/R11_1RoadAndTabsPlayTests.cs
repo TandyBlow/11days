@@ -227,33 +227,38 @@ public class R11_1RoadAndTabsPlayTests
     }
 
     [UnityTest]
-    public IEnumerator Road_TwoPhase_LPath_ReturnStart_Confirm_Charge_Exit()
+    public IEnumerator Road_StraightDrag_StartLock_Confirm_Charge_Exit()
     {
         yield return LoadR5();
         R5MobileUI ui = R5MobileUI.Instance;
         BuildingData road = OpenRoadCatalog(ui);
         double unit = R5Data.UnitCost(road);
         int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
-        Vector2Int start = new Vector2Int(-1, -1), end = new Vector2Int(-1, -1);
+        Vector2Int start = new Vector2Int(-1, -1), end = new Vector2Int(-1, -1), badEnd = new Vector2Int(-1, -1);
         var expected = new List<Vector2Int>();
         var tmp = new List<Vector2Int>();
+        int[][] dirs = { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 } };
         for (int y = 20; y <= ui.Grid.height - 12 && start.x < 0; y++)
-        {
-            for (int x = 8; x <= ui.Grid.width - 16; x++)
+            for (int x = 8; x <= ui.Grid.width - 16 && start.x < 0; x++)
             {
-                Vector2Int s = new Vector2Int(x, y), e = new Vector2Int(x + 2 * rw, y + 2 * rh);
-                if (!RoadCellLegal(ui, road, s.x, s.y) || !RoadCellLegal(ui, road, e.x, e.y)) continue;
-                BuildManager.ComputeRoadPath(s, e, rw, rh, tmp);
-                bool ok = tmp.Count >= 3;
-                for (int i = 0; ok && i < tmp.Count; i++)
-                    if (!RoadCellLegal(ui, road, tmp[i].x, tmp[i].y)) ok = false;
-                if (!ok || R5Data.Funds() + 1e-6 < tmp.Count * unit) continue;
-                start = s; end = e; expected = new List<Vector2Int>(tmp);
-                break;
+                if (!RoadCellLegal(ui, road, x, y)) continue;
+                for (int di = 0; di < dirs.Length && start.x < 0; di++)
+                {
+                    int dx = dirs[di][0], dy = dirs[di][1];
+                    Vector2Int s = new Vector2Int(x, y), e = new Vector2Int(x + dx * 2 * rw, y + dy * 2 * rh);
+                    if (!RoadCellLegal(ui, road, e.x, e.y)) continue;
+                    BuildManager.ComputeRoadPathStraight(s, e, rw, rh, tmp);
+                    bool ok = tmp.Count == 3;
+                    for (int i = 0; ok && i < tmp.Count; i++) ok = RoadCellLegal(ui, road, tmp[i].x, tmp[i].y);
+                    if (!ok || R5Data.Funds() + 1e-6 < tmp.Count * unit) continue;
+                    Vector2Int b = new Vector2Int(e.x + dx * rw, e.y + dy * rh);
+                    if (b.x < 0 || b.y < 0 || b.x + rw > ui.Grid.width || b.y + rh > ui.Grid.height) continue;
+                    if (RoadCellLegal(ui, road, b.x, b.y)) continue;
+                    start = s; end = e; badEnd = b; expected = new List<Vector2Int>(tmp);
+                }
             }
-        }
-        Assert.GreaterOrEqual(start.x, 0, "找不到合法 L 形道路起终点");
-        Assert.GreaterOrEqual(expected.Count, 3);
+        Assert.GreaterOrEqual(start.x, 0, "找不到合法直线道路起终点");
+        Assert.AreEqual(3, expected.Count);
 
         ui.BeginPlacement(road, null);
         yield return WaitReal(0.4f);
@@ -282,53 +287,73 @@ public class R11_1RoadAndTabsPlayTests
         Assert.AreEqual(start, ui.placement.RoadStartCell, "锁定起点不应改变");
         Assert.AreEqual(roads0, CountRoadBuildings(ui), "锁定起点不应落路");
         Assert.LessOrEqual(R5Data.Funds(), funds0 + 1e-6, "锁定起点不应扣费");
+        Assert.IsFalse(ui.placement.MapDragPansCamera, "锁定后不能拖动地图");
+        Assert.AreEqual(1, ui.placement.RoadPathCount, "锁定后先回单格预览");
 
-        yield return PanRoadFootprint(ui, end.x, end.y, rw, rh);
-        Assert.AreEqual(end, ui.placement.RoadEndCell, "终点应吸附中心格");
-        Assert.AreEqual(expected.Count, ui.placement.RoadPathCount, "L 形路径格数不符");
+        // 锁定后空白拖动：镜头不动、终点不变
+        Vector2 camLock = ui.CameraCtrl.ExternalPosition;
+        Vector2 blank = FootprintCenterPx(ui, start.x, Mathf.Min(ui.Grid.height - 1, start.y + 5 * rh), 1, 1);
+        yield return RoadDragPx(ui, blank, blank + new Vector2(-130f, 70f));
+        yield return WaitReal(0.15f);
+        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f, "锁定后空白拖动不应移动镜头");
+        Assert.AreEqual(start, ui.placement.RoadEndCell, "锁定后空白拖动不应改终点");
+        Assert.AreEqual(1, ui.placement.RoadPathCount);
+
+        // 按住起点拖到终点
+        Rect sr;
+        Assert.IsTrue(ui.placement.TryGetRoadStartSafeRect(out sr), "缺少锁定起点热区");
+        Vector2 startPx = ui.SafeToScreen(sr.center);
+        Vector2 endPx = FootprintCenterPx(ui, end.x, end.y, rw, rh);
+        yield return RoadDragPx(ui, startPx, endPx);
+        yield return WaitReal(0.2f);
+        Assert.AreEqual(end, ui.placement.RoadEndCell, "终点应吸附拖拽落点格");
+        Assert.AreEqual(expected.Count, ui.placement.RoadPathCount, "直线路径格数不符");
         Assert.AreEqual(unit * expected.Count, ui.placement.RoadPrice, 1e-6, "路径总价不符");
         for (int i = 0; i < expected.Count; i++)
             Assert.AreEqual(expected[i], ui.placement.RoadPathCells[i], "路径第 " + i + " 格不符");
         Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable, "合法终点应可确认");
+        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f, "拖拽铺路不应移动镜头");
 
-        // 终点 ✕ 回起点阶段，保留原起点
+        // 终点 ✕ 取消整段并退出
         Assert.IsTrue(ClickAction(ui, "cancel"), "终点取消未响应");
-        yield return WaitReal(0.4f);
-        Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase, "终点 ✕ 应回到起点阶段");
-        Assert.IsFalse(ui.placement.RoadHasStart);
-        Assert.AreEqual(start, ui.placement.RoadStartCell, "返回起点阶段应保留原起点格");
-        Assert.AreEqual(roads0, CountRoadBuildings(ui), "返回不应落路");
-        Assert.LessOrEqual(R5Data.Funds(), funds0 + 1e-6, "返回不应扣费");
-        Assert.IsTrue(ui.placement.ConfirmInteractable, "返回后起点可确认");
+        yield return WaitReal(0.45f);
+        Assert.AreEqual(R5PlacementUi.Mode.None, ui.placement.CurrentMode, "终点 ✕ 应退出道路模式");
+        Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState, "终点 ✕ 应退出建造");
+        Assert.AreEqual(roads0, CountRoadBuildings(ui), "终点 ✕ 不应落路");
+        Assert.LessOrEqual(R5Data.Funds(), funds0 + 1e-6, "终点 ✕ 不应扣费");
+        Assert.IsFalse(ui.placement.RoadBarVisible);
+        if (ui.catalog.IsOpen) { ui.catalog.Close(); yield return WaitReal(0.25f); }
 
-        // 重新锁定并到终点，非法格禁用
-        Assert.IsTrue(ClickAction(ui, "confirm"));
+        // 再进：锁起点 → 非法终点禁用 → 合法终点一次铺完
+        ui.BeginPlacement(road, null);
+        yield return WaitReal(0.4f);
+        yield return PanRoadFootprint(ui, start.x, start.y, rw, rh);
+        Assert.AreEqual(start, ui.placement.RoadStartCell);
+        Assert.IsTrue(ClickAction(ui, "confirm"), "起点确认未响应");
         yield return WaitReal(0.3f);
         Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase);
-        Vector2Int plaza = FountainZone.InteriorCells[0];
-        yield return PanRoadFootprint(ui, plaza.x, plaza.y, rw, rh);
-        Assert.AreEqual(plaza, ui.placement.RoadEndCell);
-        Assert.IsFalse(ui.placement.ConfirmInteractable, "压入广场的路径不可确认");
+        Assert.IsTrue(ui.placement.TryGetRoadStartSafeRect(out sr));
+        startPx = ui.SafeToScreen(sr.center);
+        Vector2 badPx = FootprintCenterPx(ui, badEnd.x, badEnd.y, rw, rh);
+        yield return RoadDragPx(ui, startPx, badPx);
+        yield return WaitReal(0.2f);
+        Assert.AreEqual(badEnd, ui.placement.RoadEndCell, "非法终点应跟随拖拽落点");
+        Assert.IsFalse(ui.placement.ConfirmInteractable, "非法终点不可确认");
         Assert.IsFalse(string.IsNullOrEmpty(ui.placement.RoadReasonText), "应显示非法原因");
-        double fundsBad = R5Data.Funds();
-        int roadsBad = CountRoadBuildings(ui);
         ClickAction(ui, "confirm");
         yield return WaitReal(0.3f);
-        Assert.AreEqual(roadsBad, CountRoadBuildings(ui), "非法确认不应落路");
-        Assert.LessOrEqual(R5Data.Funds(), fundsBad + 1e-6, "非法确认不应扣费");
+        Assert.AreEqual(roads0, CountRoadBuildings(ui), "非法确认不应落路");
+        Assert.LessOrEqual(R5Data.Funds(), funds0 + 1e-6, "非法确认不应扣费");
         Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "非法确认不应退出终点阶段");
 
-        // 回到合法终点，确认一次铺完整条路并退出
-        yield return PanRoadFootprint(ui, end.x, end.y, rw, rh);
+        yield return RoadDragPx(ui, startPx, endPx);
+        yield return WaitReal(0.2f);
         Assert.AreEqual(expected.Count, ui.placement.RoadPathCount);
         Assert.IsTrue(ui.placement.ConfirmInteractable);
-        int roadsBefore = CountRoadBuildings(ui);
-        double fundsBefore = R5Data.Funds();
-        float tBuild = Time.unscaledTime;
         Assert.IsTrue(ClickAction(ui, "confirm"), "终点确认未响应");
         yield return WaitReal(0.6f);
-        Assert.AreEqual(roadsBefore + expected.Count, CountRoadBuildings(ui), "应一次铺完整条路");
-        double spent = fundsBefore - R5Data.Funds();
+        Assert.AreEqual(roads0 + expected.Count, CountRoadBuildings(ui), "应一次铺完整条路");
+        double spent = funds0 - R5Data.Funds();
         Assert.LessOrEqual(Mathf.Abs((float)(spent - expected.Count * unit)), (float)(System.Math.Max(0.05, 0.05 + 0.02 * expected.Count)) + 0.12f, "整段只应扣费一次");
         Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState, "确认后应退出建造");
         Assert.AreEqual(R5PlacementUi.Mode.None, ui.placement.CurrentMode, "确认后应退出道路模式");
@@ -352,6 +377,25 @@ public class R11_1RoadAndTabsPlayTests
         Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
         Assert.IsTrue(ui.catalog.IsOpen, "非教学起点 ✕ 应回到菜单");
         ui.touch.InjectMode = false;
+    }
+
+    private static Vector2 FootprintCenterPx(R5MobileUI ui, int x, int y, int w, int h)
+    {
+        GridSystem grid = ui.Grid;
+        Vector3 p0 = grid.GetWorldPosition(x, y);
+        Vector3 ex = grid.GetWorldPosition(x + 1, y) - p0;
+        Vector3 ey = grid.GetWorldPosition(x, y + 1) - p0;
+        return Camera.main.WorldToScreenPoint(p0 + ex * (w * 0.5f) + ey * (h * 0.5f));
+    }
+
+    private static IEnumerator RoadDragPx(R5MobileUI ui, Vector2 from, Vector2 to)
+    {
+        ui.touch.InjectDown(1, from);
+        yield return null;
+        for (int i = 1; i <= 6; i++) { ui.touch.InjectMove(1, Vector2.Lerp(from, to, i / 6f)); yield return null; }
+        ui.touch.InjectUp(1, to);
+        yield return null;
+        yield return null;
     }
 
     [UnityTest]

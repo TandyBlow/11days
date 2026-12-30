@@ -26,7 +26,9 @@ namespace MobileUIR5
 
         private readonly List<R123SeamItem> r123SeamItems = new List<R123SeamItem>();
         private readonly List<string> r123SeamShots = new List<string>();
+        private readonly List<string> r123SeamBeforeShots = new List<string>();
         private readonly Dictionary<string, float> r123SeamOrthos = new Dictionary<string, float>();
+        private bool r123SeamsBeforePass;
         private int r123SeamsPlaceFail;
 
         private static int R123SeamsParseMask(Sprite sp)
@@ -234,10 +236,37 @@ namespace MobileUIR5
             cam.orthographic = true;
             cam.transform.position = new Vector3(cx, cy, -10f);
             cam.orthographicSize = ortho;
-            r123SeamOrthos[file] = ortho;
+            string outFile = r123SeamsBeforePass ? file.Replace(".png", "_before.png") : file;
+            r123SeamOrthos[outFile] = ortho;
             yield return null;
-            yield return R61CaptureRaw("seams/" + file, pw, ph);
-            r123SeamShots.Add(file);
+            yield return R61CaptureRaw("seams/" + outFile, pw, ph);
+            if (r123SeamsBeforePass) r123SeamBeforeShots.Add(outFile);
+            else r123SeamShots.Add(outFile);
+        }
+
+        private IEnumerator R123SeamsCaptureShots()
+        {
+            yield return R123SeamsShot("road_horizontal.png", 5, 69, 13, 73, 1.20f);
+            yield return R123SeamsShot("road_vertical.png", 5, 59, 9, 67, 1.20f);
+            yield return R123SeamsShot("road_diagonal.png", 5, 41, 18, 46, 1.15f);
+            yield return R123SeamsShot("road_corner.png", 19, 69, 24, 74, 1.25f);
+            yield return R123SeamsShot("road_t.png", 27, 69, 34, 74, 1.25f);
+            yield return R123SeamsShot("road_cross.png", 41, 67, 48, 74, 1.25f);
+            yield return R123SeamsShot("road_plaza.png", 18, 43, 44, 69, 1.06f);
+            yield return R123SeamsShot("road_plaza_rim.png", 18, 49, 24, 54, 1.25f);
+            yield return R123SeamsShot("road_building.png", 14, 51, 21, 58, 1.15f);
+            yield return R123SeamsShot("buildings_adjacent.png", 51, 59, 60, 64, 1.15f);
+            yield return R123SeamsShot("shop_orientations.png", 41, 37, 68, 51, 1.15f, 1280, 720);
+            yield return R123SeamsShot("sizes.png", 41, 27, 68, 37, 1.15f, 1280, 720);
+            yield return R123SeamsShot("map_edge.png", 0, 61, 5, 66, 1.20f);
+            yield return R123SeamsShot("map_edge_bottom.png", 0, 4, 3, 9, 1.25f);
+            yield return R123SeamsShot("plaza_cluster_wide.png", 14, 43, 44, 69, 1.06f, 960, 540, 1.18f);
+            yield return R123SeamsShot("plaza_cluster_mid.png", 14, 43, 44, 69, 1.06f);
+            yield return R123SeamsShot("plaza_cluster_close.png", 14, 43, 44, 69, 1.06f, 960, 540, 0.30f, true, 18f, 55f);
+            yield return R123SeamsShot("gap_apron.png", 51, 59, 60, 64, 1.15f);
+            yield return R123SeamsShot("gap_1cell.png", 59, 59, 70, 64, 1.15f);
+            yield return R123SeamsShot("sidewalk_matrix.png", 7, 17, 37, 37, 1.05f, 1280, 720);
+            yield return R123SeamsShot("road_end_caps.png", 4, 68, 13, 74, 1.15f);
         }
 
         private List<R123SeamItem> R123SeamsItemsOf(params string[] cases)
@@ -322,12 +351,148 @@ namespace MobileUIR5
             return row;
         }
 
+        private static void R123SeamsSideCell(int x, int y, int w, int h, int side, int i, out int cx, out int cy)
+        {
+            if (side == 0) { cx = x + w; cy = y + i; }
+            else if (side == 1) { cx = x + i; cy = y + h; }
+            else if (side == 2) { cx = x - 1; cy = y + i; }
+            else { cx = x + i; cy = y - 1; }
+        }
+
+        private static bool R123SeamsGridRoad(GridSystem grid, int x, int y)
+        {
+            GridObject go = grid.GetGridObject(x, y);
+            PlacedObject po = go != null ? go.GetPlacedObject() : null;
+            BuildingData d = po != null ? po.GetBuildingData() : null;
+            return d != null && d.buildingType == BuildingType.Road && !R55Boardwalk.IsBoardwalk(d);
+        }
+
+        private bool R123SeamsPlazaCoverage(EconomyR3Runtime r3, GridSystem grid, out int adjSides, out int fail, out string sample)
+        {
+            adjSides = 0; fail = 0; sample = "";
+            foreach (ER3Building b in r3.engine.buildings)
+            {
+                if (b == null || !b.is_road) continue;
+                BuildingInstance bi = r3.InstanceForUid(b.uid);
+                BuildingData bd = bi != null ? bi.GetBuildingData() : null;
+                if (bd != null && R55Boardwalk.IsBoardwalk(bd)) continue;
+                for (int s = 0; s < 4; s++)
+                {
+                    int n = (s == 0 || s == 2) ? b.h : b.w;
+                    bool sideRoad = false, sidePlaza = false;
+                    for (int i = 0; i < n; i++)
+                    {
+                        R123SeamsSideCell(b.x, b.y, b.w, b.h, s, i, out int cx, out int cy);
+                        if (R123SeamsGridRoad(grid, cx, cy)) sideRoad = true;
+                        if (FountainZone.IsPlazaCell(cx, cy) || R55PlazaVisual.IsCellInPlaza(grid, cx, cy)) sidePlaza = true;
+                    }
+                    if (sideRoad || !sidePlaza) continue;
+                    adjSides++;
+                    if (!R123PlazaConnectors.CoversSide(b.x, b.y, s))
+                    {
+                        fail++;
+                        if (sample.Length < 160) sample += "miss@" + b.x + "," + b.y + "s" + s + ";";
+                        continue;
+                    }
+                    for (int k = 0; k < 3; k++)
+                    {
+                        float t = 0.2f + 0.3f * k;
+                        float gx, gy;
+                        if (s == 0) { gx = b.x + b.w - 0.15f; gy = b.y + b.h * t; }
+                        else if (s == 1) { gx = b.x + b.w * t; gy = b.y + b.h - 0.15f; }
+                        else if (s == 2) { gx = b.x + 0.15f; gy = b.y + b.h * t; }
+                        else { gx = b.x + b.w * t; gy = b.y + 0.15f; }
+                        if (R123PlazaConnectors.ContainsWorld(R123SeamsCellWorld(grid, gx, gy))) continue;
+                        fail++;
+                        if (sample.Length < 160) sample += "gap@" + b.x + "," + b.y + "s" + s + "t" + t + ";";
+                        break;
+                    }
+                }
+            }
+            return fail == 0 && adjSides >= 4
+                && R123PlazaConnectors.LastExpectedSides >= adjSides
+                && R123PlazaConnectors.LastCoveredSides == R123PlazaConnectors.LastExpectedSides;
+        }
+
+        private bool R123SeamsSidewalkCoverage(EconomyR3Runtime r3, GridSystem grid, out int edges, out int fail, out string sample)
+        {
+            edges = 0; fail = 0; sample = "";
+            foreach (R123SeamItem it in r123SeamItems)
+            {
+                if (it.bid == "road" || it.uid <= 0) continue;
+                BuildingInstance inst = r3.InstanceForUid(it.uid);
+                BuildingData bd = inst != null ? inst.GetBuildingData() : null;
+                if (bd != null && (bd.buildingType == BuildingType.Road || FountainZone.IsFountain(bd))) continue;
+                for (int s = 0; s < 4; s++)
+                {
+                    int n = (s == 0 || s == 2) ? it.h : it.w;
+                    for (int i = 0; i < n; i++)
+                    {
+                        R123SeamsSideCell(it.x, it.y, it.w, it.h, s, i, out int cx, out int cy);
+                        if (!R123SeamsGridRoad(grid, cx, cy)) continue;
+                        edges++;
+                        float ex, ey, rx, ry;
+                        if (s == 0) { ex = it.x + it.w; ey = it.y + i + 0.5f; rx = it.x + it.w + 0.25f; ry = ey; }
+                        else if (s == 1) { ex = it.x + i + 0.5f; ey = it.y + it.h; rx = ex; ry = it.y + it.h + 0.25f; }
+                        else if (s == 2) { ex = it.x; ey = it.y + i + 0.5f; rx = it.x - 0.25f; ry = ey; }
+                        else { ex = it.x + i + 0.5f; ey = it.y; rx = ex; ry = it.y - 0.25f; }
+                        bool okEdge = R1236Seams.SidewalkContainsWorld(R123SeamsCellWorld(grid, ex, ey));
+                        bool okRoad = R1236Seams.SidewalkContainsWorld(R123SeamsCellWorld(grid, rx, ry));
+                        if (okEdge && okRoad) continue;
+                        fail++;
+                        if (sample.Length < 180) sample += it.bid + "@" + it.x + "," + it.y + "s" + s + "c" + i + (okEdge ? "e" : "E") + (okRoad ? "" : "R") + ";";
+                    }
+                }
+            }
+            return fail == 0 && edges >= 20 && R1236Seams.LastSidewalkStrips > 0;
+        }
+
+        private bool R123SeamsGapCheck(GridSystem grid, out string detail)
+        {
+            bool okAdj = R1236Seams.ApronContainsWorld(R123SeamsCellWorld(grid, 56f, 61.5f))
+                && R1236Seams.ApronContainsWorld(R123SeamsCellWorld(grid, 56f, 62.5f));
+            bool okGap = R1236Seams.ApronContainsWorld(R123SeamsCellWorld(grid, 64.5f, 61.5f))
+                && R1236Seams.ApronContainsWorld(R123SeamsCellWorld(grid, 64.5f, 62.5f));
+            detail = "aprons=" + R1236Seams.LastGapAprons + " adj=" + okAdj + " gap1=" + okGap;
+            return R1236Seams.LastGapAprons >= 2 && okAdj && okGap;
+        }
+
+        private bool R123SeamsCapCheck(GridSystem grid, out int expected, out int fail, out string sample)
+        {
+            expected = 0; fail = 0; sample = "";
+            foreach (R123SeamItem it in r123SeamItems)
+            {
+                if (it.bid != "road") continue;
+                for (int s = 0; s < 4; s++)
+                {
+                    if (!R1236Seams.IsDeadEndSide(grid, it.x, it.y, it.w, it.h, s)) continue;
+                    expected++;
+                    if (!R1236Seams.HasEndCap(it.x, it.y, s))
+                    {
+                        fail++;
+                        if (sample.Length < 160) sample += "miss@" + it.x + "," + it.y + "s" + s + ";";
+                        continue;
+                    }
+                    float mx, my, nx, ny;
+                    if (s == 0) { mx = it.x + it.w; my = it.y + it.h * 0.5f; nx = 0.25f; ny = 0f; }
+                    else if (s == 1) { mx = it.x + it.w * 0.5f; my = it.y + it.h; nx = 0f; ny = 0.25f; }
+                    else if (s == 2) { mx = it.x; my = it.y + it.h * 0.5f; nx = -0.25f; ny = 0f; }
+                    else { mx = it.x + it.w * 0.5f; my = it.y; nx = 0f; ny = -0.25f; }
+                    if (R1236Seams.CapContainsWorld(R123SeamsCellWorld(grid, mx + nx, my + ny))) continue;
+                    fail++;
+                    if (sample.Length < 160) sample += "geom@" + it.x + "," + it.y + "s" + s + ";";
+                }
+            }
+            return fail == 0 && expected > 0 && R1236Seams.LastEndCaps == expected;
+        }
+
         private IEnumerator RunR123Seams()
         {
             float t0 = Time.realtimeSinceStartup;
             Application.runInBackground = true;
-            r123SeamItems.Clear(); r123SeamShots.Clear(); r123SeamOrthos.Clear();
+            r123SeamItems.Clear(); r123SeamShots.Clear(); r123SeamBeforeShots.Clear(); r123SeamOrthos.Clear();
             r123SeamsPlaceFail = 0;
+            r123SeamsBeforePass = false;
             yield return WaitActive(30f);
             if (cam == null) cam = Camera.main;
             GameManager gm = GameManager.Instance;
@@ -416,6 +581,34 @@ namespace MobileUIR5
             R123SeamsPlace(e, "map_edge", "stall", 0, 64);
             R123SeamsPlace(e, "map_edge_bottom", "road", 0, 5);
             R123SeamsPlace(e, "map_edge_bottom", "lamp", 0, 7);
+            // 7) road_edges: full shared edges for sizes/orientations
+            R123SeamsPlace(e, "road_edges", "road", 8, 20);
+            R123SeamsPlace(e, "road_edges", "road", 10, 20);
+            R123SeamsPlace(e, "road_edges", "road", 12, 20);
+            R123SeamsPlace(e, "road_edges", "road", 14, 20);
+            R123SeamsPlace(e, "road_edges", "flower_shop", 8, 22, 0, 0);
+            R123SeamsPlace(e, "road_edges", "stall", 12, 22);
+            R123SeamsPlace(e, "road_edges", "lamp", 14, 22);
+            R123SeamsPlace(e, "road_edges", "cafe", 18, 18, 0, 0);
+            R123SeamsPlace(e, "road_edges", "road", 24, 18);
+            R123SeamsPlace(e, "road_edges", "road", 24, 20);
+            R123SeamsPlace(e, "road_edges", "road", 24, 22);
+            R123SeamsPlace(e, "road_edges", "courtyard_house", 26, 18);
+            R123SeamsPlace(e, "road_edges", "road", 34, 18);
+            R123SeamsPlace(e, "road_edges", "road", 34, 20);
+            R123SeamsPlace(e, "road_edges", "road", 34, 22);
+            R123SeamsPlace(e, "road_edges", "road", 34, 24);
+            R123SeamsPlace(e, "road_edges", "fish_shop", 8, 30, 0, 0);
+            R123SeamsPlace(e, "road_edges", "road", 12, 30);
+            R123SeamsPlace(e, "road_edges", "road", 12, 32);
+            R123SeamsPlace(e, "road_edges", "road", 12, 34);
+            R123SeamsPlace(e, "road_edges", "fish_shop", 16, 30, 1, 1);
+            R123SeamsPlace(e, "road_edges", "road", 20, 30);
+            R123SeamsPlace(e, "road_edges", "road", 20, 32);
+            R123SeamsPlace(e, "road_edges", "road", 20, 34);
+            // 8) 1-cell gap pair
+            R123SeamsPlace(e, "gap_1cell", "harbor_hut", 60, 60);
+            R123SeamsPlace(e, "gap_1cell", "grocery", 65, 60, 0, 0);
 
             e = r3.engine;
             e.EnsureComputed();
@@ -543,36 +736,35 @@ namespace MobileUIR5
                 }
             }
 
-            // fixed-camera captures
-            yield return R123SeamsShot("road_horizontal.png", 5, 69, 13, 73, 1.20f);
-            yield return R123SeamsShot("road_vertical.png", 5, 59, 9, 67, 1.20f);
-            yield return R123SeamsShot("road_diagonal.png", 5, 41, 18, 46, 1.15f);
-            yield return R123SeamsShot("road_corner.png", 19, 69, 24, 74, 1.25f);
-            yield return R123SeamsShot("road_t.png", 27, 69, 34, 74, 1.25f);
-            yield return R123SeamsShot("road_cross.png", 41, 67, 48, 74, 1.25f);
-            yield return R123SeamsShot("road_plaza.png", 18, 43, 44, 69, 1.06f);
-            yield return R123SeamsShot("road_plaza_rim.png", 18, 49, 24, 54, 1.25f);
-            yield return R123SeamsShot("road_building.png", 14, 51, 21, 58, 1.15f);
-            yield return R123SeamsShot("buildings_adjacent.png", 51, 59, 60, 64, 1.15f);
-            yield return R123SeamsShot("shop_orientations.png", 41, 37, 68, 51, 1.15f, 1280, 720);
-            yield return R123SeamsShot("sizes.png", 41, 27, 68, 37, 1.15f, 1280, 720);
-            yield return R123SeamsShot("map_edge.png", 0, 61, 5, 66, 1.20f);
-            yield return R123SeamsShot("map_edge_bottom.png", 0, 4, 3, 9, 1.25f);
-            yield return R123SeamsShot("plaza_cluster_wide.png", 14, 43, 44, 69, 1.06f, 960, 540, 1.18f);
-            yield return R123SeamsShot("plaza_cluster_mid.png", 14, 43, 44, 69, 1.06f);
-            yield return R123SeamsShot("plaza_cluster_close.png", 14, 43, 44, 69, 1.06f, 960, 540, 0.30f, true, 18f, 55f);
+            int plazaAdjSides, plazaFail, swEdges, swFail, capExpected, capFail;
+            string plazaCovSample, swSample, capSample, gapDetail;
+            bool connOk = R123SeamsPlazaCoverage(r3, grid, out plazaAdjSides, out plazaFail, out plazaCovSample);
+            bool swOk = R123SeamsSidewalkCoverage(r3, grid, out swEdges, out swFail, out swSample);
+            bool gapOk = R123SeamsGapCheck(grid, out gapDetail);
+            bool capOk = R123SeamsCapCheck(grid, out capExpected, out capFail, out capSample);
+            int seamStrips = R1236Seams.LastSidewalkStrips;
+            int seamCells = R1236Seams.LastSidewalkCells;
+            int seamAprons = R1236Seams.LastGapAprons;
+            int seamCaps = R1236Seams.LastEndCaps;
 
-            // sidewalk overlay for road adjacent to stall
-            bool overlayOn = false;
-            R123SeamItem rbRoad = r123SeamItems.Find(it => it.caseName == "road_building" && it.bid == "road" && it.x == 15 && it.y == 55);
-            if (rbRoad != null)
-            {
-                BuildingInstance ri = r3.InstanceForUid(rbRoad.uid);
-                Transform ov = ri != null ? ri.transform.Find("R57Ov3") : null;
-                SpriteRenderer osr = ov != null ? ov.GetComponent<SpriteRenderer>() : null;
-                overlayOn = osr != null && osr.enabled && osr.sprite != null;
-            }
-            bool overlayOk = !R57RoadStyle.Sidewalks || overlayOn;
+            // after shots
+            yield return R123SeamsCaptureShots();
+            // before baseline: legacy overlays/connectors, no new seam layers
+            r123SeamsBeforePass = true;
+            R1236Seams.Enabled = false;
+            R123PlazaConnectors.Legacy = true;
+            R57RoadStyle.RefreshAllRoads();
+            yield return null;
+            yield return null;
+            yield return R123SeamsCaptureShots();
+            r123SeamsBeforePass = false;
+            R1236Seams.Enabled = true;
+            R123PlazaConnectors.Legacy = false;
+            R57RoadStyle.RefreshAllRoads();
+            yield return null;
+            yield return null;
+
+            bool overlayOk = !R57RoadStyle.Sidewalks || (swOk && seamStrips > 0);
 
             bool sizeOk = false;
             string sizeSummary = "";
@@ -586,8 +778,10 @@ namespace MobileUIR5
             }
             sizeOk = sizeSet.Contains("1x1") && sizeSet.Contains("2x2") && sizeSet.Contains("4x4") && sizeSet.Contains("6x6") && sizeSet.Contains("8x8");
 
-            int shotsExist = 0;
+            int shotsExist = 0, beforeExist = 0;
             foreach (string s in r123SeamShots) if (File.Exists(Path.Combine(outDir, "seams", s))) shotsExist++;
+            foreach (string s in r123SeamBeforeShots) if (File.Exists(Path.Combine(outDir, "seams", s))) beforeExist++;
+            bool beforeOk = r123SeamBeforeShots.Count == r123SeamShots.Count && beforeExist == r123SeamBeforeShots.Count && r123SeamBeforeShots.Count >= 17;
 
             // matrix rows
             var rows = new List<object>();
@@ -602,7 +796,7 @@ namespace MobileUIR5
             rows.Add(R123SeamsRow("road_plaza_rim", "plaza_rim", "mid", "road_plaza_rim.png", R123SeamsItemsOf("road_plaza_rim"),
                 "rim cell (21,51)/(21,52) in FountainZone but not R55PlazaVisual; plazaCellMismatch=" + plazaVisDiff + " " + plazaSample, rootOk, gridRoadOk));
             rows.Add(R123SeamsRow("road_building", "road_building", "mid", "road_building.png", R123SeamsItemsOf("road_building"),
-                "chain rooted via plaza road; stall accessible=true; sidewalk overlay=" + overlayOn, rootOk, gridRoadOk));
+                "chain rooted via plaza road; stall accessible=true; sidewalk strips=" + seamStrips, rootOk, gridRoadOk));
             var clusterItems = R123SeamsItemsOf("road_plaza", "road_building");
             rows.Add(R123SeamsRow("road_plaza_building_wide", "zoom_levels", "wide", "plaza_cluster_wide.png", clusterItems, "ortho x1.18", rootOk, gridRoadOk));
             rows.Add(R123SeamsRow("road_plaza_building_mid", "zoom_levels", "mid", "plaza_cluster_mid.png", clusterItems, "ortho x1.0", rootOk, gridRoadOk));
@@ -612,18 +806,38 @@ namespace MobileUIR5
             rows.Add(R123SeamsRow("sizes", "building_size", "mid", "sizes.png", R123SeamsItemsOf("sizes"), sizeSummary, rootOk, gridRoadOk));
             rows.Add(R123SeamsRow("map_edge", "map_edge", "mid", "map_edge.png", R123SeamsItemsOf("map_edge"), "left map border x=0 road+stall", rootOk, gridRoadOk));
             rows.Add(R123SeamsRow("map_edge_bottom", "map_edge", "mid", "map_edge_bottom.png", R123SeamsItemsOf("map_edge_bottom"), "near bottom-left land border y=5 road+lamp", rootOk, gridRoadOk));
+            rows.Add(R123SeamsRow("road_edges", "road_building", "mid", "sidewalk_matrix.png", R123SeamsItemsOf("road_edges"),
+                "full shared edges for stall/lamp/4x4/6x6/8x8/4x6; strips=" + seamStrips + " cells=" + seamCells, rootOk, gridRoadOk));
+            rows.Add(R123SeamsRow("gap_apron", "buildings_gap", "mid", "gap_apron.png", R123SeamsItemsOf("adjacent_buildings"),
+                "adjacent pair apron; " + gapDetail, rootOk, gridRoadOk));
+            rows.Add(R123SeamsRow("gap_1cell", "buildings_gap", "mid", "gap_1cell.png", R123SeamsItemsOf("gap_1cell"),
+                "1-cell gap pair apron; " + gapDetail, rootOk, gridRoadOk));
+            rows.Add(R123SeamsRow("road_end_caps", "road_end", "mid", "road_end_caps.png", R123SeamsItemsOf("road_horizontal"),
+                "dead-end arc caps=" + seamCaps + " expected=" + capExpected, rootOk, gridRoadOk));
 
             var matrix = new Dictionary<string, object>
             {
-                ["schema"] = "r123-seams-1",
+                ["schema"] = "r123-seams-2",
                 ["generated_at"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 ["day"] = e.day,
                 ["resolution_default"] = "960x540",
-                ["resolution_wide"] = "1280x720 (shop_orientations, sizes)",
+                ["resolution_wide"] = "1280x720 (shop_orientations, sizes, sidewalk_matrix)",
                 ["engine_road_count"] = engineRoads,
                 ["visual_road_count"] = visualRoads,
                 ["refresh_tiles"] = refreshTiles,
                 ["plaza_connector_sides"] = R123PlazaConnectors.LastSides,
+                ["plaza_connector_expected_sides"] = R123PlazaConnectors.LastExpectedSides,
+                ["plaza_connector_covered_sides"] = R123PlazaConnectors.LastCoveredSides,
+                ["plaza_adjacent_sides_checked"] = plazaAdjSides,
+                ["plaza_connector_fail"] = plazaFail,
+                ["sidewalk_strips"] = seamStrips,
+                ["sidewalk_cells"] = seamCells,
+                ["sidewalk_edges_checked"] = swEdges,
+                ["sidewalk_fail"] = swFail,
+                ["gap_aprons"] = seamAprons,
+                ["end_caps"] = seamCaps,
+                ["end_caps_expected"] = capExpected,
+                ["before_shots"] = r123SeamBeforeShots.Count,
                 ["plaza_visual_active"] = R55PlazaVisual.ActiveCount,
                 ["plaza_cell_mismatch_count"] = plazaVisDiff,
                 ["plaza_cell_mismatch_sample"] = plazaSample,
@@ -639,14 +853,24 @@ namespace MobileUIR5
             Check("r123 seams road sprites match grid masks", gridMaskFail == 0 && coordFail == 0, "fail=" + gridMaskFail + " coordFail=" + coordFail + " " + gridMaskSample);
             Check("r123 seams road visuals match engine graph", visFail == 0 && plazaVisDiff == 0,
                 "maskMismatch=" + visFail + " " + visSample + " | plazaCellMismatch=" + plazaVisDiff + " " + plazaSample);
-            Check("r123 seams plaza connectors road-plaza sides", R123PlazaConnectors.LastSides > 0 && R123PlazaConnectors.LastSides >= 4,
-                "sides=" + R123PlazaConnectors.LastSides + " (expected 4 plaza sides + rim)");
+            Check("r123 seams plaza connectors road-plaza sides", connOk,
+                "adjSides=" + plazaAdjSides + " fail=" + plazaFail + " expected=" + R123PlazaConnectors.LastExpectedSides
+                + " covered=" + R123PlazaConnectors.LastCoveredSides + " " + plazaCovSample);
             Check("r123 seams accessible matches engine expectation", accFail == 0, "fail=" + accFail + " " + accSample);
             Check("r123 seams store sprites orientation/variant", storeFail == 0, "fail=" + storeFail + " " + storeSample);
             Check("r123 seams footprints data/def/ui", fpFail == 0, "fail=" + fpFail + " " + fpSample);
             Check("r123 seams sizes 1/2/4/6/8", sizeOk, sizeSummary);
-            Check("r123 seams road_building sidewalk overlay", overlayOk, "sidewalks=" + R57RoadStyle.Sidewalks + " ov3=" + overlayOn);
-            Check("r123 seams shots captured", shotsExist == r123SeamShots.Count && r123SeamShots.Count >= 17, "exist=" + shotsExist + "/" + r123SeamShots.Count);
+            Check("r123 seams road_building sidewalk overlay", overlayOk,
+                "sidewalks=" + R57RoadStyle.Sidewalks + " strips=" + seamStrips + " swOk=" + swOk);
+            Check("r123 seams sidewalk road-building coverage", swOk,
+                "edges=" + swEdges + " fail=" + swFail + " strips=" + seamStrips + " cells=" + seamCells + " " + swSample);
+            Check("r123 seams adjacent building gap apron", gapOk, gapDetail);
+            Check("r123 seams road-end arc caps", capOk,
+                "caps=" + seamCaps + " expected=" + capExpected + " fail=" + capFail + " " + capSample);
+            Check("r123 seams before/after pairs captured", beforeOk,
+                "after=" + r123SeamShots.Count + "/" + shotsExist + " before=" + r123SeamBeforeShots.Count + "/" + beforeExist);
+            Check("r123 seams shots captured", shotsExist == r123SeamShots.Count && r123SeamShots.Count >= 17,
+                "exist=" + shotsExist + "/" + r123SeamShots.Count);
             float elapsed = Time.realtimeSinceStartup - t0;
             Check("r123 seams elapsed under 90s", elapsed < 90f, "elapsed=" + elapsed.ToString("0.0"));
 

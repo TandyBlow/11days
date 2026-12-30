@@ -267,7 +267,7 @@ namespace MobileUIR5
                     int ex = sx + dir[0] * rw, ey = sy + dir[1] * rh;
                     if (ex < 0 || ey < 0 || ex + rw > e.w || ey + rh > e.h || !r3.CanPlaceBuilding(road, ex, ey)) continue;
                     tmp.Clear();
-                    BuildManager.ComputeRoadPath(new Vector2Int(sx, sy), new Vector2Int(ex, ey), rw, rh, tmp);
+                    BuildManager.ComputeRoadPathStraight(new Vector2Int(sx, sy), new Vector2Int(ex, ey), rw, rh, tmp);
                     if (tmp.Count < 2 || tmp.Count > 4) continue;
                     bool ok = true;
                     var blocks = new List<RectInt>();
@@ -555,7 +555,8 @@ namespace MobileUIR5
             for (int attempt = 0; attempt < 2; attempt++)
             {
                 if (attempt > 0) retries++;
-                yield return R123Full9ClickSlot(b0, code, 11f);
+                if (code == "sow") yield return R1235BodyPlant(uid, 11f);
+                else yield return R123TapBody(uid, 11f);
                 ER3Building b1 = null; e.by_uid.TryGetValue(uid, out b1);
                 if (b1 != null)
                 {
@@ -684,10 +685,12 @@ namespace MobileUIR5
                     yield return R123CleanupPlacement();
                     continue;
                 }
-                yield return R123PanToCell(end.x, end.y, road.width, road.height,
-                    () => ui.placement.RoadEndCell == end && ui.placement.RoadPathCount == path.Count && ui.placement.RoadAllCellsValid, 7f);
-                yield return null;
-                if (ui.placement.RoadEndCell != end || !ui.placement.ConfirmInteractable)
+                int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
+                Vector2 roadStartPx = R123RoadStartPx(start, rw, rh);
+                Vector2 roadEndPx = R123FootprintCenterPx(end.x, end.y, rw, rh);
+                yield return R123InjectRoadDrag(roadStartPx, roadEndPx - roadStartPx, 81);
+                yield return WaitReal(0.25f);
+                if (ui.placement.RoadEndCell != end || ui.placement.RoadPathCount != path.Count || !ui.placement.RoadAllCellsValid || !ui.placement.ConfirmInteractable)
                 {
                     why = "end_invalid";
                     yield return R123CleanupPlacement();
@@ -719,27 +722,25 @@ namespace MobileUIR5
 
         private readonly List<Dictionary<string, object>> r1235ActionRows = new List<Dictionary<string, object>>();
 
-        private IEnumerator R123Full9ClickSlot(ER3Building b, string code, float timeout)
+        // 空闲农田点本体弹出作物选择，再点第一格完成播种
+        private IEnumerator R1235BodyPlant(int uid, float timeout)
         {
-            Vector2 sc; string got;
-            bool zoomed = false;
-            float oldOrtho = ui != null && ui.CameraCtrl != null ? ui.CameraCtrl.ExternalOrthoSize : 0f;
-            if (b != null && ui != null && (ui.dayIntro == null || !ui.dayIntro.Visible) && ui.kira != null && !ui.kira.StoryBusy)
+            yield return R123TapBody(uid, timeout);
+            if (r123TapWhy != "body") yield break;
+            float w0 = Time.unscaledTime;
+            while (Time.unscaledTime - w0 < 1f)
             {
-                yield return R123PanToCell(b.x, b.y, b.w, b.h, null, 6f);
-                bool phaseCode = code == "sow" || code == "harvest";
-                if (ui.CameraCtrl != null && oldOrtho > 4.6f && (phaseCode || !R123SlotSafe(b.uid, code, out sc, out got)))
+                R5MobileUI u = R5MobileUI.Instance;
+                Vector2 cc; string cid;
+                if (u != null && u.detail != null && u.detail.IsOpen && u.detail.Uid == uid
+                    && u.detail.TryGetCropCenterSafe(0, out cc, out cid))
                 {
-                    ui.CameraCtrl.ExternalZoom(3.8f, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-                    zoomed = true;
+                    ClickSafe("r123-full9-crop-" + cid, cc);
+                    yield return WaitReal(0.35f);
+                    if (u.detail.IsOpen) u.detail.Close();
+                    yield break;
                 }
-                yield return WaitReal(0.25f);
-            }
-            yield return R123ClickSlotWait(b != null ? b.uid : -1, code, timeout);
-            if (zoomed && ui != null && ui.CameraCtrl != null)
-            {
-                ui.CameraCtrl.ExternalZoom(oldOrtho, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-                yield return WaitReal(0.1f);
+                yield return null;
             }
         }
 

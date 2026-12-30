@@ -104,6 +104,87 @@ namespace MobileUIR5
             yield return null;
         }
 
+        // 锁定后的道路拖拽：按下即拖，不经过 22px 阈值
+        private IEnumerator R123InjectRoadDrag(Vector2 from, Vector2 delta, int id)
+        {
+            Vector2 to = from + delta;
+            ui.touch.InjectDown(id, from);
+            yield return null;
+            for (int i = 1; i <= 8; i++)
+            {
+                ui.touch.InjectMove(id, Vector2.Lerp(from, to, i / 8f));
+                yield return null;
+            }
+            ui.touch.InjectUp(id, to);
+            yield return null;
+            yield return null;
+        }
+
+        private Vector2 R123RoadStartPx(Vector2Int cell, int w, int h)
+        {
+            Rect r;
+            if (ui.placement.TryGetRoadStartSafeRect(out r)) return ui.SafeToScreen(r.center);
+            return R123FootprintCenterPx(cell.x, cell.y, w, h);
+        }
+
+        private bool R123SamePath(IReadOnlyList<Vector2Int> got, List<Vector2Int> want)
+        {
+            if (got == null || want == null || got.Count != want.Count) return false;
+            for (int i = 0; i < want.Count; i++) if (got[i] != want[i]) return false;
+            return true;
+        }
+
+        private static bool R123PathIsAxisAligned(IReadOnlyList<Vector2Int> cells)
+        {
+            if (cells == null || cells.Count < 2) return true;
+            bool sameX = true, sameY = true;
+            for (int i = 1; i < cells.Count; i++)
+            {
+                if (cells[i].x != cells[0].x) sameX = false;
+                if (cells[i].y != cells[0].y) sameY = false;
+            }
+            return sameX || sameY;
+        }
+
+        private string r123AboveDiag = "";
+        private bool R123ActionAboveCell(string which, int x, int y, int w, int h)
+        {
+            Vector2 c;
+            if (!ui.placement.TryGetActionCenterSafe(which, out c)) { r123AboveDiag = which + " no-center"; return false; }
+            GridSystem g = ui.Grid;
+            Vector3 p0 = g.GetWorldPosition(x, y);
+            Vector3 ex = g.GetWorldPosition(x + 1, y) - p0;
+            Vector3 ey = g.GetWorldPosition(x, y + 1) - p0;
+            Vector2 l0, l1, l2, l3;
+            Camera worldCam = Camera.main;
+            if (worldCam == null || !ui.ScreenToSafe(worldCam.WorldToScreenPoint(p0), out l0) || !ui.ScreenToSafe(worldCam.WorldToScreenPoint(p0 + ex * w), out l1)
+                || !ui.ScreenToSafe(worldCam.WorldToScreenPoint(p0 + ex * w + ey * h), out l2) || !ui.ScreenToSafe(worldCam.WorldToScreenPoint(p0 + ey * h), out l3)) return false;
+            float topY = Mathf.Max(Mathf.Max(l0.y, l1.y), Mathf.Max(l2.y, l3.y));
+            float meanX = (l0.x + l1.x + l2.x + l3.x) * 0.25f;
+            float u = ui.Meta.u;
+            r123AboveDiag = which + " c=" + c.x.ToString("0.0") + "," + c.y.ToString("0.0") + " top=" + topY.ToString("0.0") + " meanX=" + meanX.ToString("0.0") + " u=" + u.ToString("0.00") + " canvasScale=" + ui.CanvasScale.ToString("0.00");
+            if (c.y <= topY + 20f * u) return false;
+            if (which == "confirm") return c.x > meanX;
+            if (which == "cancel") return c.x < meanX;
+            return true;
+        }
+
+        private Vector2 R123BlankPointNotOnRoadStart(Vector2Int start, int w, int h)
+        {
+            Rect r;
+            ui.placement.TryGetRoadStartSafeRect(out r);
+            Vector2 center = ui.SafeToScreen(new Vector2(ui.Meta.W * 0.5f, ui.Meta.H * 0.5f));
+            float padPx = (R123PlacementConfig.RoadStartHitPad + 60f) * ui.Meta.u * ui.CanvasScale;
+            Vector2 p = center + new Vector2(0.26f * Screen.width, 0.16f * Screen.height);
+            for (int i = 0; i < 8; i++)
+            {
+                bool nearStart = Vector2.Distance(p, center) < Mathf.Max(r.width, r.height) * ui.CanvasScale + padPx;
+                if (!nearStart && !ui.touch.IsOverUi(p)) break;
+                p = center + new Vector2(0.26f * Screen.width * (i % 2 == 0 ? -1f : 1f), 0.16f * Screen.height * (i % 4 < 2 ? 1f : -1f));
+            }
+            return p;
+        }
+
         private bool R123ClickAction(string which)
         {
             Vector2 c;
@@ -201,7 +282,15 @@ namespace MobileUIR5
 
         private bool R123FindRoadPlan(BuildingData road, out Vector2Int start, out Vector2Int end, out List<Vector2Int> path)
         {
+            Vector2Int badEnd;
+            return R123FindRoadPlan(road, out start, out end, out path, out badEnd);
+        }
+
+        // 直线单轴道路计划；badEnd 为终点再往前一格（非法）用于验证非法终点
+        private bool R123FindRoadPlan(BuildingData road, out Vector2Int start, out Vector2Int end, out List<Vector2Int> path, out Vector2Int badEnd)
+        {
             start = end = Vector2Int.zero;
+            badEnd = new Vector2Int(-99999, -99999);
             path = new List<Vector2Int>();
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             ER3Engine e = r3 != null ? r3.engine : null;
@@ -209,12 +298,8 @@ namespace MobileUIR5
             int w = Mathf.Max(1, road.width), h = Mathf.Max(1, road.height);
             double unit = R5Data.UnitCost(road);
             float fcx = e.map.fountainX + 5f, fcy = e.map.fountainY + 5f;
-            int[][] offs =
-            {
-                new[] { 2, 2 }, new[] { -2, 2 }, new[] { 2, -2 }, new[] { -2, -2 },
-                new[] { 2, 0 }, new[] { 0, 2 }, new[] { -2, 0 }, new[] { 0, -2 },
-                new[] { 1, 1 }, new[] { -1, 1 }, new[] { 1, -1 }, new[] { -1, -1 },
-            };
+            int[][] dirs = { new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 } };
+            int[] lens = { 3, 4 };
             float best = 1e9f;
             var tmp = new List<Vector2Int>();
             for (int y = 2; y <= e.h - 2; y++)
@@ -222,29 +307,39 @@ namespace MobileUIR5
                 for (int x = 2; x <= e.w - 2; x++)
                 {
                     if (!r3.CanPlaceBuilding(road, x, y)) continue;
-                    for (int k = 0; k < offs.Length; k++)
+                    for (int di = 0; di < dirs.Length; di++)
                     {
-                        int ex = x + offs[k][0] * w, ey = y + offs[k][1] * h;
-                        if (ex < 0 || ey < 0 || ex + w > e.w || ey + h > e.h) continue;
-                        if (!r3.CanPlaceBuilding(road, ex, ey)) continue;
-                        BuildManager.ComputeRoadPath(new Vector2Int(x, y), new Vector2Int(ex, ey), w, h, tmp);
-                        bool ok = tmp.Count >= 2;
-                        for (int i = 0; ok && i < tmp.Count; i++)
+                        int dx = dirs[di][0], dy = dirs[di][1];
+                        for (int li = 0; li < lens.Length; li++)
                         {
-                            Vector2Int c = tmp[i];
-                            if (c.x < 0 || c.y < 0 || c.x + w > e.w || c.y + h > e.h || !r3.CanPlaceBuilding(road, c.x, c.y)) ok = false;
+                            int n = lens[li];
+                            int ex = x + dx * w * (n - 1), ey = y + dy * h * (n - 1);
+                            if (ex < 0 || ey < 0 || ex + w > e.w || ey + h > e.h) continue;
+                            if (!r3.CanPlaceBuilding(road, ex, ey)) continue;
+                            BuildManager.ComputeRoadPathStraight(new Vector2Int(x, y), new Vector2Int(ex, ey), w, h, tmp);
+                            if (tmp.Count != n) continue;
+                            bool ok = true;
+                            for (int i = 0; ok && i < tmp.Count; i++)
+                            {
+                                Vector2Int c = tmp[i];
+                                if (c.x < 0 || c.y < 0 || c.x + w > e.w || c.y + h > e.h || !r3.CanPlaceBuilding(road, c.x, c.y)) ok = false;
+                            }
+                            if (!ok || e.funds + 1e-6 < tmp.Count * unit) continue;
+                            int bx = ex + dx * w, by = ey + dy * h;
+                            bool hasBad = bx >= 0 && by >= 0 && bx + w <= e.w && by + h <= e.h && !r3.CanPlaceBuilding(road, bx, by);
+                            // 起点反方向一格也要可铺，供反向拖拽用例
+                            int rx = x - dx * w, ry = y - dy * h;
+                            bool revOk = rx >= 0 && ry >= 0 && rx + w <= e.w && ry + h <= e.h && r3.CanPlaceBuilding(road, rx, ry);
+                            float score = Mathf.Abs(x - fcx) + Mathf.Abs(y - fcy) + (hasBad ? 0f : 5000f) + (n == 3 ? 0f : 200f) + (revOk ? 0f : 20000f);
+                            if (score < best)
+                            {
+                                best = score;
+                                start = new Vector2Int(x, y);
+                                end = new Vector2Int(ex, ey);
+                                path = new List<Vector2Int>(tmp);
+                                badEnd = hasBad ? new Vector2Int(bx, by) : new Vector2Int(-99999, -99999);
+                            }
                         }
-                        if (!ok || e.funds + 1e-6 < tmp.Count * unit) continue;
-                        int nz = offs[k][0] != 0 && offs[k][1] != 0 ? 0 : 1;
-                        float score = Mathf.Abs(x - fcx) + Mathf.Abs(y - fcy) + nz * 1000f;
-                        if (score < best)
-                        {
-                            best = score;
-                            start = new Vector2Int(x, y);
-                            end = new Vector2Int(ex, ey);
-                            path = new List<Vector2Int>(tmp);
-                        }
-                        break;
                     }
                 }
             }
@@ -442,23 +537,39 @@ namespace MobileUIR5
                 if (ui.catalog.IsOpen) ui.catalog.Close();
                 yield return WaitReal(0.25f);
                 // normal map tap restored
-                BuildingInstance anyInst = null; Vector2 anyPx = Vector2.zero;
+                BuildingInstance anyInst = null; Vector2 anyPx = Vector2.zero; string anyAct = ""; int anyUid = -1; string anyBid = "";
                 foreach (ER3Building b in e.buildings)
                 {
                     if (b.is_road || b.is_gift) continue;
                     BuildingInstance bi = r3.InstanceForUid(b.uid);
                     if (bi == null) continue;
+                    var msTap = r3.engine.ManualStateOf(b.uid);
+                    string actTap = msTap != null ? J.Str(msTap, "action", "none") : "null";
+                    if (actTap != "none") continue;
                     Renderer rr = bi.GetComponent<Renderer>();
-                    Vector3 sp3 = cam.WorldToScreenPoint(rr != null ? rr.bounds.center : bi.transform.position + Vector3.up * 0.4f);
-                    Vector2 sp = new Vector2(sp3.x, sp3.y);
-                    if (sp3.z < 0f || ui.touch.IsOverUi(sp) || sp.x < 0.1f * Screen.width || sp.x > 0.9f * Screen.width || sp.y < 0.15f * Screen.height || sp.y > 0.85f * Screen.height) continue;
-                    anyInst = bi; anyPx = sp; break;
+                    var cand = new List<Vector2>();
+                    if (rr != null) { Vector3 c3 = cam.WorldToScreenPoint(rr.bounds.center); if (c3.z > 0f) cand.Add(new Vector2(c3.x, c3.y)); }
+                    Vector3 fpw = R123FootprintWorldCenter(b.x, b.y, b.w, b.h);
+                    Vector3 f3 = cam.WorldToScreenPoint(fpw); if (f3.z > 0f) cand.Add(new Vector2(f3.x, f3.y));
+                    Vector3 t3 = cam.WorldToScreenPoint(R123ConstructionVisual.VisibleTopWorld(bi, out Bounds vbTap)); if (t3.z > 0f) cand.Add(new Vector2(t3.x, t3.y));
+                    Vector2 sp = Vector2.zero; bool gotSp = false;
+                    for (int ci = 0; ci < cand.Count; ci++)
+                    {
+                        Vector2 c = cand[ci];
+                        if (c.x < 0.1f * Screen.width || c.x > 0.9f * Screen.width || c.y < 0.15f * Screen.height || c.y > 0.85f * Screen.height) continue;
+                        if (ui.touch.IsOverUi(c)) continue;
+                        if (ui.bm.PickBuildingAtScreen(c) != bi) continue;
+                        sp = c; gotSp = true; break;
+                    }
+                    if (!gotSp) continue;
+                    anyInst = bi; anyPx = sp; anyAct = actTap; anyUid = b.uid; anyBid = b.bid; break;
                 }
                 if (anyInst != null)
                 {
                     ui.touch.InjectDown(78, anyPx); yield return null;
                     ui.touch.InjectUp(78, anyPx); yield return WaitReal(0.45f);
-                    Check("r123 normal tap opens detail after exit", ui.detail.IsOpen);
+                    Check("r123 normal tap opens detail after exit", ui.detail.IsOpen,
+                        "uid=" + anyUid + " bid=" + anyBid + " act=" + anyAct + " px=" + anyPx + " hit=" + (UiHitName(anyPx) ?? "null") + " pick=" + (ui.bm.PickBuildingAtScreen(anyPx) != null ? ui.bm.PickBuildingAtScreen(anyPx).name : "null") + " toast=" + ui.LastToast + " paused=" + ui.PausedNow + " hud=" + ui.HudVisible);
                     ui.detail.Close();
                     yield return WaitReal(0.25f);
                 }
@@ -610,24 +721,22 @@ namespace MobileUIR5
                 }
                 if (phase == "BuildHouse" || phase == "BuildShop" || phase == "Restock" || phase == "CollectHouse" || phase == "CollectShop" || phase == "ShopZero")
                 {
-                    string code = (phase == "BuildHouse" || phase == "BuildShop") ? "build"
+                    string want = (phase == "BuildHouse" || phase == "BuildShop") ? "advance"
                         : phase == "Restock" ? "restock" : "collect";
-                    if (ui.statusOverlay != null
-                        && ui.statusOverlay.TryGetSlot(uid, out _, out Vector2 slotSafe, out string slotCode)
-                        && slotCode == code)
+                    var ms = e.ManualStateOf(uid);
+                    bool can = ms.ContainsKey("can_act") && ms["can_act"] is bool cb && cb;
+                    string act = ms.ContainsKey("action") && ms["action"] is string actStr ? actStr : "";
+                    if (can && act == want)
                     {
                         r123TutUiActions++;
-                        bool clicked = ClickSafe("tut-" + code + "-" + uid, slotSafe);
-                        Debug.Log("[R123Tut] click " + phase + " uid=" + uid + " code=" + code + " ui=" + clicked + " toast=" + ui.LastToast);
+                        yield return R123TapBody(uid, 6f);
+                        Debug.Log("[R123Tut] body tap " + phase + " uid=" + uid + " want=" + want + " why=" + r123TapWhy + " toast=" + ui.LastToast);
                         yield return WaitReal(0.4f);
                     }
                     else if (Time.unscaledTime - t0 > 90f && lastErrLogged != phase)
                     {
                         lastErrLogged = phase;
-                        string codeNow = "";
-                        if (ui.statusOverlay != null && ui.statusOverlay.TryGetSlot(uid, out _, out _, out string sc2)) codeNow = sc2;
-                        Debug.Log("[R123Tut] wait slot phase=" + phase + " uid=" + uid + " want=" + code + " got=" + codeNow
-                            + " hide=" + (ui.statusOverlay != null ? ui.statusOverlay.HideReason : "null"));
+                        Debug.Log("[R123Tut] wait body phase=" + phase + " uid=" + uid + " want=" + want + " can=" + can + " act=" + act);
                     }
                     continue;
                 }
@@ -713,7 +822,7 @@ namespace MobileUIR5
             e = r3 != null ? r3.engine : null;
             F9Check("r123 tut freeplay placed farm", e != null && e.buildings.Count == before + 1 && e.buildings.Exists(b => b.bid == "farm"),
                 "before=" + before + " after=" + (e != null ? e.buildings.Count : -1) + " toast=" + ui.LastToast);
-            // 农田种子可用后点播种图标（真实图标点击）
+            // 农田播种保留 HUD 图标入口检查（额外入口）
             if (e != null)
             {
                 ER3Building farmB = null;
@@ -727,13 +836,13 @@ namespace MobileUIR5
                         yield return null;
                         if (ui.statusOverlay != null && ui.statusOverlay.TryGetSlot(farmB.uid, out _, out Vector2 sc, out string code) && code == "sow")
                         {
-                            ClickSafe("r123-freeplay-sow", sc);
+                            ClickSafe("r123-freeplay-sow-slot", sc);
                             yield return WaitReal(0.45f);
                             sowed = farmB.state == 1 && !string.IsNullOrEmpty(farmB.crop) && farmB.next_yield > 0;
                             break;
                         }
                     }
-                    F9Check("r123 tut freeplay farm sowed", sowed, "state=" + farmB.state + " crop=" + farmB.crop + " next=" + farmB.next_yield);
+                    F9Check("r123 tut freeplay farm sowed via hud slot (extra target)", sowed, "state=" + farmB.state + " crop=" + farmB.crop + " next=" + farmB.next_yield);
                 }
             }
             yield return WaitReal(0.3f);
@@ -766,7 +875,7 @@ namespace MobileUIR5
             for (int i = 0; i < 5 && ui != null && ui.SpeedIndex != idx; i++)
             {
                 Vector2 sp;
-                if (!TopButtonLocal(1, out sp)) yield break;
+                if (!TopButtonLocal(0, out sp)) yield break;
                 ClickSafe("r123-speed-" + idx, sp);
                 yield return WaitReal(0.18f);
             }
@@ -883,6 +992,100 @@ namespace MobileUIR5
             }
         }
 
+        // R12.3.6 建筑本体取点：可见精灵范围优先，其次占地中心
+        private bool R123BodyPointFor(BuildingInstance inst, ER3Building b, out Vector2 screen)
+        {
+            screen = Vector2.zero;
+            if (inst == null || cam == null || ui == null || ui.bm == null) return false;
+            Bounds vb;
+            R123ConstructionVisual.VisibleTopWorld(inst, out vb);
+            if (vb.size.x < 0.001f || vb.size.y < 0.001f)
+            {
+                Renderer rr = inst.GetComponentInChildren<Renderer>();
+                vb = rr != null ? rr.bounds : new Bounds(inst.transform.position, new Vector3(0.4f, 0.4f, 0f));
+            }
+            if (b != null)
+            {
+                Vector3 fc = R123FootprintWorldCenter(b.x, b.y, b.w, b.h);
+                vb.Encapsulate(new Vector3(fc.x - 0.1f, fc.y - 0.1f, vb.center.z));
+                vb.Encapsulate(new Vector3(fc.x + 0.1f, fc.y + 0.1f, vb.center.z));
+            }
+            float[] fx = { 0.5f, 0.42f, 0.58f, 0.5f, 0.35f, 0.65f };
+            float[] fy = { 0.55f, 0.4f, 0.4f, 0.3f, 0.45f, 0.45f };
+            for (int i = 0; i < fx.Length; i++)
+            {
+                Vector3 w = new Vector3(Mathf.Lerp(vb.min.x, vb.max.x, fx[i]), Mathf.Lerp(vb.min.y, vb.max.y, fy[i]), vb.center.z);
+                Vector3 s3 = cam.WorldToScreenPoint(w);
+                if (s3.z <= 0f) continue;
+                Vector2 p = new Vector2(s3.x, s3.y);
+                if (p.x < 0.1f * Screen.width || p.x > 0.9f * Screen.width || p.y < 0.15f * Screen.height || p.y > 0.85f * Screen.height) continue;
+                if (ui.touch.IsOverUi(p)) continue;
+                if (ui.bm.PickBuildingAtScreen(p) != inst) continue;
+                screen = p;
+                return true;
+            }
+            return false;
+        }
+
+        // R12.3.6 直接点建筑本体，不触碰顶部状态图标
+        private IEnumerator R123TapBody(int uid, float timeout, bool doubleTap = false)
+        {
+            r123TapWhy = "";
+            float t0 = Time.unscaledTime;
+            bool closedDetail = false;
+            while (Time.unscaledTime - t0 < timeout)
+            {
+                R5MobileUI u = R5MobileUI.Instance;
+                if (u != null && u.dayIntro != null && u.dayIntro.Visible)
+                {
+                    if (u.dayIntro.Elapsed > 0.35f) ClickPx("r123-body-intro", new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                    yield return null;
+                    continue;
+                }
+                ui = u;
+                if (cam == null) cam = Camera.main;
+                EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+                ER3Building b = null;
+                BuildingInstance inst = r3 != null && r3.engine != null ? r3.InstanceForUid(uid) : null;
+                if (r3 != null && r3.engine != null) r3.engine.by_uid.TryGetValue(uid, out b);
+                if (ui != null && inst != null)
+                {
+                    if (!closedDetail && ui.detail != null && ui.detail.IsOpen)
+                    {
+                        ui.detail.Close();
+                        closedDetail = true;
+                        yield return WaitReal(0.2f);
+                        continue;
+                    }
+                    Vector2 p;
+                    if (R123BodyPointFor(inst, b, out p))
+                    {
+                        ui.touch.InjectMode = true;
+                        ui.touch.InjectDown(95, p);
+                        yield return null;
+                        ui.touch.InjectUp(95, p);
+                        if (doubleTap)
+                        {
+                            yield return null;
+                            ui.touch.InjectDown(95, p);
+                            yield return null;
+                            ui.touch.InjectUp(95, p);
+                        }
+                        r123TapWhy = "body";
+                        yield return WaitReal(0.35f);
+                        yield break;
+                    }
+                    if (b != null)
+                    {
+                        yield return R123PanToCell(b.x, b.y, b.w, b.h, null, 2.5f);
+                        yield return WaitReal(0.12f);
+                    }
+                }
+                yield return null;
+            }
+            r123TapWhy = "no body point";
+        }
+
         private IEnumerator R123TapUid(int uid)
         {
             r123TapWhy = "";
@@ -985,8 +1188,8 @@ namespace MobileUIR5
 
             // ---- E: pause / speed / day-crossing timers
             Vector2 pauseLocal, speedLocal;
-            TopButtonLocal(0, out pauseLocal);
-            TopButtonLocal(1, out speedLocal);
+            TopButtonLocal(1, out pauseLocal);
+            TopButtonLocal(0, out speedLocal);
             float tBeforePause = e.t;
             ClickSafe("r123-pause", pauseLocal);
             yield return WaitReal(0.25f);
@@ -1072,34 +1275,14 @@ namespace MobileUIR5
                 house2 != null ? "uid=" + house2.uid + " stages=" + house2.build_stages + " charge=" + charge.ToString("0.0") + " toast=" + ui.LastToast : "missing");
             if (house2 == null) yield break;
 
-            // double click build icon: second click inside stage lock must not advance
+            // double tap building body: second tap inside stage lock must not advance
             yield return R123WaitCond(() => house2.state == 0 && e.t >= house2.stage_until && house2.build_stage == 0, 5f);
-            Vector2 slotBuild = Vector2.zero; string slotCode = "";
-            yield return R123WaitSlotSafe(house2Uid, "build", 4f, (c, code) => { slotBuild = c; slotCode = code; });
             int stageAfterFirst = house2.build_stage;
-            string toast2 = "";
-            if (slotBuild != Vector2.zero)
-            {
-                ClickSafe("r123-build-first", slotBuild);
-                ClickSafe("r123-build-second", slotBuild);
-                yield return WaitReal(0.12f);
-                toast2 = ui.LastToast;
-            }
-            else
-            {
-                yield return R123TapUid(house2Uid);
-                if (ui.detail.IsOpen && ui.detail.Uid == house2Uid)
-                {
-                    R123DetailActionClick();
-                    yield return null;
-                    R123DetailActionClick();
-                    yield return WaitReal(0.12f);
-                    toast2 = ui.LastToast;
-                    ui.detail.Close();
-                }
-            }
-            F9Check("r123 e2e build lock blocks double click", stageAfterFirst == 0 && house2.build_stage == 1 && house2.state == 0,
-                "stage=" + house2.build_stage + " toast=" + toast2 + " buildStages=" + house2.build_stages);
+            yield return R123TapBody(house2Uid, 6f, true);
+            string toast2 = ui.LastToast;
+            F9Check("r123 e2e build body double tap advances once", stageAfterFirst == 0 && house2.build_stage == 1 && house2.state == 0,
+                "why=" + r123TapWhy + " stage=" + house2.build_stage + " toast=" + toast2 + " buildStages=" + house2.build_stages);
+            if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
             report["anim"] = new Dictionary<string, object> { ["stage_anim_sec"] = e.ManualRules.stage_anim_sec, ["after_first"] = stageAfterFirst, ["after_second"] = house2.build_stage, ["toast"] = toast2 };
             yield return R123CleanupPlacement();
 
@@ -1112,19 +1295,19 @@ namespace MobileUIR5
                 "reload=" + r123ReloadOk + " exists=" + h2exists + " stage=" + (h2exists ? h2r.build_stage : -1) + " state=" + (h2exists ? h2r.state : -1));
             house2 = h2exists ? h2r : null;
             if (house2 == null) yield break;
-            // finish remaining stages via actual status icon clicks
+            // finish remaining stages via building body taps
             while (house2.state == 0)
             {
                 yield return R123WaitCond(() => e.t >= house2.stage_until && house2.state == 0, 5f);
-                yield return R123ClickSlotWait(house2Uid, "build", 4f);
+                yield return R123TapBody(house2Uid, 6f);
                 yield return WaitReal(0.2f);
                 if (e.t < house2.stage_until) yield return WaitReal(0.6f);
             }
-            F9Check("r123 e2e house2 completed by icon clicks", house2.state == 1 && house2.build_stage == house2.build_stages,
-                "state=" + house2.state + " stage=" + house2.build_stage + "/" + house2.build_stages + " t=" + e.t);
+            F9Check("r123 e2e house2 completed by body taps", house2.state == 1 && house2.build_stage == house2.build_stages,
+                "state=" + house2.state + " stage=" + house2.build_stage + "/" + house2.build_stages + " t=" + e.t + " why=" + r123TapWhy);
             double fundsAfterBuild = e.funds;
 
-            // ---- C: residence cycle, pending blocks further accumulation, collect double click
+            // ---- C: residence cycle, pending blocks further accumulation, collect double tap
             float waitStart = Time.unscaledTime;
             yield return R123WaitCond(() => house2.income_ready, 22f);
             bool ready1 = house2.income_ready;
@@ -1151,22 +1334,17 @@ namespace MobileUIR5
                 && Mathf.Abs((float)(house2.pending_income - pending1)) < 0.05f,
                 "reload=" + r123ReloadOk + " ready=" + (hrOk && house2.income_ready) + " pending=" + (hrOk ? house2.pending_income : -1).ToString("0.###") + " want=" + pending1.ToString("0.###"));
             if (!hrOk) yield break;
-            Vector2 hsc = Vector2.zero; string hcode = "";
-            yield return R123WaitSlotSafe(house2Uid, "collect", 5f, (c, code) => { hsc = c; hcode = code; });
-            if (hsc != Vector2.zero)
             {
                 double fBefore = e.funds;
                 double pendBefore = house2.pending_income;
-                ClickSafe("r123-collect-house", hsc);
-                ClickSafe("r123-collect-house-double", hsc);
-                yield return WaitReal(0.4f);
+                yield return R123TapBody(house2Uid, 8f, true);
                 double gained = e.funds - fBefore;
-                F9Check("r123 e2e residence collect once (double click safe)", house2.income_ready == false && house2.pending_income == 0
+                F9Check("r123 e2e residence collect once (body double tap safe)", r123TapWhy == "body" && house2.income_ready == false && house2.pending_income == 0
                     && Mathf.Abs((float)(gained - pendBefore)) < 0.01f,
-                    "gained=" + gained.ToString("0.###") + " want=" + pendBefore.ToString("0.###") + " ready=" + house2.income_ready + " toast=" + ui.LastToast);
+                    "why=" + r123TapWhy + " gained=" + gained.ToString("0.###") + " want=" + pendBefore.ToString("0.###") + " ready=" + house2.income_ready + " toast=" + ui.LastToast);
                 report["residence_collect"] = new Dictionary<string, object> { ["gained"] = gained, ["double_click_extra"] = gained - pendBefore, ["toast"] = ui.LastToast };
+                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
             }
-            else F9Check("r123 e2e residence collect icon", false, "no collect slot");
 
             // ---- shop: double-click restock, open, reload mid-open, pending waste A, reload pending, collect
             r3 = EconomyR3Runtime.Instance; e = r3.engine; ui = R5MobileUI.Instance;
@@ -1174,19 +1352,13 @@ namespace MobileUIR5
             if (!e.by_uid.TryGetValue(stallB.uid, out stallNow)) { F9Check("r123 e2e stall exists", false); yield break; }
             double stock0 = e.stock;
             // ensure phase0
-            if (stallNow.shop_phase != 0) { yield return R123ClickSlotWait(stallB.uid, "collect", 5f); yield return WaitReal(0.3f); }
-            Vector2 ssc = Vector2.zero; string scode = "";
-            yield return R123WaitSlotSafe(stallB.uid, "restock", 5f, (c, code) => { ssc = c; scode = code; });
+            if (stallNow.shop_phase != 0) { yield return R123TapBody(stallB.uid, 6f); yield return WaitReal(0.3f); }
             double stock1 = e.stock;
-            if (ssc != Vector2.zero)
-            {
-                ClickSafe("r123-restock-first", ssc);
-                ClickSafe("r123-restock-double", ssc);
-                yield return WaitReal(0.15f);
-            }
+            yield return R123TapBody(stallB.uid, 8f, true);
             double nRestock = e.ManualRules.RestockFor("stall");
-            F9Check("r123 e2e stall restock double click charges once", stallNow.shop_phase == 1 && Mathf.Abs((float)((stock1 - e.stock) - nRestock)) < 0.15f,
-                "phase=" + stallNow.shop_phase + " stockDelta=" + (stock1 - e.stock).ToString("0.###") + " want=" + nRestock + " lot=" + stallNow.lot_goods + " toast=" + ui.LastToast);
+            F9Check("r123 e2e stall restock body double tap charges once", r123TapWhy == "body" && stallNow.shop_phase == 1 && Mathf.Abs((float)((stock1 - e.stock) - nRestock)) < 0.15f,
+                "why=" + r123TapWhy + " phase=" + stallNow.shop_phase + " stockDelta=" + (stock1 - e.stock).ToString("0.###") + " want=" + nRestock + " lot=" + stallNow.lot_goods + " toast=" + ui.LastToast);
+            if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
             // spend a little time open then save/reload mid-open
             double openAt = stallNow.open_at;
             float openT0 = e.t;
@@ -1226,20 +1398,14 @@ namespace MobileUIR5
                 "reload=" + r123ReloadOk + " phase=" + (spOk ? stallNow.shop_phase : -1) + " pend=" + (spOk ? stallNow.pending_income : -1).ToString("0.###") + " want=" + pendPhase2.ToString("0.###"));
             if (!spOk) yield break;
             double fBeforeShop = e.funds;
-            Vector2 shsc = Vector2.zero; string shcode = "";
-            yield return R123WaitSlotSafe(stallB.uid, "collect", 5f, (c, code) => { shsc = c; shcode = code; });
-            if (shsc != Vector2.zero)
-            {
-                ClickSafe("r123-shop-collect", shsc);
-                ClickSafe("r123-shop-collect-double", shsc);
-                yield return WaitReal(0.4f);
-            }
-            F9Check("r123 e2e shop collect once (double click safe)", stallNow.shop_phase == 0 && Mathf.Abs((float)(stallNow.pending_income)) < 0.001f
+            yield return R123TapBody(stallB.uid, 8f, true);
+            F9Check("r123 e2e shop collect once (body double tap safe)", r123TapWhy == "body" && stallNow.shop_phase == 0 && Mathf.Abs((float)(stallNow.pending_income)) < 0.001f
                 && Mathf.Abs((float)(e.funds - fBeforeShop - pendPhase2)) < 0.05f,
-                "phase=" + stallNow.shop_phase + " pend=" + stallNow.pending_income.ToString("0.###") + " gained=" + (e.funds - fBeforeShop).ToString("0.###")
+                "why=" + r123TapWhy + " phase=" + stallNow.shop_phase + " pend=" + stallNow.pending_income.ToString("0.###") + " gained=" + (e.funds - fBeforeShop).ToString("0.###")
                 + " want=" + pendPhase2.ToString("0.###") + " toast=" + ui.LastToast);
+            if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
 
-            // ---- farm: place, plant carrot via detail crop cell, reload growing/ripe, harvest via detail action
+            // ---- farm: place, plant carrot via detail crop cell, reload growing/ripe, harvest via body tap
             yield return R123StartCard("farm");
             BuildingData farmData = R5Data.DataFor("farm", false);
             int fx = -1, fy = -1;
@@ -1300,23 +1466,13 @@ namespace MobileUIR5
             F9Check("r123 e2e reload farm ripe", r123ReloadOk && frOk && farmNow.crop_phase == 2,
                 "reload=" + r123ReloadOk + " phase=" + (frOk ? farmNow.crop_phase : -1));
             if (!frOk) yield break;
-            yield return R123TapUid(farmB.uid);
             double stockBeforeHarvest = e.stock;
             double yieldAmt = farmNow.b.yield;
-            bool acted = false;
-            if (ui.detail.IsOpen && ui.detail.Uid == farmB.uid)
-            {
-                string acode = ui.detail.ActionCode;
-                bool aus = ui.detail.ActionUsable;
-                if (acode == "harvest" && aus) { R123DetailActionClick(); acted = true; }
-                yield return WaitReal(0.4f);
-                double stockDeltaH = e.stock + e.ManualRules.stage_anim_sec * 0.1 - stockBeforeHarvest;
-                F9Check("r123 e2e farm harvest via detail action", acted && farmNow.crop_phase == 0
-                    && e.stock - stockBeforeHarvest >= yieldAmt - 0.3f,
-                    "acted=" + acted + " code=" + acode + " usable=" + aus + " phase=" + farmNow.crop_phase + " stock+" + (e.stock - stockBeforeHarvest).ToString("0.###") + " want=" + yieldAmt);
-                ui.detail.Close();
-            }
-            else F9Check("r123 e2e farm detail reopen", false, "why=" + r123TapWhy);
+            yield return R123TapBody(farmB.uid, 8f);
+            bool acted = r123TapWhy == "body";
+            F9Check("r123 e2e farm harvest via body tap", acted && farmNow.crop_phase == 0
+                && e.stock - stockBeforeHarvest >= yieldAmt - 0.3f,
+                "acted=" + acted + " why=" + r123TapWhy + " phase=" + farmNow.crop_phase + " stock+" + (e.stock - stockBeforeHarvest).ToString("0.###") + " want=" + yieldAmt);
             yield return WaitReal(0.25f);
 
             // ---- road disconnect through real UI, pending still collectable, timer paused, zero-income shop collect B, reconnect
@@ -1357,10 +1513,10 @@ namespace MobileUIR5
             if (readyDis)
             {
                 double f0 = e.funds;
-                yield return R123ClickSlotWait(house2Uid, "collect", 14f);
-                yield return WaitReal(0.4f);
-                F9Check("r123 e2e disconnected pending collectable", !hNow.income_ready && Mathf.Abs((float)(e.funds - f0 - pendDis)) < 0.01f,
-                    "readyBefore=" + readyDis + " got=" + (e.funds - f0).ToString("0.###") + " want=" + pendDis.ToString("0.###") + " toast=" + ui.LastToast);
+                yield return R123TapBody(house2Uid, 14f);
+                yield return WaitReal(0.2f);
+                F9Check("r123 e2e disconnected pending collectable", r123TapWhy == "body" && !hNow.income_ready && Mathf.Abs((float)(e.funds - f0 - pendDis)) < 0.01f,
+                    "why=" + r123TapWhy + " readyBefore=" + readyDis + " got=" + (e.funds - f0).ToString("0.###") + " want=" + pendDis.ToString("0.###") + " toast=" + ui.LastToast);
             }
             else F9Check("r123 e2e disconnected pending collectable", false, "ready=" + readyDis + " pending=" + pendDis);
             // timer paused while disconnected
@@ -1380,32 +1536,25 @@ namespace MobileUIR5
             // issue B: shop restock while disconnected -> 30s timeout -> zero-income collect
             ER3Building stDis = null;
             e.by_uid.TryGetValue(stallB.uid, out stDis);
-            if (stDis != null && stDis.shop_phase == 2) { yield return R123ClickSlotWait(stallB.uid, "collect", 5f); yield return WaitReal(0.3f); }
-            if (stDis != null && stDis.shop_phase == 1) { yield return R123WaitCond(() => stDis.shop_phase == 2, 35f); yield return R123ClickSlotWait(stallB.uid, "collect", 5f); yield return WaitReal(0.3f); }
+            if (stDis != null && stDis.shop_phase == 2) { yield return R123TapBody(stallB.uid, 6f); yield return WaitReal(0.3f); }
+            if (stDis != null && stDis.shop_phase == 1) { yield return R123WaitCond(() => stDis.shop_phase == 2, 35f); yield return R123TapBody(stallB.uid, 6f); yield return WaitReal(0.3f); }
             if (stDis != null && stDis.shop_phase == 0)
             {
-                Vector2 rsc; string rcode;
-                yield return R123ClickSlotWait(stallB.uid, "restock", 4f);
-                F9Check("r123 e2e disconnected shop restock allowed", stDis.shop_phase == 1, "phase=" + stDis.shop_phase + " toast=" + ui.LastToast);
+                yield return R123TapBody(stallB.uid, 6f);
+                F9Check("r123 e2e disconnected shop restock allowed", stDis.shop_phase == 1, "phase=" + stDis.shop_phase + " why=" + r123TapWhy + " toast=" + ui.LastToast);
                 double openAtD = stDis.open_at;
                 yield return R123SetSpeed(1);
                 yield return R123WaitCond(() => stDis.shop_phase == 2, 25f);
                 yield return R123SetSpeed(0);
                 bool zeroPhase = stDis.shop_phase == 2 && Mathf.Abs((float)stDis.pending_income) < 0.001f;
                 double fundsBeforeZero = e.funds;
-                Vector2 zsc = Vector2.zero; string zcode = "";
-                yield return R123WaitSlotSafe(stallB.uid, "collect", 4f, (c, code) => { zsc = c; zcode = code; });
-                bool zSlot = zsc != Vector2.zero;
-                if (zSlot)
-                {
-                    ClickSafe("r123-zero-collect", zsc);
-                    yield return WaitReal(0.4f);
-                }
-                F9Check("r123 e2e zero-income shop collect (B)", zeroPhase && zSlot && stDis.shop_phase == 0 && Mathf.Abs((float)(e.funds - fundsBeforeZero)) < 0.01f,
-                    "phase=" + stDis.shop_phase + " slot=" + zSlot + " pending=" + stDis.pending_income + " fundsDelta=" + (e.funds - fundsBeforeZero).ToString("0.###") + " toast=" + ui.LastToast);
+                yield return R123TapBody(stallB.uid, 6f);
+                bool zTap = r123TapWhy == "body";
+                F9Check("r123 e2e zero-income shop collect (B)", zeroPhase && zTap && stDis.shop_phase == 0 && Mathf.Abs((float)(e.funds - fundsBeforeZero)) < 0.01f,
+                    "phase=" + stDis.shop_phase + " why=" + r123TapWhy + " pending=" + stDis.pending_income + " fundsDelta=" + (e.funds - fundsBeforeZero).ToString("0.###") + " toast=" + ui.LastToast);
                 report["issue_B_zero_collect"] = new Dictionary<string, object>
                 {
-                    ["phase2_reached"] = zeroPhase, ["pending_at_phase2"] = 0.0, ["collect_allowed"] = zSlot && stDis.shop_phase == 0,
+                    ["phase2_reached"] = zeroPhase, ["pending_at_phase2"] = 0.0, ["collect_allowed"] = zTap && stDis.shop_phase == 0,
                     ["funds_delta"] = e.funds - fundsBeforeZero, ["toast"] = ui.LastToast, ["open_seconds"] = e.t - openAtD,
                 };
             }
@@ -1481,17 +1630,19 @@ namespace MobileUIR5
             if (road == null) { yield return EndRt(); yield break; }
             double unit = R5Data.UnitCost(road);
             int rw = Mathf.Max(1, road.width), rh = Mathf.Max(1, road.height);
-            Vector2Int start, end; List<Vector2Int> path;
-            bool planOk = R123FindRoadPlan(road, out start, out end, out path);
-            Check("r123 road plan " + start.x + "," + start.y + " -> " + end.x + "," + end.y + " n=" + path.Count, planOk && path.Count >= 3);
+            Vector2Int start, end, badEnd; List<Vector2Int> path;
+            bool planOk = R123FindRoadPlan(road, out start, out end, out path, out badEnd);
+            Check("r123 road plan " + start.x + "," + start.y + " -> " + end.x + "," + end.y + " n=" + path.Count + " bad=" + badEnd.x + "," + badEnd.y, planOk && path.Count >= 3);
             if (!planOk || path.Count < 3) { yield return EndRt(); yield break; }
+            Vector2Int revStep = new Vector2Int((end.x - start.x) / (path.Count - 1), (end.y - start.y) / (path.Count - 1));
+            Vector2Int revEnd = new Vector2Int(start.x - revStep.x, start.y - revStep.y);
 
             // select road card -> Start phase
             yield return R123StartCard("road");
             Check("r123 road mode", ui.placement.CurrentMode == R5PlacementUi.Mode.Road && gm.CurrentState == GameState.Building);
-            Check("r123 road phase start", ui.placement.RoadPhase == R123RoadPhase.Start && !ui.placement.RoadHasStart);
+            Check("r123 road phase start", ui.placement.RoadPhase == R123RoadPhase.Start && !ui.placement.RoadHasStart && !ui.placement.RoadDragging);
             Check("r123 road rotate hidden", !ui.placement.RotateVisible);
-            Check("r123 road bar visible", ui.placement.RoadBarVisible);
+            Check("r123 road bar visible", ui.placement.RoadBarVisible && ui.placement.MapDragPansCamera);
             yield return null; yield return null;
             Check("r123 road start preview centered", ui.bm.HasPreview && ui.bm.PreviewCell == R123CenterCell());
             int roads0 = CountRoads();
@@ -1513,6 +1664,9 @@ namespace MobileUIR5
             Check("r123 road start centered cell=" + ui.placement.RoadStartCell.x + "," + ui.placement.RoadStartCell.y,
                 ui.placement.RoadStartCell == start && ui.placement.RoadPhase == R123RoadPhase.Start);
             Check("r123 road start single valid", ui.placement.RoadPathCount == 1 && ui.placement.ConfirmInteractable && ui.placement.ConfirmVisible);
+            bool ab1 = R123ActionAboveCell("confirm", start.x, start.y, rw, rh); string ab1d = r123AboveDiag;
+            bool ab2 = R123ActionAboveCell("cancel", start.x, start.y, rw, rh); string ab2d = r123AboveDiag;
+            Check("r123 road start buttons above start", ab1 && ab2, ab1d + " | " + ab2d);
 
             // Start confirm locks without charge/placement
             double fundsBeforeLock = R5Data.Funds();
@@ -1520,66 +1674,147 @@ namespace MobileUIR5
             R123ClickAction("confirm");
             yield return WaitReal(0.35f);
             Check("r123 road start locked phase", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadHasStart);
-            Check("r123 road lock keeps start", ui.placement.RoadStartCell == start);
+            Check("r123 road lock keeps start", ui.placement.RoadStartCell == start && ui.placement.RoadLockedStartCell == start && ui.placement.RoadEndCell == start);
             Check("r123 road lock no road/charge", CountRoads() == roadsBeforeLock && Mathf.Abs((float)(R5Data.Funds() - fundsBeforeLock)) <= (float)FundsTol(0.6f));
             Check("r123 road lock stays building", gm.CurrentState == GameState.Building && ui.placement.CurrentMode == R5PlacementUi.Mode.Road);
+            Check("r123 road lock pan disabled", !ui.placement.MapDragPansCamera && ui.placement.CapturesRawPointer);
+            yield return null; yield return null;
+            Check("r123 road lock single cell", ui.placement.RoadPathCount == 1 && ui.placement.RoadEndCell == start && ui.placement.ConfirmInteractable);
 
-            // pan to end -> live L path
-            yield return R123PanToCell(end.x, end.y, rw, rh,
-                () => ui.placement.RoadEndCell == end && ui.placement.RoadPathCount == path.Count);
-            yield return null;
-            Check("r123 road end cell=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " n=" + ui.placement.RoadPathCount + " want=" + path.Count,
-                ui.placement.RoadEndCell == end && ui.placement.RoadPathCount == path.Count);
+            // 锁定后空白处按下拖动：不动镜头也不改终点
+            Vector2 camLock = cc.ExternalPosition;
+            Vector2 blank = R123BlankPointNotOnRoadStart(start, rw, rh);
+            yield return R123InjectRoadDrag(blank, new Vector2(-140f, 70f), 72);
+            yield return WaitReal(0.15f);
+            Check("r123 road locked blank drag no pan", Vector2.Distance(cc.ExternalPosition, camLock) < 0.001f);
+            Check("r123 road locked blank drag no endpoint", ui.placement.RoadEndCell == start && ui.placement.RoadPathCount == 1 && !ui.placement.RoadDragging);
+
+            // 按住起点拖到终点（释放后才出现按钮，沿单轴直线）
+            Vector2 startPx = R123RoadStartPx(start, rw, rh);
+            Vector2 endPx = R123FootprintCenterPx(end.x, end.y, rw, rh);
+            yield return R123InjectRoadDrag(startPx, endPx - startPx, 73);
+            yield return WaitReal(0.2f);
+            Check("r123 road drag endpoint cell=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " want=" + end.x + "," + end.y, ui.placement.RoadEndCell == end);
+            Check("r123 road drag released", !ui.placement.RoadDragging && !ui.touch.PointerTracking);
+            Check("r123 road straight path n=" + ui.placement.RoadPathCount + " want=" + path.Count, R123SamePath(ui.placement.RoadPathCells, path));
+            Check("r123 road straight axis only", R123PathIsAxisAligned(ui.placement.RoadPathCells));
             Check("r123 road price", Mathf.Abs((float)(ui.placement.RoadPrice - path.Count * unit)) < 0.01f);
-            bool shapeOk = ui.placement.RoadPathCells.Count == path.Count;
-            for (int i = 0; shapeOk && i < path.Count; i++) if (ui.placement.RoadPathCells[i] != path[i]) shapeOk = false;
-            Check("r123 road L shape", shapeOk);
-            Check("r123 road end confirm enabled", ui.placement.ConfirmInteractable && ui.placement.ConfirmVisible);
+            Check("r123 road all cells valid", ui.placement.RoadAllCellsValid);
+            Check("r123 road end confirm enabled", ui.placement.ConfirmInteractable && ui.placement.ConfirmVisible && ui.placement.CancelVisible);
+            bool ab3 = R123ActionAboveCell("confirm", end.x, end.y, rw, rh); string ab3d = r123AboveDiag;
+            bool ab4 = R123ActionAboveCell("cancel", end.x, end.y, rw, rh); string ab4d = r123AboveDiag;
+            Check("r123 road end buttons follow endpoint", ab3 && ab4, ab3d + " | " + ab4d);
+            Check("r123 road drag no pan", Vector2.Distance(cc.ExternalPosition, camLock) < 0.001f);
 
-            // End X -> back to Start, preserves start, no charge
+            // 再次按住起点：终点先回起点；反向拖一格有效
+            Vector2 revPx = R123FootprintCenterPx(revEnd.x, revEnd.y, rw, rh);
+            yield return R123InjectRoadDrag(startPx, revPx - startPx, 74);
+            yield return WaitReal(0.2f);
+            Check("r123 road reverse drag cell=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " n=" + ui.placement.RoadPathCount,
+                ui.placement.RoadEndCell == revEnd && ui.placement.RoadPathCount == 2 && ui.placement.RoadAllCellsValid);
+            // 单格：按住起点直接松手
+            ui.touch.InjectDown(75, startPx);
+            yield return null;
+            Check("r123 road redrag resets to start", ui.placement.RoadDragging && ui.placement.RoadEndCell == start && ui.placement.RoadPathCount == 1);
+            ui.touch.InjectUp(75, startPx);
+            yield return WaitReal(0.2f);
+            Check("r123 road single cell confirmable", !ui.placement.RoadDragging && ui.placement.RoadEndCell == start && ui.placement.RoadPathCount == 1 && ui.placement.ConfirmInteractable && ui.placement.ConfirmVisible);
+            // 重新拖回终点
+            yield return R123InjectRoadDrag(startPx, endPx - startPx, 76);
+            yield return WaitReal(0.2f);
+            Check("r123 road redrag endpoint", ui.placement.RoadEndCell == end && R123SamePath(ui.placement.RoadPathCells, path));
+
+            // 资金不足：确认禁用 + 原因 + 点击无效
+            double savedFunds = e.funds;
+            e.funds = 0;
+            r3.SyncHud();
+            yield return null; yield return null;
+            Check("r123 road no funds disabled reason=" + ui.placement.RoadReasonText, !ui.placement.ConfirmInteractable && !string.IsNullOrEmpty(ui.placement.RoadReasonText));
+            int roadsNoFunds = CountRoads();
+            R123ClickAction("confirm");
+            yield return WaitReal(0.3f);
+            Check("r123 road no funds no road", CountRoads() == roadsNoFunds && gm.CurrentState == GameState.Building && ui.placement.CurrentMode == R5PlacementUi.Mode.Road);
+            e.funds = savedFunds;
+            r3.SyncHud();
+            yield return null; yield return null;
+            Check("r123 road funds restored", ui.placement.ConfirmInteractable);
+
+            // 非法终点（终点再往前一格）：整段非法、确认禁用、点击无效
+            if (badEnd.x > -9999)
+            {
+                Vector2 badPx = R123FootprintCenterPx(badEnd.x, badEnd.y, rw, rh);
+                yield return R123InjectRoadDrag(startPx, badPx - startPx, 77);
+                yield return WaitReal(0.2f);
+                int roadsBad = CountRoads();
+                double fundsBad = R5Data.Funds();
+                Check("r123 road illegal end disabled cell=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " reason=" + ui.placement.RoadReasonText + " count=" + ui.placement.RoadPathCount,
+                    ui.placement.RoadEndCell == badEnd && !ui.placement.ConfirmInteractable && !string.IsNullOrEmpty(ui.placement.RoadReasonText) && ui.placement.RoadPathCount > path.Count);
+                if (!ui.placement.ConfirmInteractable) R123ClickAction("confirm");
+                yield return WaitReal(0.3f);
+                Check("r123 road illegal no road/charge", CountRoads() == roadsBad && Mathf.Abs((float)(R5Data.Funds() - fundsBad)) <= (float)FundsTol(0.6f) && gm.CurrentState == GameState.Building && ui.placement.CurrentMode == R5PlacementUi.Mode.Road);
+                string dg39 = "overUi=" + ui.touch.IsOverUi(startPx) + " hit=" + (UiHitName(startPx) ?? "null");
+                yield return WaitReal(0.25f);
+                Vector2 redrag = startPx;
+                if (ui.touch.IsOverUi(redrag))
+                {
+                    Rect srr; ui.placement.TryGetRoadStartSafeRect(out srr);
+                    Vector2[] offs = { new Vector2(0f, -0.30f), new Vector2(0.30f, 0f), new Vector2(-0.30f, 0f), new Vector2(0f, 0.30f), new Vector2(0f, -0.42f) };
+                    for (int oi = 0; oi < offs.Length; oi++)
+                    {
+                        Vector2 cand2 = ui.SafeToScreen(srr.center + new Vector2(offs[oi].x * srr.width, offs[oi].y * srr.height));
+                        if (!ui.touch.IsOverUi(cand2)) { redrag = cand2; break; }
+                    }
+                    dg39 += " redragMoved=" + (redrag != startPx) + " redrag=" + redrag;
+                }
+                ui.touch.InjectDown(78, redrag);
+                yield return null;
+                bool dgDrag = ui.placement.RoadDragging;
+                dg39 += " dragStart=" + dgDrag;
+                startPx = redrag;
+                Vector2 to78 = endPx;
+                for (int i = 1; i <= 8; i++) { ui.touch.InjectMove(78, Vector2.Lerp(redrag, to78, i / 8f)); yield return null; }
+                ui.touch.InjectUp(78, to78);
+                yield return null; yield return null;
+                yield return WaitReal(0.2f);
+                Check("r123 road legal end restored", ui.placement.RoadEndCell == end && ui.placement.ConfirmInteractable && R123SamePath(ui.placement.RoadPathCells, path),
+                    "end=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " want=" + end.x + "," + end.y + " n=" + ui.placement.RoadPathCount + " confirm=" + ui.placement.ConfirmInteractable + " dragging=" + ui.placement.RoadDragging + " reason=" + ui.placement.RoadReasonText + " " + dg39);
+            }
+
+            // 终点 ✕：取消整段并退出建造（不返回起点）
             double fundsBeforeBack = R5Data.Funds();
             int roadsBeforeBack = CountRoads();
             R123ClickAction("cancel");
-            yield return WaitReal(0.35f);
-            Check("r123 road end X back to start phase", ui.placement.RoadPhase == R123RoadPhase.Start && !ui.placement.RoadHasStart && gm.CurrentState == GameState.Building);
-            Check("r123 road end X keeps start cell=" + ui.placement.RoadStartCell.x + "," + ui.placement.RoadStartCell.y, ui.placement.RoadStartCell == start);
+            yield return WaitReal(0.45f);
+            Check("r123 road end X exits", gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None && !ui.bm.InBuildMode);
+            Check("r123 road end X resets", ui.placement.RoadPhase == R123RoadPhase.Start && !ui.placement.RoadHasStart && ui.placement.RoadPathCount == 0);
             Check("r123 road end X no road/charge", CountRoads() == roadsBeforeBack && Mathf.Abs((float)(R5Data.Funds() - fundsBeforeBack)) <= (float)FundsTol(0.6f));
+            if (ui.catalog.IsOpen) { ui.catalog.Close(); yield return WaitReal(0.25f); }
 
-            // lock again, move to end, Esc = End X -> Start
+            // Esc/back 在终点阶段同样取消整段并退出
+            yield return R123StartCard("road");
+            yield return R123PanToCell(start.x, start.y, rw, rh,
+                () => ui.placement.CurrentMode == R5PlacementUi.Mode.Road && ui.placement.RoadStartCell == start);
+            yield return null;
+            R123ClickAction("confirm");
+            yield return WaitReal(0.3f);
+            yield return R123InjectRoadDrag(startPx, endPx - startPx, 79);
+            yield return WaitReal(0.2f);
+            bool escOk = ui.HandleBack();
+            yield return WaitReal(0.4f);
+            Check("r123 road esc cancels+exits", escOk && gm.CurrentState == GameState.Normal && ui.placement.CurrentMode == R5PlacementUi.Mode.None && ui.placement.RoadPathCount == 0 && CountRoads() == roadsBeforeBack);
+            if (ui.catalog.IsOpen) { ui.catalog.Close(); yield return WaitReal(0.25f); }
+
+            // 完整流程：锁定 -> 拖到终点 -> 松手 -> ✓ 一次建完整条路并退出
+            yield return R123StartCard("road");
+            yield return R123PanToCell(start.x, start.y, rw, rh,
+                () => ui.placement.CurrentMode == R5PlacementUi.Mode.Road && ui.placement.RoadStartCell == start);
+            yield return null;
             R123ClickAction("confirm");
             yield return WaitReal(0.3f);
             Check("r123 road relock", ui.placement.RoadPhase == R123RoadPhase.End && ui.placement.RoadStartCell == start);
-            yield return R123PanToCell(end.x, end.y, rw, rh,
-                () => ui.placement.RoadEndCell == end && ui.placement.RoadPathCount == path.Count);
-            yield return null;
-            bool escOk = ui.HandleBack();
-            yield return WaitReal(0.3f);
-            Check("r123 road esc returns start", escOk && ui.placement.RoadPhase == R123RoadPhase.Start && ui.placement.RoadStartCell == start && gm.CurrentState == GameState.Building);
-
-            // lock again -> illegal end (plaza) disabled
-            R123ClickAction("confirm");
-            yield return WaitReal(0.3f);
-            Vector2Int bad = new Vector2Int(e.map.fountainX, e.map.fountainY);
-            if (FountainZone.InteriorCells != null && FountainZone.InteriorCells.Length > 0) bad = FountainZone.InteriorCells[0];
-            yield return R123PanToCell(bad.x, bad.y, rw, rh,
-                () => ui.placement.RoadEndCell == bad, 6f);
-            yield return null;
-            int roadsBad = CountRoads();
-            double fundsBad = R5Data.Funds();
-            Check("r123 road illegal end disabled cell=" + ui.placement.RoadEndCell.x + "," + ui.placement.RoadEndCell.y + " reason=" + ui.placement.RoadReasonText + " count=" + ui.placement.RoadPathCount,
-                ui.placement.RoadEndCell == bad && (!ui.placement.ConfirmInteractable || ui.placement.RoadPathCount == 0));
-            if (!ui.placement.ConfirmInteractable)
-            {
-                R123ClickAction("confirm");
-                yield return WaitReal(0.3f);
-            }
-            Check("r123 road illegal no road/charge", CountRoads() == roadsBad && Mathf.Abs((float)(R5Data.Funds() - fundsBad)) <= (float)FundsTol(0.6f) && gm.CurrentState == GameState.Building);
-
-            // pan back to legal end -> confirm builds whole path + exits
-            yield return R123PanToCell(end.x, end.y, rw, rh,
-                () => ui.placement.RoadEndCell == end && ui.placement.RoadPathCount == path.Count && ui.placement.RoadAllCellsValid);
-            yield return null;
-            Check("r123 road legal end restored", ui.placement.RoadEndCell == end && ui.placement.ConfirmInteractable && ui.placement.RoadPathCount == path.Count);
+            yield return R123InjectRoadDrag(startPx, endPx - startPx, 80);
+            yield return WaitReal(0.2f);
+            Check("r123 road final end", ui.placement.RoadEndCell == end && ui.placement.ConfirmInteractable && R123SamePath(ui.placement.RoadPathCells, path));
             int roadsBefore = CountRoads();
             double fundsBefore = R5Data.Funds();
             float tBuild = Time.unscaledTime;
