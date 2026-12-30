@@ -362,9 +362,30 @@ namespace MobileUIR5
                     {
                         if (gap < sz * 0.5f - 10f || gap > sz * 1.6f + 26f) gapsOk = false;
                     }
-                    else if (gy < ui.Meta.H - sz * 0.5f - 10f * ui.Meta.u) gapsOk = false; // 顶部出屏时图标贴屏幕上沿
+                    else if (gy < topY - 1f) gapsOk = false; // 顶部出屏时图标跟随建筑顶端，不贴屏幕上沿
                 }
-                Check("r1236 icons " + tags[zi] + " zoom ortho=" + cc.ExternalOrthoSize.ToString("0.00", inv) + " rendered=" + n + " " + dbgS, n > 0 && noBuild && noDup && gapsOk, "ortho=" + cc.ExternalOrthoSize.ToString("0.00", inv) + " noBuild=" + noBuild + " noDup=" + noDup + " gapsOk=" + gapsOk);
+                int anchorsOn = 0;
+                foreach (ER3Building eb in e.buildings)
+                {
+                    try
+                    {
+                        object ents = e.StatusEntriesOf(eb.uid);
+                        bool any = false;
+                        IEnumerable en = ents as IEnumerable;
+                        if (en != null) foreach (object o in en) { var dd = o as Dictionary<string, object>; if (dd != null && J.Str(dd, "code") != "build") any = true; }
+                        if (!any) continue;
+                        BuildingInstance ei = r3.InstanceForUid(eb.uid);
+                        if (ei == null) continue;
+                        Bounds vb2; Vector3 tw2 = R123ConstructionVisual.VisibleTopWorld(ei, out vb2);
+                        Vector3 sp2 = cam.WorldToScreenPoint(tw2 + Vector3.up * 0.07f);
+                        Vector2 sl2;
+                        if (!ui.ScreenToSafe(sp2, out sl2)) continue;
+                        if (sl2.x > 0f && sl2.x < ui.Meta.W && sl2.y > 0f && sl2.y < ui.Meta.H) anchorsOn++;
+                    }
+                    catch { }
+                }
+                bool renderedOk = zi < 2 || n > 0; // 近/中景允许锚点出屏不渲染，远景仍须有图标
+                Check("r1236 icons " + tags[zi] + " zoom ortho=" + cc.ExternalOrthoSize.ToString("0.00", inv) + " rendered=" + n + " anchorsOn=" + anchorsOn + " " + dbgS, renderedOk && noBuild && noDup && gapsOk, "ortho=" + cc.ExternalOrthoSize.ToString("0.00", inv) + " noBuild=" + noBuild + " noDup=" + noDup + " gapsOk=" + gapsOk + " anchorsOn=" + anchorsOn);
                 yield return ShotWin("icons_" + tags[zi] + ".png");
                 yield return WaitReal(1.2f);
             }

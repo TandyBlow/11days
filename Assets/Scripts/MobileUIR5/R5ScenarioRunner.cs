@@ -89,7 +89,7 @@ namespace MobileUIR5
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
                 || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
-                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play";
+                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play" || scenario == "r1237_save2" || scenario == "r1237_residence";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -176,6 +176,15 @@ namespace MobileUIR5
                 case "r1236_icons": body = RunR1236Icons(); break;
                 case "r1236_blink": body = RunR1236Blink(); break;
                 case "r1236_play": body = RunR1236Play(); break;
+                case "r1237_time": body = RunR1237Time(); break;
+                case "r1237_residence": body = RunR1237Residence(); break;
+                case "r1237_settings": body = RunR1237Settings(); break;
+                case "r1237_kira": body = RunR1237Kira(); break;
+                case "r1237_ocean": body = RunR1237Ocean(); break;
+                case "r1237_save1": body = RunR1237Save1(); break;
+                case "r1237_save2": body = RunR1237Save2(); break;
+                case "r1237_tape_ui": body = RunR1237TapeUi(); break;
+                case "r1237_tape_sea": body = RunR1237TapeSea(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
