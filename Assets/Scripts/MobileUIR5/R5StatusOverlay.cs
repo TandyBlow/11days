@@ -12,6 +12,7 @@ namespace MobileUIR5
         private class IconSlot
         {
             public RectTransform rt;
+            public CanvasGroup cg;
             public Image bg, ring, icon;
             public TextMeshProUGUI count;
             public Button btn;
@@ -121,6 +122,7 @@ namespace MobileUIR5
                 rt.pivot = R5UiKit.Center;
                 rt.sizeDelta = new Vector2(64f * u, 64f * u);
                 s.rt = rt;
+                s.cg = R5UiKit.Group(rt);
                 s.btn = R5UiKit.MakeButton(rt, () => OnClick(s), null);
                 RectTransform circleRt = R5UiKit.Rect(rt, "Bg");
                 circleRt.sizeDelta = new Vector2(46f * u, 46f * u);
@@ -297,6 +299,9 @@ namespace MobileUIR5
                 if (!ui.ScreenToSafe(sp3, out local)) continue;
                 Vector2 baseLocal = local + new Vector2(0f, iconPx * 0.5f);
                 float hs = iconPx * 0.5f;
+                // 屋顶锚点完全出屏则不显示
+                if (baseLocal.x + hs <= 0f || baseLocal.x - hs >= ui.Meta.W
+                    || baseLocal.y + hs <= 0f || baseLocal.y - hs >= ui.Meta.H) continue;
                 bool placed = false;
                 Vector2 chosen = baseLocal;
                 for (int attempt = 0; attempt < 5 && !placed; attempt++)
@@ -306,8 +311,6 @@ namespace MobileUIR5
                     else if (attempt == 2) { cand.x -= 30f * u; cand.y += 14f * u; }
                     else if (attempt == 3) { cand.x += 30f * u; cand.y += 14f * u; }
                     else if (attempt == 4) cand.y += 56f * u;
-                    cand.x = Mathf.Clamp(cand.x, hs + 4f * u, ui.Meta.W - hs - 4f * u);
-                    cand.y = Mathf.Clamp(cand.y, hs + 4f * u, ui.Meta.H - hs - 4f * u);
                     Rect r = new Rect(cand.x - hs * 0.8f, cand.y - hs * 0.8f, hs * 1.6f, hs * 1.6f);
                     bool hit = false;
                     for (int k = 0; k < placedRects.Count; k++) if (placedRects[k].Overlaps(r)) { hit = true; break; }
@@ -321,10 +324,13 @@ namespace MobileUIR5
                 // 挤不下时宁可轻微重叠，也不推远或隐藏
                 if (!placed)
                 {
-                    chosen.x = Mathf.Clamp(baseLocal.x, hs + 4f * u, ui.Meta.W - hs - 4f * u);
-                    chosen.y = Mathf.Clamp(baseLocal.y, hs + 4f * u, ui.Meta.H - hs - 4f * u);
                     placedRects.Add(new Rect(chosen.x - hs * 0.8f, chosen.y - hs * 0.8f, hs * 1.6f, hs * 1.6f));
                 }
+                // 靠近屏幕边缘按可见比例淡出，不贴边堆叠
+                float fvx = Mathf.Clamp01(Mathf.Min(chosen.x + hs, ui.Meta.W) - Mathf.Max(chosen.x - hs, 0f)) / iconPx;
+                float fvy = Mathf.Clamp01(Mathf.Min(chosen.y + hs, ui.Meta.H) - Mathf.Max(chosen.y - hs, 0f)) / iconPx;
+                float fade = Mathf.Min(fvx, fvy);
+                if (fade <= 0.01f) continue;
                 IconSlot slot = pool[shown];
                 slot.uid = c.uid;
                 slot.entry = c.top;
@@ -343,6 +349,7 @@ namespace MobileUIR5
                 slot.count.text = (extra > 0 && !rich) ? (extra + 1).ToString() : "";
                 if (slot.count.transform.parent != null) slot.count.transform.parent.gameObject.SetActive(extra > 0 && !rich);
                 slot.rt.anchoredPosition = chosen;
+                if (slot.cg != null) slot.cg.alpha = fade;
                 if (!slot.rt.gameObject.activeSelf) slot.rt.gameObject.SetActive(true);
                 renderedUids.Add(c.uid);
                 renderedCodes.Add(J.Str(c.top, "code", ""));
