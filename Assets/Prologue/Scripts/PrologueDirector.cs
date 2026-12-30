@@ -2,6 +2,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -104,7 +107,17 @@ public class PrologueDirector : MonoBehaviour
     private bool blinkActive;
     private float blinkStart;
     private float nextBlinkAt;
+    private float faceVisibleSince = -1f;
+    private float firstFaceVisibleAt = -1f;
+    private float firstBlinkAt = -1f;
+    private float lastBlinkAt = -1f;
     public float DebugBlinkInterval = -1f;
+    public float FirstBlinkAt => firstBlinkAt;
+
+    private struct BlinkRow { public float faceVisibleAt, blinkAt, interval; public int count; }
+    private readonly List<BlinkRow> blinkRows = new List<BlinkRow>(32);
+    private string blinkLogPath;
+    private bool blinkLogResolved;
 
     // 口型
     private int mouthShape = -1; // -1 original, 0 Rest, 1 Small, 2 Wide, 3 Round
@@ -167,6 +180,7 @@ public class PrologueDirector : MonoBehaviour
 
     private void OnDestroy()
     {
+        WriteBlinkLog();
         if (Instance == this) Instance = null;
         if (fillMat != null) Destroy(fillMat);
         if (backdropMat != null) Destroy(backdropMat);
@@ -580,6 +594,7 @@ public class PrologueDirector : MonoBehaviour
         SetEyes(0);
         SetMouth(-1);
         AutoBlink = false;
+        blinkActive = false;
         eyelidMat.SetFloat("_Mode", 0f);
         eyelidMat.SetFloat("_Progress", 1f);
         eyelidRaw.gameObject.SetActive(true);
@@ -594,11 +609,13 @@ public class PrologueDirector : MonoBehaviour
             yield return null;
         }
         eyelidRaw.gameObject.SetActive(false);
+        faceVisibleSince = now;
+        if (firstFaceVisibleAt < 0f) firstFaceVisibleAt = now;
         yield return Wait(0.30f);
         if (skipRequested) yield break;
         AutoBlink = !DebugNoBlink;
-        // 稳定出现后才开始眨眼计时，首次眨眼与出场拉开距离
-        nextBlinkAt = now + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(4f, 8f));
+        // 首次眨眼从脸真正露出算起 2–4 秒内
+        nextBlinkAt = faceVisibleSince + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(2f, 4f));
         Phase = StagePhase.Cg;
     }
 
@@ -608,6 +625,8 @@ public class PrologueDirector : MonoBehaviour
     {
         Phase = StagePhase.Transition;
         AutoBlink = false;
+        blinkActive = false;
+        float hiddenAt = now;
         HideDialogue();
         SetMouth(-1);
         SetEyes(0);
@@ -639,8 +658,13 @@ public class PrologueDirector : MonoBehaviour
             yield return null;
         }
         eyelidRaw.gameObject.SetActive(false);
+        faceVisibleSince = now;
         AutoBlink = !DebugNoBlink;
-        nextBlinkAt = now + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(3f, 7f));
+        // 转场保留待触发眨眼，只把剩余时间压短
+        if (now - hiddenAt > 0.3f)
+            nextBlinkAt = Mathf.Min(nextBlinkAt, now + UnityEngine.Random.Range(0.6f, 1.4f));
+        else if (nextBlinkAt < now + 0.15f)
+            nextBlinkAt = now + UnityEngine.Random.Range(0.15f, 0.4f);
         Phase = StagePhase.Cg;
     }
 
@@ -1049,6 +1073,7 @@ public class PrologueDirector : MonoBehaviour
             host.SetSkipVisible(false);
         }
         PrologueBridge.InPrologue = false;
+        WriteBlinkLog();
         AsyncOperation op = SceneManager.LoadSceneAsync("SampleScene");
         while (op != null && !op.isDone) yield return null;
     }
@@ -1204,22 +1229,76 @@ public class PrologueDirector : MonoBehaviour
         if (skipView != null) skipView.Root.anchoredPosition = new Vector2(-20f, -12f);
     }
 
+    private void TriggerBlink()
+    {
+        blinkActive = true;
+        blinkStart = now;
+        BlinkCount++;
+        float since = lastBlinkAt >= 0f ? now - lastBlinkAt : (faceVisibleSince >= 0f ? now - faceVisibleSince : 0f);
+        if (firstBlinkAt < 0f && firstFaceVisibleAt >= 0f) firstBlinkAt = now - firstFaceVisibleAt;
+        lastBlinkAt = now;
+        blinkRows.Add(new BlinkRow
+        {
+            faceVisibleAt = faceVisibleSince,
+            blinkAt = now,
+            interval = since,
+            count = BlinkCount
+        });
+        float interval = DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(3f, 7f);
+        nextBlinkAt = now + interval;
+        Debug.Log($"[Prologue] blink t={now:F2} count={BlinkCount} face_visible_since={faceVisibleSince:F2}");
+        WriteBlinkLog();
+    }
+
+    private void ResolveBlinkLog()
+    {
+        if (blinkLogResolved) return;
+        blinkLogResolved = true;
+        try
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-r123blinklog") { blinkLogPath = args[i + 1]; return; }
+            for (int i = 0; i < args.Length - 1; i++)
+                if (args[i] == "-r123record") { blinkLogPath = Path.Combine(args[i + 1], "blink_timeline.csv"); return; }
+        }
+        catch { blinkLogPath = null; }
+    }
+
+    private void WriteBlinkLog()
+    {
+        ResolveBlinkLog();
+        if (string.IsNullOrEmpty(blinkLogPath)) return;
+        try
+        {
+            string dir = Path.GetDirectoryName(blinkLogPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            var inv = CultureInfo.InvariantCulture;
+            var sb = new StringBuilder();
+            sb.Append("face_visible_at,blink_at,interval_s,count\n");
+            for (int i = 0; i < blinkRows.Count; i++)
+            {
+                var r = blinkRows[i];
+                sb.Append(r.faceVisibleAt.ToString("F3", inv)).Append(',')
+                  .Append(r.blinkAt.ToString("F3", inv)).Append(',')
+                  .Append(r.interval.ToString("F3", inv)).Append(',')
+                  .Append(r.count.ToString(inv)).Append('\n');
+            }
+            File.WriteAllText(blinkLogPath, sb.ToString(), new UTF8Encoding(false));
+        }
+        catch { }
+    }
+
     private void UpdateFace(float dt)
     {
         if (Exiting || CurrentCg < 1) return;
         if (AutoBlink && !blinkActive && Phase != StagePhase.Transition)
         {
-            if (now >= nextBlinkAt)
-            {
-                blinkActive = true;
-                blinkStart = now;
-                BlinkCount++;
-                float interval = DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(3f, 7f);
-                nextBlinkAt = now + interval;
-            }
+            if (now >= nextBlinkAt) TriggerBlink();
         }
         if (blinkActive)
         {
+            if (Phase == StagePhase.Transition) { blinkActive = false; return; }
             float e = now - blinkStart;
             if (e < BlinkClosed) SetEyes(1);
             else if (e < BlinkHalf2) SetEyes(2);
@@ -1381,9 +1460,12 @@ public class PrologueDirector : MonoBehaviour
     public void DebugTriggerBlink()
     {
         if (CurrentCg < 1 || Exiting) return;
-        blinkActive = true;
-        blinkStart = now;
-        BlinkCount++;
+        TriggerBlink();
+    }
+
+    public void DebugSetBlinkInterval(float seconds)
+    {
+        DebugBlinkInterval = seconds;
     }
 
     public string DebugState()
