@@ -42,7 +42,7 @@ public class BuildingInstance : MonoBehaviour
     // 施工：-1 = 已完工；0..required-1 = 施工中。按原始设计：只能点击推进。
     private int constructionStage = -1;
     private int requiredStages;
-    private GameObject scaffoldObject;
+    private bool constructionShown;
     private static Sprite buildBubbleSpriteCache;
 
     // 作物：只对农田有意义，默认小麦
@@ -303,17 +303,20 @@ public class BuildingInstance : MonoBehaviour
         // 只要泡泡是激活的，就每帧强制更新它的 sortingOrder
         if (interactionBubble != null && interactionBubble.activeSelf && bubbleRenderer != null && buildingRenderer != null)
         {
-            // 核心逻辑：直接读取建筑的sortingOrder，然后+1
-            // 这就绕过了所有复杂的计算，直接拿结果
-            // （用 Initialize 中缓存的 buildingRenderer，避免每帧 GetComponent）
-            bubbleRenderer.sortingOrder = buildingRenderer.sortingOrder + 1;
+            bubbleRenderer.sortingOrder = buildingRenderer.sortingOrder + (er3Owned ? 3 : 1);
         }
+        if (er3Owned && er3Constructing && interactionBubble != null && interactionBubble.activeSelf && bubbleRenderer != null)
+            PlaceConstructionBubble();
+    }
 
-        if (scaffoldObject != null && buildingRenderer != null)
-        {
-            var scaffoldRenderer = scaffoldObject.GetComponent<SpriteRenderer>();
-            if (scaffoldRenderer != null) scaffoldRenderer.sortingOrder = buildingRenderer.sortingOrder + 2;
-        }
+    // R3 施工锤子气泡贴着可见屋顶上方（世界坐标，随缩放自然缩放）
+    private void PlaceConstructionBubble()
+    {
+        Bounds vb;
+        Vector3 top = R123ConstructionVisual.VisibleTopWorld(this, out vb);
+        float ext = bubbleRenderer.sprite != null ? bubbleRenderer.bounds.extents.y : 0f;
+        float gap = 0.06f;
+        interactionBubble.transform.position = new Vector3(top.x, top.y + gap + ext, transform.position.z);
     }
 
 
@@ -823,7 +826,7 @@ public class BuildingInstance : MonoBehaviour
         if (buildingData == null) return;
         bool canConstruct = buildingData.buildingType == BuildingType.Residential
                             || buildingData.buildingType == BuildingType.Commercial;
-        bool wasConstructing = scaffoldObject != null;
+        bool wasConstructing = constructionShown;
         if (!canConstruct || stage < 0)
         {
             constructionStage = -1;
@@ -851,38 +854,21 @@ public class BuildingInstance : MonoBehaviour
             buildingRenderer.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.55f, 0.85f, t));
         }
 
-        if (scaffoldObject == null)
-        {
-            Sprite scaffold = Resources.Load<Sprite>("UI/Scaffold");
-            if (scaffold != null)
-            {
-                scaffoldObject = new GameObject("Scaffold");
-                scaffoldObject.transform.SetParent(transform, false);
-                scaffoldObject.transform.localPosition = Vector3.zero;
-                var sr = scaffoldObject.AddComponent<SpriteRenderer>();
-                sr.sprite = scaffold;
-                sr.sortingLayerID = buildingRenderer != null
-                    ? buildingRenderer.sortingLayerID
-                    : SortingLayer.NameToID("Building");
-                sr.sortingOrder = buildingRenderer != null ? buildingRenderer.sortingOrder + 2 : 1000;
-            }
-        }
-
+        // 不再生成脚手架叠加：施工外观只由阶段图/本体承担，锤子气泡是唯一提示
+        constructionShown = true;
         if (interactionBubble != null && bubbleRenderer != null)
         {
             if (buildBubbleSpriteCache == null) buildBubbleSpriteCache = Resources.Load<Sprite>("UI/bubble_build");
             if (buildBubbleSpriteCache != null) bubbleRenderer.sprite = buildBubbleSpriteCache;
+            if (buildingRenderer != null) bubbleRenderer.sortingLayerID = buildingRenderer.sortingLayerID;
             interactionBubble.SetActive(true);
+            PlaceConstructionBubble();
         }
     }
 
     private void HideConstructionVisuals()
     {
-        if (scaffoldObject != null)
-        {
-            Destroy(scaffoldObject);
-            scaffoldObject = null;
-        }
+        constructionShown = false;
         if (buildingRenderer != null) buildingRenderer.color = Color.white;
         if (interactionBubble != null) interactionBubble.SetActive(false);
     }
@@ -963,14 +949,10 @@ public class BuildingInstance : MonoBehaviour
 
     private static bool InFinale => GameManager.Instance != null && GameManager.Instance.CurrentState == GameState.Finale;
 
-    /// <summary>终局清场：世界空间的气泡与脚手架不属于演出。</summary>
+    /// <summary>终局清场：世界空间的气泡不属于演出。</summary>
     public void EnterFinalePresentation()
     {
         if (interactionBubble != null) interactionBubble.SetActive(false);
-        if (scaffoldObject != null)
-        {
-            Destroy(scaffoldObject);
-            scaffoldObject = null;
-        }
+        constructionShown = false;
     }
 }

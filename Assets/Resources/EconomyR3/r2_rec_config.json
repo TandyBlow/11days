@@ -71,24 +71,7 @@
         5
       ]
     ],
-    "stages_by_bid": {
-      "bakery": 3,
-      "garden_cabin": 3,
-      "stilt_house": 3,
-      "stone_house": 3,
-      "row_house": 3,
-      "apartment": 3,
-      "stall": 3,
-      "pottery_shop": 3,
-      "coastal_restaurant": 3,
-      "fish_shop": 3,
-      "cafe": 3,
-      "harbor_hut": 3,
-      "courtyard_house": 3,
-      "villa": 3,
-      "grocery": 3,
-      "flower_shop": 3
-    },
+    "stages_by_bid": {},
     "residence_cycle_sec": 14,
     "residence_accumulate": false,
     "shop_default_restock": 12,

@@ -143,6 +143,7 @@ namespace EconomyR3
         {
             GameManager gm = GameManager.Instance;
             if (gm == null) return;
+            MobileUIR5.R1236DirectInteract.Reset();
             if (restoringSave)
             {
                 restoringSave = false;
@@ -668,6 +669,13 @@ namespace EconomyR3
             var res = engine.DoAction(uid, action);
             if (res != null && J.Bool(res, "ok"))
             {
+                // 先挂牌尘雾遮挡，SyncAllVisuals 会暂留旧阶段图直到切换时刻
+                if (engine.manual && J.Str(res, "action", "") == "advance")
+                {
+                    BuildingInstance inst = InstanceForUid(uid);
+                    ER3Building rb;
+                    if (inst != null && engine.by_uid.TryGetValue(uid, out rb)) R1236ConstructionSmoke.Play(inst, rb);
+                }
                 engine.EnsureComputed();
                 SyncHud();
                 SyncAllVisuals();
