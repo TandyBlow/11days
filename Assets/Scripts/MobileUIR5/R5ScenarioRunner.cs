@@ -998,6 +998,7 @@ namespace MobileUIR5
             ped.pointerPressRaycast = hits[0];
             GameObject h = ExecuteEvents.ExecuteHierarchy(go, ped, ExecuteEvents.pointerClickHandler);
             Debug.Log("[R5Touch] click " + label + " -> " + go.name + " handler=" + (h != null ? h.name : "null"));
+            if (h != null) R1235NoteClick();
             return h != null;
         }
 

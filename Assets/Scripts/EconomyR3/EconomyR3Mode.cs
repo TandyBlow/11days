@@ -67,9 +67,16 @@ public static class EconomyR3Mode
         get
         {
             if (config != null) return config;
-            var ta = Resources.Load<TextAsset>("EconomyR3/r2_rec_config");
-            if (ta == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/r2_rec_config.json");
-            config = EconomyR3.ER3Config.FromJson(ta.text);
+            string cfgPath = ArgValue("-r3config");
+            string cfgText = null;
+            if (!string.IsNullOrEmpty(cfgPath) && System.IO.File.Exists(cfgPath)) cfgText = System.IO.File.ReadAllText(cfgPath);
+            if (cfgText == null)
+            {
+                var ta = Resources.Load<TextAsset>("EconomyR3/r2_rec_config");
+                if (ta == null) throw new EconomyR3.ER3Exception("missing Resources/EconomyR3/r2_rec_config.json");
+                cfgText = ta.text;
+            }
+            config = EconomyR3.ER3Config.FromJson(cfgText);
             var errs = config.Validate();
             if (errs.Count > 0) throw new EconomyR3.ER3Exception("r2_rec config invalid: " + string.Join("; ", errs.ToArray()));
             R61DecorationEconomy.ApplyToConfig(config);

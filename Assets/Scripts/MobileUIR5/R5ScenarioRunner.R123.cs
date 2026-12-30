@@ -46,6 +46,7 @@ namespace MobileUIR5
 
         private IEnumerator R123PanToCell(int x, int y, int w, int h, System.Func<bool> done, float timeout = 6f)
         {
+            R1235NotePan();
             float t0 = Time.unscaledTime;
             while (Time.unscaledTime - t0 < timeout)
             {
