@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum GameState { MainMenu, Normal, Building, Transitioning, Finale }
 
@@ -42,6 +43,7 @@ public class GameManager : MonoBehaviour
     public float flashDuration = 3f;
     private float dayTimer;
     public float DayTimeRemaining => dayTimer;
+    public bool DayStartPending { get; private set; }
 
     // 晨间焦点只在本日有效，读档回 None
     public DailyFocus CurrentFocus { get; private set; }
@@ -198,6 +200,7 @@ public class GameManager : MonoBehaviour
     // 避免出现 day/money/population 没重置、解锁状态没清空的半初始化对局。
     private void StartNewGame()
     {
+        DayStartPending = false;
         focusSeedValue = FocusSeed != 0 ? FocusSeed : System.Environment.TickCount;
         TradeManager.ResetDailyOrder();
         UnlockManager.Instance.ResetUnlocks();
@@ -232,10 +235,13 @@ public class GameManager : MonoBehaviour
         if (FreeBuildMode.Active) return;
         // 序章云层揭示与标题期间不计时
         if (PrologueBridge.TailActive) return;
+        if (DayStartPending) return;
+        if (MobileUIR5.R5MobileUI.Instance != null && MobileUIR5.R5MobileUI.Instance.dayIntro != null
+            && MobileUIR5.R5MobileUI.Instance.dayIntro.Visible) return;
         // 晨卡按真实时间倒数；暂停时停表，避免选卡被悄悄跳过
         if (DawnChoicePending)
         {
-            if (Time.timeScale > 0f) dawnChoiceTimer -= Time.unscaledDeltaTime;
+            if (Time.timeScale > 0f && MobileUIR5.R5TimeControl.SimRunning) dawnChoiceTimer -= Time.unscaledDeltaTime;
             if (dawnChoiceTimer <= 0f) ChooseFocus(DailyFocus.None);
         }
 
@@ -246,7 +252,7 @@ public class GameManager : MonoBehaviour
             OnTimeUpdated?.Invoke(dayTimer, dayDuration);
             return;
         }
-        dayTimer -= Time.deltaTime;
+        dayTimer -= MobileUIR5.R5TimeControl.SimDeltaTime;
         OnTimeUpdated?.Invoke(dayTimer, dayDuration);
 
         if (dayTimer <= 0)
@@ -264,6 +270,8 @@ public class GameManager : MonoBehaviour
         {
             UpdateGameState(GameState.Transitioning);
             day++;
+            dayTimer = dayDuration;
+            SaveCheckpoint(day - 1, day, "day-end-day" + (day - 1));
             if (worldRoot != null) worldRoot.gameObject.SetActive(true);
             UpdateGameState(GameState.Finale);
             Day10R7.R7Day10Flow.StartLiveOpening();
@@ -330,6 +338,7 @@ public class GameManager : MonoBehaviour
         // 这里不再直接触发 OnDayStart：解锁、天数 UI、立绘染色统一由 StartNewDay 触发一次。
         // 原先这里和 StartNewDay 各触发一次，同一天会跑两遍。
         day++;
+        dayTimer = dayDuration;
 
         if (day == 10)
         {
@@ -360,9 +369,8 @@ public class GameManager : MonoBehaviour
 
         // 10. 开始新的一天（解锁、天数 UI、立绘都在这里触发）
         StartNewDay();
-
-        // 11. 存档必须放在解锁之后，否则新解锁的建筑名字不会写进存档，重进游戏就丢了
-        SaveGameState();
+        // 11. 解锁完成后再写日结检查点
+        SaveCheckpoint(day - 1, day, "day-end-day" + (day - 1));
     }
 
     private IEnumerator PlayLegacyFlashback(FlashbackManager.FlashbackEntry legacyEntry)
@@ -463,35 +471,29 @@ public class GameManager : MonoBehaviour
         SaveIfPlaying();
     }
 
-    private void SaveIfPlaying()
+    public void SaveIfPlaying()
     {
-        if (FreeBuildMode.Active) return;
-        // 中途退出不再丢掉当天的进度；主菜单/结局阶段不覆盖存档
-        if (CurrentState == GameState.Normal || CurrentState == GameState.Building)
-        {
-            SaveGameState();
-        }
+        SaveManager.RecordSkip("SaveIfPlaying", "mid-day-save-disabled");
     }
 
     public void SaveGameState()
     {
-        if (FreeBuildMode.Active) return;
-        // 终局/换日阶段写盘会把 day=10 存成一个无法继续的状态；此时不覆盖存档
-        if (CurrentState != GameState.Normal && CurrentState != GameState.Building)
-        {
-            Debug.Log("当前阶段不写存档：" + CurrentState);
-            return;
-        }
-        // 关闭编辑器/退出时单例可能已销毁，别用空引用覆盖存档
-        if (BuildManager.Instance == null || UnlockManager.Instance == null) return;
+        SaveManager.RecordSkip("SaveGameState", "mid-day-save-disabled");
+    }
+
+    private SaveData BuildSaveData(int completedDay, int resumeDay)
+    {
         SaveData data = new SaveData();
-        data.day = this.day;
-        data.money = this.money;
-        data.goods = this.goods;
-        data.population = this.population;
+        data.checkpoint = true;
+        data.completedDay = completedDay;
+        data.resumeDay = resumeDay;
+        data.day = resumeDay;
+        data.money = money;
+        data.goods = goods;
+        data.population = population;
         data.placedBuildings = BuildManager.Instance.GetPlacedBuildingsSaveData();
         data.unlockedBuildingNames = UnlockManager.Instance.GetSaveData();
-        data.isNewGamePlus = this.isNewGamePlus;
+        data.isNewGamePlus = isNewGamePlus;
         data.suggestionCount = SuggestionTracker.ShownCount;
         data.misleadingSuggestionCount = SuggestionTracker.MisleadingCount;
         SuggestionTracker.CopyTextsTo(data.misleadingSuggestionTexts);
@@ -502,8 +504,38 @@ public class GameManager : MonoBehaviour
             data.tutorialActive = true;
             data.tutorialStep = PrologueBridge.TutorialSaveStep;
         }
-        SaveManager.SaveGame(data);
+        return data;
     }
+
+    private bool SaveCheckpoint(int completedDay, int resumeDay, string source)
+    {
+        if (FreeBuildMode.Active) { SaveManager.RecordSkip(source, "free-build"); return false; }
+        if (BuildManager.Instance == null || UnlockManager.Instance == null)
+        {
+            SaveManager.RecordSkip(source, "missing-managers");
+            return false;
+        }
+        if (EconomyR3Mode.Enabled && (EconomyR3.EconomyR3Runtime.Instance == null
+            || EconomyR3.EconomyR3Runtime.Instance.engine == null))
+        {
+            SaveManager.RecordSkip(source, "r3-engine-missing");
+            return false;
+        }
+        return SaveManager.SaveGame(BuildSaveData(completedDay, resumeDay), source);
+    }
+
+    public void QuitToMainMenuNoSave()
+    {
+        SaveManager.RecordSkip("QuitToMainMenuNoSave", "no-save");
+        Time.timeScale = 1f;
+        MobileUIR5.R5TimeControl.Reset();
+        OverlayPanels.HideAll();
+        PauseMenu pm = FindObjectOfType<PauseMenu>();
+        if (pm != null) pm.ClearPausedState();
+        SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene)
+            ? PrologueSwitch.MenuScene : "MainMenu");
+    }
+
     public void LoadGameState()
     {
         if (focusSeedValue == 0) focusSeedValue = FocusSeed != 0 ? FocusSeed : System.Environment.TickCount;
@@ -515,6 +547,7 @@ public class GameManager : MonoBehaviour
             StartNewGame();
             return;
         }
+        bool checkpoint = data.version >= SaveData.CurrentVersion && data.checkpoint;
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
         {
             SaveData r3Data;
@@ -525,7 +558,7 @@ public class GameManager : MonoBehaviour
             }
             data = r3Data;
         }
-        this.day = data.day;
+        this.day = checkpoint ? data.resumeDay : data.day;
         this.money = data.money;
         this.goods = data.goods;
         this.population = data.population;
@@ -554,6 +587,7 @@ public class GameManager : MonoBehaviour
             }
             data.version = 4;
         }
+        if (data.version < 5) data.version = 5;
         SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
@@ -561,8 +595,44 @@ public class GameManager : MonoBehaviour
         else
             BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
         RecalculateKiraMood();
+        if (this.day >= 10)
+        {
+            dayTimer = dayDuration;
+            EnterDay10FromLoad();
+            return;
+        }
+        if (checkpoint)
+        {
+            DayStartPending = true;
+            dayTimer = dayDuration;
+            UpdateGameState(GameState.Normal);
+            StartCoroutine(StartCheckpointDay(data.tutorialActive, data.tutorialStep));
+            return;
+        }
         StartNewDay();
         if (data.tutorialActive) PrologueBridge.RequestTutorialResume(data.tutorialStep);
+    }
+
+    private IEnumerator StartCheckpointDay(bool tutorialActive, int tutorialStep)
+    {
+        yield return null;
+        StartNewDay();
+        if (tutorialActive) PrologueBridge.RequestTutorialResume(tutorialStep);
+        yield return null;
+        DayStartPending = false;
+    }
+
+    private void EnterDay10FromLoad()
+    {
+        if (worldRoot != null) worldRoot.gameObject.SetActive(true);
+        if (uiManager != null) uiManager.ShowInGameUI();
+        UpdateGameState(GameState.Finale);
+        if (Day10R7.R7Day10Mode.UseR7)
+        {
+            Day10R7.R7Day10Flow.StartLive();
+        }
+        else if (FinaleManager.Instance != null) FinaleManager.Instance.StartFinale();
+        else Debug.LogError("场景中找不到 FinaleManager!");
     }
 
     // 情绪不进存档：读档/新开局按世界重建，不携带上一局

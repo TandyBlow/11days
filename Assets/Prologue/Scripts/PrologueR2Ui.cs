@@ -213,6 +213,7 @@ public class PrologueDialogueView
     private float canvasW = 1920f, canvasH = 1080f;
 
     private CanvasGroup group;
+    private bool overlayHidden;
 
     public PrologueDialogueView(Transform parent, Camera worldCamForSkip)
     {
@@ -333,6 +334,14 @@ public class PrologueDialogueView
         return bodyText.preferredWidth;
     }
 
+    public void SetOverlayHidden(bool hidden)
+    {
+        overlayHidden = hidden;
+        if (Root == null) return;
+        if (hidden) { if (Root.gameObject.activeSelf) Root.gameObject.SetActive(false); }
+        else if (!Root.gameObject.activeSelf && Alpha > 0.001f && targetAlpha > 0f) Root.gameObject.SetActive(true);
+    }
+
     public void Show(int newCg, string rawText, bool freshReveal)
     {
         if (!Root.gameObject.activeSelf) Root.gameObject.SetActive(true);
@@ -412,7 +421,8 @@ public class PrologueDialogueView
 
     public void Tick(float dt, float time)
     {
-        if (!Root.gameObject.activeSelf) return;
+        if (Root == null) return;
+        if (!Root.gameObject.activeSelf && !overlayHidden) return;
         Alpha = Mathf.MoveTowards(Alpha, targetAlpha, dt * (targetAlpha > Alpha ? 6.5f : 9f));
         if (group != null) group.alpha = Alpha;
         if (targetAlpha <= 0f && Alpha <= 0.001f)
@@ -453,6 +463,7 @@ public class PrologueDialogueView
             nextRaw.color = new Color(1f, 1f, 1f, nextAlpha);
             nextRaw.rectTransform.anchoredPosition = nextBase + new Vector2(0f, NextOffset);
         }
+        if (overlayHidden && Root.gameObject.activeSelf) Root.gameObject.SetActive(false);
     }
 
     public PrologueLineInfo DebugInfo => new PrologueLineInfo
@@ -532,6 +543,7 @@ public class PrologueOnboardingRig
     private float idleAlpha, idleTarget;
     private float boardAlpha, boardTarget;
     private bool dockActive;
+    private bool overlayHidden;
     private bool dockPlanned;
     private bool dockObstaclesValid;
     private float dockT;
@@ -768,11 +780,27 @@ public class PrologueOnboardingRig
         return need <= t.rectTransform.rect.width + 0.5f;
     }
 
+    // 暂停/设置/0× 时隐藏立绘与举牌，显隐状态照常推进，恢复后按当前状态重显
+    public void SetOverlayHidden(bool hidden)
+    {
+        overlayHidden = hidden;
+        if (hidden)
+        {
+            if (IdleRoot.gameObject.activeSelf) IdleRoot.gameObject.SetActive(false);
+            if (BoardRoot.gameObject.activeSelf) BoardRoot.gameObject.SetActive(false);
+        }
+        else
+        {
+            if ((ShowingBoard || boardTarget > 0f) && !BoardRoot.gameObject.activeSelf) BoardRoot.gameObject.SetActive(true);
+            if ((Visible || idleTarget > 0f) && !IdleRoot.gameObject.activeSelf) IdleRoot.gameObject.SetActive(true);
+        }
+    }
+
     public void SetIdle(bool visible, bool instant = false)
     {
         Visible = visible;
         idleTarget = visible && !ShowingBoard ? 1f : 0f;
-        if (visible) { IdleRoot.gameObject.SetActive(true); if (instant) { idleAlpha = idleTarget; idleGroup.alpha = idleAlpha; } }
+        if (visible) { if (!overlayHidden) IdleRoot.gameObject.SetActive(true); if (instant) { idleAlpha = idleTarget; idleGroup.alpha = idleAlpha; } }
         if (!visible) { idleTarget = 0f; }
     }
 
@@ -783,7 +811,7 @@ public class PrologueOnboardingRig
         boardTarget = visible ? 1f : 0f;
         if (visible)
         {
-            BoardRoot.gameObject.SetActive(true);
+            if (!overlayHidden) BoardRoot.gameObject.SetActive(true);
             if (instant) { boardAlpha = 1f; boardGroup.alpha = 1f; }
             idleTarget = 0f;
         }
@@ -848,6 +876,11 @@ public class PrologueOnboardingRig
             BoardRoot.gameObject.SetActive(false);
         if (!Visible && idleTarget <= 0f && idleAlpha <= 0.001f && IdleRoot.gameObject.activeSelf)
             IdleRoot.gameObject.SetActive(false);
+        if (overlayHidden)
+        {
+            if (IdleRoot.gameObject.activeSelf) IdleRoot.gameObject.SetActive(false);
+            if (BoardRoot.gameObject.activeSelf) BoardRoot.gameObject.SetActive(false);
+        }
         BoardRoot.anchoredPosition += new Vector2(0f, -230f * rt);
     }
 }

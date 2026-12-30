@@ -118,6 +118,14 @@ public class PauseMenu : MonoBehaviour
         if (paused && panelRoot != null) panelRoot.SetActive(true);
     }
 
+    public void ClearPausedState()
+    {
+        paused = false;
+        confirmQuit = false;
+        Time.timeScale = 1f;
+        if (panelRoot != null) panelRoot.SetActive(false);
+    }
+
     private void BuildPanel()
     {
         if (panelRoot != null)
@@ -199,8 +207,12 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.QuitToMainMenuNoSave();
+            return;
+        }
         Time.timeScale = 1f;
-        if (!FreeBuildMode.Active) GameManager.Instance?.SaveGameState();
         SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene) ? PrologueSwitch.MenuScene : "MainMenu");
     }
 }

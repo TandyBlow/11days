@@ -12,8 +12,8 @@ public class PrologueHost : MonoBehaviour
     public PrologueAudio Audio { get; private set; }
     public RectTransform CanvasRect { get; private set; }
     public RectTransform SkipRect { get; private set; }
-    public bool GlowActive => glowActive;
-    public RectTransform GlowRect => glowActive && !glowPointMode ? glowTarget : null;
+    public bool GlowActive => glowActive && !overlayHidden;
+    public RectTransform GlowRect => glowActive && !overlayHidden && !glowPointMode ? glowTarget : null;
 
     private Canvas canvas;
     private RawImage veil;
@@ -23,6 +23,7 @@ public class PrologueHost : MonoBehaviour
     private Material glowMat;
     private RectTransform glowTarget;
     private bool glowActive;
+    private bool overlayHidden;
     private Vector2 glowPadding;
     private Color glowColor;
     private float glowRadius;
@@ -191,6 +192,13 @@ public class PrologueHost : MonoBehaviour
         glowActive = false;
         glowTarget = null;
         if (glow != null && glow.gameObject.activeSelf) glow.gameObject.SetActive(false);
+    }
+
+    // 暂停/设置/0× 时隐藏高亮，状态保留，恢复后按原目标继续显示
+    public void SetOverlayHidden(bool hidden)
+    {
+        overlayHidden = hidden;
+        if (hidden && glow != null && glow.gameObject.activeSelf) glow.gameObject.SetActive(false);
     }
 
     private void EnsureGlow()
@@ -458,7 +466,11 @@ public class PrologueHost : MonoBehaviour
             veilMat.SetFloat("_Aspect", Screen.height > 0 ? (float)Screen.width / Screen.height : 1.77778f);
 
         // 高亮跟随
-        if (glowActive && glow != null && glowMat != null)
+        if (overlayHidden)
+        {
+            if (glow != null && glow.gameObject.activeSelf) glow.gameObject.SetActive(false);
+        }
+        else if (glowActive && glow != null && glowMat != null)
         {
             Vector2 center = Vector2.zero;
             Vector2 size = Vector2.zero;

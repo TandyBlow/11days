@@ -211,13 +211,17 @@ namespace EconomyR3
         {
             GameManager gm = GameManager.Instance;
             if (gm == null || engine == null) return;
+            if (Time.timeScale > 0f) ER3Engine.wall_clock += Time.deltaTime;
             if (ForceManualOverride >= 0 && engine.manual != (ForceManualOverride == 1))
                 engine.manual = ForceManualOverride == 1;
-            if (Time.timeScale > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
-                && !PrologueBridge.TailActive && !gm.DawnChoicePending && !restoringSave
-                && !PlanActive && Time.frameCount != skipAdvanceFrame)
+            bool dayIntro = MobileUIR5.R5MobileUI.Instance != null && MobileUIR5.R5MobileUI.Instance.dayIntro != null
+                && MobileUIR5.R5MobileUI.Instance.dayIntro.Visible;
+            float simDt = MobileUIR5.R5TimeControl.SimDeltaTime;
+            if (simDt > 0f && gm.CurrentState == GameState.Normal && !FreeBuildMode.Active
+                && !PrologueBridge.TailActive && !gm.DawnChoicePending && !gm.DayStartPending && !restoringSave
+                && !dayIntro && !PlanActive && Time.frameCount != skipAdvanceFrame)
             {
-                AdvanceRealtime(Time.deltaTime);
+                AdvanceRealtime(simDt);
             }
             if (Time.unscaledTime >= hudSyncAt)
             {
@@ -740,7 +744,7 @@ namespace EconomyR3
                 SyncAllVisuals();
                 RefreshRoadSprites();
                 EconomyR3Api.RaiseStateChanged();
-                if (GameManager.Instance != null) GameManager.Instance.SaveGameState();
+                SaveManager.RecordSkip("CommitPlan", "mid-day-save-disabled");
                 try { PlanCommitted?.Invoke(res); }
                 catch (Exception e) { Debug.LogException(e); }
             }
@@ -880,13 +884,24 @@ namespace EconomyR3
                 }
                 double dur = J.Num(root, "day_duration", config.rules.day_seconds);
                 double rem = J.Num(root, "day_timer", dur);
-                double elapsed = Math.Max(0.0, dur - rem);
                 int localTicks = engine.t - (engine.day - 1) * DayTicks;
                 if (localTicks < 0) localTicks = 0;
-                clock.Reset(elapsed, localTicks);
-                pendingRestoredElapsed = elapsed;
+                if (data.checkpoint)
+                {
+                    clock.Reset(0.0, 0);
+                    pendingRestoredElapsed = -1;
+                    restoringSave = engine.day != data.resumeDay;
+                    if (restoringSave)
+                        Debug.LogWarning("[R3] checkpoint day mismatch engine=" + engine.day + " resumeDay=" + data.resumeDay);
+                }
+                else
+                {
+                    double elapsed = Math.Max(0.0, dur - rem);
+                    clock.Reset(elapsed, localTicks);
+                    pendingRestoredElapsed = elapsed;
+                    restoringSave = true;
+                }
                 pendingVisualStates = data.placedBuildings;
-                restoringSave = true;
                 Debug.Log($"[R3] restore day={engine.day} t={engine.t} funds={engine.funds:0.##} stock={engine.stock:0.##} buildings={engine.buildings.Count}");
                 return true;
             }

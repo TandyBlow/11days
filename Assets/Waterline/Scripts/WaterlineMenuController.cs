@@ -652,10 +652,11 @@ public class WaterlineMenuController : MonoBehaviour
         if (saveFileExists)
         {
             var data = SaveManager.LoadGame();
-            if (data != null && data.day > 0)
+            int resumeDay = SaveManager.GetResumeDay(data);
+            if (data != null && resumeDay > 0)
             {
                 hasSave = true;
-                savedDay = data.day;
+                savedDay = resumeDay;
             }
             else
             {
@@ -666,7 +667,7 @@ public class WaterlineMenuController : MonoBehaviour
 
         if (continueButton != null)
         {
-            continueButton.SetLabel(hasSave ? $"继续 · 第{savedDay}日" : "继续");
+            continueButton.SetLabel(hasSave ? $"继续 · Day {savedDay}" : "继续");
             continueButton.SetDisabled(!hasSave);
             continueButton.gameObject.SetActive(saveFileExists);
         }
@@ -793,7 +794,7 @@ public class WaterlineMenuController : MonoBehaviour
     {
         if (exiting || !hasSave) return;
         var save = SaveManager.LoadGame();
-        if (save == null)
+        if (save == null || SaveManager.GetResumeDay(save) <= 0)
         {
             ApplySaveState();
             ShowNotice("存档读取失败，原存档已保留");
@@ -852,11 +853,12 @@ public class WaterlineMenuController : MonoBehaviour
         if (kind == WaterlineEnterKind.Continue)
         {
             var save = SaveManager.LoadGame();
-            if (save == null || save.day <= 0) throw new Exception("save-unreadable");
+            int resumeDay = SaveManager.GetResumeDay(save);
+            if (save == null || resumeDay <= 0) throw new Exception("save-unreadable");
             PrologueBridge.ResetAll();
             GameManager.ShouldLoadGame = true;
             GameManager.IsNewGamePlusPending = save.isNewGamePlus;
-            LogLifecycle($"commit continue day={save.day} ngplus={save.isNewGamePlus}");
+            LogLifecycle($"commit continue day={resumeDay} ngplus={save.isNewGamePlus}");
         }
         else
         {

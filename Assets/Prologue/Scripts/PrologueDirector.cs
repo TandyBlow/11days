@@ -48,6 +48,7 @@ public class PrologueDirector : MonoBehaviour
     private PrologueAudio audioHost;
 
     private Camera cam;
+    private Color openBgFrom;
     private Canvas canvas;
     private RectTransform canvasRect;
     private float canvasWidth = 1920f;
@@ -202,7 +203,11 @@ public class PrologueDirector : MonoBehaviour
         cam.orthographic = true;
         cam.orthographicSize = 5.4f;
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.008f, 0.014f, 0.028f, 1f);
+        // 承接水线下潜遮罩的深蓝，开场由本场景自己压暗到黑场
+        openBgFrom = SaveManager.HasCompletionFlag()
+            ? new Color(0.10f, 0.011f, 0.019f, 1f)
+            : new Color(0.010f, 0.068f, 0.155f, 1f);
+        cam.backgroundColor = openBgFrom;
         cam.nearClipPlane = 0.1f;
         cam.farClipPlane = 100f;
         cam.depth = 0;
@@ -527,11 +532,27 @@ public class PrologueDirector : MonoBehaviour
         }
     }
 
+    private IEnumerator FadeFromDive(float seconds)
+    {
+        Color to = new Color(0.008f, 0.014f, 0.028f, 1f);
+        float t = 0f;
+        while (t < seconds)
+        {
+            if (skipRequested) yield break;
+            t += Time.unscaledDeltaTime;
+            float k = Mathf.Clamp01(t / seconds);
+            k = k * k * (3f - 2f * k);
+            if (cam != null) cam.backgroundColor = Color.Lerp(openBgFrom, to, k);
+            yield return null;
+        }
+        if (cam != null) cam.backgroundColor = to;
+    }
+
     private IEnumerator StoryRoutine()
     {
         Phase = StagePhase.BlackCall;
-        // 等水线下潜遮罩淡出，黑场安稳后再起第一句
-        yield return Wait(0.55f);
+        // 水线深蓝在本场景内压暗成黑场，黑场安稳后再起第一句
+        yield return FadeFromDive(0.55f);
         if (skipRequested) { yield return CloudCoverExit(true); yield break; }
 
         yield return PlayLine(Line("call"));

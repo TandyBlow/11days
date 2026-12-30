@@ -23,8 +23,9 @@ public class PrologueHandoff : MonoBehaviour
     public bool SignShowing => false;
     public float RevealProgress => revealValue;
     public float TitleAlpha => titleAlpha;
-    public string KiraPose => rig == null || !rig.Visible ? "none" : (rig.ShowingBoard ? "board" : "idle");
-    public bool BoardVisible => rig != null && rig.ShowingBoard && !rig.Retracted;
+    public string KiraPose => rig == null || !rig.Visible || Hid ? "none" : (rig.ShowingBoard ? "board" : "idle");
+    public bool BoardVisible => rig != null && rig.ShowingBoard && !rig.Retracted && !Hid;
+    private static bool Hid => PrologueBridge.TutorialOverlaysHidden;
     public bool BoardRetracted => rig != null && rig.Retracted;
     public string BoardLine1 => rig != null && rig.BoardLine1 != null ? rig.BoardLine1.text : "";
     public string BoardLine2 => rig != null && rig.BoardLine2 != null ? rig.BoardLine2.text : "";
@@ -124,6 +125,7 @@ public class PrologueHandoff : MonoBehaviour
     private bool subscribed;
     private string manualPhase = "None";
     private int manualFocusUid = -1;
+    private bool overlaysHidden;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -356,6 +358,30 @@ public class PrologueHandoff : MonoBehaviour
         {
             UpdateTutorial(dt);
         }
+        ApplyOverlayGate();
+    }
+
+    // 暂停/设置/0× 时隐藏教学叠层，步进状态照常推进，恢复后按当前步重新显示
+    private void ApplyOverlayGate()
+    {
+        bool hidden = PrologueBridge.TutorialOverlaysHidden;
+        if (hidden == overlaysHidden && !hidden) return;
+        overlaysHidden = hidden;
+        if (rig != null) rig.SetOverlayHidden(hidden);
+        if (dialogueView != null) dialogueView.SetOverlayHidden(hidden);
+        if (host != null) host.SetOverlayHidden(hidden);
+        if (hidden)
+        {
+            HudDirector.SetObjectiveHidden(true);
+            R5MobileUI r5 = R5MobileUI.Instance;
+            if (r5 != null) r5.SetTutorialObjective("");
+        }
+        else
+        {
+            HudDirector.SetObjectiveHidden(step <= 1);
+            HudDirector.SetHintOverride(string.IsNullOrEmpty(currentObjective) ? null : currentObjective);
+            PushR5Objective();
+        }
     }
 
     private void LateUpdate()
@@ -396,7 +422,7 @@ public class PrologueHandoff : MonoBehaviour
         t += dt;
 
         // 转场跳过
-        if (host != null && !tutorialStarted)
+        if (host != null && !tutorialStarted && !Hid)
         {
             bool skipClick = host.SkipContains(Input.mousePosition) && Input.GetMouseButtonDown(0);
             bool skipKey = Input.GetKeyDown(KeyCode.Escape);
@@ -461,6 +487,7 @@ public class PrologueHandoff : MonoBehaviour
     private void UpdateRoadLineInput()
     {
         if (lineDone || dialogueView == null) return;
+        if (Hid) { lineCompleteAt = -1f; return; }
         bool advanceKey = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) ||
                           Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.JoystickButton0);
         bool click = Input.GetMouseButtonDown(0);
@@ -758,7 +785,7 @@ public class PrologueHandoff : MonoBehaviour
     {
         R5MobileUI r5 = R5MobileUI.Instance;
         if (r5 == null) return;
-        r5.SetTutorialObjective(step >= 2 ? currentObjective : "");
+        r5.SetTutorialObjective(step >= 2 && !Hid ? currentObjective : "");
     }
 
     private RectTransform FindRoadTabRect()
@@ -800,7 +827,7 @@ public class PrologueHandoff : MonoBehaviour
     {
         if (text == currentObjective) return;
         currentObjective = text;
-        HudDirector.SetHintOverride(text);
+        if (!Hid) HudDirector.SetHintOverride(text);
         PushR5Objective();
     }
 
@@ -1397,6 +1424,7 @@ public class PrologueHandoff : MonoBehaviour
     private void FinishTutorial()
     {
         Debug.Log($"[PrologueHandoff] tutorial-finish roads={roadPlacedCount} money={gm.totalMoneyCollected}");
+        overlaysHidden = false;
         PrologueBridge.TutorialActive = false;
         PrologueBridge.TutorialRoadTab = false;
         PrologueBridge.TutorialAllowOverlay = false;

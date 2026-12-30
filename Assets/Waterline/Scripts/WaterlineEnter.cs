@@ -186,19 +186,21 @@ public class WaterlineDiveOverlay : MonoBehaviour
 // 场景加载期间保留主菜单最后渲染的画面，加载完成后在冻结背景上淡出新场景
 public class WaterlineBackdropHold : MonoBehaviour
 {
-    private const float FadeDur = 0.85f;
+    public const float FadeDur = 0.85f;
     private RawImage image;
     private RenderTexture rt;
     private string originScene;
     private float fadeT = -1f;
+    private float fadeDur = FadeDur;
 
-    public static WaterlineBackdropHold Ensure(RenderTexture tex, string origin)
+    public static WaterlineBackdropHold Ensure(RenderTexture tex, string origin, float fadeDur = FadeDur)
     {
         var go = new GameObject("[WaterlineBackdropHold]");
         DontDestroyOnLoad(go);
         var hold = go.AddComponent<WaterlineBackdropHold>();
         hold.rt = tex;
         hold.originScene = origin;
+        hold.fadeDur = Mathf.Max(0f, fadeDur);
         var canvas = go.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 600;
@@ -224,7 +226,7 @@ public class WaterlineBackdropHold : MonoBehaviour
             return;
         }
         fadeT += Time.unscaledDeltaTime;
-        float k = Mathf.Clamp01(fadeT / FadeDur);
+        float k = fadeDur <= 0f ? 1f : Mathf.Clamp01(fadeT / fadeDur);
         k = k * k * (3f - 2f * k);
         if (image != null) image.color = new Color(1f, 1f, 1f, 1f - k);
         if (k >= 1f)
@@ -491,7 +493,9 @@ public class WaterlineEnter : MonoBehaviour
         cam.targetTexture = holdRt;
         cam.Render();
         cam.targetTexture = prev;
-        WaterlineBackdropHold.Ensure(holdRt, WaterlineMenuController.MainMenuSceneName);
+        // 序章自带深蓝→黑场过渡，不再叠一层淡出遮罩
+        WaterlineBackdropHold.Ensure(holdRt, WaterlineMenuController.MainMenuSceneName,
+            prologuePath ? 0f : WaterlineBackdropHold.FadeDur);
         holdRt = null;
     }
 

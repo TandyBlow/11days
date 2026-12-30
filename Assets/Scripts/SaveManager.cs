@@ -1,10 +1,16 @@
 using UnityEngine;
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 
 public static class SaveManager
 {
     private static readonly string saveFileName = "savegame.json";
+    private static readonly string traceFileName = "save_trace.jsonl";
     private static readonly string completionFlagFile = "ngplus.unlocked";
+    public static readonly List<string> WriteLog = new List<string>();
     private static readonly string freeBuildFileName = "freebuild_layout.json";
     private static readonly string freeBuildSlotFileName = "freebuild_saved.json";
 
@@ -40,6 +46,48 @@ public static class SaveManager
     public static string GetSaveFilePath()
     {
         return Path.Combine(Root, saveFileName);
+    }
+
+    public static string GetTraceFilePath()
+    {
+        return Path.Combine(Root, traceFileName);
+    }
+
+    public static int GetResumeDay(SaveData data)
+    {
+        if (data == null) return 0;
+        if (data.checkpoint && data.resumeDay > 0) return data.resumeDay;
+        return data.day;
+    }
+
+    private static bool IsSane(SaveData data)
+    {
+        if (data == null) return false;
+        if (data.day < 0 || data.day > 999) return false;
+        if (data.checkpoint && (data.completedDay < 0 || data.resumeDay <= 0 || data.resumeDay > 999 || data.resumeDay <= data.completedDay)) return false;
+        return true;
+    }
+
+    public static void RecordSkip(string source, string reason)
+    {
+        string line = "skip|" + (source ?? "") + "|" + (reason ?? "");
+        WriteLog.Add(line);
+        AppendTraceLine(line);
+        Debug.Log("[SaveManager] " + line);
+    }
+
+    private static void AppendTraceLine(string line)
+    {
+        if (IsolationFailed || (IsolationRequired && !IsIsolated)) return;
+        try
+        {
+            Directory.CreateDirectory(Root);
+            File.AppendAllText(GetTraceFilePath(), line + "\n");
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("[SaveManager] trace append failed: " + e.Message);
+        }
     }
 
     private static string GetCompletionFlagPath()
@@ -125,32 +173,73 @@ public static class SaveManager
 
     public static bool SaveGame(SaveData data)
     {
-        if (!CanWrite()) return false;
+        return SaveGame(data, "direct");
+    }
+
+    public static bool SaveGame(SaveData data, string source)
+    {
+        source = string.IsNullOrEmpty(source) ? "direct" : source;
+        if (data == null) { RecordSkip(source, "null-data"); return false; }
+        if (!CanWrite()) { RecordSkip(source, "write-blocked"); return false; }
+        if (!IsSane(data)) { RecordSkip(source, "invalid-day"); return false; }
         try
         {
-            string json = JsonUtility.ToJson(data, true); // true for pretty print
+            string json = JsonUtility.ToJson(data, true);
+            if (string.IsNullOrEmpty(json)) { RecordSkip(source, "empty-json"); return false; }
+            byte[] bytes = Encoding.UTF8.GetBytes(json);
             Directory.CreateDirectory(Root);
             string path = GetSaveFilePath();
             string temp = path + ".tmp";
             string backup = path + ".bak";
-            File.WriteAllText(temp, json);
-            // 先写临时文件再替换，避免写入中断把唯一存档截断
+            File.WriteAllBytes(temp, bytes);
+            // 写后校验，坏档不替换主存档
+            if (TryReadFile(temp) == null)
+            {
+                RecordSkip(source, "validate-failed");
+                try { File.Delete(temp); } catch { }
+                return false;
+            }
             if (File.Exists(path))
             {
-                File.Replace(temp, path, backup);
+                if (TryReadFile(path) != null)
+                {
+                    File.Replace(temp, path, backup);
+                }
+                else
+                {
+                    File.Delete(path);
+                    File.Move(temp, path);
+                }
             }
             else
             {
                 File.Move(temp, path);
             }
-            Debug.Log("游戏已保存至: " + path);
+            string mode = data.checkpoint ? "checkpoint" : "legacy";
+            string line = DateTime.UtcNow.ToString("o") + "|" + source + "|" + path + "|" +
+                          Sha256(bytes) + "|" + bytes.Length + "|" + data.completedDay + "|" +
+                          data.resumeDay + "|" + mode;
+            WriteLog.Add(line);
+            AppendTraceLine(line);
+            Debug.Log("游戏已保存至: " + path + " (" + source + ")");
             return true;
         }
-        catch (System.Exception e)
+        catch (Exception e)
         {
-            // 存档失败不应该把当天的过渡流程直接打断
+            RecordSkip(source, "error:" + e.Message);
             Debug.LogError($"存档写入失败: {e.Message}");
             return false;
+        }
+    }
+
+    private static string Sha256(byte[] bytes)
+    {
+        using (SHA256 sha = SHA256.Create())
+        {
+            byte[] hash = sha.ComputeHash(bytes);
+            StringBuilder sb = new StringBuilder(hash.Length * 2);
+            foreach (byte b in hash) sb.Append(b.ToString("x2"));
+            return sb.ToString();
         }
     }
 
@@ -165,12 +254,30 @@ public static class SaveManager
         return data;
     }
 
+    private static SaveData TryReadFile(string path)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            string json = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(json)) return null;
+            SaveData data = JsonUtility.FromJson<SaveData>(json);
+            return IsSane(data) ? data : null;
+        }
+        catch { return null; }
+    }
+
     private static SaveData TryLoad(string path)
     {
         if (!File.Exists(path)) return null;
         try
         {
             string json = File.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                Debug.LogError("存档内容为空。");
+                return null;
+            }
             SaveData data = JsonUtility.FromJson<SaveData>(json);
             if (data == null)
             {
@@ -180,6 +287,11 @@ public static class SaveManager
             if (data.version > SaveData.CurrentVersion)
             {
                 Debug.LogWarning($"存档版本 {data.version} 高于当前游戏版本 {SaveData.CurrentVersion}，可能存在不兼容。");
+            }
+            if (!IsSane(data))
+            {
+                Debug.LogError("存档字段异常，day=" + data.day + " resumeDay=" + data.resumeDay);
+                return null;
             }
             Debug.Log("游戏存档已加载。");
             return data;
@@ -194,7 +306,8 @@ public static class SaveManager
 
     public static bool HasSaveData()
     {
-        return File.Exists(GetSaveFilePath());
+        string path = GetSaveFilePath();
+        return File.Exists(path) || File.Exists(path + ".bak");
     }
 
     // ------------------------------------------------------------------ 自由建造布局（独立文件，不碰正式存档）
@@ -275,9 +388,23 @@ public static class SaveManager
     {
         if (!CanWrite()) return false;
         string path = GetSaveFilePath();
+        bool deleted = false;
         if (File.Exists(path))
         {
             File.Delete(path);
+            deleted = true;
+        }
+        if (File.Exists(path + ".bak"))
+        {
+            File.Delete(path + ".bak");
+            deleted = true;
+        }
+        if (File.Exists(path + ".tmp"))
+        {
+            try { File.Delete(path + ".tmp"); } catch { }
+        }
+        if (deleted)
+        {
             Debug.Log("存档已删除。");
             return true;
         }
