@@ -59,7 +59,6 @@ public static class EconomyR3Text
                     case "fountain": s += " · 库存上限 +" + N(d.cap_bonus); break;
                     case "heart_of_sea": s += " · 全岛收入" + Pct(d.island_income_bonus); break;
                 }
-                if (d.ng_only) s += " · 二周目";
                 return s;
             }
             default:

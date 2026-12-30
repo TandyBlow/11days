@@ -211,6 +211,7 @@ namespace MobileUIR5
                         trueEligible = J.Bool(d, "true_eligible"),
                         effectText = J.Str(d, "effect_text"),
                     };
+                    if (it.ngOnly && !ngPlus) continue;
                     if (it.trueEligible && ngPlus && d.ContainsKey("cost_true") && d["cost_true"] != null)
                     {
                         it.hasTrue = true;
@@ -259,6 +260,7 @@ namespace MobileUIR5
                 if (d.name == "fountain" || d.name == "Decoration_02" || d.name == "heart_of_sea") continue;
                 string c = LegacyCat(d.buildingType);
                 if (c != cat) continue;
+                if (d.newGamePlusOnly && !ngPlus) continue;
                 string effect = "";
                 if (d.name.StartsWith("r61_") && d.prefab != null)
                 {
@@ -278,7 +280,7 @@ namespace MobileUIR5
                     unlockDay = d.unlockDay,
                     ngOnly = d.newGamePlusOnly,
                     unlocked = unlocked,
-                    lockReason = unlocked ? null : (d.newGamePlusOnly ? "二周目解锁" : "第 " + d.unlockDay + " 日解锁"),
+                    lockReason = unlocked ? null : ("第 " + d.unlockDay + " 日解锁"),
                     affordable = unlocked && (free || GameManager.Instance == null || GameManager.Instance.money >= d.cost),
                     trueEligible = false,
                     effectText = effect,

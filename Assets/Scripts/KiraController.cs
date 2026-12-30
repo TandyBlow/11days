@@ -383,6 +383,7 @@ public class KiraController : MonoBehaviour
     public bool TryShowSuggestion(SuggestionTrigger triggerType)
     {
         if (PrologueBridge.TutorialActive) return false;
+        if (MobileUIR5.R5MobileUI.Instance != null) return false;
         if (!CanShowSuggestion) return false;
         if (suggestionDatabase == null) return false;
 

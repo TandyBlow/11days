@@ -122,8 +122,7 @@ namespace EconomyR3
         public static string LockReason(ER3BuildingDef d, bool ng)
         {
             if (d.gift) return "赠送，不可建造";
-            if (d.ng_only && !ng) return "二周目解锁";
-            if (d.ng_only) return "二周目第 " + d.day + " 日解锁";
+            if (d.ng_only && !ng) return "尚未解锁";
             return "第 " + d.day + " 日解锁";
         }
 

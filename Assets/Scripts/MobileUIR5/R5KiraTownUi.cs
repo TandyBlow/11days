@@ -89,10 +89,11 @@ namespace MobileUIR5
             art.sprite = sp;
             art.enabled = true;
             caption.text = active.line;
+            FitCaption(active.line);
             captionRt.gameObject.SetActive(!string.IsNullOrEmpty(active.line));
             root.gameObject.SetActive(true);
             group.alpha = 1f;
-            group.blocksRaycasts = true;
+            group.blocksRaycasts = false;
             root.anchoredPosition = new Vector2(leftX, bottomY);
         }
 
@@ -149,18 +150,15 @@ namespace MobileUIR5
             portraitW = portraitH;
             captionW = Mathf.Min(360f * u, m.W * 0.26f);
             leftX = avatarLeft + avatarW + 12f * u;
-            float maxTotal = m.W - leftX - 18f * u;
-            if (portraitW + 10f * u + captionW > maxTotal)
-                captionW = Mathf.Max(120f * u, maxTotal - portraitW - 10f * u);
+            float actionLeft = R5KiraWidget.ActionLeft(ui, u) - 10f * u;
+            float capAvail = actionLeft - (leftX + portraitW + 10f * u);
+            if (capAvail < captionW) captionW = Mathf.Max(60f * u, capAvail);
             root = R5UiKit.Rect(parent, "KiraTownPortrait");
             R5UiKit.Place(root, R5UiKit.BottomLeft, R5UiKit.BottomLeft, leftX, bottomY, portraitW + 10f * u + captionW, portraitH);
-            Image hit = root.gameObject.AddComponent<Image>();
-            hit.color = new Color(0f, 0f, 0f, 0f);
-            hit.raycastTarget = true;
-            R5UiKit.MakeButton(root, DismissActive, "ui_click", 0.35f).targetGraphic = hit;
             group = R5UiKit.Group(root);
             group.alpha = 0f;
             group.blocksRaycasts = false;
+            group.interactable = false;
             RectTransform artRt = R5UiKit.Rect(root, "Art");
             R5UiKit.Place(artRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, 0f, 0f, portraitW, portraitH);
             art = R5UiKit.AddImage(artRt, null, Color.white, false);
@@ -180,6 +178,16 @@ namespace MobileUIR5
             root.gameObject.SetActive(false);
             built = true;
             anim = 0f;
+        }
+
+        private void FitCaption(string line)
+        {
+            if (captionRt == null || caption == null) return;
+            caption.fontSize = 22f * u;
+            float innerW = Mathf.Max(40f * u, captionW - 32f * u);
+            float pref = caption.GetPreferredValues(line ?? "", innerW, 1000f).y;
+            float h = Mathf.Clamp(pref + 28f * u, 96f * u, 240f * u);
+            captionRt.sizeDelta = new Vector2(captionW, h);
         }
 
         public void Tick(float dt, bool hudOn, bool oldFullShowing, bool panelOpen)
@@ -214,8 +222,8 @@ namespace MobileUIR5
             if (group != null)
             {
                 group.alpha = anim;
-                group.blocksRaycasts = want && anim > 0.4f;
-                group.interactable = want;
+                group.blocksRaycasts = false;
+                group.interactable = false;
             }
             if (root.gameObject.activeSelf != (anim > 0.001f || want)) root.gameObject.SetActive(anim > 0.001f || want);
             if (root.gameObject.activeSelf)
@@ -391,6 +399,7 @@ namespace MobileUIR5
             art.sprite = sp;
             art.enabled = true;
             caption.text = pick.line;
+            FitCaption(pick.line);
             captionRt.gameObject.SetActive(!string.IsNullOrEmpty(pick.line));
             root.gameObject.SetActive(true);
             root.SetAsLastSibling();
@@ -423,7 +432,7 @@ namespace MobileUIR5
             blockedTime = 0f;
         }
 
-        private void DismissActive()
+        public void DismissActive()
         {
             if (active == null || wasBlocked) return;
             LastDismissedKey = active.key;
