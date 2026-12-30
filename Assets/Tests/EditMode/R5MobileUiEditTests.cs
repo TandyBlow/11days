@@ -59,4 +59,43 @@ public class R5MobileUiEditTests
         StringAssert.Contains("累计收入 0", right);
         StringAssert.Contains("影子 5/10", right);
     }
+
+    [Test]
+    public void DayName_UsesEnglishDayLabel()
+    {
+        Assert.AreEqual("Day 1", R5Clock.DayName(1));
+        Assert.AreEqual("Day 10", R5Clock.DayName(10));
+        Assert.AreEqual("Day 11", R5Clock.DayName(11));
+    }
+
+    [Test]
+    public void TimeControl_CyclesAndRestoresSpeedAroundSettings()
+    {
+        R5TimeControl.Reset();
+        try
+        {
+            CollectionAssert.AreEqual(new[] { 0f, 1f, 2f }, R5MobileUI.SpeedValues);
+            Assert.AreEqual(1, R5TimeControl.SpeedIndex);
+            R5TimeControl.Cycle();
+            Assert.AreEqual(2, R5TimeControl.SpeedIndex);
+            R5TimeControl.Cycle();
+            Assert.AreEqual(0, R5TimeControl.SpeedIndex);
+            Assert.AreEqual(0f, R5TimeControl.Scale);
+            R5TimeControl.OpenSettings();
+            R5TimeControl.SetIndex(2);
+            R5TimeControl.CloseSettings();
+            Assert.AreEqual(0, R5TimeControl.SpeedIndex);
+            Assert.AreEqual(0f, R5TimeControl.Scale);
+            R5TimeControl.SetIndex(2);
+            R5TimeControl.OpenSettings();
+            R5TimeControl.SetIndex(0);
+            R5TimeControl.CloseSettings();
+            Assert.AreEqual(2, R5TimeControl.SpeedIndex);
+            Assert.AreEqual(2f, R5TimeControl.Scale);
+        }
+        finally
+        {
+            R5TimeControl.Reset();
+        }
+    }
 }

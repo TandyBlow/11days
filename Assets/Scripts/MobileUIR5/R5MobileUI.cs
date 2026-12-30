@@ -46,8 +46,8 @@ namespace MobileUIR5
         public bool Active { get; private set; }
         public bool HudVisible { get; private set; }
         public bool PointerIsTouch;
-        public int SpeedIndex { get; private set; }
-        public static readonly float[] SpeedValues = { 1f, 2f, 3f };
+        public int SpeedIndex { get { return R5TimeControl.SpeedIndex; } }
+        public static readonly float[] SpeedValues = { 0f, 1f, 2f };
         public CameraController CameraCtrl { get; private set; }
         public GridSystem Grid { get { return bm != null ? bm.GetGrid() : null; } }
         public float CanvasScale { get { return canvas != null ? Mathf.Max(0.01f, canvas.scaleFactor) : 1f; } }
@@ -102,6 +102,7 @@ namespace MobileUIR5
             ForceOn = false;
             argsForce = -1;
             R5TownArt.Reset();
+            R5TimeControl.Reset();
         }
 
         private static bool ArgsForceOn()
@@ -165,7 +166,8 @@ namespace MobileUIR5
 
         private void OnDestroy()
         {
-            if (Instance == this) Instance = null;
+            bool wasOwner = Instance == this;
+            if (wasOwner) Instance = null;
             if (comboCeremony != null) comboCeremony.Dispose();
             if (statusOverlay != null) statusOverlay.Dispose();
             if (kira != null) kira.Dispose();
@@ -177,7 +179,10 @@ namespace MobileUIR5
                 CameraController.ExternalGestureActive = false;
                 BuildingTooltip.Suppressed = false;
             }
-            if (owning && Time.timeScale != 0f) Time.timeScale = 1f;
+            if (!wasOwner) return;
+            if (settingsFromTopBar) { settingsFromTopBar = false; OverlayPanels.HideSettings(); }
+            Time.timeScale = 1f;
+            R5TimeControl.Reset();
         }
 
         private void Start()
@@ -351,7 +356,7 @@ namespace MobileUIR5
         public string TutorialObjectiveText { get { return tutorialObjective; } }
         // 放置界面开着时大蓝条让位给紧凑 chip，不再重复弹整条目标
         public bool TutorialObjectiveVisible { get { return tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf; } }
-        private bool TutorialObjectiveShouldShow { get { return !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
+        private bool TutorialObjectiveShouldShow { get { return R5TimeControl.Scale > 0f && !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
         private void RefreshTutorialObjectiveVisibility()
         {
             if (tutorialObjRt == null) return;
@@ -464,10 +469,15 @@ namespace MobileUIR5
                 if (!built) return;
             }
             float dt = Time.unscaledDeltaTime;
+            if (Time.timeScale != 1f) Time.timeScale = 1f;
             RecomputeMetrics(false);
-            if (!metricsValid) return;
             ResolveRefs();
             UpdateOwnership();
+            if (!metricsValid)
+            {
+                UpdateSpeedState();
+                return;
+            }
             ProcessPendingDayStart();
             UpdateSpeedState();
             ComputeHudVisible();
@@ -568,19 +578,12 @@ namespace MobileUIR5
             bool overlayPause = OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible;
             bool pauseVisible = IsPauseOverlayVisible();
             if (!pauseVisible && !overlayPause && !settingsFromTopBar && pausedByR5) pausedByR5 = false;
-            bool paused = pausedByR5 || pauseVisible || overlayPause;
             if (!Active)
             {
-                if (!paused && Time.timeScale != 0f && !Mathf.Approximately(Time.timeScale, 1f)) Time.timeScale = 1f;
+                R5TimeControl.Hold = false;
                 return;
             }
-            if (paused || dayIntro.Visible)
-            {
-                if (Time.timeScale != 0f) Time.timeScale = 0f;
-                return;
-            }
-            float want = SpeedValues[Mathf.Clamp(SpeedIndex, 0, SpeedValues.Length - 1)];
-            if (!Mathf.Approximately(Time.timeScale, want)) Time.timeScale = want;
+            R5TimeControl.Hold = pausedByR5 || pauseVisible || OverlayPanels.HelpVisible || (dayIntro != null && dayIntro.Visible);
         }
 
         private bool IsPauseOverlayVisible()
@@ -592,7 +595,7 @@ namespace MobileUIR5
 
         public bool PausedNow
         {
-            get { return pausedByR5 || IsPauseOverlayVisible() || OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible; }
+            get { return pausedByR5 || IsPauseOverlayVisible() || R5TimeControl.SettingsOpen || OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible; }
         }
 
         public void TogglePause()
@@ -607,23 +610,25 @@ namespace MobileUIR5
             if (pauseMenu == null) pauseMenu = FindObjectOfType<PauseMenu>();
             pausedByR5 = true;
             if (pauseMenu != null) pauseMenu.TogglePause();
-            else Time.timeScale = 0f;
         }
 
         public void Resume()
         {
             if (OverlayPanels.SettingsVisible) OverlayPanels.HideSettings();
+            if (R5TimeControl.SettingsOpen) R5TimeControl.CloseSettings();
             if (OverlayPanels.HelpVisible) OverlayPanels.HideHelp();
             if (pauseMenu != null && IsPauseOverlayVisible()) pauseMenu.TogglePause();
-            if (settingsFromTopBar) settingsFromTopBar = false;
+            settingsFromTopBar = false;
             pausedByR5 = false;
+            if (topBar != null) topBar.RefreshSpeedBadge();
         }
 
         public void CycleSpeed()
         {
             if (!Active || PausedNow) return;
-            SpeedIndex = (SpeedIndex + 1) % SpeedValues.Length;
+            R5TimeControl.Cycle();
             AudioManager.PlaySfx("ui_click", 0.55f);
+            if (topBar != null) topBar.RefreshSpeedBadge();
             UpdateSpeedState();
         }
 
@@ -631,20 +636,17 @@ namespace MobileUIR5
         {
             if (!Active || pausedByR5 || OverlayPanels.SettingsVisible) return;
             if (canvas == null) return;
+            R5TimeControl.OpenSettings();
             settingsFromTopBar = true;
-            pausedByR5 = true;
-            Time.timeScale = 0f;
             AudioManager.PlaySfx("ui_click", 0.7f);
             OverlayPanels.ShowSettings(canvas, OnTopSettingsClosed);
         }
 
         private void OnTopSettingsClosed()
         {
-            if (settingsFromTopBar)
-            {
-                settingsFromTopBar = false;
-                pausedByR5 = false;
-            }
+            settingsFromTopBar = false;
+            R5TimeControl.CloseSettings();
+            if (topBar != null) topBar.RefreshSpeedBadge();
         }
 
         private void HandleDayStart(int day)
@@ -819,6 +821,7 @@ namespace MobileUIR5
         public bool HandleBack()
         {
             if (!Active) return false;
+            if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return true; }
             if (dayIntro.Visible) { dayIntro.Skip(); return true; }
             if (comboBook != null && comboBook.IsOpen) { comboBook.Close(); return true; }
             if (PausedNow) { Resume(); return true; }
@@ -832,7 +835,7 @@ namespace MobileUIR5
             if (detail.IsOpen) { detail.Close(); return true; }
             if (kira.PanelOpen) { kira.ClosePanel(); return true; }
             if (catalog.IsOpen) { if (catalog.InfoOpen) catalog.CloseInfo(); else catalog.Close(); return true; }
-            Pause();
+            OpenSettings();
             return true;
         }
 

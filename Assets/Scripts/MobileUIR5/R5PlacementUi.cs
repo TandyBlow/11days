@@ -1288,7 +1288,8 @@ namespace MobileUIR5
 
         private string TutorialOr(string fallback)
         {
-            return !string.IsNullOrEmpty(tutorialHint) ? tutorialHint : fallback;
+            if (string.IsNullOrEmpty(tutorialHint) || R5TimeControl.Scale <= 0f) return fallback;
+            return tutorialHint;
         }
 
         private void RefreshChips()

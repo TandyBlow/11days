@@ -7,12 +7,6 @@ namespace MobileUIR5
 {
     public class R5DayIntro
     {
-        private static readonly string[] DayTitles =
-        {
-            "", "海风，与陌生的她", "第一笔租金", "岛的另一面", "荡秋千的人",
-            "越来越热闹", "灰色的雾", "火光", "第十天会来吗", "她不再看你的眼睛",
-        };
-
         private R5MobileUI ui;
         private RectTransform root;
         private CanvasGroup group;
@@ -20,9 +14,6 @@ namespace MobileUIR5
         private RectTransform portraitRt;
         private Image portrait;
         private TextMeshProUGUI titleText;
-        private TextMeshProUGUI subText;
-        private Image line;
-        private Image line2;
         private Sprite prologueSprite;
         private float t;
         private float hold = 1.55f;
@@ -39,7 +30,6 @@ namespace MobileUIR5
             if (!showing || root == null || !root.gameObject.activeInHierarchy) return;
             if (portraitRt != null) R5Catalog.AddBounds(outList, "intro.portrait", portraitRt, space);
             if (titleText != null) R5Catalog.AddBounds(outList, "intro.title", titleText.rectTransform, space);
-            if (subText != null) R5Catalog.AddBounds(outList, "intro.sub", subText.rectTransform, space);
         }
 
         public R5DayIntro(R5MobileUI owner)
@@ -87,25 +77,13 @@ namespace MobileUIR5
             portrait.preserveAspect = true;
             portrait.type = Image.Type.Simple;
 
-            titleText = R5UiKit.Text(root, "DayTitle", "", 96f * u, R5Colors.Paper, TextAlignmentOptions.Left, true, true);
+            titleText = R5UiKit.Text(root, "DayTitle", "", 120f * u, R5Colors.Paper, TextAlignmentOptions.Center, true, true);
             titleText.enableWordWrapping = false;
             titleText.enableAutoSizing = true;
-            titleText.fontSizeMin = 52f * u;
-            titleText.fontSizeMax = 96f * u;
-            subText = R5UiKit.Text(root, "DaySub", "", 44f * u, R5Colors.A(HexPaper(), 0.94f), TextAlignmentOptions.Left, false, false);
-            subText.enableWordWrapping = false;
-            subText.enableAutoSizing = true;
-            subText.fontSizeMin = 26f * u;
-            subText.fontSizeMax = 44f * u;
-            line = R5UiKit.AddImage(R5UiKit.Rect(root, "Line"), null, R5Colors.A(HexPaper(), 0.6f), false);
-            line2 = R5UiKit.AddImage(R5UiKit.Rect(root, "Line2"), null, R5Colors.A(HexPaper(), 0.3f), false);
+            titleText.fontSizeMin = 64f * u;
+            titleText.fontSizeMax = 128f * u;
             ApplyLayout(m, ShownDay);
             root.gameObject.SetActive(showing);
-        }
-
-        private static Color HexPaper()
-        {
-            return R5Colors.Paper;
         }
 
         private void ApplyLayout(R5Metrics m, int day)
@@ -119,16 +97,10 @@ namespace MobileUIR5
             float px = Mathf.Max(0.08f * W, 60f * u);
             R5UiKit.Place(portraitRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, px, -0.02f * H, pW, pH);
             float tx = px + pW + 40f * u;
-            float availW = W - tx - 60f * u;
-            R5UiKit.Place(titleText.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, tx, 0.06f * H, availW, 130f * u);
-            R5UiKit.Place(line.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, tx, -0.03f * H + 64f * u, Mathf.Min(360f * u, availW * 0.6f), 4f * u);
-            R5UiKit.Place(subText.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, tx, -0.03f * H + 8f * u, availW, 64f * u);
-            R5UiKit.Place(line2.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, tx, -0.03f * H - 46f * u, Mathf.Min(220f * u, availW * 0.4f), 2f * u);
-            if (day >= 1 && day < DayTitles.Length)
-            {
-                titleText.text = R5Clock.DayName(day);
-                subText.text = DayTitles[day];
-            }
+            float availW = Mathf.Max(200f * u, W - tx - 60f * u);
+            float cx = tx + availW * 0.5f;
+            R5UiKit.Place(titleText.rectTransform, R5UiKit.BottomLeft, R5UiKit.Center, cx, 0.56f * H, availW - 20f * u, 180f * u);
+            if (day >= 1) titleText.text = R5Clock.DayName(day);
         }
 
         public void Show(int day)
@@ -170,9 +142,6 @@ namespace MobileUIR5
             if (portraitRt != null) portraitRt.anchoredPosition = new Vector2(portraitRt.anchoredPosition.x, -0.02f * ui.Meta.H - slide);
             float ta = Mathf.Clamp01((time - 0.12f) / 0.35f) * (1f - outT);
             if (titleText != null) titleText.alpha = ta;
-            if (subText != null) subText.alpha = ta * 0.94f;
-            if (line != null) line.color = R5Colors.A(R5Colors.Paper, 0.6f * ta);
-            if (line2 != null) line2.color = R5Colors.A(R5Colors.Paper, 0.3f * ta);
         }
 
         public void Tick(float dt)

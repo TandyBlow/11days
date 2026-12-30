@@ -148,7 +148,7 @@ namespace MobileUIR5
         private RectTransform comboBtn;
         private TextMeshProUGUI comboTitle, comboCount;
         private string comboLastLabel = "";
-        private Button pauseBtn, speedBtn, settingsBtn;
+        private Button speedBtn, settingsBtn;
         private RectTransform speedVisual;
         private TextMeshProUGUI speedBadge;
         private Image speedBadgeBg;
@@ -274,7 +274,7 @@ namespace MobileUIR5
             }
             // 组合入口与 0/16 计数从正式界面隐藏，资源条保持居中
 
-            // ---- right buttons (speed left / pause right)：可见按钮与命中范围一致，设置并入暂停面板
+            // ---- right buttons (speed left / settings right)
             rightRoot = R5UiKit.Rect(root, "RightButtons");
             float visPx = 94f * u;
             float hitPx = visPx;
@@ -284,8 +284,8 @@ namespace MobileUIR5
             R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -rightX, -topY, rightW, hitPx);
             speedBtn = R5UiKit.IconButton(rightRoot, "Speed", "speed", visPx / u, hitPx / u, () => ui.CycleSpeed(), u, "ui_click", 0.7f);
             R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
-            pauseBtn = R5UiKit.IconButton(rightRoot, "Pause", "pause", visPx / u, hitPx / u, () => ui.TogglePause(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)pauseBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
+            settingsBtn = R5UiKit.IconButton(rightRoot, "Settings", "settings", visPx / u, hitPx / u, () => ui.OpenSettings(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)settingsBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
 
             speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
             RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");
@@ -295,7 +295,7 @@ namespace MobileUIR5
             R5UiKit.AddImage(R5UiKit.Rect(badge, "Ring"), R5Glyphs.Ring(), R5Colors.DeepInk, false);
             RectTransform ringRt = (RectTransform)badge.Find("Ring");
             ringRt.anchorMin = Vector2.zero; ringRt.anchorMax = Vector2.one; ringRt.offsetMin = Vector2.zero; ringRt.offsetMax = Vector2.zero;
-            speedBadge = R5UiKit.Text(badge, "Text", "1×", 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            speedBadge = R5UiKit.Text(badge, "Text", R5TimeControl.Label, 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
             speedBadge.rectTransform.anchorMin = Vector2.zero;
             speedBadge.rectTransform.anchorMax = Vector2.one;
             speedBadge.rectTransform.offsetMin = Vector2.zero;
@@ -449,11 +449,11 @@ namespace MobileUIR5
             RefreshSpeedBadge();
         }
 
-        private void RefreshSpeedBadge()
+        public void RefreshSpeedBadge()
         {
             if (speedBadge == null) return;
             int idx = ui.SpeedIndex;
-            string txt = (idx + 1) + "×";
+            string txt = R5TimeControl.Label;
             if (speedBadge.text != txt) speedBadge.text = txt;
             Color bg = idx > 0 ? R5Colors.Teal : R5Colors.Paper;
             if (speedBadgeBg.color != bg) speedBadgeBg.color = bg;

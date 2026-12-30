@@ -102,15 +102,9 @@ namespace MobileUIR5
 
     public static class R5Clock
     {
-        private static readonly string[] DayNames =
-        {
-            "", "第一日", "第二日", "第三日", "第四日", "第五日",
-            "第六日", "第七日", "第八日", "第九日", "第十日",
-        };
-
         public static string DayName(int day)
         {
-            if (day >= 1 && day < DayNames.Length) return DayNames[day];
+            if (day >= 1) return "Day " + day.ToString(CultureInfo.InvariantCulture);
             return "第" + day + "日";
         }
 

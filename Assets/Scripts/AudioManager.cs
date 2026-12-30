@@ -16,6 +16,10 @@ public class AudioManager : MonoBehaviour
     public const string KeyMaster = "vol_master";
     public const string KeyMusic = "vol_music";
     public const string KeySfx = "vol_sfx";
+    public const string KeyMasterMute = "vol_master_mute";
+    public const string KeyMusicMute = "vol_music_mute";
+    public const string KeySfxMute = "vol_sfx_mute";
+    public const string KeyVoiceMute = "vol_voice_mute";
 
     private const float MusicGain = 0.60f;
     private const float AmbienceGain = 1.0f;
@@ -49,6 +53,8 @@ public class AudioManager : MonoBehaviour
     private float seaLevel = 0.7f;
     private float birdLevel;
     private float windLevel;
+    private float heartbeatBase = 0.55f;
+    private float voiceBase = 1f;
     private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     private readonly Dictionary<string, float> lastSfxAt = new Dictionary<string, float>();
 
@@ -144,6 +150,76 @@ public class AudioManager : MonoBehaviour
     public static float SfxVolume => PlayerPrefs.GetFloat(KeySfx, 0.9f);
     public static float VoiceVolume => PlayerPrefs.GetFloat("audio.voice", 0.95f);
 
+    public static bool MasterMuted => PlayerPrefs.GetInt(KeyMasterMute, 0) == 1;
+    public static bool MusicMuted => PlayerPrefs.GetInt(KeyMusicMute, 0) == 1;
+    public static bool SfxMuted => PlayerPrefs.GetInt(KeySfxMute, 0) == 1;
+    public static bool VoiceMuted => PlayerPrefs.GetInt(KeyVoiceMute, 0) == 1;
+    private static float MasterEff => MasterMuted ? 0f : MasterVolume;
+    private static float MusicEff => MusicMuted ? 0f : MusicVolume;
+    private static float SfxEff => SfxMuted ? 0f : SfxVolume;
+    private static float VoiceEff => VoiceMuted ? 0f : VoiceVolume;
+
+    public static float GetChannelVolume(int channel)
+    {
+        switch (channel)
+        {
+            case 0: return MasterVolume;
+            case 1: return MusicVolume;
+            case 2: return SfxVolume;
+            default: return VoiceVolume;
+        }
+    }
+
+    public static bool IsMuted(int channel)
+    {
+        switch (channel)
+        {
+            case 0: return MasterMuted;
+            case 1: return MusicMuted;
+            case 2: return SfxMuted;
+            default: return VoiceMuted;
+        }
+    }
+
+    public static void SetChannelVolume(int channel, float value)
+    {
+        value = Mathf.Clamp01(value);
+        float m = MasterVolume, mu = MusicVolume, s = SfxVolume, v = VoiceVolume;
+        switch (channel)
+        {
+            case 0: m = value; break;
+            case 1: mu = value; break;
+            case 2: s = value; break;
+            default: v = value; break;
+        }
+        if (Instance != null)
+        {
+            Instance.SetVolumes(m, mu, s, v);
+            return;
+        }
+        PlayerPrefs.SetFloat(KeyMaster, m);
+        PlayerPrefs.SetFloat(KeyMusic, mu);
+        PlayerPrefs.SetFloat(KeySfx, s);
+        PlayerPrefs.SetFloat("audio.voice", v);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetMuted(int channel, bool muted)
+    {
+        string key = channel == 0 ? KeyMasterMute : channel == 1 ? KeyMusicMute : channel == 2 ? KeySfxMute : KeyVoiceMute;
+        PlayerPrefs.SetInt(key, muted ? 1 : 0);
+        PlayerPrefs.Save();
+        if (Instance != null) Instance.ApplyMuteState();
+    }
+
+    private void ApplyMuteState()
+    {
+        ApplyMusicVolume();
+        ApplyAmbienceLevels();
+        ApplyVoiceLevel();
+        if (heartbeatWanted && heartbeatSource != null) heartbeatTarget = heartbeatBase * SfxEff * MasterEff;
+    }
+
     public void SetVolumes(float master, float music, float sfx)
     {
         SetVolumes(master, music, sfx, VoiceVolume);
@@ -158,6 +234,13 @@ public class AudioManager : MonoBehaviour
         PlayerPrefs.Save();
         ApplyMusicVolume();
         ApplyAmbienceLevels();
+        ApplyVoiceLevel();
+    }
+
+    private void ApplyVoiceLevel()
+    {
+        if (voiceSource == null) return;
+        voiceSource.volume = voiceBase * VoiceEff * MasterEff;
     }
 
     // 琪拉语音：同一时间只播一条；新台词会打断上一条
@@ -181,12 +264,13 @@ public class AudioManager : MonoBehaviour
         if (clip == null || voiceSource == null) return;
         voiceSource.Stop();
         voiceSource.clip = clip;
-        voiceSource.volume = Mathf.Clamp01(volume) * VoiceVolume * MasterVolume;
+        voiceBase = Mathf.Clamp01(volume);
+        voiceSource.volume = voiceBase * VoiceEff * MasterEff;
         voiceSource.Play();
     }
 
     private float MusicTargetVolume =>
-        MusicGain * MasterVolume * MusicVolume * musicDuck * Mathf.Pow(PanelDuckFactor, panelDuckK) * flashbackDuck;
+        MusicGain * MasterEff * MusicEff * musicDuck * Mathf.Pow(PanelDuckFactor, panelDuckK) * flashbackDuck;
 
     public float FlashbackDuckFactor => flashbackDuck;
 
@@ -201,7 +285,7 @@ public class AudioManager : MonoBehaviour
         flashbackDuck = Mathf.Clamp01(factor);
         ApplyMusicVolume();
         if (prologueMute) return;
-        float m = MasterVolume * AmbienceGain * flashbackDuck;
+        float m = MasterEff * AmbienceGain * flashbackDuck;
         if (ambienceSource != null) ambienceSource.volume = seaLevel * m;
         if (ambienceBirds != null) ambienceBirds.volume = birdLevel * m;
         if (ambienceWind != null) ambienceWind.volume = windLevel * m;
@@ -334,10 +418,12 @@ public class AudioManager : MonoBehaviour
         if (lastSfxAt.TryGetValue(clipName, out float last) && Time.unscaledTime - last < 0.03f) return;
         lastSfxAt[clipName] = Time.unscaledTime;
 
+        float vol = Mathf.Clamp01(volume) * SfxEff * MasterEff;
+        if (vol <= 0.0001f) return;
         var src = sfxSources[sfxCursor];
         sfxCursor = (sfxCursor + 1) % sfxSources.Length;
         src.pitch = pitch;
-        src.volume = Mathf.Clamp01(volume) * SfxVolume * MasterVolume;
+        src.volume = vol;
         src.clip = clip;
         src.Play();
         SfxPlayed?.Invoke(clipName, src.volume, Time.realtimeSinceStartup);
@@ -405,7 +491,7 @@ public class AudioManager : MonoBehaviour
             ambienceSource.Play();
         }
         seaLevel = volume;
-        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, fade));
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterEff, fade));
     }
 
     private void PlayLoopLayer(AudioSource src, string clipName, float level, float fade)
@@ -419,7 +505,7 @@ public class AudioManager : MonoBehaviour
             src.volume = 0f;
             src.Play();
         }
-        StartCoroutine(FadeSource(src, level * AmbienceGain * MasterVolume, fade));
+        StartCoroutine(FadeSource(src, level * AmbienceGain * MasterEff, fade));
     }
 
     private IEnumerator FadeSource(AudioSource src, float target, float duration)
@@ -437,10 +523,10 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyAmbienceLevels()
     {
-        float m = MasterVolume * AmbienceGain * flashbackDuck;
-        ambienceSource.volume = seaLevel * m;
-        ambienceBirds.volume = birdLevel * m;
-        ambienceWind.volume = windLevel * m;
+        float m = MasterEff * AmbienceGain * flashbackDuck;
+        if (ambienceSource != null) ambienceSource.volume = seaLevel * m;
+        if (ambienceBirds != null) ambienceBirds.volume = birdLevel * m;
+        if (ambienceWind != null) ambienceWind.volume = windLevel * m;
     }
 
     private void SetAmbienceForDay(int day)
@@ -451,7 +537,7 @@ public class AudioManager : MonoBehaviour
         else { seaLevel = 0.45f; birdLevel = 0f; windLevel = 0.65f; }
         PlayLoopLayer(ambienceBirds, "amb_birds", birdLevel, 2.5f);
         PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 2.5f);
-        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 2.5f));
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterEff, 2.5f));
     }
 
     // ------------------------------------------------------------------ scene flow
@@ -535,7 +621,8 @@ public class AudioManager : MonoBehaviour
             heartbeatSource.loop = true;
         }
         heartbeatWanted = true;
-        heartbeatTarget = 0.55f * SfxVolume * MasterVolume;
+        heartbeatBase = 0.55f;
+        heartbeatTarget = heartbeatBase * SfxEff * MasterEff;
         heartbeatPitchTarget = 1f;
         if (!heartbeatSource.isPlaying)
         {
@@ -553,7 +640,8 @@ public class AudioManager : MonoBehaviour
     private void SetHeartbeatIntensityInternal(float intensity)
     {
         intensity = Mathf.Clamp01(intensity);
-        heartbeatTarget = Mathf.Lerp(0.35f, 0.85f, intensity) * SfxVolume * MasterVolume;
+        heartbeatBase = Mathf.Lerp(0.35f, 0.85f, intensity);
+        heartbeatTarget = heartbeatBase * SfxEff * MasterEff;
         heartbeatPitchTarget = Mathf.Lerp(0.94f, 1.18f, intensity);
     }
 
@@ -662,7 +750,7 @@ public class AudioManager : MonoBehaviour
         musicFadeToken += 1f;
         StartCoroutine(FadeOutMusic(2.2f));
         seaLevel = 0.42f; birdLevel = 0f; windLevel = 0.78f;
-        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 2.2f));
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterEff, 2.2f));
         StartCoroutine(FadeSource(ambienceBirds, 0f, 1.6f));
         PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 2.4f);
     }
@@ -684,7 +772,7 @@ public class AudioManager : MonoBehaviour
         seaLevel = 0.4f;
         birdLevel = 0f;
         windLevel = 0.7f;
-        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterVolume, 3f));
+        StartCoroutine(FadeSource(ambienceSource, seaLevel * AmbienceGain * MasterEff, 3f));
         StartCoroutine(FadeSource(ambienceBirds, 0f, 2f));
         PlayLoopLayer(ambienceWind, "amb_wind", windLevel, 3f);
     }
