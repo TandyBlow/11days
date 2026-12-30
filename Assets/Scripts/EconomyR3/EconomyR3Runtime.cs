@@ -811,42 +811,34 @@ namespace EconomyR3
             data.economyR3State = ER3Json.Write(root, false);
         }
 
-        // Preserve the rejected save untouched under a new name; original path is freed for the new game.
-        private string BackupFile(string suffix)
-        {
-            string path = SaveManager.GetSaveFilePath();
-            if (!File.Exists(path)) return "";
-            string dir = Path.GetDirectoryName(path);
-            string name = Path.GetFileNameWithoutExtension(path) + "." + suffix + "_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff") + ".json";
-            string backup = Path.Combine(dir, name);
-            try
-            {
-                File.Move(path, backup);
-                if (File.Exists(path + ".bak")) File.Copy(path + ".bak", backup + ".bak", true);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("[R3] backup save failed: " + e.Message);
-                return "";
-            }
-            return backup;
-        }
+        // 最近一次 PreLoad 失败原因（旧版存档 / R3 损坏）；不再自动备份或改写原文件
+        public string LastPreLoadError { get; private set; } = "";
+        public bool LastPreLoadLegacy { get; private set; }
 
-        // Called from GameManager.LoadGameState before field assignment. Returns false to start a new R3 game.
+        // Called from GameManager.LoadGameState before field assignment. Returns false on unreadable/incompatible save.
         public bool PreLoad(SaveData data, out SaveData restored)
         {
             restored = data;
+            LastPreLoadError = "";
+            LastPreLoadLegacy = false;
             planDraft = null;
             PlanFreeze = false;
             skinByUid.Clear();
             comboKeysPrev = null;
-            if (data == null) return false;
+            pendingVisualStates = null;
+            pendingRestoredElapsed = -1;
+            restoringSave = false;
+            engine = null;
+            if (data == null)
+            {
+                LastPreLoadError = "存档为空";
+                return false;
+            }
             if (string.IsNullOrEmpty(data.economyR3State))
             {
-                string backup = BackupFile("legacy_v4");
-                notice = "检测到旧经营存档（v" + data.version + "，第" + data.day + "天），旧经济无法直接迁移：原始文件已备份为 " +
-                         (string.IsNullOrEmpty(backup) ? "(无)" : Path.GetFileName(backup)) + "，已改用 R3 新开局。";
-                Debug.LogWarning("[R3] " + notice);
+                LastPreLoadError = "旧版经营存档无法迁移（v" + data.version + "，第" + data.day + "天）";
+                LastPreLoadLegacy = true;
+                Debug.LogWarning("[R3] " + LastPreLoadError);
                 return false;
             }
             try
@@ -907,13 +899,15 @@ namespace EconomyR3
             }
             catch (Exception e)
             {
-                string backup = BackupFile("r3_corrupt");
-                notice = "R3 存档损坏或不兼容（" + e.Message + "），已备份为 " +
-                         (string.IsNullOrEmpty(backup) ? "(无)" : Path.GetFileName(backup)) + "，已改用 R3 新开局。";
-                Debug.LogError("[R3] " + notice);
+                LastPreLoadError = "R3 存档损坏或不兼容（" + e.Message + "）";
+                Debug.LogError("[R3] " + LastPreLoadError);
                 engine = null;
                 skinByUid.Clear();
                 restoringSave = false;
+                pendingVisualStates = null;
+                pendingRestoredElapsed = -1;
+                planDraft = null;
+                PlanFreeze = false;
                 return false;
             }
         }

@@ -595,7 +595,7 @@ namespace MobileUIR5
 
         public bool PausedNow
         {
-            get { return pausedByR5 || IsPauseOverlayVisible() || R5TimeControl.SettingsOpen || OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible; }
+            get { return pausedByR5 || IsPauseOverlayVisible() || R5TimeControl.SettingsOpen || R5TimeControl.ModalHold || OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || SaveDialog.Visible; }
         }
 
         public void TogglePause()

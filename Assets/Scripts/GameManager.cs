@@ -271,7 +271,7 @@ public class GameManager : MonoBehaviour
             UpdateGameState(GameState.Transitioning);
             day++;
             dayTimer = dayDuration;
-            SaveCheckpoint(day - 1, day, "day-end-day" + (day - 1));
+            yield return StartCoroutine(SaveCheckpointGuarded(day - 1, day, "day-end-day" + (day - 1)));
             if (worldRoot != null) worldRoot.gameObject.SetActive(true);
             UpdateGameState(GameState.Finale);
             Day10R7.R7Day10Flow.StartLiveOpening();
@@ -342,6 +342,8 @@ public class GameManager : MonoBehaviour
 
         if (day == 10)
         {
+            // 兼容/旧结局路径也先写第九日检查点，避免在存档前直接进入结局
+            yield return StartCoroutine(SaveCheckpointGuarded(day - 1, day, "day-end-day" + (day - 1)));
             // 【改动】在进入结局前，确保主世界是可见的
             worldRoot.gameObject.SetActive(true);
             uiManager.ShowInGameUI();
@@ -369,8 +371,8 @@ public class GameManager : MonoBehaviour
 
         // 10. 开始新的一天（解锁、天数 UI、立绘都在这里触发）
         StartNewDay();
-        // 11. 解锁完成后再写日结检查点
-        SaveCheckpoint(day - 1, day, "day-end-day" + (day - 1));
+        // 11. 解锁完成后再写日结检查点（失败时提示重试/确认继续，不重复结算）
+        yield return StartCoroutine(SaveCheckpointGuarded(day - 1, day, "day-end-day" + (day - 1)));
     }
 
     private IEnumerator PlayLegacyFlashback(FlashbackManager.FlashbackEntry legacyEntry)
@@ -510,18 +512,91 @@ public class GameManager : MonoBehaviour
     private bool SaveCheckpoint(int completedDay, int resumeDay, string source)
     {
         if (FreeBuildMode.Active) { SaveManager.RecordSkip(source, "free-build"); return false; }
-        if (BuildManager.Instance == null || UnlockManager.Instance == null)
+        string missing = SaveManager.FaultComponent;
+        if (string.IsNullOrEmpty(missing) && (BuildManager.Instance == null || UnlockManager.Instance == null))
+            missing = "missing-managers";
+        if (!string.IsNullOrEmpty(missing))
         {
-            SaveManager.RecordSkip(source, "missing-managers");
+            SaveManager.RecordFail(source, missing);
             return false;
         }
         if (EconomyR3Mode.Enabled && (EconomyR3.EconomyR3Runtime.Instance == null
             || EconomyR3.EconomyR3Runtime.Instance.engine == null))
         {
-            SaveManager.RecordSkip(source, "r3-engine-missing");
+            SaveManager.RecordFail(source, "r3-engine-missing");
             return false;
         }
         return SaveManager.SaveGame(BuildSaveData(completedDay, resumeDay), source);
+    }
+
+    // 日结保存失败：明确提示、允许重试或确认风险后继续；重试只重新写盘，不会重跑结算/解锁/换日
+    private IEnumerator SaveCheckpointGuarded(int completedDay, int resumeDay, string source)
+    {
+        if (FreeBuildMode.Active) { SaveManager.RecordSkip(source, "free-build"); yield break; }
+        while (true)
+        {
+            bool ok = SaveCheckpoint(completedDay, resumeDay, source);
+            if (ok) yield break;
+            if (SaveManager.LastErrorCode == "free-build") yield break;
+            bool retry = false, proceed = false;
+            string msg = "第 " + completedDay + " 日的进度未能保存：" + SaveManager.DescribeError(SaveManager.LastErrorCode) + "。\n" +
+                         "此前有效的存档已保留；重试只重新写入本次进度，不会重复结算、发放收入或进入下一天。";
+            SaveDialog.Show("存档失败", msg, new[]
+            {
+                SaveDialog.Button("重试保存", true, () => { retry = true; }),
+                SaveDialog.Button("仍然继续", false, () => { proceed = true; }),
+            });
+            while (!retry && !proceed) yield return null;
+            SaveDialog.Hide();
+            if (retry)
+            {
+                yield return null;
+                continue;
+            }
+            Debug.LogWarning("[Save] player continued after failure source=" + source + " completedDay=" + completedDay + " err=" + SaveManager.LastErrorCode);
+            yield break;
+        }
+    }
+
+    private void ShowLoadFailure(string title, string message, string reason)
+    {
+        Debug.LogError("[Load] " + title + " reason=" + (reason ?? ""));
+        Time.timeScale = 1f;
+        PrologueBridge.SessionActive = false;
+        PrologueBridge.TailActive = false;
+        SaveDialog.Show(title, message, new[]
+        {
+            SaveDialog.Button("返回主菜单", false, () =>
+            {
+                SaveDialog.Hide();
+                MobileUIR5.R5TimeControl.Reset();
+                OverlayPanels.HideAll();
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(Application.CanStreamedLevelBeLoaded(PrologueSwitch.MenuScene)
+                    ? PrologueSwitch.MenuScene : "MainMenu");
+            }),
+            SaveDialog.Button("备份原文件并开始新游戏", true, () =>
+            {
+                string kept = SaveManager.BackupCurrentSaveFiles("unreadable");
+                SaveManager.DeleteSaveData();
+                SaveDialog.Hide();
+                bool ng = SaveManager.HasCompletionFlag();
+                IsNewGamePlusPending = ng;
+                this.isNewGamePlus = ng;
+                ShouldLoadGame = false;
+                PrologueBridge.ResetAll();
+                Debug.LogWarning("[Load] user chose new game; originals preserved: " + kept);
+                StartNewGame();
+            }),
+        });
+    }
+
+    private void ShowRestoreNotice(int day)
+    {
+        Debug.LogWarning("[Load] restored from backup day=" + day);
+        SaveDialog.Show("已从备份恢复",
+            "主存档损坏或缺失，已从备份恢复到 Day " + day + "（第 " + day + " 日）。\n原主存档文件已保留，下次日结保存前不会覆盖备份。",
+            new[] { SaveDialog.Button("知道了", true, () => SaveDialog.Hide()) });
     }
 
     public void QuitToMainMenuNoSave()
@@ -540,24 +615,50 @@ public class GameManager : MonoBehaviour
     {
         if (focusSeedValue == 0) focusSeedValue = FocusSeed != 0 ? FocusSeed : System.Environment.TickCount;
         TradeManager.ResetDailyOrder();
-        SaveData data = SaveManager.LoadGame();
-        if (data == null)
+        SaveManager.SaveLoadInfo info = SaveManager.LoadGameDetailed();
+        if (info.data == null)
         {
-            Debug.LogError("加载失败: 找不到或无法解析存档文件，改为开新游戏。");
-            StartNewGame();
+            ShowLoadFailure("存档无法读取", "主存档与备份均无法读取，原文件已原样保留，未被覆盖。", null);
             return;
         }
-        bool checkpoint = data.version >= SaveData.CurrentVersion && data.checkpoint;
+        SaveData data = info.data;
+        bool fromBackup = info.source == SaveManager.SaveSource.Backup;
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)
         {
+            EconomyR3.EconomyR3Runtime rt = EconomyR3.EconomyR3Runtime.Instance;
             SaveData r3Data;
-            if (!EconomyR3.EconomyR3Runtime.Instance.PreLoad(data, out r3Data))
+            bool ok = rt.PreLoad(data, out r3Data);
+            if (ok)
             {
-                StartNewGame();
-                return;
+                data = r3Data;
             }
-            data = r3Data;
+            else
+            {
+                string mainReason = rt.LastPreLoadError ?? "r3-load-failed";
+                SaveData bak;
+                if (!fromBackup && SaveManager.TryLoadBackup(out bak))
+                {
+                    SaveData bakR3;
+                    if (rt.PreLoad(bak, out bakR3))
+                    {
+                        data = bakR3;
+                        fromBackup = true;
+                        ok = true;
+                        Debug.LogWarning("[Load] main save rejected (" + mainReason + "), restored backup");
+                    }
+                    else
+                    {
+                        mainReason = "主存档：" + mainReason + "；备份：" + (rt.LastPreLoadError ?? "r3-load-failed");
+                    }
+                }
+                if (!ok)
+                {
+                    ShowLoadFailure("存档无法读取", "存档内容损坏或版本不兼容（" + mainReason + "）。\n原存档文件已原样保留，未被覆盖。", mainReason);
+                    return;
+                }
+            }
         }
+        bool checkpoint = data.version >= SaveData.CurrentVersion && data.checkpoint;
         this.day = checkpoint ? data.resumeDay : data.day;
         this.money = data.money;
         this.goods = data.goods;
@@ -595,10 +696,12 @@ public class GameManager : MonoBehaviour
         else
             BuildManager.Instance.LoadBuildingsFromSave(data.placedBuildings);
         RecalculateKiraMood();
+        int resumeDay = SaveManager.GetResumeDay(data);
         if (this.day >= 10)
         {
             dayTimer = dayDuration;
             EnterDay10FromLoad();
+            if (fromBackup) ShowRestoreNotice(resumeDay);
             return;
         }
         if (checkpoint)
@@ -607,10 +710,12 @@ public class GameManager : MonoBehaviour
             dayTimer = dayDuration;
             UpdateGameState(GameState.Normal);
             StartCoroutine(StartCheckpointDay(data.tutorialActive, data.tutorialStep));
+            if (fromBackup) ShowRestoreNotice(resumeDay);
             return;
         }
         StartNewDay();
         if (data.tutorialActive) PrologueBridge.RequestTutorialResume(data.tutorialStep);
+        if (fromBackup) ShowRestoreNotice(resumeDay);
     }
 
     private IEnumerator StartCheckpointDay(bool tutorialActive, int tutorialStep)
@@ -629,7 +734,8 @@ public class GameManager : MonoBehaviour
         UpdateGameState(GameState.Finale);
         if (Day10R7.R7Day10Mode.UseR7)
         {
-            Day10R7.R7Day10Flow.StartLive();
+            // 检查点写于第九日结算后、开场演出之前；继续游戏重走同一开场与战斗
+            Day10R7.R7Day10Flow.StartLiveOpening();
         }
         else if (FinaleManager.Instance != null) FinaleManager.Instance.StartFinale();
         else Debug.LogError("场景中找不到 FinaleManager!");

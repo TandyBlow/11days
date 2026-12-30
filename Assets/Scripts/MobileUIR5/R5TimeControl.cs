@@ -9,13 +9,14 @@ namespace MobileUIR5
         public static int SpeedIndex = 1;
         public static bool SettingsOpen;
         public static bool Hold;
+        public static bool ModalHold;
         private static int savedForSettings = -1;
 
         public static float Scale
         {
             get
             {
-                if (SettingsOpen || Hold || SpeedIndex <= 0) return 0f;
+                if (SettingsOpen || Hold || ModalHold || SpeedIndex <= 0) return 0f;
                 return SpeedIndex == 1 ? 1f : 2f;
             }
         }
@@ -57,6 +58,7 @@ namespace MobileUIR5
             SpeedIndex = 1;
             SettingsOpen = false;
             Hold = false;
+            ModalHold = false;
             savedForSettings = -1;
         }
     }

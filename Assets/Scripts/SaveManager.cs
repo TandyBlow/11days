@@ -25,6 +25,24 @@ public static class SaveManager
     /// <summary>仅测试用：替换“真实存档目录”，避免测试碰到玩家真实文件。</summary>
     public static string RealRootOverride;
 
+    public enum SaveSource { None, Main, Backup }
+
+    public struct SaveLoadInfo
+    {
+        public SaveData data;
+        public SaveSource source;
+        public bool mainExists, mainValid, backupExists, backupValid;
+        public bool RestoredFromBackup { get { return data != null && source == SaveSource.Backup; } }
+    }
+
+    public static SaveLoadInfo LastLoadInfo;
+    public static string LastErrorCode = "";
+    public static string LastErrorMessage = "";
+    /// <summary>测试用：按阶段注入保存故障（write/readback/replace/post-readback/serialize）。</summary>
+    public static Func<string, bool> TestFault;
+    /// <summary>测试用：模拟运行组件缺失，由 GameManager 的检查读取。</summary>
+    public static string FaultComponent = "";
+
     public static string RealRoot =>
         string.IsNullOrEmpty(RealRootOverride) ? Application.persistentDataPath : RealRootOverride;
 
@@ -176,44 +194,136 @@ public static class SaveManager
         return SaveGame(data, "direct");
     }
 
+    private static bool Inject(string stage)
+    {
+        Func<string, bool> f = TestFault;
+        if (f == null) return false;
+        try { return f(stage); } catch { return false; }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { if (File.Exists(path)) File.Delete(path); } catch { }
+    }
+
+    private static bool FailSave(string source, string code, string message)
+    {
+        LastErrorCode = code;
+        LastErrorMessage = message ?? "";
+        string line = "fail|" + (source ?? "") + "|" + code;
+        WriteLog.Add(line);
+        AppendTraceLine(line);
+        Debug.Log("[SaveManager] " + line + " " + (message ?? ""));
+        return false;
+    }
+
+    public static void RecordFail(string source, string code)
+    {
+        FailSave(source, code, DescribeError(code));
+    }
+
+    public static string DescribeError(string code)
+    {
+        switch (code)
+        {
+            case "null-data": return "存档数据为空";
+            case "write-blocked": return "存档写入被隔离策略拦截";
+            case "invalid-day": return "存档字段无效";
+            case "empty-json": return "存档序列化结果为空";
+            case "serialize-failed": return "存档序列化失败";
+            case "write-failed": return "无法写入存档文件（磁盘或权限）";
+            case "readback-failed": return "写入后回读校验失败";
+            case "replace-failed": return "临时文件替换存档失败（文件可能被占用）";
+            case "post-readback-failed": return "替换后回读校验失败";
+            case "missing-managers": return "运行组件缺失（BuildManager/UnlockManager）";
+            case "r3-engine-missing": return "经营引擎尚未就绪";
+            default: return string.IsNullOrEmpty(LastErrorMessage) ? (code ?? "未知错误") : LastErrorMessage;
+        }
+    }
+
     public static bool SaveGame(SaveData data, string source)
     {
         source = string.IsNullOrEmpty(source) ? "direct" : source;
-        if (data == null) { RecordSkip(source, "null-data"); return false; }
-        if (!CanWrite()) { RecordSkip(source, "write-blocked"); return false; }
-        if (!IsSane(data)) { RecordSkip(source, "invalid-day"); return false; }
+        LastErrorCode = "";
+        LastErrorMessage = "";
+        if (data == null) return FailSave(source, "null-data", "存档数据为空");
+        if (!CanWrite()) return FailSave(source, "write-blocked", "存档隔离未初始化");
+        if (!IsSane(data)) return FailSave(source, "invalid-day", "day=" + data.day + " resume=" + data.resumeDay);
+        string path = GetSaveFilePath();
+        string temp = path + ".tmp";
+        string backup = path + ".bak";
         try
         {
             string json = JsonUtility.ToJson(data, true);
-            if (string.IsNullOrEmpty(json)) { RecordSkip(source, "empty-json"); return false; }
+            if (string.IsNullOrEmpty(json) || Inject("serialize")) return FailSave(source, "empty-json", "序列化失败");
             byte[] bytes = Encoding.UTF8.GetBytes(json);
             Directory.CreateDirectory(Root);
-            string path = GetSaveFilePath();
-            string temp = path + ".tmp";
-            string backup = path + ".bak";
-            File.WriteAllBytes(temp, bytes);
-            // 写后校验，坏档不替换主存档
-            if (TryReadFile(temp) == null)
+            if (Inject("write")) return FailSave(source, "write-failed", "injected:write");
+            using (FileStream fs = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                RecordSkip(source, "validate-failed");
-                try { File.Delete(temp); } catch { }
-                return false;
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true);
             }
-            if (File.Exists(path))
+            // 写后回读校验，坏档不替换主存档
+            bool tempOk = true;
+            if (Inject("readback")) tempOk = false;
+            else
+            {
+                try
+                {
+                    string rb = File.ReadAllText(temp, Encoding.UTF8);
+                    tempOk = rb == json && TryReadFile(temp) != null;
+                }
+                catch { tempOk = false; }
+            }
+            if (!tempOk)
+            {
+                TryDelete(temp);
+                return FailSave(source, "readback-failed", "temp readback mismatch");
+            }
+            if (Inject("replace")) { TryDelete(temp); return FailSave(source, "replace-failed", "injected:replace"); }
+            bool existed = File.Exists(path);
+            if (existed)
             {
                 if (TryReadFile(path) != null)
                 {
+                    // 主档有效：原子替换并把旧主档保留为 .bak
                     File.Replace(temp, path, backup);
                 }
                 else
                 {
-                    File.Delete(path);
-                    File.Move(temp, path);
+                    // 主档损坏：保留损坏文件副本，不覆盖仍可能有效的 .bak
+                    string corrupt = path + ".corrupt_" + DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff") + ".json";
+                    try { File.Replace(temp, path, corrupt); }
+                    catch (Exception) { if (!File.Exists(temp)) throw; TryDelete(corrupt); File.Move(temp, path); }
                 }
             }
             else
             {
                 File.Move(temp, path);
+            }
+            // 替换后再回读一次；失败时尽力从备份恢复主档
+            bool postOk = true;
+            if (Inject("post-readback")) postOk = false;
+            else
+            {
+                try { postOk = File.ReadAllText(path, Encoding.UTF8) == json; }
+                catch { postOk = false; }
+            }
+            if (!postOk)
+            {
+                bool restored = false;
+                try
+                {
+                    if (existed && File.Exists(backup) && TryReadFile(backup) != null)
+                    {
+                        File.Copy(backup, path, true);
+                        restored = true;
+                    }
+                    else if (!existed) TryDelete(path);
+                }
+                catch { }
+                return FailSave(source, "post-readback-failed", "restored=" + restored);
             }
             string mode = data.checkpoint ? "checkpoint" : "legacy";
             string line = DateTime.UtcNow.ToString("o") + "|" + source + "|" + path + "|" +
@@ -226,9 +336,8 @@ public static class SaveManager
         }
         catch (Exception e)
         {
-            RecordSkip(source, "error:" + e.Message);
-            Debug.LogError($"存档写入失败: {e.Message}");
-            return false;
+            TryDelete(temp);
+            return FailSave(source, "error", e.Message);
         }
     }
 
@@ -245,13 +354,68 @@ public static class SaveManager
 
 
 
+    public static SaveLoadInfo LoadGameDetailed()
+    {
+        var info = new SaveLoadInfo();
+        string path = GetSaveFilePath();
+        info.mainExists = File.Exists(path);
+        info.backupExists = File.Exists(path + ".bak");
+        if (info.mainExists)
+        {
+            info.data = TryLoad(path);
+            info.mainValid = info.data != null;
+        }
+        if (info.data != null)
+        {
+            info.source = SaveSource.Main;
+        }
+        else if (info.backupExists)
+        {
+            SaveData bak = TryLoad(path + ".bak");
+            if (bak != null)
+            {
+                info.data = bak;
+                info.source = SaveSource.Backup;
+                info.backupValid = true;
+            }
+        }
+        LastLoadInfo = info;
+        return info;
+    }
+
     public static SaveData LoadGame()
     {
+        return LoadGameDetailed().data;
+    }
+
+    public static bool TryLoadBackup(out SaveData data)
+    {
+        data = TryLoad(GetSaveFilePath() + ".bak");
+        return data != null;
+    }
+
+    // 显式备份不可读/不兼容的原始存档（主档与备份），返回第一个备份路径
+    public static string BackupCurrentSaveFiles(string tag)
+    {
+        if (!CanWrite()) return "";
         string path = GetSaveFilePath();
-        SaveData data = TryLoad(path);
-        // 主存档损坏就退回上一次的备份
-        if (data == null && File.Exists(path + ".bak")) data = TryLoad(path + ".bak");
-        return data;
+        string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fff");
+        string first = "";
+        foreach (string src in new[] { path, path + ".bak" })
+        {
+            if (!File.Exists(src)) continue;
+            string name = Path.GetFileNameWithoutExtension(path) + "." + tag + "_" + stamp +
+                          (src.EndsWith(".bak") ? ".bak.json" : ".json");
+            string dst = Path.Combine(Root, name);
+            try
+            {
+                File.Copy(src, dst, false);
+                if (first.Length == 0) first = dst;
+                Debug.Log("[SaveManager] preserved original save: " + dst);
+            }
+            catch (Exception e) { Debug.LogError("[SaveManager] preserve save failed: " + e.Message); }
+        }
+        return first;
     }
 
     private static SaveData TryReadFile(string path)

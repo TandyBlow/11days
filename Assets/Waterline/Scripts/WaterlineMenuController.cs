@@ -649,18 +649,22 @@ public class WaterlineMenuController : MonoBehaviour
         saveCorrupt = false;
         hasSave = false;
         savedDay = 0;
+        string warning = "";
         if (saveFileExists)
         {
-            var data = SaveManager.LoadGame();
-            int resumeDay = SaveManager.GetResumeDay(data);
-            if (data != null && resumeDay > 0)
+            SaveManager.SaveLoadInfo info = SaveManager.LoadGameDetailed();
+            int resumeDay = info.data != null ? SaveManager.GetResumeDay(info.data) : 0;
+            if (info.data != null && resumeDay > 0)
             {
                 hasSave = true;
                 savedDay = resumeDay;
+                if (info.RestoredFromBackup)
+                    warning = $"主存档损坏或缺失，将从备份恢复到 Day {savedDay}";
             }
             else
             {
                 saveCorrupt = true;
+                warning = "存档读取失败，原存档已保留";
             }
         }
         ngplus = SaveManager.HasCompletionFlag();
@@ -679,8 +683,8 @@ public class WaterlineMenuController : MonoBehaviour
         ApplyLayout();
         if (warningText != null)
         {
-            warningText.text = saveCorrupt ? "存档读取失败，原存档已保留" : "";
-            warningText.gameObject.SetActive(saveCorrupt);
+            warningText.text = warning;
+            warningText.gameObject.SetActive(warning.Length > 0);
         }
     }
 
