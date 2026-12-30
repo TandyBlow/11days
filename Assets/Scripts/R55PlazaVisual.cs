@@ -73,14 +73,14 @@ public class R55PlazaVisual : MonoBehaviour
         Active.RemoveAll(p => p == null);
         Active.Add(this);
         ApplyVisible();
-        R123PlazaConnectors.RefreshAll();
+        R1236Seams.RefreshAll();
     }
 
     private void OnDestroy()
     {
         Active.Remove(this);
         if (gameObject != null && gameObject.scene.IsValid() && gameObject.scene.isLoaded)
-            R123PlazaConnectors.RefreshAll();
+            R1236Seams.RefreshAll();
     }
 
     private void ApplyVisible()

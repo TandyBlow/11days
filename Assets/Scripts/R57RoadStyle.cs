@@ -68,7 +68,7 @@ public static class R57RoadStyle
                 }
             }
         }
-        R123PlazaConnectors.RefreshAll();
+        R1236Seams.RefreshAll();
         sw.Stop();
         LastRefreshMs = (float)sw.Elapsed.TotalMilliseconds;
         LastRefreshTiles = n;
@@ -99,7 +99,7 @@ public static class R57RoadStyle
             BuildingData d = bi != null ? bi.GetBuildingData() : null;
             if (d != null && d.name != "r55_boardwalk_2x2") bi.RefreshRoadSprite();
         }
-        R123PlazaConnectors.RefreshAll();
+        R1236Seams.RefreshAll();
         sw.Stop();
         LastRefreshMs = (float)sw.Elapsed.TotalMilliseconds;
         LastRefreshTiles = seen.Count;
@@ -176,12 +176,23 @@ public static class R57RoadStyle
 
         GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
         bool[] front = ComputeFrontage(grid, x, y);
-        UpdateOverlays(root, sr, grid, x, y, front);
+        UpdateOverlays(root, sr, grid, x, y, front, !R1236Seams.Enabled);
         R57RoadDecor.Update(root, sr, grid, x, y, mask, front, Decor);
     }
 
-    private static void UpdateOverlays(Transform root, SpriteRenderer rootSr, GridSystem grid, int x, int y, bool[] front)
+    private static void UpdateOverlays(Transform root, SpriteRenderer rootSr, GridSystem grid, int x, int y, bool[] front, bool legacy)
     {
+        if (!legacy)
+        {
+            for (int s = 0; s < 4; s++)
+            {
+                Transform off = root.Find(OvNames[s]);
+                if (off == null) continue;
+                SpriteRenderer osr = off.GetComponent<SpriteRenderer>();
+                if (osr != null) osr.enabled = false;
+            }
+            return;
+        }
         bool show = Sidewalks;
         for (int s = 0; s < 4; s++)
         {
