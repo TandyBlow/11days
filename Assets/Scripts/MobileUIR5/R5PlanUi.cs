@@ -89,18 +89,8 @@ namespace MobileUIR5
             for (int i = root.childCount - 1; i >= 0; i--) Object.Destroy(root.GetChild(i).gameObject);
             buttons.Clear(); buttonBg.Clear(); buttonLabel.Clear();
 
-            float topY = Mathf.Max(0.014f * m.H, 12f * u);
-            entryRt = R5UiKit.Rect(root, "PlanEntry");
-            R5UiKit.Place(entryRt, R5UiKit.TopLeft, R5UiKit.TopLeft, 24f * u, -(topY + 108f * u + 20f * u), 190f * u, 56f * u);
-            Image ebg = R5UiKit.AddImage(entryRt, R5Glyphs.SoftRect(1f), R5Colors.Paper, true);
-            ebg.type = Image.Type.Sliced;
-            ebg.pixelsPerUnitMultiplier = 1f / (0.85f * u);
-            R5UiKit.MakeButton(entryRt, OpenPlan, "ui_click", 0.6f).targetGraphic = ebg;
-            entryLabel = R5UiKit.Text(entryRt, "Label", "城镇规划", 25f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
-            entryLabel.rectTransform.anchorMin = Vector2.zero; entryLabel.rectTransform.anchorMax = Vector2.one;
-            entryLabel.rectTransform.offsetMin = new Vector2(12f * u, 0f); entryLabel.rectTransform.offsetMax = new Vector2(-12f * u, 0f);
-            entryLabel.enableWordWrapping = false;
-            entryRt.gameObject.SetActive(false);
+            // 城镇规划入口从正式界面隐藏：不建按钮、不占位；内部规划 API 保留给测试
+            entryRt = null;
 
             float barW = Mathf.Min(m.W - 40f * u, 1160f * u);
             float barH = 172f * u;
@@ -189,8 +179,6 @@ namespace MobileUIR5
             RefreshDraftVisuals();
             RefreshPreview(true);
             if (ui.overlay != null) ui.overlay.ClearStatic();
-            ui.Toast("城镇规划：拖动建筑调整，可多选批量移动或两栋交换");
-            ui.NotifyKiraThink("plan");
         }
 
         public void OnCancel()
@@ -552,13 +540,9 @@ namespace MobileUIR5
             if (Mathf.Abs(lastU - ui.Meta.u) > 0.0001f) Layout(ui.Meta);
             bool rtActive = rt != null && rt.PlanActive;
             bool hud = ui.Active && ui.HudVisible && !ui.dayIntro.Visible;
-            bool canEnter = hud && !rtActive && ui.placement.CurrentMode == R5PlacementUi.Mode.None
-                && ui.catalog != null && !ui.catalog.IsOpen && ui.detail != null && !ui.detail.IsOpen
-                && !ui.placement.ModalOpen;
-            bool show = hud && (rtActive || canEnter);
+            bool show = hud && rtActive;
             if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
             if (!show) return;
-            if (entryRt.gameObject.activeSelf != canEnter) entryRt.gameObject.SetActive(canEnter);
             if (barRt.gameObject.activeSelf != rtActive) barRt.gameObject.SetActive(rtActive);
             if (!rtActive) return;
 

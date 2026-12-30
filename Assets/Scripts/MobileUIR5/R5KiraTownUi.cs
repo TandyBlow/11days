@@ -274,6 +274,8 @@ namespace MobileUIR5
 
         private void Enqueue(string pose, string key, float delay, float priorityBoost = 0f)
         {
+            // 城镇规划与组合相关台词不在正式界面弹出
+            if (key == "joy_combo" || key == "think_plan" || key == "think_reconsider" || key == "think_missing") return;
             if (R5Data.CurrentDay() < 1 || R5Data.CurrentDay() > 9) return;
             if (TodayShown >= DailyCap || shownKeysToday.Contains(key)) return;
             float now = Time.unscaledTime;

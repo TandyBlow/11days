@@ -102,9 +102,7 @@ namespace MobileUIR5
 
         private void Enqueue(List<Dictionary<string, object>> items)
         {
-            if (items == null || items.Count == 0) return;
-            for (int i = 0; i < items.Count; i++) queue.Enqueue(items[i]);
-            if (current == null) PlayNext();
+            // 组合提示从正式界面隐藏，内部组合计算与存档保持不动
         }
 
         private void PlayNext()

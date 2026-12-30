@@ -272,28 +272,9 @@ namespace MobileUIR5
                 bar.value.overflowMode = TextOverflowModes.Ellipsis;
                 bars.Add(bar);
             }
-            float comboW = 128f * u;
-            float comboH = 86f * u;
-            float comboX = groupW * 0.5f + 10f * u + 14f * u + comboW * 0.5f;
-            comboBtn = R5UiKit.Rect(root, "ComboEntry");
-            R5UiKit.Place(comboBtn, R5UiKit.TopCenter, R5UiKit.TopCenter, comboX, -topY - 11f * u, comboW, comboH);
-            Image cbg = R5UiKit.Sliced(comboBtn, "resource", 0.766f * u, Color.white, true);
-            cbg.pixelsPerUnitMultiplier = 1f / (0.766f * u);
-            R5UiKit.MakeButton(comboBtn, () => { if (ui.comboBook != null) ui.comboBook.Open(); }, "ui_click", 0.55f).targetGraphic = cbg;
-            RectTransform ci = R5UiKit.Rect(comboBtn, "Icon");
-            R5UiKit.Place(ci, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 10f * u, 0f, 40f * u, 40f * u);
-            Image cimg = R5UiKit.AddImage(ci, R5TownArt.StatusIcon("combo"), Color.white, false);
-            cimg.preserveAspect = true;
-            comboTitle = R5UiKit.Text(comboBtn, "Label", "组合", 18f * u, R5Colors.InkSoft, TextAlignmentOptions.Left, false, false);
-            R5UiKit.Place(comboTitle.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 54f * u, 15f * u, 68f * u, 22f * u);
-            comboCount = R5UiKit.Text(comboBtn, "Count", "0/16", 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
-            R5UiKit.Place(comboCount.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 54f * u, -10f * u, 70f * u, 28f * u);
-            comboCount.enableAutoSizing = true; comboCount.fontSizeMin = 15f * u; comboCount.fontSizeMax = 22f * u;
-            comboCount.enableWordWrapping = false;
-            comboTitle.fontSize = 18f * u;
-            comboLastLabel = "";
+            // 组合入口与 0/16 计数从正式界面隐藏，资源条保持居中
 
-            // ---- right buttons (pause / speed)：可见按钮与命中范围一致，设置并入暂停面板
+            // ---- right buttons (speed left / pause right)：可见按钮与命中范围一致，设置并入暂停面板
             rightRoot = R5UiKit.Rect(root, "RightButtons");
             float visPx = 94f * u;
             float hitPx = visPx;
@@ -301,10 +282,10 @@ namespace MobileUIR5
             float rightW = step + hitPx;
             float rightX = Mathf.Max(0.040f * m.W, 56f * u);
             R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -rightX, -topY, rightW, hitPx);
-            pauseBtn = R5UiKit.IconButton(rightRoot, "Pause", "pause", visPx / u, hitPx / u, () => ui.TogglePause(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)pauseBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
             speedBtn = R5UiKit.IconButton(rightRoot, "Speed", "speed", visPx / u, hitPx / u, () => ui.CycleSpeed(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
+            R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
+            pauseBtn = R5UiKit.IconButton(rightRoot, "Pause", "pause", visPx / u, hitPx / u, () => ui.TogglePause(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)pauseBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
 
             speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
             RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");
