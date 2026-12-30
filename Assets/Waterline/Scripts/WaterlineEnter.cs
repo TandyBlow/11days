@@ -251,6 +251,8 @@ public class WaterlineEnter : MonoBehaviour
     private WaterlineMenuController ctl;
     private WaterlineAudio audio;
     private Camera cam;
+    private WaterlineDiveRefract refract;
+    private WaterlineDiveOverlay overlay;
     private RenderTexture holdRt;
     private RectTransform fxRoot;
     private readonly List<Image> bubbles = new List<Image>();
@@ -283,6 +285,7 @@ public class WaterlineEnter : MonoBehaviour
     private float orthoHome;
     private Color bgHome;
     private float timeout = 25f;
+    private bool loggedDive, loggedRefract, loggedRefractOff, loggedCover, loggedReveal, loggedWait;
     private readonly List<string> timeline = new List<string>();
 
     public bool Active => active;
@@ -309,18 +312,21 @@ public class WaterlineEnter : MonoBehaviour
         if (k == WaterlineEnterKind.Continue)
         {
             tBurstLock = 0.14f; tDiveEnd = 0.54f;
-            tRevealAt = 0.80f; tLoadStart = 0.05f;
+            tCoverStart = 0.42f; tCoverEnd = 0.68f;
+            tRevealAt = 0.95f; tLoadStart = 0.04f;
         }
         else if (PrologueSwitch.Enabled)
         {
-            // 序章新游戏：按钮收起后在同一张海面背景上加载
-            tBurstLock = 0.25f; tDiveEnd = 1.20f;
-            tRevealAt = 1.30f; tLoadStart = 0.10f;
+            // 序章新游戏：下潜到深蓝后盖满再切场景
+            tBurstLock = 0.25f; tDiveEnd = 3.60f;
+            tCoverStart = 2.70f; tCoverEnd = 3.90f;
+            tRevealAt = 4.40f; tLoadStart = 0.10f;
         }
         else
         {
-            tBurstLock = 0.20f; tDiveEnd = 0.75f;
-            tRevealAt = 0.85f; tLoadStart = 0.10f;
+            tBurstLock = 0.20f; tDiveEnd = 0.80f;
+            tCoverStart = 0.62f; tCoverEnd = 1.02f;
+            tRevealAt = 1.40f; tLoadStart = 0.15f;
         }
     }
 
@@ -340,6 +346,7 @@ public class WaterlineEnter : MonoBehaviour
         t = 0f;
         pausedT = 0f;
         enterFade = 0f;
+        loggedDive = loggedRefract = loggedRefractOff = loggedCover = loggedReveal = loggedWait = false;
         timeline.Clear();
         prologuePath = k == WaterlineEnterKind.NewGame && PrologueSwitch.Enabled;
         ConfigureTimeline(k);
@@ -398,6 +405,7 @@ public class WaterlineEnter : MonoBehaviour
             ApplyState(pausedT);
             return;
         }
+        if (dt > 0.05f) dt = 0.05f; // 首帧卡顿不能跳过下潜
         t += dt;
         ApplyState(t);
         if (failed) return;
@@ -405,9 +413,19 @@ public class WaterlineEnter : MonoBehaviour
         if (loadingStarted && !committed && !failed)
         {
             bool ready = loadOp != null && loadOp.progress >= 0.9f;
+            if (t >= tRevealAt && !loggedReveal)
+            {
+                loggedReveal = true;
+                Log($"reveal t={t:F3} ready={ready} progress={(loadOp != null ? loadOp.progress : 0f):F2}");
+            }
             if (t >= tRevealAt && ready)
             {
                 Commit();
+            }
+            else if (t >= tRevealAt && !ready && !loggedWait)
+            {
+                loggedWait = true;
+                Log($"wait-load t={t:F3} progress={(loadOp != null ? loadOp.progress : 0f):F2}");
             }
             else if (t > tRevealAt + timeout)
             {
@@ -455,7 +473,10 @@ public class WaterlineEnter : MonoBehaviour
         if (failed) return;
         activating = true;
         Log($"commit kind={kind} t={t:F3} loadProgress={loadOp.progress:F2}");
+        if (overlay != null) overlay.Show(1f, 1f, cam);
         CaptureBackdrop();
+        // 遮罩不跨场景：定格帧已含深蓝，交给 BackdropHold 淡出
+        if (overlay != null) overlay.HideImmediate();
         loadOp.allowSceneActivation = true;
     }
 
@@ -509,6 +530,8 @@ public class WaterlineEnter : MonoBehaviour
             cam.backgroundColor = bgHome;
         }
         if (fxRoot != null) fxRoot.gameObject.SetActive(false);
+        if (refract != null) refract.SetStrength(0f);
+        if (overlay != null) overlay.HideImmediate();
         if (holdRt != null)
         {
             RenderTexture.ReleaseTemporary(holdRt);
@@ -526,6 +549,15 @@ public class WaterlineEnter : MonoBehaviour
     private void EnsureFx()
     {
         cam = ctl.Cam;
+        if (cam != null)
+        {
+            refract = cam.GetComponent<WaterlineDiveRefract>();
+            if (refract == null) refract = cam.gameObject.AddComponent<WaterlineDiveRefract>();
+            refract.SetStrength(0f);
+            overlay = WaterlineDiveOverlay.Ensure(cam);
+            overlay.AssignCamera(cam);
+            overlay.HideImmediate();
+        }
         if (fxRoot == null)
         {
             var go = new GameObject("DiveFx", typeof(RectTransform));
@@ -578,7 +610,52 @@ public class WaterlineEnter : MonoBehaviour
         float s = d * d * (3f - 2f * d);
         enterFade = s;
 
-        // 背景保持原位（相机、色调、构图不变），只让按钮与文字淡出
+        // 菜单相机原地下潜，不换背景贴图
+        float sink = -9.2f * d * d;
+        cam.transform.position = new Vector3(camHome.x, camHome.y + sink, camHome.z);
+        cam.orthographicSize = Mathf.Lerp(orthoHome, orthoHome * 0.90f, d * d);
+        cam.backgroundColor = Color.Lerp(bgHome, diveBg, Mathf.Clamp01(d * 1.25f));
+        if (d > 0f && !loggedDive)
+        {
+            loggedDive = true;
+            Log($"dive-start d={d:F2} sink={sink:F2} ortho={cam.orthographicSize:F2}");
+        }
+
+        // 折射只在下潜段出现，盖满前收掉
+        float rs = 0f;
+        float rIn = tBurstLock;
+        float rFull = tBurstLock + 0.20f;
+        float rOut = Mathf.Max(rFull + 0.04f, tCoverEnd - 0.30f);
+        if (time > rIn && time < tCoverEnd + 0.04f)
+        {
+            float up = Mathf.Clamp01((time - rIn) / Mathf.Max(0.01f, rFull - rIn));
+            float down = 1f - Mathf.Clamp01((time - rOut) / Mathf.Max(0.01f, tCoverEnd + 0.04f - rOut)) * 0.35f;
+            float fadeOut = 1f - Mathf.Clamp01((time - (tCoverEnd - 0.18f)) / 0.22f);
+            rs = up * down * fadeOut;
+        }
+        if (refract != null) refract.SetStrength(rs * 0.92f);
+        if (rs > 0.02f && !loggedRefract)
+        {
+            loggedRefract = true;
+            Log($"refract-on rs={rs:F2}");
+        }
+        else if (rs <= 0.02f && loggedRefract && !loggedRefractOff)
+        {
+            loggedRefractOff = true;
+            Log($"refract-off t={time:F3}");
+        }
+
+        // 深蓝遮罩在下潜末段盖满；加载慢时保持满并起波纹
+        float cov = Mathf.Clamp01((time - tCoverStart) / Mathf.Max(0.01f, tCoverEnd - tCoverStart));
+        float cover = cov * cov * (3f - 2f * cov);
+        bool waiting = loadingStarted && (loadOp == null || loadOp.progress < 0.9f) && time > tCoverEnd;
+        if (overlay != null) overlay.Show(cover, waiting ? 1f : 0.55f, cam);
+        if (cover >= 0.999f && !loggedCover)
+        {
+            loggedCover = true;
+            Log($"cover-full t={time:F3} waiting={waiting}");
+        }
+
         if (fxRoot != null)
         {
             int visible = 0;
