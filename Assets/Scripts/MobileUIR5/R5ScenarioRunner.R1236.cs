@@ -233,7 +233,7 @@ namespace MobileUIR5
             ui.touch.InjectMode = true;
             int[][] sizes = { new[] { Screen.width, Screen.height } };
             CultureInfo inv = CultureInfo.InvariantCulture;
-            var rows = new List<string> { "resolution,plan_entry_visible,combo_visible,tutorial_banner_visible,speed_x,pause_x,pause_y,speed_left_of_pause,resources_center_off_px,bar0_w,bar1_w,date_visible,res_visible,buttons_visible" };
+            var rows = new List<string> { "resolution,plan_entry_visible,combo_visible,tutorial_banner_visible,speed_x,gear_x,gear_y,speed_left_of_gear,resources_center_off_px,bar0_w,bar1_w,date_visible,res_visible,buttons_visible" };
             bool allHidden = true, allSwap = true, allCentered = true;
             foreach (int[] sz in sizes)
             {
@@ -245,12 +245,12 @@ namespace MobileUIR5
                 if (ui.comboBook != null && ui.comboBook.IsOpen) comboVis = true;
                 bool tutVis = ui.TutorialObjectiveVisible;
                 Component speedComp = R1236Field(ui.topBar, "speedBtn") as Component;
-                Component pauseComp = R1236Field(ui.topBar, "pauseBtn") as Component;
+                Component gearComp = R1236Field(ui.topBar, "settingsBtn") as Component;
                 RectTransform speedRt = speedComp != null ? speedComp.transform as RectTransform : null;
-                RectTransform pauseRt = pauseComp != null ? pauseComp.transform as RectTransform : null;
+                RectTransform gearRt = gearComp != null ? gearComp.transform as RectTransform : null;
                 Rect sr = default(Rect), pr = default(Rect);
                 bool sOk = ui.RectSafe(speedRt, out sr);
-                bool pOk = ui.RectSafe(pauseRt, out pr);
+                bool pOk = ui.RectSafe(gearRt, out pr);
                 bool swap = sOk && pOk && sr.center.x < pr.center.x - 10f * ui.Meta.u && Mathf.Abs(sr.center.y - pr.center.y) < 2f;
                 Vector2 resC;
                 bool resVis = BoundsCenter("topbar.resources", out resC);
@@ -272,7 +272,7 @@ namespace MobileUIR5
                     + b0.ToString("0.0", inv) + "," + b1.ToString("0.0", inv) + ","
                     + (dateVis ? 1 : 0) + "," + (resVis ? 1 : 0) + "," + (btnVis ? 1 : 0));
                 Check("r1236 hud " + sz[0] + "x" + sz[1] + " plan/combo/tutorial hidden", !planVis && !comboVis && !tutVis, "plan=" + planVis + " combo=" + comboVis + " tut=" + tutVis);
-                Check("r1236 hud " + sz[0] + "x" + sz[1] + " speed left pause right", swap, "s=" + (sOk ? sr.center.ToString() : "null") + " p=" + (pOk ? pr.center.ToString() : "null"));
+                Check("r1236 hud " + sz[0] + "x" + sz[1] + " speed left settings gear right", swap && R1236Field(ui.topBar, "pauseBtn") == null, "s=" + (sOk ? sr.center.ToString() : "null") + " g=" + (pOk ? pr.center.ToString() : "null") + " noPause=" + (R1236Field(ui.topBar, "pauseBtn") == null));
                 Check("r1236 hud " + sz[0] + "x" + sz[1] + " resources centered", resVis && offPx < ui.Meta.W * 0.06f, "offPx=" + offPx.ToString("0.0") + " W=" + ui.Meta.W);
                 Check("r1236 hud " + sz[0] + "x" + sz[1] + " bars readable", b0 > 40f && b1 > 40f, "bar0=" + b0.ToString("0.0") + " bar1=" + b1.ToString("0.0"));
                 Check("r1236 hud " + sz[0] + "x" + sz[1] + " date/resources/buttons visible", dateVis && resVis && btnVis, "date=" + dateVis + " res=" + resVis + " btn=" + btnVis);
@@ -286,25 +286,31 @@ namespace MobileUIR5
             try { File.WriteAllText(Path.Combine(outDir, "hud_resolution_matrix.csv"), string.Join("\n", rows) + "\n", new UTF8Encoding(false)); } catch { }
             Check("r1236 hud all resolutions", allHidden && allSwap && allCentered, "hidden=" + allHidden + " swap=" + allSwap + " centered=" + allCentered);
 
-            // functionality: speed cycles on left button, pause toggles on right button
+            // functionality: left button cycles speed; right gear opens settings (pauses sim) and closes restoring speed
             yield return BeginRt(Screen.width, Screen.height);
             yield return WaitFrames(2);
             RectTransform sRt = (R1236Field(ui.topBar, "speedBtn") as Component)?.transform as RectTransform;
-            RectTransform pRt = (R1236Field(ui.topBar, "pauseBtn") as Component)?.transform as RectTransform;
-            Rect sRect, pRect;
-            ui.RectSafe(sRt, out sRect); ui.RectSafe(pRt, out pRect);
+            RectTransform gRt = (R1236Field(ui.topBar, "settingsBtn") as Component)?.transform as RectTransform;
+            Rect sRect, gRect;
+            ui.RectSafe(sRt, out sRect); ui.RectSafe(gRt, out gRect);
             int speed0 = ui.SpeedIndex;
             bool c1 = ClickPx("r1236-speed", ui.SafeToScreen(sRect.center));
             yield return WaitReal(0.25f);
             int speed1 = ui.SpeedIndex;
             Check("r1236 hud speed left cycles", c1 && speed1 != speed0, "from=" + speed0 + " to=" + speed1);
-            bool c2 = ClickPx("r1236-pause", ui.SafeToScreen(pRect.center));
+            if (speed1 != 2)
+            {
+                ClickPx("r1236-speed2", ui.SafeToScreen(sRect.center));
+                yield return WaitReal(0.25f);
+            }
+            int speedBeforeGear = ui.SpeedIndex;
+            bool c2 = ClickPx("r1236-gear", ui.SafeToScreen(gRect.center));
             yield return WaitReal(0.5f);
-            bool paused = ui.PausedNow;
-            Check("r1236 hud pause right pauses", c2 && paused, "clicked=" + c2 + " paused=" + paused);
-            if (paused) { ui.Resume(); yield return WaitReal(0.4f); }
-            bool resumed = !ui.PausedNow;
-            Check("r1236 hud resume", resumed, "pausedNow=" + ui.PausedNow);
+            bool settingsOpen = c2 && OverlayPanels.SettingsVisible && ui.PausedNow && R5TimeControl.Scale == 0f;
+            Check("r1236 hud settings gear opens settings and pauses", settingsOpen, "clicked=" + c2 + " vis=" + OverlayPanels.SettingsVisible + " paused=" + ui.PausedNow + " idx=" + ui.SpeedIndex);
+            if (settingsOpen) { ui.HandleBack(); yield return WaitReal(0.4f); }
+            bool resumed = !OverlayPanels.SettingsVisible && !ui.PausedNow && ui.SpeedIndex == speedBeforeGear;
+            Check("r1236 hud settings close restores prior speed", resumed, "vis=" + OverlayPanels.SettingsVisible + " paused=" + ui.PausedNow + " idx=" + ui.SpeedIndex + " want=" + speedBeforeGear);
             yield return EndRt();
             ui.touch.InjectMode = false;
         }

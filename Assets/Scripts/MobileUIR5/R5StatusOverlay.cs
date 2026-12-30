@@ -327,9 +327,7 @@ namespace MobileUIR5
                     placedRects.Add(new Rect(chosen.x - hs * 0.8f, chosen.y - hs * 0.8f, hs * 1.6f, hs * 1.6f));
                 }
                 // 靠近屏幕边缘按可见比例淡出，不贴边堆叠
-                float fvx = Mathf.Clamp01(Mathf.Min(chosen.x + hs, ui.Meta.W) - Mathf.Max(chosen.x - hs, 0f)) / iconPx;
-                float fvy = Mathf.Clamp01(Mathf.Min(chosen.y + hs, ui.Meta.H) - Mathf.Max(chosen.y - hs, 0f)) / iconPx;
-                float fade = Mathf.Min(fvx, fvy);
+                float fade = EdgeFade(chosen, hs, iconPx, ui.Meta.W, ui.Meta.H);
                 if (fade <= 0.01f) continue;
                 IconSlot slot = pool[shown];
                 slot.uid = c.uid;
@@ -365,6 +363,13 @@ namespace MobileUIR5
                 if (showSum) summaryText.text = "远处已合并 " + mergedFar + " 处经营提示";
             }
             HideReason = "";
+        }
+
+        public static float EdgeFade(Vector2 chosen, float hs, float iconPx, float w, float h)
+        {
+            float fvx = Mathf.Clamp01((Mathf.Min(chosen.x + hs, w) - Mathf.Max(chosen.x - hs, 0f)) / Mathf.Max(0.01f, iconPx));
+            float fvy = Mathf.Clamp01((Mathf.Min(chosen.y + hs, h) - Mathf.Max(chosen.y - hs, 0f)) / Mathf.Max(0.01f, iconPx));
+            return Mathf.Min(fvx, fvy);
         }
 
         private void OnClick(IconSlot slot)

@@ -835,7 +835,7 @@ public class PrologueHandoff : MonoBehaviour
     {
         stepTime += dt;
         UpdateRigDock();
-        HudDirector.SetObjectiveHidden(step <= 1);
+        HudDirector.SetObjectiveHidden(step <= 1 || Hid);
         if (step == 0)
         {
             if (TutorialMenuOpen() && Time.unscaledTime >= inputLockUntil)
