@@ -8,6 +8,7 @@ of `interval` seconds if the player is free.
 import heapq
 import math
 import random
+import zlib
 
 from econlab import fountain_zone as fz
 from econlab.maps import LAND, SHALLOW, SEA, ROCK
@@ -214,7 +215,7 @@ class Player:
         self.strategy = strategy
         self.interval = int(interval)
         self.seed = int(seed)
-        self.rng = random.Random((hash(strategy) & 0xffff) ^ (seed * 7919) ^ (self.interval * 104729))
+        self.rng = random.Random((zlib.crc32(strategy.encode("utf-8")) & 0xffff) ^ (seed * 7919) ^ (self.interval * 104729))
         self.road = RoadGrid(game_map)
         self.pending_plan = None
         self.scheduled = None
@@ -351,10 +352,8 @@ class Player:
         sim = self.sim
         sim.ensure_computed()
         t = sim.t
-        day_sec = float(sim.rules["day_seconds"])
-        rem_day = day_sec - (t % day_sec)
-        open_max = float(sim.manual_rules.get("shop_open_max_sec", 30.0))
-        can_restock_now = rem_day > open_max + 3.0  # max chain incl. overlap retry (<=3s) avoids day-crossing lot
+        total_t = int(sim.rules["days"]) * int(sim.rules["day_seconds"])
+        rem_game = total_t - t
         out = {"collect_res": [], "collect_shop": [], "advance_res": [], "advance_shop": [],
                "harvest": [], "plant": [], "restock": []}
         for b in sim.buildings:
@@ -370,7 +369,7 @@ class Player:
                 elif b.state == 1:
                     if b.shop_phase == 2:
                         out["collect_shop"].append(b)
-                    elif (b.shop_phase == 0 and can_restock_now and t + EPS >= b.down_until
+                    elif (b.shop_phase == 0 and rem_game > 15.0 and t + EPS >= b.down_until
                           and sim.stock + EPS >= sim.manual_restock_for(b.bid)):
                         out["restock"].append(b)
             elif b.bid == "farm" and b.state == 1:

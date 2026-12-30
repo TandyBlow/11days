@@ -18,7 +18,7 @@ HARNESS = os.path.join(HERE, "cs_harness", "bin", "Release", "net10.0", "PacingH
 CFG = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "r2_rec_config.json")
 R12 = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "r12_rules.json")
 REAL_MAP = os.path.join(ROOT, "Assets", "Resources", "EconomyR3", "real_map_r55.json")
-OUT = os.path.join(ROOT, "_r123verify", "pacing")
+OUT = os.environ.get("R123_PARITY_OUT") or os.path.join(ROOT, "_r123verify", "pacing")
 
 
 def synthetic_map(w=70, h=90, water_cols=None):
@@ -156,6 +156,22 @@ def run_python(spec):
         for a in by_t.get(t, []):
             op = a["op"]
             entry = {"t": sim.t, "op": op}
+            if op == "tick":
+                n = int(a.get("n", 1))
+                for _k in range(n):
+                    if sim.t >= ticks:
+                        break
+                    sim._tick(None)
+                    if cap_every or (sim.t - 1) in cap_set:
+                        captures.append({"after_tick": sim.t - 1, "state": dump_state(sim)})
+                continue
+            if op == "save_load":
+                entry["ok"] = True
+                entry["fields"] = 0
+                if a.get("capture"):
+                    entry["state"] = dump_state(sim)
+                log.append(entry)
+                continue
             if op == "place":
                 b = sim.place(a["bid"], int(a["x"]), int(a["y"]),
                               free=bool(a.get("free", False)), crop=a.get("crop"),
@@ -322,7 +338,7 @@ def main():
         for m in rep["mismatches"][:8]:
             print("   ", json.dumps(m, ensure_ascii=False)[:260])
     report = {
-        "schema": "r123-pacing-parity-report-1",
+        "schema": "r123-pacing-parity-report-2",
         "method": "real ER3Engine C# compiled via dotnet (r2_rec_config + r12_rules + manual=true) vs Python pacing simulator",
         "engine_files": [
             "Assets/Scripts/EconomyR3/ER3Engine.cs",
@@ -337,6 +353,12 @@ def main():
             "Assets/Scripts/EconomyR3/ER3Json.cs",
             "Assets/Scripts/EconomyR3/ER3R12Rules.cs",
             "Tools/r123/pacing/cs_harness/FountainZoneStub.cs",
+        ],
+        "notes": [
+            "R12.3.5 baseline includes fa226a31 (day2 start_stock = stock + open shop lot_goods; stages_by_bid=3).",
+            "Pre-fix reproducibility: Python econlab lacked start_stock shop_lots carry; s09 failed start_stock 120 vs 112 (8 open lot goods).",
+            "load: C# executes ExportState->ER3Json->FromState and compares StateOf before/after; Python treats save_load as identity reference.",
+            "speed/pause: tick op advances n ticks per step (3x style); same-tick actions model no-tick pause gaps.",
         ],
         "tolerance": 2e-6,
         "summary": {

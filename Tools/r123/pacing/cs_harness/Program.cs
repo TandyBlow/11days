@@ -242,6 +242,21 @@ namespace PacingHarness
                             for (int k = 0; k < n && engine.t < ticks; k++) { engine.Tick(); if (capEvery || capSet.Contains(engine.t - 1)) captures.Add(new Dictionary<string, object> { ["after_tick"] = engine.t - 1, ["state"] = StateOf(engine) }); }
                             continue;
                         }
+                        if (J.Str(a, "op") == "save_load")
+                        {
+                            var entry = new Dictionary<string, object> { ["t"] = engine.t, ["op"] = "save_load" };
+                            string before = ER3Json.Write(StateOf(engine), false);
+                            var state = engine.ExportState();
+                            string json = ER3Json.Write(state, false);
+                            var parsed = J.Obj(ER3Json.Parse(json));
+                            engine = ER3Engine.FromState(parsed, config, map, engine.manual);
+                            string after = ER3Json.Write(StateOf(engine), false);
+                            entry["ok"] = before == after;
+                            entry["fields"] = ((Dictionary<string, object>)state).Count;
+                            if (J.Bool(a, "capture")) entry["state"] = StateOf(engine);
+                            log.Add(entry);
+                            continue;
+                        }
                         Exec(engine, a, log);
                     }
                 }

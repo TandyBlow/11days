@@ -210,7 +210,7 @@ class Sim:
                 "goods_life": 0.0, "goods_sold": 0.0, "goods_waste": 0.0,
                 "life_short": 0.0, "demand_unsold": 0.0}
 
-    def _new_day_stats(self):
+    def _new_day_stats(self, start_stock_extra=0.0):
         self.day_stats = {
             "gross_res": 0.0, "gross_shop": 0.0, "spend": 0.0, "refund": 0.0,
             "prod": 0.0, "harbor_goods": 0.0, "bakery_refund": 0.0,
@@ -220,7 +220,7 @@ class Sim:
             "wait_can_buy": 0.0, "wait_broke": 0.0,
             "saving_ticks": 0, "idle_ticks": 0, "cooldown_ticks": 0,
             "observing_ticks": 0,
-            "start_funds": self.funds, "start_stock": self.stock,
+            "start_funds": self.funds, "start_stock": self.stock + start_stock_extra,
             "start_pop": self.total_pop(), "start_buildings": len(self.buildings),
             "start_area": self.total_area(),
             "wait_ticks": 0, "active_ticks": 0, "prod_by_type": {}, "sold_by_type": {},
@@ -2590,7 +2590,7 @@ class Sim:
                     self.first_build_day[b.bid] = self.day
         self.day += 1
         if self.day <= self.rules["days"]:
-            self._new_day_stats()
+            self._new_day_stats(shop_lots)
             self._min_entry = self._calc_min_entry()
         if self.r12:
             self.moves_today = 0

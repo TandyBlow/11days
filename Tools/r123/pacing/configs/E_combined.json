@@ -55,23 +55,40 @@
   "stage_anim_sec": 0.45,
   "stage_area_rules": [
    [
-    16.0,
-    2.0
+    16,
+    2
    ],
    [
-    24.0,
-    3.0
+    24,
+    3
    ],
    [
-    36.0,
-    4.0
+    36,
+    4
    ],
    [
-    1000000.0,
-    5.0
+    1000000,
+    5
    ]
   ],
-  "stages_by_bid": {},
+  "stages_by_bid": {
+   "bakery": 3,
+   "garden_cabin": 3,
+   "stilt_house": 3,
+   "stone_house": 3,
+   "row_house": 3,
+   "apartment": 3,
+   "stall": 3,
+   "pottery_shop": 3,
+   "coastal_restaurant": 3,
+   "fish_shop": 3,
+   "cafe": 3,
+   "harbor_hut": 3,
+   "courtyard_house": 3,
+   "villa": 3,
+   "grocery": 3,
+   "flower_shop": 3
+  },
   "residence_cycle_sec": 28.0,
   "residence_accumulate": true,
   "shop_default_restock": 18.0,
@@ -2650,6 +2667,6 @@
  ],
  "_pacing_variant": {
   "name": "E_combined",
-  "desc": "E: B + D + C (residence cycle 28s, accumulate on, shop open 60s, restock +50%); C included because it stabilized high-interval/casual blocking"
+  "desc": "E: B+C+D (residence 28s, accumulate, shop 60s, restock x1.5)"
  }
 }

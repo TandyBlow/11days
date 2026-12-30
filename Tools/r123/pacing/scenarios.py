@@ -433,4 +433,144 @@ sp["actions"] = [
 ]
 A["s16_cfg_E_combined"] = sp
 
+# S17: cross-day open shop lots with E (60s window, restock x1.5) + conservation
+sp = base_spec(190, map_obj=syn_grid(), config=os.path.join(CFGDIR, "E_combined.json"),
+               capture_after=[2, 99, 100, 119, 120, 159, 160, 161, 162])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44, capture=True),   # uid3
+    act(0, "place", bid="stall", x=25, y=42, capture=True),         # uid4
+    act(0, "advance", uid=3), act(0, "advance", uid=4),
+    act(1, "advance", uid=3), act(1, "advance", uid=4),
+    act(2, "advance", uid=3, capture=True), act(2, "advance", uid=4, capture=True),  # both open t2
+    act(100, "restock", uid=4, capture=True),                      # 12 goods, open_at=100, timeout 160
+    act(119, "manual_state", uid=4, capture=True),                 # day1 last tick, lot_goods>0
+    act(160, "manual_state", uid=4, capture=True),                 # timeout tick 160 -> phase2
+    act(161, "collect", uid=4, capture=True),
+]
+A["s17_cross_day_shop_lots_E"] = sp
+
+# S18: pending accumulation with E (cycle 28s, accumulate) across missed cycles
+sp = base_spec(170, map_obj=syn_grid(), config=os.path.join(CFGDIR, "E_combined.json"),
+               capture_after=[1, 2, 29, 30, 57, 58, 85, 86, 113, 114, 115, 116, 143, 144])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44, capture=True),   # uid3, 3 stages
+    act(0, "advance", uid=3),
+    act(1, "advance", uid=3),
+    act(2, "advance", uid=3, capture=True),                        # finish t2, next_income_at=30
+    act(30, "manual_state", uid=3, capture=True),                  # cycle 1
+    act(58, "manual_state", uid=3, capture=True),                  # cycle 2
+    act(86, "manual_state", uid=3, capture=True),                  # cycle 3
+    act(114, "manual_state", uid=3, capture=True),                 # cycle 4 pending x4
+    act(115, "collect", uid=3, capture=True),                      # collect all 4 cycles, next=143
+    act(144, "collect", uid=3, capture=True),                      # cycle 5 fired at 143 -> ready t144
+]
+A["s18_pending_accumulate_E"] = sp
+
+# S19: speed (multi-tick op n=3) and pause gaps (no ticks between same-tick actions)
+sp = base_spec(40, map_obj=syn_grid(), capture_after=[0, 1, 2, 3, 4, 7, 8, 9])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44, capture=True),   # uid3
+    act(0, "advance", uid=3),
+    act(0, "tick", n=2, capture=True),                             # 3x-style multi tick before main tick
+    act(3, "advance", uid=3, capture=True),
+    act(4, "advance", uid=3, capture=True),                        # finish t4, next=18
+    act(5, "tick", n=3, capture=True),                             # engine 5 -> 8 in one decision
+    act(15, "manual_state", uid=3, capture=True),
+    act(18, "collect", uid=3, capture=True),
+    act(18, "tick", n=3, capture=True),
+    act(33, "manual_state", uid=3, capture=True),
+]
+A["s19_speed_ticks_pause"] = sp
+
+# S20: rapid same-tick double clicks on every manual action
+sp = base_spec(40, map_obj=syn_grid(), capture_after=[0, 1, 2, 5, 16, 35, 36, 37])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44),                 # uid3, 3 stages
+    act(0, "place", bid="stall", x=25, y=42),                      # uid4, 3 stages
+    act(0, "place", bid="farm", x=17, y=40),                       # uid5
+    act(0, "place", bid="road", x=25, y=44, quiet=True, capture=True),  # overlap -> null
+    act(0, "advance", uid=3), act(0, "advance", uid=3, capture=True),   # 2nd busy reject
+    act(0, "advance", uid=4), act(0, "advance", uid=4, capture=True),
+    act(1, "advance", uid=3), act(1, "advance", uid=3, capture=True),
+    act(1, "advance", uid=4), act(1, "advance", uid=4, capture=True),
+    act(2, "advance", uid=3), act(2, "advance", uid=3, capture=True),   # finish + phase reject
+    act(2, "advance", uid=4), act(2, "advance", uid=4, capture=True),
+    act(2, "restock", uid=4), act(2, "restock", uid=4, capture=True),   # open + phase reject
+    act(2, "plant", uid=5, crop="wheat", capture=True),                # still building (finish t5)
+    act(5, "plant", uid=5, crop="wheat", capture=True),
+    act(5, "plant", uid=5, crop="wheat", capture=True),                # phase reject busy crop
+    act(5, "harvest", uid=5, capture=True),                            # phase reject not ripe
+    act(16, "collect", uid=3), act(16, "collect", uid=3, capture=True), # success + phase reject
+    act(36, "harvest", uid=5), act(36, "harvest", uid=5, capture=True), # success + phase reject
+    act(36, "plant", uid=5, crop="carrot", capture=True),
+]
+A["s20_rapid_clicks"] = sp
+
+# S21: day-boundary clicks (collect/restock at t=119/120) and day accounting
+sp = base_spec(160, map_obj=syn_grid(), capture_after=[2, 114, 118, 119, 120, 121, 147, 148, 149])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44),                 # uid3, next=16 after finish t2
+    act(0, "place", bid="stall", x=25, y=42),                      # uid4
+    act(0, "advance", uid=3), act(0, "advance", uid=4),
+    act(1, "advance", uid=3), act(1, "advance", uid=4),
+    act(2, "advance", uid=3, capture=True), act(2, "advance", uid=4, capture=True),
+    act(16, "collect", uid=3), act(30, "collect", uid=3), act(44, "collect", uid=3),
+    act(58, "collect", uid=3), act(72, "collect", uid=3), act(86, "collect", uid=3),
+    act(100, "collect", uid=3, capture=True),                      # next=114
+    act(114, "manual_state", uid=3, capture=True),
+    act(118, "restock", uid=4, capture=True),                      # open_at=118, timeout 148
+    act(119, "collect", uid=3, capture=True),                      # collected in day1
+    act(119, "collect", uid=3, capture=True),                      # same tick reject
+    act(120, "collect", uid=3, capture=True),                      # first tick day2 reject
+    act(120, "restock", uid=4, capture=True),                      # phase1 reject
+    act(121, "collect", uid=3, capture=True),
+    act(147, "manual_state", uid=4, capture=True),
+    act(148, "manual_state", uid=4, capture=True),                 # timeout at tick 148
+    act(149, "collect", uid=4, capture=True),
+]
+A["s21_day_boundary_clicks"] = sp
+
+# S22: save/load roundtrip in C# (ExportState->FromState) at mid-day, open shop, boundary
+sp = base_spec(185, map_obj=syn_grid(), config=os.path.join(CFGDIR, "E_combined.json"),
+               capture_after=[10, 20, 40, 119, 140, 170, 171])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44),                 # uid3
+    act(0, "place", bid="stall", x=25, y=42),                      # uid4
+    act(0, "advance", uid=3), act(0, "advance", uid=4),
+    act(1, "advance", uid=3), act(1, "advance", uid=4),
+    act(2, "advance", uid=3), act(2, "advance", uid=4),
+    act(3, "restock", uid=4),                                      # open_at=3, timeout 63
+    act(10, "save_load", capture=True),                            # mid-day + shop open
+    act(16, "collect", uid=3),
+    act(20, "save_load", capture=True),
+    act(33, "manual_state", uid=4),                                # timeout tick 33 (A=30s?) E=60s -> phase1
+    act(40, "save_load", capture=True),
+    act(64, "collect", uid=4, capture=True),                       # E timeout tick 63 -> phase2
+    act(110, "restock", uid=4),                                    # open_at=110, timeout 170 crossing day
+    act(119, "save_load", capture=True),                           # before day boundary tick
+    act(140, "save_load", capture=True),                           # day2 after boundary
+    act(170, "manual_state", uid=4, capture=True),                 # timeout tick 170
+    act(171, "collect", uid=4, capture=True),
+]
+A["s22_save_load_roundtrip"] = sp
+
+# S23: B+C variant config pending accumulate with 28s cycle (no shop)
+sp = base_spec(120, map_obj=syn_grid(), config=os.path.join(CFGDIR, "BC_residence_cycle_accumulate.json"),
+               capture_after=[1, 2, 29, 30, 58, 59, 60, 86, 87])
+sp["actions"] = [
+    act(0, "place", bid="road", x=25, y=44),
+    act(0, "place", bid="harbor_hut", x=21, y=44),
+    act(0, "advance", uid=3), act(1, "advance", uid=3), act(2, "advance", uid=3),
+    act(30, "manual_state", uid=3, capture=True),
+    act(59, "collect", uid=3, capture=True),
+    act(87, "collect", uid=3, capture=True),
+]
+A["s23_cfg_BC_accumulate"] = sp
+
 ALL = A

@@ -1,0 +1,27 @@
+{
+ "schema": "r1235-config-check-1",
+ "base": "Assets/Resources/EconomyR3/r2_rec_config.json",
+ "checks": {
+  "residence_cycle_28": true,
+  "residence_accumulate_true": true,
+  "shop_open_60": true,
+  "restock_x1_5": true,
+  "shop_default_18": true,
+  "stages_by_bid_current_base": true,
+  "legacy_E_restock_matches_new": true,
+  "equal_time_income_unchanged": true
+ },
+ "all_pass": true,
+ "legacy_manual": {
+  "residence_cycle_sec": 28.0,
+  "residence_accumulate": true,
+  "shop_open_max_sec": 60.0,
+  "shop_default_restock": 18.0
+ },
+ "new_manual": {
+  "residence_cycle_sec": 28.0,
+  "residence_accumulate": true,
+  "shop_open_max_sec": 60.0,
+  "shop_default_restock": 18.0
+ }
+}
