@@ -1134,50 +1134,50 @@
           {
             "sprite": "R123/Construction/cafe/v2_o0/01",
             "anchor": [
-              0.48926,
-              0.05078
+              0.5,
+              0.04333
             ],
-            "scale": 2.172,
-            "width": 512,
-            "height": 512,
-            "base_width": 407,
+            "scale": 0.9988,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 842,
             "front": [
-              251,
-              486
+              600,
+              1147
             ]
           },
           {
             "sprite": "R123/Construction/cafe/v2_o0/02",
             "anchor": [
-              0.49023,
-              0.03906
+              0.5,
+              0.04333
             ],
-            "scale": 1.9821,
-            "width": 512,
-            "height": 512,
-            "base_width": 446,
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
             "front": [
-              251,
-              492
+              600,
+              1147
             ]
           },
           {
             "sprite": "R123/Construction/cafe/v2_o0/03",
             "anchor": [
-              0.48828,
-              0.04102
+              0.5,
+              0.04333
             ],
-            "scale": 1.9558,
-            "width": 512,
-            "height": 512,
-            "base_width": 452,
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
             "front": [
-              250,
-              491
+              600,
+              1147
             ]
           }
         ],
-        "ref_base_width": 884
+        "ref_base_width": 841
       },
       "v2_o1": {
         "stages": 3,
@@ -1185,50 +1185,50 @@
           {
             "sprite": "R123/Construction/cafe/v2_o1/01",
             "anchor": [
-              0.48926,
-              0.05078
+              0.5,
+              0.04333
             ],
-            "scale": 2.1769,
-            "width": 512,
-            "height": 512,
-            "base_width": 407,
+            "scale": 1.0012,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 842,
             "front": [
-              251,
-              486
+              600,
+              1147
             ]
           },
           {
             "sprite": "R123/Construction/cafe/v2_o1/02",
             "anchor": [
-              0.49148,
-              0.03906
+              0.5,
+              0.04333
             ],
-            "scale": 1.991,
-            "width": 512,
-            "height": 512,
-            "base_width": 445,
+            "scale": 1.0024,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
             "front": [
-              252,
-              492
+              600,
+              1147
             ]
           },
           {
             "sprite": "R123/Construction/cafe/v2_o1/03",
             "anchor": [
-              0.48863,
-              0.04102
+              0.5,
+              0.04333
             ],
-            "scale": 1.9645,
-            "width": 512,
-            "height": 512,
-            "base_width": 451,
+            "scale": 1.0036,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 840,
             "front": [
-              250,
-              491
+              600,
+              1147
             ]
           }
         ],
-        "ref_base_width": 886
+        "ref_base_width": 843
       }
     },
     "grocery": {
