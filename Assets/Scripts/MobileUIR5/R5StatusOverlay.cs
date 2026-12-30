@@ -226,18 +226,9 @@ namespace MobileUIR5
                 BuildingInstance inst = rt.InstanceForUid(b.uid);
                 if (inst == null) continue;
                 var entries = e.StatusEntriesOf(b.uid);
+                // 施工锤子由世界气泡承担，组合图标从正式界面隐藏
+                entries.RemoveAll(x => x != null && J.Str(x, "code", "") == "build");
                 float until;
-                if (comboUntil.TryGetValue(b.uid, out until) && until >= now)
-                {
-                    string nm = "";
-                    comboName.TryGetValue(b.uid, out nm);
-                    entries.Add(new Dictionary<string, object>
-                    {
-                        ["code"] = "combo", ["icon"] = "combo", ["label"] = "组合生效",
-                        ["reason"] = "街区组合「" + nm + "」正在生效。", ["solution"] = "保持相关建筑连通，效果会持续生效。",
-                        ["severity"] = 20, ["phase"] = true,
-                    });
-                }
                 if (readyUntil.TryGetValue(b.uid, out until) && until >= now)
                 {
                     entries.Add(new Dictionary<string, object>
@@ -289,25 +280,35 @@ namespace MobileUIR5
                 if (shown >= pool.Count) { MergedHiddenCount = candidates.Count - shown; break; }
                 BuildingInstance inst = EconomyR3Runtime.Instance != null ? EconomyR3Runtime.Instance.InstanceForUid(c.uid) : null;
                 if (inst == null) continue;
-                Vector3 wp = BuildingTopWorld(inst);
-                Vector3 sp3 = cam.WorldToScreenPoint(wp);
+                string iconCode = J.Str(c.top, "icon", "work");
+                string iconKey = iconCode == "road_off" ? "warning" : iconCode;
+                bool rich = R5TownArt.IsBubbleStatus(iconKey);
+                Sprite iconSprite = R5TownArt.StatusIcon(iconCode);
+                if (iconSprite == null) continue;
+                Bounds vb;
+                Vector3 topWorld = R123ConstructionVisual.VisibleTopWorld(inst, out vb);
+                // 图标按世界尺寸随岛屿缩放，极端缩放时夹住
+                float worldIcon = (iconCode == "road_off" || iconCode == "warning") ? 0.75f : 0.62f;
+                float iconPx = Mathf.Clamp(worldIcon * ui.Meta.H / (2f * Mathf.Max(0.01f, ortho)), 44f * u, 108f * u);
+                float gapWorld = 0.07f * (worldIcon / 0.62f);
+                Vector3 sp3 = cam.WorldToScreenPoint(topWorld + Vector3.up * gapWorld);
                 if (sp3.z < 0f) continue;
                 Vector2 local;
                 if (!ui.ScreenToSafe(sp3, out local)) continue;
-                local.y += 26f * u;
-                float hs = 30f * u;
+                Vector2 baseLocal = local + new Vector2(0f, iconPx * 0.5f);
+                float hs = iconPx * 0.5f;
                 bool placed = false;
-                Vector2 chosen = local;
+                Vector2 chosen = baseLocal;
                 for (int attempt = 0; attempt < 5 && !placed; attempt++)
                 {
-                    Vector2 cand = local;
-                    if (attempt == 1) cand.y += 50f * u;
-                    else if (attempt == 2) cand.x -= 52f * u;
-                    else if (attempt == 3) cand.x += 52f * u;
-                    else if (attempt == 4) cand.y += 100f * u;
+                    Vector2 cand = baseLocal;
+                    if (attempt == 1) cand.y += 28f * u;
+                    else if (attempt == 2) { cand.x -= 30f * u; cand.y += 14f * u; }
+                    else if (attempt == 3) { cand.x += 30f * u; cand.y += 14f * u; }
+                    else if (attempt == 4) cand.y += 56f * u;
                     cand.x = Mathf.Clamp(cand.x, hs + 4f * u, ui.Meta.W - hs - 4f * u);
                     cand.y = Mathf.Clamp(cand.y, hs + 4f * u, ui.Meta.H - hs - 4f * u);
-                    Rect r = new Rect(cand.x - 27f * u, cand.y - 27f * u, 54f * u, 54f * u);
+                    Rect r = new Rect(cand.x - hs * 0.8f, cand.y - hs * 0.8f, hs * 1.6f, hs * 1.6f);
                     bool hit = false;
                     for (int k = 0; k < placedRects.Count; k++) if (placedRects[k].Overlaps(r)) { hit = true; break; }
                     if (!hit)
@@ -317,23 +318,24 @@ namespace MobileUIR5
                         placed = true;
                     }
                 }
+                // 挤不下时宁可轻微重叠，也不推远或隐藏
                 if (!placed)
                 {
-                    MergedHiddenCount = 1;
-                    continue;
+                    chosen.x = Mathf.Clamp(baseLocal.x, hs + 4f * u, ui.Meta.W - hs - 4f * u);
+                    chosen.y = Mathf.Clamp(baseLocal.y, hs + 4f * u, ui.Meta.H - hs - 4f * u);
+                    placedRects.Add(new Rect(chosen.x - hs * 0.8f, chosen.y - hs * 0.8f, hs * 1.6f, hs * 1.6f));
                 }
                 IconSlot slot = pool[shown];
                 slot.uid = c.uid;
                 slot.entry = c.top;
-                string iconCode = J.Str(c.top, "icon", "work");
-                string iconKey = iconCode == "road_off" ? "warning" : iconCode;
-                bool rich = R5TownArt.IsBubbleStatus(iconKey);
-                slot.icon.sprite = R5TownArt.StatusIcon(iconCode);
-                slot.icon.enabled = slot.icon.sprite != null;
-                // 水彩气泡图标自带圆框：不再叠圆底与描边环（R12.3 #13E）
-                if (slot.bg != null && slot.bg.transform.parent != null) slot.bg.transform.parent.gameObject.SetActive(!rich);
-                if (slot.ring != null && slot.ring.transform.parent != null) slot.ring.transform.parent.gameObject.SetActive(!rich);
-                slot.icon.rectTransform.sizeDelta = rich ? new Vector2(64f * u, 64f * u) : new Vector2(36f * u, 36f * u);
+                slot.rt.sizeDelta = new Vector2(iconPx, iconPx);
+                slot.icon.sprite = iconSprite;
+                slot.icon.enabled = true;
+                if (slot.bg != null) slot.bg.gameObject.SetActive(!rich);
+                if (slot.ring != null) slot.ring.gameObject.SetActive(!rich);
+                slot.icon.rectTransform.sizeDelta = rich ? new Vector2(iconPx, iconPx) : new Vector2(iconPx * 0.56f, iconPx * 0.56f);
+                ((RectTransform)slot.bg.transform).sizeDelta = new Vector2(iconPx * 0.72f, iconPx * 0.72f);
+                slot.ring.rectTransform.sizeDelta = new Vector2(iconPx * 0.75f, iconPx * 0.75f);
                 Color ringCol = sev >= 90 ? R5Colors.Coral : (sev >= 60 ? R5Colors.Amber : R5Colors.Teal);
                 slot.ring.color = ringCol;
                 slot.bg.color = R5Colors.A(phase ? R5Colors.PaperShade : R5Colors.Paper, 0.94f);
@@ -356,13 +358,6 @@ namespace MobileUIR5
                 if (showSum) summaryText.text = "远处已合并 " + mergedFar + " 处经营提示";
             }
             HideReason = "";
-        }
-
-        private static Vector3 BuildingTopWorld(BuildingInstance inst)
-        {
-            Renderer r = inst.GetComponentInChildren<Renderer>();
-            if (r != null) return new Vector3(r.bounds.center.x, r.bounds.max.y, r.bounds.center.z);
-            return inst.transform.position + Vector3.up * 0.8f;
         }
 
         private void OnClick(IconSlot slot)

@@ -297,6 +297,20 @@ namespace MobileUIR5
             if (wasClosed) NudgeCameraIfCovered();
         }
 
+        // 空闲农田直点：打开详情并把作物选择滚到最上方
+        public void ShowCrops(int targetUid)
+        {
+            if (targetUid < 0) return;
+            if (uid != targetUid || legacyTarget != null) Show(targetUid);
+            if (scroll != null)
+            {
+                scroll.scrollY = 0f;
+                scroll.ClampAndApply();
+            }
+            dirty = true;
+            RefreshData(true, true);
+        }
+
         public void ShowLegacy(BuildingInstance inst)
         {
             if (inst == null) { Close(); return; }
@@ -1042,11 +1056,6 @@ namespace MobileUIR5
                             AddRow("combo_hints", "可凑组合", hl.Count + " 个", true, hl, false, R5Colors.Hex("8A5A12"));
                             specs[specs.Count - 1].badgeIds.AddRange(hintBadges);
                             comboRowActions["combo_hints"] = "hints";
-                            if (hintNotifiedUid != uid)
-                            {
-                                hintNotifiedUid = uid;
-                                ui.NotifyKiraThink("missing_combo");
-                            }
                         }
                     }
                     if (!isGift)

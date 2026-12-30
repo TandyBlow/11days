@@ -30,10 +30,10 @@ namespace MobileUIR5
             return sp;
         }
 
-        // R12.3 水彩气泡图标（自带圆框与指向尖角）；旧图标继续走 R1213 圆形组件
+        // R12.3.6 恢复手绘旧图标；播种/收获无旧素材，保留 R123 水彩气泡
         private static readonly HashSet<string> BubbleIcons = new HashSet<string>
         {
-            "build", "sow", "harvest", "restock", "collect", "warning",
+            "sow", "harvest",
         };
 
         public static bool IsBubbleStatus(string id)
@@ -44,11 +44,13 @@ namespace MobileUIR5
         public static Sprite StatusIcon(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            if (id == "road_off") id = "warning";
+            if (id == "build") return null;
+            if (id == "road_off" || id == "warning") id = "road_off";
+            else if (id == "restock") id = "stock_empty";
+            else if (id == "collect") id = "revenue_up";
             Sprite sp;
             if (statusSprites.TryGetValue(id, out sp)) return sp;
-            sp = LoadSprite("R123/Status/" + id);
-            if (sp == null) sp = LoadSprite("R1213/Status/" + id);
+            sp = LoadSprite((IsBubbleStatus(id) ? "R123/Status/" : "R1213/Status/") + id);
             statusSprites[id] = sp;
             return sp;
         }
