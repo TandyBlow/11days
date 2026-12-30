@@ -88,7 +88,10 @@ namespace MobileUIR5
                 || scenario == "r61_formal_reload" || scenario == "r114_town" || scenario == "r114_reload"
                 || scenario == "r1162_build8" || scenario == "r1162_cycles" || scenario == "r1171_perf" || scenario == "r121_perf"
                 || scenario == "r1211_plan" || scenario == "r1211_reload" || scenario == "r1211_perf"
-                || scenario == "r1211_make_save" || scenario == "r1211_verify_seed" || scenario == "r123_tutorial_manual"
+                || scenario == "r1211_make_save" || scenario == "r1211_verify_seed"
+                || scenario == "r1237b_load" || scenario == "r1237b_tutorial_pause" || scenario == "r7_r1237b_day9" || scenario == "r7_r1237b_day10_reload"
+                || scenario == "r7_r1237b_v4_migrate" || scenario == "r1237b_water" || scenario == "r1237b_chain" || scenario == "r1237b_transition"
+                || scenario == "r123_tutorial_manual"
                 || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play" || scenario == "r1237_save2" || scenario == "r1237_residence";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
@@ -185,6 +188,19 @@ namespace MobileUIR5
                 case "r1237_save2": body = RunR1237Save2(); break;
                 case "r1237_tape_ui": body = RunR1237TapeUi(); break;
                 case "r1237_tape_sea": body = RunR1237TapeSea(); break;
+                case "r1237b_save_fault": body = RunR1237bSaveFault(); break;
+                case "r1237b_load": body = RunR1237bLoad(); break;
+                case "r7_r1237b_day9": body = RunR7R1237bDay9(); break;
+                case "r7_r1237b_day10_reload": body = RunR7R1237bDay10Reload(); break;
+                case "r7_r1237b_v4_migrate": body = RunR7R1237bV4Migrate(); break;
+                case "r1237b_tutorial_pause": body = RunR1237bTutorialPause(); break;
+                case "r1237b_icons": body = RunR1237bIcons(); break;
+                case "r1237b_water": body = RunR1237bWater(); break;
+                case "r1237b_sea": body = RunR1237bSea(); break;
+                case "r1237b_settings_set": body = RunR1237bSettingsSet(); break;
+                case "r1237b_settings_check": body = RunR1237bSettingsCheck(); break;
+                case "r1237b_chain": body = RunR1237bChain(); break;
+                case "r1237b_transition": body = RunR1237bTransition(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
