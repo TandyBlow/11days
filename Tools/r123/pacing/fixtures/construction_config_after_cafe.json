@@ -1,0 +1,1851 @@
+{
+  "schema": "r123-construction-1",
+  "buildings": {
+    "bakery": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/bakery/01",
+          "anchor": [
+            0.49671,
+            0.06425
+          ],
+          "scale": 1.4774,
+          "width": 607,
+          "height": 607,
+          "base_width": 574,
+          "front": [
+            302,
+            568
+          ]
+        },
+        {
+          "sprite": "R123/Construction/bakery/02",
+          "anchor": [
+            0.49671,
+            0.06425
+          ],
+          "scale": 1.4799,
+          "width": 607,
+          "height": 607,
+          "base_width": 573,
+          "front": [
+            302,
+            568
+          ]
+        },
+        {
+          "sprite": "R123/Construction/bakery/03",
+          "anchor": [
+            0.49671,
+            0.06425
+          ],
+          "scale": 1.4774,
+          "width": 607,
+          "height": 607,
+          "base_width": 574,
+          "front": [
+            302,
+            568
+          ]
+        }
+      ],
+      "ref_base_width": 848
+    },
+    "garden_cabin": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/garden_cabin/01",
+          "anchor": [
+            0.486,
+            0.03624
+          ],
+          "scale": 1.5801,
+          "width": 607,
+          "height": 607,
+          "base_width": 543,
+          "front": [
+            295,
+            585
+          ]
+        },
+        {
+          "sprite": "R123/Construction/garden_cabin/02",
+          "anchor": [
+            0.49176,
+            0.03624
+          ],
+          "scale": 1.5628,
+          "width": 607,
+          "height": 607,
+          "base_width": 549,
+          "front": [
+            299,
+            585
+          ]
+        },
+        {
+          "sprite": "R123/Construction/garden_cabin/03",
+          "anchor": [
+            0.49259,
+            0.03624
+          ],
+          "scale": 1.5628,
+          "width": 607,
+          "height": 607,
+          "base_width": 549,
+          "front": [
+            299,
+            585
+          ]
+        }
+      ],
+      "ref_base_width": 858
+    },
+    "stilt_house": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/stilt_house/01",
+          "anchor": [
+            0.50508,
+            0.04426
+          ],
+          "scale": 1.0617,
+          "width": 627,
+          "height": 610,
+          "base_width": 535,
+          "front": [
+            317,
+            583
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stilt_house/02",
+          "anchor": [
+            0.49632,
+            0.03443
+          ],
+          "scale": 1.0107,
+          "width": 627,
+          "height": 610,
+          "base_width": 562,
+          "front": [
+            311,
+            589
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stilt_house/03",
+          "anchor": [
+            0.5008,
+            0.06677
+          ],
+          "scale": 1.0143,
+          "width": 627,
+          "height": 644,
+          "base_width": 560,
+          "front": [
+            314,
+            601
+          ]
+        }
+      ],
+      "ref_base_width": 568
+    },
+    "stone_house": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/stone_house/01",
+          "anchor": [
+            0.58134,
+            0.03471
+          ],
+          "scale": 1.2045,
+          "width": 627,
+          "height": 605,
+          "base_width": 582,
+          "front": [
+            365,
+            584
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stone_house/02",
+          "anchor": [
+            0.54944,
+            0.02975
+          ],
+          "scale": 1.1841,
+          "width": 627,
+          "height": 605,
+          "base_width": 592,
+          "front": [
+            345,
+            587
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stone_house/03",
+          "anchor": [
+            0.58543,
+            0.0832
+          ],
+          "scale": 1.2086,
+          "width": 627,
+          "height": 649,
+          "base_width": 580,
+          "front": [
+            367,
+            595
+          ]
+        }
+      ],
+      "ref_base_width": 701
+    },
+    "row_house": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/row_house/01",
+          "anchor": [
+            0.30144,
+            0.07317
+          ],
+          "scale": 1.401,
+          "width": 627,
+          "height": 615,
+          "base_width": 601,
+          "front": [
+            189,
+            570
+          ]
+        },
+        {
+          "sprite": "R123/Construction/row_house/02",
+          "anchor": [
+            0.302,
+            0.07317
+          ],
+          "scale": 1.3849,
+          "width": 627,
+          "height": 615,
+          "base_width": 608,
+          "front": [
+            189,
+            570
+          ]
+        },
+        {
+          "sprite": "R123/Construction/row_house/03",
+          "anchor": [
+            0.30303,
+            0.1205
+          ],
+          "scale": 1.3871,
+          "width": 627,
+          "height": 639,
+          "base_width": 607,
+          "front": [
+            190,
+            562
+          ]
+        }
+      ],
+      "ref_base_width": 842
+    },
+    "apartment": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/apartment/01",
+          "anchor": [
+            0.4992,
+            0.03826
+          ],
+          "scale": 1.5827,
+          "width": 627,
+          "height": 575,
+          "base_width": 532,
+          "front": [
+            313,
+            553
+          ]
+        },
+        {
+          "sprite": "R123/Construction/apartment/02",
+          "anchor": [
+            0.4992,
+            0.03826
+          ],
+          "scale": 1.5797,
+          "width": 627,
+          "height": 575,
+          "base_width": 533,
+          "front": [
+            313,
+            553
+          ]
+        },
+        {
+          "sprite": "R123/Construction/apartment/03",
+          "anchor": [
+            0.5,
+            0.05155
+          ],
+          "scale": 1.5827,
+          "width": 627,
+          "height": 679,
+          "base_width": 532,
+          "front": [
+            314,
+            644
+          ]
+        }
+      ],
+      "ref_base_width": 842
+    },
+    "stall": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/stall/01",
+          "anchor": [
+            0.5008,
+            0.09888
+          ],
+          "scale": 1.0349,
+          "width": 627,
+          "height": 627,
+          "base_width": 545,
+          "front": [
+            314,
+            565
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stall/02",
+          "anchor": [
+            0.50005,
+            0.09888
+          ],
+          "scale": 1.0349,
+          "width": 627,
+          "height": 627,
+          "base_width": 545,
+          "front": [
+            314,
+            565
+          ]
+        },
+        {
+          "sprite": "R123/Construction/stall/03",
+          "anchor": [
+            0.5008,
+            0.09888
+          ],
+          "scale": 1.0349,
+          "width": 627,
+          "height": 627,
+          "base_width": 545,
+          "front": [
+            314,
+            565
+          ]
+        }
+      ],
+      "ref_base_width": 564
+    },
+    "pottery_shop": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/pottery_shop/01",
+          "anchor": [
+            0.4378,
+            0.07974
+          ],
+          "scale": 1.2473,
+          "width": 627,
+          "height": 627,
+          "base_width": 562,
+          "front": [
+            275,
+            577
+          ]
+        },
+        {
+          "sprite": "R123/Construction/pottery_shop/02",
+          "anchor": [
+            0.42371,
+            0.07974
+          ],
+          "scale": 1.2385,
+          "width": 627,
+          "height": 627,
+          "base_width": 566,
+          "front": [
+            266,
+            577
+          ]
+        },
+        {
+          "sprite": "R123/Construction/pottery_shop/03",
+          "anchor": [
+            0.43672,
+            0.10526
+          ],
+          "scale": 1.2407,
+          "width": 627,
+          "height": 627,
+          "base_width": 565,
+          "front": [
+            274,
+            561
+          ]
+        }
+      ],
+      "ref_base_width": 701
+    },
+    "coastal_restaurant": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/coastal_restaurant/01",
+          "anchor": [
+            0.39292,
+            0.07496
+          ],
+          "scale": 1.8259,
+          "width": 627,
+          "height": 627,
+          "base_width": 557,
+          "front": [
+            246,
+            580
+          ]
+        },
+        {
+          "sprite": "R123/Construction/coastal_restaurant/02",
+          "anchor": [
+            0.41148,
+            0.06699
+          ],
+          "scale": 1.8193,
+          "width": 627,
+          "height": 627,
+          "base_width": 559,
+          "front": [
+            258,
+            585
+          ]
+        },
+        {
+          "sprite": "R123/Construction/coastal_restaurant/03",
+          "anchor": [
+            0.42424,
+            0.03828
+          ],
+          "scale": 1.8193,
+          "width": 627,
+          "height": 627,
+          "base_width": 559,
+          "front": [
+            266,
+            603
+          ]
+        }
+      ],
+      "ref_base_width": 1017
+    },
+    "harbor_hut": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/harbor_hut/01",
+          "anchor": [
+            0.49522,
+            0.08772
+          ],
+          "scale": 1.2984,
+          "width": 627,
+          "height": 627,
+          "base_width": 449,
+          "front": [
+            311,
+            572
+          ]
+        },
+        {
+          "sprite": "R123/Construction/harbor_hut/02",
+          "anchor": [
+            0.49522,
+            0.08772
+          ],
+          "scale": 1.2702,
+          "width": 627,
+          "height": 627,
+          "base_width": 459,
+          "front": [
+            311,
+            572
+          ]
+        },
+        {
+          "sprite": "R123/Construction/harbor_hut/03",
+          "anchor": [
+            0.49466,
+            0.04625
+          ],
+          "scale": 1.2674,
+          "width": 627,
+          "height": 627,
+          "base_width": 460,
+          "front": [
+            310,
+            598
+          ]
+        }
+      ],
+      "ref_base_width": 583
+    },
+    "courtyard_house": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/courtyard_house/01",
+          "anchor": [
+            0.48963,
+            0.13557
+          ],
+          "scale": 2.0087,
+          "width": 627,
+          "height": 627,
+          "base_width": 572,
+          "front": [
+            307,
+            542
+          ]
+        },
+        {
+          "sprite": "R123/Construction/courtyard_house/02",
+          "anchor": [
+            0.48884,
+            0.13397
+          ],
+          "scale": 2.0158,
+          "width": 627,
+          "height": 627,
+          "base_width": 570,
+          "front": [
+            307,
+            543
+          ]
+        },
+        {
+          "sprite": "R123/Construction/courtyard_house/03",
+          "anchor": [
+            0.49098,
+            0.13397
+          ],
+          "scale": 1.9983,
+          "width": 627,
+          "height": 627,
+          "base_width": 575,
+          "front": [
+            308,
+            543
+          ]
+        }
+      ],
+      "ref_base_width": 1149
+    },
+    "villa": {
+      "stages": 3,
+      "sprites": [
+        {
+          "sprite": "R123/Construction/villa/01",
+          "anchor": [
+            0.46117,
+            0.11164
+          ],
+          "scale": 2.0679,
+          "width": 627,
+          "height": 627,
+          "base_width": 560,
+          "front": [
+            289,
+            557
+          ]
+        },
+        {
+          "sprite": "R123/Construction/villa/02",
+          "anchor": [
+            0.46146,
+            0.11164
+          ],
+          "scale": 2.0679,
+          "width": 627,
+          "height": 627,
+          "base_width": 560,
+          "front": [
+            289,
+            557
+          ]
+        },
+        {
+          "sprite": "R123/Construction/villa/03",
+          "anchor": [
+            0.46172,
+            0.07177
+          ],
+          "scale": 2.0532,
+          "width": 627,
+          "height": 627,
+          "base_width": 564,
+          "front": [
+            290,
+            582
+          ]
+        }
+      ],
+      "ref_base_width": 1158
+    }
+  },
+  "variants": {
+    "fish_shop": {
+      "v1_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o0/01",
+            "anchor": [
+              0.54579,
+              0.07431
+            ],
+            "scale": 1.3277,
+            "width": 619,
+            "height": 619,
+            "base_width": 528,
+            "front": [
+              338,
+              573
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o0/02",
+            "anchor": [
+              0.479,
+              0.06947
+            ],
+            "scale": 1.2745,
+            "width": 619,
+            "height": 619,
+            "base_width": 550,
+            "front": [
+              297,
+              576
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o0/03",
+            "anchor": [
+              0.52895,
+              0.10501
+            ],
+            "scale": 1.3277,
+            "width": 619,
+            "height": 619,
+            "base_width": 528,
+            "front": [
+              327,
+              554
+            ]
+          }
+        ],
+        "ref_base_width": 701
+      },
+      "v1_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o1/01",
+            "anchor": [
+              0.51292,
+              0.08724
+            ],
+            "scale": 1.3302,
+            "width": 619,
+            "height": 619,
+            "base_width": 527,
+            "front": [
+              318,
+              565
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o1/02",
+            "anchor": [
+              0.50242,
+              0.08562
+            ],
+            "scale": 1.2585,
+            "width": 619,
+            "height": 619,
+            "base_width": 557,
+            "front": [
+              311,
+              566
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v1_o1/03",
+            "anchor": [
+              0.51764,
+              0.0517
+            ],
+            "scale": 1.2934,
+            "width": 619,
+            "height": 619,
+            "base_width": 542,
+            "front": [
+              320,
+              587
+            ]
+          }
+        ],
+        "ref_base_width": 701
+      },
+      "v2_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o0/01",
+            "anchor": [
+              0.58401,
+              0.06947
+            ],
+            "scale": 1.2957,
+            "width": 619,
+            "height": 619,
+            "base_width": 541,
+            "front": [
+              362,
+              576
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o0/02",
+            "anchor": [
+              0.56577,
+              0.06624
+            ],
+            "scale": 1.2191,
+            "width": 619,
+            "height": 619,
+            "base_width": 575,
+            "front": [
+              350,
+              578
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o0/03",
+            "anchor": [
+              0.60258,
+              0.07754
+            ],
+            "scale": 1.2608,
+            "width": 619,
+            "height": 619,
+            "base_width": 556,
+            "front": [
+              373,
+              571
+            ]
+          }
+        ],
+        "ref_base_width": 701
+      },
+      "v2_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o1/01",
+            "anchor": [
+              0.55089,
+              0.08562
+            ],
+            "scale": 1.3226,
+            "width": 619,
+            "height": 619,
+            "base_width": 530,
+            "front": [
+              341,
+              566
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o1/02",
+            "anchor": [
+              0.4547,
+              0.08078
+            ],
+            "scale": 1.2745,
+            "width": 619,
+            "height": 619,
+            "base_width": 550,
+            "front": [
+              281,
+              569
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v2_o1/03",
+            "anchor": [
+              0.55081,
+              0.08724
+            ],
+            "scale": 1.3226,
+            "width": 619,
+            "height": 619,
+            "base_width": 530,
+            "front": [
+              341,
+              565
+            ]
+          }
+        ],
+        "ref_base_width": 701
+      },
+      "v0_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o0/01",
+            "anchor": [
+              0.55859,
+              0.04883
+            ],
+            "scale": 1.7258,
+            "width": 512,
+            "height": 512,
+            "base_width": 423,
+            "front": [
+              286,
+              487
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o0/02",
+            "anchor": [
+              0.55371,
+              0.04297
+            ],
+            "scale": 1.6937,
+            "width": 512,
+            "height": 512,
+            "base_width": 431,
+            "front": [
+              284,
+              490
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o0/03",
+            "anchor": [
+              0.5652,
+              0.03711
+            ],
+            "scale": 1.6516,
+            "width": 512,
+            "height": 512,
+            "base_width": 442,
+            "front": [
+              289,
+              493
+            ]
+          }
+        ],
+        "ref_base_width": 730
+      },
+      "v0_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o1/01",
+            "anchor": [
+              0.5579,
+              0.04688
+            ],
+            "scale": 1.7518,
+            "width": 512,
+            "height": 512,
+            "base_width": 423,
+            "front": [
+              286,
+              488
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o1/02",
+            "anchor": [
+              0.55371,
+              0.04102
+            ],
+            "scale": 1.7233,
+            "width": 512,
+            "height": 512,
+            "base_width": 430,
+            "front": [
+              284,
+              491
+            ]
+          },
+          {
+            "sprite": "R123/Construction/fish_shop/v0_o1/03",
+            "anchor": [
+              0.5625,
+              0.03516
+            ],
+            "scale": 1.6689,
+            "width": 512,
+            "height": 512,
+            "base_width": 444,
+            "front": [
+              288,
+              494
+            ]
+          }
+        ],
+        "ref_base_width": 741
+      }
+    },
+    "cafe": {
+      "v1_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v1_o1/01",
+            "anchor": [
+              0.48272,
+              0.07496
+            ],
+            "scale": 1.7469,
+            "width": 627,
+            "height": 627,
+            "base_width": 482,
+            "front": [
+              303,
+              580
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v1_o1/02",
+            "anchor": [
+              0.46755,
+              0.07496
+            ],
+            "scale": 1.701,
+            "width": 627,
+            "height": 627,
+            "base_width": 495,
+            "front": [
+              293,
+              580
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v1_o1/03",
+            "anchor": [
+              0.48457,
+              0.04147
+            ],
+            "scale": 1.7469,
+            "width": 627,
+            "height": 627,
+            "base_width": 482,
+            "front": [
+              304,
+              601
+            ]
+          }
+        ],
+        "ref_base_width": 842
+      },
+      "v0_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v0_o0/01",
+            "anchor": [
+              0.5472,
+              0.04977
+            ],
+            "scale": 2.2216,
+            "width": 887,
+            "height": 442,
+            "base_width": 379,
+            "front": [
+              485,
+              420
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v0_o0/02",
+            "anchor": [
+              0.4224,
+              0.05204
+            ],
+            "scale": 2.2275,
+            "width": 887,
+            "height": 442,
+            "base_width": 378,
+            "front": [
+              375,
+              419
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v0_o0/03",
+            "anchor": [
+              0.54525,
+              0.02022
+            ],
+            "scale": 2.2943,
+            "width": 887,
+            "height": 445,
+            "base_width": 367,
+            "front": [
+              484,
+              436
+            ]
+          }
+        ],
+        "ref_base_width": 842
+      },
+      "v0_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v0_o1/01",
+            "anchor": [
+              0.45168,
+              0.04977
+            ],
+            "scale": 2.2216,
+            "width": 887,
+            "height": 442,
+            "base_width": 379,
+            "front": [
+              401,
+              420
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v0_o1/02",
+            "anchor": [
+              0.57648,
+              0.05204
+            ],
+            "scale": 2.2275,
+            "width": 887,
+            "height": 442,
+            "base_width": 378,
+            "front": [
+              511,
+              419
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v0_o1/03",
+            "anchor": [
+              0.45362,
+              0.02022
+            ],
+            "scale": 2.2943,
+            "width": 887,
+            "height": 445,
+            "base_width": 367,
+            "front": [
+              402,
+              436
+            ]
+          }
+        ],
+        "ref_base_width": 842
+      },
+      "v1_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v1_o0/01",
+            "anchor": [
+              0.51568,
+              0.07496
+            ],
+            "scale": 1.7433,
+            "width": 627,
+            "height": 627,
+            "base_width": 483,
+            "front": [
+              323,
+              580
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v1_o0/02",
+            "anchor": [
+              0.53086,
+              0.07496
+            ],
+            "scale": 1.701,
+            "width": 627,
+            "height": 627,
+            "base_width": 495,
+            "front": [
+              333,
+              580
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v1_o0/03",
+            "anchor": [
+              0.51384,
+              0.04147
+            ],
+            "scale": 1.7469,
+            "width": 627,
+            "height": 627,
+            "base_width": 482,
+            "front": [
+              322,
+              601
+            ]
+          }
+        ],
+        "ref_base_width": 842
+      },
+      "v2_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v2_o0/01",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 0.9988,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 842,
+            "front": [
+              600,
+              1147
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v2_o0/02",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
+            "front": [
+              600,
+              1147
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v2_o0/03",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
+            "front": [
+              600,
+              1147
+            ]
+          }
+        ],
+        "ref_base_width": 841
+      },
+      "v2_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/cafe/v2_o1/01",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 1.0012,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 842,
+            "front": [
+              600,
+              1147
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v2_o1/02",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 1.0024,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 841,
+            "front": [
+              600,
+              1147
+            ]
+          },
+          {
+            "sprite": "R123/Construction/cafe/v2_o1/03",
+            "anchor": [
+              0.5,
+              0.04333
+            ],
+            "scale": 1.0036,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 840,
+            "front": [
+              600,
+              1147
+            ]
+          }
+        ],
+        "ref_base_width": 843
+      }
+    },
+    "grocery": {
+      "v0_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v0_o0/01",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v0_o0/02",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v0_o0/03",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              599,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      },
+      "v0_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v0_o1/01",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v0_o1/02",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v0_o1/03",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              601,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      },
+      "v1_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v1_o0/01",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v1_o0/02",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v1_o0/03",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              599,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      },
+      "v1_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v1_o1/01",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v1_o1/02",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v1_o1/03",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              601,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      },
+      "v2_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v2_o0/01",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v2_o0/02",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              599,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v2_o0/03",
+            "anchor": [
+              0.49917,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              599,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      },
+      "v2_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/grocery/v2_o1/01",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0018,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 565,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v2_o1/02",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 0.9982,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 567,
+            "front": [
+              601,
+              1148
+            ]
+          },
+          {
+            "sprite": "R123/Construction/grocery/v2_o1/03",
+            "anchor": [
+              0.50083,
+              0.0425
+            ],
+            "scale": 1.0,
+            "width": 1200,
+            "height": 1200,
+            "base_width": 566,
+            "front": [
+              601,
+              1148
+            ]
+          }
+        ],
+        "ref_base_width": 566
+      }
+    },
+    "flower_shop": {
+      "v0_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o0/01",
+            "anchor": [
+              0.49805,
+              0.07617
+            ],
+            "scale": 1.4107,
+            "width": 512,
+            "height": 512,
+            "base_width": 431,
+            "front": [
+              255,
+              473
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o0/02",
+            "anchor": [
+              0.4636,
+              0.07617
+            ],
+            "scale": 1.4074,
+            "width": 512,
+            "height": 512,
+            "base_width": 432,
+            "front": [
+              237,
+              473
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o0/03",
+            "anchor": [
+              0.48252,
+              0.07813
+            ],
+            "scale": 1.4042,
+            "width": 512,
+            "height": 512,
+            "base_width": 433,
+            "front": [
+              247,
+              472
+            ]
+          }
+        ],
+        "ref_base_width": 608
+      },
+      "v0_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o1/01",
+            "anchor": [
+              0.4968,
+              0.09766
+            ],
+            "scale": 1.4149,
+            "width": 512,
+            "height": 512,
+            "base_width": 429,
+            "front": [
+              254,
+              462
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o1/02",
+            "anchor": [
+              0.4636,
+              0.09766
+            ],
+            "scale": 1.4018,
+            "width": 512,
+            "height": 512,
+            "base_width": 433,
+            "front": [
+              237,
+              462
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v0_o1/03",
+            "anchor": [
+              0.48242,
+              0.09961
+            ],
+            "scale": 1.4051,
+            "width": 512,
+            "height": 512,
+            "base_width": 432,
+            "front": [
+              247,
+              461
+            ]
+          }
+        ],
+        "ref_base_width": 607
+      },
+      "v1_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o0/01",
+            "anchor": [
+              0.49544,
+              0.06641
+            ],
+            "scale": 1.3037,
+            "width": 512,
+            "height": 512,
+            "base_width": 461,
+            "front": [
+              254,
+              478
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o0/02",
+            "anchor": [
+              0.49368,
+              0.06641
+            ],
+            "scale": 1.2981,
+            "width": 512,
+            "height": 512,
+            "base_width": 463,
+            "front": [
+              253,
+              478
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o0/03",
+            "anchor": [
+              0.49479,
+              0.06641
+            ],
+            "scale": 1.3009,
+            "width": 512,
+            "height": 512,
+            "base_width": 462,
+            "front": [
+              253,
+              478
+            ]
+          }
+        ],
+        "ref_base_width": 601
+      },
+      "v1_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o1/01",
+            "anchor": [
+              0.49485,
+              0.06445
+            ],
+            "scale": 1.3015,
+            "width": 512,
+            "height": 512,
+            "base_width": 461,
+            "front": [
+              253,
+              479
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o1/02",
+            "anchor": [
+              0.49609,
+              0.06445
+            ],
+            "scale": 1.2987,
+            "width": 512,
+            "height": 512,
+            "base_width": 462,
+            "front": [
+              254,
+              479
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v1_o1/03",
+            "anchor": [
+              0.49512,
+              0.06445
+            ],
+            "scale": 1.2987,
+            "width": 512,
+            "height": 512,
+            "base_width": 462,
+            "front": [
+              254,
+              479
+            ]
+          }
+        ],
+        "ref_base_width": 600
+      },
+      "v2_o0": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o0/01",
+            "anchor": [
+              0.51367,
+              0.09961
+            ],
+            "scale": 1.478,
+            "width": 512,
+            "height": 512,
+            "base_width": 410,
+            "front": [
+              263,
+              461
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o0/02",
+            "anchor": [
+              0.48965,
+              0.10156
+            ],
+            "scale": 1.4602,
+            "width": 512,
+            "height": 512,
+            "base_width": 415,
+            "front": [
+              251,
+              460
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o0/03",
+            "anchor": [
+              0.47852,
+              0.09961
+            ],
+            "scale": 1.4429,
+            "width": 512,
+            "height": 512,
+            "base_width": 420,
+            "front": [
+              245,
+              461
+            ]
+          }
+        ],
+        "ref_base_width": 606
+      },
+      "v2_o1": {
+        "stages": 3,
+        "sprites": [
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o1/01",
+            "anchor": [
+              0.5127,
+              0.09961
+            ],
+            "scale": 1.478,
+            "width": 512,
+            "height": 512,
+            "base_width": 410,
+            "front": [
+              263,
+              461
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o1/02",
+            "anchor": [
+              0.49053,
+              0.10156
+            ],
+            "scale": 1.4602,
+            "width": 512,
+            "height": 512,
+            "base_width": 415,
+            "front": [
+              251,
+              460
+            ]
+          },
+          {
+            "sprite": "R123/Construction/flower_shop/v2_o1/03",
+            "anchor": [
+              0.47949,
+              0.09961
+            ],
+            "scale": 1.4429,
+            "width": 512,
+            "height": 512,
+            "base_width": 420,
+            "front": [
+              246,
+              461
+            ]
+          }
+        ],
+        "ref_base_width": 606
+      }
+    }
+  }
+}
