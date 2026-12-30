@@ -73,7 +73,8 @@
     ],
     "stages_by_bid": {},
     "residence_cycle_sec": 14,
-    "residence_accumulate": false,
+    "residence_accumulate": true,
+    "residence_capacity": 3,
     "shop_default_restock": 12,
     "restock_by_bid": {
       "grocery": 16,

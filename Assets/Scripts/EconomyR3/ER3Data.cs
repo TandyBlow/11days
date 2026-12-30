@@ -189,6 +189,8 @@ namespace EconomyR3
         public bool enabled = false;
         public double stage_anim_sec = 0.45, residence_cycle_sec = 14, shop_open_max_sec = 30;
         public bool residence_accumulate = false;
+        // 临时参数：住宅最多累积多少个周期的收益
+        public int residence_capacity = 3;
         public double shop_default_restock = 12;
         public List<double[]> stage_area_rules = new List<double[]>
         {
@@ -224,6 +226,7 @@ namespace EconomyR3
             m.residence_cycle_sec = J.Num(d, "residence_cycle_sec", m.residence_cycle_sec);
             m.shop_open_max_sec = J.Num(d, "shop_open_max_sec", m.shop_open_max_sec);
             m.residence_accumulate = J.Bool(d, "residence_accumulate", m.residence_accumulate);
+            m.residence_capacity = J.Int(d, "residence_capacity", m.residence_capacity);
             m.shop_default_restock = J.Num(d, "shop_default_restock", m.shop_default_restock);
             var rules = J.Arr(d, "stage_area_rules");
             if (rules != null)

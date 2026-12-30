@@ -47,12 +47,13 @@ namespace EconomyR3
         public ER3Buffs b = new ER3Buffs();
         public double income_total, day_income;
         public int build_stage, build_stages;
-        public double stage_until;
+        public double stage_until, stage_wall_until;
         public int crop_phase;
         public double ripe_at;
         public int shop_phase;
         public double lot_goods, open_at, pending_income;
         public double next_income_at;
+        public int pending_cycles;
         public bool income_ready;
     }
 
@@ -1500,6 +1501,14 @@ namespace EconomyR3
             RefreshPendingBuildings();
         }
 
+        // 真实时钟：0× 时施工动画冷却仍可走完
+        public static double wall_clock;
+
+        bool StageReady(ER3Building b)
+        {
+            return t + EPS >= b.stage_until || (wall_clock > 0.0 && b.stage_wall_until > 0.0 && wall_clock + EPS >= b.stage_wall_until);
+        }
+
         bool ManualCanAct(ER3Building b)
         {
             if (b == null) return false;
@@ -1508,7 +1517,7 @@ namespace EconomyR3
                 if (b.state != 1)
                 {
                     int stages = b.build_stages > 0 ? b.build_stages : ManualRules.StagesFor(b.bid, b.w * b.h);
-                    return b.build_stage < stages && t + EPS >= b.stage_until;
+                    return b.build_stage < stages && StageReady(b);
                 }
                 if (b.d.cat == "residence") return b.income_ready;
                 if (b.shop_phase == 0) return t + EPS >= b.down_until && stock + EPS >= ManualRules.RestockFor(b.bid);
@@ -1534,26 +1543,31 @@ namespace EconomyR3
         {
             var mr = ManualRules;
             double cyc = mr.residence_cycle_sec > 0 ? mr.residence_cycle_sec : 14.0;
+            int capUnits = mr.residence_capacity > 0 ? mr.residence_capacity : 3;
             foreach (var b in resList)
             {
                 if (b.next_income_at <= 0.0) b.next_income_at = t0 + cyc;
-                if (b.income_ready && !mr.residence_accumulate) continue;
                 if (!b.accessible)
                 {
                     if (b.next_income_at > t0) b.next_income_at += dt;
                     continue;
                 }
-                if (t0 + EPS < b.next_income_at) continue;
-                double amt = b.b.income_ps * cyc;
-                if (b.shortage_active && amt > 0.0)
+                int guard = 0;
+                while (b.next_income_at <= t0 + EPS && guard++ < 64)
                 {
-                    double pen = b.d.shortage_penalty > 0 ? b.d.shortage_penalty : rules.shortage_income_mult;
-                    amt *= 1.0 - pen;
-                    EventCount("shortage_penalty_tick");
+                    b.next_income_at += cyc;
+                    if (b.pending_cycles >= capUnits) continue;
+                    double amt = b.b.income_ps * cyc;
+                    if (b.shortage_active && amt > 0.0)
+                    {
+                        double pen = b.d.shortage_penalty > 0 ? b.d.shortage_penalty : rules.shortage_income_mult;
+                        amt *= 1.0 - pen;
+                        EventCount("shortage_penalty_tick");
+                    }
+                    b.pending_income += amt;
+                    b.pending_cycles++;
                 }
-                b.pending_income = (mr.residence_accumulate && b.income_ready) ? b.pending_income + amt : amt;
-                b.income_ready = true;
-                b.next_income_at = t0 + cyc;
+                b.income_ready = b.pending_cycles > 0;
             }
         }
 
@@ -1569,10 +1583,11 @@ namespace EconomyR3
             if (b.build_stages <= 0) b.build_stages = mr.StagesFor(b.bid, b.w * b.h);
             if (b.build_stage < 0) b.build_stage = 0;
             if (b.build_stage >= b.build_stages) b.build_stage = b.build_stages - 1;
-            if (t + EPS < b.stage_until)
+            if (!StageReady(b))
                 return ManualResult(false, act, "busy", "施工中", "施工中");
             b.build_stage++;
             b.stage_until = t + mr.stage_anim_sec;
+            b.stage_wall_until = wall_clock + mr.stage_anim_sec;
             bool finished = b.build_stage >= b.build_stages;
             if (finished)
             {
@@ -1582,6 +1597,7 @@ namespace EconomyR3
                 if (b.d.cat == "residence")
                 {
                     b.pending_income = 0.0;
+                    b.pending_cycles = 0;
                     b.income_ready = false;
                     b.next_income_at = t + mr.residence_cycle_sec;
                 }
@@ -1667,12 +1683,13 @@ namespace EconomyR3
             if (!by_uid.TryGetValue(uid, out var b)) return ManualResult(false, act, "missing", "建筑不存在", "建筑不存在");
             if (b.d.cat == "residence")
             {
-                if (b.state != 1 || !b.income_ready)
+                if (b.state != 1 || !b.income_ready || b.pending_cycles <= 0)
                     return ManualResult(false, act, "phase", "phase", "没有可收取的收益");
                 double amt = b.pending_income;
                 b.pending_income = 0.0;
+                b.pending_cycles = 0;
                 b.income_ready = false;
-                b.next_income_at = t + ManualRules.residence_cycle_sec;
+                // 不清空 next_income_at，保留当前周期进度
                 funds += amt;
                 flow["income_res"] += amt;
                 DsAdd("gross_res", amt);
@@ -1723,7 +1740,7 @@ namespace EconomyR3
                 {
                     int stages = b.build_stages > 0 ? b.build_stages : mr.StagesFor(b.bid, b.w * b.h);
                     int stage = Math.Max(0, Math.Min(stages, b.build_stage));
-                    bool locked = t + EPS < b.stage_until;
+                    bool locked = !StageReady(b);
                     bool done = stage >= stages;
                     bool can = !locked && !done;
                     o["mode"] = "construction";

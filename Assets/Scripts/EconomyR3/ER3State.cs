@@ -62,7 +62,7 @@ namespace EconomyR3
                     ["crop_phase"] = b.crop_phase, ["ripe_at"] = b.ripe_at,
                     ["shop_phase"] = b.shop_phase, ["lot_goods"] = b.lot_goods, ["open_at"] = b.open_at,
                     ["pending_income"] = b.pending_income, ["next_income_at"] = b.next_income_at,
-                    ["income_ready"] = b.income_ready,
+                    ["pending_cycles"] = b.pending_cycles, ["income_ready"] = b.income_ready,
                 });
             }
             var bd = new List<string>(built_days); bd.Sort(StringComparer.Ordinal);
@@ -308,7 +308,11 @@ namespace EconomyR3
                     b.pending_income = J.Num(bd, "pending_income", 0.0);
                     b.next_income_at = bd.ContainsKey("next_income_at")
                         ? J.Num(bd, "next_income_at", 0.0) : sim.t + mr.residence_cycle_sec;
-                    b.income_ready = bd.ContainsKey("income_ready") && J.Bool(bd, "income_ready");
+                    bool legacyReady = bd.ContainsKey("income_ready") && J.Bool(bd, "income_ready");
+                    b.pending_cycles = bd.ContainsKey("pending_cycles") ? J.Int(bd, "pending_cycles", 0)
+                        : (b.d.cat == "residence" && (legacyReady || b.pending_income > EPS) ? 1 : 0);
+                    if (b.pending_cycles < 0) b.pending_cycles = 0;
+                    b.income_ready = b.pending_cycles > 0;
                     sim.buildings.Add(b);
                     sim.by_uid[b.uid] = b;
                     sim.SetCells(b, b.uid);
