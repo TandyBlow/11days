@@ -149,7 +149,7 @@ Shader "Waterline/Bubble"
                 for (int j = 0; j < 3; j++)
                 {
                     float side = j < 2 ? -1.0 : 1.0;
-                    float2 c = float2(side * spread * (1.10 + 0.10 * j), 0.10 + 0.05 * j);
+                    float2 c = float2(side * spread * (1.10 + 0.10 * j), 0.10 + 0.05 * j) * g;
                     float r = lerp(0.070, 0.045, g);
                     d = smin(d, length(p - c) - r, k * 0.55);
                 }
@@ -186,6 +186,8 @@ Shader "Waterline/Bubble"
                 float surface = smoothstep(0.012, -0.045, d);
                 float edge = saturate(1.0 - abs(d) / 0.120);
                 float vis = smoothstep(0.015, 0.16, g);
+                float silhouette = smoothstep(0.020, -0.050, d);
+                float body = inside * vis;
 
                 float2 suv = i.screenPos.xy / max(1e-5, i.screenPos.w);
                 float2 center = i.centerPos.xy / max(1e-5, i.centerPos.w);
@@ -228,27 +230,27 @@ Shader "Waterline/Bubble"
                 float arcB = exp(-pow((p.x - spread * 0.42) / 0.32, 2.0))
                            * (1.0 - smoothstep(0.0, 0.020, abs(d - 0.004))) * 0.32;
 
-                float2 s1 = float2(-spread * 0.52, 0.27);
-                float2 s2 = float2(spread * 0.22, 0.20);
-                float2 s3 = float2(spread * 0.40, -0.23);
+                float2 s1 = float2(-spread * 0.52, 0.27) * g;
+                float2 s2 = float2(spread * 0.22, 0.20) * g;
+                float2 s3 = float2(spread * 0.40, -0.23) * g;
                 float2 q1 = (p - s1) / float2(0.28, 0.020);
                 float2 q2 = (p - s2) / float2(0.16, 0.016);
                 float2 q3 = (p - s3) / float2(0.24, 0.018);
                 float spec = (exp(-dot(q1, q1)) * 0.70 + exp(-dot(q2, q2)) * 0.32
-                            + exp(-dot(q3, q3)) * 0.12) * vis;
+                            + exp(-dot(q3, q3)) * 0.12) * vis * silhouette;
 
                 // 右下短反光：沿下缘的一段弧光 + 内侧短椭圆反光
                 float brLobe = pow(saturate(cos(ang + 0.72)), 5.0) * (1.0 - smoothstep(0.05, 0.42, abs(ang + 0.72)));
                 float brArc = exp(-pow(abs(d + 0.006) / 0.016, 2.0)) * brLobe * smoothstep(0.05, 0.75, g);
-                float2 s4 = float2(spread * 0.43, -0.300);
+                float2 s4 = float2(spread * 0.43, -0.300) * g;
                 float2 q4 = (p - s4) / float2(0.21, 0.014);
-                float brSoft = exp(-dot(q4, q4)) * vis;
-                float2 s5 = float2(spread * 0.62, -0.205);
+                float brSoft = exp(-dot(q4, q4)) * vis * silhouette;
+                float2 s5 = float2(spread * 0.62, -0.205) * g;
                 float2 q5 = (p - s5) / float2(0.045, 0.011);
-                float brDot = exp(-dot(q5, q5)) * vis;
+                float brDot = exp(-dot(q5, q5)) * vis * silhouette;
 
-                float3 rgb = bg * inside * 0.52;
-                rgb += float3(0.28, 0.70, 0.92) * inside * (0.045 + 0.025 * topness);
+                float3 rgb = bg * body * 0.52;
+                rgb += float3(0.28, 0.70, 0.92) * body * (0.045 + 0.025 * topness);
                 rgb += float3(0.30, 0.80, 1.0) * innerGlow * 0.70;
                 rgb += float3(0.45, 0.85, 1.0) * cloud;
                 rgb += float3(0.75, 0.95, 1.0) * rim * _Rim * 0.55;
@@ -257,16 +259,17 @@ Shader "Waterline/Bubble"
                 rgb += float3(1.0, 1.0, 1.0) * spec * 0.90;
                 rgb += float3(0.86, 0.97, 1.0) * brArc * 0.46;
                 rgb += float3(1.0, 1.0, 1.0) * (brSoft * 0.26 + brDot * 0.20);
-                rgb += float3(0.55, 0.86, 1.0) * inside * _Fill * 0.45;
+                rgb += float3(0.55, 0.86, 1.0) * body * _Fill * 0.45;
 
                 float ring = 0.0;
                 if (br > 0.001)
                 {
-                    ring = (1.0 - smoothstep(0.0, 0.020, abs(length(p) - br * 1.30))) * (1.0 - br);
+                    ring = (1.0 - smoothstep(0.0, 0.020, abs(length(p) - br * 1.30))) * (1.0 - br)
+                         * silhouette * vis;
                     rgb += ring * float3(0.80, 0.95, 1.0) * 0.65;
                 }
 
-                float alpha = saturate(inside * 0.52 + rim * 0.38 + spec * 0.45 + innerGlow * 0.55
+                float alpha = saturate(body * 0.52 + rim * 0.38 + spec * 0.45 + innerGlow * 0.55
                                      + cloud * 0.60 + arcA * 0.30 + arcB * 0.16 + ring * 0.5
                                      + brArc * 0.22 + brSoft * 0.12 + brDot * 0.10);
                 alpha *= i.color.a;

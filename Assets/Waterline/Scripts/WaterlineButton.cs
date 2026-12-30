@@ -1,5 +1,8 @@
 // WaterlineButton.cs
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,9 +19,20 @@ public class WaterlineButton : MonoBehaviour,
     public bool BubbleVisible => bubbleMaterial != null && (grow > 0.01f || burst > 0.001f);
     public bool Engaged => !disabled && ((!blocked && (hovered || selected)) || enterHold || pressing || releasePending);
     public bool IsPointerEventClick => pointerUpFrame >= 0 && pointerUpFrame == Time.frameCount;
+    public string LastBurstPreset => lastBurstPreset;
+
+    public struct BurstSampleRow
+    {
+        public int burst, slot, count;
+        public string trigger, preset;
+        public float delay, x, y, size, vx, vy, life, alpha;
+    }
+
+    public static readonly List<BurstSampleRow> BurstSamples = new List<BurstSampleRow>(256);
+    private static int nextBurstId;
 
     private const float MinPress = 0.12f;
-    private const int MaxParticles = 8;
+    private const int MaxParticles = 32;
 
     private WaterlineAudio audio;
     private TextMeshProUGUI label;
@@ -35,7 +49,18 @@ public class WaterlineButton : MonoBehaviour,
     private readonly float[] partAge = new float[MaxParticles];
     private readonly float[] partLife = new float[MaxParticles];
     private readonly float[] partAlpha = new float[MaxParticles];
+    private readonly float[] partDelay = new float[MaxParticles];
+    private readonly float[] partDamp = new float[MaxParticles];
+    private readonly float[] partGrav = new float[MaxParticles];
+    private readonly float[] partFadeIn = new float[MaxParticles];
+    private readonly float[] partFadeOut = new float[MaxParticles];
+    private readonly float[] partSizeEnd = new float[MaxParticles];
+    private Sprite particleDot;
+    private Sprite particleBubble;
     private int particleCursor;
+    private string lastBurstPreset = "";
+    private bool ringStrong;
+    private float ringScaleX = 1f, ringScaleY = 1f;
 
     private Vector2 textHome;
     private Vector2 bubbleHome;
@@ -86,6 +111,8 @@ public class WaterlineButton : MonoBehaviour,
         bubbleRect = bubbleRt;
         bubbleMaterial = material;
         ringImage = ring;
+        particleDot = dotSprite;
+        particleBubble = bubbleSprite;
         phase = phaseSeed;
         compact = isCompact;
         padX = compact ? 60f : 90f;
@@ -228,7 +255,10 @@ public class WaterlineButton : MonoBehaviour,
     public void PlayBurst()
     {
         burstTimer = 0f;
-        SpawnParticles(6 + UnityEngine.Random.Range(0, 3), 1f);
+        ringStrong = true;
+        ringScaleX = UnityEngine.Random.Range(0.86f, 1.14f);
+        ringScaleY = UnityEngine.Random.Range(0.86f, 1.14f);
+        SpawnBurst("click", 1f, Vector2.zero);
     }
 
     public void CancelPress()
@@ -241,37 +271,264 @@ public class WaterlineButton : MonoBehaviour,
     public void SimulateExit() { OnPointerExit(null); }
     public void SimulateSelect(bool on) { if (on) OnSelect(null); else OnDeselect(null); }
 
-    // count 枚粒子在泡泡边缘随机落点，方向/速度/大小/寿命各不相同；槽位不够时复用最旧的
-    private void SpawnParticles(int count, float burstScale)
+    private static readonly string[] PresetNames = { "few_large", "many_fine", "one_side", "mixed", "subtle", "rise_fine", "sparse_pair" };
+    private static readonly int[] ClickWeights = { 18, 20, 8, 22, 12, 14, 6 };
+    private static readonly int[] ExitWeights = { 8, 14, 42, 16, 10, 10, 0 };
+    private static readonly int[] DeselectWeights = { 8, 10, 10, 16, 38, 14, 4 };
+
+    private struct BurstSpec
     {
-        float halfW = Mathf.Max(24f, labelWidth * 0.5f + padX * 0.62f);
-        float halfH = (compact ? 35f : 56f) * 0.92f;
-        for (int n = 0; n < count; n++)
+        public int count;
+        public float sizeMin, sizeMax;
+        public float speedMin, speedMax;
+        public float lifeMin, lifeMax;
+        public float upMin, upMax;
+        public float alphaMin, alphaMax;
+        public float delayMax;
+        public float dampMin, dampMax;
+        public float gravMin, gravMax;
+        public float cone;
+        public bool rising;
+        public bool alternateBig;
+        public bool sparsePair;
+    }
+
+    private static int PickPreset(string trigger)
+    {
+        int[] w = trigger == "exit" ? ExitWeights : (trigger == "deselect" ? DeselectWeights : ClickWeights);
+        int total = 0;
+        for (int i = 0; i < w.Length; i++) total += w[i];
+        int roll = UnityEngine.Random.Range(0, total);
+        for (int i = 0; i < w.Length; i++)
         {
-            int slot = -1;
-            for (int k = 0; k < MaxParticles; k++)
-            {
-                int i = (particleCursor + k) % MaxParticles;
-                if (partLife[i] <= 0f || partAge[i] >= partLife[i]) { slot = i; break; }
-            }
-            if (slot < 0)
-            {
-                slot = particleCursor;
-                particleCursor = (particleCursor + 1) % MaxParticles;
-            }
-            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-            float rx = Mathf.Cos(ang) * halfW * UnityEngine.Random.Range(0.72f, 0.98f);
-            float ry = Mathf.Sin(ang) * halfH * UnityEngine.Random.Range(0.66f, 0.94f);
-            partPos[slot] = new Vector2(rx, ry);
-            float outSpd = UnityEngine.Random.Range(8f, 20f) * burstScale;
-            partVel[slot] = new Vector2(Mathf.Cos(ang) * outSpd + UnityEngine.Random.Range(-4f, 4f),
-                Mathf.Sin(ang) * outSpd * 0.6f + UnityEngine.Random.Range(14f, 34f) * burstScale);
-            float baseSize = compact ? 5.5f : 7.5f;
-            partSize[slot] = baseSize * UnityEngine.Random.Range(0.75f, 1.65f);
-            partLife[slot] = UnityEngine.Random.Range(0.46f, 0.78f) + (burstScale > 1f ? 0.08f : 0f);
-            partAge[slot] = 0f;
-            partAlpha[slot] = UnityEngine.Random.Range(0.30f, 0.52f) * (compact ? 0.9f : 1f);
+            roll -= w[i];
+            if (roll < 0) return i;
         }
+        return 0;
+    }
+
+    private static BurstSpec BuildSpec(int presetIdx)
+    {
+        var s = new BurstSpec();
+        switch (presetIdx)
+        {
+            case 0:
+                s.count = UnityEngine.Random.Range(2, 5);
+                s.sizeMin = 1.5f; s.sizeMax = 2.4f;
+                s.speedMin = 8f; s.speedMax = 18f;
+                s.lifeMin = 0.7f; s.lifeMax = 1.1f;
+                s.upMin = 8f; s.upMax = 22f;
+                s.alphaMin = 0.26f; s.alphaMax = 0.46f;
+                s.delayMax = 0.10f;
+                s.dampMin = 0.9f; s.dampMax = 1.4f;
+                s.gravMin = 1f; s.gravMax = 5f;
+                break;
+            case 1:
+                s.count = UnityEngine.Random.Range(8, 15);
+                s.sizeMin = 0.45f; s.sizeMax = 0.9f;
+                s.speedMin = 24f; s.speedMax = 56f;
+                s.lifeMin = 0.32f; s.lifeMax = 0.58f;
+                s.upMin = 4f; s.upMax = 16f;
+                s.alphaMin = 0.16f; s.alphaMax = 0.34f;
+                s.delayMax = 0.18f;
+                s.dampMin = 1.6f; s.dampMax = 2.4f;
+                s.gravMin = -2f; s.gravMax = 4f;
+                break;
+            case 2:
+                s.count = UnityEngine.Random.Range(5, 10);
+                s.sizeMin = 0.75f; s.sizeMax = 1.45f;
+                s.speedMin = 18f; s.speedMax = 38f;
+                s.lifeMin = 0.42f; s.lifeMax = 0.8f;
+                s.upMin = 2f; s.upMax = 12f;
+                s.alphaMin = 0.22f; s.alphaMax = 0.44f;
+                s.delayMax = 0.14f;
+                s.dampMin = 1.2f; s.dampMax = 1.8f;
+                s.gravMin = -1f; s.gravMax = 5f;
+                s.cone = UnityEngine.Random.Range(0.55f, 1.1f);
+                break;
+            case 3:
+                s.count = UnityEngine.Random.Range(5, 11);
+                s.sizeMin = 0.55f; s.sizeMax = 1.5f;
+                s.speedMin = 12f; s.speedMax = 38f;
+                s.lifeMin = 0.45f; s.lifeMax = 0.9f;
+                s.upMin = 4f; s.upMax = 18f;
+                s.alphaMin = 0.20f; s.alphaMax = 0.44f;
+                s.delayMax = 0.16f;
+                s.dampMin = 1.1f; s.dampMax = 1.9f;
+                s.gravMin = -2f; s.gravMax = 5f;
+                s.alternateBig = true;
+                break;
+            case 4:
+                s.count = UnityEngine.Random.Range(2, 5);
+                s.sizeMin = 0.30f; s.sizeMax = 0.55f;
+                s.speedMin = 4f; s.speedMax = 12f;
+                s.lifeMin = 0.4f; s.lifeMax = 0.7f;
+                s.upMin = 2f; s.upMax = 8f;
+                s.alphaMin = 0.16f; s.alphaMax = 0.26f;
+                s.delayMax = 0.10f;
+                s.dampMin = 1.0f; s.dampMax = 1.5f;
+                s.gravMin = 0f; s.gravMax = 3f;
+                break;
+            case 5:
+                s.count = UnityEngine.Random.Range(5, 10);
+                s.sizeMin = 0.6f; s.sizeMax = 1.1f;
+                s.speedMin = 10f; s.speedMax = 24f;
+                s.lifeMin = 0.55f; s.lifeMax = 0.95f;
+                s.upMin = 10f; s.upMax = 24f;
+                s.alphaMin = 0.20f; s.alphaMax = 0.38f;
+                s.delayMax = 0.18f;
+                s.dampMin = 1.0f; s.dampMax = 1.6f;
+                s.gravMin = 3f; s.gravMax = 9f;
+                s.rising = true;
+                break;
+            default:
+                s.count = UnityEngine.Random.Range(3, 6);
+                s.sizeMin = 0.5f; s.sizeMax = 0.8f;
+                s.speedMin = 6f; s.speedMax = 16f;
+                s.lifeMin = 0.65f; s.lifeMax = 1.0f;
+                s.upMin = 4f; s.upMax = 14f;
+                s.alphaMin = 0.24f; s.alphaMax = 0.44f;
+                s.delayMax = 0.12f;
+                s.dampMin = 0.9f; s.dampMax = 1.5f;
+                s.gravMin = 0f; s.gravMax = 5f;
+                s.sparsePair = true;
+                break;
+        }
+        return s;
+    }
+
+    private int AcquireSlot()
+    {
+        for (int k = 0; k < MaxParticles; k++)
+        {
+            int i = (particleCursor + k) % MaxParticles;
+            if (partLife[i] <= 0f) { particleCursor = (i + 1) % MaxParticles; return i; }
+        }
+        int oldest = particleCursor;
+        float best = -1f;
+        for (int i = 0; i < MaxParticles; i++)
+        {
+            float u = partLife[i] > 0f ? partAge[i] / partLife[i] : 2f;
+            if (u > best) { best = u; oldest = i; }
+        }
+        particleCursor = (oldest + 1) % MaxParticles;
+        return oldest;
+    }
+
+    private void SpawnBurst(string trigger, float strength, Vector2 exitDir)
+    {
+        bool hasDir = exitDir.sqrMagnitude > 1e-4f;
+        if (hasDir) exitDir.Normalize();
+        int presetIdx = PickPreset(trigger);
+        string preset = PresetNames[presetIdx];
+        lastBurstPreset = preset;
+        BurstSpec spec = BuildSpec(presetIdx);
+        int burstId = ++nextBurstId;
+        float g = trigger == "click" ? Mathf.Max(grow, 0.9f) : Mathf.Clamp01(grow);
+        float halfW = Mathf.Max(16f, labelWidth * 0.5f + padX * (0.25f + 0.55f * g));
+        float halfH = (compact ? 35f : 56f) * (0.35f + 0.60f * g);
+        float baseSize = compact ? 7f : 10f;
+        float sideAngle = hasDir ? Mathf.Atan2(exitDir.y, exitDir.x) : UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+        float strengthLife = Mathf.Lerp(0.85f, 1f, Mathf.Clamp01(strength));
+        float strengthSpd = Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(strength));
+
+        for (int n = 0; n < spec.count; n++)
+        {
+            int slot = AcquireSlot();
+            float theta;
+            if (spec.cone > 0f) theta = sideAngle + UnityEngine.Random.Range(-spec.cone, spec.cone);
+            else if (spec.rising) theta = Mathf.PI * 0.5f + UnityEngine.Random.Range(-1.0f, 1.0f);
+            else theta = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+
+            float rj = UnityEngine.Random.Range(0.80f, 1.0f);
+            Vector2 pos = new Vector2(Mathf.Cos(theta) * halfW * rj, Mathf.Sin(theta) * halfH * rj);
+            Vector2 dir = new Vector2(Mathf.Cos(theta), Mathf.Sin(theta));
+            if (spec.cone > 0f)
+            {
+                Vector2 side = new Vector2(Mathf.Cos(sideAngle), Mathf.Sin(sideAngle));
+                dir = (dir * 0.6f + side * 0.4f).normalized;
+            }
+            float spd = UnityEngine.Random.Range(spec.speedMin, spec.speedMax) * strengthSpd;
+            Vector2 vel = dir * spd + new Vector2(UnityEngine.Random.Range(-4f, 4f), UnityEngine.Random.Range(spec.upMin, spec.upMax) * strengthSpd);
+
+            float sizeMul;
+            if (spec.sparsePair) sizeMul = (n == 0 || n == 3) ? UnityEngine.Random.Range(1.6f, 2.1f) : UnityEngine.Random.Range(0.5f, 0.8f);
+            else if (spec.alternateBig) sizeMul = (n % 2 == 0) ? UnityEngine.Random.Range(1.4f, 1.9f) : UnityEngine.Random.Range(0.5f, 0.9f);
+            else sizeMul = UnityEngine.Random.Range(spec.sizeMin, spec.sizeMax);
+            float size = Mathf.Clamp(baseSize * sizeMul, 3f, 20f);
+
+            float life = UnityEngine.Random.Range(spec.lifeMin, spec.lifeMax) * strengthLife;
+            float delay = UnityEngine.Random.Range(0f, spec.delayMax);
+            float alpha = UnityEngine.Random.Range(spec.alphaMin, spec.alphaMax) * (compact ? 0.95f : 1f);
+            float damp = UnityEngine.Random.Range(spec.dampMin, spec.dampMax);
+            float grav = UnityEngine.Random.Range(spec.gravMin, spec.gravMax);
+            float fadeIn = UnityEngine.Random.Range(0.03f, 0.16f);
+            float fadeOut = UnityEngine.Random.Range(0.42f, 0.88f);
+            if (fadeOut < fadeIn + 0.15f) fadeOut = fadeIn + 0.15f;
+            float sizeEnd = UnityEngine.Random.value < 0.55f ? UnityEngine.Random.Range(1.1f, 1.45f) : UnityEngine.Random.Range(0.6f, 0.95f);
+
+            partPos[slot] = pos;
+            partVel[slot] = vel;
+            partSize[slot] = size;
+            partAge[slot] = 0f;
+            partLife[slot] = life;
+            partDelay[slot] = delay;
+            partAlpha[slot] = alpha;
+            partDamp[slot] = damp;
+            partGrav[slot] = grav;
+            partFadeIn[slot] = fadeIn;
+            partFadeOut[slot] = fadeOut;
+            partSizeEnd[slot] = sizeEnd;
+
+            Image img = particles[slot];
+            if (img != null)
+            {
+                if (particleBubble != null && UnityEngine.Random.value < 0.25f) img.sprite = particleBubble;
+                else if (particleDot != null) img.sprite = particleDot;
+                var rt = img.rectTransform;
+                rt.anchoredPosition = pos;
+                rt.sizeDelta = new Vector2(size, size);
+                var c = img.color;
+                c.a = 0f;
+                img.color = c;
+            }
+
+            BurstSamples.Add(new BurstSampleRow
+            {
+                burst = burstId, trigger = trigger, slot = slot, preset = preset, count = spec.count,
+                delay = delay, x = pos.x, y = pos.y, size = size, vx = vel.x, vy = vel.y, life = life, alpha = alpha
+            });
+        }
+    }
+
+    public static void ClearBurstSamples()
+    {
+        BurstSamples.Clear();
+    }
+
+    public static string DumpBurstSamples(string header = "burst,trigger,slot,preset,count,delay,x,y,size,vx,vy,life,alpha")
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var sb = new StringBuilder();
+        sb.Append(header).Append('\n');
+        for (int i = 0; i < BurstSamples.Count; i++)
+        {
+            var r = BurstSamples[i];
+            sb.Append(r.burst.ToString(inv)).Append(',')
+              .Append(r.trigger).Append(',')
+              .Append(r.slot.ToString(inv)).Append(',')
+              .Append(r.preset).Append(',')
+              .Append(r.count.ToString(inv)).Append(',')
+              .Append(r.delay.ToString("F3", inv)).Append(',')
+              .Append(r.x.ToString("F2", inv)).Append(',')
+              .Append(r.y.ToString("F2", inv)).Append(',')
+              .Append(r.size.ToString("F2", inv)).Append(',')
+              .Append(r.vx.ToString("F2", inv)).Append(',')
+              .Append(r.vy.ToString("F2", inv)).Append(',')
+              .Append(r.life.ToString("F3", inv)).Append(',')
+              .Append(r.alpha.ToString("F3", inv)).Append('\n');
+        }
+        return sb.ToString();
     }
 
     private void Update()
@@ -307,7 +564,7 @@ public class WaterlineButton : MonoBehaviour,
         {
             burstTimer += dt;
             burst = Mathf.Clamp01(burstTimer / 0.55f);
-            if (burstTimer >= 0.55f) burstTimer = -1f;
+            if (burstTimer >= 0.55f) { burstTimer = -1f; ringStrong = false; }
         }
         else
         {
@@ -345,12 +602,13 @@ public class WaterlineButton : MonoBehaviour,
 
         if (ringImage != null)
         {
-            if (burst > 0f)
+            if (burst > 0f && ringStrong)
             {
-                float s = Mathf.Lerp(0.55f, 2.6f, burst);
-                ringImage.rectTransform.localScale = new Vector3(s, s, 1f);
+                float s = Mathf.Lerp(0.55f, 2.3f, burst);
+                ringImage.rectTransform.localScale = new Vector3(s * ringScaleX, s * ringScaleY, 1f);
                 var c = ringImage.color;
-                c.a = (1f - burst) * 0.36f;
+                float k = 1f - burst;
+                c.a = k * k * 0.28f;
                 ringImage.color = c;
             }
             else
@@ -372,6 +630,11 @@ public class WaterlineButton : MonoBehaviour,
             Image img = particles[i];
             if (img == null) continue;
             if (partLife[i] <= 0f) continue;
+            if (partDelay[i] > 0f)
+            {
+                partDelay[i] -= dt;
+                if (partDelay[i] > 0f) continue;
+            }
             partAge[i] += dt;
             float life = partLife[i];
             float u = partAge[i] / life;
@@ -385,15 +648,22 @@ public class WaterlineButton : MonoBehaviour,
             }
             Vector2 v = partVel[i];
             partPos[i] += v * dt;
-            v *= Mathf.Max(0f, 1f - 1.5f * dt);
-            v.y += 5f * dt;
+            v *= Mathf.Max(0f, 1f - partDamp[i] * dt);
+            v.y += partGrav[i] * dt;
             partVel[i] = v;
             var rt = img.rectTransform;
             rt.anchoredPosition = partPos[i];
-            float size = partSize[i] * Mathf.Lerp(0.85f, 1.35f, u);
+            float growK = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(u));
+            float size = partSize[i] * Mathf.Lerp(1f, partSizeEnd[i], growK);
             rt.sizeDelta = new Vector2(size, size);
+            float a;
+            if (u < partFadeIn[i]) a = u / Mathf.Max(0.001f, partFadeIn[i]);
+            else if (u < partFadeOut[i]) a = 1f;
+            else a = 1f - (u - partFadeOut[i]) / Mathf.Max(0.001f, 1f - partFadeOut[i]);
+            a = Mathf.Clamp01(a);
+            a = a * a * (3f - 2f * a);
             var c = img.color;
-            c.a = Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI) * partAlpha[i] * (1f - 0.35f * u);
+            c.a = partAlpha[i] * a;
             img.color = c;
         }
     }
@@ -429,10 +699,20 @@ public class WaterlineButton : MonoBehaviour,
         if (!selected && !enterHold) audio?.Focus(this, "pointer");
     }
 
+    private Vector2 ExitDirection(PointerEventData eventData)
+    {
+        if (eventData == null) return Vector2.zero;
+        Canvas canvas = GetComponentInParent<Canvas>();
+        Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null;
+        Vector2 center = RectTransformUtility.WorldToScreenPoint(cam, Rect.position);
+        Vector2 d = eventData.position - center;
+        return d.sqrMagnitude > 1f ? d.normalized : Vector2.zero;
+    }
+
     public void OnPointerExit(PointerEventData eventData)
     {
         if (!hovered && !pressing && !releasePending) return;
-        if (grow > 0.05f && !blocked && !disabled) SpawnParticles(UnityEngine.Random.Range(3, 6), 0.85f);
+        if (grow > 0.05f && !blocked && !disabled) SpawnBurst("exit", 0.85f, ExitDirection(eventData));
         hovered = false;
         if (pressing || releasePending)
         {
@@ -476,7 +756,7 @@ public class WaterlineButton : MonoBehaviour,
     public void OnDeselect(BaseEventData eventData)
     {
         if (!selected) return;
-        if (grow > 0.05f && !blocked && !disabled) SpawnParticles(UnityEngine.Random.Range(3, 5), 0.8f);
+        if (grow > 0.05f && !blocked && !disabled) SpawnBurst("deselect", 0.7f, Vector2.zero);
         selected = false;
         LogInput("deselect");
         if (!hovered && !enterHold) audio?.Blur(this, "keyboard-deselect");
