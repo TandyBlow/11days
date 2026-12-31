@@ -1014,7 +1014,8 @@ namespace MobileUIR5
                     if (ui.dropLayer.VisibleDropCount > 0)
                     {
                         RectTransform vr = ui.dropLayer.VisRoot(0);
-                        if (vr != null) clicked = ClickSafe("r124-claim", ui.SafeToScreen(vr.anchoredPosition));
+                        Vector2 vc;
+                        if (vr != null && ui.RectCenterSafe(vr, out vc)) clicked = ClickSafe("r124-claim", vc);
                     }
                     else if (ui.dropLayer.ChipVisible)
                     {

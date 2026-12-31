@@ -36,7 +36,8 @@ namespace MobileUIR5
                 if (u.dropLayer.VisibleDropCount > 0)
                 {
                     RectTransform vr = u.dropLayer.VisRoot(0);
-                    if (vr != null) clicked = ClickSafe("r124-drop", u.SafeToScreen(vr.anchoredPosition));
+                    Vector2 vc;
+                    if (vr != null && u.RectCenterSafe(vr, out vc)) clicked = ClickSafe("r124-drop", vc);
                 }
                 else if (u.dropLayer.ChipVisible)
                 {
@@ -243,6 +244,7 @@ namespace MobileUIR5
             SaveData bad = new SaveData { version = SaveData.CurrentVersion, checkpoint = true, completedDay = 1, resumeDay = 2, day = 2 };
             bad.economyR3State = "{\"r3_version\":1,\"map_hash\":\"deadbeef0000\",\"engine\":{}}";
             SaveManager.SaveGame(bad);
+            try { if (File.Exists(savePath + ".bak")) File.Delete(savePath + ".bak"); } catch { }
             string shaBefore = R1237Sha(savePath);
             gm.LoadGameState();
             yield return WaitReal(0.5f);
