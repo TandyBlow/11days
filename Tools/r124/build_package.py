@@ -207,8 +207,10 @@ def main():
     scen_list = [("r124_gate", "r124_gate"), ("r124_save", "r124_save"), ("r124_ui", "r124_ui"), ("r124_media", "r124_media"),
                  ("r123_tutorial_manual", "r123_tutorial_manual"), ("r1237_time", "r1237_time"), ("r1237_residence", "r1237_residence"),
                  ("r1236_click", "r1236_click"), ("r1237_kira", "r1237_kira"), ("r1237_ocean", "r1237_ocean"),
-                 ("r1237_save1", "r1237_save1"), ("r1237_save2", "r1237_save2"), ("r1236_icons", "r1236_icons"),
-                 ("r1237b_icons", "r1237b_icons"), ("r1237b_save_fault", "r1237b_save_fault"), ("r1236_play", "r1236_play")]
+                 ("r1236_blink", "r1236_blink"), ("r1237_save1", "r1237_save1"), ("r1237_save2", "r1237_save2"),
+                 ("r1236_icons", "r1236_icons"), ("r1237b_icons", "r1237b_icons"),
+                 ("r1237b_save_fault", "r1237b_save_fault"), ("r1236_play", "r1236_play"),
+                 ("r7_r1237b_v4_migrate", "r7_r1237b_v4_migrate")]
     for name, rel in scen_list:
         res = find_result(os.path.join(V, rel))
         if res:
