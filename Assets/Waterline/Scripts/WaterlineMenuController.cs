@@ -36,6 +36,7 @@ public class WaterlineMenuController : MonoBehaviour
     private WaterlineBackdrop backdrop;
     private WaterlineAudio audio;
     private WaterlineEnter enter;
+    private WaterlineMenuTransition transition;
     private Image fade;
     private GameObject charObj;
     private GameObject titleObj;
@@ -87,6 +88,7 @@ public class WaterlineMenuController : MonoBehaviour
     public WaterlinePanels Panels => panels;
     public WaterlineAudio Audio => audio;
     public WaterlineEnter Enter => enter;
+    public WaterlineMenuTransition Transition => transition;
     public bool PanelOpen => panels != null && panels.AnyVisible;
     public bool Exiting => exiting;
     public bool QuitPending => quitPendingAt >= 0f;
@@ -120,6 +122,8 @@ public class WaterlineMenuController : MonoBehaviour
         audio = gameObject.AddComponent<WaterlineAudio>();
         enter = gameObject.AddComponent<WaterlineEnter>();
         enter.Init(this, audio);
+        transition = gameObject.AddComponent<WaterlineMenuTransition>();
+        transition.Init(this, audio, fade);
         BuildMenu();
         panels = gameObject.AddComponent<WaterlinePanels>();
         panels.Init(canvas, panelLayer, audio, OnDimChanged);
@@ -137,7 +141,11 @@ public class WaterlineMenuController : MonoBehaviour
         float t = Time.unscaledTime;
         Shader.SetGlobalFloat("_WTime", t);
 
-        if (enter != null) enter.Tick(dt);
+        if (WaterlineMenuTransition.LegacyDiveEnabled)
+        {
+            if (enter != null) enter.Tick(dt);
+        }
+        else if (transition != null) transition.Tick(dt);
         if (audio != null) audio.Tick(dt);
 
         if (charObj != null) charObj.transform.position = charHome;
@@ -153,7 +161,7 @@ public class WaterlineMenuController : MonoBehaviour
         }
 
         dim = Mathf.MoveTowards(dim, dimTarget, dt * 5f);
-        enterFade = enter != null ? enter.Fade : 0f;
+        enterFade = WaterlineMenuTransition.LegacyDiveEnabled && enter != null ? enter.Fade : 0f;
         if (menuGroup != null) menuGroup.alpha = (1f - dim) * (1f - enterFade);
 
         introTime += dt;
@@ -841,7 +849,8 @@ public class WaterlineMenuController : MonoBehaviour
         introTime = Mathf.Max(introTime, 2f);
         if (noticeText != null) noticeText.gameObject.SetActive(false);
         for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
-        bool ok = enter.Begin(kind, source, CommitEnter);
+        bool legacy = WaterlineMenuTransition.LegacyDiveEnabled;
+        bool ok = legacy ? enter.Begin(kind, source, CommitEnter) : transition.Begin(kind, source, CommitEnter);
         if (!ok)
         {
             exiting = false;
@@ -1078,7 +1087,8 @@ public class WaterlineMenuController : MonoBehaviour
 
     public void DebugForceFailEnterOnce()
     {
-        enter?.ForceNextFailure();
+        if (WaterlineMenuTransition.LegacyDiveEnabled) enter?.ForceNextFailure();
+        else transition?.ForceNextFailure();
         LogLifecycle("force-fail-armed");
     }
 
@@ -1091,14 +1101,21 @@ public class WaterlineMenuController : MonoBehaviour
         blockMenu = true;
         for (int i = 0; i < allButtons.Count; i++) allButtons[i].SetBlocked(true);
         var source = kind == WaterlineEnterKind.Continue ? continueButton : newButton;
-        bool ok = enter.Begin(kind, source, null, pauseAtZero: true, silentMode: true);
-        if (ok) enter.DebugSetPaused(true, time);
+        bool legacy = WaterlineMenuTransition.LegacyDiveEnabled;
+        bool ok = legacy ? enter.Begin(kind, source, null, pauseAtZero: true, silentMode: true)
+                         : transition.Begin(kind, source, null, pauseAtZero: true, silentMode: true);
+        if (ok)
+        {
+            if (legacy) enter.DebugSetPaused(true, time);
+            else transition.DebugSetPaused(true, time);
+        }
         LogLifecycle($"debug-enter-still kind={kind} t={time:F2} ok={ok}");
     }
 
     public void DebugEndEnterStill()
     {
-        enter?.DebugCancel();
+        if (WaterlineMenuTransition.LegacyDiveEnabled) enter?.DebugCancel();
+        else transition?.DebugCancel();
         exiting = false;
         blockMenu = false;
         for (int i = 0; i < allButtons.Count; i++)
@@ -1107,14 +1124,21 @@ public class WaterlineMenuController : MonoBehaviour
             allButtons[i].SetBlocked(false);
         }
         if (fade != null) fade.color = new Color(0f, 0f, 0f, 0f);
+        R1241Curtain.HideImmediate();
         LogLifecycle("debug-enter-still-end");
+    }
+
+    public string DumpEnterTimeline()
+    {
+        if (WaterlineMenuTransition.LegacyDiveEnabled) return enter != null ? enter.DumpTimeline() : "";
+        return transition != null ? transition.DumpTimeline() : "";
     }
 
     public string DebugSummary()
     {
         return $"redSea={redSea} saveFile={saveFileExists} hasSave={hasSave} corrupt={saveCorrupt} day={savedDay} ngplus={ngplus} " +
                $"continueVisible={ContinueVisible} exiting={exiting} panel={PanelOpen} dim={dim:F2} " +
-               $"{enter?.DebugSummary()} audio[{audio?.DebugSummary()}]";
+               $"{enter?.DebugSummary()} {transition?.DebugSummary()} audio[{audio?.DebugSummary()}]";
     }
 
     public string DumpInputEvents()

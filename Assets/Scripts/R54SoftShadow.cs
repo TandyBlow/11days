@@ -1,7 +1,7 @@
 // R54SoftShadow.cs
 using UnityEngine;
 
-/// <summary>柔和方向一致的地面接触阴影（右上光照，右下偏移），替代旧菱形暗影。</summary>
+/// <summary>柔和地面接触阴影：左上光源，阴影向屏幕右下偏移（世界锚定随建筑）。</summary>
 public class R54SoftShadow : MonoBehaviour
 {
     private const int ShadowOrder = -1003;
@@ -33,16 +33,17 @@ public class R54SoftShadow : MonoBehaviour
         {
             width = Mathf.Max(1.1f, fp * 0.92f);
             height = width * 0.40f;
-            ox = width * 0.07f;
-            oy = height * 0.55f;
+            // 左上光源 → 屏幕右下偏移（建筑本地轴与世界轴一致）
+            ox = width * 0.08f;
+            oy = -height * 0.45f;
             alpha = 0.24f;
         }
         else
         {
             width = fp * 0.98f;
             height = width * 0.40f;
-            ox = width * 0.045f;
-            oy = width * 0.25f - height * 0.05f;
+            ox = width * 0.12f;
+            oy = -height * 0.42f;
             alpha = 0.20f;
         }
 

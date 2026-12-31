@@ -31,29 +31,38 @@ public class IslandStyleR52 : MonoBehaviour
         SceneManager.sceneLoaded += (scene, mode) =>
         {
             if (scene.name != "SampleScene") return;
+            R1241Readiness.ResetForScene("SampleScene");
             new GameObject("[IslandStyleR52]").AddComponent<IslandStyleR52>();
         };
         if (SceneManager.GetActiveScene().name == "SampleScene")
+        {
+            R1241Readiness.ResetForScene("SampleScene");
             new GameObject("[IslandStyleR52]").AddComponent<IslandStyleR52>();
+        }
     }
 
-    private IEnumerator Start()
+    // 首帧渲染前同步换岛：不再固定延时，避免露出场景里烘焙的旧岛与默认海面
+    private void Awake()
     {
-        yield return new WaitForSecondsRealtime(0.45f);
+        ApplyNow();
+    }
+
+    private void ApplyNow()
+    {
         var go = GameObject.Find("island_draw_1");
-        if (go == null) yield break;
+        if (go == null) return;
         var island = go.GetComponent<SpriteRenderer>();
-        if (island == null) yield break;
+        if (island == null) return;
 
         var plate = Resources.Load<Sprite>("IslandR52/island_r52_plate");
-        if (plate == null) yield break;
+        if (plate == null) return;
         island.sprite = plate;
 
         Shader shader = Resources.Load<Shader>("Shaders/R52IslandSea");
-        if (shader == null) yield break;
+        if (shader == null) return;
 
         Texture2D mask = LoadMask("IslandR52/island_r52_mask");
-        if (mask == null) yield break; // no mask: keep plain sprite, never animate land
+        if (mask == null) { R1241Readiness.IslandApplied = true; return; } // no mask: keep plain sprite, never animate land
         plateMaterial = new Material(shader) { name = "R52IslandSea (Plate)" };
         plateMaterial.SetTexture("_MaskTex", mask);
         plateMaterial.SetFloat("_UseMask", 1f);
@@ -63,6 +72,7 @@ public class IslandStyleR52 : MonoBehaviour
         island.sharedMaterial = plateMaterial;
 
         BuildBackdrop(go, island, shader);
+        R1241Readiness.IslandApplied = true;
     }
 
     // mask may be imported as Default texture or Sprite

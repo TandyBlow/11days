@@ -419,6 +419,12 @@ public class PrologueHandoff : MonoBehaviour
             return;
         }
         if (tailSkipped || PrologueBridge.SkippedStory) return;
+        if (!R1241Readiness.SampleSceneReady)
+        {
+            if (host != null) host.ShowVeil(1f);
+            revealValue = 1f;
+            return;
+        }
         t += dt;
 
         // 转场跳过
@@ -554,6 +560,14 @@ public class PrologueHandoff : MonoBehaviour
     private IEnumerator QuickToBoard(float dur)
     {
         int gen = ++tailGen;
+        // 就绪门：等 SampleScene 的 R52 岛面与首帧渲染完成再揭幕，期间云幕保持不透明
+        float wait = 0f;
+        while (!R1241Readiness.SampleSceneReady && wait < 10f)
+        {
+            wait += Time.unscaledDeltaTime;
+            if (host != null) host.ShowVeil(1f);
+            yield return null;
+        }
         float e = 0f;
         while (e < dur)
         {

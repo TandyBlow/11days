@@ -36,10 +36,10 @@ public class PrologueDirector : MonoBehaviour
     private const float CharInterval = 0.055f;
     private const float MouthCadence = 0.10f;
     private const float HandHintDelay = 2.0f;
-    private const float BlinkHalf = 0.0f;
-    private const float BlinkClosed = 0.055f;
-    private const float BlinkHalf2 = 0.128f;
-    private const float BlinkEnd = 0.176f;
+    // 半闭 55ms → 全闭 73ms → 半睁 48ms；每段至少渲染一帧，低帧率不漏闭眼帧
+    private const float BlinkHalfClosedDur = 0.055f;
+    private const float BlinkClosedDur = 0.073f;
+    private const float BlinkHalfOpenDur = 0.048f;
 
     private PrologueJson json;
     private ProloguePoint[] handPoly;
@@ -108,6 +108,9 @@ public class PrologueDirector : MonoBehaviour
     private bool blinkActive;
     private float blinkStart;
     private float nextBlinkAt;
+    private int blinkStage;
+    private float blinkStageStart;
+    private int blinkStageFrames;
     private float faceVisibleSince = -1f;
     private float firstFaceVisibleAt = -1f;
     private float firstBlinkAt = -1f;
@@ -176,7 +179,15 @@ public class PrologueDirector : MonoBehaviour
             AudioManager.BeginPrologueMute();
             audioHost.ScheduleShore(0.6f, 2.6f);
         }
+        StartCoroutine(MarkReadyAfterFirstFrame());
         StartCoroutine(StoryRoutine());
+    }
+
+    private IEnumerator MarkReadyAfterFirstFrame()
+    {
+        yield return new WaitForEndOfFrame();
+        R1241Readiness.PrologueReady = true;
+        Debug.Log("[R1241Ready] prologue ready frame=" + Time.frameCount);
     }
 
     private void OnDestroy()
@@ -615,7 +626,7 @@ public class PrologueDirector : MonoBehaviour
         SetEyes(0);
         SetMouth(-1);
         AutoBlink = false;
-        blinkActive = false;
+        EndBlink();
         eyelidMat.SetFloat("_Mode", 0f);
         eyelidMat.SetFloat("_Progress", 1f);
         eyelidRaw.gameObject.SetActive(true);
@@ -636,8 +647,21 @@ public class PrologueDirector : MonoBehaviour
         if (skipRequested) yield break;
         AutoBlink = !DebugNoBlink;
         // 首次眨眼从脸真正露出算起 2–4 秒内
-        nextBlinkAt = faceVisibleSince + (DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(2f, 4f));
+        nextBlinkAt = faceVisibleSince + BlinkDelaySeconds();
         Phase = StagePhase.Cg;
+    }
+
+    private float BlinkDelaySeconds()
+    {
+        return DebugBlinkInterval > 0f ? DebugBlinkInterval : UnityEngine.Random.Range(2f, 4f);
+    }
+
+    private void EndBlink()
+    {
+        blinkActive = false;
+        blinkStage = 0;
+        blinkStageFrames = 0;
+        SetEyes(0);
     }
 
     private bool DebugNoBlink; // 测试可关闭自动眨眼
@@ -646,8 +670,7 @@ public class PrologueDirector : MonoBehaviour
     {
         Phase = StagePhase.Transition;
         AutoBlink = false;
-        blinkActive = false;
-        float hiddenAt = now;
+        EndBlink();
         HideDialogue();
         SetMouth(-1);
         SetEyes(0);
@@ -681,11 +704,8 @@ public class PrologueDirector : MonoBehaviour
         eyelidRaw.gameObject.SetActive(false);
         faceVisibleSince = now;
         AutoBlink = !DebugNoBlink;
-        // 转场保留待触发眨眼，只把剩余时间压短
-        if (now - hiddenAt > 0.3f)
-            nextBlinkAt = Mathf.Min(nextBlinkAt, now + UnityEngine.Random.Range(0.6f, 1.4f));
-        else if (nextBlinkAt < now + 0.15f)
-            nextBlinkAt = now + UnityEngine.Random.Range(0.15f, 0.4f);
+        // 眨眼计时只看脸露出时刻，不受对白推进快慢影响
+        nextBlinkAt = now + BlinkDelaySeconds();
         Phase = StagePhase.Cg;
     }
 
@@ -1054,6 +1074,7 @@ public class PrologueDirector : MonoBehaviour
         Phase = StagePhase.Exiting;
         skipRequested = false;
         AutoBlink = false;
+        EndBlink();
         handHintTarget = 0f;
         HideDialogue();
         SetCallVisible(false);
@@ -1087,7 +1108,7 @@ public class PrologueDirector : MonoBehaviour
         }
         cloudMat.SetFloat("_Progress", 1f);
         yield return null;
-        // 常驻云幕接管，随后加载真实游戏场景
+        // 常驻云幕接管，随后加载真实游戏场景；云幕保持不透明直到 SampleScene 就绪
         if (host != null)
         {
             host.ShowVeil(1f);
@@ -1096,7 +1117,13 @@ public class PrologueDirector : MonoBehaviour
         PrologueBridge.InPrologue = false;
         WriteBlinkLog();
         AsyncOperation op = SceneManager.LoadSceneAsync("SampleScene");
-        while (op != null && !op.isDone) yield return null;
+        if (op != null)
+        {
+            while (op.progress < 0.9f) yield return null;
+            op.allowSceneActivation = true;
+            while (!op.isDone) yield return null;
+        }
+        // 场景激活后由 PrologueHandoff/QuickToBoard 等 R1241Readiness 再揭幕
     }
 
     private bool hideSkip;
@@ -1254,6 +1281,10 @@ public class PrologueDirector : MonoBehaviour
     {
         blinkActive = true;
         blinkStart = now;
+        blinkStage = 1;
+        blinkStageStart = now;
+        blinkStageFrames = 0;
+        SetEyes(1);
         BlinkCount++;
         float since = lastBlinkAt >= 0f ? now - lastBlinkAt : (faceVisibleSince >= 0f ? now - faceVisibleSince : 0f);
         if (firstBlinkAt < 0f && firstFaceVisibleAt >= 0f) firstBlinkAt = now - firstFaceVisibleAt;
@@ -1319,12 +1350,20 @@ public class PrologueDirector : MonoBehaviour
         }
         if (blinkActive)
         {
-            if (Phase == StagePhase.Transition) { blinkActive = false; return; }
-            float e = now - blinkStart;
-            if (e < BlinkClosed) SetEyes(1);
-            else if (e < BlinkHalf2) SetEyes(2);
-            else if (e < BlinkEnd) SetEyes(1);
-            else { SetEyes(0); blinkActive = false; }
+            if (Phase == StagePhase.Transition) { EndBlink(); return; }
+            blinkStageFrames++;
+            float dur = blinkStage == 2 ? BlinkClosedDur : blinkStage == 3 ? BlinkHalfOpenDur : BlinkHalfClosedDur;
+            if (blinkStageFrames >= 1 && now - blinkStageStart >= dur)
+            {
+                if (blinkStage >= 3) EndBlink();
+                else
+                {
+                    blinkStage++;
+                    blinkStageStart = now;
+                    blinkStageFrames = 0;
+                    SetEyes(blinkStage == 2 ? 2 : 1);
+                }
+            }
         }
     }
 
@@ -1432,6 +1471,10 @@ public class PrologueDirector : MonoBehaviour
     }
 
     public int DebugEyeMode => eyeClosed != null && eyeClosed.gameObject.activeSelf ? 2 : (eyeHalf != null && eyeHalf.gameObject.activeSelf ? 1 : 0);
+    public int DebugBlinkStage => blinkActive ? blinkStage : 0;
+    public float DebugNextBlinkAt => nextBlinkAt;
+    public float DebugBlinkStart => blinkStart;
+    public float DebugFaceVisibleSince => faceVisibleSince;
     public int DebugMouthShape => mouthShape;
     public bool DebugTyping => (dialogue != null && dialogue.IsTyping) || (Phase == StagePhase.BlackCall && !LineFullyShown);
     public bool DebugPalmRaycast => palmRaw != null && palmRaw.raycastTarget;

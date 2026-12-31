@@ -68,6 +68,20 @@ public class KiraExpression : MonoBehaviour
         ApplyState(Current);
     }
 
+    private void OnEnable()
+    {
+        // 眨眼频率独立于表情/对白；重新显示时重新排程，避免隐藏期间计时到点立刻眨
+        blinkUntil = 0f;
+        BlinkAmount = 0f;
+        if (CanBlink(currentState)) nextBlink = Time.unscaledTime + FirstBlinkDelay(currentState);
+    }
+
+    private void OnDisable()
+    {
+        blinkUntil = 0f;
+        BlinkAmount = 0f;
+    }
+
     private void OnDestroy()
     {
         Instances.Remove(this);
@@ -180,7 +194,7 @@ public class KiraExpression : MonoBehaviour
 
         ApplyMirror(state == State.TurnedAway && !IsSuggestionPortrait);
         RefreshColors();
-        if (CanBlink(state)) nextBlink = Time.unscaledTime + RandomBlinkDelay(state);
+        // 不在这里重置 nextBlink：对白/情绪变化不应推迟或重启眨眼
     }
 
     private void Update()
@@ -212,7 +226,12 @@ public class KiraExpression : MonoBehaviour
 
     private static float RandomBlinkDelay(State state)
     {
-        return state == State.Grieving ? Random.Range(5f, 8f) : Random.Range(2.8f, 5.2f);
+        return state == State.Grieving ? Random.Range(5f, 8f) : Random.Range(2.8f, 5.0f);
+    }
+
+    private static float FirstBlinkDelay(State state)
+    {
+        return state == State.Grieving ? Random.Range(4f, 5f) : Random.Range(2.8f, 4.8f);
     }
 
     // 举牌立绘含便签文字，整块镜像会把字翻过来

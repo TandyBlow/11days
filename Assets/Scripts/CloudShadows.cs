@@ -1,12 +1,23 @@
+// CloudShadows.cs — R12.4.1：云影改为岛屿世界空间图层，随镜头平移/缩放，独立于界面与镜头速度
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
-/// <summary>两层次缓慢漂移的云影，压在世界之上、HUD 之下，给城镇和加一层统一的大气。</summary>
 public class CloudShadows : MonoBehaviour
 {
-    private RawImage layerA;
-    private RawImage layerB;
+    private const int ShadowOrder = 4000;
+    private readonly List<Material> materials = new List<Material>();
+    private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
+    private readonly List<Vector2> speeds = new List<Vector2>();
+    private readonly List<Vector2> offsets = new List<Vector2>();
+    private Texture2D tex;
+
+    public int LayerCount => layers.Count;
+    public bool IsWorldAnchored => layers.Count > 0 && layers[0] != null && layers[0].GetComponentInParent<Canvas>() == null;
+    public Vector2 LayerOffset(int i) => i >= 0 && i < offsets.Count ? offsets[i] : Vector2.zero;
+    public Vector2 LayerWorldPos(int i) => i >= 0 && i < layers.Count && layers[i] != null ? layers[i].transform.position : Vector3.zero;
+    public Vector3 LayerWorldSize(int i) => i >= 0 && i < layers.Count && layers[i] != null ? layers[i].bounds.size : Vector3.zero;
+    public int LayerSortingOrder(int i) => i >= 0 && i < layers.Count && layers[i] != null ? layers[i].sortingOrder : 0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -22,52 +33,77 @@ public class CloudShadows : MonoBehaviour
 
     private void Start()
     {
-        var tex = Resources.Load<Texture2D>("Ground/Clouds/cloud_shadow_r22");
+        tex = Resources.Load<Texture2D>("Ground/Clouds/cloud_shadow_r22");
         if (tex == null) return;
+        tex.wrapMode = TextureWrapMode.Repeat;
 
-        var go = new GameObject("[CloudCanvas]", typeof(Canvas), typeof(CanvasScaler));
-        go.transform.SetParent(transform, false);
-        var canvas = go.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = -9;
-        var scaler = go.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
+        Shader shader = Resources.Load<Shader>("Shaders/R1241CloudShadow");
+        if (shader == null) shader = Shader.Find("R1241/CloudShadow");
+        if (shader == null) return;
 
-        layerA = MakeLayer(go.transform, tex, new Color(0.10f, 0.16f, 0.14f, 0.085f), new Vector2(1.35f, 1.35f));
-        layerB = MakeLayer(go.transform, tex, new Color(0.12f, 0.18f, 0.17f, 0.055f), new Vector2(2.1f, 2.1f));
+        SpriteRenderer island = null;
+        GameObject islandGo = GameObject.Find("island_draw_1");
+        if (islandGo != null) island = islandGo.GetComponent<SpriteRenderer>();
+        Bounds b = island != null ? island.bounds : new Bounds(new Vector3(2.9f, 0.7f, 0f), new Vector3(28f, 24f, 0f));
+        Vector3 center = new Vector3(b.center.x, b.center.y, 0f);
+        Vector3 size = new Vector3(b.size.x * 1.25f, b.size.y * 1.25f, 1f);
+
+        Sprite quad = MakeQuadSprite();
+        int layerId = island != null ? island.sortingLayerID : 0;
+        AddLayer(quad, shader, layerId, center, size, new Color(0.10f, 0.16f, 0.14f, 0.085f), new Vector2(1.35f, 1.35f), new Vector2(0.0022f, 0.0011f));
+        AddLayer(quad, shader, layerId, center, size, new Color(0.12f, 0.18f, 0.17f, 0.055f), new Vector2(2.1f, 2.1f), new Vector2(-0.0013f, 0.0007f));
     }
 
-    private static RawImage MakeLayer(Transform parent, Texture2D tex, Color color, Vector2 tile)
+    private void AddLayer(Sprite quad, Shader shader, int layerId, Vector3 center, Vector3 size, Color tint, Vector2 tiling, Vector2 speed)
     {
-        var go = new GameObject("CloudShadow", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
-        var rt = (RectTransform)go.transform;
-        rt.SetParent(parent, false);
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-        var img = go.GetComponent<RawImage>();
-        img.texture = tex;
-        img.color = color;
-        img.raycastTarget = false;
-        img.uvRect = new Rect(0f, 0f, tile.x, tile.y);
-        return img;
+        var go = new GameObject("CloudLayer" + layers.Count, typeof(SpriteRenderer));
+        go.transform.SetParent(transform, false);
+        go.transform.position = center;
+        var sr = go.GetComponent<SpriteRenderer>();
+        sr.sprite = quad;
+        sr.sortingLayerID = layerId;
+        sr.sortingOrder = ShadowOrder;
+        sr.color = Color.white;
+        // 1x1 白贴图 sprite 的 bounds 为 1 单位，直接缩放到岛屿范围
+        go.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+        var mat = new Material(shader) { hideFlags = HideFlags.DontSave, name = "R1241CloudShadow" + layers.Count };
+        mat.SetTexture("_MainTex", tex);
+        mat.SetColor("_Color", tint);
+        mat.SetVector("_Tiling", new Vector4(tiling.x, tiling.y, 0f, 0f));
+        mat.SetVector("_Offset", new Vector4(0f, 0f, 0f, 0f));
+        sr.sharedMaterial = mat;
+        materials.Add(mat);
+        layers.Add(sr);
+        speeds.Add(speed);
+        offsets.Add(Vector2.zero);
+    }
+
+    private static Sprite MakeQuadSprite()
+    {
+        var t = new Texture2D(1, 1, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };
+        t.SetPixel(0, 0, Color.white);
+        t.Apply(false, false);
+        var sp = Sprite.Create(t, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f, 0, SpriteMeshType.FullRect);
+        sp.hideFlags = HideFlags.DontSave;
+        return sp;
     }
 
     private void Update()
     {
-        if (layerA == null) return;
         float dt = Time.unscaledDeltaTime;
-        Rect a = layerA.uvRect;
-        a.x += dt * 0.0022f;
-        a.y += dt * 0.0011f;
-        layerA.uvRect = a;
+        for (int i = 0; i < materials.Count; i++)
+        {
+            Vector2 o = offsets[i] + speeds[i] * dt;
+            offsets[i] = o;
+            if (materials[i] != null) materials[i].SetVector("_Offset", new Vector4(o.x, o.y, 0f, 0f));
+        }
+    }
 
-        Rect b = layerB.uvRect;
-        b.x -= dt * 0.0013f;
-        b.y += dt * 0.0007f;
-        layerB.uvRect = b;
+    private void OnDestroy()
+    {
+        for (int i = 0; i < materials.Count; i++)
+            if (materials[i] != null) Destroy(materials[i]);
+        materials.Clear();
     }
 }

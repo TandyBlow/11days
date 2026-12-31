@@ -146,7 +146,7 @@ public class WaterlineCaptureDriver : MonoBehaviour
         if (menu == null) return;
         snapInput = menu.DumpInputEvents();
         snapLife = menu.DumpLifecycleEvents();
-        if (menu.Enter != null) snapEnter = menu.Enter.DumpTimeline();
+        snapEnter = menu.DumpEnterTimeline();
         if (menu.Audio != null) snapAudio = menu.Audio.DumpEvents();
     }
 

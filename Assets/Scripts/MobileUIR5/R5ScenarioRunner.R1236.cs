@@ -333,8 +333,8 @@ namespace MobileUIR5
             if (ctrl == null) yield break;
             yield return WaitReal(1.0f);
             object b1 = F9CallRet(ctrl, "ButtonRef", 1);
-            Button nb = b1 != null ? F9Prop(b1, "Button") as Button : null;
-            bool clickedPx = nb != null && F9ClickButton(nb, "menu-newgame");
+            Button newBtn = b1 != null ? F9Prop(b1, "Button") as Button : null;
+            bool clickedPx = newBtn != null && F9ClickButton(newBtn, "menu-newgame");
             if (!clickedPx) F9Call(ctrl, "ClickButton", 1);
             yield return WaitReal(0.7f);
             if (SceneManager.GetActiveScene().name == "MainMenu_Waterline" && F9BoolProp(ctrl, "PanelOpen"))
@@ -358,9 +358,47 @@ namespace MobileUIR5
             int clicks = 0;
             float advAt = 0f;
             float interval = mode == "rapid" ? 0.22f : (mode == "normal" ? 2.2f : 999f);
+            // 逐帧记录眼型/阶段/计时（帧序、帧时长、对白联动证据）
+            var rows = new List<string> { "frame,time,line,cg,eye_mode,blink_stage,blink_count,next_blink_at,mouth_switches,clicks,phase" };
+            int resetsBeforeFirst = 0;
+            float firstNext = -1f;
+            int seenStagesMask = 0;
+            string seqForFirstBlink = "";
+            int lastCount = 0;
+            string currentSeq = "";
+            bool closedSeen = false;
+            yield return null;
             while (Time.unscaledTime - t0 < 14f)
             {
-                if (F9IntProp(dir, "BlinkCount") > 0) break;
+                int bc = F9IntProp(dir, "BlinkCount");
+                int stage = Convert.ToInt32(F9Prop(dir, "DebugBlinkStage") ?? 0);
+                float nb = F9Prop(dir, "DebugNextBlinkAt") is float nbf ? nbf : -1f;
+                int eye = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
+                if (bc == 0)
+                {
+                    if (firstNext < 0f && nb > 0f && F9BoolProp(dir, "AutoBlink")) firstNext = nb;
+                    else if (firstNext > 0f && Mathf.Abs(nb - firstNext) > 0.01f) resetsBeforeFirst++;
+                }
+                if (bc != lastCount)
+                {
+                    if (bc == 1 && currentSeq.Length == 0) seqForFirstBlink = currentSeq;
+                    lastCount = bc;
+                    currentSeq = "";
+                }
+                if (stage >= 1)
+                {
+                    if (currentSeq.Length == 0 || currentSeq[currentSeq.Length - 1] - '0' != stage)
+                    {
+                        currentSeq += stage.ToString();
+                        seenStagesMask |= 1 << stage;
+                    }
+                    if (stage == 2) closedSeen = true;
+                    if (bc == 1) seqForFirstBlink = currentSeq;
+                }
+                rows.Add(Time.frameCount + "," + (Time.unscaledTime - t0).ToString("0.000", CultureInfo.InvariantCulture) + ","
+                    + CsvField(F9Line(dir)) + "," + F9Cg(dir) + "," + eye + "," + stage + "," + bc + ","
+                    + nb.ToString("0.000", CultureInfo.InvariantCulture) + "," + F9IntProp(dir, "MouthSwitchCount") + "," + clicks + "," + Convert.ToString(F9Prop(dir, "Phase")));
+                if (bc > 0) break;
                 if (interval < 900f && Time.unscaledTime >= advAt)
                 {
                     advAt = Time.unscaledTime + interval;
@@ -369,17 +407,55 @@ namespace MobileUIR5
                 }
                 yield return null;
             }
+            // 记录首个眨眼完整帧序（含眨完闭→睁）直到 blinkStage 归零
+            if (F9IntProp(dir, "BlinkCount") > 0)
+            {
+                for (int k = 0; k < 90; k++)
+                {
+                    int stage = Convert.ToInt32(F9Prop(dir, "DebugBlinkStage") ?? 0);
+                    int bc = F9IntProp(dir, "BlinkCount");
+                    int eye = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
+                    float nb2 = F9Prop(dir, "DebugNextBlinkAt") is float nbf ? nbf : -1f;
+                    if (stage >= 1 && currentSeq.Length == 0 || (stage >= 1 && currentSeq[currentSeq.Length - 1] - '0' != stage))
+                    {
+                        currentSeq += stage.ToString();
+                        seenStagesMask |= 1 << stage;
+                        if (bc == 1) seqForFirstBlink = currentSeq;
+                    }
+                    if (stage == 2) closedSeen = true;
+                    rows.Add(Time.frameCount + "," + (Time.unscaledTime - t0).ToString("0.000", CultureInfo.InvariantCulture) + ","
+                        + CsvField(F9Line(dir)) + "," + F9Cg(dir) + "," + eye + "," + stage + "," + bc + ","
+                        + nb2.ToString("0.000", CultureInfo.InvariantCulture) + "," + F9IntProp(dir, "MouthSwitchCount") + "," + clicks + "," + Convert.ToString(F9Prop(dir, "Phase")));
+                    if (stage == 0 && currentSeq.Length > 0) break;
+                    yield return null;
+                }
+            }
             float firstBlink = F9Prop(dir, "FirstBlinkAt") is float fb ? fb : -1f;
             int cnt = F9IntProp(dir, "BlinkCount");
             if (mode == "idle")
             {
                 float w = Time.unscaledTime;
+                string secondSeq = "";
                 while (Time.unscaledTime - w < 9f && F9IntProp(dir, "BlinkCount") < 2) yield return null;
+                while (Time.unscaledTime - w < 10f)
+                {
+                    int stage = Convert.ToInt32(F9Prop(dir, "DebugBlinkStage") ?? 0);
+                    if (stage >= 1 && (secondSeq.Length == 0 || secondSeq[secondSeq.Length - 1] - '0' != stage)) secondSeq += stage.ToString();
+                    if (F9IntProp(dir, "BlinkCount") >= 2 && stage == 0 && secondSeq.Length > 0) break;
+                    yield return null;
+                }
+                Check("r1236 blink idle second blink sequence", secondSeq.Contains("1") && secondSeq.Contains("2") && secondSeq.Contains("3"),
+                    "secondSeq=" + secondSeq + " count=" + F9IntProp(dir, "BlinkCount"));
             }
+            try { File.WriteAllText(Path.Combine(outDir, "blink_frames_" + mode + ".csv"), string.Join("\n", rows.ToArray()) + "\n", new UTF8Encoding(false)); } catch { }
             float total = Time.unscaledTime - t0;
             Check("r1236 blink mode=" + mode + " first=" + firstBlink.ToString("0.00") + "s count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks,
-                cnt > 0 && firstBlink >= 0f && firstBlink <= 5.5f,
+                cnt > 0 && firstBlink >= 0f && firstBlink <= 5.0f,
                 "firstBlinkAt=" + firstBlink.ToString("0.00") + " count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks + " total=" + total.ToString("0.0") + " line=" + F9Line(dir) + " cg=" + F9Cg(dir));
+            Check("r1236 blink mode=" + mode + " frame order half-closed-half", seqForFirstBlink.StartsWith("12") && seqForFirstBlink.Contains("3"),
+                "seq=" + seqForFirstBlink + " closedSeen=" + closedSeen + " mask=" + seenStagesMask);
+            Check("r1236 blink mode=" + mode + " dialogue does not reset timer", resetsBeforeFirst == 0,
+                "resets=" + resetsBeforeFirst + " firstNext=" + firstNext.ToString("0.000", CultureInfo.InvariantCulture) + " clicks=" + clicks + " mouth=" + F9IntProp(dir, "MouthSwitchCount"));
             float hold = 0f;
             float.TryParse(R1236Arg("-r1236blinkhold") ?? "0", NumberStyles.Float, CultureInfo.InvariantCulture, out hold);
             if (hold > 0.5f)
