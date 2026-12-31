@@ -904,7 +904,7 @@ namespace MobileUIR5
             bool day10Captured = false;
             var clipDaysDone = new HashSet<int>();
             bool clipActive = false; int clipDay = 0; float clipStopAt = 0f;
-            float deadlineSec = r124StopDay >= 9 ? (speedIdx == 0 ? 1700f : (speedIdx == 1 ? 1200f : 1200f)) : 420f;
+            float deadlineSec = r124StopDay >= 9 ? (speedIdx == 0 ? 1700f : (speedIdx == 1 ? 1500f : 1500f)) : 720f;
             float deadline = Time.unscaledTime + deadlineSec;
             float lastDecisionAt = -1e9f;
             float nextDecisionAt = 0f;
