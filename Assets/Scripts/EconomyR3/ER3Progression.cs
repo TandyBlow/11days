@@ -477,6 +477,19 @@ namespace EconomyR3
                 if (pending_drops[i].state == 1) pending_drops[i].state = 0;
         }
 
+        // 终局结算：未领掉落直接入账，不遗留到第十日战斗。
+        public void CreditAllPendingDrops()
+        {
+            for (int i = pending_drops.Count - 1; i >= 0; i--)
+            {
+                var d = pending_drops[i];
+                pending_drops.RemoveAt(i);
+                d.state = 2;
+                ApplyDrop(d);
+            }
+            UpdateProgression();
+        }
+
         private void ApplyDrop(ER3Drop d)
         {
             if (d.res == "funds")

@@ -188,6 +188,7 @@ namespace EconomyR3
         private void OnDayEnd(int day)
         {
             if (engine == null) return;
+            engine.StabilizeDropsBeforeDayEnd();
             int endT = day * DayTicks;
             int guard = 0;
             if (perfProbe) sw.Restart();
@@ -198,6 +199,7 @@ namespace EconomyR3
                 guard++;
             }
             if (perfProbe) { sw.Stop(); lastFlushMs = sw.Elapsed.TotalMilliseconds; }
+            if (day >= 9 && engine.HasPendingDrops) engine.CreditAllPendingDrops();
             engine.EnsureComputed();
             SyncHud();
             SyncAllVisuals();

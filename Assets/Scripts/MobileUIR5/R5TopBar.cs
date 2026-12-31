@@ -226,15 +226,15 @@ namespace MobileUIR5
             timeText.fontSizeMax = 40f * u;
             timeText.enableWordWrapping = false;
 
-            // ---- resource bars (top-center)
+            // ---- resource bars (top-center): 资金 / 人口 / 库存 / 等级
             float gap = 16f * u;
-            float groupW = Mathf.Min(1020f * u, 0.52f * m.W);
-            float pillW = (groupW - gap * 2f) / 3f;
+            float groupW = Mathf.Min(1280f * u, 0.60f * m.W);
+            float pillW = (groupW - gap * 3f) / 4f;
             float pillH = 108f * u;
             resRoot = R5UiKit.Rect(root, "Resources");
             R5UiKit.Place(resRoot, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -topY, groupW, pillH);
-            string[] kinds = { "coins", "people", "goods" };
-            for (int i = 0; i < 3; i++)
+            string[] kinds = { "coins", "people", "goods", "xp" };
+            for (int i = 0; i < 4; i++)
             {
                 var bar = new ResBar { kind = kinds[i] };
                 RectTransform pr = R5UiKit.Rect(resRoot, "Pill_" + kinds[i]);
@@ -260,8 +260,12 @@ namespace MobileUIR5
                 string iconName = kinds[i];
                 RectTransform iconRt = R5UiKit.Rect(visual, "Icon");
                 float iconH = 56f * u;
-                Image iconImg = R5UiKit.IconNamed(iconRt, iconName, iconH, null);
-                R5UiKit.Place(iconRt, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 28f * u, 2f * u, iconRt.sizeDelta.x, iconH);
+                Sprite dropSp = kinds[i] == "coins" ? R5DropArt.Icon("funds")
+                    : kinds[i] == "goods" ? R5DropArt.Icon("goods")
+                    : kinds[i] == "xp" ? R5DropArt.Icon("xp") : null;
+                if (dropSp != null) R5UiKit.Icon(iconRt, dropSp, iconH, null);
+                else R5UiKit.IconNamed(iconRt, iconName, iconH, null);
+                R5UiKit.Place(iconRt, R5UiKit.CenterLeft, R5UiKit.CenterLeft, 24f * u, 2f * u, iconRt.sizeDelta.x, iconH);
                 bar.value = R5UiKit.Text(visual, "Value", "", 42f * u, R5Colors.DeepInk, TextAlignmentOptions.Left, true, true);
                 float vx = 28f * u + iconRt.sizeDelta.x + 8f * u;
                 R5UiKit.Place(bar.value.rectTransform, R5UiKit.CenterLeft, R5UiKit.CenterLeft, vx, 2f * u, pillW - vx - 14f * u, 58f * u);
@@ -381,7 +385,8 @@ namespace MobileUIR5
                            "今日收入  +" + R5Fmt.Num2(grossRes + grossShop) + "\n" +
                            "　住宅 +" + R5Fmt.Num2(grossRes) + "　商业 +" + R5Fmt.Num2(grossShop) + "\n" +
                            "今日支出  -" + R5Fmt.Num2(spend) + "\n" +
-                           "每分钟收入  +" + R5Fmt.Num2(incMin);
+                           "每分钟收入  +" + R5Fmt.Num2(incMin) + "\n" +
+                           "待领金币  +" + R5Fmt.Num2(J.Num(snap, "pending_funds")) + "（点击掉落领取）";
                 }
                 else if (index == 1)
                 {
@@ -393,14 +398,30 @@ namespace MobileUIR5
                            "生活消耗  " + R5Fmt.Num2(J.Num(snap, "consume_per_min")) + " 货/分\n" +
                            "购物需求  " + R5Fmt.Num2(J.Num(snap, "demand_per_min")) + " 货/分";
                 }
-                else
+                else if (index == 2)
                 {
                     title = "库存明细";
                     body = "库存  " + R5Fmt.Num2(J.Num(snap, "stock")) + " / " + R5Fmt.Int(J.Num(snap, "cap")) + "\n" +
                            "商品生产  +" + R5Fmt.Num2(J.Num(snap, "prod_per_min")) + " /分\n" +
                            "生活消耗  -" + R5Fmt.Num2(J.Num(snap, "consume_per_min")) + " /分\n" +
                            "商业销售  -" + R5Fmt.Num2(J.Num(snap, "sales_per_min")) + " /分\n" +
-                           "购物需求  " + R5Fmt.Num2(J.Num(snap, "demand_per_min")) + " /分";
+                           "购物需求  " + R5Fmt.Num2(J.Num(snap, "demand_per_min")) + " /分\n" +
+                           "待领货物  +" + R5Fmt.Num2(J.Num(snap, "pending_goods")) + "（点击掉落领取）";
+                }
+                else
+                {
+                    int lv = J.Int(snap, "level", 1);
+                    int maxLv = J.Int(snap, "max_level", 6);
+                    double xp = J.Num(snap, "xp");
+                    double next = J.Num(snap, "xp_level_next");
+                    double pendingXp = J.Num(snap, "pending_xp");
+                    title = "等级与经验";
+                    body = "当前等级  Lv" + lv + (lv >= maxLv ? "（已满级）" : " / Lv" + maxLv) + "\n" +
+                           "累计经验  " + R5Fmt.Num2(xp) + (lv >= maxLv ? "" : " / " + R5Fmt.Num2(next)) + "\n" +
+                           (lv >= maxLv ? "" : "距离下一级  " + R5Fmt.Num2(Mathf.Max(0f, (float)(next - xp))) + "\n") +
+                           "建造完成 +5 · 农田收获 +5\n" +
+                           "待领经验  +" + R5Fmt.Num2(pendingXp) + "（点击掉落领取）\n" +
+                           "升级与任务解锁新建筑，详见任务条";
                 }
                 return;
             }
@@ -491,12 +512,13 @@ namespace MobileUIR5
             }
 
             var snap = R5Data.Snapshot();
-            string coinsTxt, peopleTxt, goodsTxt;
+            string coinsTxt, peopleTxt, goodsTxt, xpTxt;
             if (snap != null)
             {
                 coinsTxt = R5Fmt.Int(J.Num(snap, "funds"));
                 peopleTxt = R5Fmt.Int(J.Num(snap, "pop"));
                 goodsTxt = R5Fmt.Int(J.Num(snap, "stock")) + "/" + R5Fmt.Int(J.Num(snap, "cap"));
+                xpTxt = "Lv" + J.Int(snap, "level", 1);
             }
             else
             {
@@ -504,11 +526,20 @@ namespace MobileUIR5
                 coinsTxt = gm != null ? gm.money.ToString() : "0";
                 peopleTxt = gm != null ? gm.population.ToString() : "0";
                 goodsTxt = gm != null ? gm.goods.ToString() : "0";
+                xpTxt = "Lv1";
             }
             SetBar(0, coinsTxt);
             SetBar(1, peopleTxt);
             SetBar(2, goodsTxt);
+            SetBar(3, xpTxt);
             RefreshComboCount();
+        }
+
+        public void PulseBar(int index)
+        {
+            if (index < 0 || index >= bars.Count) return;
+            bars[index].pulse = 0.2f;
+            bars[index].pulseGain = true;
         }
 
         private void RefreshComboCount()

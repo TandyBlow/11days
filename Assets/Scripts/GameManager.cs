@@ -257,6 +257,17 @@ public class GameManager : MonoBehaviour
 
         if (dayTimer <= 0)
         {
+            // R12.4: 第九日结束前有未领掉落时停在结算前
+            if (day == 9 && EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null
+                && EconomyR3.EconomyR3Runtime.Instance.engine != null
+                && EconomyR3.EconomyR3Runtime.Instance.engine.HasPendingDrops)
+            {
+                dayTimer = 0f;
+                MobileUIR5.R5TimeControl.DayEndHold = true;
+                OnTimeUpdated?.Invoke(dayTimer, dayDuration);
+                return;
+            }
+            MobileUIR5.R5TimeControl.DayEndHold = false;
             UpdateGameState(GameState.Transitioning);
             OnDayEnd?.Invoke(day);
             StartCoroutine(DayTransitionCoroutine());
@@ -658,7 +669,7 @@ public class GameManager : MonoBehaviour
                 }
             }
         }
-        bool checkpoint = data.version >= SaveData.CurrentVersion && data.checkpoint;
+        bool checkpoint = data.version >= 5 && data.checkpoint;
         this.day = checkpoint ? data.resumeDay : data.day;
         this.money = data.money;
         this.goods = data.goods;
@@ -689,6 +700,7 @@ public class GameManager : MonoBehaviour
             data.version = 4;
         }
         if (data.version < 5) data.version = 5;
+        if (data.version < 6) data.version = 6;
         SuggestionTracker.LoadFrom(data.suggestionCount, data.misleadingSuggestionCount, data.misleadingSuggestionTexts);
         UnlockManager.Instance.LoadFromSave(data.unlockedBuildingNames);
         if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Instance != null)

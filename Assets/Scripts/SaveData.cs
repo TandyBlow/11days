@@ -9,7 +9,8 @@ public class SaveData
     // v3：网格改成 2:1，gridOrigin.y 从 -8 下移到 -12.4；旧坐标上移 22 格，世界位置不变。
     // v4：新增施工阶段与作物类型；旧存档的建筑一律视为已完工。
     // v5：每日结算检查点。
-    public const int CurrentVersion = 5;
+    // v6：R12.4 成长/掉落/装饰状态随 ecosave 存档。
+    public const int CurrentVersion = 6;
     public const int V3GridYOffset = 22;
 
     public int version = CurrentVersion;

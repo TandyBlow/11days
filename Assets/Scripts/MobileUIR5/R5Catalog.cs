@@ -327,7 +327,10 @@ namespace MobileUIR5
             FillComboStrip(badgeIds);
             if (infoText != null)
             {
-                string unlock = item.unlocked ? "已解锁（第 " + item.unlockDay + " 日开放）" : (item.lockReason ?? ("第 " + item.unlockDay + " 日解锁"));
+                bool r3 = R5Data.R3 && !string.IsNullOrEmpty(item.lockRule);
+                string unlock = r3
+                    ? (item.unlocked ? "已解锁（条件：" + item.lockRule + "）" : (item.lockReason ?? ("需 " + item.lockRule)))
+                    : (item.unlocked ? "已解锁（第 " + item.unlockDay + " 日开放）" : (item.lockReason ?? ("第 " + item.unlockDay + " 日解锁")));
                 string body = "效果：" + (string.IsNullOrEmpty(item.effectText) ? "—" : item.effectText) + "\n";
                 body += "解锁：" + unlock + "\n";
                 body += "占地：" + item.w + "×" + item.h + " · 费用：" + cost + " 金";
@@ -384,7 +387,8 @@ namespace MobileUIR5
                         if (!e.Unlocked(m))
                         {
                             locked = true;
-                            missing.Add(nm + (def != null ? "（第" + def.day + "日解锁）" : "（未解锁）"));
+                            string req = e.RequirementText(m);
+                            missing.Add(nm + (string.IsNullOrEmpty(req) ? "（未解锁）" : "（需 " + req + "）"));
                         }
                         else missing.Add(nm + "（未拥有）");
                     }
@@ -627,7 +631,8 @@ namespace MobileUIR5
             float sizeY = costY + 44f * u;
             if (locked)
             {
-                c.lockText = R5UiKit.Text(vis, "LockText", item.lockReason ?? "未解锁", 23f * u, R5Colors.CoralDark, TextAlignmentOptions.Center, false, false);
+                string shortLock = R5Data.R3 && !string.IsNullOrEmpty(item.lockRule) ? ("需 " + item.lockRule) : (item.lockReason ?? "未解锁");
+                c.lockText = R5UiKit.Text(vis, "LockText", shortLock, 23f * u, R5Colors.CoralDark, TextAlignmentOptions.Center, false, false);
                 R5UiKit.Place(c.lockText.rectTransform, R5UiKit.TopCenter, R5UiKit.TopCenter, 0f, -sizeY, cardW - 8f * u, 50f * u);
                 c.lockText.enableAutoSizing = true;
                 c.lockText.fontSizeMin = 15f * u;
@@ -756,7 +761,10 @@ namespace MobileUIR5
             if (!item.unlocked)
             {
                 AudioManager.PlaySfx("error", 0.5f);
-                ui.Toast(item.lockReason ?? "未解锁");
+                string reason = item.lockReason ?? "未解锁";
+                if (R5Data.R3 && !string.IsNullOrEmpty(item.lockRule) && (string.IsNullOrEmpty(reason) || reason == "未解锁"))
+                    reason = "未解锁：需 " + item.lockRule;
+                ui.Toast(reason);
                 return;
             }
             bool trueSelected = trueOn && item.hasTrue;

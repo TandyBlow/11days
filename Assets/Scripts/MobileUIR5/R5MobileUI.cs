@@ -35,6 +35,8 @@ namespace MobileUIR5
         public R5ActionBar actionBar;
         public R5DayIntro dayIntro;
         public R5Touch touch;
+        public R5DropLayer dropLayer;
+        public R5QuestPanel questPanel;
         public R5LegacySuppressor suppressor;
         public R5DebugOverlay debug;
         public R5BoundsOverlay boundsOverlay;
@@ -102,6 +104,7 @@ namespace MobileUIR5
             ForceOn = false;
             argsForce = -1;
             R5TownArt.Reset();
+            R5DropArt.Reset();
             R5TimeControl.Reset();
         }
 
@@ -233,6 +236,8 @@ namespace MobileUIR5
             comboCeremony = new R5ComboCeremony(this);
             comboBook = new R5ComboBook(this);
             statusOverlay = new R5StatusOverlay(this);
+            dropLayer = new R5DropLayer(this);
+            questPanel = new R5QuestPanel(this);
             touch = new R5Touch(this);
             debug = new R5DebugOverlay(this);
             boundsOverlay = new R5BoundsOverlay(this);
@@ -304,6 +309,8 @@ namespace MobileUIR5
             if (comboCeremony != null) comboCeremony.Layout(meta);
             if (comboBook != null) comboBook.Layout(meta);
             if (statusOverlay != null) statusOverlay.Layout(meta);
+            if (dropLayer != null) dropLayer.Layout(meta);
+            if (questPanel != null) questPanel.Layout(meta);
             BuildToast();
             LayoutTutorialObjective();
             if (debug != null) debug.Layout(meta);
@@ -372,6 +379,7 @@ namespace MobileUIR5
                 if (placement == null || placement.CurrentMode != R5PlacementUi.Mode.None) return false;
                 if (planUi != null && planUi.AcceptsMapPointer()) return false;
                 if (comboBook != null && comboBook.IsOpen) return false;
+                if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return false;
                 if (catalog.IsOpen || detail.IsOpen || kira.PanelOpen) return false;
                 return true;
             }
@@ -508,6 +516,9 @@ namespace MobileUIR5
             if (comboBook != null) comboBook.Tick(dt);
             if (comboCeremony != null) comboCeremony.Tick(dt);
             if (statusOverlay != null) statusOverlay.Tick(dt);
+            if (dropLayer != null) dropLayer.Tick(dt);
+            if (questPanel != null) questPanel.Tick(dt);
+            TickProgression();
             overlay.Tick();
             debug.Tick(dt);
             TickToast(dt);
@@ -581,6 +592,7 @@ namespace MobileUIR5
             if (!Active)
             {
                 R5TimeControl.Hold = false;
+                R5TimeControl.DayEndHold = false;
                 return;
             }
             R5TimeControl.Hold = pausedByR5 || pauseVisible || OverlayPanels.HelpVisible || (dayIntro != null && dayIntro.Visible);
@@ -692,6 +704,7 @@ namespace MobileUIR5
             }
             if (placement.ModalOpen) placement.CloseDemolishModal();
             if (planUi != null) planUi.ForceClose();
+            if (questPanel != null) questPanel.Collapse();
             overlay.ClearAll();
             dayIntro.HideImmediate();
             pendingDayStart = -1;
@@ -707,6 +720,55 @@ namespace MobileUIR5
                 Toast(pendingSettleText, 3.0f);
                 pendingSettleText = null;
             }
+        }
+
+        // R12.4 升级/任务解锁提示；引擎进度变化时刷新解锁集合与目录
+        private ER3Engine progEngine;
+        private int progSeenVersion = -1;
+        private int progSeenQuestVersion = -1;
+        private readonly HashSet<string> progKnownUnlocked = new HashSet<string>();
+
+        private void TickProgression()
+        {
+            if (!R5Data.R3) return;
+            ER3Engine e = R5Data.Engine;
+            if (e == null || e.Prog == null) return;
+            if (!ReferenceEquals(e, progEngine))
+            {
+                progEngine = e;
+                progSeenVersion = e.progression_version;
+                progSeenQuestVersion = e.last_quest_completed_version;
+                progKnownUnlocked.Clear();
+                foreach (var d in e.config.buildings) if (d != null && !d.gift && e.Unlocked(d.id)) progKnownUnlocked.Add(d.id);
+                foreach (var d in e.config.decorations) if (d != null && !d.gift && e.Unlocked(d.id)) progKnownUnlocked.Add(d.id);
+                return;
+            }
+            if (e.progression_version == progSeenVersion) return;
+            progSeenVersion = e.progression_version;
+            var fresh = new List<string>();
+            foreach (var d in e.config.buildings)
+                if (d != null && !d.gift && e.Unlocked(d.id) && progKnownUnlocked.Add(d.id)) fresh.Add(d.name);
+            foreach (var d in e.config.decorations)
+                if (d != null && !d.gift && e.Unlocked(d.id) && progKnownUnlocked.Add(d.id)) fresh.Add(d.name);
+            string msg = "";
+            if (e.last_quest_completed_version != progSeenQuestVersion)
+            {
+                progSeenQuestVersion = e.last_quest_completed_version;
+                ER3QuestDef q = e.Prog.Quest(e.last_quest_completed_id);
+                if (q != null) msg = "任务完成：「" + q.name + "」";
+            }
+            if (fresh.Count > 0)
+            {
+                string s = "新建筑开放：" + string.Join("、", fresh.ToArray());
+                msg = string.IsNullOrEmpty(msg) ? s : msg + " · " + s;
+            }
+            if (!string.IsNullOrEmpty(msg))
+            {
+                Toast(msg, 3.0f);
+                AudioManager.PlaySfx("unlock", 0.7f);
+            }
+            if (UnlockManager.Instance != null) UnlockManager.Instance.CheckForUnlocks(R5Data.CurrentDay());
+            if (catalog != null && catalog.IsOpen) catalog.RefreshItems();
         }
 
         private void TickNudge(float dt)
@@ -733,6 +795,7 @@ namespace MobileUIR5
         public bool OnMapPointerDown(Vector2 pos)
         {
             if (!Active) return false;
+            if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return true;
             if (planUi != null && planUi.AcceptsMapPointer()) return planUi.OnMapDown(pos);
             if (placement.AcceptsMapPointer())
             {
@@ -745,6 +808,7 @@ namespace MobileUIR5
         public void OnMapPointerDrag(Vector2 pos, Vector2 delta)
         {
             if (!Active) return;
+            if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return;
             if (planUi != null && planUi.AcceptsMapPointer())
             {
                 if (planUi.OnMapDrag(pos, delta)) return;
@@ -778,6 +842,7 @@ namespace MobileUIR5
         public void OnMapTap(Vector2 pos)
         {
             if (!Active) return;
+            if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return;
             if (comboBook != null && comboBook.IsOpen) return;
             if (planUi != null && planUi.AcceptsMapPointer()) { planUi.OnMapTap(pos); return; }
             if (topBar.PopoverVisible) { topBar.ClosePopover(); return; }
@@ -821,6 +886,7 @@ namespace MobileUIR5
         public bool HandleBack()
         {
             if (!Active) return false;
+            if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return true;
             if (OverlayPanels.SettingsVisible) { OverlayPanels.HideSettings(); return true; }
             if (dayIntro.Visible) { dayIntro.Skip(); return true; }
             if (comboBook != null && comboBook.IsOpen) { comboBook.Close(); return true; }
@@ -1100,6 +1166,9 @@ namespace MobileUIR5
             dayIntro.CollectBounds(list, safeRoot);
             if (toastRt != null && toastRt.gameObject.activeSelf) R5Catalog.AddBounds(list, "toast", toastRt, safeRoot);
             if (tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf) R5Catalog.AddBounds(list, "tutorial.objective", tutorialObjRt, safeRoot);
+            if (questPanel != null) questPanel.CollectBounds(list, safeRoot);
+            if (dropLayer != null && dropLayer.ChipVisible && dropLayer.ChipRoot != null) R5Catalog.AddBounds(list, "drop.chip", dropLayer.ChipRoot, safeRoot);
+            if (dropLayer != null && dropLayer.GateVisible && dropLayer.GatePanel != null) R5Catalog.AddBounds(list, "drop.gate", dropLayer.GatePanel, safeRoot);
             return list;
         }
     }

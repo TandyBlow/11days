@@ -54,6 +54,11 @@ public class UnlockManager : MonoBehaviour
     {
         if (FreeBuildMode.Active) return;
         if (buildingDatabase == null) return;
+        if (EconomyR3Mode.Enabled && EconomyR3.EconomyR3Runtime.Active)
+        {
+            SyncR3Unlocks();
+            return;
+        }
         bool anyNewUnlock = false;
         List<string> unlockedNames = new List<string>();
         foreach (var building in buildingDatabase.allBuildings)
@@ -87,6 +92,27 @@ public class UnlockManager : MonoBehaviour
             {
                 HudDirector.Toast("新建筑：" + string.Join("、", unlockedNames));
             }
+        }
+    }
+
+    // R12.4: R3 目录解锁以引擎等级+任务为准，不再读 unlockDay
+    private void SyncR3Unlocks()
+    {
+        EconomyR3.EconomyR3Runtime rt = EconomyR3.EconomyR3Runtime.Instance;
+        EconomyR3.ER3Engine e = rt != null ? rt.engine : null;
+        if (e == null) return;
+        unlockedBuildings.Clear();
+        bool ng = GameManager.Instance != null && GameManager.Instance.isNewGamePlus;
+        foreach (var building in buildingDatabase.allBuildings)
+        {
+            if (building == null) continue;
+            if (building.isTrueVersion) continue;
+            if (building.newGamePlusOnly && !ng) continue;
+            string baseId = rt.BaseId(building);
+            if (!e.Unlocked(baseId)) continue;
+            unlockedBuildings.Add(building.name);
+            if (ng && (building.buildingType == BuildingType.Residential || building.buildingType == BuildingType.Commercial))
+                CreateTrueVersion(building);
         }
     }
 

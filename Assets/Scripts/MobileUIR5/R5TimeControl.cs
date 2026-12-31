@@ -10,13 +10,21 @@ namespace MobileUIR5
         public static bool SettingsOpen;
         public static bool Hold;
         public static bool ModalHold;
+        // R12.4: 领取掉落飞行/数字动画冻结；第九日未领清空前停表
+        public static bool DayEndHold;
+        public static int FreezeCount;
         private static int savedForSettings = -1;
+
+        public static bool CollectFrozen { get { return FreezeCount > 0; } }
+
+        public static void BeginCollectFreeze() { FreezeCount++; }
+        public static void EndCollectFreeze() { FreezeCount = Mathf.Max(0, FreezeCount - 1); }
 
         public static float Scale
         {
             get
             {
-                if (SettingsOpen || Hold || ModalHold || SpeedIndex <= 0) return 0f;
+                if (SettingsOpen || Hold || ModalHold || DayEndHold || FreezeCount > 0 || SpeedIndex <= 0) return 0f;
                 return SpeedIndex == 1 ? 1f : 2f;
             }
         }
@@ -59,6 +67,8 @@ namespace MobileUIR5
             SettingsOpen = false;
             Hold = false;
             ModalHold = false;
+            DayEndHold = false;
+            FreezeCount = 0;
             savedForSettings = -1;
         }
     }

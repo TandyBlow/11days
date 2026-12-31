@@ -7,7 +7,7 @@ namespace MobileUIR5
 {
     public class R5CatalogItem
     {
-        public string id, name, cat, lockReason, effectText;
+        public string id, name, cat, lockReason, lockRule, effectText;
         public int w, h, unlockDay, cost, costTrue;
         public bool hasTrue, trueEligible, unlocked, ngOnly, affordable, trueAffordable;
     }
@@ -207,6 +207,7 @@ namespace MobileUIR5
                         ngOnly = J.Bool(d, "ng_only"),
                         unlocked = J.Bool(d, "unlocked"),
                         lockReason = J.Str(d, "lock_reason"),
+                        lockRule = J.Str(d, "unlock_rule"),
                         affordable = J.Bool(d, "affordable"),
                         trueEligible = J.Bool(d, "true_eligible"),
                         effectText = J.Str(d, "effect_text"),
@@ -241,6 +242,7 @@ namespace MobileUIR5
                         ngOnly = srcItem.ngOnly,
                         unlocked = srcItem.unlocked,
                         lockReason = srcItem.lockReason,
+                        lockRule = srcItem.lockRule,
                         affordable = srcItem.affordable,
                         hasTrue = srcItem.hasTrue,
                         trueEligible = srcItem.trueEligible,

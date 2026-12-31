@@ -838,6 +838,7 @@ namespace MobileUIR5
                     AddRow("life", "生活消耗", R5Fmt.Num2(J.Num(d, "life_per_min")) + " /分", false, null, false, R5Colors.DeepInk);
                     AddRow("demand", "购物需求", R5Fmt.Num2(J.Num(d, "demand_per_min")) + " /分", false, null, false, R5Colors.DeepInk);
                     AddRow("scenery", "景观评分", R5Fmt.Num2(J.Num(d, "scenery")), false, null, false, R5Colors.DeepInk);
+                    AppendDecorRow(d);
                     if (J.Bool(d, "shortage_active"))
                         AddRow("warn_short", "状态", "缺粮减收中", false, null, false, R5Colors.CoralDark);
                     if (!accessible)
@@ -879,6 +880,7 @@ namespace MobileUIR5
                     AppendTerms(priceChildren, d, "terms", "price");
                     AppendSalesTerms(priceChildren, d, "sales_terms");
                     AddRow("price", "当前售价", R5Fmt.Num2(price), true, priceChildren, true, R5Colors.DeepInk);
+                    AppendDecorRow(d);
                     if (stockOut) AddRow("warn_stock", "状态", "缺货等待补货", false, null, false, R5Colors.CoralDark);
                     if (!accessible) AddRow("warn_road", "状态", "未接入喷泉路网", false, null, false, R5Colors.CoralDark);
                     if (manualState != null)
@@ -950,8 +952,12 @@ namespace MobileUIR5
                     R61DecorationEconomy.Entry entry;
                     string group = R61DecorationEconomy.TryGet(bid, out entry) && !string.IsNullOrEmpty(entry.group) ? entry.group : "";
                     AddRow("decor", "类型", group + "装饰", false, null, false, R5Colors.DeepInk);
-                    AddRow("decor_note", "经营规则", "仅供摆放美化，不直接产生收入", false, null, false, R5Colors.DeepInk);
-                    AddRow("decor_temp", "数值状态", "临时经营配置（可后续调整）", false, null, false, R5Colors.DeepInk);
+                    AddRow("decor_rule", "邻近加成", "1–2 格内住宅/商铺 租金/售价 +1%/件，最多 +3%（可叠加）", false, null, false, R5Colors.DeepInk);
+                    var dben = R5Data.Beneficiaries(uid);
+                    var dbl = new List<string>();
+                    foreach (var kv in dben) dbl.Add(kv.Key.d.name);
+                    if (dbl.Count > 8) dbl.RemoveRange(8, dbl.Count - 8);
+                    AddRow("beneficiaries", "受益建筑", dben.Count + " 栋", dben.Count > 0, dbl, false, R5Colors.DeepInk);
                     noteText = effectText;
                 }
                 else if (cat == "scenery")
@@ -1262,6 +1268,16 @@ namespace MobileUIR5
                 case "lamp": return "夜间销量 " + R5Fmt.Pct(def.lamp_night_sales);
                 default: return "";
             }
+        }
+
+        private void AppendDecorRow(Dictionary<string, object> d)
+        {
+            string note = J.Str(d, "decor_note", "");
+            if (string.IsNullOrEmpty(note)) return;
+            var bd = J.Obj(d, "breakdown");
+            double pct = bd != null ? J.Num(bd, "decor_pct", 0) : 0;
+            string txt = note + (pct > 0.0005 ? " · 当前 " + R5Fmt.Pct(pct) : " · 当前未生效");
+            AddRow("decor_note", "邻近装饰", txt, false, null, false, pct > 0.0005 ? R5Colors.DeepInk : R5Colors.InkSoft);
         }
 
         private void AppendTerms(List<string> lines, Dictionary<string, object> d, string key, string baseField)
