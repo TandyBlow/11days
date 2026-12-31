@@ -479,6 +479,16 @@ namespace MobileUIR5
 
             // 05_shop image at sold-out with collect state: done via r124_shop_soldout.png shot above
             // 04_bonus: place a decoration near the house and open residence detail
+            float dw0 = Time.unscaledTime;
+            while (Time.unscaledTime - dw0 < 30f && (gm.CurrentState != GameState.Normal || (ui.dayIntro != null && ui.dayIntro.Visible)))
+            {
+                if (ui.dayIntro != null && ui.dayIntro.Visible && ui.dayIntro.Elapsed > 0.35f) ui.dayIntro.Skip();
+                yield return null;
+            }
+            yield return WaitReal(0.8f);
+            r3 = EconomyR3Runtime.Instance; e = r3 != null ? r3.engine : null; ui = R5MobileUI.Instance; gm = GameManager.Instance;
+            if (e == null || ui == null) { Check("r124 media after day transition", false, "engine/ui lost"); yield break; }
+            ui.touch.InjectMode = true;
             BuildingData deco = R5Data.DataFor("r61_pot_plants", false);
             int dx = -1, dy = -1;
             bool decoFound = deco != null && R123FindCell(deco, 0, false, out dx, out dy, (x, y) =>
