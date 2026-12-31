@@ -1276,7 +1276,7 @@ namespace MobileUIR5
             if (string.IsNullOrEmpty(note)) return;
             var bd = J.Obj(d, "breakdown");
             double pct = bd != null ? J.Num(bd, "decor_pct", 0) : 0;
-            string txt = note + (pct > 0.0005 ? " · 当前 " + R5Fmt.Pct(pct) : " · 当前未生效");
+            string txt = (pct > 0.0005 ? "当前" + R5Fmt.Pct(pct) : "未生效") + " · 每件+1% 上限+3%";
             AddRow("decor_note", "邻近装饰", txt, false, null, false, pct > 0.0005 ? R5Colors.DeepInk : R5Colors.InkSoft);
         }
 
