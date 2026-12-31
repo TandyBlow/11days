@@ -544,8 +544,17 @@ namespace MobileUIR5
                 if (e.by_uid.TryGetValue(decoUid, out db)) decoState = db.state;
                 e.EnsureComputed();
                 var ex = e.ExplainBuilding(house.uid);
-                var bd = J.Obj(ex, "breakdown");
-                bonusPct = bd != null ? J.Num(bd, "decor_pct") : 0;
+                object bo;
+                if (ex != null && ex.TryGetValue("breakdown", out bo))
+                {
+                    var dmap = bo as Dictionary<string, double>;
+                    if (dmap != null && dmap.ContainsKey("decor_pct")) bonusPct = dmap["decor_pct"];
+                    else
+                    {
+                        var omap = bo as Dictionary<string, object>;
+                        if (omap != null) bonusPct = J.Num(omap, "decor_pct");
+                    }
+                }
                 foreach (var s in house.sources) if (s.key == "decor_bonus") bonusSrc++;
             }
             Check("r124 media decor bonus active on house", decoPlaced && decoState == 1 && bonusPct > 0.0005 && bonusSrc >= 1,
@@ -570,9 +579,15 @@ namespace MobileUIR5
             Check("r124 media residence detail opens for bonus", detailOpen, "open=" + ui.detail.IsOpen + " uid=" + ui.detail.Uid);
             if (detailOpen && ui.detail.Panel != null)
             {
+                yield return WaitReal(0.4f);
                 R5DragScroll ds = ui.detail.Panel.GetComponentInChildren<R5DragScroll>(true);
-                if (ds != null) { ds.scrollY = ds.MaxScroll; ds.ClampAndApply(); }
-                yield return WaitFrames(2);
+                if (ds != null)
+                {
+                    ds.ClampAndApply();
+                    ds.scrollY = ds.MaxScroll;
+                    ds.ClampAndApply();
+                }
+                yield return WaitFrames(3);
             }
             yield return R124ShotPng("r124_bonus_detail.png");
             if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.3f); }
