@@ -143,9 +143,11 @@ public class R5MobileUiPlayTests
 
         ui.TogglePause();
         Assert.IsTrue(ui.PausedNow, "暂停应生效");
+        yield return null;
         Assert.AreEqual(0f, R5TimeControl.Scale, 0.001f);
         ui.Resume();
         Assert.IsFalse(ui.PausedNow, "恢复应生效");
+        yield return null;
         Assert.AreEqual(1f, R5TimeControl.Scale, 0.001f);
     }
 

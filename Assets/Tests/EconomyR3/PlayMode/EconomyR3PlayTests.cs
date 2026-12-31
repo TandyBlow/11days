@@ -267,6 +267,18 @@ public class EconomyR3PlayTests
 
         Time.timeScale = 20f;
         gm.JumpToFinale();
+        timeout = 10f;
+        while (timeout > 0f && gm.day == 9 && rt.engine.HasPendingDrops && !MobileUIR5.R5TimeControl.DayEndHold)
+        {
+            timeout -= Time.unscaledDeltaTime;
+            yield return null;
+        }
+        if (gm.day == 9 && rt.engine.HasPendingDrops)
+        {
+            Assert.IsTrue(MobileUIR5.R5TimeControl.DayEndHold, "day-9 pending drops should hold before settlement");
+            rt.engine.CreditAllPendingDrops();
+            Assert.IsFalse(rt.engine.HasPendingDrops, "claim clears pending drops");
+        }
         timeout = 40f;
         while (timeout > 0f && !(gm.CurrentState == GameState.Finale && rt.day10Snapshot != null))
         {
