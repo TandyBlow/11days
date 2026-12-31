@@ -1151,8 +1151,8 @@ namespace MobileUIR5
                 "rows=" + rows.Length + " mutes=" + mutes.Length);
             if (root == null || rows.Length != 4) yield break;
             float[] targets = { 0.55f, 0.35f, 0.75f, 0.25f };
-            // 先清掉原静音，保证通道测试可测
-            for (int c = 0; c < 4; c++) AudioManager.SetMuted(c, false);
+            // 先清掉原静音并同步按钮缓存，避免旧偏好导致点击错位
+            for (int c = 0; c < 4; c++) { AudioManager.SetMuted(c, false); mutes[c].SetMuted(false); }
             yield return WaitReal(0.2f);
             float sfxEventVol = -1f; string sfxClip = ""; int sfxEvents = 0;
             Action<string, float, float> onSfx = (clip, vol, t) => { if (clip == "coin") { sfxClip = clip; sfxEventVol = vol; sfxEvents++; } };

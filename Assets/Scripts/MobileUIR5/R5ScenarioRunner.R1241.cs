@@ -518,16 +518,49 @@ namespace MobileUIR5
             CloudShadows cs = FindObjectOfType<CloudShadows>();
             Check("r1241 shadows cloud component world anchored", cs != null && cs.LayerCount >= 2 && cs.IsWorldAnchored, cs != null ? "layers=" + cs.LayerCount + " world=" + cs.IsWorldAnchored : "null");
             if (cs == null) yield break;
+            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            ER3Engine e = r3 != null ? r3.engine : null;
+            if (r3 != null && e != null)
+            {
+                e.funds = 9999; e.stock = 100; r3.SyncHud();
+                roadRects.Clear();
+                BuildingData roadData = r3.DataFor("road", false);
+                int rx = -1, ry = -1;
+                for (int y = 44; y <= 68 && rx < 0; y++)
+                    for (int x = 20; x <= 42; x++)
+                    {
+                        if (roadData == null || x + roadData.width > e.w || y + roadData.height > e.h) continue;
+                        if (!F9RectTouchesPlaza(x, y, roadData.width, roadData.height)) continue;
+                        if (!r3.CanPlaceBuilding(roadData, x, y)) continue;
+                        rx = x; ry = y; break;
+                    }
+                if (rx >= 0) TrySpawn("road", rx, ry);
+                e.EnsureComputed();
+                ExtendRoads(3);
+                e.EnsureComputed();
+                int hutUid = BPlaceAdj(r3, e, BAccessibleRoads(e), "harbor_hut", true);
+                int treeUid = BPlaceAdj(r3, e, BAccessibleRoads(e), "r58_tree_round_2x2", true);
+                if (treeUid < 0) treeUid = BPlaceAdj(r3, e, BAccessibleRoads(e), "big_tree", true);
+                r3.SyncAllVisuals();
+                e.EnsureComputed();
+                yield return WaitReal(0.4f);
+                yield return WaitFrames(2);
+                BuildingInstance hi = hutUid > 0 ? r3.InstanceForUid(hutUid) : null;
+                if (hi != null)
+                {
+                    Vector2 camNow = ui.CameraCtrl.ExternalPosition;
+                    ui.CameraCtrl.ExternalPanByWorld(new Vector3(hi.transform.position.x + 0.4f - camNow.x, hi.transform.position.y + 0.35f - camNow.y, 0f));
+                    yield return WaitFrames(3);
+                }
+                Debug.Log("[R1241Shadows] placed road=" + rx + "," + ry + " hut=" + hutUid + " tree=" + treeUid + " hi=" + (hi != null));
+            }
             int inv = 0;
             var invC = CultureInfo.InvariantCulture;
             var rows = new List<string> { "case,cam_x,cam_y,ortho,layer,world_x,world_y,world_w,world_h,scr_layer_x,scr_layer_y,scr_land_x,scr_land_y,off_x,off_y" };
             GameManager gm = GameManager.Instance;
-            EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
-            ER3Engine e = r3 != null ? r3.engine : null;
             Vector3 landWorld = new Vector3(2.92f, 0.69f, 0f);
             if (e != null && e.fountain != null && r3.InstanceForUid(e.fountain.uid) != null)
                 landWorld = r3.InstanceForUid(e.fountain.uid).transform.position;
-            double et0 = e != null ? e.t : 0;
             for (int i = 0; i < cs.LayerCount; i++)
             {
                 Vector3 wp = cs.LayerWorldPos(i); Vector2 off = cs.LayerOffset(i); Vector3 ws = cs.LayerWorldSize(i);
@@ -583,6 +616,9 @@ namespace MobileUIR5
             yield return WaitFrames(2);
 
             // cloud motion independent of camera speed and sim pause
+            if (R5TimeControl.Scale != 0f) yield return R123SetSpeed(0);
+            yield return WaitFrames(3);
+            double et0 = e != null ? e.t : 0;
             Vector2 oA = cs.LayerOffset(0); float rtA = Time.unscaledTime;
             yield return WaitReal(1.4f);
             Vector2 oB = cs.LayerOffset(0); float rtB = Time.unscaledTime;

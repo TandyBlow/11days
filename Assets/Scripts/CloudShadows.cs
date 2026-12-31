@@ -46,12 +46,14 @@ public class CloudShadows : MonoBehaviour
         if (islandGo != null) island = islandGo.GetComponent<SpriteRenderer>();
         Bounds b = island != null ? island.bounds : new Bounds(new Vector3(2.9f, 0.7f, 0f), new Vector3(28f, 24f, 0f));
         Vector3 center = new Vector3(b.center.x, b.center.y, 0f);
-        Vector3 size = new Vector3(b.size.x * 1.25f, b.size.y * 1.25f, 1f);
+        // 覆盖全部可玩陆地，避免图层边缘在镜头内露出直边；纹理密度与云速随尺寸同比放大
+        const float Grow = 6f;
+        Vector3 size = new Vector3(b.size.x * 1.25f * Grow, b.size.y * 1.25f * Grow, 1f);
 
         Sprite quad = MakeQuadSprite();
         int layerId = island != null ? island.sortingLayerID : 0;
-        AddLayer(quad, shader, layerId, center, size, new Color(0.10f, 0.16f, 0.14f, 0.085f), new Vector2(1.35f, 1.35f), new Vector2(0.0022f, 0.0011f));
-        AddLayer(quad, shader, layerId, center, size, new Color(0.12f, 0.18f, 0.17f, 0.055f), new Vector2(2.1f, 2.1f), new Vector2(-0.0013f, 0.0007f));
+        AddLayer(quad, shader, layerId, center, size, new Color(0.10f, 0.16f, 0.14f, 0.085f), new Vector2(1.35f * Grow, 1.35f * Grow), new Vector2(0.0022f, 0.0011f));
+        AddLayer(quad, shader, layerId, center, size, new Color(0.12f, 0.18f, 0.17f, 0.055f), new Vector2(2.1f * Grow, 2.1f * Grow), new Vector2(-0.0013f, 0.0007f));
     }
 
     private void AddLayer(Sprite quad, Shader shader, int layerId, Vector3 center, Vector3 size, Color tint, Vector2 tiling, Vector2 speed)
