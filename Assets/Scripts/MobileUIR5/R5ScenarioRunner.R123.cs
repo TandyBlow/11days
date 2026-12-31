@@ -724,10 +724,11 @@ namespace MobileUIR5
                     if (ui.dropLayer != null && ui.dropLayer.VisibleDropCount > 0)
                     {
                         RectTransform vr = ui.dropLayer.VisRoot(0);
-                        if (vr != null)
+                        Vector2 vc;
+                        if (vr != null && ui.RectCenterSafe(vr, out vc))
                         {
                             r123TutUiActions++;
-                            ClickSafe("tut-drop", ui.SafeToScreen(vr.anchoredPosition));
+                            ClickSafe("tut-drop", vc);
                         }
                     }
                     else if (ui.dropLayer != null && ui.dropLayer.ChipVisible)
