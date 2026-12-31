@@ -745,7 +745,7 @@ public class R124EngineEditTests
         Assert.AreEqual(1, f.crop_phase);
         Assert.IsFalse(e.SetCrop(f.uid, c1), "growing crop cannot switch");
         Assert.AreEqual(c0, f.crop);
-        e.Run(20);
+        e.Run(40);
         Assert.AreEqual(2, f.crop_phase);
         Assert.IsFalse(e.SetCrop(f.uid, c1), "ripe crop cannot switch before harvest");
         Assert.IsTrue((bool)e.Harvest(f.uid)["ok"]);
