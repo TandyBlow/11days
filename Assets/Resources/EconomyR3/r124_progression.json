@@ -1,0 +1,448 @@
+{
+  "schema": "r124-town-progression-1",
+  "version": "R12.4",
+  "note": "数值为可调整试验初值；解锁按等级+任务，day 字段仅用于旧档兼容授权。",
+  "levels": [
+    0,
+    10,
+    25,
+    45,
+    70,
+    100
+  ],
+  "xp": {
+    "build_complete": 5,
+    "farm_harvest": 5
+  },
+  "quests": [
+    {
+      "id": "settle",
+      "name": "安家",
+      "desc": "完成一栋通路住宅",
+      "reward": "Lv1 额外住宅款式",
+      "need": {
+        "connected_residences": 1
+      }
+    },
+    {
+      "id": "reclaim",
+      "name": "开垦",
+      "desc": "收获一批作物",
+      "reward": "Lv2 新农田或生产设施",
+      "need": {
+        "harvests": 1
+      }
+    },
+    {
+      "id": "open_shop",
+      "name": "开张",
+      "desc": "首家商店售罄并领款",
+      "reward": "Lv2 新商铺与首批装饰",
+      "need": {
+        "shop_batches": 1
+      }
+    },
+    {
+      "id": "neighbors",
+      "name": "街坊",
+      "desc": "两栋通路住宅且累计两次收租",
+      "reward": "Lv3 公共设施及中档住宅",
+      "need": {
+        "connected_residences": 2,
+        "rent_collects": 2
+      }
+    },
+    {
+      "id": "market",
+      "name": "集市",
+      "desc": "累计完成两批售罄领款和三次收获",
+      "reward": "Lv4 中档商铺与生产设施",
+      "need": {
+        "shop_batches": 2,
+        "harvests": 3
+      }
+    },
+    {
+      "id": "prosperity",
+      "name": "繁荣",
+      "desc": "累计收租四次、完成三批售罄领款",
+      "reward": "Lv5–6 其余常规建筑分组",
+      "need": {
+        "rent_collects": 4,
+        "shop_batches": 3
+      }
+    }
+  ],
+  "unlocks": {
+    "harbor_hut": {
+      "level": 1,
+      "quests": []
+    },
+    "garden_cabin": {
+      "level": 1,
+      "quests": [
+        "settle"
+      ]
+    },
+    "stone_house": {
+      "level": 3,
+      "quests": [
+        "neighbors"
+      ]
+    },
+    "stilt_house": {
+      "level": 3,
+      "quests": [
+        "neighbors"
+      ]
+    },
+    "courtyard_house": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "row_house": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "villa": {
+      "level": 6,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "apartment": {
+      "level": 6,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "stall": {
+      "level": 1,
+      "quests": []
+    },
+    "bakery": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "grocery": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "fish_shop": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "flower_shop": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "cafe": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "pottery_shop": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "coastal_restaurant": {
+      "level": 6,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "farm": {
+      "level": 1,
+      "quests": []
+    },
+    "orchard": {
+      "level": 2,
+      "quests": [
+        "reclaim"
+      ]
+    },
+    "fishery": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "ranch": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "well": {
+      "level": 3,
+      "quests": [
+        "neighbors"
+      ]
+    },
+    "clinic": {
+      "level": 3,
+      "quests": [
+        "neighbors"
+      ]
+    },
+    "market": {
+      "level": 3,
+      "quests": [
+        "neighbors"
+      ]
+    },
+    "clock_tower": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "lookout": {
+      "level": 6,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "big_tree": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "flowerbed": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "bench": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "lamp": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "heart_of_sea": {
+      "level": 6,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "road": {
+      "level": 1,
+      "quests": []
+    },
+    "r61_rose_arch": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_wisteria_trellis": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_hydrangea_bush": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_sunflower_bed": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_lavender_field": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_pot_plants": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_fence_white": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_lemon_pot": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_red_mailbox": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_wood_signpost": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_notice_board": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_drinking_fountain": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_bike_rack": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_street_lamp": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_news_kiosk": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_stone_wall": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_cafe_table": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_clothesline": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_picnic_mat": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_wooden_swing": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_kids_slide": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_seesaw": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_outdoor_easel": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_garden_rocker": {
+      "level": 2,
+      "quests": [
+        "open_shop"
+      ]
+    },
+    "r61_octagon_gazebo": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "r61_waterlily_pond": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "r61_stone_well": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_angel_statue": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "r61_sundial": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    },
+    "r61_windmill": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_birdbath": {
+      "level": 4,
+      "quests": [
+        "market"
+      ]
+    },
+    "r61_koi_pool": {
+      "level": 5,
+      "quests": [
+        "prosperity"
+      ]
+    }
+  }
+}
