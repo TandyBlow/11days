@@ -100,7 +100,29 @@ namespace EconomyR3
             snap["warnings"] = WarningsObjects();
             snap["unlocked"] = UnlockedIds(e);
             snap["tick"] = e.t;
+            snap["xp"] = Math.Round(e.xp, 4);
+            snap["level"] = e.Level;
+            snap["max_level"] = e.MaxLevel;
+            snap["xp_level_start"] = e.XpForLevel(e.Level);
+            snap["xp_level_next"] = e.Level < e.MaxLevel ? e.XpForLevel(e.Level + 1) : e.XpForLevel(e.Level);
+            snap["pending_drops"] = e.PendingDropCount;
+            snap["pending_funds"] = Math.Round(e.PendingAmount("funds"), 4);
+            snap["pending_goods"] = Math.Round(e.PendingAmount("goods"), 4);
+            snap["pending_xp"] = Math.Round(e.PendingAmount("xp"), 4);
+            snap["progression_version"] = e.progression_version;
             return snap;
+        }
+
+        public static List<Dictionary<string, object>> ProgressionSummary()
+        {
+            var e = Engine;
+            return e != null ? e.ProgressionSummary() : new List<Dictionary<string, object>>();
+        }
+
+        public static string RequirementText(string bid)
+        {
+            var e = Engine;
+            return e != null ? e.RequirementText(bid) : "";
         }
 
         static double DsNum(Dictionary<string, object> ds, string k)
@@ -141,13 +163,18 @@ namespace EconomyR3
             if (d.gift) return;
             bool unlocked = e.Unlocked(d.id);
             double? trueCost = e.TrueAllowed(d.id) ? e.UnitCost(d.id, true) : null;
+            string lockReason = unlocked ? null : (e.Prog != null ? e.LockReason(d) : LockReason(d, e.ng));
+            var req = e.Prog != null ? e.Prog.UnlockFor(d.id) : null;
             l.Add(new Dictionary<string, object>
             {
                 ["id"] = d.id, ["name"] = d.name, ["cat"] = d.cat, ["w"] = d.w, ["h"] = d.h,
                 ["cost"] = d.cost, ["cost_true"] = trueCost,
                 ["unlock_day"] = d.day, ["ng_only"] = d.ng_only,
+                ["unlock_level"] = req != null ? req.level : (e.Prog != null ? 1 : 0),
+                ["unlock_quests"] = req != null ? new List<string>(req.quests) : new List<string>(),
+                ["unlock_rule"] = e.Prog != null ? e.RequirementText(d.id) : ("第 " + d.day + " 日解锁"),
                 ["unlocked"] = unlocked,
-                ["lock_reason"] = unlocked ? null : LockReason(d, e.ng),
+                ["lock_reason"] = lockReason,
                 ["affordable"] = unlocked && e.funds + ER3Engine.EPS >= d.cost,
                 ["true_affordable"] = trueCost.HasValue && e.funds + ER3Engine.EPS >= trueCost.Value,
                 ["true_eligible"] = d.true_eligible,

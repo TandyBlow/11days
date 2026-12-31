@@ -10,6 +10,46 @@ namespace EconomyR3
             b.sources.Add(new ER3EffectSource(key, src.uid, src.bid, value));
         }
 
+        // 建筑占地格间曼哈顿距离（相邻为 1）
+        public static int FootprintManhattan(ER3Building a, ER3Building b)
+        {
+            int dx = Math.Max(0, Math.Max(a.x - (b.x + b.w - 1), b.x - (a.x + a.w - 1)));
+            int dy = Math.Max(0, Math.Max(a.y - (b.y + b.h - 1), b.y - (a.y + a.h - 1)));
+            return dx + dy;
+        }
+
+        public double DecorBonusFor(ER3Building b, List<ER3Building> srcs = null)
+        {
+            if (b == null) return 0.0;
+            var list = new List<ER3Building>();
+            foreach (var s in buildings)
+                if (s.state == 1 && s.uid != b.uid && s.bid != null && s.bid.StartsWith("r61_", StringComparison.Ordinal)) list.Add(s);
+            list.Sort((x, y) => x.uid.CompareTo(y.uid));
+            return DecorPctFrom(b, list, srcs);
+        }
+
+        double DecorPctFrom(ER3Building b, List<ER3Building> decor, List<ER3Building> srcs)
+        {
+            var p = Prog;
+            double per = p != null ? p.decor_per : 0.01;
+            double cap = p != null ? p.decor_cap : 0.03;
+            int dmin = p != null ? p.decor_dist_min : 1;
+            int dmax = p != null ? p.decor_dist_max : 2;
+            int maxN = per > 0 ? (int)Math.Round(cap / per) : 0;
+            int n = 0;
+            foreach (var s in decor)
+            {
+                if (s.uid == b.uid) continue;
+                int dist = FootprintManhattan(b, s);
+                if (dist < dmin || dist > dmax) continue;
+                if (srcs != null) srcs.Add(s);
+                n++;
+                if (n >= maxN) break;
+            }
+            double pct = n * per;
+            return pct > cap ? cap : pct;
+        }
+
         // Returns scenery points and (optionally) contributing sources.
         double SceneryPoints(ER3Building b, List<(ER3Building s, double val, double rad)> sources, double[] curve, List<ER3EffectSource> contrib = null, string key = null)
         {
@@ -129,6 +169,10 @@ namespace EconomyR3
             var benches = active.FindAll(x => x.bid == "bench");
             var lamps = active.FindAll(x => x.bid == "lamp");
             var row_houses = res.FindAll(x => x.bid == "row_house" && x.accessible);
+            var decor_r61 = new List<ER3Building>();
+            foreach (var b in active)
+                if (b.bid != null && b.bid.StartsWith("r61_", StringComparison.Ordinal)) decor_r61.Add(b);
+            decor_r61.Sort((x, y) => x.uid.CompareTo(y.uid));
 
             foreach (var b in buildings)
             {
@@ -298,6 +342,15 @@ namespace EconomyR3
                         break;
                     }
                 }
+                var decorSrcs = new List<ER3Building>();
+                double decor_pct = DecorPctFrom(b, decor_r61, decorSrcs);
+                if (decor_pct > 0)
+                {
+                    mult += decor_pct;
+                    bd["decor_pct"] = decor_pct;
+                    eff.Add("decor_bonus");
+                    foreach (var ds in decorSrcs) AddSrc(b, "decor_bonus", ds, decor_pct);
+                }
                 double income_ps = d.income / 60.0 * mult;
                 double life_ps;
                 if (d.no_life)
@@ -456,6 +509,15 @@ namespace EconomyR3
                         eff.Add("scenery_diversity");
                         foreach (var kv in types) AddSrc(b, "scenery_diversity", kv.Value);
                     }
+                }
+                var decorSrcs = new List<ER3Building>();
+                double decor_pct = DecorPctFrom(b, decor_r61, decorSrcs);
+                if (decor_pct > 0)
+                {
+                    pm += decor_pct;
+                    bd["decor_pct"] = decor_pct;
+                    eff.Add("decor_bonus");
+                    foreach (var ds in decorSrcs) AddSrc(b, "decor_bonus", ds, decor_pct);
                 }
                 double price = d.price * pm;
                 double sales_mult = 1.0;
@@ -948,10 +1010,11 @@ namespace EconomyR3
                 res["base_income_per_min"] = d.income;
                 res["mult"] = Math.Round(bb.mult, 6);
                 res["breakdown"] = bd;
-                string[] keys = { "base", "coast", "villa_scenery", "courtyard", "diversity", "flower", "tree", "heart", "clock" };
-                string[] labels = { "基础收入", "靠海加成", "景观加成（别墅）", "庭院景观种类加成", "景观多样性奖励", "花店加成", "相邻大树加成", "海洋之心加成", "钟楼加成" };
-                string[] pcts = { "", "coast_pct", "villa_scenery_pct", "courtyard_pct", "diversity_pct", "flower_pct", "tree_pct", "heart_pct", "clock_pct" };
-                string[] srcKeys = { "", "coast_income", "villa_scenery", "courtyard_types", "scenery_diversity", "flower_shop_bonus", "tree_adj", "heart_income", "clock_tower_res" };
+                string[] keys = { "base", "coast", "villa_scenery", "courtyard", "diversity", "flower", "tree", "heart", "clock", "decor" };
+                string[] labels = { "基础收入", "靠海加成", "景观加成（别墅）", "庭院景观种类加成", "景观多样性奖励", "花店加成", "相邻大树加成", "海洋之心加成", "钟楼加成", "邻近装饰加成" };
+                string[] pcts = { "", "coast_pct", "villa_scenery_pct", "courtyard_pct", "diversity_pct", "flower_pct", "tree_pct", "heart_pct", "clock_pct", "decor_pct" };
+                string[] srcKeys = { "", "coast_income", "villa_scenery", "courtyard_types", "scenery_diversity", "flower_shop_bonus", "tree_adj", "heart_income", "clock_tower_res", "decor_bonus" };
+                res["decor_note"] = "邻近装饰（1–2 格）每件 +1%，最多 +3%";
                 var terms = new List<object>();
                 for (int i = 0; i < keys.Length; i++)
                 {
@@ -988,10 +1051,11 @@ namespace EconomyR3
                 res["accessible"] = bb.accessible;
                 res["refund"] = bb.refund;
                 res["breakdown"] = bd;
-                string[] keys = { "base_price", "fish", "cafe_scenery", "pottery", "flowerbed", "restaurant_coast", "heart", "diversity" };
-                string[] labels = { "基础售价", "渔场加成", "景观加成（咖啡）", "邻近商铺加成", "相邻花坛加成", "靠海加价", "海洋之心加成", "景观多样性奖励" };
-                string[] pcts = { "", "fish_pct", "cafe_scenery_pct", "pottery_pct", "flowerbed_pct", "restaurant_coast_pct", "heart_pct", "diversity_pct" };
-                string[] srcKeys = { "", "fish_shop_bonus", "cafe_scenery", "pottery_bonus", "flowerbed_shop_bonus", "restaurant_coast_bonus", "heart_income", "scenery_diversity" };
+                string[] keys = { "base_price", "fish", "cafe_scenery", "pottery", "flowerbed", "restaurant_coast", "heart", "diversity", "decor" };
+                string[] labels = { "基础售价", "渔场加成", "景观加成（咖啡）", "邻近商铺加成", "相邻花坛加成", "靠海加价", "海洋之心加成", "景观多样性奖励", "邻近装饰加成" };
+                string[] pcts = { "", "fish_pct", "cafe_scenery_pct", "pottery_pct", "flowerbed_pct", "restaurant_coast_pct", "heart_pct", "diversity_pct", "decor_pct" };
+                string[] srcKeys = { "", "fish_shop_bonus", "cafe_scenery", "pottery_bonus", "flowerbed_shop_bonus", "restaurant_coast_bonus", "heart_income", "scenery_diversity", "decor_bonus" };
+                res["decor_note"] = "邻近装饰（1–2 格）每件 +1%，最多 +3%";
                 var terms = new List<object>();
                 for (int i = 0; i < keys.Length; i++)
                 {

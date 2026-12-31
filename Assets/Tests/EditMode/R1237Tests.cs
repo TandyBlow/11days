@@ -105,6 +105,14 @@ public class R1237Tests
         double fundsBefore = e.funds;
         var res = e.Collect(hut.uid);
         Assert.IsTrue((bool)res["ok"]);
+        Assert.AreEqual(fundsBefore, e.funds, 1e-6, "R12.4: collect creates a pending drop, not instant cash");
+        var drop = e.pending_drops.Find(x => x.res == "funds");
+        Assert.IsNotNull(drop);
+        Assert.AreEqual(one, drop.amount, 1e-6);
+        Assert.IsNotNull(e.ClaimDrop(drop.id));
+        Assert.IsNull(e.ClaimDrop(drop.id), "double click ignored");
+        Assert.AreEqual(fundsBefore, e.funds, 1e-6, "flying drop not credited yet");
+        Assert.IsNotNull(e.CreditDrop(drop.id));
         Assert.AreEqual(fundsBefore + one, e.funds, 1e-6);
         Assert.IsFalse(hut.income_ready);
         Assert.AreEqual(0, hut.pending_cycles);
@@ -115,6 +123,8 @@ public class R1237Tests
         Assert.AreEqual(1, hut.pending_cycles);
         Assert.IsTrue((bool)e.Collect(hut.uid)["ok"]);
         Assert.IsFalse(hut.income_ready);
+        var d2 = e.pending_drops.Find(x => x.res == "funds");
+        e.ClaimDrop(d2.id); e.CreditDrop(d2.id);
         double afterCollect = e.funds;
 
         e.Run(84);
@@ -124,6 +134,10 @@ public class R1237Tests
         Assert.AreEqual(3, hut.pending_cycles);
         Assert.AreEqual(capPending, hut.pending_income, 1e-9, "no income past capacity");
         Assert.IsTrue((bool)e.Collect(hut.uid)["ok"]);
+        var d3 = e.pending_drops.Find(x => x.res == "funds");
+        Assert.AreEqual(capPending, d3.amount, 1e-6);
+        Assert.IsNull(e.CreditDrop(d3.id), "credit requires claim");
+        e.ClaimDrop(d3.id); e.CreditDrop(d3.id);
         Assert.AreEqual(afterCollect + capPending, e.funds, 1e-6, "collect pays all pending units once");
         Assert.IsFalse((bool)e.Collect(hut.uid)["ok"], "repeated click pays nothing");
         Assert.AreEqual(afterCollect + capPending, e.funds, 1e-6);

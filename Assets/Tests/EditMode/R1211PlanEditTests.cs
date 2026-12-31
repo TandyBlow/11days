@@ -18,6 +18,7 @@ public class R1211PlanEditTests
         e.day = day;
         e.funds = 500000;
         e.day_stats["start_funds"] = e.funds;
+        R124TestSupport.UnlockAll(e);
         e.EnsureComputed();
         return e;
     }

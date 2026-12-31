@@ -118,6 +118,16 @@ public class EconomyR3EditTests
 
     static void AssertFixtureParity(string file)
     {
+        // Python 参考局只覆盖旧按天解锁与自动经营，关闭 R12.4 成长规则做纯经营对账
+        var cfg = EconomyR3Mode.Config;
+        var oldProg = cfg.prog;
+        cfg.prog = null;
+        try { AssertFixtureParityInner(file); }
+        finally { cfg.prog = oldProg; }
+    }
+
+    static void AssertFixtureParityInner(string file)
+    {
         var e = ReplayFixture(file, out var fx);
         var exp = J.Obj(fx, "expected");
         var expTicks = J.Arr(exp, "ticks");
@@ -220,6 +230,7 @@ public class EconomyR3EditTests
         var e = new ER3Engine(map, cfg, playthrough: 1, init_fountain: true);
         e.day = 6;
         e.funds = 100000;
+        R124TestSupport.UnlockAll(e);
         int fx = -1, fy = -1;
         for (int y = 0; y < map.h && fx < 0; y++)
             for (int x = 0; x < map.w; x++)
@@ -385,7 +396,7 @@ public class EconomyR3EditTests
         Assert.IsNotNull(exHarbor);
         Assert.AreEqual("residence", J.Str(exHarbor, "cat"));
         var terms = J.Arr(exHarbor, "terms");
-        Assert.AreEqual(9, terms.Count, "residence explain terms");
+        Assert.AreEqual(10, terms.Count, "residence explain terms");
         var baseTerm = J.Obj(terms[0]);
         Assert.AreEqual("base", J.Str(baseTerm, "key"));
         Assert.AreEqual(24.0, J.Num(baseTerm, "per_min"), 1e-9);
@@ -403,7 +414,7 @@ public class EconomyR3EditTests
         Assert.IsNotNull(exStall);
         Assert.AreEqual("commerce", J.Str(exStall, "cat"));
         Assert.IsTrue(J.Bool(exStall, "accessible"));
-        Assert.AreEqual(8, J.Arr(exStall, "terms").Count, "commerce explain terms");
+        Assert.AreEqual(9, J.Arr(exStall, "terms").Count, "commerce explain terms");
         Assert.Greater(J.Num(exStall, "price"), 10.0 - 1e-9);
         Assert.Greater(J.Num(exStall, "sales_per_min"), 0.0);
 
@@ -448,9 +459,11 @@ public class EconomyR3EditTests
         Assert.IsFalse(p1.TrueAllowed("harbor_hut"));
         Assert.IsNull(p1.UnitCost("harbor_hut", true));
         Assert.AreEqual(83.0, p1.UnitCost("harbor_hut", false).Value, 1e-9);
-        p1.day = 7;
+        Assert.IsFalse(p1.Unlocked("well"), "R12.4: well needs Lv3 + quest 街坊");
+        p1.xp = 25; p1.quests_done.Add("neighbors"); p1.UpdateProgression();
+        Assert.IsTrue(p1.Unlocked("well"), "well opens once level and quest are met");
+        p1.xp = 100; p1.quests_done.Add("prosperity");
         Assert.IsFalse(p1.Unlocked("heart_of_sea"), "heart must stay locked in playthrough 1");
-        Assert.IsTrue(p1.Unlocked("well"));
 
         var p2 = new ER3Engine(EconomyR3Mode.RealMap, cfg, playthrough: 2, init_fountain: true);
         Assert.IsTrue(p2.ng);
@@ -471,8 +484,10 @@ public class EconomyR3EditTests
         }
         Assert.AreEqual(95.0, p2.UnitCost("harbor_hut", true).Value, 1e-9);
         Assert.AreEqual(83.0, p2.UnitCost("harbor_hut", false).Value, 1e-9);
-        Assert.IsFalse(p2.Unlocked("heart_of_sea"), "heart locked before day 7");
-        p2.day = 7;
+        Assert.IsFalse(p2.Unlocked("heart_of_sea"), "heart locked before progress");
+        p2.xp = 99; p2.quests_done.Add("prosperity");
+        Assert.IsFalse(p2.Unlocked("heart_of_sea"), "needs Lv6 (100 xp)");
+        p2.xp = 100;
         Assert.IsTrue(p2.Unlocked("heart_of_sea"));
     }
 

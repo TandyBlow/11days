@@ -99,6 +99,9 @@ namespace EconomyR3
                 },
                 ["events"] = CloneObj(events),
                 ["r12"] = ExportR12State(),
+                ["progression"] = ExportProgressionState(),
+                ["drops"] = ExportDrops(),
+                ["next_drop_id"] = next_drop_id,
                 ["stats_actions"] = new Dictionary<string, int>(stats_actions),
             };
         }
@@ -345,6 +348,15 @@ namespace EconomyR3
             sim.dirty_routes = true;
             sim.min_entry = sim.CalcMinEntry();
             if (state.ContainsKey("r12")) sim.RestoreR12State(state["r12"]);
+            if (state.ContainsKey("progression"))
+            {
+                sim.RestoreProgressionState(J.Obj(state, "progression"));
+                sim.RestoreDrops(state.ContainsKey("drops") ? state["drops"] : null, J.Int(state, "next_drop_id", 1));
+            }
+            else if (sim.Prog != null)
+            {
+                sim.MigrateLegacyProgression();
+            }
             sim.stats_actions = ToIntMap(state.ContainsKey("stats_actions") ? state["stats_actions"] : null);
             sim.Recompute();
             if (sim.comboDiscoveredMissing)

@@ -182,7 +182,7 @@ namespace EconomyR3
         }
 
         // ---------- stats helpers ----------
-        public Dictionary<string, object> NewDayStats(double startStockExtra = 0.0)
+        public Dictionary<string, object> NewDayStats(double startStockExtra = 0.0, double startFundsExtra = 0.0)
         {
             var ds = new Dictionary<string, object>
             {
@@ -193,7 +193,7 @@ namespace EconomyR3
                 ["actions"] = 0, ["failed_actions"] = 0,
                 ["wait_can_buy"] = 0.0, ["wait_broke"] = 0.0,
                 ["saving_ticks"] = 0, ["idle_ticks"] = 0, ["cooldown_ticks"] = 0, ["observing_ticks"] = 0,
-                ["start_funds"] = funds, ["start_stock"] = stock + startStockExtra,
+                ["start_funds"] = funds + startFundsExtra, ["start_stock"] = stock + startStockExtra,
                 ["start_pop"] = TotalPop(), ["start_buildings"] = buildings.Count,
                 ["start_area"] = TotalArea(),
                 ["wait_ticks"] = 0, ["active_ticks"] = 0,
@@ -276,7 +276,8 @@ namespace EconomyR3
             if (free_mode) return true;
             var d = config.byId[bid];
             if (d.ng_only && !ng) return false;
-            return d.day <= day;
+            if (Prog == null) return d.day <= day;
+            return ProgressionUnlocked(bid);
         }
 
         public List<string> UnlockedTypes()
@@ -506,9 +507,11 @@ namespace EconomyR3
                 }
             }
             if (state == 0 && !is_road && !manualStaged) PushPending(finish, uid);
+            if (state == 1 && !is_road) OnBuildingCompleted(b);
             if (is_road || bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (is_road || d.cat == "residence" || d.cat == "commerce" || bid == "lookout") dirty_routes = true;
+            if (!quiet) UpdateProgression();
             return b;
         }
 
@@ -620,6 +623,20 @@ namespace EconomyR3
                 UnregisterRoad(b);
             }
             else refund = b.paid * rules.refund;
+            if (manual && b.state == 1 && (b.d.cat == "commerce" || b.d.cat == "residence"))
+            {
+                if (b.d.cat == "commerce" && b.shop_phase == 1 && b.lot_goods > EPS)
+                {
+                    stock += b.lot_goods;
+                    b.lot_goods = 0.0;
+                }
+                if (b.pending_income > EPS)
+                {
+                    double pi = b.pending_income;
+                    b.pending_income = 0.0;
+                    CreateIncomeDrop(b, pi);
+                }
+            }
             ClearCells(b);
             buildings.Remove(b);
             by_uid.Remove(uid);
@@ -633,6 +650,7 @@ namespace EconomyR3
             if (b.is_road || b.bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (b.is_road || b == fountain || b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
+            UpdateProgression();
             return refund;
         }
 
@@ -676,6 +694,7 @@ namespace EconomyR3
             if (b.is_road || b.bid == "fountain") BumpRoadVersion();
             dirty = true;
             if (b.is_road || b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
+            UpdateProgression();
             return true;
         }
 
@@ -1002,6 +1021,7 @@ namespace EconomyR3
                 pending.RemoveAt(0);
                 b.state = 1;
                 if (b.d.cat == "production") b.next_yield = null;
+                OnBuildingCompleted(b);
                 dirty = true;
                 if (b.d.cat == "residence" || b.d.cat == "commerce" || b.bid == "lookout") dirty_routes = true;
                 LogEvent("built", new Dictionary<string, object> { ["bid"] = b.bid, ["uid"] = e.Value });
@@ -1027,6 +1047,12 @@ namespace EconomyR3
                 int guard = 0;
                 while (ny <= t0 + dt - 1e-9 && guard < 4)
                 {
+                    if (manual)
+                    {
+                        // 预留待领货物容量，超额留源头
+                        double room = f_cap - PendingAmount("goods") - f_stock;
+                        if (yld > room + EPS) break;
+                    }
                     f_stock += yld;
                     fl["goods_in"] += yld;
                     DsAdd("prod", yld);
@@ -1041,6 +1067,11 @@ namespace EconomyR3
             {
                 double g = b.b.goods_ps;
                 if (g > 0.0) harbor += g * dt;
+            }
+            if (manual && harbor > 0.0)
+            {
+                double room = f_cap - PendingAmount("goods") - f_stock;
+                harbor = room > EPS ? Math.Min(harbor, room) : 0.0;
             }
             if (harbor > 0.0)
             {
@@ -1215,22 +1246,10 @@ namespace EconomyR3
             }
             if (manual)
             {
-                double maxOpen = ManualRules.shop_open_max_sec;
+                // 售罄再收款：余货不随旧营业窗口报废
                 foreach (var b in shops)
                 {
-                    if (b.shop_phase != 1) continue;
-                    bool empty = b.lot_goods <= EPS;
-                    if (!empty && !(maxOpen > 0 && t0 + EPS >= b.open_at + maxOpen)) continue;
-                    if (!empty)
-                    {
-                        fl["goods_waste"] += b.lot_goods;
-                        DsAdd("waste", b.lot_goods);
-                        waste_events++;
-                        last_waste_t = t0;
-                        EventCount("waste_tick");
-                        b.lot_goods = 0.0;
-                    }
-                    b.shop_phase = 2;
+                    if (b.shop_phase == 1 && b.lot_goods <= EPS) b.shop_phase = 2;
                 }
             }
             if (sold_tick > 0.0 && ledger != null) LedgerAdd("sales", 0.0, -sold_tick, "tick");
@@ -1294,6 +1313,7 @@ namespace EconomyR3
                     buildings.Count,
                 });
             }
+            UpdateProgression();
             t++;
             if (local == day_sec - 1) FinalizeDay();
         }
@@ -1308,12 +1328,14 @@ namespace EconomyR3
             int area = TotalArea();
             var available_types = UnlockedTypes();
             if (ledger != null) LedgerAdd("day_close", 0, 0, "day" + day);
-            bool cash_ok = Math.Abs((Ds("start_funds") + Ds("gross_res") + Ds("gross_shop") + Ds("refund") - Ds("spend")) - funds) < 1e-5;
+            double pendingFunds = PendingAmount("funds");
+            double pendingGoods = PendingAmount("goods");
+            bool cash_ok = Math.Abs((Ds("start_funds") + Ds("gross_res") + Ds("gross_shop") + Ds("refund") - Ds("spend")) - (funds + pendingFunds)) < 1e-5;
             double shopLots = 0.0;
             if (manual)
                 foreach (var b in buildings)
                     if (b.d.cat == "commerce" && b.shop_phase == 1) shopLots += b.lot_goods;
-            bool goods_ok = Math.Abs((Ds("start_stock") + Ds("prod") + Ds("harbor_goods") + Ds("bakery_refund") - Ds("life") - Ds("sold") - Ds("waste")) - (stock + shopLots)) < 1e-5;
+            bool goods_ok = Math.Abs((Ds("start_stock") + Ds("prod") + Ds("harbor_goods") + Ds("bakery_refund") - Ds("life") - Ds("sold") - Ds("waste")) - (stock + shopLots + pendingGoods)) < 1e-5;
             if (!(cash_ok && goods_ok))
                 throw new ER3Exception("conservation fail day " + day + ": cash=" + cash_ok + " goods=" + goods_ok + " funds=" + funds + " stock=" + stock);
             foreach (var b in buildings)
@@ -1383,6 +1405,12 @@ namespace EconomyR3
                 ["softlock"] = DiagnoseSoftlock(),
                 ["income_per_min"] = R((Ds("gross_res") + Ds("gross_shop")) / (rules.day_seconds / 60.0), 3),
             };
+            if (Prog != null || manual)
+            {
+                row["xp"] = xp; row["level"] = Level;
+                row["pending_funds"] = R(pendingFunds, 4); row["pending_goods"] = R(pendingGoods, 4);
+                row["pending_drops"] = pending_drops.Count;
+            }
             if (snapshot_days)
                 row["snapshot"] = new Dictionary<string, object>
                 {
@@ -1402,7 +1430,7 @@ namespace EconomyR3
             day++;
             if (day <= rules.days)
             {
-                NewDayStats(shopLots);
+                NewDayStats(shopLots + pendingGoods, pendingFunds);
                 min_entry = CalcMinEntry();
             }
             if (R12) moves_today = 0;
@@ -1526,7 +1554,7 @@ namespace EconomyR3
             if (b.bid == "farm" && b.state == 1)
             {
                 if (b.crop_phase == 0) return true;
-                if (b.crop_phase == 2) return stock + b.b.yield <= cap + EPS;
+                if (b.crop_phase == 2) return stock + PendingAmount("goods") + b.b.yield <= cap + EPS;
             }
             return false;
         }
@@ -1601,11 +1629,13 @@ namespace EconomyR3
                     b.income_ready = false;
                     b.next_income_at = t + mr.residence_cycle_sec;
                 }
+                OnBuildingCompleted(b);
                 dirty = true;
                 dirty_routes = true;
                 LogEvent("built", new Dictionary<string, object> { ["bid"] = b.bid, ["uid"] = b.uid });
             }
             ManualActionCount(act);
+            UpdateProgression();
             return ManualResult(true, act, "ok", "", "施工 " + b.build_stage + "/" + b.build_stages, 0, 0, finished);
         }
 
@@ -1642,16 +1672,20 @@ namespace EconomyR3
             if (b.state != 1) return ManualResult(false, act, "phase", "还在施工", "还在施工");
             if (b.crop_phase != 2) return ManualResult(false, act, "phase", "作物未成熟", "作物未成熟");
             double yld = b.b.yield;
-            if (stock + yld > cap + EPS)
+            if (stock + PendingAmount("goods") + yld > cap + EPS)
                 return ManualResult(false, act, "cap", "cap", "仓库已满");
-            stock += yld;
             flow["goods_in"] += yld;
             DsAdd("prod", yld);
             DsMapAdd("prod_by_type", b.bid, yld);
+            CreateDrop("goods", yld, b.uid, b.bid, "harvest", "reclaim", b.x, b.y, b.is_true);
+            harvests++;
+            if (Prog != null)
+                CreateDrop("xp", Prog.xp_farm_harvest, b.uid, b.bid, "harvest", "reclaim", b.x, b.y, b.is_true);
             b.crop_phase = 0;
             b.ripe_at = 0.0;
+            UpdateProgression();
             ManualActionCount(act);
-            return ManualResult(true, act, "ok", "", "收获 +" + yld.ToString("0.#") + " 货物", 0, yld);
+            return ManualResult(true, act, "ok", "", "收获 +" + yld.ToString("0.#") + " 货物", 0, 0);
         }
 
         public Dictionary<string, object> Restock(int uid)
@@ -1690,15 +1724,14 @@ namespace EconomyR3
                 b.pending_cycles = 0;
                 b.income_ready = false;
                 // 不清空 next_income_at，保留当前周期进度
-                funds += amt;
-                flow["income_res"] += amt;
-                DsAdd("gross_res", amt);
-                DsMapAdd("income_by_type", b.bid, amt);
-                b.income_total += amt;
-                b.day_income += amt;
-                if (ledger != null) LedgerAdd("collect", amt, 0, b.bid);
+                if (amt > 0)
+                {
+                    rent_collects++;
+                    CreateIncomeDrop(b, amt);
+                }
+                UpdateProgression();
                 ManualActionCount(act);
-                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), amt, 0);
+                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), 0, 0);
             }
             if (b.d.cat == "commerce" && !b.is_road)
             {
@@ -1708,15 +1741,14 @@ namespace EconomyR3
                 b.pending_income = 0.0;
                 b.shop_phase = 0;
                 b.lot_goods = 0.0;
-                funds += amt;
-                flow["income_shop"] += amt;
-                DsAdd("gross_shop", amt);
-                DsMapAdd("income_by_type", b.bid, amt);
-                b.income_total += amt;
-                b.day_income += amt;
-                if (ledger != null) LedgerAdd("collect", amt, 0, b.bid);
+                if (amt > 0)
+                {
+                    shop_batches++;
+                    CreateIncomeDrop(b, amt);
+                }
+                UpdateProgression();
                 ManualActionCount(act);
-                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), amt, 0);
+                return ManualResult(true, act, "ok", "", "收取 +¥" + amt.ToString("0.##"), 0, 0);
             }
             return ManualResult(false, act, "phase", "phase", "没有可收取的收益");
         }
@@ -1785,8 +1817,7 @@ namespace EconomyR3
                 {
                     o["phase"] = 1; o["can_act"] = false; o["action"] = "none";
                     o["label"] = "营业中"; o["reason"] = "营业中";
-                    o["progress"] = mr.shop_open_max_sec > 0
-                        ? Math.Max(0.0, Math.Min(1.0, (t - b.open_at) / mr.shop_open_max_sec)) : 0.0;
+                    o["progress"] = n > 0 ? Math.Max(0.0, Math.Min(1.0, 1.0 - b.lot_goods / n)) : 0.0;
                     o["amount"] = b.pending_income;
                     o["pending_income"] = b.pending_income;
                     o["lot_goods"] = b.lot_goods;
@@ -1831,7 +1862,7 @@ namespace EconomyR3
                 }
                 else if (b.crop_phase == 2)
                 {
-                    bool room = stock + b.b.yield <= cap + EPS;
+                    bool room = stock + PendingAmount("goods") + b.b.yield <= cap + EPS;
                     o["phase"] = 2; o["can_act"] = room; o["action"] = "harvest";
                     o["label"] = "可收获"; o["reason"] = room ? "" : "仓库已满";
                     o["progress"] = 1.0; o["amount"] = b.b.yield;

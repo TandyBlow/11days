@@ -14,6 +14,7 @@ public class R1211PerfCacheEditTests
         e.day = 9;
         e.funds = 1e7;
         e.stock = 1e6;
+        R124TestSupport.UnlockAll(e);
         return e;
     }
 

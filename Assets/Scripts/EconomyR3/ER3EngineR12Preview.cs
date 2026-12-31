@@ -42,7 +42,7 @@ namespace EconomyR3
             Footprint(def, rot, out int bw, out int bh);
             if (x < 0 || y < 0 || x + bw > w || y + bh > h) return "超出地图范围";
             if (bid != "fountain" && FountainZone.HitsPlaza(x, y, bw, bh)) return FountainZone.DenyReason;
-            if (!isTrue && !Unlocked(bid) && !def.gift) return "未解锁";
+            if (!isTrue && !Unlocked(bid) && !def.gift) return LockReason(def) ?? "未解锁";
             if (def.limit > 0)
             {
                 int n = 0;
@@ -120,8 +120,8 @@ namespace EconomyR3
                 {
                     if (!b.accessible) { code = StNoRoad; detail = "周围没有通向喷泉的道路"; }
                     else if (b.shop_phase == 0) { code = StOutOfStock; detail = "需要补货"; }
-                    else if (b.shop_phase == 1) { code = StNormal; detail = "营业中"; }
-                    else { code = StNormal; detail = "可收取收入 ¥" + b.pending_income.ToString("0.##"); }
+                    else if (b.shop_phase == 1) { code = StNormal; detail = "营业中 · 余货 " + b.lot_goods.ToString("0.#"); }
+                    else { code = StNormal; detail = "售罄可收款 ¥" + b.pending_income.ToString("0.##"); }
                 }
                 else if (b.bid == "farm")
                 {
@@ -279,6 +279,8 @@ namespace EconomyR3
                         }
                         else if (b.shop_phase == 2)
                             Add("collect", "可收取", "待收收入 ¥" + b.pending_income.ToString("0.##") + "。", "点击收取。", 96, false);
+                        else if (b.shop_phase == 1 && b.lot_goods > EPS && CustomersOf(b.uid) == 0)
+                            Add("low_visits", "暂时停销", "货还在架上，附近暂时没有顾客来买。", "把住宅接到喷泉路网或把商店挪近，需求恢复后继续销售。", 62, false);
                     }
                     else if (b.state == 1 && b.bid == "farm")
                     {
@@ -397,6 +399,19 @@ namespace EconomyR3
             c.flow = new Dictionary<string, double>(flow);
             c.day_stats = CloneDayStats();
             c.daily = new List<Dictionary<string, object>>(daily);
+            c.xp = xp; c.quests_done = new HashSet<string>(quests_done);
+            c.quest_done_day = new Dictionary<string, int>(quest_done_day);
+            c.rent_collects = rent_collects; c.shop_batches = shop_batches; c.harvests = harvests;
+            c.xp_awarded_uids = new HashSet<int>(xp_awarded_uids);
+            c.completed_plots = new HashSet<string>(completed_plots);
+            c.legacy_unlocked = new HashSet<string>(legacy_unlocked);
+            c.progression_legacy_migrated = progression_legacy_migrated;
+            c.pending_drops = new List<ER3Drop>();
+            foreach (var d in pending_drops) c.pending_drops.Add(d.Clone());
+            c.next_drop_id = next_drop_id;
+            c.progression_version = progression_version;
+            c.last_quest_completed_version = last_quest_completed_version;
+            c.last_quest_completed_id = last_quest_completed_id;
             c.moves_today = moves_today; c.moves_total = moves_total;
             c.combo_rebated_combos = new HashSet<string>(combo_rebated_combos);
             c.combo_discovered = new HashSet<string>(combo_discovered);

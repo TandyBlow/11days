@@ -255,6 +255,7 @@ namespace EconomyR3
         public ER3Rules rules = new ER3Rules();
         public ER3ManualRules manual = new ER3ManualRules();
         public ER3R12Rules r12;
+        public ER3ProgressionConfig prog;
         public List<ER3CropDef> crops = new List<ER3CropDef>();
         public Dictionary<string, ER3CropDef> cropById = new Dictionary<string, ER3CropDef>();
         public List<ER3BuildingDef> buildings = new List<ER3BuildingDef>();
@@ -322,6 +323,7 @@ namespace EconomyR3
                 if (b.true_eligible) errs.Add(b.id + ": decoration true_eligible must be false");
                 if (b.no_tower && b.defense_range != 0) errs.Add(b.id + ": decoration defense_range must be 0");
             }
+            if (prog != null) errs.AddRange(prog.Validate(this));
             return errs;
         }
     }

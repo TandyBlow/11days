@@ -7,7 +7,7 @@ using NUnit.Framework;
 // status/preview/inspection single source, save compatibility and anti-exploit checks.
 public class R12EngineEditTests
 {
-    static ER3Engine Flat(int playthrough = 1, int day = 9, int seaFromX = -1)
+    static ER3Engine Flat(int playthrough = 1, int day = 9, int seaFromX = -1, bool unlock = true)
     {
         int w = 96, h = 96;
         var cells = new byte[w * h]; // LAND
@@ -19,6 +19,7 @@ public class R12EngineEditTests
         e.day = day;
         e.funds = 500000;
         e.day_stats["start_funds"] = e.funds;
+        if (unlock) R124TestSupport.UnlockAll(e);
         e.EnsureComputed();
         return e;
     }
@@ -509,8 +510,10 @@ public class R12EngineEditTests
         var lockedPlaza = Flat(day: 1).PreviewPlace("lamp", 31, 56, 0, false);
         Assert.IsFalse(J.Bool(lockedPlaza, "ok"));
         Assert.AreEqual("喷泉广场内不可建造", J.Str(lockedPlaza, "deny_reason"), "plaza denial keeps precedence over unlock");
-        var lockedGrass = Flat(day: 1).PreviewPlace("lamp", 45, 58, 0, false);
-        Assert.AreEqual("未解锁", J.Str(lockedGrass, "deny_reason"));
+        var lockedGrass = Flat(day: 1, unlock: false).PreviewPlace("lamp", 45, 58, 0, false);
+        StringAssert.StartsWith("未解锁", J.Str(lockedGrass, "deny_reason"));
+        StringAssert.Contains("Lv2", J.Str(lockedGrass, "deny_reason"));
+        StringAssert.Contains("开张", J.Str(lockedGrass, "deny_reason"));
         double saved = e.funds;
         e.funds = 10;
         var broke = e.PreviewPlace("harbor_hut", 45, 58, 0, false);

@@ -137,6 +137,7 @@ def main():
         "note": "数值为可调整试验初值；解锁按等级+任务，day 字段仅用于旧档兼容授权。",
         "levels": LEVELS,
         "xp": {"build_complete": XP_BUILD, "farm_harvest": XP_HARVEST},
+        "decoration": {"per": 0.01, "cap": 0.03, "dist_min": 1, "dist_max": 2},
         "quests": QUESTS,
         "unlocks": unlocks,
     }
