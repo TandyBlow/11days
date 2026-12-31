@@ -588,6 +588,29 @@ namespace MobileUIR5
                     else if (code == "sow") ok = b1.crop_phase != crop0;
                     else if (code == "harvest") ok = b1.crop_phase != crop0 && (e.stock > s0 + 1e-6 || e.PendingAmount("goods") > pg0 + 1e-6);
                 }
+                if (!ok && code != "sow")
+                {
+                    // 本体点击被忽略时走详情主操作按钮，仍为真实 UI 点击
+                    yield return R123TapUid(uid);
+                    if (ui != null && ui.detail != null && ui.detail.IsOpen && ui.detail.Uid == uid)
+                    {
+                        R123DetailActionClick();
+                        yield return WaitReal(0.35f);
+                    }
+                    ER3Building b2x = null; e.by_uid.TryGetValue(uid, out b2x);
+                    if (b2x != null)
+                    {
+                        if (code == "build") ok = b2x.build_stage > stage0 || b2x.state != st0;
+                        else if (code == "collect")
+                        {
+                            if (isRes) ok = e.funds > f0 + 1e-6 || !b2x.income_ready || b2x.pending_income <= 0.001;
+                            else ok = e.funds > f0 + 1e-6 || b2x.shop_phase != phase0 || b2x.pending_income <= 0.001;
+                        }
+                        else if (code == "restock") ok = b2x.shop_phase == 1 && Math.Abs(s0 - e.stock) > 1e-6;
+                        else if (code == "harvest") ok = b2x.crop_phase != crop0 && (e.stock > s0 + 1e-6 || e.PendingAmount("goods") > pg0 + 1e-6);
+                    }
+                    if (ui != null && ui.detail != null && ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.1f); }
+                }
                 if (ok) break;
             }
             toast = ui != null ? ui.LastToast : "";

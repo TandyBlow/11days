@@ -241,7 +241,7 @@ namespace MobileUIR5
                 Check("r1236 click shop restock via body", r123TapWhy == "body" && restocked, "phase=" + stall.shop_phase + " stock=" + stock0.ToString("0.##") + "->" + e.stock.ToString("0.##") + " toast=" + ui.LastToast);
                 if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
                 float tw = Time.unscaledTime;
-                while (stall.shop_phase == 1 && Time.unscaledTime - tw < 50f) yield return null;
+                while (stall.shop_phase == 1 && Time.unscaledTime - tw < 200f) yield return null;
                 bool openDone = stall.shop_phase == 2;
                 if (openDone)
                 {

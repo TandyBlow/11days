@@ -665,7 +665,7 @@ namespace MobileUIR5
 
         private void HandleDayStart(int day)
         {
-            if (!owning) return;
+            // 读档续玩时 OnDayStart 可能早于 R5 取得所有权，先排队待 Active 后弹晨间卡
             pendingDayStart = day;
         }
 

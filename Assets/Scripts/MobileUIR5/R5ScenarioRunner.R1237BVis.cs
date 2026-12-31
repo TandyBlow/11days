@@ -756,12 +756,12 @@ namespace MobileUIR5
             yield return ShotWin("farm_03_harvest.png");
             dumpSlots("harvest", farmUid);
             Check("r1237b icons harvest slot live on farm", hasHarvest, "got=" + gotCode);
-            bool harvested = false; double stock0 = e.stock;
+            bool harvested = false; double stock0 = e.stock, pg0 = e.PendingAmount("goods");
             if (hasHarvest)
             {
                 ClickSafe("farm-harvest-icon", slot);
                 yield return WaitReal(0.5f);
-                harvested = farm.crop_phase == 0 && e.stock > stock0;
+                harvested = farm.crop_phase == 0 && e.PendingAmount("goods") > pg0 + 1e-6;
             }
             yield return WaitReal(1.0f);
             yield return ShotWin("farm_04_after_harvest.png");
@@ -770,7 +770,7 @@ namespace MobileUIR5
             yield return BKiraIdle(8f);
             yield return WaitReal(0.4f);
             yield return R123SlotSafe(farmUid, "sow", out slot, out gotCode);
-            Check("r1237b icons harvest pays stock and returns to sow", harvested && gotCode == "sow", "harvested=" + harvested + " stock=" + stock0 + "->" + e.stock + " now=" + gotCode);
+            Check("r1237b icons harvest creates goods drop and returns to sow", harvested && gotCode == "sow", "harvested=" + harvested + " pending=" + pg0 + "->" + e.PendingAmount("goods") + " stock=" + stock0 + "->" + e.stock + " now=" + gotCode);
             Check("r1237b icons harvest icon count settles back", true, "");
 
             // 同屏对照：先回到城镇中心，再拍 collect / restock / road_off 等
