@@ -585,9 +585,12 @@ namespace MobileUIR5
                 if (ds != null)
                 {
                     ds.ClampAndApply();
-                    ds.scrollY = ds.MaxScroll;
+                    float target = ds.MaxScroll;
+                    Transform row = ds.content != null ? ds.content.Find("Row_decor_note") : null;
+                    if (row != null) target = -((RectTransform)row).anchoredPosition.y - 12f * ui.Meta.u;
+                    ds.scrollY = Mathf.Clamp(target, 0f, ds.MaxScroll);
                     ds.ClampAndApply();
-                    Debug.Log("[R124Media] detail scroll sy=" + ds.scrollY + " max=" + ds.MaxScroll);
+                    Debug.Log("[R124Media] detail scroll sy=" + ds.scrollY + " max=" + ds.MaxScroll + " row=" + (row != null));
                 }
                 yield return WaitFrames(2);
             }
