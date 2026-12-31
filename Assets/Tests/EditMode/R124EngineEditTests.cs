@@ -728,6 +728,33 @@ public class R124EngineEditTests
         Assert.AreEqual(2, f1.crop_phase, "farm1 second crop ripened at t=31 independently");
     }
 
+    [Test]
+    public void Farm_Manual_SetCropSameDefaultIdle_AllowsPlant_RejectsGrowing()
+    {
+        var e = Flat();
+        RoadRow(e);
+        var f = e.Place("farm", 8, 60, active: true);
+        Assert.IsNotNull(f);
+        e.EnsureComputed();
+        Assert.AreEqual(1, f.state);
+        Assert.AreEqual(0, f.crop_phase);
+        Assert.IsNotNull(f.next_yield, "recompute sets legacy next_yield");
+        string c0 = f.crop, c1 = c0 == "carrot" ? "wheat" : "carrot";
+        Assert.IsTrue(e.SetCrop(f.uid, c0), "idle farm accepts same default crop");
+        Assert.IsTrue((bool)e.Plant(f.uid)["ok"], "plant after same-crop selection");
+        Assert.AreEqual(1, f.crop_phase);
+        Assert.IsFalse(e.SetCrop(f.uid, c1), "growing crop cannot switch");
+        Assert.AreEqual(c0, f.crop);
+        e.Run(20);
+        Assert.AreEqual(2, f.crop_phase);
+        Assert.IsFalse(e.SetCrop(f.uid, c1), "ripe crop cannot switch before harvest");
+        Assert.IsTrue((bool)e.Harvest(f.uid)["ok"]);
+        Assert.AreEqual(0, f.crop_phase);
+        Assert.IsTrue(e.SetCrop(f.uid, c1), "idle after harvest accepts another crop");
+        Assert.IsTrue((bool)e.Plant(f.uid)["ok"]);
+        Assert.AreEqual(c1, f.crop);
+    }
+
     // ---------- migration & save ----------
 
     [Test]

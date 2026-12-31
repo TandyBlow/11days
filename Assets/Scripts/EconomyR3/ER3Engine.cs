@@ -702,6 +702,15 @@ namespace EconomyR3
         public bool SetCrop(int uid, string crop, bool quiet = false)
         {
             if (!by_uid.TryGetValue(uid, out var b) || b.bid != "farm" || !config.cropById.ContainsKey(crop)) return false;
+            if (manual)
+            {
+                if (b.crop_phase != 0) return false;
+                b.crop = crop;
+                EventCount("crop_switch");
+                dirty = true;
+                if (!quiet) { actions++; DsInc("actions"); }
+                return true;
+            }
             if (b.crop == crop && b.next_yield != null) return false;
             double clock_rate = 1.0;
             if (b.b.cycle != 0.0 && b.crop != null && config.cropById.ContainsKey(b.crop))

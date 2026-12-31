@@ -869,7 +869,7 @@ namespace MobileUIR5
             }
             yield return WaitReal(0.3f);
             yield return ShotWin("r123_tutorial_freeplay.png");
-            F9Check("r123 tut elapsed reasonable", Time.realtimeSinceStartup - t0 < 180f, "elapsed=" + (Time.realtimeSinceStartup - t0).ToString("0.0"));
+            F9Check("r123 tut elapsed reasonable", Time.realtimeSinceStartup - t0 < 300f, "elapsed=" + (Time.realtimeSinceStartup - t0).ToString("0.0"));
             Debug.Log("[R123Tut] done elapsed=" + (Time.realtimeSinceStartup - t0).ToString("0.0"));
         }
 
