@@ -135,18 +135,18 @@ public class R5MobileUiPlayTests
         int s0 = ui.SpeedIndex;
         ui.CycleSpeed();
         Assert.AreNotEqual(s0, ui.SpeedIndex, "速度按钮应切换倍率");
-        Assert.AreEqual(R5MobileUI.SpeedValues[ui.SpeedIndex], Time.timeScale, 0.001f);
+        Assert.AreEqual(R5MobileUI.SpeedValues[ui.SpeedIndex], R5TimeControl.Scale, 0.001f);
         ui.CycleSpeed();
         ui.CycleSpeed();
         Assert.AreEqual(s0, ui.SpeedIndex, "速度应循环回原倍率");
-        Assert.AreEqual(1f, Time.timeScale, 0.001f);
+        Assert.AreEqual(1f, R5TimeControl.Scale, 0.001f);
 
         ui.TogglePause();
         Assert.IsTrue(ui.PausedNow, "暂停应生效");
-        Assert.AreEqual(0f, Time.timeScale, 0.001f);
+        Assert.AreEqual(0f, R5TimeControl.Scale, 0.001f);
         ui.Resume();
         Assert.IsFalse(ui.PausedNow, "恢复应生效");
-        Assert.AreEqual(1f, Time.timeScale, 0.001f);
+        Assert.AreEqual(1f, R5TimeControl.Scale, 0.001f);
     }
 
     [UnityTest]

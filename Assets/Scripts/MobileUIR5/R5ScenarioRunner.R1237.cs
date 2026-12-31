@@ -254,11 +254,16 @@ namespace MobileUIR5
             double pending = house.pending_income;
             double nextAt = house.next_income_at;
             double f0 = e.funds;
+            double pf0 = e.PendingAmount("funds");
             yield return R123TapBody(house.uid, 8f, true);
             yield return WaitReal(0.25f);
-            Check("r1237 residence collect once pays all pending", r123TapWhy == "body" && !house.income_ready && house.pending_cycles == 0
-                && Mathf.Abs((float)(e.funds - f0 - pending)) < 0.02f,
-                "why=" + r123TapWhy + " gain=" + (e.funds - f0).ToString("0.###") + " pending=" + pending.ToString("0.###"));
+            bool dropCreated = r123TapWhy == "body" && !house.income_ready && house.pending_cycles == 0
+                && Mathf.Abs((float)(e.funds - f0)) < 1e-6f && Mathf.Abs((float)(e.PendingAmount("funds") - pf0 - pending)) < 0.02f;
+            Check("r1237 residence collect creates pending drop without instant funds", dropCreated,
+                "why=" + r123TapWhy + " fundsΔ=" + (e.funds - f0).ToString("0.###") + " pendingΔ=" + (e.PendingAmount("funds") - pf0).ToString("0.###") + " want=" + pending.ToString("0.###"));
+            yield return R124ClaimAllDrops(8f);
+            Check("r1237 residence drop click credits pending funds", r124LastClaimOk && !e.HasPendingDrops && Mathf.Abs((float)(e.funds - f0 - pending)) < 0.05f,
+                "ok=" + r124LastClaimOk + " gain=" + (e.funds - f0).ToString("0.###") + " pending=" + pending.ToString("0.###") + " note=" + r124ClaimNote);
             Check("r1237 residence collect keeps cycle progress", Mathf.Abs((float)(house.next_income_at - nextAt)) < 1e-6f,
                 "nextAt=" + house.next_income_at + " was=" + nextAt);
             yield return ShotWin("residence_collected.png");
@@ -277,8 +282,10 @@ namespace MobileUIR5
             f0 = e.funds;
             yield return R123TapBody(house.uid, 8f, true);
             yield return WaitReal(0.25f);
-            Check("r1237 residence collects all 3 units", !house.income_ready && house.pending_cycles == 0 && Mathf.Abs((float)(e.funds - f0 - capPending)) < 0.05f,
-                "gain=" + (e.funds - f0).ToString("0.##") + " cap=" + capPending.ToString("0.##"));
+            bool hold3 = !house.income_ready && house.pending_cycles == 0 && Mathf.Abs((float)(e.funds - f0)) < 1e-6f && e.PendingAmount("funds") >= capPending - 0.05f;
+            yield return R124ClaimAllDrops(8f);
+            Check("r1237 residence collects all 3 units via drop", hold3 && r124LastClaimOk && Mathf.Abs((float)(e.funds - f0 - capPending)) < 0.05f,
+                "hold=" + hold3 + " gain=" + (e.funds - f0).ToString("0.##") + " cap=" + capPending.ToString("0.##"));
             double fAfter = e.funds;
             yield return R123TapBody(house.uid, 6f);
             yield return WaitReal(0.3f);

@@ -841,8 +841,8 @@ namespace MobileUIR5
                 if (after != null && after.checkpoint && after.resumeDay == 10) break;
                 yield return null;
             }
-            bool mig = after != null && after.version == SaveData.CurrentVersion && after.version == 5 && after.checkpoint && after.completedDay == 9 && after.resumeDay == 10 && after.day == 10;
-            Check("r1237b v4 first day-end migrates to v5 checkpoint", mig, after != null ? "v=" + after.version + " cp=" + after.checkpoint + " c=" + after.completedDay + " r=" + after.resumeDay + " d=" + after.day : "null");
+            bool mig = after != null && after.version == SaveData.CurrentVersion && after.checkpoint && after.completedDay == 9 && after.resumeDay == 10 && after.day == 10;
+            Check("r1237b v4 first day-end migrates to current checkpoint", mig, after != null ? "v=" + after.version + " cp=" + after.checkpoint + " c=" + after.completedDay + " r=" + after.resumeDay + " d=" + after.day : "null");
             out1["after_version"] = after != null ? after.version : -1;
             out1["after_checkpoint"] = after != null && after.checkpoint;
             out1["after_completed"] = after != null ? after.completedDay : -1;

@@ -57,6 +57,7 @@ public static class PrologueTutorialCopy
     public const string Step4ShopOpen = "路边摊营业中，稍等片刻再点一下路边摊收钱";
     public const string Step4ShopZero = "摊子没卖出去：点一下路边摊结束营业后再补货";
     public const string Step4ShopNoStock = "仓库库存不足，先补货或等农田收获";
+    public const string Step4CollectDrop = "点一下掉落的资源，收进资源栏";
 }
 
 public static class PrologueDockLayout

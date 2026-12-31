@@ -177,7 +177,10 @@ public class KiraTests
         for (int i = 0; i < 20; i++) KiraMood.Notify(KiraSignal.TreeCut);
         Assert.Greater(KiraMood.Resentment, 0.6f, "测试前情绪没有拉高");
 
-        GameManager.Instance.SaveGameState();
+        var buildSave = typeof(GameManager).GetMethod("BuildSaveData", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(buildSave, "BuildSaveData missing");
+        SaveData checkpoint = (SaveData)buildSave.Invoke(GameManager.Instance, new object[] { 1, 2 });
+        Assert.IsTrue(SaveManager.SaveGame(checkpoint, "checkpoint"), "checkpoint save failed");
         GameManager.Instance.LoadGameState();
         yield return null;
 

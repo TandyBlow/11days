@@ -1237,6 +1237,12 @@ public class PrologueHandoff : MonoBehaviour
             GuideManualRoad(PrologueTutorialCopy.Step4NeedRoad);
             return;
         }
+        if (eng.HasPendingDrops)
+        {
+            SetManualPhase("CollectDrop", -1, PrologueTutorialCopy.Step4CollectDrop);
+            HideTutorialGlow();
+            return;
+        }
         if (resB != null && shopB != null && resB.income_total > 0 && shopB.income_total > 0)
         {
             SetManualPhase("Done", -1, "", "");

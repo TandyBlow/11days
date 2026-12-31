@@ -71,10 +71,16 @@ public class SaveIsolationPlayTests
         yield return null;
         yield return null;
 
+        int logsBefore = SaveManager.WriteLog.Count;
         GameManager.Instance.SaveGameState();
         yield return null;
 
-        Assert.IsTrue(File.Exists(Path.Combine(caseDir, "savegame.json")), "自动存档没有写进隔离目录");
+        // R12.3.7: 日内自动存档已停用，只允许日结检查点写盘
+        Assert.IsFalse(File.Exists(Path.Combine(caseDir, "savegame.json")), "日内保存不应写盘");
+        bool skipped = false;
+        for (int i = logsBefore; i < SaveManager.WriteLog.Count; i++)
+            if (SaveManager.WriteLog[i].StartsWith("skip|SaveGameState|")) skipped = true;
+        Assert.IsTrue(skipped, "SaveGameState 应记录跳过原因");
         CollectionAssert.AreEqual(before, Snapshot(realRoot), "自动存档改动了真实存档");
     }
 

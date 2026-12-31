@@ -196,6 +196,51 @@ namespace EconomyR3
         public int progression_version;
         public int last_quest_completed_version;
         public string last_quest_completed_id;
+        // 运行期证据日志（不存档）：掉落生成/入账、任务、升级、新解锁。
+        public readonly List<Dictionary<string, object>> r124_events = new List<Dictionary<string, object>>();
+        private HashSet<string> r124_seen_unlocked;
+
+        private Dictionary<string, object> R124Event(string kind, ER3Drop d = null, string id = "", double value = 0)
+        {
+            var ev = new Dictionary<string, object> { ["kind"] = kind, ["day"] = day, ["t"] = t };
+            if (d != null)
+            {
+                ev["res"] = d.res; ev["amount"] = d.amount; ev["src"] = d.src; ev["src_bid"] = d.srcBid;
+                ev["uid"] = d.srcUid; ev["drop_id"] = d.id; ev["quest"] = d.quest;
+            }
+            if (!string.IsNullOrEmpty(id)) ev["id"] = id;
+            if (value != 0) ev["value"] = value;
+            r124_events.Add(ev);
+            return ev;
+        }
+
+        private void R124RecordUnlocks()
+        {
+            if (config == null) return;
+            if (r124_seen_unlocked == null)
+            {
+                r124_seen_unlocked = new HashSet<string>();
+                foreach (var d in config.buildings) if (d != null && !d.gift && Unlocked(d.id)) r124_seen_unlocked.Add(d.id);
+                foreach (var d in config.decorations) if (d != null && !d.gift && Unlocked(d.id)) r124_seen_unlocked.Add(d.id);
+                return;
+            }
+            bool changed = false;
+            foreach (var d in config.buildings)
+            {
+                if (d == null || d.gift || r124_seen_unlocked.Contains(d.id) || !Unlocked(d.id)) continue;
+                r124_seen_unlocked.Add(d.id);
+                R124Event("unlock", null, d.id);
+                changed = true;
+            }
+            foreach (var d in config.decorations)
+            {
+                if (d == null || d.gift || r124_seen_unlocked.Contains(d.id) || !Unlocked(d.id)) continue;
+                r124_seen_unlocked.Add(d.id);
+                R124Event("unlock", null, d.id);
+                changed = true;
+            }
+            if (changed) progression_version++;
+        }
 
         public ER3ProgressionConfig Prog => config != null ? config.prog : null;
 
@@ -277,7 +322,9 @@ namespace EconomyR3
                 quest_done_day[q.id] = day;
                 last_quest_completed_id = q.id;
                 last_quest_completed_version = ++progression_version;
+                R124Event("quest", null, q.id);
             }
+            R124RecordUnlocks();
         }
 
         public Dictionary<string, double> QuestProgress(ER3QuestDef q)
@@ -421,6 +468,7 @@ namespace EconomyR3
                 src = src, quest = quest, x = x, y = y, day = day, t = t, isTrue = isTrue, state = 0,
             };
             pending_drops.Add(d);
+            R124Event("create", d);
             return d;
         }
 
@@ -444,7 +492,11 @@ namespace EconomyR3
             if (d.state != 1) return null;
             pending_drops.RemoveAt(idx);
             d.state = 2;
+            int lv0 = Level;
             ApplyDrop(d);
+            var cev = R124Event("credit", d);
+            cev["funds"] = funds; cev["stock"] = stock; cev["xp"] = xp; cev["level"] = Level;
+            if (Level != lv0) R124Event("level_up", null, "", Level);
             UpdateProgression();
             return d;
         }
@@ -573,6 +625,7 @@ namespace EconomyR3
                 }
             }
             progression_legacy_migrated = true;
+            r124_seen_unlocked = null;
             progression_version++;
             UpdateProgression();
         }
@@ -640,6 +693,7 @@ namespace EconomyR3
             completed_plots = new HashSet<string>(SortedStrings(p.ContainsKey("completed_plots") ? p["completed_plots"] : null));
             legacy_unlocked = new HashSet<string>(SortedStrings(p.ContainsKey("legacy_unlocked") ? p["legacy_unlocked"] : null));
             progression_legacy_migrated = J.Bool(p, "legacy_migrated");
+            r124_seen_unlocked = null;
             progression_version++;
         }
 

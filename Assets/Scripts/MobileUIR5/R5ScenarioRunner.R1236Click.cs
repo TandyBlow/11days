@@ -174,11 +174,15 @@ namespace MobileUIR5
             Check("r1236 click residence ready", house.income_ready && house.pending_income > 0.01, "ready=" + house.income_ready + " pending=" + house.pending_income.ToString("0.###") + " wait=" + (Time.unscaledTime - w0).ToString("0.0"));
             if (house.income_ready)
             {
-                double f0 = e.funds; double p0 = house.pending_income;
+                double f0 = e.funds; double p0 = house.pending_income; double pf0 = e.PendingAmount("funds");
                 yield return R123TapBody(uid, 8f, true);
+                yield return WaitReal(0.25f);
+                bool noInstant = Mathf.Abs((float)(e.funds - f0)) < 1e-6f && Mathf.Abs((float)(e.PendingAmount("funds") - pf0 - p0)) < 0.02f;
+                yield return R124ClaimAllDrops(8f);
                 double gain = e.funds - f0;
-                rows.Add("collect_house," + uid + ",harbor_hut,,,,,," + (Mathf.Abs((float)(gain - p0)) < 0.02f && !house.income_ready) + ",,,," + "gain=" + gain.ToString("0.###", inv) + " want=" + p0.ToString("0.###", inv) + " why=" + r123TapWhy);
-                Check("r1236 click residence collect once", r123TapWhy == "body" && !house.income_ready && house.pending_income == 0 && Mathf.Abs((float)(gain - p0)) < 0.02f, "gain=" + gain.ToString("0.###") + " want=" + p0.ToString("0.###") + " ready=" + house.income_ready);
+                rows.Add("collect_house," + uid + ",harbor_hut,,,,,," + (noInstant && r124LastClaimOk && Mathf.Abs((float)(gain - p0)) < 0.05f && !house.income_ready) + ",,,," + "gain=" + gain.ToString("0.###", inv) + " want=" + p0.ToString("0.###", inv) + " why=" + r123TapWhy);
+                Check("r1236 click residence collect once (drop then click)", r123TapWhy == "body" && !house.income_ready && house.pending_income == 0 && noInstant && r124LastClaimOk && gain > p0 - 0.05f,
+                    "noInstant=" + noInstant + " gain=" + gain.ToString("0.###") + " want=" + p0.ToString("0.###") + " ready=" + house.income_ready + " note=" + r124ClaimNote);
                 if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
             }
 
@@ -241,13 +245,15 @@ namespace MobileUIR5
                 bool openDone = stall.shop_phase == 2;
                 if (openDone)
                 {
-                    double pS = stall.pending_income; double f1 = e.funds;
+                    double pS = stall.pending_income; double f1 = e.funds; double pf1 = e.PendingAmount("funds");
                     yield return R123TapBody(sUid, 8f);
                     yield return WaitReal(0.25f);
+                    bool noInstantS = Mathf.Abs((float)(e.funds - f1)) < 1e-6f && Mathf.Abs((float)(e.PendingAmount("funds") - pf1 - pS)) < 0.05f;
+                    yield return R124ClaimAllDrops(8f);
                     double gainS = e.funds - f1;
-                    bool collected = stall.shop_phase == 0 && Mathf.Abs((float)(gainS - pS)) < 0.05f;
+                    bool collected = stall.shop_phase == 0 && noInstantS && r124LastClaimOk && Mathf.Abs((float)(gainS - pS)) < 0.05f;
                     rows.Add("collect_shop," + sUid + ",stall,,,,,,," + collected + ",,,," + "phase=2->" + stall.shop_phase + " gain=" + gainS.ToString("0.###", inv) + " want=" + pS.ToString("0.###", inv) + " why=" + r123TapWhy);
-                    Check("r1236 click shop collect via body", r123TapWhy == "body" && collected, "phase=" + stall.shop_phase + " gain=" + gainS.ToString("0.###") + " want=" + pS.ToString("0.###"));
+                    Check("r1236 click shop collect via body (drop then click)", r123TapWhy == "body" && collected, "phase=" + stall.shop_phase + " noInstant=" + noInstantS + " gain=" + gainS.ToString("0.###") + " want=" + pS.ToString("0.###") + " note=" + r124ClaimNote);
                     if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
                 }
                 else

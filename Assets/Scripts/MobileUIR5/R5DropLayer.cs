@@ -66,6 +66,12 @@ namespace MobileUIR5
         public RectTransform GatePanel { get { return gateRoot; } }
         public RectTransform ChipRoot { get { return chip; } }
 
+        public RectTransform VisRoot(int i)
+        {
+            if (i < 0 || i >= pool.Count || !pool[i].root.gameObject.activeSelf) return null;
+            return pool[i].root;
+        }
+
         public R5DropLayer(R5MobileUI owner)
         {
             ui = owner;

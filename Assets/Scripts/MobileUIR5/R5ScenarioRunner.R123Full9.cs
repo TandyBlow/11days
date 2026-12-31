@@ -34,6 +34,9 @@ namespace MobileUIR5
         private string r1235LastPlaceWhy = "";
         private int r1235LastPlaceUid, r1235LastPlaceX, r1235LastPlaceY;
 
+        private string r124Route = "balanced", r124ClaimMode = "immediate";
+        private int r124StopDay = 9;
+        private readonly List<double[]> r124SimReal = new List<double[]>();
         private string r1235PlanKind = "none", r1235PlanReason = "", r1235PlanBid = "";
         private int r1235PlanX = -1, r1235PlanY = -1, r1235PlanBlocks;
         private Vector2Int r1235PlanStart, r1235PlanEnd;
@@ -74,6 +77,7 @@ namespace MobileUIR5
                 case "residence_first": return "res";
                 case "commerce_first": return "com";
                 case "casual_planning": return "cas";
+                case "planting_first": return "grw";
                 default: return "x";
             }
         }
@@ -86,6 +90,7 @@ namespace MobileUIR5
             if (s == "residence" || s == "residence-first") return "residence_first";
             if (s == "commerce" || s == "commerce-first") return "commerce_first";
             if (s == "casual" || s == "casual-planning" || s == "休闲规划") return "casual_planning";
+            if (s == "planting" || s == "planting-first" || s == "planting_first") return "planting_first";
             return s;
         }
 
@@ -142,6 +147,9 @@ namespace MobileUIR5
                 ["real_s"] = Math.Round((double)realS, 2), ["game_day_left"] = Math.Round(gm.DayTimeRemaining, 2),
                 ["time_scale"] = Math.Round((double)Time.timeScale, 2), ["speed_index"] = ui != null ? ui.SpeedIndex : -1,
                 ["funds"] = Math.Round(e.funds, 3), ["stock"] = Math.Round(e.stock, 3), ["cap"] = Math.Round(e.cap, 2), ["pop"] = e.TotalPop(),
+                ["xp"] = Math.Round(e.xp, 2), ["level"] = e.Level,
+                ["pending_drops"] = e.pending_drops.Count, ["pending_funds"] = Math.Round(e.PendingAmount("funds"), 3),
+                ["pending_goods"] = Math.Round(e.PendingAmount("goods"), 3), ["pending_xp"] = Math.Round(e.PendingAmount("xp"), 3),
                 ["buildings"] = e.buildings.Count, ["nonroad_placed"] = nonroad, ["nonroad_completed"] = completed,
                 ["road_blocks"] = roadBlocks, ["road_cells"] = roadCells, ["fountain"] = fountain, ["farm"] = farm,
                 ["residential"] = residential, ["commercial"] = commercial, ["decoration"] = decoration, ["other"] = other,
@@ -346,7 +354,7 @@ namespace MobileUIR5
                 }
                 else if (b.bid == "farm" && b.state == 1)
                 {
-                    if (b.crop_phase == 2 && e.stock + b.b.yield <= e.cap + 1e-6) L.harvest.Add(b);
+                    if (b.crop_phase == 2 && e.stock + e.PendingAmount("goods") + b.b.yield <= e.cap + 1e-6) L.harvest.Add(b);
                     else if (b.crop_phase == 0) L.plant.Add(b);
                 }
             }
@@ -403,6 +411,16 @@ namespace MobileUIR5
                 if (rr <= ss && rr <= ff) outL.AddRange(resU);
                 else if (ss <= ff) { outL.AddRange(shopU); outL.Add("farm"); }
                 else outL.Add("farm");
+                return outL;
+            }
+            if (strategy == "planting_first")
+            {
+                if (res == 0) { outL.Add("harbor_hut"); outL.Add("garden_cabin"); return outL; }
+                if (farms == 0) { outL.Add("farm"); return outL; }
+                if (e.stock + e.PendingAmount("goods") < 90 && farms < 4) { outL.Add("farm"); return outL; }
+                if (shops == 0) { outL.Add("stall"); outL.Add("bakery"); return outL; }
+                if (farms < 3) { outL.Add("farm"); return outL; }
+                outL.AddRange(resU); outL.AddRange(shopU); outL.Add("farm");
                 return outL;
             }
             if (res == 0) { outL.Add("harbor_hut"); outL.Add("garden_cabin"); return outL; }
@@ -544,7 +562,7 @@ namespace MobileUIR5
         {
             ER3Building b0;
             if (!e.by_uid.TryGetValue(uid, out b0) || b0 == null) yield break;
-            double f0 = e.funds, s0 = e.stock;
+            double f0 = e.funds, s0 = e.stock, pg0 = e.PendingAmount("goods");
             int stage0 = b0.build_stage, st0 = b0.state, phase0 = b0.shop_phase, crop0 = b0.crop_phase;
             bool isRes = b0.d != null && b0.d.cat == "residence";
             int seq = ++r1235Seq; string aid = R1235ActionId(seq);
@@ -568,7 +586,7 @@ namespace MobileUIR5
                     }
                     else if (code == "restock") ok = b1.shop_phase == 1 && Math.Abs(s0 - e.stock) > 1e-6;
                     else if (code == "sow") ok = b1.crop_phase != crop0;
-                    else if (code == "harvest") ok = b1.crop_phase != crop0 && e.stock > s0 + 1e-6;
+                    else if (code == "harvest") ok = b1.crop_phase != crop0 && (e.stock > s0 + 1e-6 || e.PendingAmount("goods") > pg0 + 1e-6);
                 }
                 if (ok) break;
             }
@@ -766,6 +784,56 @@ namespace MobileUIR5
             return sb.ToString();
         }
 
+        private double R124RealAt(double simT)
+        {
+            if (r124SimReal.Count == 0) return 0.0;
+            if (simT <= r124SimReal[0][0]) return r124SimReal[0][1];
+            for (int i = 1; i < r124SimReal.Count; i++)
+            {
+                double t1 = r124SimReal[i][0];
+                if (t1 < simT) continue;
+                double t0 = r124SimReal[i - 1][0], r0 = r124SimReal[i - 1][1], r1 = r124SimReal[i][1];
+                double k = t1 > t0 ? (simT - t0) / (t1 - t0) : 1.0;
+                return r0 + (r1 - r0) * Math.Max(0.0, Math.Min(1.0, k));
+            }
+            return r124SimReal[r124SimReal.Count - 1][1];
+        }
+
+        private Dictionary<string, object> R124FirstFromEvents(ER3Engine e, List<object> unlocksOut)
+        {
+            var first = new Dictionary<string, object>();
+            if (e == null) return first;
+            foreach (var ev in e.r124_events)
+            {
+                string kind = J.Str(ev, "kind");
+                double t = J.Num(ev, "t"); int day = J.Int(ev, "day");
+                string key = null;
+                if (kind == "create")
+                {
+                    string src = J.Str(ev, "src");
+                    if (src == "build") key = "first_build_complete";
+                    else if (src == "residence") key = "first_rent_collect";
+                    else if (src == "shop") key = "first_sellout_collect";
+                    else if (src == "harvest") key = "first_harvest";
+                }
+                else if (kind == "level_up") key = "first_level_up";
+                else if (kind == "unlock")
+                {
+                    if (unlocksOut != null)
+                        unlocksOut.Add(new Dictionary<string, object> { ["id"] = J.Str(ev, "id"), ["day"] = day, ["sim_t"] = t, ["real_s"] = Math.Round(R124RealAt(t), 2) });
+                    key = "first_new_unlock";
+                }
+                if (key == null || first.ContainsKey(key)) continue;
+                first[key] = new Dictionary<string, object>
+                {
+                    ["day"] = day, ["sim_t"] = t, ["real_s"] = Math.Round(R124RealAt(t), 2),
+                    ["res"] = J.Str(ev, "res", ""), ["amount"] = J.Num(ev, "amount"),
+                    ["src_bid"] = J.Str(ev, "src_bid", ""), ["id"] = J.Str(ev, "id", ""), ["value"] = J.Num(ev, "value"),
+                };
+            }
+            return first;
+        }
+
         private void R1235WriteCsv(string path, List<string> cols, List<Dictionary<string, object>> rows)
         {
             var sb = new StringBuilder();
@@ -791,6 +859,12 @@ namespace MobileUIR5
             int speedIdx = 2;
             int.TryParse(EconomyR3Mode.ArgValue("-r123speed") ?? "2", out speedIdx);
             speedIdx = Mathf.Clamp(speedIdx, 0, 2);
+            r124ClaimMode = (EconomyR3Mode.ArgValue("-r124claim") ?? "immediate").Trim().ToLowerInvariant();
+            r124StopDay = 9;
+            int.TryParse(EconomyR3Mode.ArgValue("-r124stopday") ?? "9", out r124StopDay);
+            r124StopDay = Mathf.Clamp(r124StopDay, 1, 9);
+            r124Route = EconomyR3Mode.ArgValue("-r124route") ?? strategy;
+            r124SimReal.Clear();
             r1235ConfigLabel = cfgLabel; r1235Strategy = strategy; r1235Interval = interval; r1235Seed = seed;
             int sh = 0;
             foreach (char ch in strategy) sh = unchecked(sh * 31 + ch);
@@ -830,7 +904,7 @@ namespace MobileUIR5
             bool day10Captured = false;
             var clipDaysDone = new HashSet<int>();
             bool clipActive = false; int clipDay = 0; float clipStopAt = 0f;
-            float deadlineSec = speedIdx == 0 ? 1700f : (speedIdx == 1 ? 1200f : 900f);
+            float deadlineSec = r124StopDay >= 9 ? (speedIdx == 0 ? 1700f : (speedIdx == 1 ? 1200f : 1200f)) : 420f;
             float deadline = Time.unscaledTime + deadlineSec;
             float lastDecisionAt = -1e9f;
             float nextDecisionAt = 0f;
@@ -842,6 +916,16 @@ namespace MobileUIR5
                 yield return null;
                 if (gm == null || r3 == null || r3.engine == null) break;
                 e = r3.engine;
+                if (r124SimReal.Count == 0 || Math.Abs(r124SimReal[r124SimReal.Count - 1][0] - e.t) > 0.001
+                    || Time.unscaledTime - (float)r124SimReal[r124SimReal.Count - 1][1] > 0.5f)
+                    r124SimReal.Add(new double[] { e.t, Time.unscaledTime - t0 });
+                if (r124StopDay < 9 && gm.day > r124StopDay)
+                {
+                    if (lastDay > 0 && lastDay <= r124StopDay && !preCaptured.Contains(lastDay))
+                        logs.Add("day" + lastDay + " pre_end threshold missed");
+                    dayEndReal[lastDay] = Time.unscaledTime - t0;
+                    break;
+                }
                 if (gm.CurrentState == GameState.Finale || gm.day >= 10)
                 {
                     if (!day10Captured)
@@ -922,6 +1006,30 @@ namespace MobileUIR5
                 if (gm.CurrentState != GameState.Normal || Time.timeScale <= 0f || ui == null || !ui.Active || !ui.HudVisible) continue;
                 if (F9FlashbackShowing()) continue;
                 if (ui.detail != null && ui.detail.IsOpen) { ui.detail.Close(); yield return null; }
+                bool claimWanted = r124ClaimMode == "immediate" ? true : (gm.day >= 2);
+                if (claimWanted && e.HasPendingDrops && ui.dropLayer != null)
+                {
+                    if (ui.dropLayer.FlightActive) { yield return null; continue; }
+                    bool clicked = false;
+                    if (ui.dropLayer.VisibleDropCount > 0)
+                    {
+                        RectTransform vr = ui.dropLayer.VisRoot(0);
+                        if (vr != null) clicked = ClickSafe("r124-claim", ui.SafeToScreen(vr.anchoredPosition));
+                    }
+                    else if (ui.dropLayer.ChipVisible)
+                    {
+                        Vector2 chipC;
+                        if (ui.RectCenterSafe(ui.dropLayer.ChipRoot, out chipC)) { ClickSafe("r124-chip", chipC); yield return WaitReal(0.45f); }
+                    }
+                    if (clicked)
+                    {
+                        float fw = Time.unscaledTime;
+                        while (ui.dropLayer.FlightActive && Time.unscaledTime - fw < 1.5f) yield return null;
+                    }
+                    else yield return null;
+                    continue;
+                }
+                if (ui.dropLayer != null && ui.dropLayer.FlightActive) { yield return null; continue; }
                 float now = Time.unscaledTime;
                 if (now < nextDecisionAt) continue;
 
@@ -1011,6 +1119,8 @@ namespace MobileUIR5
                 {
                     string[] order = strategy == "residence_first"
                         ? new[] { "advance_res", "collect_res", "__build__", "advance_shop", "collect_shop", "harvest", "restock", "plant" }
+                        : strategy == "planting_first"
+                        ? new[] { "harvest", "plant", "collect_res", "advance_res", "collect_shop", "restock", "advance_shop", "__build__" }
                         : strategy == "commerce_first"
                         ? new[] { "collect_shop", "restock", "advance_shop", "harvest", "plant", "collect_res", "advance_res", "__build__" }
                         : new[] { "collect_shop", "collect_res", "advance_res", "advance_shop", "harvest", "restock", "plant", "__build__" };
@@ -1058,6 +1168,9 @@ namespace MobileUIR5
             bool hasPre9 = preSnapByDay.ContainsKey(9);
             bool hasDay10 = false;
             foreach (var s in snaps) if ((s["tag"] as string) == "day10_enter") hasDay10 = true;
+            bool stopEarly = r124StopDay < 9;
+            bool reachedTarget = stopEarly ? (gm != null && gm.day > r124StopDay && preSnapByDay.ContainsKey(r124StopDay)) : reachedDay9;
+            bool targetSnapOk = stopEarly ? preSnapByDay.ContainsKey(r124StopDay) : (hasPre9 && hasDay10);
             var ids = new HashSet<string>();
             int dupIds = 0, failedStateChanged = 0, boundaryActs = 0;
             foreach (var a in r1235ActionRows)
@@ -1074,13 +1187,13 @@ namespace MobileUIR5
             }
             if (r1235LastRoadPartial) failedStateChanged += 0;
             int totalClicks = r1235Clicks, totalPans = r1235Pans;
-            Check("r123 full9 reached day 9 with UI actions", reachedDay9 && r1235ActionRows.Count > 0 && r1235Clicks > 0,
-                "day=" + (gm != null ? gm.day : -1) + " lastDay=" + lastDay + " actions=" + r1235ActionRows.Count + " clicks=" + r1235Clicks + " failures=" + r1235Failures + " elapsed=" + elapsed.ToString("0.0"));
-            Check("r123 full9 economy state valid", e != null && e.funds >= 0 && e.stock >= 0 && e.TotalPop() >= 0,
+            Check("r124 " + r124Route + " reached target day with UI actions", reachedTarget && r1235ActionRows.Count > 0 && r1235Clicks > 0,
+                "stopDay=" + r124StopDay + " day=" + (gm != null ? gm.day : -1) + " lastDay=" + lastDay + " actions=" + r1235ActionRows.Count + " clicks=" + r1235Clicks + " failures=" + r1235Failures + " elapsed=" + elapsed.ToString("0.0"));
+            Check("r124 " + r124Route + " economy state valid", e != null && e.funds >= 0 && e.stock >= 0 && e.TotalPop() >= 0,
                 "funds=" + (e != null ? e.funds.ToString("0.0") : "?") + " stock=" + (e != null ? e.stock.ToString("0.0") : "?") + " pop=" + (e != null ? e.TotalPop() : -1));
-            Check("r123 full9 day9 pre-end and day10 snapshots", hasPre9 && hasDay10, "pre9=" + hasPre9 + " day10=" + hasDay10);
-            Check("r123 full9 unique action ids", dupIds == 0, "rows=" + r1235ActionRows.Count + " dups=" + dupIds);
-            Check("r123 full9 failed actions did not move state", failedStateChanged == 0, "failed_state_changed=" + failedStateChanged);
+            Check("r124 " + r124Route + " target snapshots", targetSnapOk, "stopDay=" + r124StopDay + " pre9=" + hasPre9 + " day10=" + hasDay10 + " preStop=" + preSnapByDay.ContainsKey(r124StopDay));
+            Check("r124 " + r124Route + " unique action ids", dupIds == 0, "rows=" + r1235ActionRows.Count + " dups=" + dupIds);
+            Check("r124 " + r124Route + " failed actions did not move state", failedStateChanged == 0, "failed_state_changed=" + failedStateChanged);
 
             // daily alignment: engine daily rows + UI action log by day
             var dailyOut = new List<Dictionary<string, object>>();
@@ -1137,9 +1250,24 @@ namespace MobileUIR5
             foreach (var drow in dailyOut) totalDailyCommands += Convert.ToInt32(drow["commands"]);
             Check("r123 full9 daily commands align with action log", totalDailyCommands == r1235ActionRows.Count, "daily=" + totalDailyCommands + " log=" + r1235ActionRows.Count);
 
+            var r124UnlockList = new List<object>();
+            var r124First = R124FirstFromEvents(e, r124UnlockList);
+            var r124Prog = e != null ? new Dictionary<string, object>
+            {
+                ["level"] = e.Level, ["xp"] = Math.Round(e.xp, 3), ["max_level"] = e.MaxLevel,
+                ["rent_collects"] = e.rent_collects, ["shop_batches"] = e.shop_batches, ["harvests"] = e.harvests,
+                ["pending_drops"] = e.pending_drops.Count,
+                ["pending_funds"] = Math.Round(e.PendingAmount("funds"), 3),
+                ["pending_goods"] = Math.Round(e.PendingAmount("goods"), 3),
+                ["pending_xp"] = Math.Round(e.PendingAmount("xp"), 3),
+                ["quests"] = e.ProgressionSummary(),
+            } : new Dictionary<string, object>();
             var root = new Dictionary<string, object>
             {
                 ["schema"] = "r1235-full9-manual-report-1",
+                ["route"] = r124Route, ["claim_mode"] = r124ClaimMode, ["stop_day"] = r124StopDay,
+                ["first_events"] = r124First, ["unlocks_opened"] = r124UnlockList, ["progression"] = r124Prog,
+                ["r124_events"] = e != null ? e.r124_events.Count : 0,
                 ["config"] = cfgLabel, ["config_path"] = cfgPath ?? "", ["strategy"] = strategy, ["interval"] = interval, ["interval_unit"] = "game_seconds",
                 ["seed"] = seed, ["speed_index"] = speedIdx, ["time_scale"] = tsSpeed, ["manual"] = manualOn,
                 ["elapsed_s"] = Math.Round((double)elapsed, 1), ["deadline_s"] = deadlineSec,
@@ -1160,10 +1288,22 @@ namespace MobileUIR5
                     new List<string> { "action_id", "run_id", "config", "strategy", "interval", "seed", "seq", "day", "day_after", "boundary", "real_start_s", "real_end_s", "duration_s", "real_s", "t", "command", "code", "uid", "bid", "x", "y", "ok", "failed", "reason", "funds_before", "funds_after", "funds_gain", "stock_before", "stock_after", "stock_delta", "pop_after", "clicks", "pans", "drags", "retries", "toast", "time_scale", "result_added", "result_want" }, r1235ActionRows);
                 var dailyCols = new List<string> { "day", "config", "strategy", "interval", "seed", "funds", "gross_income", "gross_res", "gross_shop", "spend", "refund", "net_cash", "pop", "stock", "cap", "prod", "life", "sold", "waste", "unsold", "shortage_seconds", "building_count", "actions", "failed_actions", "engine_actions", "commands", "commands_ok", "commands_failed", "clicks", "command_clicks", "aux_clicks", "pans", "drags", "retries", "day_real_s", "busy_s", "planning_s", "nonroad_placed", "nonroad_completed", "road_blocks", "road_cells", "fountain", "residential", "commercial", "farm", "decoration", "other", "accessible_rate", "land_coverage", "pending_end", "constructing", "pending_ready" };
                 R1235WriteCsv(Path.Combine(outDir, "daily.csv"), dailyCols, dailyOut);
-                var snapCols = new List<string> { "tag", "day", "engine_day", "t", "remaining_game_s", "real_s", "game_day_left", "time_scale", "speed_index", "funds", "stock", "cap", "pop", "buildings", "nonroad_placed", "nonroad_completed", "road_blocks", "road_cells", "fountain", "farm", "residential", "commercial", "decoration", "other", "constructing", "pending_ready", "pending_end", "accessible_rate", "land_coverage", "gross_res", "gross_shop", "spend", "prod", "sold", "waste", "life", "day_actions_engine", "failed_actions_engine", "collects_engine", "restocks_engine", "plants_engine", "harvests_engine", "daily_rows" };
+                var snapCols = new List<string> { "tag", "day", "engine_day", "t", "remaining_game_s", "real_s", "game_day_left", "time_scale", "speed_index", "funds", "stock", "cap", "pop", "xp", "level", "pending_drops", "pending_funds", "pending_goods", "pending_xp", "buildings", "nonroad_placed", "nonroad_completed", "road_blocks", "road_cells", "fountain", "farm", "residential", "commercial", "decoration", "other", "constructing", "pending_ready", "pending_end", "accessible_rate", "land_coverage", "gross_res", "gross_shop", "spend", "prod", "sold", "waste", "life", "day_actions_engine", "failed_actions_engine", "collects_engine", "restocks_engine", "plants_engine", "harvests_engine", "daily_rows" };
                 R1235WriteCsv(Path.Combine(outDir, "snapshots.csv"), snapCols, snaps);
                 var segCols = new List<string> { "run_id", "config", "strategy", "interval", "seed", "day", "start_t", "end_t", "duration_s", "reason", "voluntary", "funds", "min_cost" };
                 R1235WriteCsv(Path.Combine(outDir, "stall_reasons.csv"), segCols, r1235Segments);
+                if (e != null)
+                {
+                    var evRows = new List<Dictionary<string, object>>();
+                    foreach (var ev in e.r124_events)
+                    {
+                        var row = new Dictionary<string, object>(ev);
+                        row["real_s"] = Math.Round(R124RealAt(J.Num(ev, "t")), 2);
+                        evRows.Add(row);
+                    }
+                    R1235WriteCsv(Path.Combine(outDir, "transactions.csv"),
+                        new List<string> { "day", "t", "real_s", "kind", "res", "amount", "src", "src_bid", "uid", "drop_id", "quest", "id", "value", "funds", "stock", "xp", "level" }, evRows);
+                }
             }
             catch (Exception ex) { Debug.LogWarning("[R123Full9] write failed " + ex.Message); }
             Debug.Log("[R123Full9] done config=" + cfgLabel + " strategy=" + strategy + " interval=" + interval + " day=" + (gm != null ? gm.day : -1) + " actions=" + r1235ActionRows.Count + " failures=" + r1235Failures + " elapsed=" + elapsed.ToString("0.0") + " funds=" + (e != null ? e.funds.ToString("0.0") : "?") + " stock=" + (e != null ? e.stock.ToString("0.0") : "?") + " pop=" + (e != null ? e.TotalPop() : -1));

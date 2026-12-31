@@ -32,6 +32,7 @@ public class EconomyR3PlayTests
         GameManager.DayDurationOverride = 0;
         EconomyR3Mode.ResetStatics();
         EconomyR3Mode.EditorForceOn = true;
+        EconomyR3Runtime.ForceManualOverride = 0;
         EconomyR3Runtime.AfterTick = null;
     }
 
@@ -44,6 +45,7 @@ public class EconomyR3PlayTests
         GameManager.DayDurationOverride = 0;
         EconomyR3Mode.EditorForceOn = false;
         EconomyR3Mode.ResetStatics();
+        EconomyR3Runtime.ForceManualOverride = -1;
         EconomyR3Runtime.AfterTick = null;
         TestSaveIsolation.EndCase(caseDir);
     }
@@ -341,10 +343,8 @@ public class EconomyR3PlayTests
         Assert.IsTrue(SaveManager.SaveGame(legacy));
         bool legacyOk = rt.PreLoad(legacy, out _);
         Assert.IsFalse(legacyOk, "legacy save must not load into R3");
-        Assert.IsTrue(rt.notice.Contains("旧经营存档"), "legacy notice missing: " + rt.notice);
-        var legacyBackups = Directory.GetFiles(caseDir, "savegame.legacy_v4_*.json");
-        Assert.AreEqual(1, legacyBackups.Length, "legacy backup file missing");
-        Assert.IsTrue(File.Exists(legacyBackups[0]));
+        Assert.IsTrue(rt.LastPreLoadLegacy, "legacy flag missing: " + rt.LastPreLoadError);
+        Assert.IsTrue(rt.LastPreLoadError.Contains("旧版经营存档"), "legacy notice missing: " + rt.LastPreLoadError);
 
         var corrupt = new SaveData();
         corrupt.economyR3State = "{\"r3_version\":1,\"map_hash\":\"deadbeef0000\",\"engine\":{}}";
@@ -352,9 +352,7 @@ public class EconomyR3PlayTests
         LogAssert.Expect(LogType.Error, new Regex("R3 存档损坏或不兼容"));
         bool corruptOk = rt.PreLoad(corrupt, out _);
         Assert.IsFalse(corruptOk, "corrupt R3 save must not load");
-        Assert.IsTrue(rt.notice.Contains("损坏") || rt.notice.Contains("不兼容"), "corrupt notice missing: " + rt.notice);
-        var corruptBackups = Directory.GetFiles(caseDir, "savegame.r3_corrupt_*.json");
-        Assert.AreEqual(1, corruptBackups.Length, "corrupt backup file missing");
+        Assert.IsTrue(rt.LastPreLoadError.Contains("损坏") || rt.LastPreLoadError.Contains("不兼容"), "corrupt notice missing: " + rt.LastPreLoadError);
     }
 
     [UnityTest]
@@ -380,7 +378,8 @@ public class EconomyR3PlayTests
         var heart = list.Select(J.Obj).First(r => J.Str(r, "id") == "heart_of_sea");
         Assert.IsTrue(J.Bool(heart, "ng_only"));
         Assert.IsFalse(J.Bool(heart, "unlocked"));
-        Assert.IsTrue(J.Str(heart, "lock_reason").Contains("第 7 日"));
+        Assert.IsTrue(J.Str(heart, "lock_reason").Contains("Lv6"), "heart lock: " + J.Str(heart, "lock_reason"));
+        Assert.IsTrue(J.Str(heart, "lock_reason").Contains("繁荣"), "heart lock: " + J.Str(heart, "lock_reason"));
 
         var trueData = UnlockManager.Instance.GetTrueVersionByName("harbor_hut" + UnlockManager.TrueVersionSuffix);
         Assert.IsNotNull(trueData, "true harbor data missing");

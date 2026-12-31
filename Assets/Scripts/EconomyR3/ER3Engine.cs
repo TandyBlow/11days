@@ -179,6 +179,7 @@ namespace EconomyR3
             }
             min_entry = CalcMinEntry();
             if (init_fountain) Recompute();
+            R124RecordUnlocks();
         }
 
         // ---------- stats helpers ----------

@@ -92,7 +92,8 @@ namespace MobileUIR5
                 || scenario == "r1237b_load" || scenario == "r1237b_tutorial_pause" || scenario == "r7_r1237b_day9" || scenario == "r7_r1237b_day10_reload"
                 || scenario == "r7_r1237b_v4_migrate" || scenario == "r1237b_water" || scenario == "r1237b_chain" || scenario == "r1237b_transition"
                 || scenario == "r123_tutorial_manual"
-                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play" || scenario == "r1237_save2" || scenario == "r1237_residence";
+                || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play" || scenario == "r1237_save2" || scenario == "r1237_residence"
+                || scenario == "r124_gate" || scenario == "r124_ui" || scenario == "r124_media";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -201,6 +202,10 @@ namespace MobileUIR5
                 case "r1237b_settings_check": body = RunR1237bSettingsCheck(); break;
                 case "r1237b_chain": body = RunR1237bChain(); break;
                 case "r1237b_transition": body = RunR1237bTransition(); break;
+                case "r124_gate": body = RunR124Gate(); break;
+                case "r124_save": body = RunR124Save(); break;
+                case "r124_ui": body = RunR124Ui(); break;
+                case "r124_media": body = RunR124Media(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

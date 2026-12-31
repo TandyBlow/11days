@@ -719,6 +719,27 @@ namespace MobileUIR5
                     yield return WaitReal(0.5f);
                     continue;
                 }
+                if (phase == "CollectDrop")
+                {
+                    if (ui.dropLayer != null && ui.dropLayer.VisibleDropCount > 0)
+                    {
+                        RectTransform vr = ui.dropLayer.VisRoot(0);
+                        if (vr != null)
+                        {
+                            r123TutUiActions++;
+                            ClickSafe("tut-drop", ui.SafeToScreen(vr.anchoredPosition));
+                        }
+                    }
+                    else if (ui.dropLayer != null && ui.dropLayer.ChipVisible)
+                    {
+                        Vector2 cc;
+                        if (ui.RectCenterSafe(ui.dropLayer.ChipRoot, out cc)) ClickSafe("tut-drop-chip", cc);
+                    }
+                    float fw = Time.unscaledTime;
+                    while (ui.dropLayer != null && ui.dropLayer.FlightActive && Time.unscaledTime - fw < 1.2f) yield return null;
+                    yield return WaitReal(0.15f);
+                    continue;
+                }
                 if (phase == "BuildHouse" || phase == "BuildShop" || phase == "Restock" || phase == "CollectHouse" || phase == "CollectShop" || phase == "ShopZero")
                 {
                     string want = (phase == "BuildHouse" || phase == "BuildShop") ? "advance"
