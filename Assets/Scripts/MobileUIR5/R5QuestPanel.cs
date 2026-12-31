@@ -96,6 +96,7 @@ namespace MobileUIR5
                 needTexts[i].gameObject.SetActive(false);
             }
             rewardText = R5UiKit.Text(bodyRt, "Reward", "", 21f * u, R5Colors.DeepInk, TextAlignmentOptions.TopLeft, false, false, true);
+            R5UiKit.Place(rewardText.rectTransform, R5UiKit.TopLeft, R5UiKit.TopLeft, 18f * u, -116f * u, tw - 150f * u, 56f * u);
             RectTransform locRt = R5UiKit.Rect(bodyRt, "Locate");
             locRt.anchorMin = locRt.anchorMax = R5UiKit.BottomRight;
             locRt.pivot = R5UiKit.BottomRight;
@@ -124,6 +125,7 @@ namespace MobileUIR5
             curH = (expanded ? HeaderH * u + BodyHeight() : HeaderH * u);
             root.anchoredPosition = new Vector2(leftX, -(topY + DateH * u + 14f * u));
             root.sizeDelta = new Vector2(panelW, curH);
+            if (bodyRt != null) bodyRt.sizeDelta = new Vector2(panelW, Mathf.Max(0f, curH - HeaderH * u));
             headerHit.sizeDelta = new Vector2(0f, HeaderH * u);
         }
 

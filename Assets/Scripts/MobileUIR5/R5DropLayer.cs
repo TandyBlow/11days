@@ -82,7 +82,7 @@ namespace MobileUIR5
             u = m.u; W = m.W; H = m.H;
             if (root == null)
             {
-                root = R5UiKit.Stretch(ui.overlayLayer, "R5DropLayer");
+                root = R5UiKit.Stretch(ui.dropTopLayer, "R5DropLayer");
                 root.SetAsLastSibling();
             }
             EnsureGate();
@@ -107,7 +107,7 @@ namespace MobileUIR5
         private void EnsureChip()
         {
             if (chip != null) return;
-            chip = R5UiKit.Rect(ui.overlayLayer, "R5DropLocateChip");
+            chip = R5UiKit.Rect(ui.dropTopLayer, "R5DropLocateChip");
             chip.anchorMin = chip.anchorMax = R5UiKit.TopRight;
             chip.pivot = R5UiKit.TopRight;
             R5UiKit.AddImage(chip, R5UiKit.SolidRounded, R5Colors.Teal, true).type = Image.Type.Sliced;
@@ -123,7 +123,7 @@ namespace MobileUIR5
         private void EnsureGate()
         {
             if (gateRoot != null) return;
-            gateRoot = R5UiKit.Stretch(ui.dayLayer, "R5Day9Gate");
+            gateRoot = R5UiKit.Stretch(ui.dropTopLayer, "R5Day9Gate");
             RectTransform dim = R5UiKit.Stretch(gateRoot, "Dim");
             Image dimImg = dim.gameObject.AddComponent<Image>();
             dimImg.color = new Color(0.05f, 0.06f, 0.1f, 0.55f);
@@ -183,7 +183,7 @@ namespace MobileUIR5
         {
             if (blocker == null)
             {
-                blocker = R5UiKit.Stretch(ui.dayLayer, "R5DropBlocker");
+                blocker = R5UiKit.Stretch(ui.dropTopLayer, "R5DropBlocker");
                 Image img = blocker.gameObject.AddComponent<Image>();
                 img.color = new Color(0f, 0f, 0f, 0f);
                 img.raycastTarget = true;
@@ -440,7 +440,7 @@ namespace MobileUIR5
         {
             R5TimeControl.BeginCollectFreeze();
             var f = new Flight { dropId = d.id, from = from, to = to, t = 0f, phase = 0 };
-            f.rt = R5UiKit.Rect(ui.dayLayer, "R5DropFlight");
+            f.rt = R5UiKit.Rect(ui.dropTopLayer, "R5DropFlight");
             f.rt.anchorMin = f.rt.anchorMax = R5UiKit.BottomLeft;
             f.rt.pivot = R5UiKit.Center;
             f.rt.sizeDelta = new Vector2(72f * u, 72f * u);

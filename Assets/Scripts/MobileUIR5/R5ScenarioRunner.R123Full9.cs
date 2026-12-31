@@ -820,13 +820,13 @@ namespace MobileUIR5
                 else if (kind == "unlock")
                 {
                     if (unlocksOut != null)
-                        unlocksOut.Add(new Dictionary<string, object> { ["id"] = J.Str(ev, "id"), ["day"] = day, ["sim_t"] = t, ["real_s"] = Math.Round(R124RealAt(t), 2) });
+                        unlocksOut.Add(new Dictionary<string, object> { ["id"] = J.Str(ev, "id"), ["day"] = day, ["sim_t"] = t, ["real_s"] = R124EventReal(ev) });
                     key = "first_new_unlock";
                 }
                 if (key == null || first.ContainsKey(key)) continue;
                 first[key] = new Dictionary<string, object>
                 {
-                    ["day"] = day, ["sim_t"] = t, ["real_s"] = Math.Round(R124RealAt(t), 2),
+                    ["day"] = day, ["sim_t"] = t, ["real_s"] = R124EventReal(ev),
                     ["res"] = J.Str(ev, "res", ""), ["amount"] = J.Num(ev, "amount"),
                     ["src_bid"] = J.Str(ev, "src_bid", ""), ["id"] = J.Str(ev, "id", ""), ["value"] = J.Num(ev, "value"),
                 };
@@ -865,6 +865,7 @@ namespace MobileUIR5
             r124StopDay = Mathf.Clamp(r124StopDay, 1, 9);
             r124Route = EconomyR3Mode.ArgValue("-r124route") ?? strategy;
             r124SimReal.Clear();
+            r124Orig = Time.unscaledTimeAsDouble;
             r1235ConfigLabel = cfgLabel; r1235Strategy = strategy; r1235Interval = interval; r1235Seed = seed;
             int sh = 0;
             foreach (char ch in strategy) sh = unchecked(sh * 31 + ch);
@@ -1299,7 +1300,7 @@ namespace MobileUIR5
                     foreach (var ev in e.r124_events)
                     {
                         var row = new Dictionary<string, object>(ev);
-                        row["real_s"] = Math.Round(R124RealAt(J.Num(ev, "t")), 2);
+                        row["real_s"] = R124EventReal(ev);
                         evRows.Add(row);
                     }
                     R1235WriteCsv(Path.Combine(outDir, "transactions.csv"),

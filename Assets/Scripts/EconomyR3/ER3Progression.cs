@@ -202,7 +202,7 @@ namespace EconomyR3
 
         private Dictionary<string, object> R124Event(string kind, ER3Drop d = null, string id = "", double value = 0)
         {
-            var ev = new Dictionary<string, object> { ["kind"] = kind, ["day"] = day, ["t"] = t };
+            var ev = new Dictionary<string, object> { ["kind"] = kind, ["day"] = day, ["t"] = t, ["real"] = UnityEngine.Time.unscaledTimeAsDouble };
             if (d != null)
             {
                 ev["res"] = d.res; ev["amount"] = d.amount; ev["src"] = d.src; ev["src_bid"] = d.srcBid;

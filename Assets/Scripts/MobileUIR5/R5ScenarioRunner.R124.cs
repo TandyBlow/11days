@@ -18,6 +18,14 @@ namespace MobileUIR5
         private bool r124LastClaimOk;
         private int r124Claims;
         private string r124ClaimNote = "";
+        private double r124Orig;
+
+        private double R124EventReal(Dictionary<string, object> ev)
+        {
+            double r = J.Num(ev, "real");
+            if (r > 0 && r124Orig > 0) return Math.Round(r - r124Orig, 2);
+            return Math.Round(R124RealAt(J.Num(ev, "t")), 2);
+        }
 
         private IEnumerator R124ClaimAllDrops(float maxSeconds)
         {

@@ -19,6 +19,7 @@ namespace MobileUIR5
         public RectTransform overlayLayer;
         public RectTransform hudLayer;
         public RectTransform dayLayer;
+        public RectTransform dropTopLayer;
 
         public BuildManager bm;
         public PauseMenu pauseMenu;
@@ -222,6 +223,7 @@ namespace MobileUIR5
             hudGroup.blocksRaycasts = false;
             hudGroup.interactable = false;
             dayLayer = R5UiKit.Stretch(safeRoot, "DayLayer");
+            dropTopLayer = R5UiKit.Stretch(safeRoot, "DropTopLayer");
 
             suppressor = new R5LegacySuppressor(this);
             overlay = new R5WorldOverlay(this);
