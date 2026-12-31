@@ -242,6 +242,10 @@ namespace MobileUIR5
                 if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
                 float tw = Time.unscaledTime;
                 while (stall.shop_phase == 1 && Time.unscaledTime - tw < 200f) yield return null;
+                // 首批售罄可能撞上跨日转场，等回到可操作状态再收取
+                float ws = Time.unscaledTime;
+                while (Time.unscaledTime - ws < 12f && (gm.CurrentState != GameState.Normal || ui.dayIntro.Visible || !ui.HudVisible)) yield return null;
+                yield return WaitReal(0.15f);
                 bool openDone = stall.shop_phase == 2;
                 if (openDone)
                 {
