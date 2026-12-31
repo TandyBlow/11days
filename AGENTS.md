@@ -248,3 +248,7 @@ Agent 可以清理自己负责的任务目录中明确过期的评审产物，�
 
 ## R12.4 开发恢复
 当任务为 R12.4 且存在 openspec/changes/add-town-progression/ 时，启动、恢复和每次上下文压缩后重读目录 README.md 及其列出的全部文件，检查 git status、运行进程与现有证据，从未完成项继续。长任务前、阶段结束、遇到阻塞时同步 tasks.md 和 PROGRESS.md，记录命令、提交、证据与下一步。沿用已有 Ponytail 约定。未经验收不归档。其他任务不自动执行本轮。
+
+
+## R12.4.1 开发恢复
+当任务为 R12.4.1 或存在 openspec/changes/refine-town-interactions/ 时，启动、恢复和每次上下文压缩后重读该目录 README.md 列出的全部文件（proposal、specs/town-interactions/spec.md、design、art、delivery、tasks、PROGRESS），检查 git status、运行中的 Unity/玩家进程、日志与证据，从 tasks.md 未完成项继续。阶段结束同步 tasks.md 与 PROGRESS.md，记录命令、提交、证据与下一步。不归档、不合并 main、不改经营节奏、不进入 R12.4.2。交付按该目录 delivery.md 执行。
