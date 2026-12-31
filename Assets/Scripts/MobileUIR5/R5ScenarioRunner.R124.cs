@@ -577,38 +577,23 @@ namespace MobileUIR5
                 }
             }
             Check("r124 media residence detail opens for bonus", detailOpen, "open=" + ui.detail.IsOpen + " uid=" + ui.detail.Uid);
+            yield return BeginRt(1280, 720);
+            yield return WaitFrames(3);
             if (detailOpen && ui.detail.Panel != null)
             {
-                yield return WaitReal(0.4f);
                 R5DragScroll ds = ui.detail.Panel.GetComponentInChildren<R5DragScroll>(true);
-                Debug.Log("[R124Media] detail scroll ds=" + (ds != null) + " max=" + (ds != null ? ds.MaxScroll : -1f) + " ch=" + (ds != null ? ds.contentH : -1f) + " vh=" + (ds != null ? ds.viewH : -1f));
                 if (ds != null)
                 {
-                    RectTransform vp = (RectTransform)ds.transform;
-                    Vector2 vc;
-                    if (ui.RectCenterSafe(vp, out vc))
-                    {
-                        Vector2 p0 = ui.SafeToScreen(vc + new Vector2(0f, 100f * ui.Meta.u));
-                        Vector2 p1 = ui.SafeToScreen(vc - new Vector2(0f, 180f * ui.Meta.u));
-                        ui.touch.InjectMode = false;
-                        ui.touch.InjectDown(96, p0);
-                        for (int k = 1; k <= 12; k++)
-                        {
-                            ui.touch.InjectMove(96, Vector2.Lerp(p0, p1, k / 12f));
-                            yield return null;
-                        }
-                        ui.touch.InjectUp(96, p1);
-                        ui.touch.InjectMode = true;
-                        yield return WaitReal(0.25f);
-                    }
                     ds.ClampAndApply();
                     ds.scrollY = ds.MaxScroll;
                     ds.ClampAndApply();
-                    Debug.Log("[R124Media] detail scroll after sy=" + ds.scrollY + " max=" + ds.MaxScroll);
+                    Debug.Log("[R124Media] detail scroll sy=" + ds.scrollY + " max=" + ds.MaxScroll);
                 }
-                yield return WaitFrames(3);
+                yield return WaitFrames(2);
             }
-            yield return R124ShotPng("r124_bonus_detail.png");
+            yield return Grab("r124_bonus_detail.png");
+            yield return EndRt();
+            yield return WaitReal(0.2f);
             if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.3f); }
 
             // 02_tasks: expanded quest panel with progress/reward/locate
