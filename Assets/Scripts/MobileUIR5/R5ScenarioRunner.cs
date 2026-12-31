@@ -93,7 +93,10 @@ namespace MobileUIR5
                 || scenario == "r7_r1237b_v4_migrate" || scenario == "r1237b_water" || scenario == "r1237b_chain" || scenario == "r1237b_transition"
                 || scenario == "r123_tutorial_manual"
                 || scenario == "r123_manual_e2e" || scenario == "r123_menu_showcase" || scenario == "r123_full9_manual" || scenario == "r1236_menu" || scenario == "r1236_click" || scenario == "r1236_icons" || scenario == "r1236_blink" || scenario == "r1236_play" || scenario == "r1237_save2" || scenario == "r1237_residence"
-                || scenario == "r124_gate" || scenario == "r124_ui" || scenario == "r124_media";
+                || scenario == "r124_gate" || scenario == "r124_ui" || scenario == "r124_media"
+                || scenario == "r1241_transition" || scenario == "r1241_skip"
+                || scenario == "r1241_speed" || scenario == "r1241_settings" || scenario == "r1241_demolish"
+                || scenario == "r1241_placement" || scenario == "r1241_construction";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -206,6 +209,16 @@ namespace MobileUIR5
                 case "r124_save": body = RunR124Save(); break;
                 case "r124_ui": body = RunR124Ui(); break;
                 case "r124_media": body = RunR124Media(); break;
+                case "r1241_transition": body = RunR1241Transition(); break;
+                case "r1241_skip": body = RunR1241Skip(); break;
+                case "r1241_shadows": body = RunR1241Shadows(); break;
+                case "r1241_plaza": body = RunR1241Plaza(); break;
+                case "r1241_labels": body = RunR1241Labels(); break;
+                case "r1241_speed": body = RunR1241Speed(); break;
+                case "r1241_settings": body = RunR1241Settings(); break;
+                case "r1241_demolish": body = RunR1241Demolish(); break;
+                case "r1241_placement": body = RunR1241Placement(); break;
+                case "r1241_construction": body = RunR1241Construction(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)
@@ -1070,16 +1083,14 @@ namespace MobileUIR5
         private bool TopButtonLocal(int idx, out Vector2 local)
         {
             local = Vector2.zero;
-            Rect r = new Rect();
-            bool found = false;
-            List<KeyValuePair<string, Rect>> list = ui.CollectLayoutBounds();
-            for (int i = 0; i < list.Count; i++)
-                if (list[i].Key == "topbar.buttons") { r = list[i].Value; found = true; }
-            if (!found || r.width <= 0f) return false;
-            float u = ui.Meta.u;
-            float hit = 124f * u, step = 126f * u;
-            local = new Vector2(r.xMin + hit * 0.5f + idx * step, r.yMax - hit * 0.5f);
-            return true;
+            if (ui == null || ui.topBar == null) return false;
+            string[] names = { "demolishBtn", "speedBtn", "settingsBtn" };
+            if (idx < 0 || idx >= names.Length) return false;
+            object b = R1236Field(ui.topBar, names[idx]);
+            Component c = b as Component;
+            RectTransform rt = c != null ? c.transform as RectTransform : b as RectTransform;
+            if (rt == null) return false;
+            return ui.RectCenterSafe(rt, out local);
         }
 
         private bool FindBlankPoint(out Vector2 px)

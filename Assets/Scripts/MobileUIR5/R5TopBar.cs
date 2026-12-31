@@ -148,8 +148,11 @@ namespace MobileUIR5
         private RectTransform comboBtn;
         private TextMeshProUGUI comboTitle, comboCount;
         private string comboLastLabel = "";
-        private Button speedBtn, settingsBtn;
-        private RectTransform speedVisual;
+        private Button speedBtn, settingsBtn, demolishBtn;
+        private RectTransform speedVisual, demolishVisual;
+        private Image demolishRing;
+        private bool demolishActive;
+        private static Sprite demolishSprite;
         private TextMeshProUGUI speedBadge;
         private Image speedBadgeBg;
         private R5Popover popover;
@@ -278,18 +281,38 @@ namespace MobileUIR5
             }
             // 组合入口与 0/16 计数从正式界面隐藏，资源条保持居中
 
-            // ---- right buttons (speed left / settings right)
+            // ---- right buttons (demolish left, speed middle, settings right)
             rightRoot = R5UiKit.Rect(root, "RightButtons");
             float visPx = 94f * u;
             float hitPx = visPx;
             float step = 112f * u;
-            float rightW = step + hitPx;
+            float rightW = step * 2f + hitPx;
             float rightX = Mathf.Max(0.040f * m.W, 56f * u);
             R5UiKit.Place(rightRoot, R5UiKit.TopRight, R5UiKit.TopRight, -rightX, -topY, rightW, hitPx);
+            demolishBtn = R5UiKit.IconButton(rightRoot, "Demolish", "speed", visPx / u, hitPx / u, () => ui.OnDemolishButton(), u, "ui_click", 0.7f);
+            R5UiKit.Place((RectTransform)demolishBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
+            demolishVisual = (RectTransform)demolishBtn.transform.Find("Visual");
+            // 沿用倍速圆框，盖住双箭头后叠锤子图标
+            RectTransform patchRt = R5UiKit.Rect(demolishVisual, "Patch");
+            R5UiKit.Place(patchRt, R5UiKit.Center, R5UiKit.Center, 0f, 0f, 54f * u, 54f * u);
+            R5UiKit.AddImage(patchRt, R5Glyphs.Circle(), R5Colors.Paper, false);
+            if (demolishSprite == null) demolishSprite = Resources.Load<Sprite>("R1241/UI/ui_demolish");
+            RectTransform hammerRt = R5UiKit.Rect(demolishVisual, "Hammer");
+            R5UiKit.Place(hammerRt, R5UiKit.Center, R5UiKit.Center, 0f, 0f, 100f * u, 100f * u);
+            Image hammerImg = R5UiKit.AddImage(hammerRt, demolishSprite, Color.white, false);
+            hammerImg.type = Image.Type.Simple;
+            hammerImg.preserveAspect = true;
+            demolishRing = R5UiKit.AddImage(R5UiKit.Rect(demolishVisual, "ActiveRing"), R5Glyphs.Ring(), R5Colors.Teal, false);
+            RectTransform demolishRingRt = demolishRing.rectTransform;
+            demolishRingRt.anchorMin = Vector2.zero; demolishRingRt.anchorMax = Vector2.one;
+            demolishRingRt.offsetMin = new Vector2(-9f * u, -9f * u);
+            demolishRingRt.offsetMax = new Vector2(9f * u, 9f * u);
+            demolishRing.gameObject.SetActive(false);
+            demolishActive = false;
             speedBtn = R5UiKit.IconButton(rightRoot, "Speed", "speed", visPx / u, hitPx / u, () => ui.CycleSpeed(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, 0f, 0f, hitPx, hitPx);
+            R5UiKit.Place((RectTransform)speedBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
             settingsBtn = R5UiKit.IconButton(rightRoot, "Settings", "settings", visPx / u, hitPx / u, () => ui.OpenSettings(), u, "ui_click", 0.7f);
-            R5UiKit.Place((RectTransform)settingsBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step, 0f, hitPx, hitPx);
+            R5UiKit.Place((RectTransform)settingsBtn.transform, R5UiKit.TopLeft, R5UiKit.TopLeft, step * 2f, 0f, hitPx, hitPx);
 
             speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
             RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");
@@ -435,6 +458,7 @@ namespace MobileUIR5
         public void Tick(float dt)
         {
             if (root == null || ui == null) return;
+            RefreshDemolishState();
             Refresh(false);
             if (popover != null)
             {
@@ -468,6 +492,15 @@ namespace MobileUIR5
                 }
             }
             RefreshSpeedBadge();
+        }
+
+        private void RefreshDemolishState()
+        {
+            bool active = ui.bm != null && ui.bm.IsInDemolishMode;
+            if (active == demolishActive) return;
+            demolishActive = active;
+            if (demolishRing != null && demolishRing.gameObject.activeSelf != active)
+                demolishRing.gameObject.SetActive(active);
         }
 
         public void RefreshSpeedBadge()

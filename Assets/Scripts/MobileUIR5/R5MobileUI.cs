@@ -365,7 +365,9 @@ namespace MobileUIR5
         public string TutorialObjectiveText { get { return tutorialObjective; } }
         // 放置界面开着时大蓝条让位给紧凑 chip，不再重复弹整条目标
         public bool TutorialObjectiveVisible { get { return tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf; } }
-        private bool TutorialObjectiveShouldShow { get { return R5TimeControl.Scale > 0f && !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
+        // 设置/帮助打开时隐藏教程目标条与放置提示，零倍速保留
+        private bool TutorialHiddenBySettings { get { return OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || R5TimeControl.SettingsOpen; } }
+        private bool TutorialObjectiveShouldShow { get { return !TutorialHiddenBySettings && !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
         private void RefreshTutorialObjectiveVisibility()
         {
             if (tutorialObjRt == null) return;
@@ -503,7 +505,7 @@ namespace MobileUIR5
             kira.Tick(dt);
             actionBar.Tick(dt);
             placement.Tick(dt);
-            placement.SetTutorialHint(placement.IsVisible ? tutorialObjective : "");
+            placement.SetTutorialHint(placement.IsVisible && !TutorialHiddenBySettings ? tutorialObjective : "");
             RefreshTutorialObjectiveVisibility();
             if (CameraCtrl != null)
             {
@@ -919,29 +921,28 @@ namespace MobileUIR5
             else catalog.Open(PrologueBridge.TutorialRoadTab ? 5 : -1);
         }
 
+        // 移动建筑入口已移除，保留空实现供旧脚本调用
         public void OnMoveButton()
         {
-            if (!Active || !HudVisible || bm == null) return;
-            if (planUi != null && planUi.Active) return;
-            if (placement.CurrentMode != R5PlacementUi.Mode.None) return;
-            if (catalog.IsOpen) catalog.Close();
-            if (detail.IsOpen) detail.Close();
-            topBar.ClosePopover();
-            kira.ClosePanel();
-            if (bm.IsInMoveMode) { bm.ExitMoveMode(); return; }
-            bm.EnterMoveMode();
         }
 
         public void OnDemolishButton()
         {
             if (!Active || !HudVisible || bm == null) return;
             if (planUi != null && planUi.Active) return;
-            if (placement.CurrentMode != R5PlacementUi.Mode.None) return;
+            R5PlacementUi.Mode pm = placement.CurrentMode;
+            if (pm != R5PlacementUi.Mode.None && pm != R5PlacementUi.Mode.Demolish) return;
+            if (placement.ModalOpen) placement.CloseDemolishModal();
             if (catalog.IsOpen) catalog.Close();
             if (detail.IsOpen) detail.Close();
             topBar.ClosePopover();
             kira.ClosePanel();
-            if (bm.IsInDemolishMode) { bm.ExitDemolishMode(); return; }
+            if (bm.IsInDemolishMode)
+            {
+                overlay.ClearPulse();
+                bm.ExitDemolishMode();
+                return;
+            }
             bm.EnterDemolishMode();
         }
 
@@ -1063,22 +1064,6 @@ namespace MobileUIR5
 
         public void BeginMoveFromDetail(BuildingInstance inst)
         {
-            if (!Active || inst == null || bm == null) return;
-            detail.ForceCloseImmediate();
-            if (R5Data.R3) EconomyR3Api.RaiseSelection(-1);
-            overlay.ClearPulse();
-            catalog.ForceCloseImmediate();
-            topBar.ClosePopover();
-            kira.ClosePanel();
-            GameManager gm = GameManager.Instance;
-            if (gm != null && gm.CurrentState == GameState.Building) gm.RequestEnterNormalMode();
-            bm.EnterMoveMode();
-            Camera cam = Camera.main;
-            Vector2 sp = cam != null
-                ? (Vector2)cam.WorldToScreenPoint(inst.transform.position)
-                : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            if (!bm.ExternalBeginCarry(inst, sp)) Toast("这座建筑无法移动");
-            else placement.NoteCarryStart(inst);
         }
 
         public void BeginDemolishFromDetail(BuildingInstance inst)

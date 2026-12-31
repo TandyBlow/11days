@@ -4,13 +4,16 @@ Shader "R1237/WaterFill"
     {
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _Size ("Size", Vector) = (470,30,0,0)
-        _Fill ("Fill", Range(0,1)) = 0.5
-        _ColA ("Shallow", Color) = (0.063,0.745,0.776,1)
-        _ColB ("Deep", Color) = (0.039,0.561,0.604,1)
+        _Size ("Size", Vector) = (430,54,0,0)
+        _Fill ("Fill", Range(0,1)) = 0
+        _ColA ("Shallow", Color) = (0.039,0.561,0.604,1)
+        _ColB ("Deep", Color) = (0.027,0.353,0.4,1)
         _ColC ("Foam", Color) = (0.482,0.910,0.776,1)
-        _Radius ("Radius", Float) = 15
+        _Radius ("Radius", Float) = 21.5
+        _Rim ("Rim", Float) = 5.5
+        _EdgeInset ("Edge Inset", Float) = 14.5
         _Speed ("Flow Speed", Float) = 0.35
+        _TimeU ("Unscaled Time", Float) = 0
     }
     SubShader
     {
@@ -48,14 +51,18 @@ Shader "R1237/WaterFill"
             fixed4 _ColB;
             fixed4 _ColC;
             float _Radius;
+            float _Rim;
+            float _EdgeInset;
             float _Speed;
+            float _TimeU;
 
             v2f vert (appdata v)
             {
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.color = v.color * _Color;
-                o.p = v.vertex.xy + _Size.xy * 0.5;
+                // 界面网格顶点是画布坐标，用 UV 归一化到水槽尺寸
+                o.p = v.uv * _Size.xy;
                 return o;
             }
 
@@ -63,16 +70,20 @@ Shader "R1237/WaterFill"
             {
                 float2 p = i.p;
                 float2 hs = _Size.xy * 0.5;
-                float2 q = abs(p - hs) - (hs - _Radius);
-                float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - _Radius;
+                float2 ihs = max(hs - _Rim, float2(0.0, 0.0));
+                float r = min(_Radius, ihs.y);
+                float2 q = abs(p - hs) - (ihs - r);
+                float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
                 float pill = 1.0 - smoothstep(-0.8, 0.8, d);
 
-                float edge = _Fill * _Size.x;
-                float m = step(0.0005, _Fill) * (1.0 - smoothstep(edge - 0.75, edge + 0.75, p.x));
+                float edge = lerp(_Rim + _EdgeInset, _Size.x - _Rim - _EdgeInset, _Fill);
+                float head = 1.0 - smoothstep(edge - 0.75, edge + 0.75, p.x);
+                float m = step(0.0005, _Fill) * head;
                 m = lerp(m, 1.0, step(0.9995, _Fill));
 
-                float t = _Time.y * _Speed;
-                float depth = saturate(p.y / max(1.0, _Size.y));
+                float t = _TimeU * _Speed;
+                float innerH = max(1.0, _Size.y - _Rim * 2.0);
+                float depth = saturate((p.y - _Rim) / innerH);
                 float wave = sin(p.x * 0.085 + t * 2.1 + sin(p.y * 0.09 - t * 1.3) * 1.6);
                 float wave2 = sin(p.x * 0.045 - t * 1.2 + p.y * 0.07);
                 float shimmer = 0.5 + 0.5 * wave;
@@ -85,15 +96,15 @@ Shader "R1237/WaterFill"
                 for (int k = 0; k < 3; k++)
                 {
                     float cell = 20.0 + k * 9.0;
-                    float2 gg = float2(p.x, p.y + t * (5.0 + k * 3.0)) / cell;
+                    float2 gg = float2(p.x, p.y - t * (5.0 + k * 3.0)) / cell;
                     float2 ci = floor(gg);
                     float2 cf = frac(gg) - 0.5;
                     float h = frac(sin(dot(ci + k * 17.0, float2(127.1, 311.7))) * 43758.5453);
                     float2 ctr = (float2(frac(h * 13.1), frac(h * 29.3)) - 0.5) * 0.55;
-                    float r = 0.10 + 0.13 * frac(h * 5.7);
+                    float br = 0.10 + 0.13 * frac(h * 5.7);
                     float dd = length(cf - ctr);
-                    float ring = smoothstep(r + 0.07, r, dd) * smoothstep(r - 0.07, r, dd);
-                    float core = 1.0 - smoothstep(r * 0.5, r * 0.5 + 0.06, dd);
+                    float ring = smoothstep(br + 0.07, br, dd) * smoothstep(br - 0.07, br, dd);
+                    float core = 1.0 - smoothstep(br * 0.5, br * 0.5 + 0.06, dd);
                     bub = max(bub, max(ring * 0.75, core * 0.28));
                 }
 

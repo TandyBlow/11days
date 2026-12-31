@@ -174,13 +174,18 @@ namespace MobileUIR5
         public static Button IconButton(Transform parent, string name, string spriteName, float visualPx, float hitPx,
             Action onClick, float u, string sfx = "ui_click", float sfxVol = 0.8f)
         {
+            return IconButton(parent, name, R5Sprites.Get(spriteName), visualPx, hitPx, onClick, u, sfx, sfxVol);
+        }
+
+        public static Button IconButton(Transform parent, string name, Sprite sprite, float visualPx, float hitPx,
+            Action onClick, float u, string sfx = "ui_click", float sfxVol = 0.8f)
+        {
             RectTransform root = Rect(parent, name);
             root.sizeDelta = new Vector2(hitPx * u, hitPx * u);
             Button btn = MakeButton(root, onClick, sfx, sfxVol);
             RectTransform visual = Rect(root, "Visual");
             visual.sizeDelta = new Vector2(visualPx * u, visualPx * u);
-            Sprite sp = R5Sprites.Get(spriteName);
-            Image img = AddImage(visual, sp, Color.white, false);
+            Image img = AddImage(visual, sprite, Color.white, false);
             img.type = Image.Type.Simple;
             img.preserveAspect = true;
             R5PressFx fx = root.gameObject.AddComponent<R5PressFx>();

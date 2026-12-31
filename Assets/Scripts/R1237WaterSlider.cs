@@ -95,18 +95,56 @@ public static class R1237Art
         }
     }
 
+    public const float Rim = 5.5f;
+    public const float KnobInset = 20f;
+
     public static Material NewWaterMaterial(float width, float height)
     {
         Shader sh = WaterShader;
         if (sh == null) return null;
         var mat = new Material(sh);
         mat.SetVector("_Size", new Vector4(width, height, 0f, 0f));
-        mat.SetFloat("_Radius", height * 0.5f);
-        mat.SetColor("_ColA", R5Colors.Teal);
-        mat.SetColor("_ColB", R5Colors.TealDark);
+        mat.SetFloat("_Rim", Rim);
+        mat.SetFloat("_EdgeInset", Mathf.Max(0f, KnobInset - Rim));
+        mat.SetFloat("_Radius", Mathf.Max(0f, height * 0.5f - Rim));
+        mat.SetColor("_ColA", R5Colors.Hex("0A8F9A"));
+        mat.SetColor("_ColB", R5Colors.Hex("075A66"));
         mat.SetColor("_ColC", R5Colors.MintLine);
+        mat.SetFloat("_Speed", 0.35f);
         mat.SetFloat("_Fill", 0f);
+        mat.SetFloat("_TimeU", 0f);
         return mat;
+    }
+
+    private static Sprite Formal(string name)
+    {
+        string key = "r1241_" + name;
+        Sprite sp;
+        if (cache.TryGetValue(key, out sp) && sp != null) return sp;
+        sp = Resources.Load<Sprite>("R1241/UI/" + name);
+        cache[key] = sp;
+        return sp;
+    }
+
+    public static Sprite SettingsPanel() { return Formal("settings_panel"); }
+    public static Sprite SettingsTrack() { return Formal("settings_track"); }
+    public static Sprite SettingsKnob() { return Formal("settings_knob"); }
+    public static Sprite SettingsPrimary() { return Formal("settings_primary"); }
+    public static Sprite SettingsSecondary() { return Formal("settings_secondary"); }
+
+    private static Sprite waterWhite;
+    // 水体着色器用 UV 归一化，需 0..1 整图 UV 的空白精灵
+    public static Sprite WaterWhite()
+    {
+        if (waterWhite != null) return waterWhite;
+        Texture2D t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        Color32[] px = { new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255), new Color32(255, 255, 255, 255) };
+        t.SetPixels32(px);
+        t.Apply(false, false);
+        t.hideFlags = HideFlags.HideAndDontSave;
+        waterWhite = Sprite.Create(t, new Rect(0f, 0f, 2f, 2f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        waterWhite.hideFlags = HideFlags.HideAndDontSave;
+        return waterWhite;
     }
 
     public static Sprite Panel()
@@ -308,45 +346,51 @@ public static class R1237Ui
         return t;
     }
 
+    public static Image SpriteImage(RectTransform rt, Sprite sp, float displayHeight, bool raycast = false)
+    {
+        var img = R5UiKit.AddImage(rt, sp, Color.white, raycast);
+        if (sp != null && sp.border.sqrMagnitude > 0f)
+        {
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1f / Mathf.Max(0.01f, displayHeight / sp.rect.height);
+        }
+        else
+        {
+            img.type = Image.Type.Simple;
+        }
+        return img;
+    }
+
     public static Button BubbleButton(Transform parent, string label, Vector2 pos, Vector2 size, bool primary,
         Action onClick, float fontSize = 30f)
     {
         var root = UiKit.CreateRect(label + "_Btn", parent);
         root.anchoredPosition = pos;
         root.sizeDelta = size;
-        var hit = root.gameObject.AddComponent<Image>();
-        hit.color = new Color(0f, 0f, 0f, 0f);
-        hit.raycastTarget = true;
-        var btn = root.gameObject.AddComponent<Button>();
-        btn.targetGraphic = hit;
-        btn.transition = Selectable.Transition.None;
+        Sprite sp = primary ? R1237Art.SettingsPrimary() : R1237Art.SettingsSecondary();
+        Image bg = SpriteImage(root, sp, size.y, true);
+        if (sp == null) bg.color = primary ? R5Colors.TealDark : R5Colors.PaperShade;
 
-        var vis = UiKit.CreateRect("Visual", root);
-        vis.sizeDelta = size;
-        if (primary)
-        {
-            var img = R5UiKit.AddImage(vis, R5Sprites.Get("primary"), Color.white, false);
-            img.type = Image.Type.Sliced;
-        }
-        else
-        {
-            var rim = UiKit.CreateRect("Rim", vis);
-            rim.sizeDelta = size;
-            var rimImg = R5UiKit.AddImage(rim, R1237Art.Bubble(), R5Colors.TealDark, false);
-            rimImg.type = Image.Type.Sliced;
-            var fill = UiKit.CreateRect("Fill", vis);
-            fill.sizeDelta = size - new Vector2(7f, 7f);
-            var fillImg = R5UiKit.AddImage(fill, R1237Art.Bubble(), R5Colors.Paper, false);
-            fillImg.type = Image.Type.Sliced;
-        }
-        var txt = R5UiKit.Text(vis, "Label", label, fontSize, primary ? Color.white : R5Colors.DeepInk,
+        var btn = root.gameObject.AddComponent<Button>();
+        btn.targetGraphic = bg;
+        btn.transition = Selectable.Transition.ColorTint;
+        ColorBlock colors = btn.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 1f, 1f, 0.93f);
+        colors.pressedColor = new Color(0.80f, 0.86f, 0.90f, 1f);
+        colors.selectedColor = Color.white;
+        colors.disabledColor = new Color(0.62f, 0.62f, 0.62f, 0.5f);
+        colors.fadeDuration = 0.06f;
+        btn.colors = colors;
+
+        var txt = R5UiKit.Text(root, "Label", label, fontSize, primary ? R5Colors.Paper : R5Colors.DeepInk,
             TextAlignmentOptions.Center, false, true);
         Stretch(txt.rectTransform);
         txt.enableWordWrapping = false;
+        txt.enableAutoSizing = true;
+        txt.fontSizeMin = fontSize * 0.72f;
+        txt.fontSizeMax = fontSize;
 
-        var fx = root.gameObject.AddComponent<R5PressFx>();
-        fx.visual = vis;
-        fx.button = btn;
         btn.onClick.AddListener(() =>
         {
             AudioManager.PlaySfx("ui_click", 0.7f);
@@ -354,11 +398,59 @@ public static class R1237Ui
         });
         return btn;
     }
+
+    public static Button ToggleRow(Transform parent, string labelPrefix, float y, Func<bool> get, Action<bool> set)
+    {
+        var root = UiKit.CreateRect(labelPrefix + "_Toggle", parent);
+        root.anchoredPosition = new Vector2(0f, y);
+        root.sizeDelta = new Vector2(720f, 58f);
+        var hit = root.gameObject.AddComponent<Image>();
+        hit.color = new Color(0f, 0f, 0f, 0f);
+        hit.raycastTarget = true;
+        var btn = root.gameObject.AddComponent<Button>();
+        btn.targetGraphic = hit;
+        btn.transition = Selectable.Transition.None;
+
+        var label = R5UiKit.Text(root, "Label", "", 26f, R5Colors.DeepInk, TextAlignmentOptions.Left, false, true);
+        label.rectTransform.anchoredPosition = new Vector2(-187f, 0f);
+        label.rectTransform.sizeDelta = new Vector2(230f, 40f);
+        label.enableWordWrapping = false;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 18f;
+        label.fontSizeMax = 26f;
+
+        var track = UiKit.CreateRect("ToggleTrack", root);
+        track.anchoredPosition = new Vector2(170f, 0f);
+        track.sizeDelta = new Vector2(130f, 44f);
+        SpriteImage(track, R1237Art.SettingsTrack(), 44f, false);
+
+        var knob = UiKit.CreateRect("ToggleKnob", track);
+        knob.sizeDelta = new Vector2(58f, 58f);
+        Image knobImg = R5UiKit.AddImage(knob, R1237Art.SettingsKnob(), Color.white, false);
+        knobImg.type = Image.Type.Simple;
+        knobImg.preserveAspect = true;
+
+        Action refresh = () =>
+        {
+            bool on = get != null && get();
+            label.text = labelPrefix + (on ? "开" : "关");
+            knob.anchoredPosition = new Vector2(on ? 36f : -36f, 0f);
+        };
+        btn.onClick.AddListener(() =>
+        {
+            bool next = !(get != null && get());
+            if (set != null) set(next);
+            refresh();
+            AudioManager.PlaySfx("ui_click", 0.7f);
+        });
+        refresh();
+        return btn;
+    }
 }
 
 public class R1237FitPanel : MonoBehaviour
 {
-    public Vector2 design = new Vector2(940f, 800f);
+    public Vector2 design = new Vector2(940f, 740f);
     private RectTransform panel;
     private CanvasGroup group;
     private Rect lastParent;
@@ -416,7 +508,7 @@ public class R1237MuteButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
     {
         var root = UiKit.CreateRect("Mute_" + channel, parent);
         root.anchoredPosition = pos;
-        root.sizeDelta = new Vector2(52f, 52f);
+        root.sizeDelta = new Vector2(56f, 56f);
         var hit = root.gameObject.AddComponent<Image>();
         hit.color = new Color(0f, 0f, 0f, 0f);
         hit.raycastTarget = true;
@@ -425,7 +517,7 @@ public class R1237MuteButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
         btn.icon = icon;
 
         var vis = UiKit.CreateRect("Visual", root);
-        vis.sizeDelta = new Vector2(44f, 44f);
+        vis.sizeDelta = new Vector2(46f, 46f);
         btn.visual = vis;
         var bg = UiKit.CreateRect("Back", vis);
         bg.sizeDelta = new Vector2(46f, 46f);
@@ -486,7 +578,7 @@ public class R1237MuteButton : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
 public class R1237DropletLayer : MonoBehaviour
 {
-    private const int PoolSize = 20;
+    private const int PoolSize = 24;
 
     private class Drop
     {
@@ -505,8 +597,7 @@ public class R1237DropletLayer : MonoBehaviour
 
     public void Init(RectTransform maskRt)
     {
-        layer = UiKit.CreateRect("Drops", maskRt);
-        R1237Ui.Stretch(layer);
+        layer = maskRt;
         Sprite sp = R1237Art.Droplet();
         for (int i = 0; i < PoolSize; i++)
         {
@@ -525,22 +616,27 @@ public class R1237DropletLayer : MonoBehaviour
         if (layer == null || pool.Count == 0) return;
         Vector3 lp = layer.InverseTransformPoint(worldPos);
         float push = Mathf.Clamp(speed * 0.05f, 10f, 90f);
+        int strands = Mathf.Clamp(count, 1, 3);
         for (int i = 0; i < count; i++)
         {
             Drop d = pool[cursor];
             cursor = (cursor + 1) % pool.Count;
-            d.pos = new Vector2(lp.x + UnityEngine.Random.Range(-6f, 6f), lp.y + UnityEngine.Random.Range(-2f, 3f));
-            d.vel = new Vector2(-UnityEngine.Random.Range(12f, 46f) - push * 0.4f, UnityEngine.Random.Range(6f, 44f));
+            int lane = i % strands;
+            // 左移分股：同次生成的水滴分到不同股道
+            d.pos = new Vector2(lp.x - lane * 7f + UnityEngine.Random.Range(-4f, 4f),
+                lp.y + lane * 5f + UnityEngine.Random.Range(-2f, 2f));
+            d.vel = new Vector2(-UnityEngine.Random.Range(16f, 42f) - push * (0.30f + lane * 0.20f),
+                UnityEngine.Random.Range(10f, 34f) + lane * 8f);
             d.life = 0f;
-            d.maxLife = UnityEngine.Random.Range(0.42f, 0.62f);
-            float size = UnityEngine.Random.Range(8f, 15f);
+            d.maxLife = UnityEngine.Random.Range(0.42f, 0.66f);
+            float size = UnityEngine.Random.Range(8f, 14f);
             d.active = true;
             d.rt.sizeDelta = new Vector2(size, size);
             d.rt.anchoredPosition = d.pos;
             d.rt.localScale = Vector3.one;
             float c = UnityEngine.Random.value;
             Color col = c < 0.45f ? R5Colors.Teal : c < 0.75f ? R5Colors.MintLine : R5Colors.TealDark;
-            col.a = 0.9f;
+            col.a = 0.92f;
             d.img.color = col;
             d.rt.SetAsLastSibling();
             d.rt.gameObject.SetActive(true);
@@ -562,15 +658,15 @@ public class R1237DropletLayer : MonoBehaviour
                 d.rt.gameObject.SetActive(false);
                 continue;
             }
-            d.vel.y -= 1050f * dt;
-            d.vel.x *= 1f - Mathf.Min(0.9f, 1.6f * dt);
+            d.vel.y -= 950f * dt;
+            d.vel.x *= 1f - Mathf.Min(0.9f, 1.4f * dt);
             d.pos += d.vel * dt;
             float k = d.life / d.maxLife;
-            float a = (1f - Mathf.Clamp01((k - 0.45f) / 0.55f)) * 0.9f;
+            float a = (1f - Mathf.Clamp01((k - 0.45f) / 0.55f)) * 0.92f;
             Color c = d.img.color;
             c.a = a;
             d.img.color = c;
-            float s = 1f - 0.35f * k;
+            float s = 1f - 0.32f * k;
             d.rt.localScale = new Vector3(s, s, 1f);
             d.rt.anchoredPosition = d.pos;
         }
@@ -579,9 +675,15 @@ public class R1237DropletLayer : MonoBehaviour
 
 public class R1237VolumeRow : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
 {
-    private const float BarW = 470f;
-    private const float TroughX = 75f;
-    private const float TroughY = -10f;
+    public const float RowWidth = 720f;
+    public const float RowHeight = 80f;
+    public const float TrackW = 430f;
+    public const float TrackH = 54f;
+    public const float TrackX = 42f;
+    public const float KnobSize = 70f;
+    private const float MuteX = -330f;
+    private const float NameX = -250f;
+    private const float ValueX = 318f;
 
     public int channel;
     private float value;
@@ -594,60 +696,67 @@ public class R1237VolumeRow : MonoBehaviour, IPointerDownHandler, IDragHandler, 
     private float thumbScale = 1f;
     private float pendingDrops;
     private float lastTime;
+    private R1237DropletLayer droplets;
 
     public static R1237VolumeRow Create(Transform parent, string label, int channel, float y, int icon)
     {
         var rootRt = UiKit.CreateRect(label + "_Row", parent);
-        rootRt.sizeDelta = new Vector2(880f, 100f);
+        rootRt.sizeDelta = new Vector2(RowWidth, RowHeight);
         rootRt.anchoredPosition = new Vector2(0f, y);
         var row = rootRt.gameObject.AddComponent<R1237VolumeRow>();
         row.channel = channel;
         row.value = Mathf.Clamp01(AudioManager.GetChannelVolume(channel));
 
-        R1237MuteButton.Create(rootRt, channel, icon, new Vector2(-400f, 30f));
-        R1237Ui.Label(rootRt, "Name", label, 30f, new Vector2(-275f, 30f), new Vector2(170f, 40f),
-            R5Colors.DeepInk, TextAlignmentOptions.Left).enableWordWrapping = false;
+        R1237MuteButton.Create(rootRt, channel, icon, new Vector2(MuteX, 0f));
+        var nameLabel = R1237Ui.Label(rootRt, "Name", label, 26f, new Vector2(NameX, 0f), new Vector2(100f, 38f),
+            R5Colors.DeepInk, TextAlignmentOptions.Left);
+        nameLabel.enableWordWrapping = false;
+        nameLabel.enableAutoSizing = true;
+        nameLabel.fontSizeMin = 18f;
+        nameLabel.fontSizeMax = 26f;
 
         var tr = UiKit.CreateRect("Trough", rootRt);
-        tr.anchoredPosition = new Vector2(TroughX, TroughY);
-        tr.sizeDelta = new Vector2(BarW, 44f);
+        tr.anchoredPosition = new Vector2(TrackX, 0f);
+        tr.sizeDelta = new Vector2(TrackW, TrackH);
         row.trough = tr;
 
-        var bgRt = UiKit.CreateRect("Glass", tr);
-        bgRt.sizeDelta = new Vector2(BarW, 30f);
-        var bgImg = R5UiKit.AddImage(bgRt, R1237Art.Trough(), new Color(0.92f, 0.99f, 1f, 0.60f), false);
-        bgImg.type = Image.Type.Sliced;
+        var trackRt = UiKit.CreateRect("Track", tr);
+        trackRt.sizeDelta = new Vector2(TrackW, TrackH);
+        R1237Ui.SpriteImage(trackRt, R1237Art.SettingsTrack(), TrackH, false);
 
         var wRt = UiKit.CreateRect("Water", tr);
-        wRt.sizeDelta = new Vector2(BarW, 30f);
+        wRt.sizeDelta = new Vector2(TrackW, TrackH);
         row.water = wRt.gameObject.AddComponent<Image>();
+        row.water.sprite = R1237Art.WaterWhite();
+        row.water.type = Image.Type.Simple;
         row.water.color = Color.white;
         row.water.raycastTarget = false;
-        row.mat = R1237Art.NewWaterMaterial(BarW, 30f);
+        row.mat = R1237Art.NewWaterMaterial(TrackW, TrackH);
         if (row.mat != null) row.water.material = row.mat;
         else row.water.gameObject.SetActive(false);
 
-        var th = UiKit.CreateRect("Thumb", tr);
-        th.sizeDelta = new Vector2(40f, 40f);
-        row.thumb = th.gameObject.AddComponent<Image>();
-        row.thumb.sprite = R1237Art.Thumb();
+        var th = UiKit.CreateRect("Knob", tr);
+        th.sizeDelta = new Vector2(KnobSize, KnobSize);
+        row.thumb = R5UiKit.AddImage(th, R1237Art.SettingsKnob(), Color.white, false);
+        row.thumb.type = Image.Type.Simple;
         row.thumb.preserveAspect = true;
-        row.thumb.raycastTarget = false;
-        row.thumb.color = Color.white;
 
         var hitRt = UiKit.CreateRect("Hit", tr);
-        hitRt.sizeDelta = new Vector2(BarW, 44f);
+        hitRt.sizeDelta = new Vector2(TrackW + 40f, RowHeight);
         var hitImg = hitRt.gameObject.AddComponent<Image>();
         hitImg.color = new Color(0f, 0f, 0f, 0f);
         hitImg.raycastTarget = true;
 
-        row.valueLabel = R1237Ui.Label(rootRt, "Value", "", 26f, new Vector2(392f, TroughY), new Vector2(84f, 36f),
-            R5Colors.InkSoft, TextAlignmentOptions.Right);
+        row.valueLabel = R1237Ui.Label(rootRt, "Value", "", 26f, new Vector2(ValueX, 0f), new Vector2(84f, 36f),
+            R5Colors.DeepInk, TextAlignmentOptions.Right);
         row.valueLabel.enableWordWrapping = false;
+        row.valueLabel.enableAutoSizing = true;
+        row.valueLabel.fontSizeMin = 18f;
+        row.valueLabel.fontSizeMax = 26f;
 
         var maskRt = UiKit.CreateRect("DropletsMask", rootRt);
-        maskRt.anchoredPosition = new Vector2(0f, -22f);
-        maskRt.sizeDelta = new Vector2(880f, 56f);
+        maskRt.anchoredPosition = new Vector2(TrackX, -22f);
+        maskRt.sizeDelta = new Vector2(TrackW, 50f);
         maskRt.gameObject.AddComponent<RectMask2D>();
         row.droplets = maskRt.gameObject.AddComponent<R1237DropletLayer>();
         row.droplets.Init(maskRt);
@@ -656,20 +765,24 @@ public class R1237VolumeRow : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         return row;
     }
 
-    private R1237DropletLayer droplets;
-
     private void Refresh()
     {
         value = Mathf.Clamp01(value);
         if (mat != null) mat.SetFloat("_Fill", value);
-        if (thumb != null) thumb.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-BarW * 0.5f, BarW * 0.5f, value), 0f);
+        if (thumb != null)
+        {
+            float half = trough != null && trough.rect.width > 1f ? trough.rect.width * 0.5f : TrackW * 0.5f;
+            float inset = Mathf.Min(R1237Art.KnobInset, half);
+            thumb.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-half + inset, half - inset, value), 0f);
+        }
         if (valueLabel != null) valueLabel.text = Mathf.RoundToInt(value * 100f) + "%";
     }
 
     private void Update()
     {
+        if (mat != null) mat.SetFloat("_TimeU", Time.unscaledTime);
         if (thumb == null) return;
-        thumbScale = Mathf.MoveTowards(thumbScale, dragging ? 1.14f : 1f, Time.unscaledDeltaTime * 8f);
+        thumbScale = Mathf.MoveTowards(thumbScale, dragging ? 1.06f : 1f, Time.unscaledDeltaTime * 8f);
         thumb.rectTransform.localScale = new Vector3(thumbScale, thumbScale, 1f);
     }
 
@@ -720,7 +833,7 @@ public class R1237VolumeRow : MonoBehaviour, IPointerDownHandler, IDragHandler, 
         if (nv < old - 0.0004f && old > 0.0005f)
         {
             float drop = old - nv;
-            float amount = Mathf.Min(drop * BarW * 0.05f, 4f) + Mathf.Clamp01(speed / 800f) * 1.2f;
+            float amount = Mathf.Min(drop * TrackW * 0.05f, 4f) + Mathf.Clamp01(speed / 800f) * 1.4f;
             pendingDrops += amount;
             int spawn = 0;
             while (pendingDrops >= 1f && spawn < 4)
@@ -730,7 +843,10 @@ public class R1237VolumeRow : MonoBehaviour, IPointerDownHandler, IDragHandler, 
             }
             if (pendingDrops > 5f) pendingDrops = 5f;
             if (spawn > 0 && droplets != null)
-                droplets.Spawn(spawn, trough.TransformPoint(new Vector3(newX, -6f, 0f)), speed);
+            {
+                float knobX = Mathf.Lerp(-half + R1237Art.KnobInset, half - R1237Art.KnobInset, nv);
+                droplets.Spawn(spawn, trough.TransformPoint(new Vector3(knobX, -16f, 0f)), speed);
+            }
         }
         else if (nv >= old)
         {

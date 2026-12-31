@@ -35,6 +35,7 @@ Shader "R123/Paving"
                 float4 vertex : POSITION;
                 float4 color : COLOR;
                 float2 uv : TEXCOORD0;
+                float2 uv2 : TEXCOORD1;
             };
 
             struct v2f
@@ -43,6 +44,7 @@ Shader "R123/Paving"
                 fixed4 color : COLOR;
                 float2 uv : TEXCOORD0;
                 float2 grid : TEXCOORD1;
+                float hard : TEXCOORD2;
             };
 
             sampler2D _SurfaceTex;
@@ -62,17 +64,22 @@ Shader "R123/Paving"
                 float lx = (w.x * 1.41421356 + w.y * 2.82842712) * 0.5;
                 float ly = (w.y * 2.82842712 - w.x * 1.41421356) * 0.5;
                 o.grid = (float2(lx, ly) - _GridOrigin.xy) / max(_CellSize, 0.0001);
+                o.hard = v.uv2.x;
                 return o;
             }
 
             fixed4 frag (v2f i) : SV_Target
             {
                 fixed3 surf = tex2D(_SurfaceTex, i.grid / float2(_TileU, _TileV)).rgb;
-                // uv.x 横向 [-1,1]，uv.y 沿过渡方向 [0,1]
-                float lat = 1.0 - saturate(abs(i.uv.x));
-                float a = smoothstep(0.0, 0.42, lat);
-                a *= smoothstep(0.0, 0.08, i.uv.y);
-                a *= smoothstep(1.0, 0.86, i.uv.y);
+                float a = 1.0;
+                if (i.hard < 0.5)
+                {
+                    // 旧接缝网格沿用 uv 羽化
+                    float lat = 1.0 - saturate(abs(i.uv.x));
+                    a = smoothstep(0.0, 0.42, lat);
+                    a *= smoothstep(0.0, 0.08, i.uv.y);
+                    a *= smoothstep(1.0, 0.86, i.uv.y);
+                }
                 fixed4 c;
                 c.rgb = surf * i.color.rgb;
                 c.a = a * i.color.a;

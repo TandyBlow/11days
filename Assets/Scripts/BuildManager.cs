@@ -234,10 +234,6 @@ public class BuildManager : MonoBehaviour
             return;
         }
         HandleUndoRedoKeys();
-        if (!InteractionActive && GameManager.Instance != null
-            && GameManager.Instance.CurrentState == GameState.Normal
-            && Input.GetKeyDown(KeyCode.M) && !GroundPicker.IsPointerOverUi())
-            ToggleMoveMode();
         if (isInBuildMode) UpdateBuildModeInput();
         else if (isInDemolishMode) UpdateDemolishInput();
         else if (isInMoveMode) UpdateMoveInput();
@@ -2247,6 +2243,11 @@ public class BuildManager : MonoBehaviour
     private void CreatePreview(int x, int y)
     {
         if (selectedBuilding == null) return;
+        if (previewObject != null)
+        {
+            previewObject.SetActive(false);
+            DestroyPreview();
+        }
 
         Vector3 placementPosition = grid.GetWorldPosition(x, y);
         previewObject = Instantiate(selectedBuilding.prefab, placementPosition, Quaternion.identity, buildingParent);
@@ -2830,6 +2831,9 @@ public class BuildManager : MonoBehaviour
     public bool ExternalConfirmPlacement(bool continuous)
     {
         if (selectedBuilding == null || !isInBuildMode) return false;
+        // 换日转场中拒绝确认：不扣款、可稍后重试
+        GameManager gm = GameManager.Instance;
+        if (gm != null && gm.CurrentState == GameState.Transitioning) return false;
         if (!PreviewCanBuild || previewObject == null)
         {
             DenyAtPreview();

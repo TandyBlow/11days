@@ -256,4 +256,32 @@ public class R1237Tests
             Assert.AreEqual(128, tex.height);
         }
     }
+
+    [Test]
+    public void Settings_FormalWatercolorSpritesAndWaterShader_Ready()
+    {
+        string[] names = { "settings_panel", "settings_track", "settings_knob", "settings_primary", "settings_secondary" };
+        foreach (string n in names)
+        {
+            Sprite sp = Resources.Load<Sprite>("R1241/UI/" + n);
+            Assert.IsNotNull(sp, n + " sprite loads");
+            Assert.AreEqual(n, sp.name);
+        }
+        Sprite panel = Resources.Load<Sprite>("R1241/UI/settings_panel");
+        Assert.AreEqual(new Vector4(140f, 130f, 140f, 80f), panel.border);
+        Sprite track = Resources.Load<Sprite>("R1241/UI/settings_track");
+        Assert.AreEqual(new Vector4(52f, 0f, 52f, 0f), track.border);
+        Shader sh = Resources.Load<Shader>("Shaders/R1237WaterFill");
+        Assert.IsNotNull(sh, "R1237WaterFill shader loads");
+        Assert.AreEqual("R1237/WaterFill", sh.name);
+        Material mat = R1237Art.NewWaterMaterial(R1237VolumeRow.TrackW, R1237VolumeRow.TrackH);
+        Assert.IsNotNull(mat);
+        Assert.IsTrue(mat.HasProperty("_Fill"));
+        Assert.IsTrue(mat.HasProperty("_TimeU"));
+        Assert.IsTrue(mat.HasProperty("_Size"));
+        mat.SetFloat("_Fill", 0.5f);
+        Assert.AreEqual(0.5f, mat.GetFloat("_Fill"), 1e-4f);
+        UnityEngine.Object.DestroyImmediate(mat);
+        Assert.AreEqual(1.3f, (float)R1237VolumeRow.KnobSize / R1237VolumeRow.TrackH, 0.05f);
+    }
 }

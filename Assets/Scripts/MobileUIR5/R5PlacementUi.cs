@@ -21,6 +21,7 @@ namespace MobileUIR5
         }
 
         private R5MobileUI ui;
+        private R5PlacementLate lateDriver;
         private RectTransform root;
         private float u;
         private float lastU = -1f;
@@ -174,6 +175,36 @@ namespace MobileUIR5
             if (root != null) return;
             root = R5UiKit.Stretch(ui.hudLayer, "R5Placement");
             root.gameObject.SetActive(false);
+            if (lateDriver == null)
+            {
+                var go = new GameObject("[R5PlacementLate]");
+                go.transform.SetParent(ui.root != null ? ui.root : root, false);
+                lateDriver = go.AddComponent<R5PlacementLate>();
+                lateDriver.owner = this;
+            }
+        }
+
+        // 相机最终位置确定后同步吸附格/虚影/选框/锚点，消除一帧滞后
+        internal void LateTick()
+        {
+            if (root == null || !root.gameObject.activeInHierarchy) return;
+            if (!ui.HudVisible || ui.dayIntro.Visible) return;
+            if ((mode == Mode.None && !modalOpen) || ui.bm == null) return;
+            UpdateCenterPlacement();
+            if (mode == Mode.Road && roadPath.Count > 0) RecomputeRoadPath();
+            RefreshChips();
+            RefreshActionButtons(0f);
+            RefreshLabelAndReasons(0f);
+            UpdateOverlayIfNeeded();
+        }
+
+        private static string CameraKey()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return "nc";
+            Vector3 p = cam.transform.position;
+            return Mathf.RoundToInt(p.x * 1000f) + "," + Mathf.RoundToInt(p.y * 1000f) + ","
+                + Mathf.RoundToInt(cam.orthographicSize * 1000f) + "," + Screen.width + "x" + Screen.height;
         }
 
         public void Layout(R5Metrics m)
@@ -181,7 +212,12 @@ namespace MobileUIR5
             EnsureRoot();
             u = m.u;
             lastU = u;
-            for (int i = root.childCount - 1; i >= 0; i--) Object.Destroy(root.GetChild(i).gameObject);
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                Transform ch = root.GetChild(i);
+                if (ch.name == "[R5PlacementLate]") continue;
+                Object.Destroy(ch.gameObject);
+            }
             chips.Clear();
             prevOverlayKey = "";
 
@@ -265,8 +301,13 @@ namespace MobileUIR5
             modalGroup.alpha = 0f;
             modalGroup.blocksRaycasts = false;
             modalRt.gameObject.SetActive(false);
-            // modal card is rebuilt per layout
-            modalRt.gameObject.SetActive(false);
+            if (modalOpen)
+            {
+                BuildingInstance mt = demolishTarget; int mu = demolishUid; int mr = demolishRefund;
+                modalOpen = false;
+                OpenDemolishModal(mt, mu, mr);
+                modalAnim = 1f; modalGroup.alpha = 1f; modalGroup.blocksRaycasts = true;
+            }
 
             prevOverlayKey = "";
             selectedKey = "";
@@ -1060,6 +1101,20 @@ namespace MobileUIR5
         {
             if (modalOpen) return;
             if (ui.bm == null) return;
+            if (mode == Mode.Place || mode == Mode.Road)
+            {
+                GameManager gmNow = GameManager.Instance;
+                R5MobileUI owner = R5MobileUI.Instance;
+                bool dayBlocked = (gmNow != null && (gmNow.CurrentState == GameState.Transitioning || gmNow.CurrentState == GameState.Finale))
+                    || R5TimeControl.DayEndHold
+                    || (owner != null && owner.dayIntro != null && owner.dayIntro.Visible);
+                if (dayBlocked)
+                {
+                    AudioManager.PlaySfx("error", 0.5f);
+                    ui.Toast("日结中，请稍后重试");
+                    return;
+                }
+            }
             if (mode == Mode.Place)
             {
                 if (!ui.bm.PreviewCanBuild || !ui.bm.HasPreview)
@@ -1079,6 +1134,8 @@ namespace MobileUIR5
                 else
                 {
                     overlayDirty = true;
+                    prevOverlayKey = "clear";
+                    if (ui.overlay != null) ui.overlay.ClearStatic();
                 }
             }
             else if (mode == Mode.Road)
@@ -1288,7 +1345,7 @@ namespace MobileUIR5
 
         private string TutorialOr(string fallback)
         {
-            if (string.IsNullOrEmpty(tutorialHint) || R5TimeControl.Scale <= 0f) return fallback;
+            if (string.IsNullOrEmpty(tutorialHint)) return fallback;
             return tutorialHint;
         }
 
@@ -1305,10 +1362,15 @@ namespace MobileUIR5
                 double funds = R5Data.Funds();
                 int remain = unit > 0 ? Mathf.FloorToInt((float)((funds + 1e-6) / unit)) : 0;
                 RemainingAffordable = remain;
-                chipHint.active = true;
-                chipHint.label.text = TutorialOr("拖动地图平移 · 对准中心");
-                chipHint.bg.color = R5Colors.Paper;
-                chipHint.label.color = R5Colors.DeepInk;
+                // 默认拖动提示隐藏，只保留教程目标
+                string tut = TutorialOr("");
+                chipHint.active = !string.IsNullOrEmpty(tut);
+                if (chipHint.active)
+                {
+                    chipHint.label.text = tut;
+                    chipHint.bg.color = R5Colors.Paper;
+                    chipHint.label.color = R5Colors.DeepInk;
+                }
                 R56Storefront tmpl = data.prefab != null ? R56Storefront.Of(data.prefab) : null;
                 bool storefront = tmpl != null && tmpl.VariantCount > 1;
                 chipVariant.active = storefront;
@@ -1317,13 +1379,14 @@ namespace MobileUIR5
             else if (mode == Mode.Road && bm != null)
             {
                 RemainingAffordable = 0;
-                chipHint.active = true;
-                string roadChip = roadPhase == R123RoadPhase.Start
-                    ? "拖动地图 · 对准起点"
-                    : (roadDragging ? "松手选终点" : "按住起点 · 拖到终点");
-                chipHint.label.text = roadDragging ? roadChip : TutorialOr(roadChip);
-                chipHint.bg.color = R5Colors.Paper;
-                chipHint.label.color = R5Colors.DeepInk;
+                string tut = TutorialOr("");
+                chipHint.active = !string.IsNullOrEmpty(tut);
+                if (chipHint.active)
+                {
+                    chipHint.label.text = tut;
+                    chipHint.bg.color = R5Colors.Paper;
+                    chipHint.label.color = R5Colors.DeepInk;
+                }
             }
             else if (mode == Mode.Move)
             {
@@ -1650,7 +1713,8 @@ namespace MobileUIR5
                 HidePreviewInfo();
                 return;
             }
-            if (!labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(true);
+            // 下方建筑说明隐藏，只保留缓存供测试
+            if (labelRt.gameObject.activeSelf) labelRt.gameObject.SetActive(false);
 
             float padL = 40f * u, padR = 36f * u;
             float rowH = 44f * u, padTop = 14f * u, padBottom = 12f * u;
@@ -1745,7 +1809,8 @@ namespace MobileUIR5
             reasonCache = reason;
             if (!string.IsNullOrEmpty(reason))
             {
-                if (!reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(true);
+                // 原因条同样隐藏（含未接路网），缓存保留
+                if (reasonRt.gameObject.activeSelf) reasonRt.gameObject.SetActive(false);
                 if (reasonText.text != reason) reasonText.text = reason;
                 float rw = Mathf.Min(ui.Meta.W - 40f * u, reasonText.GetPreferredValues(reason).x + 56f * u);
                 reasonRt.sizeDelta = new Vector2(rw, 52f * u);
@@ -1956,7 +2021,8 @@ namespace MobileUIR5
                 Color? pAccent = valid && hasPv ? (pCombo ? (Color?)GoldAccent : R5Colors.Teal) : null;
                 List<int> pUids = pCombo ? ComboUids(lastPv) : null;
                 string key = "p" + cell.x + "," + cell.y + "|" + fp.x + "x" + fp.y + "|" + valid + "|" + has
-                    + "|" + (valid ? (pCombo ? "g" : "t") : "x") + "|" + (pUids != null ? string.Join(",", pUids) : "");
+                    + "|" + (valid ? (pCombo ? "g" : "t") : "x") + "|" + (pUids != null ? string.Join(",", pUids) : "")
+                    + "|" + CameraKey();
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;
@@ -1968,7 +2034,8 @@ namespace MobileUIR5
             {
                 if (roadHasStart && roadPath.Count > 0)
                 {
-                    string key = "r" + roadStart.x + "," + roadStart.y + "|" + roadEnd.x + "," + roadEnd.y + "|" + roadPath.Count + "|" + roadAllValid + "|" + roadDragging;
+                    string key = "r" + roadStart.x + "," + roadStart.y + "|" + roadEnd.x + "," + roadEnd.y + "|" + roadPath.Count + "|" + roadAllValid + "|" + roadDragging
+                        + "|" + CameraKey();
                     if (key != prevOverlayKey)
                     {
                         prevOverlayKey = key;
@@ -1979,7 +2046,7 @@ namespace MobileUIR5
                 {
                     int rw = Mathf.Max(1, ui.bm.SelectedBuilding.width), rh = Mathf.Max(1, ui.bm.SelectedBuilding.height);
                     ER3Engine eng = R5Data.Engine;
-                    string key = "rh" + rw + "x" + rh + "|" + (eng != null ? eng.buildings.Count : 0);
+                    string key = "rh" + rw + "x" + rh + "|" + (eng != null ? eng.buildings.Count : 0) + "|" + CameraKey();
                     if (key != prevOverlayKey)
                     {
                         prevOverlayKey = key;
@@ -2002,7 +2069,8 @@ namespace MobileUIR5
                 Color? mAccent = valid && hasPv ? (mCombo ? (Color?)GoldAccent : R5Colors.Teal) : null;
                 List<int> mUids = mCombo ? ComboUids(lastPv) : null;
                 string key = "m" + t.x + "," + t.y + "|" + fp.x + "x" + fp.y + "|" + valid
-                    + "|" + (valid ? (mCombo ? "g" : "t") : "x") + "|" + (mUids != null ? string.Join(",", mUids) : "");
+                    + "|" + (valid ? (mCombo ? "g" : "t") : "x") + "|" + (mUids != null ? string.Join(",", mUids) : "")
+                    + "|" + CameraKey();
                 if (key != prevOverlayKey)
                 {
                     prevOverlayKey = key;

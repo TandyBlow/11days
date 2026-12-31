@@ -36,7 +36,7 @@ namespace MobileUIR5
 
         private bool BTutChipTutorial(R5MobileUI u)
         {
-            if (u == null || R5TimeControl.Scale <= 0f) return false;
+            if (u == null) return false;
             string to = u.TutorialObjectiveText ?? "";
             if (to.Length == 0) return false;
             return BTutHint(u) == to;
@@ -78,7 +78,7 @@ namespace MobileUIR5
             return !PrologueBridge.TutorialOverlaysHidden && (board || card || hud || hintTut);
         }
 
-        // 阶段探针：记录 1× 可见 → 点真实倍速键切 0× → 隐藏/冻结/点击不穿透 → 回 1× 恢复
+        // 阶段探针：1× 可见 → 0× 保留教程且冻结 → 设置隐藏 → 关设置恢复 0× → 回 1× 恢复
         private IEnumerator BTutProbe(string tag, List<string> rows, bool clickCenter = true)
         {
             object h = F9Handoff();
@@ -96,16 +96,41 @@ namespace MobileUIR5
             yield return WaitReal(0.3f);
             double t0 = e != null ? e.t : 0; float timer0 = gm != null ? gm.DayTimeRemaining : 0; double f0 = e != null ? e.funds : 0;
             h = F9Handoff(); u = R5MobileUI.Instance;
-            bool hiddenAll = BTutHidden(h, u);
+            bool vis0 = BTutVisible(h, u);
             string flags0 = BTutFlags(h, u);
-            R123FrameRecorder.Mark("probe_" + tag);
+            R123FrameRecorder.Mark("probe_" + tag + "_0x");
             yield return ShotWin("tut_0x_" + tag + ".png");
-            if (clickCenter) ClickPx("tut-hidden-click-" + tag, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
-            yield return WaitReal(1.0f);
+            if (clickCenter) ClickPx("tut-zero-click-" + tag, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+            yield return WaitReal(0.6f);
             bool frozen = e != null && Math.Abs(e.t - t0) < 1e-4 && Math.Abs(gm.DayTimeRemaining - timer0) < 1e-3 && Math.Abs(e.funds - f0) < 1e-6;
             int step0 = F9HStep(F9Handoff());
             string phase0 = F9Prop(F9Handoff(), "ManualPhase") as string ?? "";
             bool stepKept = step0 == step1 && phase0 == phase1;
+            // 真实点齿轮打开设置：教程与目标标记隐藏
+            u = R5MobileUI.Instance;
+            bool gearClicked = false;
+            if (u != null && u.topBar != null)
+            {
+                Button gear = R1236Field(u.topBar, "settingsBtn") as Button;
+                Vector2 gc;
+                if (gear != null && u.RectCenterSafe(gear.transform as RectTransform, out gc))
+                    gearClicked = ClickSafe("tut-zero-gear-" + tag, gc);
+            }
+            yield return WaitReal(0.45f);
+            if (!OverlayPanels.SettingsVisible && R5MobileUI.Instance != null) R5MobileUI.Instance.OpenSettings();
+            yield return WaitReal(0.35f);
+            h = F9Handoff(); u = R5MobileUI.Instance;
+            bool settingsOpen = OverlayPanels.SettingsVisible;
+            bool hiddenInSettings = BTutHidden(h, u);
+            string flagsS = BTutFlags(h, u);
+            R123FrameRecorder.Mark("probe_" + tag + "_settings");
+            yield return ShotWin("tut_0x_settings_" + tag + ".png");
+            bool stillFrozen = e != null && Math.Abs(e.t - t0) < 1e-4 && Math.Abs(gm.DayTimeRemaining - timer0) < 1e-3;
+            if (OverlayPanels.SettingsVisible) OverlayPanels.HideSettings();
+            yield return WaitReal(0.4f);
+            h = F9Handoff(); u = R5MobileUI.Instance;
+            bool restored0 = BTutVisible(h, u) && R5TimeControl.SpeedIndex == 0 && R5TimeControl.Scale == 0f && F9HStep(h) == step1;
+            string flagsR0 = BTutFlags(h, u);
             yield return R123SetSpeed(1);
             yield return WaitReal(0.35f);
             h = F9Handoff(); u = R5MobileUI.Instance;
@@ -115,13 +140,16 @@ namespace MobileUIR5
             bool restored = visBack && step1 == F9HStep(h) && (phase1 == (F9Prop(h, "ManualPhase") as string ?? ""));
             rows.Add(string.Join(",", new[]
             {
-                tag, "step" + step1, phase1, vis1 ? "1" : "0", hiddenAll ? "1" : "0", frozen ? "1" : "0", stepKept ? "1" : "0", restored ? "1" : "0",
-                CsvField(obj1), CsvField(objR), CsvField(flags1), CsvField(flags0), CsvField(flagsR),
+                tag, "step" + step1, phase1, vis1 ? "1" : "0", vis0 ? "1" : "0", hiddenInSettings ? "1" : "0", frozen ? "1" : "0", stepKept ? "1" : "0",
+                restored0 ? "1" : "0", restored ? "1" : "0", CsvField(obj1), CsvField(objR), CsvField(flags1), CsvField(flags0), CsvField(flagsS), CsvField(flagsR0), CsvField(flagsR),
             }));
             Check("r1237b tut pause [" + tag + "] 1x visible", vis1, flags1);
-            Check("r1237b tut pause [" + tag + "] 0x hides all tutorial overlays", hiddenAll, flags0);
+            Check("r1237b tut pause [" + tag + "] 0x keeps tutorial overlays", vis0, flags0);
             Check("r1237b tut pause [" + tag + "] 0x freezes time/income/timer", frozen, "dt=" + (e != null ? e.t - t0 : -1) + " timerΔ=" + (gm != null ? gm.DayTimeRemaining - timer0 : -1));
-            Check("r1237b tut pause [" + tag + "] hidden UI not clickable/state kept", stepKept, "step=" + step1 + "->" + step0 + " phase=" + phase1 + "->" + phase0);
+            Check("r1237b tut pause [" + tag + "] 0x click keeps tutorial state", stepKept, "step=" + step1 + "->" + step0 + " phase=" + phase1 + "->" + phase0);
+            Check("r1237b tut pause [" + tag + "] settings hides tutorial and markers at 0x", settingsOpen && hiddenInSettings && stillFrozen,
+                "gear=" + gearClicked + " open=" + settingsOpen + " hidden=" + hiddenInSettings + " frozen=" + stillFrozen + " | " + flagsS);
+            Check("r1237b tut pause [" + tag + "] closing settings restores 0x tutorial", restored0, flagsR0);
             Check("r1237b tut pause [" + tag + "] 1x restores overlays from real state", restored && objR.Length > 0, "obj1=" + obj1 + " objR=" + objR + " | " + flagsR);
         }
 
@@ -129,7 +157,7 @@ namespace MobileUIR5
         {
             Application.runInBackground = true;
             f9Report.Clear(); f9Shots.Clear(); f9StepLog.Clear(); f9DayLog.Clear(); f9TransLog.Clear();
-            var rows = new List<string> { "stage,step,phase,visible_1x,hidden_0x,frozen_0x,hidden_click_inert,restored_1x,objective_before,objective_after,flags_1x,flags_0x,flags_restored" };
+            var rows = new List<string> { "stage,step,phase,visible_1x,visible_0x,hidden_settings_0x,frozen_0x,click_inert_0x,restored_0x,restored_1x,objective_before,objective_after,flags_1x,flags_0x,flags_settings,flags_restored_0x,flags_restored_1x" };
             var notes = new Dictionary<string, object>();
             yield return BWaitMainMenu(40f);
             object ctrl = F9FindComp("WaterlineMenuController");
@@ -288,7 +316,7 @@ namespace MobileUIR5
             yield return R123SetSpeed(0);
             yield return WaitReal(0.3f);
             h2 = F9Handoff();
-            bool hid2 = BTutHidden(h2, ui);
+            bool visAt0 = BTutVisible(h2, ui);
             R123FrameRecorder.Mark("step2_road_0x");
             yield return ShotWin("tut_0x_step2_road_start.png");
             double et2 = e.t; float dt2 = gm.DayTimeRemaining; int starts2 = ui.placement.RoadPathCount;
@@ -303,9 +331,9 @@ namespace MobileUIR5
             h2 = F9Handoff();
             bool visBack2 = BTutVisible(h2, ui);
             bool kept2 = ui.placement.RoadPhase == R123RoadPhase.End && F9HStep(h2) == 2;
-            rows.Add(string.Join(",", new[] { "step2_road_start", "2", "Road", vis2 ? "1" : "0", hid2 ? "1" : "0", frozen2 ? "1" : "0", (lockedAt0x && starts2 == 1) ? "1" : "0", (visBack2 && kept2) ? "1" : "0", "", "", "confirmAt0x=" + (clickedConf && lockedAt0x ? 1 : 0), "roadPhase=" + ui.placement.RoadPhase, "" }));
+            rows.Add(string.Join(",", new[] { "step2_road_start", "2", "Road", vis2 ? "1" : "0", visAt0 ? "1" : "0", frozen2 ? "1" : "0", (lockedAt0x && starts2 == 1) ? "1" : "0", (visBack2 && kept2) ? "1" : "0", "", "", "confirmAt0x=" + (clickedConf && lockedAt0x ? 1 : 0), "roadPhase=" + ui.placement.RoadPhase, "" }));
             Check("r1237b tut pause [step2_road_start] 1x visible", vis2, "");
-            Check("r1237b tut pause [step2_road_start] 0x hides tutorial overlays", hid2, BTutFlags(h2, ui));
+            Check("r1237b tut pause [step2_road_start] 0x keeps tutorial overlays", visAt0, BTutFlags(h2, ui));
             Check("r1237b tut pause [step2_road_start] 0x freezes time", frozen2, "dt=" + (e.t - et2));
             Check("r1237b tut pause [step2_road_start] allowed road-start confirm works at 0x", clickedConf && lockedAt0x && starts2 == 1, "conf=" + conf2 + " clicked=" + clickedConf + " phase=" + ui.placement.RoadPhase + " n=" + starts2);
             Check("r1237b tut pause [step2_road_start] 1x restores without losing locked start", visBack2 && kept2, "vis=" + visBack2 + " phase=" + ui.placement.RoadPhase + " step=" + F9HStep(h2));
@@ -420,7 +448,7 @@ namespace MobileUIR5
                         yield return R123SetSpeed(0);
                         yield return WaitReal(0.3f);
                         object hp = F9Handoff();
-                        bool hidP = BTutHidden(hp, ui);
+                        bool visP = BTutVisible(hp, ui);
                         bool previewAlive = ui.bm.HasPreview && ui.bm.PreviewCanBuild && ui.placement.ConfirmInteractable;
                         int before = e.buildings.Count;
                         R123FrameRecorder.Mark("place_preview_0x");
@@ -433,8 +461,8 @@ namespace MobileUIR5
                         yield return WaitReal(0.5f);
                         int after1x = e.buildings.Count;
                         string phaseAfter = F9Prop(F9Handoff(), "ManualPhase") as string ?? "";
-                        rows.Add(string.Join(",", new[] { "place_confirm_at_0x", "4", "PlaceHouse", "1", hidP ? "1" : "0", "1", (confP && placedP) ? "1" : "0", (after1x == before + 1 && phaseAfter != "PlaceHouse") ? "1" : "0", "", "", "previewAlive=" + (previewAlive ? 1 : 0), "", "phase_after=" + phaseAfter }));
-                        Check("r1237b tut pause [place_preview] 0x hides overlays while preview stays usable", hidP && previewAlive, "hid=" + hidP + " preview=" + previewAlive);
+                        rows.Add(string.Join(",", new[] { "place_confirm_at_0x", "4", "PlaceHouse", "1", visP ? "1" : "0", "1", (confP && placedP) ? "1" : "0", (after1x == before + 1 && phaseAfter != "PlaceHouse") ? "1" : "0", "", "", "previewAlive=" + (previewAlive ? 1 : 0), "", "phase_after=" + phaseAfter }));
+                        Check("r1237b tut pause [place_preview] 0x keeps tutorial overlay while preview usable", visP && previewAlive, "vis=" + visP + " preview=" + previewAlive);
                         Check("r1237b tut pause [place_confirm_at_0x] early confirm places once, no duplicate after 1x", confP && placedP && after1x == before + 1 && phaseAfter != "PlaceHouse", "conf=" + confP + " count=" + before + "->" + e.buildings.Count + " phase=" + phaseAfter);
                         continue;
                     }

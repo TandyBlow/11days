@@ -110,6 +110,7 @@ namespace MobileUIR5
                     yield return null;
                     ui.touch.InjectUp(95, p);
                     yield return null;
+                    int afterFirst = house.build_stage;
                     bool hold = R1236ConstructionSmoke.TryHold(inst, out int prevStage);
                     string visHold = R1236VisualSprite(inst);
                     {
@@ -124,7 +125,7 @@ namespace MobileUIR5
                         SpriteRenderer msr = inst.GetComponent<SpriteRenderer>();
                         Debug.Log("[R1236SmokeDiag] n=" + pn + " main=" + (msr != null ? ("ord=" + msr.sortingOrder + " layer=" + msr.sortingLayerID + " en=" + msr.enabled) : "null") + " instPos=" + inst.transform.position.ToString("0.00") + " camOrtho=" + cam.orthographicSize.ToString("0.00") + pd);
                     }
-                    // second tap inside debounce window must not advance again
+                    // R12.4.1: 施工连点每下推进一段，不再被 0.35s 去抖吞掉
                     ui.touch.InjectDown(95, p);
                     yield return null;
                     ui.touch.InjectUp(95, p);
@@ -147,9 +148,10 @@ namespace MobileUIR5
                     float swapMs = (Time.unscaledTime - t0) * 1000f;
                     bool generic = visAfter.StartsWith("generic_s");
                     stageRows.Add((sb + 1) + "," + uid + "," + sb + "," + house.build_stage + "," + house.state + "," + (hold ? 1 : 0) + "," + CsvField(visHold) + "," + CsvField(visAfter) + "," + swapMs.ToString("0", inv));
-                    rows.Add("advance_first," + uid + ",harbor_hut," + sb + "," + house.build_stage + "," + stBefore + "," + house.state + "," + (house.build_stage == sb + 1 && afterDouble == sb + 1) + "," + (hold ? 1 : 0) + "," + CsvField(visHold) + "," + CsvField(visAfter) + "," + (scaffoldBefore || scaffoldAfter) + ",doubleTapStages=" + afterDouble + " prevStage=" + prevStage);
-                    Check("r1236 click advance stage " + sb + " via body with smoke hold", house.build_stage == sb + 1 && hold && prevStage == sb, "stage=" + sb + "->" + house.build_stage + " hold=" + hold + " prev=" + prevStage + " visHold=" + visHold + " visAfter=" + visAfter);
-                    Check("r1236 click double tap advances once", afterDouble == sb + 1, "afterDouble=" + afterDouble + " expect=" + (sb + 1));
+                    int wantDouble = Mathf.Min(house.build_stages, sb + 2);
+                    rows.Add("advance_first," + uid + ",harbor_hut," + sb + "," + house.build_stage + "," + stBefore + "," + house.state + "," + (afterFirst == sb + 1 && afterDouble == wantDouble) + "," + (hold ? 1 : 0) + "," + CsvField(visHold) + "," + CsvField(visAfter) + "," + (scaffoldBefore || scaffoldAfter) + ",doubleTapStages=" + afterDouble + " prevStage=" + prevStage);
+                    Check("r1236 click advance stage " + sb + " via body with smoke hold", afterFirst == sb + 1 && hold && prevStage == sb, "stage=" + sb + "->" + afterFirst + " hold=" + hold + " prev=" + prevStage + " visHold=" + visHold + " visAfter=" + visAfter);
+                    Check("r1236 click double tap advances one stage per tap", afterDouble == wantDouble, "afterDouble=" + afterDouble + " expect=" + wantDouble + " stages=" + house.build_stages);
                     Check("r1236 click no scaffold/generic overlay", !scaffoldBefore && !scaffoldAfter && !generic && visAfter != "none", "scaffoldBefore=" + scaffoldBefore + " scaffoldAfter=" + scaffoldAfter + " visAfter=" + visAfter + " generic=" + generic);
                 }
                 else

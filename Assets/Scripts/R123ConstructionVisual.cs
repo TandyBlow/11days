@@ -158,7 +158,7 @@ public static class R123ConstructionVisual
         bool holding = R1236ConstructionSmoke.TryHold(inst, out holdStage);
         if (!staged && !holding)
         {
-            R1236ConstructionSmoke.Clear(inst);
+            R1236ConstructionSmoke.CancelHold(inst);
             if (child != null)
             {
                 var old = child.GetComponent<SpriteRenderer>();
@@ -197,6 +197,7 @@ public static class R123ConstructionVisual
         if (child == null)
         {
             var go = new GameObject(ChildName);
+            go.SetActive(false);
             go.transform.SetParent(inst.transform, false);
             child = go.transform;
             var sr = go.AddComponent<SpriteRenderer>();
@@ -207,6 +208,8 @@ public static class R123ConstructionVisual
             }
             else sr.sortingOrder = 1000;
         }
+        // 先关本体再亮工地子图，避免任何一帧同时显示
+        if (main != null && main.enabled) main.enabled = false;
         child.gameObject.SetActive(true);
         var renderer = child.GetComponent<SpriteRenderer>();
         if (renderer.sprite != sprite)
@@ -226,7 +229,56 @@ public static class R123ConstructionVisual
         }
         child.localPosition = targetLocal - anchorLocal;
         child.localScale = new Vector3(sc, sc, 1f);
-        if (main != null && main.enabled) main.enabled = false;
+    }
+
+    public static Sprite StageSprite(BuildingInstance inst, ER3Building b, int stage)
+    {
+        if (inst == null || b == null || b.d == null) return null;
+        LoadConfigs();
+        EntryCfg entry = FindEntry(inst, b);
+        if (entry == null || entry.stages == null || entry.stages.Length == 0) return null;
+        int idx = Mathf.Clamp(stage, 0, entry.stages.Length - 1);
+        StageCfg st = entry.stages[idx];
+        return st != null ? LoadSprite(st.sprite) : null;
+    }
+
+    public static Bounds MainSpriteBounds(BuildingInstance inst)
+    {
+        Bounds b = new Bounds(inst != null ? inst.transform.position : Vector3.zero, Vector3.zero);
+        if (inst == null) return b;
+        SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+        if (main == null || main.sprite == null) return b;
+        Sprite sp = main.sprite;
+        Rect r = sp.rect;
+        float ppu = Mathf.Max(0.01f, sp.pixelsPerUnit);
+        Vector3 ls = main.transform.lossyScale;
+        Vector3 center = main.transform.TransformPoint(new Vector3((r.width * 0.5f - sp.pivot.x) / ppu, (r.height * 0.5f - sp.pivot.y) / ppu, 0f));
+        return new Bounds(center, new Vector3(r.width / ppu * Mathf.Abs(ls.x), r.height / ppu * Mathf.Abs(ls.y), 0f));
+    }
+
+    // 阶段图在世界中的包围盒（不修改实例，供尘雾覆盖范围计算）
+    public static Bounds StageWorldBounds(BuildingInstance inst, ER3Building b, int stage)
+    {
+        Bounds fallback = MainSpriteBounds(inst);
+        if (inst == null || b == null || b.d == null) return fallback;
+        LoadConfigs();
+        EntryCfg entry = FindEntry(inst, b);
+        if (entry == null || entry.stages == null || entry.stages.Length == 0) return fallback;
+        int idx = Mathf.Clamp(stage, 0, entry.stages.Length - 1);
+        StageCfg st = entry.stages[idx];
+        Sprite sp = st != null ? LoadSprite(st.sprite) : null;
+        if (sp == null) return fallback;
+        Rect r = sp.rect;
+        float wUnits = r.width / sp.pixelsPerUnit * st.scale;
+        float hUnits = r.height / sp.pixelsPerUnit * st.scale;
+        Vector3 anchorLocal = new Vector3((st.anchorX - 0.5f) * wUnits, (st.anchorY - 0.5f) * hUnits, 0f);
+        Vector3 targetLocal = Vector3.zero;
+        SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+        if (main != null && main.transform != inst.transform)
+            targetLocal = inst.transform.InverseTransformPoint(main.transform.position);
+        Vector3 center = inst.transform.TransformPoint(targetLocal - anchorLocal);
+        Vector3 ls = inst.transform.lossyScale;
+        return new Bounds(center, new Vector3(wUnits * Mathf.Abs(ls.x), hUnits * Mathf.Abs(ls.y), 0f));
     }
 
     // ---------- 可见顶部（不透明像素顶端），供图标与锤子气泡定位
@@ -319,10 +371,12 @@ public static class R123ConstructionVisual
     }
 }
 
-// 施工推进时的水彩尘雾：先遮住建筑本体，约 0.20s 时切换阶段图，0.55s 左右散开
+// R12.4.1 施工尘雾：0-0.6s 扬尘，0.6s 满遮挡切图，0.6-1.9s 遮挡，1.9-3.0s 消散；按模拟时间推进
 public class R1236ConstructionSmoke : MonoBehaviour
 {
-    private const float SwapDelay = 0.20f;
+    public const float SwapTime = 0.6f;
+    public const float HoldUntil = 1.9f;
+    public const float TotalTime = 3.0f;
     private const int PuffCount = 12;
 
     private class Puff
@@ -334,46 +388,115 @@ public class R1236ConstructionSmoke : MonoBehaviour
         public Color col;
     }
 
+    private class DustLayer
+    {
+        public Transform tr;
+        public SpriteRenderer sr;
+        public Vector3 pos;
+        public Vector3 scale;
+        public float alpha, spread, lift;
+        public bool isBase, cover;
+    }
+
     private struct Pending
     {
         public int prevStage;
-        public float swapAt;
         public R1236ConstructionSmoke runner;
     }
 
     private static readonly Dictionary<BuildingInstance, Pending> pending = new Dictionary<BuildingInstance, Pending>();
+    private static readonly Dictionary<BuildingInstance, R1236ConstructionSmoke> runners = new Dictionary<BuildingInstance, R1236ConstructionSmoke>();
+    private static readonly Dictionary<BuildingInstance, int> playCounts = new Dictionary<BuildingInstance, int>();
     private static Texture2D puffTex;
     private static Sprite puffSprite;
+    private static Sprite coverSprite, baseSprite;
+    private static bool spritesLoaded;
+
+    public static int TotalPlays { get; private set; }
 
     private BuildingInstance inst;
-    private float swapAt;
+    private int prevStage;
     private bool swapped;
+    private float elapsed;
+    private float coverAlpha;
+    private Bounds visibleBounds;
+    private Bounds coverBounds;
+    private readonly List<DustLayer> layers = new List<DustLayer>();
     private readonly List<Puff> puffs = new List<Puff>();
+
+    public float Elapsed { get { return elapsed; } }
+    public bool SwapDone { get { return swapped; } }
+    public float Remaining { get { return Mathf.Max(0f, TotalTime - elapsed); } }
+    public float CoverAlpha { get { return coverAlpha; } }
+    public int DustLayerCount { get { return layers.Count; } }
+    public Bounds VisibleBounds { get { return visibleBounds; } }
+    public Bounds CoverBounds { get { return coverBounds; } }
+    public string Phase
+    {
+        get
+        {
+            if (elapsed < SwapTime) return "rise";
+            if (!swapped) return "swap";
+            return elapsed < HoldUntil ? "hold" : "dissipate";
+        }
+    }
 
     // 尘雾未到切换时刻时，阶段图仍显示旧进度
     public static bool TryHold(BuildingInstance inst, out int prevStage)
     {
         prevStage = 0;
         Pending p;
-        if (inst == null || !pending.TryGetValue(inst, out p)) return false;
-        if (Time.unscaledTime >= p.swapAt) return false;
+        if (inst == null || !pending.TryGetValue(inst, out p) || p.runner == null) return false;
+        if (p.runner.swapped) return false;
         prevStage = p.prevStage;
         return true;
     }
 
+    // 只取消未切图的挂起，已切图的消散继续播完
+    public static void CancelHold(BuildingInstance inst)
+    {
+        if (inst == null) return;
+        Pending p;
+        if (!pending.TryGetValue(inst, out p)) return;
+        pending.Remove(inst);
+        if (p.runner != null && !p.runner.swapped) DestroyRunner(inst, p.runner);
+    }
+
     public static void Clear(BuildingInstance inst)
     {
+        if (inst == null) return;
         Pending p;
-        if (inst == null || !pending.TryGetValue(inst, out p)) return;
-        pending.Remove(inst);
-        if (p.runner != null) Object.Destroy(p.runner.gameObject);
+        if (pending.TryGetValue(inst, out p))
+        {
+            pending.Remove(inst);
+            if (p.runner != null) DestroyRunner(inst, p.runner);
+        }
+        R1236ConstructionSmoke r;
+        if (runners.TryGetValue(inst, out r))
+        {
+            runners.Remove(inst);
+            if (r != null) r.DestroySelf();
+        }
     }
 
     public static void ClearAll()
     {
+        var list = new List<R1236ConstructionSmoke>(runners.Values);
         foreach (var kv in pending)
-            if (kv.Value.runner != null) Object.Destroy(kv.Value.runner.gameObject);
+            if (kv.Value.runner != null && !list.Contains(kv.Value.runner)) list.Add(kv.Value.runner);
+        foreach (var r in list) if (r != null) r.DestroySelf();
         pending.Clear();
+        runners.Clear();
+        playCounts.Clear();
+        TotalPlays = 0;
+    }
+
+    private static void DestroyRunner(BuildingInstance inst, R1236ConstructionSmoke r)
+    {
+        if (r == null) return;
+        R1236ConstructionSmoke cur;
+        if (runners.TryGetValue(inst, out cur) && cur == r) runners.Remove(inst);
+        r.DestroySelf();
     }
 
     public static void Play(BuildingInstance inst, ER3Building b)
@@ -381,42 +504,95 @@ public class R1236ConstructionSmoke : MonoBehaviour
         if (inst == null || b == null) return;
         int prev = b.build_stage - 1;
         Pending old;
-        if (pending.TryGetValue(inst, out old) && Time.unscaledTime < old.swapAt) prev = old.prevStage;
+        if (pending.TryGetValue(inst, out old) && old.runner != null && !old.runner.swapped) prev = old.prevStage;
         Clear(inst);
         prev = Mathf.Max(0, prev);
         var root = new GameObject("[R1236Smoke]");
         var sm = root.AddComponent<R1236ConstructionSmoke>();
         sm.inst = inst;
-        sm.swapAt = Time.unscaledTime + SwapDelay;
-        pending[inst] = new Pending { prevStage = prev, swapAt = sm.swapAt, runner = sm };
+        sm.prevStage = prev;
+        sm.BuildDust(b, prev);
         sm.SpawnPuffs(b);
+        runners[inst] = sm;
+        pending[inst] = new Pending { prevStage = prev, runner = sm };
+        TotalPlays++;
+        int pc;
+        playCounts.TryGetValue(inst, out pc);
+        playCounts[inst] = pc + 1;
+    }
+
+    public static int PlayCount(BuildingInstance inst)
+    {
+        int c;
+        return inst != null && playCounts.TryGetValue(inst, out c) ? c : 0;
+    }
+
+    public static bool DebugActive(BuildingInstance inst)
+    {
+        return Runner(inst) != null;
+    }
+
+    public static R1236ConstructionSmoke Runner(BuildingInstance inst)
+    {
+        if (inst == null) return null;
+        R1236ConstructionSmoke r;
+        return runners.TryGetValue(inst, out r) ? r : null;
+    }
+
+    public static bool TryDebug(BuildingInstance inst, out float elapsed, out float remaining, out float coverAlpha,
+        out bool swapDone, out int dustLayers, out string phase, out Bounds coverBounds, out Bounds visibleBounds)
+    {
+        R1236ConstructionSmoke r = Runner(inst);
+        if (r == null)
+        {
+            elapsed = 0f; remaining = 0f; coverAlpha = 0f; swapDone = false; dustLayers = 0; phase = "none";
+            coverBounds = new Bounds(); visibleBounds = new Bounds();
+            return false;
+        }
+        elapsed = r.elapsed; remaining = r.Remaining; coverAlpha = r.coverAlpha; swapDone = r.swapped;
+        dustLayers = r.layers.Count; phase = r.Phase; coverBounds = r.coverBounds; visibleBounds = r.visibleBounds;
+        return true;
+    }
+
+    private void DestroySelf()
+    {
+        if (this != null && gameObject != null) Destroy(gameObject);
     }
 
     private void OnDestroy()
     {
         Pending p;
         if (inst != null && pending.TryGetValue(inst, out p) && p.runner == this) pending.Remove(inst);
-        else if (inst == null) RemoveSelfFromPending();
+        R1236ConstructionSmoke r;
+        if (inst != null && runners.TryGetValue(inst, out r) && r == this) runners.Remove(inst);
     }
 
-    private void RemoveSelfFromPending()
+    private void Teardown()
     {
-        BuildingInstance dead = null;
-        bool found = false;
-        foreach (var kv in pending)
-            if (kv.Value.runner == this) { dead = kv.Key; found = true; break; }
-        if (found) pending.Remove(dead);
+        Pending p;
+        if (inst != null && pending.TryGetValue(inst, out p) && p.runner == this) pending.Remove(inst);
+        R1236ConstructionSmoke r;
+        if (inst != null && runners.TryGetValue(inst, out r) && r == this) runners.Remove(inst);
+        DestroySelf();
+    }
+
+    private static float SimDt()
+    {
+        float s = MobileUIR5.R5TimeControl.Scale;
+        if (s <= 0f) return 0f;
+        return Time.deltaTime * s;
     }
 
     private void Update()
     {
-        float now = Time.unscaledTime;
         if (inst == null)
         {
-            Destroy(gameObject);
+            Teardown();
             return;
         }
-        if (!swapped && now >= swapAt)
+        float dt = SimDt();
+        elapsed += dt;
+        if (!swapped && elapsed >= SwapTime)
         {
             swapped = true;
             Pending p;
@@ -426,19 +602,79 @@ public class R1236ConstructionSmoke : MonoBehaviour
             if (rt != null && rt.engine != null) rt.engine.by_uid.TryGetValue(inst.Er3Uid, out b);
             if (b != null) R123ConstructionVisual.Set(inst, b);
         }
-        bool any = false;
+        UpdateVisuals(elapsed);
+        UpdatePuffs(elapsed, dt);
+        if (elapsed >= TotalTime) Teardown();
+    }
+
+    private void UpdateVisuals(float t)
+    {
+        float e, s, diss;
+        if (t < SwapTime)
+        {
+            float u = Mathf.Clamp01(t / SwapTime);
+            e = u * u * (3f - 2f * u);
+            coverAlpha = e;
+            s = Mathf.Lerp(0.72f, 1f, e);
+            diss = 0f;
+        }
+        else if (t < HoldUntil)
+        {
+            float u = (t - SwapTime) / (HoldUntil - SwapTime);
+            e = 1f;
+            coverAlpha = 1f;
+            s = Mathf.Lerp(1f, 1.03f, u);
+            diss = 0f;
+        }
+        else
+        {
+            float u = Mathf.Clamp01((t - HoldUntil) / (TotalTime - HoldUntil));
+            e = 1f;
+            coverAlpha = 1f - u * u * (3f - 2f * u);
+            s = Mathf.Lerp(1.03f, 1.22f, u);
+            diss = u;
+        }
+        for (int i = 0; i < layers.Count; i++)
+        {
+            DustLayer l = layers[i];
+            if (l.tr == null || l.sr == null) continue;
+            float a;
+            Vector3 p = l.pos;
+            if (l.isBase)
+            {
+                float bx = t < SwapTime ? Mathf.Lerp(0.55f, 1f, e)
+                    : (t < HoldUntil ? Mathf.Lerp(1f, 1.04f, (t - SwapTime) / (HoldUntil - SwapTime)) : Mathf.Lerp(1.04f, 1f + l.spread, diss));
+                float by = t < SwapTime ? Mathf.Lerp(0.75f, 1f, e) : 1f - 0.18f * diss;
+                l.tr.localScale = new Vector3(l.scale.x * bx, l.scale.y * by, 1f);
+                a = t < SwapTime ? e * l.alpha : (t < HoldUntil ? l.alpha : l.alpha * Mathf.Pow(1f - diss, 1.3f));
+                if (t < SwapTime) p.y -= l.lift * 0.5f * (1f - e);
+                else if (t > HoldUntil) p.y += l.lift * diss;
+            }
+            else
+            {
+                l.tr.localScale = l.scale * s;
+                a = t < SwapTime ? e * l.alpha : (t < HoldUntil ? l.alpha : l.alpha * Mathf.Pow(1f - diss, 1.3f));
+                if (t < SwapTime) p.y -= l.lift * 0.6f * (1f - e);
+                else if (t > HoldUntil) p.y += l.lift * diss;
+            }
+            l.tr.position = p;
+            l.sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(a));
+        }
+    }
+
+    private void UpdatePuffs(float t, float dt)
+    {
         for (int i = 0; i < puffs.Count; i++)
         {
             Puff p = puffs[i];
-            float local = now - p.startAt;
-            if (local < 0f) { any = true; continue; }
+            float local = t - p.startAt;
+            if (local < 0f) continue;
             float u = local / p.life;
             if (u >= 1f)
             {
                 if (p.sr != null && p.sr.enabled) p.sr.enabled = false;
                 continue;
             }
-            any = true;
             float fade = u < 0.12f ? u / 0.12f : 1f - (u - 0.12f) / 0.88f;
             Color c = p.col;
             c.a = p.baseA * Mathf.Clamp01(fade);
@@ -447,17 +683,121 @@ public class R1236ConstructionSmoke : MonoBehaviour
             if (p.tr != null)
             {
                 p.tr.localScale = new Vector3(scale, scale, 1f);
-                p.tr.position += p.vel * Time.unscaledDeltaTime;
+                p.tr.position += p.vel * dt;
             }
         }
-        if (swapped && !any) Destroy(gameObject);
+    }
+
+    private static void LoadDustSprites()
+    {
+        if (spritesLoaded) return;
+        spritesLoaded = true;
+        coverSprite = Resources.Load<Sprite>("R1241/UI/dust_cover");
+        baseSprite = Resources.Load<Sprite>("R1241/UI/dust_base");
+    }
+
+    private void AddLayer(Sprite sp, int layer, int order, Vector3 pos, Vector3 localScale, float alpha, float spread, float lift, bool isBase, bool cover, bool flipX)
+    {
+        var go = new GameObject(isBase ? "DustBase" : "DustCover");
+        go.transform.SetParent(transform, false);
+        go.transform.position = pos;
+        go.transform.localScale = localScale;
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sp;
+        sr.sortingLayerID = layer;
+        sr.sortingOrder = order;
+        sr.flipX = flipX;
+        sr.color = new Color(1f, 1f, 1f, 0f);
+        layers.Add(new DustLayer { tr = go.transform, sr = sr, pos = pos, scale = localScale, alpha = alpha, spread = spread, lift = lift, isBase = isBase, cover = cover });
+    }
+
+    private void BuildDust(ER3Building b, int prev)
+    {
+        SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+        int layer = main != null ? main.sortingLayerID : SortingLayer.NameToID("Building");
+        int order0 = main != null ? main.sortingOrder : 1000;
+
+        Bounds vbOld = R123ConstructionVisual.StageWorldBounds(inst, b, prev);
+        Bounds vbNew = b.state == 0 ? R123ConstructionVisual.StageWorldBounds(inst, b, b.build_stage)
+                                    : R123ConstructionVisual.MainSpriteBounds(inst);
+        visibleBounds = vbOld;
+        if (vbNew.size.x > 0.01f && vbNew.size.y > 0.01f) visibleBounds.Encapsulate(vbNew);
+        visibleBounds.Encapsulate(inst.transform.position);
+        if (visibleBounds.size.x < 0.3f) visibleBounds.Expand(new Vector3(0.3f, 0f, 0f));
+        if (visibleBounds.size.y < 0.3f) visibleBounds.Expand(new Vector3(0f, 0.3f, 0f));
+        coverBounds = new Bounds(visibleBounds.center, Vector3.zero);
+
+        LoadDustSprites();
+        float W = visibleBounds.size.x, H = visibleBounds.size.y;
+        float cx = visibleBounds.center.x, cy = visibleBounds.center.y;
+        // 外扩 6% 再布局，保证切图时覆盖整栋可见图
+        float bw = W * 1.12f, bh = H * 1.12f;
+        float bcx = cx, bcy = cy;
+        int seed = unchecked((inst.Er3Uid + 1) * 73856093 ^ (b.build_stage + 3) * 19349663 ^ (TotalPlays + 1) * 83492791);
+        var rng = new System.Random(seed);
+        if (coverSprite != null)
+        {
+            float ci = Mathf.Max(0.01f, coverSprite.rect.width / Mathf.Max(0.01f, coverSprite.pixelsPerUnit));
+            float ch = Mathf.Max(0.01f, coverSprite.rect.height / Mathf.Max(0.01f, coverSprite.pixelsPerUnit));
+            if (bw > bh * 1.3f)
+            {
+                // 宽楼：左右错开两张
+                float side = Mathf.Max(bw * 1.05f, bh * 1.9f, 0.9f);
+                float ox = bw * 0.22f;
+                for (int i = 0; i < 2; i++)
+                {
+                    float sx = i == 0 ? -1f : 1f;
+                    Vector3 pos = new Vector3(bcx + sx * ox, bcy + (float)(rng.NextDouble() - 0.5) * bh * 0.10f, 0f);
+                    AddLayer(coverSprite, layer, order0 + 6 + i, pos, new Vector3(side / ci, side / ch, 1f), 1f, 0f, Mathf.Max(0.12f, bh * 0.10f), false, true, sx < 0f);
+                    AccumulateCover(pos, side, side);
+                }
+            }
+            else
+            {
+                // 方/高楼：分层纵向叠放
+                int k = bh > bw * 1.6f ? 3 : (bh > bw * 1.05f ? 2 : 1);
+                float side = Mathf.Max(bw * 1.5f, bh * (k == 1 ? 1.75f : k == 2 ? 1.15f : 0.95f), 0.9f);
+                float oy = bh * (k == 2 ? 0.20f : 0.26f);
+                for (int i = 0; i < k; i++)
+                {
+                    float ry = k == 1 ? 0f : (k == 2 ? (i == 0 ? -oy : oy) : (i - 1) * oy);
+                    float off = (float)(rng.NextDouble() - 0.5) * bw * 0.06f;
+                    Vector3 pos = new Vector3(bcx + off, bcy + ry, 0f);
+                    AddLayer(coverSprite, layer, order0 + 6 + i, pos, new Vector3(side / ci, side / ch, 1f), 1f, 0f, Mathf.Max(0.12f, bh * 0.10f), false, true, i % 2 == 0);
+                    AccumulateCover(pos, side, side);
+                }
+            }
+        }
+        if (baseSprite != null)
+        {
+            float bi = Mathf.Max(0.01f, baseSprite.rect.width / Mathf.Max(0.01f, baseSprite.pixelsPerUnit));
+            float bj = Mathf.Max(0.01f, baseSprite.rect.height / Mathf.Max(0.01f, baseSprite.pixelsPerUnit));
+            float baseH = Mathf.Max(0.55f, H * 0.42f, W * 0.22f);
+            float baseW = baseH * 1.6f;
+            float span = Mathf.Max(W * 1.35f, baseW * 1.35f);
+            float off = Mathf.Max(0f, (span - baseW) * 0.5f) + baseW * 0.18f;
+            float by = visibleBounds.min.y + baseH * 0.34f;
+            for (int i = 0; i < 2; i++)
+            {
+                float sx = i == 0 ? -1f : 1f;
+                float jit = (float)(rng.NextDouble() - 0.5) * baseH * 0.06f;
+                Vector3 pos = new Vector3(cx + sx * off, by + jit, 0f);
+                AddLayer(baseSprite, layer, order0 + 3 + i, pos, new Vector3(baseW / bi, baseH / bj, 1f), 0.95f, 0.38f, Mathf.Max(0.05f, H * 0.05f), true, false, sx < 0f);
+            }
+        }
+    }
+
+    private void AccumulateCover(Vector3 pos, float w, float h)
+    {
+        Bounds cb = new Bounds(pos, new Vector3(w * 1.03f, h * 1.03f, 0f));
+        coverBounds.Encapsulate(cb);
     }
 
     private void SpawnPuffs(ER3Building b)
     {
         SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
         int layer = main != null ? main.sortingLayerID : SortingLayer.NameToID("Building");
-        int baseOrder = main != null ? main.sortingOrder + 5 : 1005;
+        int baseOrder = main != null ? main.sortingOrder + 12 : 1012;
 
         float cx = inst.transform.position.x, cy = inst.transform.position.y;
         float halfW = 0.5f, halfH = 0.5f;
@@ -488,7 +828,6 @@ public class R1236ConstructionSmoke : MonoBehaviour
         float coverH = bodyH;
         float coverSide = Mathf.Max(coverW, coverH);
 
-        float now = Time.unscaledTime;
         Sprite puffSp = PuffSprite();
         int n = PuffCount;
         for (int i = 0; i < n; i++)
@@ -515,7 +854,7 @@ public class R1236ConstructionSmoke : MonoBehaviour
             puffs.Add(new Puff
             {
                 tr = go.transform, sr = sr, vel = vel,
-                startAt = now + Random.Range(0f, 0.05f),
+                startAt = Random.Range(0f, 0.05f),
                 life = Random.Range(0.50f, 0.66f),
                 diameter = diameter,
                 baseA = Random.Range(0.72f, 0.95f),

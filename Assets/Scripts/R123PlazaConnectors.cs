@@ -9,12 +9,12 @@ public static class R123PlazaConnectors
     public static bool Legacy;
 
     private const int LegacyRows = 6;
-    private const int NewCols = 5;
-    private const int Rows = 6;
-    private const int FanSegs = 4;
     private const float InnerTuck = 0.05f;
     private const float OuterTuck = 0.14f;
     private const float LegacyMaxGap = 0.24f;
+    private const float RimScale = 0.94f;      // 实测蓝环外缘0.896，不透明边≥0.967
+    private const float MinRimScale = 0.91f;
+    private const float StepCells = 0.5f;
 
     private static GameObject root;
     private static Mesh mesh;
@@ -72,8 +72,10 @@ public static class R123PlazaConnectors
         Vector3 o = grid.GetWorldPosition(0, 0);
         Vector3 ax = grid.GetWorldPosition(1, 0) - o;
         Vector3 ay = grid.GetWorldPosition(0, 1) - o;
+        ApplyGrid(mat, o, ax, ay, grid);
         var verts = new List<Vector3>();
         var uvs = new List<Vector2>();
+        var uvs2 = new List<Vector2>();
         var cols = new List<Color>();
         var tris = new List<int>();
         int layer = 0;
@@ -90,12 +92,13 @@ public static class R123PlazaConnectors
             grid.GetXY(bi.transform.position, out int x, out int y);
             SpriteRenderer sr = bi.GetComponent<SpriteRenderer>();
             bool[] sideOk = new bool[4];
+            bool[] face = new bool[4];
             for (int s = 0; s < 4; s++)
             {
                 if (SideHasRoad(grid, x, y, d.width, d.height, s)) continue;
                 if (Legacy)
                 {
-                    if (!AddSideLegacy(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, verts, uvs, cols, tris)) continue;
+                    if (!AddSideLegacy(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, verts, uvs, uvs2, cols, tris)) continue;
                     sideOk[s] = true;
                     expected++; addN++;
                     covered.Add(Key(x, y, s));
@@ -103,10 +106,16 @@ public static class R123PlazaConnectors
                 else
                 {
                     if (!SideFacesPlaza(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb)) continue;
+                    face[s] = true;
                     expected++;
-                    bool joinLo = SideJoin(grid, x, y, d.width, d.height, s, false);
-                    bool joinHi = SideJoin(grid, x, y, d.width, d.height, s, true);
-                    if (AddSideNew(grid, o, ax, ay, x, y, d.width, d.height, s, joinLo, joinHi, center, ea, eb, verts, uvs, cols, tris))
+                }
+            }
+            if (!Legacy)
+            {
+                for (int s = 0; s < 4; s++)
+                {
+                    if (!face[s]) continue;
+                    if (AddSideNew(grid, o, ax, ay, x, y, d.width, d.height, s, face, center, ea, eb, verts, uvs, uvs2, cols, tris))
                     {
                         sideOk[s] = true;
                         addN++;
@@ -114,20 +123,11 @@ public static class R123PlazaConnectors
                     }
                     else coverFail++;
                 }
-                if (sideOk[s] && !hasLayer && sr != null) { layer = sr.sortingLayerID; hasLayer = true; }
             }
-            if (!Legacy)
+            if (!hasLayer && sr != null)
             {
-                for (int k = 0; k < 4; k++)
-                {
-                    int sA, sB;
-                    if (k == 0) { sA = 2; sB = 3; }
-                    else if (k == 1) { sA = 0; sB = 3; }
-                    else if (k == 2) { sA = 0; sB = 1; }
-                    else { sA = 2; sB = 1; }
-                    if (!sideOk[sA] && !sideOk[sB]) continue;
-                    AddCornerFan(grid, o, ax, ay, x, y, d.width, d.height, k, sA, sB, center, ea, eb, verts, uvs, cols, tris);
-                }
+                for (int s = 0; s < 4; s++)
+                    if (sideOk[s]) { layer = sr.sortingLayerID; hasLayer = true; break; }
             }
         }
         LastSides = addN;
@@ -142,6 +142,7 @@ public static class R123PlazaConnectors
         mesh.Clear();
         mesh.SetVertices(verts);
         mesh.SetUVs(0, uvs);
+        mesh.SetUVs(1, uvs2);
         mesh.SetColors(cols);
         mesh.SetTriangles(tris, 0);
         mesh.RecalculateBounds();
@@ -203,6 +204,19 @@ public static class R123PlazaConnectors
         return true;
     }
 
+    private static void ApplyGrid(Material m, Vector3 o, Vector3 ax, Vector3 ay, GridSystem grid)
+    {
+        const float k = 0.70710678f, k2 = 1.41421356f;
+        float lx0 = k * o.x + k2 * o.y;
+        float ly0 = k2 * o.y - k * o.x;
+        float stepX = Mathf.Abs(k * ax.x + k2 * ax.y);
+        float stepY = Mathf.Abs(k2 * ay.y - k * ay.x);
+        float cell = 0.5f * (stepX + stepY);
+        if (cell < 1e-5f) cell = grid != null ? grid.cellSize : 0.2f;
+        m.SetVector("_GridOrigin", new Vector4(lx0, ly0, 0f, 0f));
+        m.SetFloat("_CellSize", cell);
+    }
+
     private static bool IsPlazaCell(GridSystem grid, int cx, int cy)
     {
         if (FountainZone.IsPlazaCell(cx, cy)) return true;
@@ -258,7 +272,14 @@ public static class R123PlazaConnectors
         }
         if (hasBld) return false;
         if (adjPlaza) return true;
-        // 斜角/rim 外一格：检查边周围一圈格是否有广场格
+        Vector3 A, B;
+        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
+        Vector2 c2 = new Vector2(center.x, center.y);
+        Vector2 mid = (new Vector2(A.x, A.y) + new Vector2(B.x, B.y)) * 0.5f;
+        Vector2 toC = c2 - mid;
+        if (toC.sqrMagnitude < 1e-6f) return true;
+        // 只接朝向广场的边，侧边/背边不生成衔片
+        if (Vector2.Dot(toC.normalized, SideNormalWorld(side, ax, ay)) < 0.55f) return false;
         for (int i = 0; i < n; i++)
         {
             int cx, cy;
@@ -271,19 +292,11 @@ public static class R123PlazaConnectors
                     int nx, ny;
                     if (side == 0 || side == 2) { nx = cx + dc; ny = cy + da; }
                     else { nx = cx + da; ny = cy + dc; }
-                    if (IsPlazaCell(grid, nx, ny)) return true;
+                    if (IsPlazaCell(grid, nx, ny)) return EllipseDist(mid, c2, ea, eb) <= 2.5f;
                 }
             }
         }
-        Vector3 A, B;
-        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
-        Vector2 c2 = new Vector2(center.x, center.y);
-        for (int k = 0; k < 3; k++)
-        {
-            Vector3 p = k == 0 ? A : (k == 2 ? B : (A + B) * 0.5f);
-            if (EllipseDist(new Vector2(p.x, p.y), c2, ea, eb) <= 0.30f) return true;
-        }
-        return false;
+        return EllipseDist(mid, c2, ea, eb) <= 0.30f;
     }
 
     private static float EllipseDist(Vector2 p, Vector2 c, float ea, float eb)
@@ -307,135 +320,6 @@ public static class R123PlazaConnectors
         return o + ax * gx + ay * gy;
     }
 
-    private static bool SideHasBuilding(GridSystem grid, int x, int y, int w, int h, int side)
-    {
-        int n = side == 0 || side == 2 ? h : w;
-        for (int i = 0; i < n; i++)
-        {
-            AcrossCell(x, y, w, h, side, i, out int cx, out int cy);
-            GridObject go = grid.GetGridObject(cx, cy);
-            PlacedObject po = go != null ? go.GetPlacedObject() : null;
-            BuildingData d = po != null ? po.GetBuildingData() : null;
-            if (d != null && d.buildingType != BuildingType.Road) return true;
-        }
-        return false;
-    }
-
-    private static bool SideJoin(GridSystem grid, int x, int y, int w, int h, int side, bool high)
-    {
-        int cx, cy;
-        if (side == 0) { cx = x + w - 1; cy = high ? y + h : y - 1; }
-        else if (side == 2) { cx = x; cy = high ? y + h : y - 1; }
-        else if (side == 1) { cx = high ? x + w : x - 1; cy = y + h - 1; }
-        else { cx = high ? x + w : x - 1; cy = y; }
-        return IsRoadCell(grid, cx, cy);
-    }
-
-    private static bool AddSideNew(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
-        bool joinLo, bool joinHi, Vector3 center, float ea, float eb,
-        List<Vector3> verts, List<Vector2> uvs, List<Color> cols, List<int> tris)
-    {
-        Vector3 A, B;
-        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
-        Vector2 a2 = new Vector2(A.x, A.y), b2 = new Vector2(B.x, B.y);
-        Vector2 e = b2 - a2;
-        float half = e.magnitude * 0.5f;
-        if (half < 1e-4f) return false;
-        e /= (half * 2f);
-        Vector2 m = (a2 + b2) * 0.5f;
-        Vector2 c2 = new Vector2(center.x, center.y);
-        Vector2 d = c2 - m;
-        Vector2 perp = d - e * Vector2.Dot(d, e);
-        if (perp.magnitude < 1e-3f) return false;
-        Vector2 n = perp.normalized;
-
-        int baseIndex = verts.Count;
-        for (int col = 0; col < NewCols; col++)
-        {
-            float u = -1f + 2f * col / (NewCols - 1);
-            Vector2 p = m + e * (u * half) - n * InnerTuck;
-            Vector2 dir = c2 - p;
-            if (dir.sqrMagnitude < 1e-8f) dir = n; else dir.Normalize();
-            float ex = (p.x - c2.x) / ea, ey = (p.y - c2.y) / eb;
-            float val = ex * ex + ey * ey;
-            Vector2 outer;
-            float hit;
-            if (val <= 1f) outer = p + n * 0.06f;
-            else if (RayHitEllipse(p, dir, c2, ea, eb, out hit) && hit > 0f) outer = p + dir * (hit + OuterTuck);
-            else outer = p + n * 0.05f;
-            if ((outer - p).sqrMagnitude < 1e-6f) outer = p + n * 0.05f;
-            for (int r = 0; r <= Rows; r++)
-            {
-                float t = (float)r / Rows;
-                Vector2 q = Vector2.Lerp(p, outer, t);
-                float uvx = (col == 0 && joinLo) ? -0.5f : ((col == NewCols - 1 && joinHi) ? 0.5f : u);
-                verts.Add(new Vector3(q.x, q.y, 0f));
-                uvs.Add(new Vector2(uvx, t));
-                cols.Add(Color.white);
-            }
-        }
-        int stride = Rows + 1;
-        for (int c = 0; c < NewCols - 1; c++)
-        {
-            for (int r = 0; r < Rows; r++)
-            {
-                int i0 = baseIndex + c * stride + r;
-                int i1 = baseIndex + (c + 1) * stride + r;
-                int i2 = baseIndex + c * stride + r + 1;
-                int i3 = baseIndex + (c + 1) * stride + r + 1;
-                tris.Add(i0); tris.Add(i2); tris.Add(i1);
-                tris.Add(i1); tris.Add(i2); tris.Add(i3);
-            }
-        }
-        return true;
-    }
-
-    private static void AddCornerFan(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int corner,
-        int sA, int sB, Vector3 center, float ea, float eb, List<Vector3> verts, List<Vector2> uvs, List<Color> cols, List<int> tris)
-    {
-        float gx, gy;
-        int diagX, diagY;
-        if (corner == 0) { gx = x; gy = y; diagX = x - 1; diagY = y - 1; }
-        else if (corner == 1) { gx = x + w; gy = y; diagX = x + w; diagY = y - 1; }
-        else if (corner == 2) { gx = x + w; gy = y + h; diagX = x + w; diagY = y + h; }
-        else { gx = x; gy = y + h; diagX = x - 1; diagY = y + h; }
-        PlacedObject dpo = grid.GetGridObject(diagX, diagY) != null ? grid.GetGridObject(diagX, diagY).GetPlacedObject() : null;
-        BuildingData dd = dpo != null ? dpo.GetBuildingData() : null;
-        if (dd != null && dd.buildingType != BuildingType.Road && !IsPlazaCell(grid, diagX, diagY)) return;
-        if (SideHasBuilding(grid, x, y, w, h, sA) || SideHasBuilding(grid, x, y, w, h, sB)) return;
-        Vector3 P3 = W(o, ax, ay, gx, gy);
-        Vector2 P = new Vector2(P3.x, P3.y);
-        Vector2 c2 = new Vector2(center.x, center.y);
-        if (EllipseDist(P, c2, ea, eb) > 0.50f) return;
-        Vector2 dA = SideNormalWorld(sA, ax, ay);
-        Vector2 dB = SideNormalWorld(sB, ax, ay);
-        float ex = (P.x - c2.x) / ea, ey = (P.y - c2.y) / eb;
-        bool inside = ex * ex + ey * ey <= 1f;
-        int baseIndex = verts.Count;
-        verts.Add(new Vector3(P.x, P.y, 0f));
-        uvs.Add(new Vector2(0f, 0.12f));
-        cols.Add(Color.white);
-        for (int i = 0; i <= FanSegs; i++)
-        {
-            float t = (float)i / FanSegs;
-            Vector2 dir = (dA * (1f - t) + dB * t).normalized;
-            Vector2 outer;
-            float hit;
-            if (inside) outer = P + dir * 0.10f;
-            else if (RayHitEllipse(P, dir, c2, ea, eb, out hit) && hit > 0f) outer = P + dir * (hit + OuterTuck);
-            else outer = P + dir * 0.05f;
-            verts.Add(new Vector3(outer.x, outer.y, 0f));
-            uvs.Add(new Vector2(0f, 1f));
-            cols.Add(Color.white);
-        }
-        for (int i = 0; i < FanSegs; i++)
-        {
-            tris.Add(baseIndex);
-            tris.Add(baseIndex + 1 + i);
-            tris.Add(baseIndex + 1 + i + 1);
-        }
-    }
-
     private static Vector2 SideNormalWorld(int side, Vector3 ax, Vector3 ay)
     {
         Vector3 v;
@@ -446,8 +330,94 @@ public static class R123PlazaConnectors
         return new Vector2(v.x, v.y).normalized;
     }
 
+    /// <summary>该边朝广场方向的单位外法线（世界空间）。</summary>
+    private static Vector2 SideOutNormal(Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side, Vector3 center)
+    {
+        Vector3 A, B;
+        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
+        Vector2 a = new Vector2(A.x, A.y), b = new Vector2(B.x, B.y);
+        Vector2 e = b - a;
+        if (e.sqrMagnitude < 1e-10f) return SideNormalWorld(side, ax, ay);
+        e.Normalize();
+        Vector2 mid = (a + b) * 0.5f;
+        Vector2 toC = new Vector2(center.x, center.y) - mid;
+        Vector2 perp = toC - e * Vector2.Dot(toC, e);
+        if (perp.sqrMagnitude < 1e-8f) return SideNormalWorld(side, ax, ay);
+        return perp.normalized;
+    }
+
+    private static bool AddSideNew(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
+        bool[] face, Vector3 center, float ea, float eb,
+        List<Vector3> verts, List<Vector2> uvs, List<Vector2> uvs2, List<Color> cols, List<int> tris)
+    {
+        Vector3 A3, B3;
+        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A3, out B3);
+        Vector2 cA = new Vector2(A3.x, A3.y), cB = new Vector2(B3.x, B3.y);
+        if ((cA - cB).sqrMagnitude < 1e-8f) return false;
+        Vector2 n = SideOutNormal(o, ax, ay, x, y, w, h, side, center);
+        Vector2 inA = cA - n * InnerTuck;
+        Vector2 inB = cB - n * InnerTuck;
+        // 相邻并接的边共享同一斜接点，接缝合并无双三角
+        if (face != null)
+        {
+            for (int t = 0; t < 4; t++)
+            {
+                if (t == side || !face[t]) continue;
+                Vector3 tA3, tB3;
+                EdgeEndpoints(o, ax, ay, x, y, w, h, t, out tA3, out tB3);
+                Vector2 tA = new Vector2(tA3.x, tA3.y), tB = new Vector2(tB3.x, tB3.y);
+                Vector2 nT = SideOutNormal(o, ax, ay, x, y, w, h, t, center);
+                if ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f)
+                    inA = cA - (n + nT) * (InnerTuck * 2f);
+                if ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f)
+                    inB = cB - (n + nT) * (InnerTuck * 2f);
+            }
+        }
+        float lenCells = (side == 0 || side == 2) ? h : w;
+        if (lenCells < 0.01f) return false;
+        int segs = Mathf.Max(4, Mathf.CeilToInt(lenCells / StepCells));
+        Vector2 c2 = new Vector2(center.x, center.y);
+        float marginN = 0.7f * InnerTuck / Mathf.Max(1e-3f, Mathf.Min(ea, eb));
+        int baseIndex = verts.Count;
+        for (int i = 0; i <= segs; i++)
+        {
+            float t = (float)i / segs;
+            Vector2 p = Vector2.Lerp(inA, inB, t);
+            Vector2 u = new Vector2((p.x - c2.x) / ea, (p.y - c2.y) / eb);
+            float r = u.magnitude;
+            Vector2 outer = p;
+            if (r > 1e-4f)
+            {
+                float rOut = Mathf.Min(RimScale, r - marginN);
+                if (rOut < MinRimScale) rOut = MinRimScale;
+                if (rOut >= r - 1e-4f) rOut = Mathf.Max(0.01f, r - 0.02f);
+                Vector2 uo = u * (rOut / r);
+                outer = new Vector2(c2.x + uo.x * ea, c2.y + uo.y * eb);
+            }
+            float lat = t * lenCells;
+            verts.Add(new Vector3(p.x, p.y, 0f));
+            uvs.Add(new Vector2(lat, 0f));
+            uvs2.Add(new Vector2(1f, 0f));
+            cols.Add(Color.white);
+            verts.Add(new Vector3(outer.x, outer.y, 0f));
+            uvs.Add(new Vector2(lat, 1f));
+            uvs2.Add(new Vector2(1f, 0f));
+            cols.Add(Color.white);
+        }
+        for (int i = 0; i < segs; i++)
+        {
+            int i0 = baseIndex + i * 2;
+            int i1 = i0 + 1;
+            int i2 = i0 + 2;
+            int i3 = i0 + 3;
+            tris.Add(i0); tris.Add(i1); tris.Add(i2);
+            tris.Add(i2); tris.Add(i1); tris.Add(i3);
+        }
+        return true;
+    }
+
     private static bool AddSideLegacy(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
-        Vector3 center, float ea, float eb, List<Vector3> verts, List<Vector2> uvs, List<Color> cols, List<int> tris)
+        Vector3 center, float ea, float eb, List<Vector3> verts, List<Vector2> uvs, List<Vector2> uvs2, List<Color> cols, List<int> tris)
     {
         Vector3 A, B;
         EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
@@ -480,6 +450,7 @@ public static class R123PlazaConnectors
                 p += e * (col * half * 0.07f * t);
                 verts.Add(new Vector3(p.x, p.y, 0f));
                 uvs.Add(new Vector2(col, t));
+                uvs2.Add(Vector2.zero);
                 cols.Add(Color.white);
             }
         }

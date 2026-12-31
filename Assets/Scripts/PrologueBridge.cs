@@ -45,8 +45,14 @@ public static class PrologueBridge
     public static bool TutorialRoadTab;
     // 手动教程阶段4放开经营状态图标，并允许读档续接教学
     public static bool TutorialAllowOverlay;
-    // 0×/设置打开时隐藏教程叠层，状态仍由 PrologueHandoff 推进
-    public static bool TutorialOverlaysHidden { get { return MobileUIR5.R5TimeControl.Scale <= 0f; } }
+    // 设置/帮助打开时隐藏教程叠层，零倍速保留
+    public static bool TutorialOverlaysHidden
+    {
+        get
+        {
+            return OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || MobileUIR5.R5TimeControl.SettingsOpen;
+        }
+    }
     public static bool ResumeTutorial;
     public static int ResumeTutorialStep;
     public static int TutorialSaveStep;

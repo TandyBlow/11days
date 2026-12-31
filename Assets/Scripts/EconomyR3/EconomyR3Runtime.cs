@@ -422,6 +422,8 @@ namespace EconomyR3
             {
                 inst.Er3SetConstructing(b.state == 0 && !b.is_road);
                 inst.Er3SetConnected(IsConnectedVisual(b));
+                // 落地/读档首帧就切工地外观，不等 0.25s 同步
+                if (engine.manual) R123ConstructionVisual.Set(inst, b);
                 prevState[uid] = b.state;
             }
             SyncHud();
@@ -672,6 +674,14 @@ namespace EconomyR3
                     ["label"] = "尚未开始经营", ["funds_gain"] = 0.0, ["stock_delta"] = 0.0, ["finished"] = false,
                 };
             if (ForceManualOverride >= 0) engine.manual = ForceManualOverride == 1;
+            // 动画中重复点击也每段推进一次：跳过阶段冷却
+            if (engine.manual && engine.by_uid.TryGetValue(uid, out var advB)
+                && advB.state == 0 && !advB.is_road && advB.build_stage < advB.build_stages
+                && (string.IsNullOrEmpty(action) || action == "advance"))
+            {
+                advB.stage_until = 0.0;
+                advB.stage_wall_until = 0.0;
+            }
             var res = engine.DoAction(uid, action);
             if (res != null && J.Bool(res, "ok"))
             {

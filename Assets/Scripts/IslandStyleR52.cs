@@ -62,7 +62,7 @@ public class IslandStyleR52 : MonoBehaviour
         if (shader == null) return;
 
         Texture2D mask = LoadMask("IslandR52/island_r52_mask");
-        if (mask == null) { R1241Readiness.IslandApplied = true; return; } // no mask: keep plain sprite, never animate land
+        if (mask == null) { R1241Readiness.MarkIslandApplied(); return; } // no mask: keep plain sprite, never animate land
         plateMaterial = new Material(shader) { name = "R52IslandSea (Plate)" };
         plateMaterial.SetTexture("_MaskTex", mask);
         plateMaterial.SetFloat("_UseMask", 1f);
@@ -72,7 +72,7 @@ public class IslandStyleR52 : MonoBehaviour
         island.sharedMaterial = plateMaterial;
 
         BuildBackdrop(go, island, shader);
-        R1241Readiness.IslandApplied = true;
+        R1241Readiness.MarkIslandApplied();
     }
 
     // mask may be imported as Default texture or Sprite

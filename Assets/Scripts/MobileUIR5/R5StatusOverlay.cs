@@ -394,6 +394,13 @@ namespace MobileUIR5
                     string lab = res != null ? J.Str(res, "label", label) : label;
                     string rsn = res != null ? J.Str(res, "reason", "") : "";
                     bool ok = res != null && J.Bool(res, "ok");
+                    // 施工不弹顶部阶段/完成文字
+                    if (code == "build")
+                    {
+                        LastReasonText = ok ? "" : rsn;
+                        if (!ok && !string.IsNullOrEmpty(rsn) && !rsn.Contains("施工")) ui.Toast(rsn, 2.4f);
+                        return;
+                    }
                     LastReasonText = string.IsNullOrEmpty(rsn) ? lab : (ok ? lab + "：" + rsn : rsn);
                     ui.Toast(LastReasonText, 2.6f);
                     return;

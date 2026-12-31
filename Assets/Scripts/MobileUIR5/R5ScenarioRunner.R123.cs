@@ -897,7 +897,7 @@ namespace MobileUIR5
             for (int i = 0; i < 5 && ui != null && ui.SpeedIndex != idx; i++)
             {
                 Vector2 sp;
-                if (!TopButtonLocal(0, out sp)) yield break;
+                if (!TopButtonLocal(1, out sp)) yield break;
                 ClickSafe("r123-speed-" + idx, sp);
                 yield return WaitReal(0.18f);
             }
@@ -1210,8 +1210,8 @@ namespace MobileUIR5
 
             // ---- E: pause / speed / day-crossing timers
             Vector2 pauseLocal, speedLocal;
-            TopButtonLocal(1, out pauseLocal);
-            TopButtonLocal(0, out speedLocal);
+            TopButtonLocal(2, out pauseLocal);
+            TopButtonLocal(1, out speedLocal);
             float tBeforePause = e.t;
             ClickSafe("r123-pause", pauseLocal);
             yield return WaitReal(0.25f);

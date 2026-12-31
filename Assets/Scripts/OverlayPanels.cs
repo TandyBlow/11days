@@ -72,20 +72,26 @@ public static class OverlayPanels
         settingsClosed = onClosed;
 
         var panel = UiKit.CreateRect("SettingsPanel", settingsRoot.transform);
-        panel.sizeDelta = new Vector2(940f, 800f);
+        panel.sizeDelta = new Vector2(940f, 740f);
         var fit = panel.gameObject.AddComponent<R1237FitPanel>();
-        fit.design = new Vector2(940f, 800f);
+        fit.design = new Vector2(940f, 740f);
 
         var shadow = UiKit.CreateRect("PanelShadow", panel);
         shadow.anchoredPosition = new Vector2(0f, -8f);
-        shadow.sizeDelta = new Vector2(956f, 814f);
+        shadow.sizeDelta = new Vector2(956f, 752f);
         var shadowImg = R5UiKit.AddImage(shadow, R1237Art.Bubble(), new Color(0.02f, 0.12f, 0.18f, 0.28f), false);
         shadowImg.type = Image.Type.Sliced;
 
         var bgRt = UiKit.CreateRect("Bg", panel);
         R1237Ui.Stretch(bgRt);
-        var bg = R5UiKit.AddImage(bgRt, R1237Art.Panel(), Color.white, true);
-        bg.type = Image.Type.Sliced;
+        Sprite panelSp = R1237Art.SettingsPanel();
+        var bg = R5UiKit.AddImage(bgRt, panelSp != null ? panelSp : R1237Art.Panel(), Color.white, true);
+        if (panelSp != null)
+        {
+            bg.type = Image.Type.Simple;
+            bg.preserveAspect = true;
+        }
+        else bg.type = Image.Type.Sliced;
 
         RectTransform body = R1237Ui.Content(panel, "Body");
         RectTransform confirm = R1237Ui.Content(panel, "Confirm");
@@ -94,73 +100,65 @@ public static class OverlayPanels
         confirm.gameObject.SetActive(false);
     }
 
+    private static void FitWidth(TextMeshProUGUI t, float min, float max)
+    {
+        if (t == null) return;
+        float want = t.GetPreferredValues(t.text, 0f, 0f).x + 16f;
+        if (want <= 0f) return;
+        Vector2 s = t.rectTransform.sizeDelta;
+        t.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(want, min, max), s.y);
+    }
+
     private static void BuildSettingsBody(RectTransform body, RectTransform confirm)
     {
-        R1237Ui.Label(body, "Title", "设置", 50f, new Vector2(0f, 336f), new Vector2(420f, 70f),
+        var title = R1237Ui.Label(body, "Title", "设置", 44f, new Vector2(0f, 268f), new Vector2(420f, 56f),
             R5Colors.DeepInk, TextAlignmentOptions.Center);
-        var line = UiKit.CreateRect("TitleLine", body);
-        line.anchoredPosition = new Vector2(0f, 294f);
-        line.sizeDelta = new Vector2(180f, 12f);
-        R5UiKit.AddImage(line, R1237Art.Blob(), new Color(0.063f, 0.745f, 0.776f, 0.55f), false);
+        FitWidth(title, 160f, 360f);
 
-        R1237VolumeRow.Create(body, "总音量", 0, 226f, 0);
-        R1237VolumeRow.Create(body, "音乐", 1, 120f, 1);
-        R1237VolumeRow.Create(body, "音效", 2, 14f, 2);
-        R1237VolumeRow.Create(body, "语音", 3, -92f, 3);
+        R1237VolumeRow.Create(body, "总音量", 0, 190f, 0);
+        R1237VolumeRow.Create(body, "音乐", 1, 110f, 1);
+        R1237VolumeRow.Create(body, "音效", 2, 30f, 2);
+        R1237VolumeRow.Create(body, "语音", 3, -50f, 3);
 
-        TextMeshProUGUI reduceLabel = null;
-        Image reduceDot = null;
-        Action refreshReduce = () =>
-        {
-            bool on = FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting;
-            if (reduceLabel != null) reduceLabel.text = "闪回减少动态：" + (on ? "开" : "关");
-            if (reduceDot != null) reduceDot.color = on ? Color.white : new Color(1f, 1f, 1f, 0.35f);
-        };
-        Button reduceBtn = R1237Ui.BubbleButton(body, "", new Vector2(0f, -176f), new Vector2(430f, 52f), false, () =>
-        {
-            FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting = !FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting;
-            refreshReduce();
-        }, 26f);
-        Transform visual = reduceBtn.transform.Find("Visual");
-        if (visual != null)
-        {
-            reduceLabel = visual.GetComponentInChildren<TextMeshProUGUI>();
-            var dotRt = UiKit.CreateRect("Bubble", visual);
-            dotRt.anchoredPosition = new Vector2(-168f, 0f);
-            dotRt.sizeDelta = new Vector2(24f, 24f);
-            reduceDot = dotRt.gameObject.AddComponent<Image>();
-            reduceDot.sprite = R1237Art.Thumb();
-            reduceDot.raycastTarget = false;
-        }
-        refreshReduce();
+        R1237Ui.ToggleRow(body, "闪回减少动态：", -122f,
+            () => FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting,
+            on => FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting = on);
 
-        R1237Ui.BubbleButton(body, "继续游戏", new Vector2(0f, -248f), new Vector2(360f, 66f), true,
-            () => HideSettings(), 32f);
-        R1237Ui.BubbleButton(body, "回到主菜单", new Vector2(0f, -316f), new Vector2(320f, 56f), false, () =>
+        R1237Ui.BubbleButton(body, "继续游戏", new Vector2(0f, -184f), new Vector2(360f, 54f), true,
+            () => HideSettings(), 28f);
+        R1237Ui.BubbleButton(body, "回到主菜单", new Vector2(0f, -238f), new Vector2(320f, 44f), false, () =>
         {
             body.gameObject.SetActive(false);
             confirm.gameObject.SetActive(true);
-        }, 28f);
-        R1237Ui.Label(body, "Hint", "每天结束时自动保存进度", 22f, new Vector2(0f, -366f), new Vector2(560f, 28f),
+        }, 24f);
+        var hint = R1237Ui.Label(body, "Hint", "每天结束时自动保存进度", 20f, new Vector2(0f, -270f), new Vector2(360f, 20f),
             new Color(0.25f, 0.37f, 0.59f, 0.85f), TextAlignmentOptions.Center, false);
+        hint.enableAutoSizing = true;
+        hint.fontSizeMin = 14f;
+        hint.fontSizeMax = 20f;
+        FitWidth(hint, 220f, 380f);
     }
 
     private static void BuildQuitConfirm(RectTransform confirm, RectTransform body)
     {
-        R1237Ui.Label(confirm, "Title", "回到主菜单", 44f, new Vector2(0f, 120f), new Vector2(600f, 64f),
+        var title = R1237Ui.Label(confirm, "Title", "回到主菜单", 42f, new Vector2(0f, 120f), new Vector2(520f, 60f),
             R5Colors.DeepInk, TextAlignmentOptions.Center);
-        R1237Ui.Label(confirm, "Message", "您当天的经营将会回退。", 32f, new Vector2(0f, 26f), new Vector2(760f, 50f),
+        FitWidth(title, 220f, 520f);
+        var message = R1237Ui.Label(confirm, "Message", "您当天的经营将会回退。", 30f, new Vector2(0f, 26f), new Vector2(620f, 44f),
             R5Colors.DeepInk, TextAlignmentOptions.Center, false);
-        R1237Ui.BubbleButton(confirm, "取消", new Vector2(-160f, -96f), new Vector2(240f, 64f), false, () =>
+        message.enableAutoSizing = true;
+        message.fontSizeMin = 22f;
+        message.fontSizeMax = 30f;
+        R1237Ui.BubbleButton(confirm, "取消", new Vector2(-150f, -96f), new Vector2(240f, 50f), false, () =>
         {
             confirm.gameObject.SetActive(false);
             body.gameObject.SetActive(true);
-        }, 30f);
-        R1237Ui.BubbleButton(confirm, "确认返回", new Vector2(160f, -96f), new Vector2(260f, 64f), true, () =>
+        }, 27f);
+        R1237Ui.BubbleButton(confirm, "确认返回", new Vector2(150f, -96f), new Vector2(270f, 56f), true, () =>
         {
             HideSettings();
             if (GameManager.Instance != null) GameManager.Instance.QuitToMainMenuNoSave();
-        }, 30f);
+        }, 27f);
     }
 
     public static void HideSettings()

@@ -7,16 +7,26 @@ using UnityEngine.UI;
 // R12.4.1 场景可见性门：#2 菜单转场与 #4 跳过序章共用，场景真正就绪才露画面
 public static class R1241Readiness
 {
-    public static bool IslandApplied;
+    private static int islandAppliedScene = -1;
     public static bool SampleSceneReady;
     public static bool PrologueReady;
     public static int SampleReadyFrame;
+
+    // 按场景实例句柄判定，避免探针与岛面回调顺序互相清旗
+    public static bool IslandApplied
+    {
+        get { return islandAppliedScene != -1 && islandAppliedScene == SceneManager.GetActiveScene().handle; }
+    }
+
+    public static void MarkIslandApplied()
+    {
+        islandAppliedScene = SceneManager.GetActiveScene().handle;
+    }
 
     public static void ResetForScene(string sceneName)
     {
         if (sceneName == "SampleScene")
         {
-            IslandApplied = false;
             SampleSceneReady = false;
             SampleReadyFrame = -1;
         }
@@ -35,7 +45,7 @@ public static class R1241Readiness
 
     public static void ResetAll()
     {
-        IslandApplied = false;
+        islandAppliedScene = -1;
         SampleSceneReady = false;
         PrologueReady = false;
         SampleReadyFrame = -1;

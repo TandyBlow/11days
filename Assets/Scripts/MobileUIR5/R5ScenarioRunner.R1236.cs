@@ -347,6 +347,8 @@ namespace MobileUIR5
             object dir = F9PrologueDir();
             Check("r1236 blink reaches prologue", dir != null);
             if (dir == null) yield break;
+            string recDir = R1236Arg("-r1236blinkrec");
+            if (!string.IsNullOrEmpty(recDir)) { R123FrameRecorder.Begin(recDir, 30, 82, 32f); R123FrameRecorder.Mark("prologue_start"); }
             yield return F9Wait(() => F9Line(dir) == "call", 12f);
             yield return WaitReal(0.4f);
             yield return F9AdvanceOutOfLine(dir);
@@ -477,6 +479,13 @@ namespace MobileUIR5
                     yield return null;
                 }
                 Debug.Log("[R1236Blink] hold=" + hold.ToString("0.0") + " clicks=" + hClicks + " blinks=" + F9IntProp(dir, "BlinkCount") + " line=" + F9Line(dir));
+            }
+            if (!string.IsNullOrEmpty(recDir))
+            {
+                R123FrameRecorder.Mark("blink_done");
+                yield return WaitReal(0.25f);
+                R123FrameRecorder.Stop();
+                yield return WaitReal(0.25f);
             }
             Debug.Log("[R1236Blink] mode=" + mode + " firstBlinkAt=" + firstBlink.ToString("0.00") + " count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks);
         }

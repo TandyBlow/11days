@@ -39,22 +39,30 @@ namespace MobileUIR5
             }
             if (act != "advance" && act != "collect" && act != "restock" && act != "harvest") return false;
             float now = Time.unscaledTime;
-            // 双击同一建筑只执行一次
-            if (uid == lastUid && now - lastAt < DebounceSec) return true;
-            lastUid = uid;
-            lastAt = now;
+            // 施工连点每下推进一段，其余动作防双击
+            if (act != "advance")
+            {
+                if (uid == lastUid && now - lastAt < DebounceSec) return true;
+                lastUid = uid;
+                lastAt = now;
+            }
             var res = rt.DoBuildingAction(uid, act);
             bool ok = res != null && J.Bool(res, "ok");
             string label = res != null ? J.Str(res, "label", "") : "";
             string reason = res != null ? J.Str(res, "reason", "") : "";
             if (ok)
             {
-                ui.Toast(string.IsNullOrEmpty(label) ? "完成" : label, 2.2f);
+                if (act != "advance")
+                    ui.Toast(string.IsNullOrEmpty(label) ? "完成" : label, 2.2f);
             }
             else
             {
-                AudioManager.PlaySfx("error", 0.4f);
-                ui.Toast(string.IsNullOrEmpty(reason) ? "当前无法操作" : reason, 2.0f);
+                bool muted = act == "advance" && reason.Contains("施工");
+                if (!muted)
+                {
+                    AudioManager.PlaySfx("error", 0.4f);
+                    ui.Toast(string.IsNullOrEmpty(reason) ? "当前无法操作" : reason, 2.0f);
+                }
             }
             return true;
         }

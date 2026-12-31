@@ -328,6 +328,31 @@ namespace MobileUIR5
             Check("r1237 settings four volume rows and mute buttons", rows.Length == 4 && mutes.Length == 4,
                 "rows=" + rows.Length + " mutes=" + mutes.Length);
             Array.Sort(rows, (a, b) => a.channel.CompareTo(b.channel));
+            Transform panelBg = root.transform.Find("SettingsPanel/Bg");
+            Image panelImg = panelBg != null ? panelBg.GetComponent<Image>() : null;
+            Check("r1241 settings formal panel sprite", panelImg != null && panelImg.sprite != null && panelImg.sprite.name == "settings_panel"
+                && panelImg.preserveAspect && panelImg.type == Image.Type.Simple,
+                panelImg != null && panelImg.sprite != null ? panelImg.sprite.name + ":" + panelImg.type + ":" + panelImg.preserveAspect : "null");
+            if (rows.Length > 0)
+            {
+                Transform tr0 = rows[0].transform.Find("Trough");
+                Image trackImg = tr0 != null && tr0.Find("Track") != null ? tr0.Find("Track").GetComponent<Image>() : null;
+                Image knobImg = tr0 != null && tr0.Find("Knob") != null ? tr0.Find("Knob").GetComponent<Image>() : null;
+                Image waterImg = tr0 != null && tr0.Find("Water") != null ? tr0.Find("Water").GetComponent<Image>() : null;
+                Image hitImg = tr0 != null && tr0.Find("Hit") != null ? tr0.Find("Hit").GetComponent<Image>() : null;
+                float kw = knobImg != null ? knobImg.rectTransform.rect.width : 0f;
+                float kh = knobImg != null ? knobImg.rectTransform.rect.height : 0f;
+                float th = trackImg != null ? trackImg.rectTransform.rect.height : 0f;
+                bool formal = trackImg != null && trackImg.sprite != null && trackImg.sprite.name == "settings_track"
+                    && knobImg != null && knobImg.sprite != null && knobImg.sprite.name == "settings_knob" && knobImg.preserveAspect
+                    && Mathf.Abs(kw - kh) < 0.5f && th > 1f && Mathf.Abs(kw / th - 1.3f) < 0.05f
+                    && hitImg != null && hitImg.rectTransform.rect.width > kw + 40f && hitImg.rectTransform.rect.height > kh;
+                string wsh = waterImg != null && waterImg.material != null && waterImg.material.shader != null ? waterImg.material.shader.name : "none";
+                Check("r1241 settings row formal track/knob/hit + water shader", formal && wsh == "R1237/WaterFill",
+                    "formal=" + formal + " track=" + (trackImg != null && trackImg.sprite != null ? trackImg.sprite.name : "null")
+                    + " knob=" + (knobImg != null && knobImg.sprite != null ? knobImg.sprite.name : "null")
+                    + " kw=" + kw + " kh=" + kh + " th=" + th + " shader=" + wsh);
+            }
             yield return WaitReal(0.5f);
             yield return BeginRt(rtW, rtH);
             yield return WaitFrames(2);
@@ -386,6 +411,8 @@ namespace MobileUIR5
                 row.OnPointerUp(R1237Ped(R1237TroughPoint(row, 0f)));
                 yield return WaitReal(0.1f);
                 Check("r1237 volume 0% boundary", AudioManager.GetChannelVolume(0) <= 0.001f, "v=" + AudioManager.GetChannelVolume(0));
+                TextMeshProUGUI valLabel = row.transform.Find("Value") != null ? row.transform.Find("Value").GetComponent<TextMeshProUGUI>() : null;
+                Check("r1241 settings percent label 0%", valLabel != null && valLabel.text == "0%", valLabel != null ? valLabel.text : "null");
                 yield return BeginRt(rtW, rtH);
                 yield return WaitFrames(2);
                 yield return Grab("settings_water_0.png");
@@ -396,10 +423,25 @@ namespace MobileUIR5
                 row.OnPointerUp(R1237Ped(p100));
                 yield return WaitReal(0.1f);
                 Check("r1237 volume 100% boundary", AudioManager.GetChannelVolume(0) >= 0.999f, "v=" + AudioManager.GetChannelVolume(0));
+                Check("r1241 settings percent label 100%", valLabel != null && valLabel.text == "100%", valLabel != null ? valLabel.text : "null");
                 yield return BeginRt(rtW, rtH);
                 yield return WaitFrames(2);
                 yield return Grab("settings_water_100.png");
                 yield return EndRt();
+                float[] seq = { 0.2f, 0.5f, 0.9f };
+                for (int si = 0; si < seq.Length; si++)
+                {
+                    float target = seq[si];
+                    Vector2 sp = R1237TroughPoint(row, target);
+                    row.OnPointerDown(R1237Ped(sp));
+                    row.OnPointerUp(R1237Ped(sp));
+                    yield return WaitReal(0.08f);
+                    string expect = Mathf.RoundToInt(target * 100f) + "%";
+                    float tv = AudioManager.GetChannelVolume(0);
+                    float pv = PlayerPrefs.GetFloat(AudioManager.KeyMaster, -1f);
+                    Check("r1241 settings percent " + expect, valLabel != null && valLabel.text == expect && Mathf.Abs(tv - target) < 0.03f && Mathf.Abs(pv - target) < 0.03f,
+                        "label=" + (valLabel != null ? valLabel.text : "null") + " audio=" + tv + " pref=" + pv);
+                }
                 row.OnPointerDown(R1237Ped(R1237TroughPoint(row, 0.6f)));
                 row.OnPointerUp(R1237Ped(R1237TroughPoint(row, 0.6f)));
                 yield return WaitReal(0.1f);
@@ -441,6 +483,11 @@ namespace MobileUIR5
             yield return EndRt();
             // quit confirm cancel keeps state
             GameObject root2 = GameObject.Find("SettingsOverlay");
+            Transform water0 = root2 != null ? root2.transform.Find("SettingsPanel/Body/总音量_Row/Trough/Water") : null;
+            Image waterImg0 = water0 != null ? water0.GetComponent<Image>() : null;
+            float tu = waterImg0 != null && waterImg0.material != null && waterImg0.material.HasProperty("_TimeU") ? waterImg0.material.GetFloat("_TimeU") : -1f;
+            Check("r1241 settings water animates with unscaled time at 0x", waterImg0 != null && Mathf.Abs(tu - Time.unscaledTime) < 0.5f,
+                "t=" + tu + " unscaled=" + Time.unscaledTime);
             Button backBtn = R1237ButtonByText(root2, "回到主菜单");
             Check("r1237 settings back-to-menu button", backBtn != null);
             if (backBtn != null)
