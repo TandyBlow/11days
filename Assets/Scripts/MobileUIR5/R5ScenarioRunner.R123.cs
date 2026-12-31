@@ -637,7 +637,7 @@ namespace MobileUIR5
             float t0 = Time.unscaledTime;
             string lastPhase = "";
             string lastErrLogged = "";
-            while (Time.unscaledTime - t0 < 130f)
+            while (Time.unscaledTime - t0 < 240f)
             {
                 yield return null;
                 handoff = F9Handoff();
