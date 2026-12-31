@@ -1197,7 +1197,8 @@ namespace MobileUIR5
                 {
                     double fa0 = Convert.ToDouble(a["funds_before"]), fa1 = Convert.ToDouble(a["funds_after"]);
                     double sa0 = Convert.ToDouble(a["stock_before"]), sa1 = Convert.ToDouble(a["stock_after"]);
-                    if (Math.Abs(fa1 - fa0) > 1e-4 || Math.Abs(sa1 - sa0) > 1e-4) failedStateChanged++;
+                    // 失败动作只容忍居民消耗造成的库存小幅被动下降
+                    if (Math.Abs(fa1 - fa0) > 1e-4 || sa1 - sa0 > 1e-4 || sa0 - sa1 > 0.5) failedStateChanged++;
                 }
                 if (a["boundary"] is bool bd && bd) boundaryActs++;
             }
