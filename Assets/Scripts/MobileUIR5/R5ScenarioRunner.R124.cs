@@ -439,14 +439,10 @@ namespace MobileUIR5
             R123FrameRecorder.Stop();
             yield return WaitReal(0.4f);
 
-            // clip 2: shop restock -> sold out -> collect -> drop -> click -> funds
+            // clip 2: shop restock -> last goods sell out -> collect -> drop -> click -> funds
             yield return R123PanToCell(stall.x, stall.y, stall.w, stall.h, null, 3f);
             yield return R123SetSpeed(2);
             yield return WaitReal(0.3f);
-            string clip2 = Path.Combine(outDir, "frames_shop");
-            R123FrameRecorder.Begin(clip2, 30, 86, 32f);
-            yield return WaitReal(1.2f);
-            R123FrameRecorder.Mark("ready");
             if (stall.shop_phase == 2) { yield return R124ClaimAllDrops(4f); yield return WaitReal(0.4f); }
             if (stall.shop_phase == 0)
             {
@@ -454,7 +450,14 @@ namespace MobileUIR5
                 yield return WaitReal(0.6f);
             }
             tw = Time.unscaledTime;
-            while (stall.shop_phase == 1 && Time.unscaledTime - tw < 18f) yield return null;
+            while (stall.shop_phase == 1 && stall.lot_goods > 1.5 && Time.unscaledTime - tw < 90f) yield return null;
+            yield return WaitReal(0.4f);
+            string clip2 = Path.Combine(outDir, "frames_shop");
+            R123FrameRecorder.Begin(clip2, 30, 86, 40f);
+            yield return WaitReal(1.2f);
+            R123FrameRecorder.Mark("ready");
+            tw = Time.unscaledTime;
+            while (stall.shop_phase == 1 && Time.unscaledTime - tw < 25f) yield return null;
             bool soldOut = stall.shop_phase == 2;
             R123FrameRecorder.Mark("soldout");
             yield return WaitReal(0.8f);
