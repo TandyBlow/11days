@@ -42,3 +42,11 @@
 - 测试：EditMode `621/621`（`_r1241verify/final/editmode.xml`）；PlayMode `391/396`（`_r1241verify/final/playmode.xml`，390.2s），5 条失败与基线同名同因（R11.1–R11.3 旧断言），无新增失败。
 - 视觉复核（交付构建输出）：转场继续 f19 扭曲/f34 揭示 Day2/f44 完成、新游戏结束对白；skip 遮罩覆盖帧；眨眼面部裁切 5 帧 f186 睁→f190 半闭→f192 全闭→f194 半睁→f196 睁（`blink_rec_idle` 351 帧 29.99fps，首个尖峰 190–195）；施工 dust（含宽楼 wide_swap）；摆放旋转/跨日拦截提示；设置 1920/窄屏四水槽；拆除确认弹窗；标注在建筑上方；阴影居中/平移/缩放/云影开关（直边消失、接触阴影右下）。
 - 交付包：`docs/r1241/pkg` 已生成（README、01_逐项验收、02_素材与恢复、data/tests|frames|save_hashes|media_times、images 8 张 256 色优化 PNG、video 01_entry 17.2s / 02_town 56.0s、SHA256SUMS），约 9.3 MB；待上传 `G:\我的云端硬盘\11days-review\02_开发任务\R12.4.1_Feedback\review\` 并回读。
+
+## 2027-01-01 — 交付回读、推送与收尾
+
+- 提交 `921922a4`（`fix(r1241): cloud layer coverage and acceptance fixtures`）已推送 `origin/experiment/r1241-feedback`；`git ls-remote` 核对该分支 `921922a4554a313feafd823e5a080a74a345ab2c`。本文件与 `tasks.md` 记录提交为其后一个仅文档提交；未合并 main、未归档、未改经营节奏、未进入 R12.4.2。
+- 云盘交付：`G:\我的云端硬盘\11days-review\02_开发任务\R12.4.1_Feedback\review`，18 文件 9,272,887 字节（内容 16 文件 9,254,319 + `README.md` 17,106 + `SHA256SUMS.txt` 1,462）。回读校验：本地与云端 `verify_package.py` 均 ok 17/17、bad 0、extra 0；两段 MP4 `ffprobe` H.264 1280×720 30fps，01_entry 17.2s / 1,520,823 字节，02_town 56.03s / 3,942,907 字节。输入包 `R1241.zip` 3,605,126 与 `GOAL.txt` 1,493 未改动；任务目录合计 20 文件 12,879,506 字节；未退役任何历史内容；净新增 9,272,887 字节。
+- 存储实测：上传后 G 盘可用 3,391,086,592 字节（3.158 GiB，与上传前 3.16 GiB 相同到 0.01 GiB；未声称释放云端配额）；D 盘可用 184.39 GiB（清理旧预跑目录、`media_stage`、临时拼图共 947.7 MB 后）。保留本地 `_r1241verify/final` 786.7 MB、`_r1241verify` 合计 898.9 MB、`Builds/Windows_Unity6` 4.80 GiB / 3533 文件、`Logs/cli`、`docs/r1241`。
+- 真实存档复核：`savegame.json` `fdcdf1f6…`、`savegame.json.bak` `4ec4b6ca…` 不变（与 02:18 基线一致）。
+- 验收状态：11 项全部实现并在交付构建上实测；`tasks.md` 13/13 已勾选。未通过项仅基线遗留（`r1237b_tutorial_pause` 2 条旧断言、`r123_seams` 27 条旧断言、PlayMode 5 条旧 R11 断言，均与 R12.4 基线同名同因）；主观效果（转场节奏、眨眼连贯、广场砖角、烟尘造型、水体动态、标注字号、云影浓度/速度）留待人工确认。遗留手工项：`C:/UnityLibs/r123/r1236verify`（约 100 MB，先前会话遗留，本轮删除命令被拒，未处理）。
