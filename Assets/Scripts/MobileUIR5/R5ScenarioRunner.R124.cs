@@ -19,6 +19,7 @@ namespace MobileUIR5
         private int r124Claims;
         private string r124ClaimNote = "";
         private double r124Orig;
+        private float r124LastMissLog = -10f;
 
         private double R124EventReal(Dictionary<string, object> ev)
         {

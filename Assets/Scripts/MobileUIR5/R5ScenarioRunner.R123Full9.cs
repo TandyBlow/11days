@@ -1017,6 +1017,19 @@ namespace MobileUIR5
                         RectTransform vr = ui.dropLayer.VisRoot(0);
                         Vector2 vc;
                         if (vr != null && ui.RectCenterSafe(vr, out vc)) clicked = ClickSafe("r124-claim", vc);
+                        if (!clicked && vr != null)
+                        {
+                            Camera uic = (ui.canvas != null && ui.canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? ui.canvas.worldCamera : null;
+                            Vector2 wsp = RectTransformUtility.WorldToScreenPoint(uic, vr.position);
+                            clicked = ClickPx("r124-claim-world", wsp);
+                            if (Time.unscaledTime - r124LastMissLog > 1.5f)
+                            {
+                                r124LastMissLog = Time.unscaledTime;
+                                Rect sr; ui.RectSafe(vr, out sr);
+                                Debug.Log("[R124Claim] miss vc=" + vc + " ws=" + wsp + " world=" + vr.position + " safeRect=" + sr + " canvas=" + ui.canvas.renderMode
+                                    + " topActive=" + (ui.dropTopLayer != null && ui.dropTopLayer.gameObject.activeInHierarchy) + " rootPos=" + ui.dropTopLayer.anchoredPosition + " W=" + ui.Meta.W + " H=" + ui.Meta.H + " vis=" + ui.dropLayer.VisibleDropCount + " pend=" + e.PendingDropCount);
+                            }
+                        }
                     }
                     else if (ui.dropLayer.ChipVisible)
                     {
