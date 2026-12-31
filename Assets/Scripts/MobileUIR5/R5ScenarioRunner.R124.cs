@@ -488,6 +488,8 @@ namespace MobileUIR5
             yield return WaitReal(0.8f);
             r3 = EconomyR3Runtime.Instance; e = r3 != null ? r3.engine : null; ui = R5MobileUI.Instance; gm = GameManager.Instance;
             if (e == null || ui == null) { Check("r124 media after day transition", false, "engine/ui lost"); yield break; }
+            if (!e.by_uid.TryGetValue(house.uid, out house) || house == null) { Check("r124 media house after day transition", false, "uid=" + house.uid); yield break; }
+            e.by_uid.TryGetValue(stall.uid, out stall);
             ui.touch.InjectMode = true;
             BuildingData deco = R5Data.DataFor("r61_pot_plants", false);
             int dx = -1, dy = -1;
@@ -519,6 +521,27 @@ namespace MobileUIR5
                 yield return R123CleanupPlacement();
             }
             Check("r124 media decoration placed near house", decoPlaced, "cell=" + dx + "," + dy + " toast=" + ui.LastToast);
+            int decoUid = decoPlaced ? e.buildings[e.buildings.Count - 1].uid : -1;
+            for (int ti = 0; ti < 6 && decoPlaced; ti++)
+            {
+                ER3Building db;
+                if (!e.by_uid.TryGetValue(decoUid, out db) || db.state == 1) break;
+                yield return R123TapBody(decoUid, 6f);
+                yield return WaitReal(0.35f);
+            }
+            double bonusPct = 0; int bonusSrc = 0; int decoState = -1;
+            if (decoPlaced)
+            {
+                ER3Building db;
+                if (e.by_uid.TryGetValue(decoUid, out db)) decoState = db.state;
+                e.EnsureComputed();
+                var ex = e.ExplainBuilding(house.uid);
+                var bd = J.Obj(ex, "breakdown");
+                bonusPct = bd != null ? J.Num(bd, "decor_pct") : 0;
+                foreach (var s in house.sources) if (s.key == "decor_bonus") bonusSrc++;
+            }
+            Check("r124 media decor bonus active on house", decoPlaced && decoState == 1 && bonusPct > 0.0005 && bonusSrc >= 1,
+                "pct=" + bonusPct + " src=" + bonusSrc + " state=" + decoState + " uid=" + decoUid);
             yield return WaitReal(0.4f);
             bool detailOpen = false;
             {
@@ -537,6 +560,12 @@ namespace MobileUIR5
                 }
             }
             Check("r124 media residence detail opens for bonus", detailOpen, "open=" + ui.detail.IsOpen + " uid=" + ui.detail.Uid);
+            if (detailOpen && ui.detail.Panel != null)
+            {
+                R5DragScroll ds = ui.detail.Panel.GetComponentInChildren<R5DragScroll>(true);
+                if (ds != null) { ds.scrollY = ds.MaxScroll; ds.ClampAndApply(); }
+                yield return WaitFrames(2);
+            }
             yield return R124ShotPng("r124_bonus_detail.png");
             if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.3f); }
 
