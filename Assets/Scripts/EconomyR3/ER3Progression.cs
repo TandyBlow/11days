@@ -236,6 +236,8 @@ namespace EconomyR3
 
         public bool QuestDone(string qid) => quests_done.Contains(qid);
 
+        public int ConnectedResidences() { EnsureComputed(); return ConnectedResidenceCount(); }
+
         private int ConnectedResidenceCount()
         {
             int n = 0;

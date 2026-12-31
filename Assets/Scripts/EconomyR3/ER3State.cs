@@ -137,13 +137,20 @@ namespace EconomyR3
                 combo_discovered = new HashSet<string>(ToSortedList(d["combo_discovered"]));
             else
                 comboDiscoveredMissing = true;
-            var fl = J.Obj(d, "r12_flow");
-            if (fl != null) foreach (var kv in fl) r12_flow[kv.Key] = J.Num(kv.Value);
+            var flTyped = d.ContainsKey("r12_flow") ? d["r12_flow"] as Dictionary<string, double> : null;
+            if (flTyped != null) foreach (var kv in flTyped) r12_flow[kv.Key] = kv.Value;
+            else
+            {
+                var fl = J.Obj(d, "r12_flow");
+                if (fl != null) foreach (var kv in fl) r12_flow[kv.Key] = J.Num(kv.Value);
+            }
         }
 
         static Dictionary<string, double> ToDoubleMap(object o)
         {
             var r = new Dictionary<string, double>();
+            var dd = o as Dictionary<string, double>;
+            if (dd != null) { foreach (var kv in dd) r[kv.Key] = kv.Value; return r; }
             var d = o as Dictionary<string, object>;
             if (d != null) foreach (var kv in d) r[kv.Key] = J.Num(kv.Value);
             return r;
@@ -152,6 +159,8 @@ namespace EconomyR3
         static Dictionary<string, int> ToIntMap(object o)
         {
             var r = new Dictionary<string, int>();
+            var di = o as Dictionary<string, int>;
+            if (di != null) { foreach (var kv in di) r[kv.Key] = kv.Value; return r; }
             var d = o as Dictionary<string, object>;
             if (d != null) foreach (var kv in d) r[kv.Key] = (int)J.Num(kv.Value);
             return r;
@@ -160,6 +169,8 @@ namespace EconomyR3
         static List<string> ToSortedList(object o)
         {
             var r = new List<string>();
+            var ls = o as List<string>;
+            if (ls != null) { r.AddRange(ls); r.Sort(StringComparer.Ordinal); return r; }
             var a = o as List<object>;
             if (a != null) foreach (var x in a) r.Add(x as string);
             r.Sort(StringComparer.Ordinal);
@@ -190,8 +201,13 @@ namespace EconomyR3
             sim.idle_ticks = J.Int(state, "idle_ticks");
             sim.cooldown_ticks = J.Int(state, "cooldown_ticks");
             sim.observing_ticks = J.Int(state, "observing_ticks");
-            var flowIn = J.Obj(state, "flow");
-            if (flowIn != null) foreach (var kv in flowIn) sim.flow[kv.Key] = J.Num(kv.Value);
+            var flowTyped = state.ContainsKey("flow") ? state["flow"] as Dictionary<string, double> : null;
+            if (flowTyped != null) foreach (var kv in flowTyped) sim.flow[kv.Key] = kv.Value;
+            else
+            {
+                var flowIn = J.Obj(state, "flow");
+                if (flowIn != null) foreach (var kv in flowIn) sim.flow[kv.Key] = J.Num(kv.Value);
+            }
             sim.built_days = new HashSet<string>(ToSortedList(state.ContainsKey("built_days") ? state["built_days"] : null));
             sim.first_build_day = ToIntMap(state.ContainsKey("first_build_day") ? state["first_build_day"] : null);
             sim.true_built_days = new HashSet<string>(ToSortedList(state.ContainsKey("true_built_days") ? state["true_built_days"] : null));
