@@ -47,3 +47,12 @@
 - 构建：`Builds/Windows_Unity6/第十一日.exe` 于 16:31/16:40 两次更新（Game.dll 16:40:25，3,631,616 bytes）；日志 `_r1241verify/logs/build_2_1700.log`、`build_3_1640.log`。
 - 下一步：2.3 接缝 27 条（先读 `R5ScenarioRunner.R123Seams.cs` 与失败对照表）。
 
+## 2027-01-01 — 2.3 接缝 27 条完成
+
+- 根因复核：27 条 = 22 条放置准备失败（`PrepareDay(9)` 新引擎 xp=0、无任务、无 `legacy_unlocked`；lamp Lv2+open_shop、grocery/fish_shop/flower_shop Lv4+market、cafe/courtyard_house Lv5+prosperity 被 `Unlocked=false` 拒绝）+ 5 条依赖缺失建筑的连锁检查失败；无正式规则缺陷，未改规则。
+- 改动（仅 `R5ScenarioRunner.R123Seams.cs`）：在 `PrepareDay(9)` + 资金后按正式兼容规则 `e.MigrateLegacyProgression()`（授权 `d.day<=9` 建筑）并断言 6 个门控建筑解锁；放置失败时记录 bid/坐标/朝向/占地/解锁/占格/资金/canPlace/LockReason 到 `place_failures`，依赖检查走 `SKIP(未执行)` 且整体仍 FAIL；矩阵每行加 `executed/skipped_reason`；新增 4 条非法输入拒绝用例（占格、广场内、资金不足、全新 day1 引擎锁定 cafe）并与合法场景分开输出到 `seams_placements.csv`（79 合法放置 + 4 拒绝，含坐标/朝向/占地/解锁/资金/占格/邻路/可达/精灵）。
+- 验证：`r123_seams` 24/24 通过（`_r1241verify/b_seams/r123_seams/`，`real_unchanged=true`）：79/79 放置成功；road graph rootDiff=0/gridRoadDiff=0；51 道路刷新覆盖 51；精灵/掩码 0 失败；store 朝向变体 0 失败；footprint 0 失败；sizes 1x1/2x2/4x4/6x6/8x8 齐全；sidewalk 11 条/44 边/0 失败；gap aprons=19 adj/gap1 均 True；端帽 31/31；21 对修前/修后截图（42 张）落盘 `seams/`。拒绝用例：占格 15,53、广场 26,46、资金 0（成本 69）、day1 cafe 锁定原因含 Lv5/繁荣，均未新增建筑。
+- 证据：`seams_matrix.json`（rows=21，`place_fail=0`、`skipped_checks=0`）、`seams_summary.json`、`seams_placements.csv`；目测抽样 `sidewalk_matrix.png` / `shop_orientations.png` 建筑与铺装正常，全部 21 组修后/修前对照留本地供评审。`docs/r1241b/data/failure_map.csv` S01–S27 已改已验证。
+- 构建：`Builds/Windows_Unity6/第十一日.exe` 16:49:56 更新（Game.dll 3,638,272 bytes）；日志 `_r1241verify/logs/build_4_1700.log`、`build_5_1655.log`。
+- 下一步：2.4 教程两项（读 `RunR1237bTutorialPause`）。
+
