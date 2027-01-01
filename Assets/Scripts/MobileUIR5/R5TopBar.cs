@@ -231,7 +231,9 @@ namespace MobileUIR5
 
             // ---- resource bars (top-center): 资金 / 人口 / 库存 / 等级
             float gap = 16f * u;
-            float groupW = Mathf.Min(1280f * u, 0.60f * m.W);
+            // 居中资源组需让开左上日期牌，避免压住 Day N 末位数字
+            float resAvail = m.W - 2f * (leftX + dateW + 12f * u);
+            float groupW = Mathf.Min(1280f * u, 0.60f * m.W, Mathf.Max(320f * u, resAvail));
             float pillW = (groupW - gap * 3f) / 4f;
             float pillH = 108f * u;
             resRoot = R5UiKit.Rect(root, "Resources");
@@ -344,6 +346,10 @@ namespace MobileUIR5
         {
             return index >= 0 && index < bars.Count ? bars[index].root : null;
         }
+
+        public string DayLabelText { get { return dayText != null ? dayText.text : ""; } }
+        public RectTransform DateRect { get { return dateRoot; } }
+        public RectTransform ResourcesRect { get { return resRoot; } }
 
         public void CollectBounds(List<KeyValuePair<string, Rect>> outList, RectTransform space)
         {
