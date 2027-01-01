@@ -807,7 +807,9 @@ namespace MobileUIR5
                     hasIcon = ui.RectSafe(irt, out iconR);
             }
             float gap = 4f * uu;
-            float x = Mathf.Clamp(a.x, edge + w * 0.5f, Mathf.Max(edge + w * 0.5f, W - edge - w * 0.5f));
+            float minX = edge + w * 0.5f;
+            float maxX = Mathf.Max(minX, W - edge - w * 0.5f);
+            float x = Mathf.Clamp(a.x, minX, maxX);
             float y = hasIcon ? Mathf.Max(a.y + gap, iconR.yMax + 3f * uu) : a.y + gap;
             float maxY = Mathf.Max(edge, H - edge - h);
             if (y > maxY)
@@ -816,24 +818,71 @@ namespace MobileUIR5
                 y = below >= edge ? Mathf.Min(maxY, below) : maxY;
             }
             y = Mathf.Clamp(y, edge, maxY);
-            Rect lr = new Rect(x - w * 0.5f, y, w, h);
-            if (hasIcon && lr.Overlaps(iconR))
+            Rect prefer = new Rect(x - w * 0.5f, y, w, h);
+            var obs = new List<Rect>();
+            if (hasIcon) obs.Add(iconR);
+            List<KeyValuePair<string, Rect>> all = ui.CollectLayoutBounds();
+            if (all != null)
             {
-                float leftX = iconR.xMin - 3f * uu - w * 0.5f;
-                float rightX = iconR.xMax + 3f * uu + w * 0.5f;
-                bool fitLeft = leftX - w * 0.5f >= edge - 0.01f;
-                bool fitRight = rightX + w * 0.5f <= W - edge + 0.01f;
-                if (fitLeft && (!fitRight || Mathf.Abs(leftX - x) <= Mathf.Abs(rightX - x))) x = leftX;
-                else if (fitRight) x = rightX;
-                else
+                for (int i = 0; i < all.Count; i++)
                 {
-                    float below = iconR.yMin - 3f * uu - h;
-                    if (below >= edge) y = below;
+                    if (all[i].Key != null && all[i].Key.StartsWith("detail.")) continue;
+                    obs.Add(all[i].Value);
                 }
-                x = Mathf.Clamp(x, edge + w * 0.5f, Mathf.Max(edge + w * 0.5f, W - edge - w * 0.5f));
-                y = Mathf.Clamp(y, edge, maxY);
+            }
+            if (OverlapsAny(prefer, obs))
+            {
+                float m = 3f * uu;
+                var cand = new List<Rect>();
+                cand.Add(prefer);
+                for (int i = 0; i < obs.Count; i++)
+                {
+                    Rect o = obs[i];
+                    if (!prefer.Overlaps(o)) continue;
+                    float lx = Mathf.Clamp(o.xMin - m - w * 0.5f, minX, maxX);
+                    float rx = Mathf.Clamp(o.xMax + m + w * 0.5f, minX, maxX);
+                    float ty = Mathf.Clamp(o.yMax + m, edge, maxY);
+                    float by = Mathf.Clamp(o.yMin - m - h, edge, maxY);
+                    cand.Add(new Rect(lx - w * 0.5f, y, w, h));
+                    cand.Add(new Rect(rx - w * 0.5f, y, w, h));
+                    cand.Add(new Rect(x - w * 0.5f, ty, w, h));
+                    cand.Add(new Rect(x - w * 0.5f, by, w, h));
+                    cand.Add(new Rect(lx - w * 0.5f, ty, w, h));
+                    cand.Add(new Rect(rx - w * 0.5f, ty, w, h));
+                    cand.Add(new Rect(lx - w * 0.5f, by, w, h));
+                    cand.Add(new Rect(rx - w * 0.5f, by, w, h));
+                }
+                Rect best = prefer;
+                float bestScore = float.MaxValue;
+                for (int i = 0; i < cand.Count; i++)
+                {
+                    Rect c = cand[i];
+                    if (OverlapsAny(c, obs)) continue;
+                    float dx = c.center.x - prefer.center.x;
+                    float dy = c.y - prefer.y;
+                    float score = Mathf.Abs(dx) + Mathf.Abs(dy) * 1.25f;
+                    if (score < bestScore) { bestScore = score; best = c; }
+                }
+                if (bestScore < float.MaxValue)
+                {
+                    x = best.center.x;
+                    y = best.y;
+                }
             }
             labelRoot.anchoredPosition = new Vector2(x, y);
+            if (root != null && root.parent == ui.hudLayer && root.GetSiblingIndex() != ui.hudLayer.childCount - 1)
+                root.SetAsLastSibling();
+        }
+
+        private static bool OverlapsAny(Rect r, List<Rect> obs)
+        {
+            for (int i = 0; i < obs.Count; i++)
+            {
+                Rect o = obs[i];
+                Rect p = new Rect(o.xMin - 1f, o.yMin - 1f, o.width + 2f, o.height + 2f);
+                if (r.Overlaps(p)) return true;
+            }
+            return false;
         }
 
         // ---------------- on-demand detail panel

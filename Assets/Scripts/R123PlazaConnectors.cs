@@ -80,15 +80,18 @@ public static class R123PlazaConnectors
         var tris = new List<int>();
         int layer = 0;
         bool hasLayer = false;
-        int roadsN = 0, addN = 0, expected = 0, coverFail = 0;
+        int roadsN = 0, bldN = 0, addN = 0, expected = 0, coverFail = 0;
         covered.Clear();
 
         foreach (BuildingInstance bi in bm.buildingParent.GetComponentsInChildren<BuildingInstance>(true))
         {
             if (bi == null) continue;
             BuildingData d = bi.GetBuildingData();
-            if (d == null || d.buildingType != BuildingType.Road || d.name == "r55_boardwalk_2x2") continue;
-            roadsN++;
+            if (d == null) continue;
+            bool isRoad = d.buildingType == BuildingType.Road;
+            if (isRoad && d.name == "r55_boardwalk_2x2") continue;
+            if (!isRoad && (Legacy || d == bm.FountainBuildingData || d.buildingType == BuildingType.Road)) continue;
+            if (isRoad) roadsN++; else bldN++;
             grid.GetXY(bi.transform.position, out int x, out int y);
             SpriteRenderer sr = bi.GetComponent<SpriteRenderer>();
             bool[] sideOk = new bool[4];
@@ -105,7 +108,7 @@ public static class R123PlazaConnectors
                 }
                 else
                 {
-                    if (!SideFacesPlaza(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb)) continue;
+                    if (!SideFacesPlaza(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, isRoad)) continue;
                     face[s] = true;
                     expected++;
                 }
@@ -133,7 +136,7 @@ public static class R123PlazaConnectors
         LastSides = addN;
         LastExpectedSides = expected;
         LastCoveredSides = addN;
-        Debug.Log("[R123Plaza] roads=" + roadsN + " expected=" + expected + " sides=" + addN + " fail=" + coverFail
+        Debug.Log("[R123Plaza] roads=" + roadsN + " blds=" + bldN + " expected=" + expected + " sides=" + addN + " fail=" + coverFail
             + " verts=" + verts.Count + " layer=" + hasLayer + " legacy=" + Legacy
             + " ellipse=" + center.x.ToString("0.00") + "," + center.y.ToString("0.00") + "/" + ea.ToString("0.00") + "," + eb.ToString("0.00"));
         if (verts.Count == 0) { Clear(); return; }
@@ -256,7 +259,7 @@ public static class R123PlazaConnectors
     }
 
     private static bool SideFacesPlaza(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay,
-        int x, int y, int w, int h, int side, Vector3 center, float ea, float eb)
+        int x, int y, int w, int h, int side, Vector3 center, float ea, float eb, bool allowCornerNear)
     {
         int n = side == 0 || side == 2 ? h : w;
         bool adjPlaza = false, hasBld = false;
@@ -272,6 +275,7 @@ public static class R123PlazaConnectors
         }
         if (hasBld) return false;
         if (adjPlaza) return true;
+        if (!allowCornerNear) return false;
         Vector3 A, B;
         EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
         Vector2 c2 = new Vector2(center.x, center.y);
@@ -280,8 +284,11 @@ public static class R123PlazaConnectors
         if (toC.sqrMagnitude < 1e-6f) return true;
         // 只接朝向广场的边，侧边/背边不生成衔片
         if (Vector2.Dot(toC.normalized, SideNormalWorld(side, ax, ay)) < 0.55f) return false;
-        for (int i = 0; i < n; i++)
+        // 仅拐角贴边且紧贴描边时允许，避免非相邻道路跨草长出突刺
+        if (EllipseDist(mid, c2, ea, eb) > 0.10f) return false;
+        for (int k = 0; k < 2; k++)
         {
+            int i = k == 0 ? 0 : n - 1;
             int cx, cy;
             AcrossCell(x, y, w, h, side, i, out cx, out cy);
             for (int da = -1; da <= 1; da++)
@@ -292,11 +299,11 @@ public static class R123PlazaConnectors
                     int nx, ny;
                     if (side == 0 || side == 2) { nx = cx + dc; ny = cy + da; }
                     else { nx = cx + da; ny = cy + dc; }
-                    if (IsPlazaCell(grid, nx, ny)) return EllipseDist(mid, c2, ea, eb) <= 2.5f;
+                    if (IsPlazaCell(grid, nx, ny)) return true;
                 }
             }
         }
-        return EllipseDist(mid, c2, ea, eb) <= 0.30f;
+        return false;
     }
 
     private static float EllipseDist(Vector2 p, Vector2 c, float ea, float eb)
@@ -353,10 +360,23 @@ public static class R123PlazaConnectors
         Vector3 A3, B3;
         EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A3, out B3);
         Vector2 cA = new Vector2(A3.x, A3.y), cB = new Vector2(B3.x, B3.y);
-        if ((cA - cB).sqrMagnitude < 1e-8f) return false;
+        int nCells = (side == 0 || side == 2) ? h : w;
+        if (nCells < 1) return false;
+        int iMin = -1, iMax = -1;
+        for (int i = 0; i < nCells; i++)
+        {
+            int cx, cy;
+            AcrossCell(x, y, w, h, side, i, out cx, out cy);
+            if (IsPlazaCell(grid, cx, cy)) { if (iMin < 0) iMin = i; iMax = i; }
+        }
+        float t0 = iMin >= 0 ? iMin / (float)nCells : 0f;
+        float t1 = iMin >= 0 ? (iMax + 1f) / nCells : 1f;
+        Vector2 eA = Vector2.Lerp(cA, cB, t0);
+        Vector2 eB = Vector2.Lerp(cA, cB, t1);
+        if ((eA - eB).sqrMagnitude < 1e-8f) return false;
         Vector2 n = SideOutNormal(o, ax, ay, x, y, w, h, side, center);
-        Vector2 inA = cA - n * InnerTuck;
-        Vector2 inB = cB - n * InnerTuck;
+        Vector2 inA = eA - n * InnerTuck;
+        Vector2 inB = eB - n * InnerTuck;
         // 相邻并接的边共享同一斜接点，接缝合并无双三角
         if (face != null)
         {
@@ -367,13 +387,13 @@ public static class R123PlazaConnectors
                 EdgeEndpoints(o, ax, ay, x, y, w, h, t, out tA3, out tB3);
                 Vector2 tA = new Vector2(tA3.x, tA3.y), tB = new Vector2(tB3.x, tB3.y);
                 Vector2 nT = SideOutNormal(o, ax, ay, x, y, w, h, t, center);
-                if ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f)
+                if (t0 <= 0f && ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f))
                     inA = cA - (n + nT) * (InnerTuck * 2f);
-                if ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f)
+                if (t1 >= 1f && ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f))
                     inB = cB - (n + nT) * (InnerTuck * 2f);
             }
         }
-        float lenCells = (side == 0 || side == 2) ? h : w;
+        float lenCells = (t1 - t0) * nCells;
         if (lenCells < 0.01f) return false;
         int segs = Mathf.Max(4, Mathf.CeilToInt(lenCells / StepCells));
         Vector2 c2 = new Vector2(center.x, center.y);
