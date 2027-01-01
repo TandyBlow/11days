@@ -82,7 +82,7 @@ public static class R61DecorationEconomy
     {
         Entry e;
         if (!TryGet(id, out e)) return "装饰 · 临时配置";
-        return (string.IsNullOrEmpty(e.group) ? "" : e.group) + "装饰 · 不计收益 · 临时配置";
+        return (string.IsNullOrEmpty(e.group) ? "" : e.group) + "装饰 · 邻近住宅/商铺 +1%/件（间隔1–2格，上限+3%） · 临时配置";
     }
 
     public static void ApplyToConfig(EconomyR3.ER3Config config)
