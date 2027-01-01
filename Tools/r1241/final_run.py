@@ -66,7 +66,11 @@ def run(tag, scenario, w=1280, h=720, timeout=300, save_src="", save_dir="", kee
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("section")
+    ap.add_argument("--out", default="")
     a = ap.parse_args()
+    global FIN
+    if a.out:
+        FIN = a.out
     os.makedirs(FIN, exist_ok=True)
     s = a.section
     if s == "core":
@@ -75,7 +79,7 @@ def main():
         for m in ("cold", "mid", "natural"):
             run("skip_" + m, "r1241_skip", timeout=180, extra=["-r1241skipmode", m])
         run("shadows", "r1241_shadows", timeout=150)
-        run("tutpause", "r1237b_tutorial_pause", w=1600, h=900, timeout=420)
+        run("tutpause", "r1237b_tutorial_pause", w=1600, h=900, timeout=720)
         run("settings", "r1237_settings", timeout=300)
         run("set_set", "r1237b_settings_set", timeout=180)
         src_save = os.path.join(FIN, "set_set", "saves", "r1237b_settings_set")

@@ -374,7 +374,7 @@ namespace MobileUIR5
             float tLoop = Time.unscaledTime;
             string lastErr = "";
             bool earlyPlaceDone = false;
-            while (Time.unscaledTime - tLoop < 150f)
+            while (Time.unscaledTime - tLoop < 360f)
             {
                 yield return null;
                 handoff = F9Handoff();
@@ -510,6 +510,41 @@ namespace MobileUIR5
                         lastErr = phase;
                         Debug.Log("[R1237BTut] wait phase=" + phase + " uid=" + uid + " want=" + want + " can=" + can + " act=" + act);
                     }
+                    continue;
+                }
+                if (phase == "CollectDrop")
+                {
+                    // 正常领取：真实点击可见掉落节点或定位 chip，等飞行/入账完成
+                    e.EnsureComputed();
+                    int dropN0 = e.PendingDropCount;
+                    double pend0 = e.PendingAmount("funds");
+                    int claimed0 = ui.dropLayer != null ? ui.dropLayer.ClaimedCount : 0;
+                    int ev0 = e.r124_events.Count;
+                    bool vis0 = ui.dropLayer != null && ui.dropLayer.VisibleDropCount > 0;
+                    bool chip0 = ui.dropLayer != null && ui.dropLayer.ChipVisible;
+                    R123FrameRecorder.Mark("collect_drop_" + dropN0 + "_" + claimed0);
+                    yield return ShotWin("tut_collect_drop_pending.png");
+                    yield return R124ClaimAllDrops(8f);
+                    yield return WaitReal(0.45f);
+                    int claimed1 = ui.dropLayer != null ? ui.dropLayer.ClaimedCount : 0;
+                    bool cleared = !e.HasPendingDrops;
+                    string uiEv = "";
+                    for (int i = ev0; i < e.r124_events.Count && i < ev0 + 8; i++)
+                    {
+                        var ev = e.r124_events[i];
+                        if (i > ev0) uiEv += ";";
+                        uiEv += J.Str(ev, "kind", "?") + ":" + J.Str(ev, "res", "") + "=" + J.Num(ev, "amount", 0).ToString("0.##", CultureInfo.InvariantCulture);
+                    }
+                    rows.Add(string.Join(",", new[]
+                    {
+                        "collect_drop_claim", "4", "CollectDrop", vis0 ? "1" : "0", "1", "1", cleared ? "1" : "0", "1", "", "",
+                        "drops=" + dropN0 + " funds=" + pend0.ToString("0.##", CultureInfo.InvariantCulture),
+                        "claimed=" + (claimed1 - claimed0) + " chip=" + (chip0 ? 1 : 0) + " note=" + (r124ClaimNote ?? "").Replace(",", " "),
+                        CsvField(uiEv),
+                    }));
+                    Check("r1237b tut CollectDrop real click claims drops", cleared && claimed1 > claimed0,
+                        "pending=" + dropN0 + " claimedΔ=" + (claimed1 - claimed0) + " vis=" + vis0 + " chip=" + chip0 + " left=" + e.PendingDropCount + " note=" + r124ClaimNote + " ev=" + uiEv);
+                    Debug.Log("[R1237BTut] CollectDrop claimed=" + (claimed1 - claimed0) + " left=" + e.PendingDropCount + " ev=" + uiEv);
                     continue;
                 }
                 if (phase == "RoadFix" || phase == "HouseRoadFix" || phase == "ShopRoadFix") { lastErr = "roadfix " + phase; break; }

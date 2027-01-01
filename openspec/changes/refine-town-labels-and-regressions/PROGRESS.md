@@ -56,3 +56,13 @@
 - 构建：`Builds/Windows_Unity6/第十一日.exe` 16:49:56 更新（Game.dll 3,638,272 bytes）；日志 `_r1241verify/logs/build_4_1700.log`、`build_5_1655.log`。
 - 下一步：2.4 教程两项（读 `RunR1237bTutorialPause`）。
 
+## 2027-01-01 — 2.4 教程两项与退出流程完成
+
+- 改动：`R5ScenarioRunner.R1237BVis.cs` 的 `RunR1237bTutorialPause` step4 循环新增 `CollectDrop` 分支，走真实 UI 点击掉落节点/定位 chip（`R124ClaimAllDrops`），等待入账并记录 `r124_events` 与 `collect_drop_claim` 行；测试循环上限 150s→360s（不改正式计时）。重跑暴露 2.1 回归：两行标注打开时 `R5Detail.IsOpen=true`，`R5ActionBar.Tick` 以 `!detail.IsOpen` 隐藏右下建造圆钮，`action.build` 无 bounds；改为 `!ui.detail.IsDetailOpen`（标注不挡建造，仅详情卡隐藏）。
+- 验证：同一构建 `Builds/Windows_Unity6/第十一日.exe`（Game.dll 17:09，3,639,808 bytes；日志 `_r1241verify/logs/build_8_1800.log`）运行 `r1237b_tutorial_pause`（1600×900，`_r1241verify/b_tut2/`，`real_unchanged=true`）113/0 通过、耗时 280.5s：
+  - T01 正常领取/教程结束：多次 `CollectDrop` 真实点击 `r124-drop -> Drop0`，事件含 `credit:xp=5`、`level_up`、`credit:funds=5.88`、`credit:funds=88`；最终 `manual-phase=Done`、`tutorial-finish roads=3 money=0`、`TutorialActive=false`。
+  - T02 退出后 0×：`after-tut-build -> BuildButton` 打开目录并关闭，`idx=0`、`card=False`、教程叠层消失，回 1× 恢复；设置隐藏/恢复教程与任务条在 step0/step1/step2/PlaceHouse/BuildHouse/BuildShop/Restock/CollectHouse/CollectShop 探针与 2.2 的 `r1241_speed` 16/16 覆盖。
+  - 阶段与 UI 事件：`tutorial_pause_matrix.csv`（38 行：prologue/tail、各 step 探针、place/build/restock/collect 0× 操作、collect_drop_claim、after_tutorial_exit）、`tutorial_pause_notes.json`、`player.log`。
+- 证据更新：`docs/r1241b/data/failure_map.csv` T01/T02 已验证；`Tools/r1241/final_run.py` 增加 `--out`，`tutpause` 超时 420→720。
+- 下一步：2.5 复核五项 PlayMode 与 `r1236_click` 双击覆盖，验证替代断言与反例。
+

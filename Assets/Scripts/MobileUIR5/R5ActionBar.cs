@@ -58,8 +58,9 @@ namespace MobileUIR5
         {
             if (root == null) return;
             if (Mathf.Abs(lastU - ui.Meta.u) > 0.0001f) Layout(ui.Meta);
+            // 两行标注不挡建造按钮，仅详情卡打开时隐藏
             bool show = ui.Active && ui.HudVisible && !ui.dayIntro.Visible
-                && !ui.catalog.IsOpen && !ui.detail.IsOpen
+                && !ui.catalog.IsOpen && !ui.detail.IsDetailOpen
                 && ui.placement.CurrentMode == R5PlacementUi.Mode.None
                 && (ui.planUi == null || !ui.planUi.Active);
             float want = show ? 1f : 0f;
