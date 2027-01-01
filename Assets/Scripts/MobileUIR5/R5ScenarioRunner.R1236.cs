@@ -408,6 +408,11 @@ namespace MobileUIR5
                     if (stage == 2) closedSeen = true;
                     if (bc == 1) seqForFirstBlink = currentSeq;
                 }
+                if (stage == 0 && currentSeq.Length > 0 && currentSeq[currentSeq.Length - 1] != '0')
+                {
+                    currentSeq += "0";
+                    if (bc == 1) seqForFirstBlink = currentSeq;
+                }
                 rows.Add(Time.frameCount + "," + (Time.unscaledTime - t0).ToString("0.000", CultureInfo.InvariantCulture) + ","
                     + CsvField(F9Line(dir)) + "," + F9Cg(dir) + "," + eye + "," + stage + "," + bc + ","
                     + nb.ToString("0.000", CultureInfo.InvariantCulture) + "," + F9IntProp(dir, "MouthSwitchCount") + "," + clicks + "," + Convert.ToString(F9Prop(dir, "Phase")));

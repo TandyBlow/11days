@@ -206,7 +206,7 @@ namespace MobileUIR5
                     for (int ti = 0; ti < triCount; ti++)
                     {
                         Vector2 A = verts[tris[ti * 3]], B = verts[tris[ti * 3 + 1]], C = verts[tris[ti * 3 + 2]];
-                        if (R1241P1InTri(px, py, A, B, C, 1e-7f)) cnt++;
+                        if (R1241P1InTri(px, py, A, B, C, -1e-6f)) cnt++;
                     }
                     if (cnt > 0) inside++;
                     if (cnt >= 2) overlaps++;
