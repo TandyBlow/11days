@@ -85,6 +85,35 @@ namespace MobileUIR5
                 if (fresh != null) house = fresh;
             }
 
+            // A0b) 双击确认：同一确认点连点两次只扣一次款、只放置一座
+            {
+                BuildingData dd = R5Data.DataFor("harbor_hut", false);
+                int hx2 = -1, hy2 = -1;
+                bool dcell = dd != null && R123FindCell(dd, 0, false, out hx2, out hy2);
+                yield return R123StartCard("harbor_hut");
+                if (dcell)
+                    yield return R123PanToCell(hx2, hy2, dd.width, dd.height,
+                        () => ui.bm.HasPreview && ui.bm.PreviewCell == new Vector2Int(hx2, hy2));
+                Vector2 dc = Vector2.zero;
+                bool dPos = dcell && ui.bm.PreviewCanBuild && ui.placement.ConfirmInteractable && ui.placement.TryGetActionCenterSafe("confirm", out dc);
+                int n0 = CountBuildings("harbor_hut");
+                double f0 = e.funds;
+                float t0 = Time.unscaledTime;
+                bool d1 = dPos && ClickSafe("r1236-dbl-confirm-1", dc);
+                bool d2 = dPos && ClickSafe("r1236-dbl-confirm-2", dc);
+                yield return WaitReal(0.45f);
+                int n1 = CountBuildings("harbor_hut");
+                double f1 = e.funds;
+                double cost = dd != null ? R5Data.UnitCost(dd) : 0.0;
+                double tol = FundsTol(Time.unscaledTime - t0) + 0.05;
+                bool placeOnce = n1 == n0 + 1;
+                bool chargeOnce = Mathf.Abs((float)((f0 - f1) - cost)) <= (float)tol;
+                rows.Add("place_double_confirm," + (n1 > n0 ? "new" : "-") + ",harbor_hut,,,,,," + (placeOnce && chargeOnce) + ",,,,," + "clicked=" + d1 + "/" + d2 + " countΔ=" + (n1 - n0) + " fundsΔ=" + (f1 - f0).ToString("0.###", inv) + " cost=" + cost.ToString("0.###", inv));
+                Check("r1236 click double confirm places once and charges once", dPos && d1 && placeOnce && chargeOnce,
+                    "clicked=" + d1 + "/" + d2 + " count=" + n0 + "->" + n1 + " fundsΔ=" + (f1 - f0).ToString("0.###", inv) + " cost=" + cost.ToString("0.###", inv) + " tol=" + tol.ToString("0.###", inv));
+                yield return R123CleanupPlacement();
+            }
+
             // A) construction: first click raw-timed to observe smoke hold + blocked second click
             int uid = house.uid;
             BuildingInstance inst = r3.InstanceForUid(uid);

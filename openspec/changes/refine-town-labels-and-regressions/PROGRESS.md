@@ -66,3 +66,15 @@
 - 证据更新：`docs/r1241b/data/failure_map.csv` T01/T02 已验证；`Tools/r1241/final_run.py` 增加 `--out`，`tutpause` 超时 420→720。
 - 下一步：2.5 复核五项 PlayMode 与 `r1236_click` 双击覆盖，验证替代断言与反例。
 
+## 2027-01-01 — 2.5 五项 PlayMode 与双击覆盖复核完成
+
+- 五项逐名复核（提交 `02b097d4`，仅测试、不改正式规则，无删测/跳过）：
+  - `R11_1.Road_StraightDrag_StartLock_Confirm_Charge_Exit`（原失败：一次铺路 3 格实为 0）：legacy 模式 `R5Data.Engine==null`，旧 `CountRoadBuildings` 恒 0；现按网格统计，新增反例断言 `Assert.IsNull(R5Data.Engine)` 标明旧统计必为 0；聚焦重跑 Passed（`_r1241verify/r11_1_final2.txt`，8.99s）。
+  - `R11_1.Road_Zoom_DragPan_KeepsCenterPreview_AndRotateIgnored`：旧断言 `abs(ExternalOrthoSize-sz)>0` 与即时缩放矛盾；改为 `AreEqual(sz, ExternalOrthoSize, 0.001)` + 非 1 倍时 `>0.01` 区别于 base；反例：no-op 缩放两条都失败；Passed（`r11_1_zoom2.txt`，2.91s）。
+  - `R11_2.Tutorial_IsolatedRoad_DoesNotAdvance_AndPromptsConnect`：现行终点合法未接入提示「点 ✓ 铺路」，铺完 Toast「还没有连到喷泉广场」并回步骤 0 举牌 `Step0IsolatedBoard1/2`；正向断言 + 负向 `AreNotEqual("已接入喷泉路网")`、`AreNotEqual(Step0RetryBoard1)`；Passed（`r11_2_iso2.txt`，13.95s）。
+  - `R11_2.Tutorial_Texts_FollowRealR11_1Flow_FromMenuToPostRoad`：现行 `Step4BuildHouse`；断言等于 Step4BuildHouse、含「海滨渔屋」、不等于旧 Step4NeedHouse、不含「港口小屋」；Passed（`r11_2_text.txt`，14.05s）。
+  - `R11_3.RoadMode_TwoPhase_StraightDrag_EndCancelExits_StartCancelExits`：起点先移到广场内断言 `FountainZone.DenyReason`、非 RoadStartHint、不可建/不可确认，再移到合法格断言 RoadStartHint、非 DenyReason、可建可确认（正反双场景）；Passed（`r11_3_road.txt`，4.26s）。
+- `r1236_click` 双击覆盖复核：原 A 段「double tap advances one stage per tap」只覆盖施工连点（0→1→2，现行规则每下推进一段），未覆盖结算确认双击的一次扣款/一次放置；在 `R5ScenarioRunner.R1236Click.cs` A0b 新增同一确认点连点两次检查（`count 2→3`、`fundsΔ=-83`、`cost=83`，两次点击均命中 `Confirm` handler），反例：若双击扣两次款或放两座则 countΔ=2/fundsΔ=-166 失败，若未落地则 countΔ=0 失败。
+- 验证：重建 `Builds/Windows_Unity6/第十一日.exe`（Game.dll 17:26，3,641,344 bytes；日志 `_r1241verify/logs/build_10_1800.log`）运行 `r1236_click`（1600×900，`_r1241verify/b_click/`，`real_unchanged=true`）46/0 通过（420.1s），`building_click_matrix.csv` 新增 `place_double_confirm` 行；`player.log` 记录 `r1236-dbl-confirm-1/2 -> Confirm handler=Confirm`。
+- 下一步：3.1 交付构建全量 EditMode/PlayMode、42 场景+新增、媒体与试玩档；3.2 评审包上传与校验。
+

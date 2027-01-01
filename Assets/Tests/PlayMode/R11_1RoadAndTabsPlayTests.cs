@@ -293,6 +293,8 @@ public class R11_1RoadAndTabsPlayTests
         Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable, "合法起点应可确认");
 
         double funds0 = R5Data.Funds();
+        // 反例：旧统计只看 R3 引擎，legacy 下恒为 0；新统计按网格计数
+        Assert.IsNull(R5Data.Engine, "Editor PlayMode 默认 legacy，应无 R3 引擎");
         int roads0 = CountRoadBuildings(ui);
         Assert.IsTrue(ClickAction(ui, "confirm"), "起点确认未响应");
         yield return WaitReal(0.35f);
