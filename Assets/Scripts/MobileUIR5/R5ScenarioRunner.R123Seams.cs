@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using EconomyR3;
@@ -22,11 +23,17 @@ namespace MobileUIR5
             public int engMask = -1, gridMask = -1, actualMask = -1;
             public string sprite = "", expectedSprite = "", mat = "", storePrefix = "";
             public int storeOrientation = -1, storeVariant = -1;
+            public bool unlockedAtPlace, gridFreeAtPlace;
+            public double fundsAtPlace;
+            public int roadAdjMask = -1;
         }
 
         private readonly List<R123SeamItem> r123SeamItems = new List<R123SeamItem>();
         private readonly List<string> r123SeamShots = new List<string>();
         private readonly List<string> r123SeamBeforeShots = new List<string>();
+        private readonly List<string> r123SeamSkips = new List<string>();
+        private readonly List<Dictionary<string, object>> r123SeamPlaceFails = new List<Dictionary<string, object>>();
+        private readonly List<string> r123SeamRejectCsv = new List<string>();
         private readonly Dictionary<string, float> r123SeamOrthos = new Dictionary<string, float>();
         private bool r123SeamsBeforePass;
         private int r123SeamsPlaceFail;
@@ -54,16 +61,39 @@ namespace MobileUIR5
         private int R123SeamsPlace(ER3Engine e, string caseName, string bid, int x, int y, int rot = 0, int storeState = -1)
         {
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
+            BuildingData data0 = r3.DataFor(bid, false);
+            ER3BuildingDef def0 = e.Def(bid);
+            int reqState0 = storeState >= 0 ? storeState : (rot & 1);
+            Vector2Int fp0 = data0 != null ? R56Storefront.Footprint(data0, reqState0) : Vector2Int.zero;
+            GridSystem g0 = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
+            bool unlocked0 = e.Unlocked(bid);
+            bool gridFree0 = g0 == null || data0 == null || g0.CanBuildArea(x, y, fp0.x, fp0.y);
+            double funds0 = e.funds;
             int uid = R61PlaceLive(e, bid, x, y, rot);
             ER3Building b = null;
             if (uid <= 0 || !e.by_uid.TryGetValue(uid, out b) || b == null)
             {
                 r123SeamsPlaceFail++;
-                Check("r123 seams place " + caseName + " " + bid + "@" + x + "," + y, false);
+                string lockReason = def0 != null ? e.LockReason(def0) : "no def";
+                bool canPlace0 = e.CanPlace(bid, x, y, -1, rot);
+                string diag = "bid=" + bid + " x=" + x + " y=" + y + " rot=" + rot
+                    + " fp=" + (def0 != null ? def0.w + "x" + def0.h : "-")
+                    + " unlocked=" + unlocked0 + " gridFree=" + gridFree0 + " funds=" + funds0.ToString("0", CultureInfo.InvariantCulture)
+                    + " canPlace=" + canPlace0 + " reason=" + (lockReason ?? "");
+                Check("r123 seams place " + caseName + " " + bid + "@" + x + "," + y, false, diag);
+                r123SeamPlaceFails.Add(new Dictionary<string, object>
+                {
+                    ["case"] = caseName, ["bid"] = bid, ["x"] = x, ["y"] = y, ["rot"] = rot,
+                    ["w"] = def0 != null ? def0.w : -1, ["h"] = def0 != null ? def0.h : -1,
+                    ["data_fp"] = data0 != null ? data0.width + "x" + data0.height : "-",
+                    ["ui_fp"] = data0 != null ? fp0.x + "x" + fp0.y : "-",
+                    ["unlocked"] = unlocked0, ["grid_free"] = gridFree0, ["funds"] = funds0,
+                    ["can_place"] = canPlace0, ["lock_reason"] = lockReason ?? "",
+                });
                 return -1;
             }
-            BuildingData data = r3.DataFor(bid, false);
-            ER3BuildingDef def = e.Def(bid);
+            BuildingData data = data0;
+            ER3BuildingDef def = def0;
             BuildingInstance inst = r3.InstanceForUid(uid);
             R56Storefront store = inst != null ? inst.GetComponent<R56Storefront>() : null;
             int reqState = storeState >= 0 ? storeState : (rot & 1);
@@ -74,6 +104,7 @@ namespace MobileUIR5
                 state = storeState >= 0 ? storeState : -1,
                 dataW = data != null ? data.width : -1, dataH = data != null ? data.height : -1,
                 defW = def != null ? def.w : -1, defH = def != null ? def.h : -1,
+                unlockedAtPlace = unlocked0, gridFreeAtPlace = gridFree0, fundsAtPlace = funds0,
             };
             if (data != null)
             {
@@ -99,6 +130,24 @@ namespace MobileUIR5
             }
             r123SeamItems.Add(it);
             return uid;
+        }
+
+        private void R123SeamsDependentCheck(string name, bool prepOk, bool ok, string detail)
+        {
+            if (!prepOk)
+            {
+                string line = "SKIP(未执行) " + name + " | blocked: placement failed";
+                checks.Add(line);
+                r123SeamSkips.Add(line);
+                Debug.Log("[R5Scenario] " + line);
+                return;
+            }
+            Check(name, ok, detail);
+        }
+
+        private static string R123SeamsRejectRow(string cse, string bid, int x, int y, int rot, bool ok, string note)
+        {
+            return cse + "," + bid + ",-1," + x + "," + y + ",-1,-1," + rot + ",-1,-,-,-,0,0,0,-,-,-,-,-,0," + CsvField(note);
         }
 
         private int R123SeamsRoadMask(ER3Engine e, ER3Building b, bool plaza)
@@ -339,11 +388,13 @@ namespace MobileUIR5
                 details.Add(d);
             }
             string shotPath = "seams/" + shot;
+            bool executed = items.Count > 0 && r123SeamsPlaceFail == 0;
             var row = new Dictionary<string, object>
             {
                 ["case"] = caseName, ["category"] = category, ["cells"] = cells, ["bids"] = bids,
                 ["zoom"] = zoom, ["shot"] = shotPath,
                 ["road_visual_ok"] = roadVis, ["road_graph_ok"] = roadGraph, ["accessible_ok"] = accOk,
+                ["executed"] = executed, ["skipped_reason"] = executed ? "" : "placement failed",
                 ["notes"] = (notes ?? "") + extra, ["items"] = details,
             };
             float o;
@@ -491,6 +542,7 @@ namespace MobileUIR5
             float t0 = Time.realtimeSinceStartup;
             Application.runInBackground = true;
             r123SeamItems.Clear(); r123SeamShots.Clear(); r123SeamBeforeShots.Clear(); r123SeamOrthos.Clear();
+            r123SeamSkips.Clear(); r123SeamPlaceFails.Clear(); r123SeamRejectCsv.Clear();
             r123SeamsPlaceFail = 0;
             r123SeamsBeforePass = false;
             yield return WaitActive(30f);
@@ -511,8 +563,14 @@ namespace MobileUIR5
                 yield break;
             }
             R6SetFunds(e, 400000);
+            // day9 按正式兼容规则授权 d.day<=9 建筑，构造合法场景
+            e.MigrateLegacyProgression();
             r3.SyncHud();
             Time.timeScale = 0f;
+            Check("r123 seams day9 legacy progress unlocks gated shops",
+                e.Unlocked("lamp") && e.Unlocked("grocery") && e.Unlocked("fish_shop") && e.Unlocked("flower_shop")
+                && e.Unlocked("cafe") && e.Unlocked("courtyard_house"),
+                "legacy=" + e.legacy_unlocked.Count + " xp=" + e.xp.ToString("0", CultureInfo.InvariantCulture) + " level=" + e.Level);
             R61SetLighting(0.68f);
             CameraController cc = ui != null ? ui.CameraCtrl : null;
             bool ccWas = cc != null && cc.enabled;
@@ -713,6 +771,7 @@ namespace MobileUIR5
                     }
                     else { visFail++; gridMaskFail++; }
                 }
+                if (it.bid != "road") it.roadAdjMask = R123SeamsRoadMask(e, b, true);
                 it.expAccessible = R123SeamsExpectedAccessible(e, root, b);
                 it.accessibleOk = b.accessible == it.expAccessible;
                 bool wantConn = (b.d.cat == "residence" || b.d.cat == "commerce") ? b.accessible : true;
@@ -735,6 +794,93 @@ namespace MobileUIR5
                     if (fpSample.Length < 220) fpSample += it.bid + " engine=" + it.w + "x" + it.h + " def=" + it.defW + "x" + it.defH + " data=" + it.dataW + "x" + it.dataH + " ui=" + it.uiFpW + "x" + it.uiFpH + ";";
                 }
             }
+
+            // —— 非法输入拒绝用例（与合法场景分开保留）——
+            int rejBuildings = e.buildings.Count;
+            int rejUids = e.by_uid.Count;
+            r123SeamRejectCsv.Clear();
+            ER3Building occTry = e.Place("stall", 15, 53, active: true, rot: 0, quiet: true);
+            bool occRej = occTry == null && e.buildings.Count == rejBuildings && e.by_uid.Count == rejUids;
+            Check("r123 seams reject occupied cell", occRej,
+                "cell=15,53 occupied=stall got=" + (occTry != null ? occTry.uid.ToString() : "null") + " delta=" + (e.buildings.Count - rejBuildings));
+            r123SeamRejectCsv.Add(R123SeamsRejectRow("reject_occupied", "stall", 15, 53, 0, occRej, "cell occupied by placed stall"));
+
+            int plx = -1, ply = -1;
+            for (int y = 0; y < e.h - 1 && plx < 0; y++)
+                for (int x = 0; x < e.w - 1; x++)
+                {
+                    if (!FountainZone.IsPlazaCell(x, y)) continue;
+                    if (e.road_at != null && e.road_at[y * e.w + x] >= 0) continue;
+                    bool covered = false;
+                    foreach (ER3Building eb in e.buildings)
+                    {
+                        if (eb == null) continue;
+                        if (x >= eb.x && x < eb.x + eb.w && y >= eb.y && y < eb.y + eb.h) { covered = true; break; }
+                    }
+                    if (covered) continue;
+                    plx = x; ply = y; break;
+                }
+            ER3Building plzTry = plx >= 0 ? e.Place("stall", plx, ply, active: true, rot: 0, quiet: true) : null;
+            bool plazaRej = plx >= 0 && plzTry == null && e.buildings.Count == rejBuildings && e.by_uid.Count == rejUids;
+            Check("r123 seams reject plaza cell", plazaRej, "cell=" + plx + "," + ply + " got=" + (plzTry != null ? plzTry.uid.ToString() : "null"));
+            r123SeamRejectCsv.Add(R123SeamsRejectRow("reject_plaza", "stall", plx, ply, 0, plazaRej, "inside fountain plaza"));
+
+            int rfx = -1, rfy = -1;
+            for (int y = 0; y < e.h && rfx < 0; y++)
+                for (int x = 0; x < e.w; x++)
+                {
+                    if (!e.CanPlace("stall", x, y, -1, 0)) continue;
+                    rfx = x; rfy = y; break;
+                }
+            double fundsKeep = e.funds;
+            e.funds = 0;
+            ER3Building moneyTry = rfx >= 0 ? e.Place("stall", rfx, rfy, active: true, rot: 0, quiet: true) : null;
+            bool fundsRej = rfx >= 0 && moneyTry == null && e.buildings.Count == rejBuildings && e.by_uid.Count == rejUids;
+            e.funds = fundsKeep;
+            Check("r123 seams reject insufficient funds", fundsRej,
+                "cell=" + rfx + "," + rfy + " got=" + (moneyTry != null ? moneyTry.uid.ToString() : "null") + " funds=0 cost=" + (e.Def("stall") != null ? e.Def("stall").cost.ToString("0") : "-"));
+            r123SeamRejectCsv.Add(R123SeamsRejectRow("reject_funds", "stall", rfx, rfy, 0, fundsRej, "funds=0"));
+
+            ER3Engine fresh = new ER3Engine(EconomyR3Mode.RealMap, EconomyR3Mode.Config, playthrough: 1, init_fountain: true);
+            ER3BuildingDef freshCafe = fresh.Def("cafe");
+            string freshWhy = freshCafe != null ? fresh.LockReason(freshCafe) : "no def";
+            ER3Building lockTry = fresh.Place("cafe", 20, 20, active: true, rot: 0, quiet: true);
+            bool lockRej = !fresh.Unlocked("cafe") && !string.IsNullOrEmpty(freshWhy) && lockTry == null;
+            Check("r123 seams reject locked cafe on fresh day-1 engine", lockRej,
+                "unlocked=" + fresh.Unlocked("cafe") + " reason=" + freshWhy + " got=" + (lockTry != null ? lockTry.uid.ToString() : "null"));
+            r123SeamRejectCsv.Add(R123SeamsRejectRow("reject_locked", "cafe", 20, 20, 0, lockRej, "fresh day-1 engine: " + freshWhy));
+
+            // 放置明细 CSV：坐标/朝向/占地/解锁/资金/占格/邻路/可达/精灵
+            var pCsv = new StringBuilder();
+            pCsv.AppendLine("case,bid,uid,x,y,w,h,rot,store_state,def_fp,data_fp,ui_fp,unlocked,funds,grid_free,road_sides,accessible,sprite,expected_sprite,store_sprite_ok,placed,note");
+            var inv = CultureInfo.InvariantCulture;
+            foreach (R123SeamItem it in r123SeamItems)
+            {
+                ER3Building pb;
+                bool okUid = it.uid > 0 && e.by_uid.TryGetValue(it.uid, out pb) && pb != null;
+                pCsv.AppendLine(string.Join(",", new[]
+                {
+                    CsvField(it.caseName), it.bid, it.uid.ToString(), it.x.ToString(), it.y.ToString(), it.w.ToString(), it.h.ToString(), it.rot.ToString(),
+                    it.state.ToString(), it.defW + "x" + it.defH, it.dataW + "x" + it.dataH, it.uiFpW + "x" + it.uiFpH,
+                    it.unlockedAtPlace ? "1" : "0", it.fundsAtPlace.ToString("0.##", inv), it.gridFreeAtPlace ? "1" : "0",
+                    it.roadAdjMask.ToString(), it.accessibleOk ? (it.expAccessible ? "1" : "0") : "mismatch",
+                    CsvField(it.sprite), CsvField(it.expectedSprite), it.storeChecked ? (it.spriteOk ? "1" : "0") : "-",
+                    okUid ? "1" : "0", CsvField(it.storeChecked ? "" : "")
+                }));
+            }
+            foreach (Dictionary<string, object> pf in r123SeamPlaceFails)
+            {
+                pCsv.AppendLine(string.Join(",", new[]
+                {
+                    CsvField(pf["case"].ToString()), pf["bid"].ToString(), "-1", pf["x"].ToString(), pf["y"].ToString(),
+                    pf["w"].ToString(), pf["h"].ToString(), pf["rot"].ToString(), "-1", pf["w"] + "x" + pf["h"],
+                    pf["data_fp"].ToString(), pf["ui_fp"].ToString(), ((bool)pf["unlocked"]) ? "1" : "0",
+                    ((double)pf["funds"]).ToString("0.##", inv), ((bool)pf["grid_free"]) ? "1" : "0", "-", "-", "", "", "-", "0",
+                    CsvField(pf["lock_reason"].ToString() + " canPlace=" + pf["can_place"])
+                }));
+            }
+            foreach (string rr in r123SeamRejectCsv) pCsv.AppendLine(rr);
+            File.WriteAllText(Path.Combine(outDir, "seams_placements.csv"), pCsv.ToString(), new UTF8Encoding(false));
 
             int plazaAdjSides, plazaFail, swEdges, swFail, capExpected, capFail;
             string plazaCovSample, swSample, capSample, gapDetail;
@@ -843,29 +989,33 @@ namespace MobileUIR5
                 ["plaza_cell_mismatch_sample"] = plazaSample,
                 ["root_bfs_ok"] = rootOk,
                 ["grid_road_match_ok"] = gridRoadOk,
+                ["place_fail"] = r123SeamsPlaceFail,
+                ["place_failures"] = r123SeamPlaceFails,
+                ["skipped_checks"] = r123SeamSkips,
                 ["rows"] = rows,
             };
             R6Write("seams_matrix.json", matrix);
 
-            Check("r123 seams placements all ok", r123SeamsPlaceFail == 0, "fail=" + r123SeamsPlaceFail + " items=" + r123SeamItems.Count);
-            Check("r123 seams engine road graph matches bfs", rootOk && gridRoadOk, "rootDiff=" + rootDiff + " gridRoadDiff=" + gridRoadDiff + " " + gridRoadSample);
-            Check("r123 seams road refresh covers engine roads", refreshCover, "refreshTiles=" + refreshTiles + " engineRoads=" + engineRoads + " visualRoads=" + visualRoads);
-            Check("r123 seams road sprites match grid masks", gridMaskFail == 0 && coordFail == 0, "fail=" + gridMaskFail + " coordFail=" + coordFail + " " + gridMaskSample);
-            Check("r123 seams road visuals match engine graph", visFail == 0 && plazaVisDiff == 0,
+            bool prepOk = r123SeamsPlaceFail == 0;
+            Check("r123 seams placements all ok", prepOk, "fail=" + r123SeamsPlaceFail + " items=" + r123SeamItems.Count);
+            R123SeamsDependentCheck("r123 seams engine road graph matches bfs", prepOk, rootOk && gridRoadOk, "rootDiff=" + rootDiff + " gridRoadDiff=" + gridRoadDiff + " " + gridRoadSample);
+            R123SeamsDependentCheck("r123 seams road refresh covers engine roads", prepOk, refreshCover, "refreshTiles=" + refreshTiles + " engineRoads=" + engineRoads + " visualRoads=" + visualRoads);
+            R123SeamsDependentCheck("r123 seams road sprites match grid masks", prepOk, gridMaskFail == 0 && coordFail == 0, "fail=" + gridMaskFail + " coordFail=" + coordFail + " " + gridMaskSample);
+            R123SeamsDependentCheck("r123 seams road visuals match engine graph", prepOk, visFail == 0 && plazaVisDiff == 0,
                 "maskMismatch=" + visFail + " " + visSample + " | plazaCellMismatch=" + plazaVisDiff + " " + plazaSample);
-            Check("r123 seams plaza connectors road-plaza sides", connOk,
+            R123SeamsDependentCheck("r123 seams plaza connectors road-plaza sides", prepOk, connOk,
                 "adjSides=" + plazaAdjSides + " fail=" + plazaFail + " expected=" + R123PlazaConnectors.LastExpectedSides
                 + " covered=" + R123PlazaConnectors.LastCoveredSides + " " + plazaCovSample);
-            Check("r123 seams accessible matches engine expectation", accFail == 0, "fail=" + accFail + " " + accSample);
-            Check("r123 seams store sprites orientation/variant", storeFail == 0, "fail=" + storeFail + " " + storeSample);
-            Check("r123 seams footprints data/def/ui", fpFail == 0, "fail=" + fpFail + " " + fpSample);
-            Check("r123 seams sizes 1/2/4/6/8", sizeOk, sizeSummary);
-            Check("r123 seams road_building sidewalk overlay", overlayOk,
+            R123SeamsDependentCheck("r123 seams accessible matches engine expectation", prepOk, accFail == 0, "fail=" + accFail + " " + accSample);
+            R123SeamsDependentCheck("r123 seams store sprites orientation/variant", prepOk, storeFail == 0, "fail=" + storeFail + " " + storeSample);
+            R123SeamsDependentCheck("r123 seams footprints data/def/ui", prepOk, fpFail == 0, "fail=" + fpFail + " " + fpSample);
+            R123SeamsDependentCheck("r123 seams sizes 1/2/4/6/8", prepOk, sizeOk, sizeSummary);
+            R123SeamsDependentCheck("r123 seams road_building sidewalk overlay", prepOk, overlayOk,
                 "sidewalks=" + R57RoadStyle.Sidewalks + " strips=" + seamStrips + " swOk=" + swOk);
-            Check("r123 seams sidewalk road-building coverage", swOk,
+            R123SeamsDependentCheck("r123 seams sidewalk road-building coverage", prepOk, swOk,
                 "edges=" + swEdges + " fail=" + swFail + " strips=" + seamStrips + " cells=" + seamCells + " " + swSample);
-            Check("r123 seams adjacent building gap apron", gapOk, gapDetail);
-            Check("r123 seams road-end arc caps", capOk,
+            R123SeamsDependentCheck("r123 seams adjacent building gap apron", prepOk, gapOk, gapDetail);
+            R123SeamsDependentCheck("r123 seams road-end arc caps", prepOk, capOk,
                 "caps=" + seamCaps + " expected=" + capExpected + " fail=" + capFail + " " + capSample);
             Check("r123 seams before/after pairs captured", beforeOk,
                 "after=" + r123SeamShots.Count + "/" + shotsExist + " before=" + r123SeamBeforeShots.Count + "/" + beforeExist);
@@ -886,6 +1036,8 @@ namespace MobileUIR5
                 ["plaza_connector_sides"] = R123PlazaConnectors.LastSides,
                 ["plaza_cell_mismatch_count"] = plazaVisDiff,
                 ["road_visual_fail"] = visFail,
+                ["place_fail"] = r123SeamsPlaceFail,
+                ["skipped_checks"] = r123SeamSkips.Count,
                 ["elapsed_seconds"] = Math.Round((double)elapsed, 2),
                 ["pass"] = pass, ["fail"] = fail,
             };
