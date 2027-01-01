@@ -78,3 +78,23 @@
 - 验证：重建 `Builds/Windows_Unity6/第十一日.exe`（Game.dll 17:26，3,641,344 bytes；日志 `_r1241verify/logs/build_10_1800.log`）运行 `r1236_click`（1600×900，`_r1241verify/b_click/`，`real_unchanged=true`）46/0 通过（420.1s），`building_click_matrix.csv` 新增 `place_double_confirm` 行；`player.log` 记录 `r1236-dbl-confirm-1/2 -> Confirm handler=Confirm`。
 - 下一步：3.1 交付构建全量 EditMode/PlayMode、42 场景+新增、媒体与试玩档；3.2 评审包上传与校验。
 
+## 2027-01-01 — 3.1 交付构建验证完成
+
+- 交付构建：`Builds/Windows_Unity6/第十一日.exe`（Release，`Builds/Windows_R1241B/` 仅 provenance）；Game.dll 3,641,344 bytes，SHA-256 `7cefedda1923b0d9258d361592c65837da8691f2ea1f46547be9e931dc8bf1cd`（17:26，`_r1241verify/logs/build_10_1800.log` success），此后未再重建。
+- EditMode 全量：干净重启 batchmode 编辑器 `unity command --project-path . test run -- --mode editor --async-tests true`，624/624 通过、失败 0（17.6s，`_r1241verify/r1241b_editmode2.txt`）。基线 `_r1241verify/final/editmode.xml` 621/621；新增 3 条 `R5MobileUiEditTests`（`LabelFormat_MatchesExamplesAndEdgeCases`、`LabelFormat_TinyRemainingNeverShowsZeroSellout`、`FitLine_ShrinksOrEllipsizesLongNameKeepingFullText`），删除 0，见 `_r1241verify/final_r1241b_test_diff.json`。首跑复用旧编辑器 623/624：`R1213UiAssetsEditTests.ComboRulesAndBadgesCoverSixteenSingleResolutionAssets` MissingReference（sprite 已销毁，疑似旧 Resources 缓存/顺序），干净重启即过，未改该测试。
+- PlayMode 全量：首跑 395/396 复现 X01 `R5MobileUiPlayTests.Catalog_OpensByBuildButton_SwipesTabsAndCloses`（缺少建造按钮，`_r1241verify/r1241b_playmode.txt`）→ `LoadR5` 等 `action.build` bounds（提交 `a7cdba88`）→ 干净重启全量 396/396、失败 0（387.4s，`_r1241verify/r1241b_playmode2.txt`）。基线 391/396（5 条原失败），新增 0/删除 0；5 条原失败已修，未改正式规则。
+- 42 场景（同一构建 + 独立 `-savedir`，`python Tools/r1241/final_run.py <group> --out .../_r1241verify/final_r1241b`）：`_r1241verify/final_r1241b/final_results.csv` 42 行全部 fail=0，合计 1127 项通过、0 失败、5679.0s；`real_unchanged=true`。分组：core 11（tutpause 113/0 284.8s、seams 24/0 11.2s、settings 33/0、set_set 12/0、set_check 6/0 等）、new 7（plaza 20/0、labels 34/0 31.1s、placement 57/0 239.1s、construction 61/0 239.0s、speed 16/0 35.1s、settings 77/0 245.5s、demolish 45/0 246.9s）、blink 3（idle 6/0、rapid 5/0、normal 5/0）、reg 12（tut 38/0、time 24/0、res 38/0、kira 8/0、ocean 3/0、play 16/0、icons 29/0、b_icons 11/0、save1 8/0、save2 10/0、fault 75/0、v4 8/0）、click 1（reg_click 46/0 425.1s，含双击确认）、special 4（save 6/0、gate 36/0、ui 37/0、media 34/0 365.8s）、routes 4（residence_first 32/0 345.3s、planting_first 32/0 339.4s、delayed_claim 32/0 336.2s、full9_balanced 32/0 847.6s 至 Day10）。逐条与修前基线对照见 `data/tests.csv`。
+- 真实存档哈希只读不变：`savegame.json` `fdcdf1f68ed9c617259d1fd09d5fb58f4c596ab25d4fc82ed09898bd649eef02`、`savegame.json.bak` `4ec4b6cacd7dff19e25bb9405a693c7ee0c07390aa27528c2734e73bb2f864d2`；逐场景隔离存档见 `data/save_hashes.csv`（24 行）。旧试玩进程 PID 38108 与旧试玩档 `Builds/Windows_Unity6/R1241试玩存档/试玩主存档`（仅 `save_trace.jsonl`）原样保留。
+- 试玩入口（绝对路径）：`D:\others\TapTapGameJam\11days_r123\点击试玩第十一日_R1241B.bat`、`D:\others\TapTapGameJam\11days_r123\01_继续试玩_R1241B.bat`（转发 `Builds\Windows_Unity6\00_从头试玩_R1241B.bat` / `01_继续试玩_R1241B.bat`，隔离档 `Builds\Windows_Unity6\R1241B试玩存档\试玩主存档`）。
+- 证据与文档：`docs/r1241b/pkg_docs/{README.md,01_修前修后.md,02_失败归因.md}`、`docs/r1241b/data/failure_map.csv`（X01、P01 已更新已验证），`Tools/r1241/{build_package_b.py,make_media_b.py}`（`make_media_b.py` 修正新截图名 `label_stall_open/label_house_collect/label_farm_growing` 并加标注局部放大，Canvas 1920×1080→屏幕坐标换算）；媒体：4 PNG + 2 MP4（01_ui 26.0s/2,386,060 bytes、02_regression 32.7s/3,308,518 bytes，h264 1280×720 30fps，ffprobe + 全解码通过）。
+- 下一步：3.2 评审包上传 `review/` 并回读校验。
+
+## 2027-01-01 — 3.2 评审包上传、远端核对与严格校验完成
+
+- 本地包：`docs/r1241b/pkg` 15 文件 7,974,694 bytes（约 7.61 MiB）；`verify_package.py local` ok=14 bad=[] extra=[]。
+- 上传：`G:\我的云端硬盘\11days-review\02_开发任务\R12.4.1-B_UI_Regression\review\`（`R1241B.zip`/`GOAL.txt` 原样保留）；`verify_package.py cloud` ok=14 bad=[] extra=[]，两段 MP4 云盘副本 `ffmpeg -f null` 解码 exit 0。任务目录实测 17 文件 7,987,740 bytes（约 7.62 MiB）：输入包 13,046 + review 7,974,694。
+- 存储报告写入包内 `README.md` §6（云盘路径、新增 15 文件/7,974,694 bytes、无替换退役、净新增同值、任务目录总容量 7,987,740 bytes、本地完整记录/构建位置、未上传内容及原因）；D 盘可用 179.82 GiB、G 盘可用 3.14 GiB。
+- 严格校验：`openspec validate refine-town-labels-and-regressions --strict` → `Change 'refine-town-labels-and-regressions' is valid`（exit 0）。
+- 推送：`git push -u origin experiment/r1241b-ui-regression`；推送后以 `git ls-remote` 核对远端 HEAD 与本轮文档收尾提交一致（远端 SHA 记于包内 README 表与最终回执）。未合并 main、未归档、未进入 R12.4.2；`refine-town-interactions` 未改。
+- 文档收尾提交后更新包内 README 的提交 SHA（等长替换）、重算 SHA256SUMS 并同步云端 `README.md`/`SHA256SUMS.txt`，再次回读校验。
+

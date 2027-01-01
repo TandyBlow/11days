@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Assemble R12.4.1-B review images and videos from final_r1241b outputs."""
-import argparse, glob, io, json, os, shutil, subprocess, sys
+import argparse, csv, glob, io, json, os, shutil, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = r"D:\others\TapTapGameJam\11days_r123"
@@ -150,15 +150,36 @@ def main():
     rep = {}
 
     # images
+    lc = {}
+    with io.open(os.path.join(FIN, "labels", "r1241_labels", "label_cases.csv"), encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            lc[row.get("case", "")] = (float(row.get("label_x") or 0), float(row.get("label_y") or 0))
+
+    def crop_label(case, name):
+        im = new("labels", "r1241_labels", name)
+        if im is None:
+            return None
+        cx, cy = lc.get(case, (im.width / 2, im.height / 2))
+        # label_cases 为 1920x1080 画布坐标（y 向上），换算到屏幕像素
+        sc = im.height / 1080.0
+        cx, cy = cx * sc, im.height - cy * sc
+        hw, hh = 230, 78
+        x0 = max(0, min(im.width - 2 * hw, int(cx - hw)))
+        y0 = max(0, min(im.height - 2 * hh, int(cy - hh)))
+        return im.crop((x0, y0, x0 + 2 * hw, y0 + 2 * hh))
+
     p = os.path.join(img_dir, "01_labels.png")
     rep["01_labels.png"] = build_grid([
         ("修前：路边摊（同地点同倍率）", old("labels", "r1241_labels", "label_shop.png")),
-        ("修后：路边摊（同地点同倍率）", new("labels", "r1241_labels", "label_shop.png")),
-        ("修后：住宅 可收取", new("labels", "r1241_labels", "label_house.png")),
-        ("修后：农田 距离成熟", new("labels", "r1241_labels", "label_farm.png")),
+        ("修后：路边摊（同地点同倍率）", new("labels", "r1241_labels", "label_stall_open.png")),
+        ("局部放大：路边摊 营业中", crop_label("shop_open", "label_stall_open.png")),
+        ("修后：住宅 可收取", new("labels", "r1241_labels", "label_house_collect.png")),
+        ("修后：农田 距离成熟", new("labels", "r1241_labels", "label_farm_growing.png")),
+        ("局部放大：住宅 可收取", crop_label("house_collect", "label_house_collect.png")),
         ("修后：工地 施工中", new("labels", "r1241_labels", "label_site.png")),
+        ("局部放大：农田 距离成熟", crop_label("farm_growing", "label_farm_growing.png")),
         ("修后：屏幕边缘", new("labels", "r1241_labels", "label_edge.png")),
-    ], p, cols=3, cell_w=560, cell_h=315, title="两行建筑标注：无底板白字深描边，首行名称 + 第二行状态")
+    ], p, cols=3, cell_w=560, cell_h=315, title="两行建筑标注：无底板白字深描边，首行名称 + 第二行状态（含局部放大）")
 
     p = os.path.join(img_dir, "02_settings.png")
     rep["02_settings.png"] = build_grid([
@@ -195,9 +216,9 @@ def main():
     st.slide("R12.4.1-B 界面修复实机对照", "两行建筑标注 / 设置面板 / 教程退出流程", "交付构建实机截图；1280×720 或 1600×900", 50)
     st.slide("两行建筑标注：修前 → 修后", "同地点同倍率：路边摊", "首行建筑名，第二行一个当前状态；无底板白字深描边", 34)
     st.add(old("labels", "r1241_labels", "label_shop.png"), 42)
-    st.add(new("labels", "r1241_labels", "label_shop.png"), 42)
+    st.add(new("labels", "r1241_labels", "label_stall_open.png"), 42)
     st.slide("住宅 / 农田 / 工地 / 屏幕边缘", "文字不拦截点击，不遮状态图标，不越屏", "", 28)
-    for nm in ("label_house.png", "label_farm.png", "label_site.png", "label_edge.png"):
+    for nm in ("label_house_collect.png", "label_farm_growing.png", "label_site.png", "label_edge.png"):
         st.add(new("labels", "r1241_labels", nm), 26)
     st.slide("设置面板：修前 → 修后", "同地点同倍率；任务条隐藏、单位面积气泡减半、按钮与热区放大", "", 34)
     st.add(old("settings", "r1241_settings", "settings_panel_1280.png"), 42)
@@ -232,7 +253,7 @@ def main():
         st.add(new("settings", "r1241_settings", nm), 28)
     st.slide("同地点同倍率：路边摊与设置（修前 → 修后）", "", "", 26)
     st.add(old("labels", "r1241_labels", "label_shop.png"), 28)
-    st.add(new("labels", "r1241_labels", "label_shop.png"), 28)
+    st.add(new("labels", "r1241_labels", "label_stall_open.png"), 28)
     st.add(old("settings", "r1241_settings", "settings_panel_1280.png"), 28)
     st.add(new("settings", "r1241_settings", "settings_panel_1280.png"), 28)
     st.slide("施工三秒烟尘 / 道路两阶段 / 拆除保留掉落", "既有流程无新增回归", "", 28)
