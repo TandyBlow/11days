@@ -384,7 +384,7 @@ namespace MobileUIR5
                 if (planUi != null && planUi.AcceptsMapPointer()) return false;
                 if (comboBook != null && comboBook.IsOpen) return false;
                 if (dropLayer != null && (dropLayer.FlightActive || dropLayer.GateVisible)) return false;
-                if (catalog.IsOpen || detail.IsOpen || kira.PanelOpen) return false;
+                if (catalog.IsOpen || detail.IsDetailOpen || kira.PanelOpen) return false;
                 return true;
             }
         }
@@ -860,7 +860,7 @@ namespace MobileUIR5
             BuildingInstance hit = bm != null ? bm.PickBuildingAtScreen(pos) : null;
             if (hit != null)
             {
-                if (!R1236DirectInteract.TryHandleBuildingTap(this, hit)) OpenDetailFor(hit);
+                if (!R1236DirectInteract.TryHandleBuildingTap(this, hit)) OpenLabelFor(hit);
             }
             else if (detail.IsOpen) detail.Close();
         }
@@ -958,7 +958,8 @@ namespace MobileUIR5
             dayIntro.HideImmediate();
         }
 
-        public void OpenDetailFor(BuildingInstance hit)
+        // 普通点选只显示两行标注
+        public void OpenLabelFor(BuildingInstance hit)
         {
             if (hit == null) return;
             topBar.ClosePopover();
@@ -973,6 +974,24 @@ namespace MobileUIR5
                 }
             }
             detail.ShowLegacy(hit);
+        }
+
+        // 长按/图标说明打开的按需详情
+        public void OpenDetailFor(BuildingInstance hit)
+        {
+            if (hit == null) return;
+            topBar.ClosePopover();
+            kira.ClosePanel();
+            if (R5Data.R3 && EconomyR3Runtime.Instance != null)
+            {
+                int uid = EconomyR3Runtime.Instance.UidFor(hit);
+                if (uid >= 0)
+                {
+                    detail.ShowDetail(uid);
+                    return;
+                }
+            }
+            detail.ShowLegacyDetail(hit);
         }
 
         public void OnDetailClosed()

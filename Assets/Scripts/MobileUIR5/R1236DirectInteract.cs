@@ -64,6 +64,8 @@ namespace MobileUIR5
                     ui.Toast(string.IsNullOrEmpty(reason) ? "当前无法操作" : reason, 2.0f);
                 }
             }
+            // 点选同时显示两行标注，动作本下完成
+            ui.OpenLabelFor(hit);
             return true;
         }
 

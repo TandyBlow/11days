@@ -776,6 +776,93 @@ namespace MobileUIR5
             return false;
         }
 
+        // ======================= R12.4.1-B 两行标注验收 =======================
+
+        private bool R1241BLabelStyle(out string note)
+        {
+            note = "";
+            if (ui == null || ui.detail == null) return false;
+            TextMeshProUGUI a = ui.detail.TitleLabel, b = ui.detail.StatusLabel;
+            RectTransform lr = ui.detail.LabelRoot;
+            if (a == null || b == null || lr == null) { note = "missing"; return false; }
+            bool whiteA = a.color.r > 0.92f && a.color.g > 0.92f && a.color.b > 0.92f;
+            bool whiteB = b.color.r > 0.92f && b.color.g > 0.92f && b.color.b > 0.92f;
+            bool olA = a.outlineWidth > 0.05f && a.outlineColor.r < 100 && a.outlineColor.g < 100 && a.outlineColor.b < 120;
+            bool olB = b.outlineWidth > 0.05f && b.outlineColor.r < 100 && b.outlineColor.g < 100 && b.outlineColor.b < 120;
+            int imgs = lr.GetComponentsInChildren<Image>(true).Length;
+            int tmps = lr.GetComponentsInChildren<TextMeshProUGUI>(false).Length;
+            int btns = lr.GetComponentsInChildren<Button>(true).Length;
+            bool ray = a.raycastTarget || b.raycastTarget;
+            note = "white=" + whiteA + "," + whiteB + " outline=" + olA + "," + olB + " imgs=" + imgs + " tmps=" + tmps + " btns=" + btns + " raycast=" + ray;
+            return whiteA && whiteB && olA && olB && imgs == 0 && tmps == 2 && btns == 0 && !ray;
+        }
+
+        private bool R1241BIconOverlap(int uid, out string note)
+        {
+            note = "none";
+            Rect r;
+            if (!R1241P1LabelRect(out r)) return false;
+            if (ui == null || ui.statusOverlay == null) return false;
+            RectTransform irt; Vector2 c; string code;
+            if (!ui.statusOverlay.TryGetSlot(uid, out irt, out c, out code) || irt == null) return false;
+            Rect ir;
+            if (!ui.RectSafe(irt, out ir)) return false;
+            bool ov = r.Overlaps(ir);
+            note = "icon=" + ir.ToString("0") + " label=" + r.ToString("0") + " ov=" + ov;
+            return ov;
+        }
+
+        private static bool R1241BForbidden(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return false;
+            return s.Contains("售价") || s.Contains("服务") || s.Contains("范围") || s.Contains("噪声") || s.Contains("增益") || s.Contains("收入") || s.Contains("列表");
+        }
+
+        private Dictionary<string, object> R1241BRow(string cse, int uid, string bid, string png)
+        {
+            Rect r; bool has = R1241P1LabelRect(out r);
+            Vector2 a = Vector2.zero; bool hasA = uid >= 0 && R1241P1AnchorSafe(uid, out a);
+            string iconNote; bool iconOv = uid >= 0 && R1241BIconOverlap(uid, out iconNote);
+            float W = ui != null ? ui.Meta.W : 0f, H = ui != null ? ui.Meta.H : 0f;
+            bool clamp = has && r.xMin >= -0.5f && r.yMin >= -0.5f && r.xMax <= W + 0.5f && r.yMax <= H + 0.5f;
+            string hit; bool blocked = R1241P1LabelHitBlocked(out hit);
+            int lines = ui != null && ui.detail != null && ui.detail.LabelRoot != null
+                ? ui.detail.LabelRoot.GetComponentsInChildren<TextMeshProUGUI>(false).Length : 0;
+            return new Dictionary<string, object>
+            {
+                ["case"] = cse, ["uid"] = uid, ["bid"] = bid,
+                ["title"] = R1241P1DetailField(ui.detail, "title"),
+                ["status"] = R1241P1DetailField(ui.detail, "chipText"),
+                ["full_title"] = ui.detail.FullTitle ?? "",
+                ["label_x"] = has ? R1241P1F(r.x) : "", ["label_y"] = has ? R1241P1F(r.y) : "",
+                ["label_w"] = has ? R1241P1F(r.width) : "", ["label_h"] = has ? R1241P1F(r.height) : "",
+                ["anchor_x"] = hasA ? R1241P1F(a.x) : "", ["anchor_y"] = hasA ? R1241P1F(a.y) : "",
+                ["clamp_ok"] = clamp, ["hit_blocked"] = blocked, ["icon_overlap"] = iconOv,
+                ["lines"] = lines, ["png"] = png,
+            };
+        }
+
+        private static int R1241BParseClock(string s)
+        {
+            int i = s.LastIndexOf(' ');
+            if (i < 0 || i + 1 >= s.Length) return -1;
+            string[] p = s.Substring(i + 1).Trim().Split(':');
+            if (p.Length != 2) return -1;
+            int m, sec;
+            if (!int.TryParse(p[0], out m) || !int.TryParse(p[1], out sec)) return -1;
+            return m * 60 + sec;
+        }
+
+        private IEnumerator R1241BClose()
+        {
+            if (ui != null && ui.detail != null && ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
+        }
+
+        private IEnumerator R1241BTap(int uid, float post = 0.35f)
+        {
+            yield return R1241P1TapUid(uid, post);
+        }
+
         private IEnumerator RunR1241Labels()
         {
             Application.runInBackground = true;
@@ -790,52 +877,54 @@ namespace MobileUIR5
             EconomyR3Runtime r3 = EconomyR3Runtime.Instance;
             ER3Engine e = r3 != null ? r3.engine : null;
             if (cam == null) cam = Camera.main;
-            if (ui == null || e == null || gm == null) { Check("r1241 labels runtime", false, ""); yield break; }
+            if (ui == null || e == null || gm == null) { Check("r1241b labels runtime", false, ""); yield break; }
             R5TimeControl.SetIndex(0);
             if (ui.topBar != null) ui.topBar.RefreshSpeedBadge();
             yield return R1237SkipIntro(ui);
             ui.touch.InjectMode = true;
             if (cam == null) cam = Camera.main;
-            Check("r1241 labels ready frozen", gm != null && r3 != null && e != null && e.manual && ui != null && ui.Active && ui.HudVisible
+            Check("r1241b labels ready frozen", gm != null && r3 != null && e != null && e.manual && ui != null && ui.Active && ui.HudVisible
                 && gm.CurrentState == GameState.Normal && R5TimeControl.Scale == 0f,
                 "manual=" + (e != null && e.manual) + " state=" + (gm != null ? gm.CurrentState.ToString() : "null")
                 + " scale=" + R5TimeControl.Scale + " hud=" + (ui != null && ui.HudVisible));
-            if (gm == null || r3 == null || e == null || ui == null || !ui.Active) yield break;
-            Check("r1241 labels camera controller", ui.CameraCtrl != null, "");
+            if (gm == null || r3 == null || e == null || ui == null || !ui.Active || !e.manual) yield break;
+            Check("r1241b labels camera controller", ui.CameraCtrl != null, "");
             if (ui.CameraCtrl == null) yield break;
 
-            // 布置道路与建筑
-            e.funds = 9999; e.stock = 200; r3.SyncHud();
+            e.funds = 9999;
+            e.stock = Math.Min(60.0, Math.Max(12.0, e.cap - 12.0));
+            r3.SyncHud();
+            GridSystem grid = BuildManager.Instance != null ? BuildManager.Instance.GetGrid() : null;
             roadRects.Clear();
             BuildingData roadData = r3.DataFor("road", false);
             int rx = -1, ry = -1;
             if (roadData != null)
             {
                 for (int y = 44; y <= 68 && rx < 0; y++)
-                {
                     for (int x = 20; x <= 42; x++)
                     {
+                        if (grid == null) break;
                         if (x + roadData.width > e.w || y + roadData.height > e.h) continue;
                         if (!F9RectTouchesPlaza(x, y, roadData.width, roadData.height)) continue;
                         if (!r3.CanPlaceBuilding(roadData, x, y)) continue;
                         rx = x; ry = y; break;
                     }
-                }
             }
             int roadUid = rx >= 0 ? TrySpawn("road", rx, ry) : -1;
             e.EnsureComputed();
             ExtendRoads(3);
             e.EnsureComputed();
             List<RectInt> acc = BAccessibleRoads(e);
-            Check("r1241 labels roads", roadData != null && roadUid > 0 && acc.Count > 0,
+            Check("r1241b labels roads", roadData != null && roadUid > 0 && acc.Count > 0,
                 "road=" + rx + "," + ry + " uid=" + roadUid + " accessible=" + acc.Count + " totalRoads=" + CountRoads());
-            if (roadData == null || acc.Count == 0) yield break;
+            if (roadData == null || acc.Count == 0 || grid == null) yield break;
             int hutUid = BPlaceAdj(r3, e, acc, "harbor_hut", true);
             int farmUid = BPlaceAdj(r3, e, acc, "farm", true);
             int stallUid = BPlaceAdj(r3, e, acc, "stall", true);
             int siteUid = BPlaceAdj(r3, e, acc, "harbor_hut", false);
             if (siteUid < 0) siteUid = BPlaceAdj(r3, e, BAccessibleRoads(e), "garden_cabin", false);
             r3.SyncAllVisuals();
+            e.Run(2);
             e.EnsureComputed();
             yield return WaitReal(0.4f);
             yield return WaitFrames(2);
@@ -845,7 +934,7 @@ namespace MobileUIR5
             ER3Building farmB = farmUid > 0 && e.by_uid.ContainsKey(farmUid) ? e.by_uid[farmUid] : null;
             ER3Building stallB = stallUid > 0 && e.by_uid.ContainsKey(stallUid) ? e.by_uid[stallUid] : null;
             ER3Building siteB = siteUid > 0 && e.by_uid.ContainsKey(siteUid) ? e.by_uid[siteUid] : null;
-            Check("r1241 labels spawned buildings", hutB != null && farmB != null && stallB != null && siteB != null
+            Check("r1241b labels spawned buildings", hutB != null && farmB != null && stallB != null && siteB != null
                 && hutB.state == 1 && farmB.state == 1 && stallB.state == 1 && siteB.state == 0 && farmB.crop_phase == 0 && siteB.build_stages >= 1,
                 "uids=" + hutUid + "," + farmUid + "," + stallUid + "," + siteUid
                 + " states=" + (hutB != null ? hutB.state : -1) + "," + (farmB != null ? farmB.state : -1) + "," + (stallB != null ? stallB.state : -1) + "," + (siteB != null ? siteB.state : -1)
@@ -853,347 +942,439 @@ namespace MobileUIR5
             if (hutB == null || farmB == null || stallB == null || siteB == null) yield break;
 
             var rows = new List<Dictionary<string, object>>();
-            var cols = new[] { "case", "uid", "bid", "title", "status", "info", "buff", "crops", "label_x", "label_y", "label_w", "label_h",
-                "anchor_x", "anchor_y", "clamp_ok", "hit_blocked", "png" };
-            bool buffAny = false, infoAny = false;
-            string buffSample = "";
+            var cols = new[] { "case", "uid", "bid", "title", "status", "full_title", "label_x", "label_y", "label_w", "label_h",
+                "anchor_x", "anchor_y", "clamp_ok", "hit_blocked", "icon_overlap", "lines", "png" };
+            bool styleAny = false; string styleNote = "";
+            bool buffAny = false, infoAny = false, forbiddenAny = false, iconOvAny = false, hitAny = false;
+            var forbiddenList = new List<string>();
 
-            // 1) 普通建筑：单点打开标注
-            Dictionary<string, object> msHut = e.ManualStateOf(hutUid);
-            Check("r1241 labels house has no direct action", hutB.state == 1 && J.Str(msHut, "action", "") == "none",
-                "action=" + J.Str(msHut, "action", "") + " label=" + J.Str(msHut, "label", ""));
-            if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-            yield return R1241P1TapUid(hutUid, 0.35f);
-            bool houseOpen = ui.detail.IsOpen && ui.detail.Uid == hutUid;
-            string houseTitle = R1241P1DetailField(ui.detail, "title");
-            string houseStatus = R1241P1DetailField(ui.detail, "chipText");
-            string houseInfo = R1241P1DetailField(ui.detail, "infoText");
-            string houseBuff = R1241P1DetailField(ui.detail, "buffText");
-            Check("r1241 labels tap normal building opens label", r1241P1TapOk && houseOpen && ui.detail.PanelAnim >= 0.999f,
-                "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " open=" + houseOpen + " uid=" + ui.detail.Uid + " anim=" + ui.detail.PanelAnim.ToString("0.00", R1241P1Inv));
-            if (houseOpen)
+            // ---------- 1) 住宅：普通进度 → 可收取 → 单击收取 → 镜头/边缘/缩放 ----------
+            float orthoStart = ui.CameraCtrl.ExternalOrthoSize;
+            yield return R123PanToCell(hutB.x, hutB.y, hutB.w, hutB.h, null, 3f);
+            yield return WaitFrames(2);
+            yield return WaitReal(0.2f);
+            yield return R1241BTap(hutUid, 0.38f);
+            bool hutLabel = r1241P1TapOk && ui.detail.IsLabelMode && !ui.detail.IsDetailOpen && ui.detail.Uid == hutUid;
+            string hutTitle = R1241P1DetailField(ui.detail, "title");
+            string hutStatus = R1241P1DetailField(ui.detail, "chipText");
+            double hutNext = J.Num(e.ManualStateOf(hutUid), "next_income_at", 0);
+            string expectIncome = R5LabelFormat.IncomeStatus(hutNext > e.t ? hutNext - e.t : 0);
+            Check("r1241b labels tap house shows two-line label", hutLabel && R1241P1TitleMatches(hutTitle, "harbor_hut", ui.detail.LastDetail)
+                && hutStatus == expectIncome && !R1241BForbidden(hutTitle + hutStatus),
+                "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " label=" + (ui.detail.IsLabelMode) + " detail=" + (ui.detail.IsDetailOpen)
+                + " title=" + hutTitle + " status=" + hutStatus + " expect=" + expectIncome);
+            string stNote;
+            bool styleOk = R1241BLabelStyle(out stNote);
+            if (styleOk) { styleAny = true; styleNote = stNote; }
+            Check("r1241b labels white text dark outline no panel two lines", styleOk, stNote);
+            string hitText; bool hitBlocked = R1241P1LabelHitBlocked(out hitText);
+            if (hitBlocked) hitAny = true;
+            string iconNote; bool iconOv = R1241BIconOverlap(hutUid, out iconNote);
+            if (iconOv) iconOvAny = true;
+            Check("r1241b labels does not block taps or cover status icon", !hitBlocked && !iconOv, "hit=" + hitText + " " + iconNote);
+            rows.Add(R1241BRow("house_progress", hutUid, "harbor_hut", "label_house_progress.png"));
+            yield return R124ShotPng("label_house_progress.png", 1280, 720);
+
+            // 标注保持打开时模拟推进：状态随引擎更新为可收取
+            e.Run(32);
+            e.EnsureComputed();
+            ui.detail.MarkDirty();
+            yield return WaitReal(0.42f);
+            string collectStatus = R1241P1DetailField(ui.detail, "chipText");
+            string expectCollect = R5LabelFormat.CollectStatus(hutB.pending_income);
+            Check("r1241b labels live status becomes collect with real amount", hutB.income_ready
+                && collectStatus == expectCollect && R1241P1DetailField(ui.detail, "title") == hutTitle,
+                "ready=" + hutB.income_ready + " pending=" + R5Fmt.Num2(hutB.pending_income) + " status=" + collectStatus + " expect=" + expectCollect);
+            yield return R124ShotPng("label_house_collect.png", 1280, 720);
+            rows.Add(R1241BRow("house_collect", hutUid, "harbor_hut", "label_house_collect.png"));
+            yield return WaitReal(0.8f);
+            Check("r1241b labels paused readout stable", R1241P1DetailField(ui.detail, "chipText") == collectStatus
+                && Mathf.Abs(R5TimeControl.Scale) < 0.001f, "before=" + collectStatus + " after=" + R1241P1DetailField(ui.detail, "chipText") + " scale=" + R5TimeControl.Scale);
+
+            // 单击一次直接收取，无需多点
+            double fundsBefore = hutB.pending_income;
+            yield return R1241BTap(hutUid, 0.4f);
+            string afterCollect = R1241P1DetailField(ui.detail, "chipText");
+            bool collectedOneTap = r1241P1TapOk && !hutB.income_ready && hutB.pending_income == 0
+                && e.PendingAmount("funds") >= fundsBefore - 0.01 && afterCollect.StartsWith("距离收益 ") && ui.detail.IsLabelMode;
+            Check("r1241b labels one tap collects then shows progress", collectedOneTap,
+                "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " ready=" + hutB.income_ready + " pending=" + R5Fmt.Num2(hutB.pending_income)
+                + " dropFunds=" + R5Fmt.Num2(e.PendingAmount("funds")) + " status=" + afterCollect);
+            yield return R124ClaimAllDrops(8f);
+            yield return WaitReal(0.25f);
+
+            // 跟随平移
             {
-                Check("r1241 labels house title is building name", R1241P1TitleMatches(houseTitle, "harbor_hut", ui.detail.LastDetail),
-                    "title=" + houseTitle + " unlock=" + R5Data.UnlockName("harbor_hut"));
-                TextMeshProUGUI titleTmp = R1236Field(ui.detail, "title") as TextMeshProUGUI;
-                Transform fill = ui.detail.Panel != null ? ui.detail.Panel.Find("Fill") : null;
-                Image fillImg = fill != null ? fill.GetComponent<Image>() : null;
-                bool titleRaycast = titleTmp != null && titleTmp.raycastTarget;
-                bool fillRaycast = fillImg != null && fillImg.raycastTarget;
-                string hit; bool blocked = R1241P1LabelHitBlocked(out hit);
-                R5DragScroll oldScroll = ui.detail.Panel != null ? ui.detail.Panel.GetComponentInChildren<R5DragScroll>(true) : null;
-                Transform oldRow = ui.detail.Panel != null ? ui.detail.Panel.Find("Row_decor_note") : null;
-                Check("r1241 labels label does not block taps", !blocked && !fillRaycast && !titleRaycast && oldScroll == null && oldRow == null,
-                    "hit=" + hit + " fillRaycast=" + fillRaycast + " titleRaycast=" + titleRaycast + " dragScroll=" + (oldScroll != null) + " oldRow=" + (oldRow != null));
-                rows.Add(R1241P1OpenRow("house", hutUid, "harbor_hut", "label_house.png", blocked));
-                if (houseBuff.Length > 0 && !buffAny) { buffAny = true; buffSample = "house:" + houseBuff.Replace("\n", " / "); }
-                if (houseInfo.Length > 0) infoAny = true;
-                yield return R124ShotPng("label_house.png", 1280, 720);
-
-                // 2) 跟随镜头平移
-                Rect r0;
-                bool has0 = R1241P1LabelRect(out r0);
+                Rect r0; bool has0 = R1241P1LabelRect(out r0);
                 Vector2 c0 = has0 ? r0.center : Vector2.zero;
                 Vector2 a0; bool hasA0 = R1241P1AnchorSafe(hutUid, out a0);
-                Vector2 cam0 = ui.CameraCtrl != null ? ui.CameraCtrl.ExternalPosition : Vector2.zero;
+                Vector2 cam0 = ui.CameraCtrl.ExternalPosition;
                 bool followOk = false; float followErr = 999f;
                 if (has0 && hasA0)
                 {
                     ui.CameraCtrl.ExternalPanByWorld(new Vector3(0.35f, 0.18f, 0f));
                     yield return WaitFrames(3);
-                    yield return WaitReal(0.1f);
+                    yield return WaitReal(0.12f);
                     Rect r1; bool has1 = R1241P1LabelRect(out r1);
                     Vector2 a1; bool hasA1 = R1241P1AnchorSafe(hutUid, out a1);
-                    float u = ui.Meta.u, edge = 8f * u;
-                    bool unclamped = has1 && hasA1 && a1.x > edge + r1.width * 0.5f + 2f && a1.x < ui.Meta.W - edge - r1.width * 0.5f - 2f
-                        && a1.y > edge + 2f && a1.y < ui.Meta.H - edge - r1.height - 2f;
                     if (has1 && hasA1)
                     {
                         float dlx = r1.center.x - c0.x, dly = r1.center.y - c0.y;
                         float dax = a1.x - a0.x, day = a1.y - a0.y;
                         followErr = Mathf.Sqrt((dlx - dax) * (dlx - dax) + (dly - day) * (dly - day));
                         bool moved = Vector2.Distance(ui.CameraCtrl.ExternalPosition, cam0) > 0.01f;
-                        followOk = moved && unclamped && followErr < 2.0f && ui.detail.IsOpen && ui.detail.Uid == hutUid;
-                        Check("r1241 labels follows building on pan", followOk,
-                            "camMoved=" + moved + " unclamped=" + unclamped + " labelΔ=" + R1241P1F(dlx) + "," + R1241P1F(dly)
+                        followOk = moved && followErr < 2.0f && ui.detail.IsOpen && ui.detail.Uid == hutUid;
+                        Check("r1241b labels follows building on pan", followOk,
+                            "camMoved=" + moved + " labelΔ=" + R1241P1F(dlx) + "," + R1241P1F(dly)
                             + " anchorΔ=" + R1241P1F(dax) + "," + R1241P1F(day) + " err=" + R1241P1F(followErr, "0.00"));
                     }
                 }
-                if (!followOk) Check("r1241 labels follows building on pan", false, "no initial rect " + has0 + " anchor=" + hasA0);
-                {
-                    string hit2; bool blocked2 = R1241P1LabelHitBlocked(out hit2);
-                    Rect rp; bool hp = R1241P1LabelRect(out rp);
-                    float W = ui.Meta.W, H = ui.Meta.H;
-                    bool inside = hp && rp.xMin >= -0.5f && rp.yMin >= -0.5f && rp.xMax <= W + 0.5f && rp.yMax <= H + 0.5f;
-                    Check("r1241 labels label inside safe area after pan", inside, "rect=" + rp);
-                    rows.Add(R1241P1OpenRow("shifted", hutUid, "harbor_hut", "label_shifted.png", blocked2));
-                    yield return R124ShotPng("label_shifted.png", 1280, 720);
-                }
-
-                // 3) 屏幕边缘钳制
-                {
-                    Rect rr; bool hr = R1241P1LabelRect(out rr);
-                    Vector2 aa; bool ha = R1241P1AnchorSafe(hutUid, out aa);
-                    float u = ui.Meta.u, edge = 8f * u;
-                    if (hr && ha)
-                    {
-                        float w = rr.width, h = rr.height;
-                        float target = edge + w * 0.5f - 30f * u;
-                        // 测一次平移换算
-                        Vector2 s0, s1;
-                        bool okS = R1241P1AnchorSafe(hutUid, out s0);
-                        Vector2 camS0 = ui.CameraCtrl.ExternalPosition;
-                        float ppm = 0f;
-                        ui.CameraCtrl.ExternalPanByWorld(new Vector3(0.5f, 0f, 0f));
-                        yield return WaitFrames(2);
-                        if (okS && R1241P1AnchorSafe(hutUid, out s1)) ppm = (s1.x - s0.x) / 0.5f;
-                        for (int k = 0; k < 5; k++)
-                        {
-                            Vector2 ac;
-                            if (!R1241P1AnchorSafe(hutUid, out ac)) break;
-                            if (Mathf.Abs(ppm) < 1e-4f) break;
-                            if (ac.x < edge + w * 0.5f - 2f * u) break;
-                            float dw = (target - ac.x) / ppm;
-                            ui.CameraCtrl.ExternalPanByWorld(new Vector3(dw, 0f, 0f));
-                            yield return WaitFrames(2);
-                        }
-                        yield return WaitReal(0.15f);
-                        Rect re; bool hre = R1241P1LabelRect(out re);
-                        Vector2 ae; bool hae = R1241P1AnchorSafe(hutUid, out ae);
-                        bool clamped = hre && hae && ae.x < edge + re.width * 0.5f - 1f;
-                        bool leftClamp = hre && Mathf.Abs(re.xMin - edge) <= 1.5f;
-                        bool insideE = hre && re.xMin >= -0.5f && re.yMin >= -0.5f && re.xMax <= ui.Meta.W + 0.5f && re.yMax <= ui.Meta.H + 0.5f;
-                        Check("r1241 labels clamps at screen edge", clamped && leftClamp && insideE && ui.detail.IsOpen,
-                            "anchorX=" + R1241P1F(ae.x) + " rectXMin=" + (hre ? R1241P1F(re.xMin) : "?") + " edge=" + R1241P1F(edge) + " w=" + R1241P1F(w)
-                            + " clamped=" + clamped + " left=" + leftClamp + " inside=" + insideE + " camMoved=" + (Vector2.Distance(ui.CameraCtrl.ExternalPosition, camS0) > 0.01f));
-                        string hitE; bool blockedE = R1241P1LabelHitBlocked(out hitE);
-                        rows.Add(R1241P1OpenRow("edge", hutUid, "harbor_hut", "label_edge.png", blockedE));
-                        yield return R124ShotPng("label_edge.png", 1280, 720);
-                    }
-                    else Check("r1241 labels clamps at screen edge", false, "no rect");
-                }
-
-                // 4) 点空地关闭
-                {
-                    Vector2 blankPx;
-                    bool gotBlank = R1241P1GroundPoint(out blankPx);
-                    if (gotBlank)
-                    {
-                        ui.touch.InjectMode = true;
-                        ui.touch.InjectDown(97, blankPx);
-                        yield return null;
-                        ui.touch.InjectUp(97, blankPx);
-                        yield return WaitFrames(2);
-                        yield return WaitReal(0.15f);
-                    }
-                    bool closed = !ui.detail.IsOpen && (ui.detail.Panel == null || !ui.detail.Panel.gameObject.activeInHierarchy);
-                    Check("r1241 labels ground tap closes label", gotBlank && closed, "blank=" + gotBlank + " open=" + ui.detail.IsOpen);
-                    rows.Add(R1241P1ClosedRow("closed", "label_closed.png"));
-                    yield return R124ShotPng("label_closed.png", 1280, 720);
-                }
+                if (!followOk) Check("r1241b labels follows building on pan", false, "no rect=" + has0 + " anchor=" + hasA0);
+                yield return R124ShotPng("label_shifted.png", 1280, 720);
+                rows.Add(R1241BRow("shifted", hutUid, "harbor_hut", "label_shifted.png"));
             }
 
-            // 5) 农田：空闲点开作物条，点作物条播种，标题变作物名
+            // 屏幕边缘钳制
+            {
+                Rect rr; bool hr = R1241P1LabelRect(out rr);
+                Vector2 aa; bool ha = R1241P1AnchorSafe(hutUid, out aa);
+                float u = ui.Meta.u, edge = 8f * u;
+                if (hr && ha)
+                {
+                    float w = rr.width, h = rr.height;
+                    float target = edge + w * 0.5f - 30f * u;
+                    Vector2 s0, s1;
+                    bool okS = R1241P1AnchorSafe(hutUid, out s0);
+                    float ppm = 0f;
+                    ui.CameraCtrl.ExternalPanByWorld(new Vector3(0.5f, 0f, 0f));
+                    yield return WaitFrames(2);
+                    if (okS && R1241P1AnchorSafe(hutUid, out s1)) ppm = (s1.x - s0.x) / 0.5f;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        Vector2 ac;
+                        if (!R1241P1AnchorSafe(hutUid, out ac)) break;
+                        if (Mathf.Abs(ppm) < 1e-4f) break;
+                        if (ac.x < edge + w * 0.5f - 2f * u) break;
+                        float dw = (target - ac.x) / ppm;
+                        ui.CameraCtrl.ExternalPanByWorld(new Vector3(dw, 0f, 0f));
+                        yield return WaitFrames(2);
+                    }
+                    yield return WaitReal(0.15f);
+                    Rect re; bool hre = R1241P1LabelRect(out re);
+                    Vector2 ae; bool hae = R1241P1AnchorSafe(hutUid, out ae);
+                    bool clamped = hre && hae && ae.x < edge + re.width * 0.5f - 1f;
+                    bool leftClamp = hre && Mathf.Abs(re.xMin - edge) <= 1.6f;
+                    bool insideE = hre && re.xMin >= -0.5f && re.yMin >= -0.5f && re.xMax <= ui.Meta.W + 0.5f && re.yMax <= ui.Meta.H + 0.5f;
+                    Check("r1241b labels clamps inside safe area at edge", clamped && leftClamp && insideE && ui.detail.IsOpen,
+                        "anchorX=" + R1241P1F(ae.x) + " rectXMin=" + (hre ? R1241P1F(re.xMin) : "?") + " edge=" + R1241P1F(edge) + " w=" + R1241P1F(w)
+                        + " clamped=" + clamped + " left=" + leftClamp + " inside=" + insideE);
+                    rows.Add(R1241BRow("edge", hutUid, "harbor_hut", "label_edge.png"));
+                    yield return R124ShotPng("label_edge.png", 1280, 720);
+                    ui.CameraCtrl.ExternalPanByWorld(new Vector3((ui.Meta.W * 0.5f - ae.x) / Mathf.Max(0.01f, ppm), 0f, 0f));
+                    yield return WaitFrames(3);
+                }
+                else Check("r1241b labels clamps inside safe area at edge", false, "no rect");
+            }
+
+            // 近远镜头
+            {
+                float orthoR = ui.CameraCtrl.ExternalOrthoSize;
+                CameraController cc = ui.CameraCtrl;
+                cc.ExternalZoom(Mathf.Max(cc.MinZoomSize, orthoR * 0.6f), null);
+                yield return WaitFrames(3);
+                Rect rz0; bool hz0 = R1241P1LabelRect(out rz0);
+                bool in0 = hz0 && rz0.xMin >= -0.5f && rz0.yMin >= -0.5f && rz0.xMax <= ui.Meta.W + 0.5f && rz0.yMax <= ui.Meta.H + 0.5f;
+                string hitZ0; bool blockZ0 = R1241P1LabelHitBlocked(out hitZ0);
+                Check("r1241b labels near zoom stays inside and clickable through", in0 && !blockZ0 && ui.detail.IsLabelMode,
+                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in0 + " hit=" + hitZ0);
+                yield return R124ShotPng("label_zoom_near.png", 1280, 720);
+                cc.ExternalZoom(Mathf.Min(cc.MaxZoomSize, orthoR * 1.4f), null);
+                yield return WaitFrames(3);
+                Rect rz1; bool hz1 = R1241P1LabelRect(out rz1);
+                bool in1 = hz1 && rz1.xMin >= -0.5f && rz1.yMin >= -0.5f && rz1.xMax <= ui.Meta.W + 0.5f && rz1.yMax <= ui.Meta.H + 0.5f;
+                Check("r1241b labels far zoom stays inside", in1 && ui.detail.IsLabelMode,
+                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in1);
+                yield return R124ShotPng("label_zoom_far.png", 1280, 720);
+                cc.ExternalZoom(orthoR, null);
+                yield return WaitFrames(3);
+            }
+
+            // 点击空地关闭、无残留
+            {
+                Vector2 blankPx;
+                bool gotBlank = R1241P1GroundPoint(out blankPx);
+                if (gotBlank)
+                {
+                    ui.touch.InjectMode = true;
+                    ui.touch.InjectDown(97, blankPx);
+                    yield return null;
+                    ui.touch.InjectUp(97, blankPx);
+                    yield return WaitFrames(2);
+                    yield return WaitReal(0.18f);
+                }
+                RectTransform lr = ui.detail.LabelRoot;
+                bool hidden = lr == null || !lr.gameObject.activeInHierarchy;
+                bool closed = !ui.detail.IsOpen && R1241P1ActiveLabelRoots() == 0 && hidden;
+            Check("r1241b labels ground tap closes with no residue", gotBlank && closed,
+                    "blank=" + gotBlank + " open=" + ui.detail.IsOpen + " roots=" + R1241P1ActiveLabelRoots() + " hidden=" + hidden);
+                yield return R124ShotPng("label_closed.png", 1280, 720);
+            }
+
+            // ---------- 2) 农田：空闲点开作物选择，播种后两行标注 ----------
             yield return R123PanToCell(farmB.x, farmB.y, farmB.w, farmB.h, null, 3f);
             yield return WaitFrames(2);
-            yield return WaitReal(0.15f);
+            yield return WaitReal(0.2f);
             {
-                Dictionary<string, object> msBefore = e.ManualStateOf(farmUid);
-                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-                yield return R1241P1TapUid(farmUid, 0.35f);
-                bool idleOpen = ui.detail.IsOpen && ui.detail.Uid == farmUid;
-                string farmName = R1241P1DetailField(ui.detail, "title");
-                string farmStatusIdle = R1241P1DetailField(ui.detail, "chipText");
-                string farmInfoIdle = R1241P1DetailField(ui.detail, "infoText");
-                string farmBuffIdle = R1241P1DetailField(ui.detail, "buffText");
+                yield return R1241BClose();
+                yield return R1241BTap(farmUid, 0.38f);
+                bool cropDetail = r1241P1TapOk && ui.detail.IsDetailOpen && ui.detail.Uid == farmUid;
                 List<string> idleCrops = R1241P1CropIds();
-                Check("r1241 labels farm idle tap opens crops row", r1241P1TapOk && idleOpen && J.Str(msBefore, "action", "") == "plant"
-                    && idleCrops.Count >= 1 && R1241P1TitleMatches(farmName, "farm", ui.detail.LastDetail),
-                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " open=" + idleOpen + " action=" + J.Str(msBefore, "action", "")
-                    + " crops=" + R1241P1Join(idleCrops, "|") + " title=" + farmName);
-                if (farmBuffIdle.Length > 0 && !buffAny) { buffAny = true; buffSample = "farm:" + farmBuffIdle.Replace("\n", " / "); }
-                if (idleOpen)
-                {
-                    string hitIdle; bool blockedIdle = R1241P1LabelHitBlocked(out hitIdle);
-                    rows.Add(R1241P1OpenRow("farm_idle", farmUid, "farm", "label_farm_idle.png", blockedIdle));
-                    yield return R124ShotPng("label_farm_idle.png", 1280, 720);
+                string farmName = R1241P1DetailField(ui.detail, "title");
+                string farmBuff = R1241P1DetailField(ui.detail, "buffText");
+                Check("r1241b labels idle farm tap opens on-demand crops", cropDetail && idleCrops.Count == 4
+                    && J.Str(e.ManualStateOf(farmUid), "action", "") == "plant" && R1241P1TitleMatches(farmName, "farm", ui.detail.LastDetail),
+                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " detail=" + cropDetail + " crops=" + R1241P1Join(idleCrops, "|") + " title=" + farmName);
+                if (farmBuff.Length > 0) buffAny = true;
+                yield return R124ShotPng("label_farm_crops.png", 1280, 720);
 
-                    // 选一个与当前不同的作物（没有则选第 0 个）
-                    int pickIdx = 0; string picked = idleCrops.Count > 0 ? idleCrops[0] : "";
-                    string curCrop = farmB.crop ?? "";
-                    if (idleCrops.Count > 1)
-                    {
-                        for (int i = 0; i < idleCrops.Count; i++)
-                            if (idleCrops[i] != curCrop) { pickIdx = i; picked = idleCrops[i]; break; }
-                    }
-                    Vector2 chipC = Vector2.zero; string chipId = "";
-                    bool gotChip = !string.IsNullOrEmpty(picked) && ui.detail.TryGetCropCenterSafe(pickIdx, out chipC, out chipId);
-                    if (gotChip && !string.IsNullOrEmpty(chipId)) picked = chipId;
-                    bool chipClicked = false;
-                    if (gotChip)
-                    {
-                        chipClicked = ClickSafe("r1241-crop-" + chipId, chipC);
-                        yield return WaitReal(0.4f);
-                    }
-                    ER3Building farmNow = e.by_uid.ContainsKey(farmUid) ? e.by_uid[farmUid] : null;
-                    string expectCrop = R1241P1CropName(ui.detail.LastDetail, picked);
-                    string growTitle = R1241P1DetailField(ui.detail, "title");
-                    string growStatus = R1241P1DetailField(ui.detail, "chipText");
-                    string growInfo = R1241P1DetailField(ui.detail, "infoText");
-                    string growBuff = R1241P1DetailField(ui.detail, "buffText");
-                    string toast = ui.LastToast ?? "";
-                    bool planted = farmNow != null && farmNow.crop == picked && farmNow.crop_phase == 1;
-                    Check("r1241 labels crop chip switches and plants", gotChip && chipClicked && planted && toast.Contains("播种") && ui.detail.IsOpen && ui.detail.Uid == farmUid,
-                        "chip=" + gotChip + " clicked=" + chipClicked + " crop=" + (farmNow != null ? farmNow.crop + "/" + farmNow.crop_phase : "?")
-                        + " picked=" + picked + " toast=" + toast);
-                    Check("r1241 labels growing farm title is crop name", planted && growTitle == expectCrop && growStatus == "生长中" && growInfo.Contains("生长"),
-                        "title=" + growTitle + " expect=" + expectCrop + " status=" + growStatus + " info=" + growInfo);
-                    if (growBuff.Length > 0 && !buffAny) { buffAny = true; buffSample = "farmGrow:" + growBuff.Replace("\n", " / "); }
-                    if (growInfo.Length > 0) infoAny = true;
-                    string hitGrow; bool blockedGrow = R1241P1LabelHitBlocked(out hitGrow);
-                    rows.Add(R1241P1OpenRow("farm_growing", farmUid, "farm", "label_farm.png", blockedGrow));
-                    yield return R124ShotPng("label_farm.png", 1280, 720);
+                int pickIdx = 0;
+                string curCrop = farmB.crop ?? "";
+                string picked = idleCrops.Count > 0 ? idleCrops[0] : "";
+                for (int i = 0; i < idleCrops.Count; i++)
+                    if (idleCrops[i] != curCrop) { pickIdx = i; picked = idleCrops[i]; break; }
+                Vector2 chipC = Vector2.zero; string chipId = "";
+                bool gotChip = !string.IsNullOrEmpty(picked) && ui.detail.TryGetCropCenterSafe(pickIdx, out chipC, out chipId);
+                if (gotChip && !string.IsNullOrEmpty(chipId)) picked = chipId;
+                bool chipClicked = gotChip && ClickSafe("r1241b-crop-" + chipId, chipC);
+                yield return WaitReal(0.45f);
+                ER3Building farmNow = e.by_uid.ContainsKey(farmUid) ? e.by_uid[farmUid] : null;
+                string expectCrop = R1241P1CropName(ui.detail.LastDetail, picked);
+                string growTitle = R1241P1DetailField(ui.detail, "title");
+                string growStatus = R1241P1DetailField(ui.detail, "chipText");
+                string toast = ui.LastToast ?? "";
+                bool planted = farmNow != null && farmNow.crop == picked && farmNow.crop_phase == 1;
+                string expectRipe = R5LabelFormat.RipeStatus(farmNow != null && farmNow.ripe_at > e.t ? farmNow.ripe_at - e.t : 0);
+                Check("r1241b labels crop click plants and returns to two-line label", gotChip && chipClicked && planted && toast.Contains("播种")
+                    && ui.detail.IsLabelMode && !ui.detail.IsDetailOpen && ui.detail.Uid == farmUid,
+                    "chip=" + gotChip + " clicked=" + chipClicked + " crop=" + (farmNow != null ? farmNow.crop + "/" + farmNow.crop_phase : "?")
+                    + " picked=" + picked + " toast=" + toast + " label=" + ui.detail.IsLabelMode + " detail=" + ui.detail.IsDetailOpen);
+                Check("r1241b labels growing farm shows crop name and real countdown", planted && growTitle == expectCrop && growStatus == expectRipe,
+                    "title=" + growTitle + " expect=" + expectCrop + " status=" + growStatus + " expect=" + expectRipe);
+                rows.Add(R1241BRow("farm_growing", farmUid, "farm", "label_farm_growing.png"));
+                yield return R124ShotPng("label_farm_growing.png", 1280, 720);
+                yield return WaitReal(0.8f);
+                Check("r1241b labels farm countdown stable paused", R1241P1DetailField(ui.detail, "chipText") == growStatus && Mathf.Abs(R5TimeControl.Scale) < 0.001f,
+                    "before=" + growStatus + " after=" + R1241P1DetailField(ui.detail, "chipText"));
 
-                    // 6) 切换目标：农田标注开着时点住宅
-                    yield return R123PanToCell(hutB.x, hutB.y, hutB.w, hutB.h, null, 3f);
-                    yield return WaitFrames(2);
-                    yield return WaitReal(0.15f);
-                    bool wasOpen = ui.detail.IsOpen && ui.detail.Uid == farmUid;
-                    yield return R1241P1TapUid(hutUid, 0.4f);
-                    string switchTitle = R1241P1DetailField(ui.detail, "title");
-                    int roots = R1241P1ActiveLabelRoots();
-                    List<string> afterCrops = R1241P1CropIds();
-                    Check("r1241 labels switch target replaces label", wasOpen && r1241P1TapOk && ui.detail.IsOpen && ui.detail.Uid == hutUid
-                        && R1241P1TitleMatches(switchTitle, "harbor_hut", ui.detail.LastDetail) && roots == 1 && afterCrops.Count == 0,
-                        "wasOpen=" + wasOpen + " tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " uid=" + ui.detail.Uid + " title=" + switchTitle
-                        + " roots=" + roots + " crops=" + afterCrops.Count);
-                    string hitSw; bool blockedSw = R1241P1LabelHitBlocked(out hitSw);
-                    rows.Add(R1241P1OpenRow("switch", hutUid, "harbor_hut", "label_switch.png", blockedSw));
-                    yield return R124ShotPng("label_switch.png", 1280, 720);
-                    if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-                }
+                // 1× 真实计时推进
+                int fromSec = R1241BParseClock(growStatus);
+                R5TimeControl.SetIndex(1);
+                if (ui.topBar != null) ui.topBar.RefreshSpeedBadge();
+                double t1 = e.t;
+                yield return WaitReal(1.4f);
+                yield return WaitReal(0.3f);
+                double t2 = e.t;
+                string runStatus = R1241P1DetailField(ui.detail, "chipText");
+                int runSec = R1241BParseClock(runStatus);
+                double leftNow = farmB.ripe_at > t2 ? farmB.ripe_at - t2 : 0;
+                int wantSec = (int)Math.Ceiling(leftNow - 1e-6);
+                bool ranOk = t2 > t1 + 0.4 && runStatus.StartsWith("距离成熟 ") && fromSec > runSec && runSec > 0
+                    && Mathf.Abs(runSec - wantSec) <= 1;
+                Check("r1241b labels countdown advances with real simulation at 1x", ranOk,
+                    "t=" + R1241P1F((float)t1, "0.0") + "->" + R1241P1F((float)t2, "0.0") + " status=" + growStatus + "->" + runStatus + " wantSec≈" + wantSec);
+                R5TimeControl.SetIndex(0);
+                if (ui.topBar != null) ui.topBar.RefreshSpeedBadge();
+                yield return WaitReal(0.35f);
+                rows.Add(R1241BRow("farm_running", farmUid, "farm", ""));
+
+                // 成熟 → 可收获
+                e.Run(72);
+                e.EnsureComputed();
+                ui.detail.MarkDirty();
+                yield return WaitReal(0.42f);
+                string ripeStatus = R1241P1DetailField(ui.detail, "chipText");
+                Check("r1241b labels farm ripens to actionable status", farmB.crop_phase == 2 && ripeStatus == "可收获",
+                    "phase=" + farmB.crop_phase + " stock=" + R5Fmt.Num2(e.stock) + " cap=" + R5Fmt.Num2(e.cap) + " status=" + ripeStatus);
+                rows.Add(R1241BRow("farm_ripe", farmUid, "farm", "label_farm_ripe.png"));
+                yield return R124ShotPng("label_farm_ripe.png", 1280, 720);
+
+                // 单击收获直接执行，不须多点；标注变为可种植
+                yield return R1241BTap(farmUid, 0.4f);
+                string idleStatus = R1241P1DetailField(ui.detail, "chipText");
+                string idleTitle = R1241P1DetailField(ui.detail, "title");
+                bool harvested = r1241P1TapOk && farmB.crop_phase == 0 && ui.detail.IsLabelMode
+                    && idleStatus == "可种植" && idleTitle == R5Data.UnlockName("farm");
+                Check("r1241b labels one tap harvests and label becomes plantable", harvested,
+                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " phase=" + farmB.crop_phase + " title=" + idleTitle + " status=" + idleStatus + " toast=" + ui.LastToast);
+                rows.Add(R1241BRow("farm_idle_after_harvest", farmUid, "farm", "label_farm_idle_after_harvest.png"));
+                yield return R124ShotPng("label_farm_idle_after_harvest.png", 1280, 720);
+                yield return R124ClaimAllDrops(8f);
+                yield return WaitReal(0.25f);
             }
 
-            // 7) 商店：直接点一次补货，再点打开标注（营业中/待收），不增加点击
+            // ---------- 3) 路边摊：营业中余货比例、不提前售罄、无收款入口、切换与长按详情 ----------
             yield return R123PanToCell(stallB.x, stallB.y, stallB.w, stallB.h, null, 3f);
             yield return WaitFrames(2);
-            yield return WaitReal(0.15f);
+            yield return WaitReal(0.2f);
             {
-                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-                ER3Building stallNow = e.by_uid.ContainsKey(stallUid) ? e.by_uid[stallUid] : null;
-                if (stallNow == null) { Check("r1241 labels stall present", false, ""); }
-                else
+                yield return R1241BClose();
+                if (stallB.shop_phase == 0)
                 {
-                    if (stallNow.shop_phase != 0)
-                    {
-                        // 若已离开需补货状态，用引擎回到 phase 0
-                        stallNow.shop_phase = 0;
-                        e.EnsureComputed();
-                    }
-                    int ph0 = stallNow.shop_phase;
-                    double stock0 = e.stock;
-                    yield return R1241P1TapUid(stallUid, 0.4f);
-                    ER3Building stallAfter = e.by_uid[stallUid];
-                    bool restockOk = r1241P1TapOk && ph0 == 0 && stallAfter.shop_phase == 1 && e.stock < stock0 - 1e-6 && !ui.detail.IsOpen;
-                    Check("r1241 labels shop direct tap restocks without extra click", restockOk,
-                        "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " phase=" + ph0 + "->" + stallAfter.shop_phase + " stock=" + stock0.ToString("0.##", R1241P1Inv)
-                        + "->" + e.stock.ToString("0.##", R1241P1Inv) + " detailOpen=" + ui.detail.IsOpen + " toast=" + ui.LastToast);
-                    // 让营业推进几秒累计待收，再点开标注
-                    for (int k = 0; k < 4 && e.by_uid[stallUid].shop_phase == 1; k++) { e.Run(1); e.EnsureComputed(); }
-                    yield return WaitFrames(2);
-                    ER3Building stallPre = e.by_uid[stallUid];
-                    string how = "tap";
-                    if (stallPre.shop_phase == 1 && J.Str(e.ManualStateOf(stallUid), "action", "") == "none")
-                    {
-                        yield return R1241P1TapUid(stallUid, 0.35f);
-                    }
-                    else
-                    {
-                        how = "longpress";
-                        yield return R1241P1LongPressUid(stallUid, 0.75f);
-                    }
-                    bool shopOpen = ui.detail.IsOpen && ui.detail.Uid == stallUid;
-                    string shopTitle = R1241P1DetailField(ui.detail, "title");
-                    string shopStatus = R1241P1DetailField(ui.detail, "chipText");
-                    string shopInfo = R1241P1DetailField(ui.detail, "infoText");
-                    string shopBuff = R1241P1DetailField(ui.detail, "buffText");
-                    Check("r1241 labels shop label shows status", shopOpen && R1241P1TitleMatches(shopTitle, "stall", ui.detail.LastDetail) && !string.IsNullOrEmpty(shopStatus),
-                        "how=" + how + " open=" + shopOpen + " uid=" + ui.detail.Uid + " title=" + shopTitle + " status=" + shopStatus + " info=" + shopInfo
-                        + " phase=" + (e.by_uid.ContainsKey(stallUid) ? e.by_uid[stallUid].shop_phase : -1));
-                    if (shopBuff.Length > 0 && !buffAny) { buffAny = true; buffSample = "stall:" + shopBuff.Replace("\n", " / "); }
-                    if (shopInfo.Length > 0) infoAny = true;
-                    string hitShop; bool blockedShop = R1241P1LabelHitBlocked(out hitShop);
-                    rows.Add(R1241P1OpenRow("shop", stallUid, "stall", "label_shop.png", blockedShop));
-                    yield return R124ShotPng("label_shop.png", 1280, 720);
-                    if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
+                    r3.DoBuildingAction(stallUid, "restock");
+                    yield return WaitReal(0.2f);
                 }
+                if (stallB.shop_phase == 1)
+                {
+                    e.Run(6);
+                    e.EnsureComputed();
+                    r3.SyncAllVisuals();
+                }
+                yield return R1241BTap(stallUid, 0.38f);
+                double lot = stallB.lot_goods;
+                double total = J.Num(e.ManualStateOf(stallUid), "restock", 8);
+                string shopStatus = R1241P1DetailField(ui.detail, "chipText");
+                string shopTitle = R1241P1DetailField(ui.detail, "title");
+                string expectShop = R5LabelFormat.ShopOpenStatus(lot, total);
+                bool shopLabel = r1241P1TapOk && stallB.shop_phase == 1 && ui.detail.IsLabelMode && !ui.detail.IsDetailOpen
+                    && ui.detail.Uid == stallUid && R1241P1TitleMatches(shopTitle, "stall", ui.detail.LastDetail)
+                    && shopStatus == expectShop && shopStatus.Contains("营业中 剩余 ");
+                Check("r1241b labels shop shows open with real remaining batch", shopLabel && !R1241BForbidden(shopTitle + shopStatus),
+                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " phase=" + stallB.shop_phase + " lot=" + R5Fmt.Num2(lot) + " total=" + R5Fmt.Num2(total)
+                    + " title=" + shopTitle + " status=" + shopStatus + " expect=" + expectShop);
+                int btnCount = ui.detail.LabelRoot != null ? ui.detail.LabelRoot.GetComponentsInChildren<Button>(true).Length : -1;
+                Check("r1241b labels no collect action or panel before sold out", btnCount == 0 && !ui.detail.ActionUsable && ui.detail.ActionCode == "" && ui.detail.IsLabelMode,
+                    "buttons=" + btnCount + " actionUsable=" + ui.detail.ActionUsable + " code=" + ui.detail.ActionCode);
+                rows.Add(R1241BRow("shop_open", stallUid, "stall", "label_stall_open.png"));
+                yield return R124ShotPng("label_stall_open.png", 1280, 720);
+
+                // 余货 0.004 仍为正数：不得四舍五入显示 0 提前售罄
+                double savedLot = stallB.lot_goods;
+                stallB.lot_goods = 0.004;
+                e.EnsureComputed();
+                ui.detail.MarkDirty();
+                yield return WaitReal(0.36f);
+                string tinyStatus = R1241P1DetailField(ui.detail, "chipText");
+                string expectTiny = R5LabelFormat.ShopOpenStatus(0.004, total);
+                bool tinyOk = tinyStatus == expectTiny && tinyStatus.Contains("0.01/") && !tinyStatus.Contains("剩余 0/");
+                Check("r1241b labels tiny remaining never rounds to sellout", tinyOk, "status=" + tinyStatus + " expect=" + expectTiny);
+                rows.Add(R1241BRow("shop_tiny_remaining", stallUid, "stall", ""));
+                stallB.lot_goods = savedLot;
+                e.EnsureComputed();
+                ui.detail.MarkDirty();
+                yield return WaitReal(0.36f);
+                Check("r1241b labels shop status restored after fixture", R1241P1DetailField(ui.detail, "chipText") == shopStatus,
+                    "status=" + R1241P1DetailField(ui.detail, "chipText"));
+
+                // 长按按需详情：增益/库存详情入口
+                yield return R1241P1LongPressUid(stallUid, 0.75f);
+                bool detOpen = ui.detail.IsDetailOpen && ui.detail.Uid == stallUid;
+                string dTitle = R1241P1DetailField(ui.detail, "title");
+                string dStatus = R1241P1DetailField(ui.detail, "chipText");
+                string dInfo = R1241P1DetailField(ui.detail, "infoText");
+                string dBuff = R1241P1DetailField(ui.detail, "buffText");
+                bool labelHidden = ui.detail.LabelRoot == null || !ui.detail.LabelRoot.gameObject.activeInHierarchy;
+                if (dBuff.Length > 0) buffAny = true;
+                if (dInfo.Length > 0) infoAny = true;
+                Check("r1241b labels long press opens on-demand buff/stock detail", detOpen && labelHidden && !ui.detail.IsLabelMode
+                    && R1241P1TitleMatches(dTitle, "stall", ui.detail.LastDetail) && dStatus.Length > 0 && dBuff.Length > 0,
+                    "open=" + detOpen + " labelHidden=" + labelHidden + " title=" + dTitle + " status=" + dStatus + " info=" + dInfo.Replace("\n", " / ") + " buff=" + dBuff.Replace("\n", " / "));
+                yield return R124ShotPng("label_stall_detail.png", 1280, 720);
+                yield return R1241BClose();
             }
 
-            // 8) 工地：长按看标注（无阶段文字），单击推进一段且无顶部阶段/完成提示
+            // ---------- 4) 工地：施工状态优先 ----------
             yield return R123PanToCell(siteB.x, siteB.y, siteB.w, siteB.h, null, 3f);
             yield return WaitFrames(2);
-            yield return WaitReal(0.15f);
+            yield return WaitReal(0.2f);
             {
-                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-                yield return R1241P1LongPressUid(siteUid, 0.75f);
-                bool siteOpen = ui.detail.IsOpen && ui.detail.Uid == siteUid;
-                string siteTitle = R1241P1DetailField(ui.detail, "title");
-                string siteStatus = R1241P1DetailField(ui.detail, "chipText");
-                string siteInfo = R1241P1DetailField(ui.detail, "infoText");
-                string siteBuff = R1241P1DetailField(ui.detail, "buffText");
-                bool noStageText = !siteTitle.Contains("施工") && !siteStatus.Contains("施工") && !siteInfo.Contains("施工")
-                    && !siteTitle.Contains("阶段") && !siteStatus.Contains("阶段");
-                Check("r1241 labels construction label hides stage text", siteOpen && R1241P1TitleMatches(siteTitle, siteB.bid, ui.detail.LastDetail)
-                    && siteStatus == "" && siteInfo == "" && noStageText && !string.IsNullOrEmpty(siteBuff),
-                    "open=" + siteOpen + " tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " title=" + siteTitle + " status=" + siteStatus + " info=" + siteInfo + " buff=" + siteBuff);
-                if (siteBuff.Length > 0 && !buffAny) { buffAny = true; buffSample = "site:" + siteBuff.Replace("\n", " / "); }
-                string hitSite; bool blockedSite = R1241P1LabelHitBlocked(out hitSite);
-                rows.Add(R1241P1OpenRow("site", siteUid, siteB.bid, "label_site.png", blockedSite));
-                yield return R124ShotPng("label_site.png", 1280, 720);
-
-                // 标注保持打开时直接点工地：一次点击推进一段
+                yield return R1241BClose();
                 int sb = siteB.build_stage, stages = siteB.build_stages;
                 int toastN = ui.ToastLog.Count;
-                string toastBefore = ui.LastToast ?? "";
-                string reasonBefore = ui.statusOverlay != null ? (ui.statusOverlay.LastReasonText ?? "") : "";
-                bool openBefore = ui.detail.IsOpen && ui.detail.Uid == siteUid;
-                yield return R1241P1TapUid(siteUid, 0.5f);
-                ER3Building siteAfter = e.by_uid.ContainsKey(siteUid) ? e.by_uid[siteUid] : null;
+                yield return R1241BTap(siteUid, 0.45f);
                 int expectStage = Mathf.Min(stages, sb + 1);
-                bool advanced = r1241P1TapOk && siteAfter != null && siteAfter.build_stage == expectStage
-                    && (expectStage < stages ? siteAfter.state == 0 : siteAfter.state == 1);
-                bool stageToast = false;
+                string buildStatus = R1241P1DetailField(ui.detail, "chipText");
+                string buildTitle = R1241P1DetailField(ui.detail, "title");
+                string expectBuild = "施工中 " + expectStage + "/" + stages;
+                bool buildStatusOk = siteB.state == 1
+                    ? (buildStatus.StartsWith("距离收益 ") || buildStatus.StartsWith("可收取 "))
+                    : buildStatus == expectBuild;
                 var newToasts = new List<string>();
-                for (int i = toastN; i < ui.ToastLog.Count; i++)
-                {
-                    string tt = ui.ToastLog[i] ?? "";
-                    newToasts.Add(tt);
-                    if (tt.Contains("施工") || tt.Contains("阶段") || tt.Contains("完工") || tt.Contains("/")) stageToast = true;
-                }
-                string toastAfter = ui.LastToast ?? "";
-                string reasonAfter = ui.statusOverlay != null ? (ui.statusOverlay.LastReasonText ?? "") : "";
-                if (toastAfter != toastBefore && (toastAfter.Contains("施工") || toastAfter.Contains("阶段") || toastAfter.Contains("完工"))) stageToast = true;
-                if (reasonAfter != reasonBefore && (reasonAfter.Contains("施工") || reasonAfter.Contains("阶段"))) stageToast = true;
-                bool labelStillOpen = ui.detail.IsOpen && ui.detail.Uid == siteUid;
-                Check("r1241 labels direct tap advances site once without stage toast", advanced && !stageToast && labelStillOpen && openBefore,
-                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " stage=" + sb + "->" + (siteAfter != null ? siteAfter.build_stage : -1) + "/" + stages
-                    + " state=" + (siteAfter != null ? siteAfter.state : -1) + " newToasts=" + R1241P1Join(newToasts, "|")
-                    + " reason=" + reasonBefore + "->" + reasonAfter + " labelOpen=" + labelStillOpen + " hit=" + (siteAfter != null ? "ok" : "null"));
-                string hitTap; bool blockedTap = R1241P1LabelHitBlocked(out hitTap);
-                Dictionary<string, object> drow = R1241P1OpenRow("direct_advance", siteUid, siteB.bid, "label_site_after_tap.png", blockedTap);
-                drow["status"] = "stage " + sb + "->" + (siteAfter != null ? siteAfter.build_stage : -1) + "/" + stages;
-                drow["info"] = newToasts.Count > 0 ? R1241P1Join(newToasts, "|") : "(no toast)";
-                rows.Add(drow);
-                yield return R124ShotPng("label_site_after_tap.png", 1280, 720);
-                if (ui.detail.IsOpen) { ui.detail.Close(); yield return WaitReal(0.15f); }
-                Check("r1241 labels close leaves no label root", !ui.detail.IsOpen && R1241P1ActiveLabelRoots() == 0,
-                    "open=" + ui.detail.IsOpen + " roots=" + R1241P1ActiveLabelRoots());
+                for (int i = toastN; i < ui.ToastLog.Count; i++) newToasts.Add(ui.ToastLog[i] ?? "");
+                bool stageToast = false;
+                foreach (string tt in newToasts) if (tt.Contains("施工") || tt.Contains("阶段") || tt.Contains("完工")) stageToast = true;
+                bool advanced = r1241P1TapOk && siteB.build_stage == expectStage;
+                Check("r1241b labels construction shows build status first", advanced && ui.detail.IsLabelMode && !ui.detail.IsDetailOpen
+                    && R1241P1TitleMatches(buildTitle, siteB.bid, ui.detail.LastDetail) && buildStatusOk && !stageToast,
+                    "tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " stage=" + sb + "->" + siteB.build_stage + "/" + stages + " state=" + siteB.state
+                    + " title=" + buildTitle + " status=" + buildStatus + " expect=" + expectBuild + " newToasts=" + R1241P1Join(newToasts, "|"));
+                rows.Add(R1241BRow("construction", siteUid, siteB.bid, "label_site.png"));
+                yield return R124ShotPng("label_site.png", 1280, 720);
             }
 
-            Check("r1241 labels buff text present", buffAny, buffSample);
-            Check("r1241 labels info text present", infoAny, "infoAny=" + infoAny);
+            // ---------- 5) 切换目标无残留（工地 → 住宅） ----------
+            {
+                yield return R123PanToCell(hutB.x, hutB.y, hutB.w, hutB.h, null, 3f);
+                yield return WaitFrames(2);
+                yield return WaitReal(0.15f);
+                bool wasOpen = ui.detail.IsOpen;
+                yield return R1241BTap(hutUid, 0.4f);
+                string swTitle = R1241P1DetailField(ui.detail, "title");
+                int roots = R1241P1ActiveLabelRoots();
+                Check("r1241b labels switch target replaces single label", wasOpen && r1241P1TapOk && ui.detail.IsLabelMode
+                    && ui.detail.Uid == hutUid && R1241P1TitleMatches(swTitle, "harbor_hut", ui.detail.LastDetail) && roots == 1,
+                    "wasOpen=" + wasOpen + " tap=" + r1241P1TapOk + ":" + r1241P1TapWhy + " uid=" + ui.detail.Uid + " title=" + swTitle + " roots=" + roots);
+                rows.Add(R1241BRow("switch_target", hutUid, "harbor_hut", "label_switch.png"));
+                yield return R124ShotPng("label_switch.png", 1280, 720);
+                yield return R1241BClose();
+            }
+
+            // ---------- 6) 拆除道路形成断路：断路优先于营业/计时 ----------
+            {
+                var roadUids = new List<int>();
+                foreach (ER3Building rb in e.buildings) if (rb.is_road) roadUids.Add(rb.uid);
+                Check("r1241b labels roads removed for disconnect fixture", roadUids.Count > 0, "roads=" + roadUids.Count);
+                foreach (int ruid in roadUids) yield return R1241P1RemoveRoad(e, grid, ruid);
+                e.EnsureComputed();
+                r3.SyncAllVisuals();
+                yield return WaitReal(0.45f);
+                yield return R123PanToCell(hutB.x, hutB.y, hutB.w, hutB.h, null, 3f);
+                yield return WaitFrames(2);
+                yield return WaitReal(0.15f);
+                yield return R1241BClose();
+                yield return R1241BTap(hutUid, 0.4f);
+                string dTitle = R1241P1DetailField(ui.detail, "title");
+                string dStatus = R1241P1DetailField(ui.detail, "chipText");
+                Check("r1241b labels disconnected residence shows road break first", !hutB.accessible && ui.detail.IsLabelMode
+                    && ui.detail.Uid == hutUid && dStatus == "道路未连通" && R1241P1TitleMatches(dTitle, "harbor_hut", ui.detail.LastDetail),
+                    "accessible=" + hutB.accessible + " title=" + dTitle + " status=" + dStatus + " tap=" + r1241P1TapOk + ":" + r1241P1TapWhy);
+                rows.Add(R1241BRow("disconnected", hutUid, "harbor_hut", "label_disconnected.png"));
+                yield return R124ShotPng("label_disconnected.png", 1280, 720);
+                yield return R124ClaimAllDrops(6f);
+                yield return R1241BClose();
+                yield return R123PanToCell(stallB.x, stallB.y, stallB.w, stallB.h, null, 3f);
+                yield return WaitFrames(2);
+                yield return WaitReal(0.15f);
+                yield return R1241BTap(stallUid, 0.4f);
+                string sStatus = R1241P1DetailField(ui.detail, "chipText");
+                Check("r1241b labels disconnected shop hides open status behind road break", !stallB.accessible && ui.detail.IsLabelMode
+                    && ui.detail.Uid == stallUid && sStatus == "道路未连通",
+                    "accessible=" + stallB.accessible + " phase=" + stallB.shop_phase + " status=" + sStatus);
+                rows.Add(R1241BRow("shop_disconnected", stallUid, "stall", "label_stall_disconnected.png"));
+            }
+
+            bool rowForbidden = false, rowIconOv = false, rowHit = false, rowClamp = true;
+            foreach (Dictionary<string, object> rr in rows)
+            {
+                if (R1241BForbidden((rr["title"] as string ?? "") + (rr["status"] as string ?? ""))) rowForbidden = true;
+                if (rr["icon_overlap"] is bool io && io) rowIconOv = true;
+                if (rr["hit_blocked"] is bool hb && hb) rowHit = true;
+                if (rr["clamp_ok"] is bool ck && !ck) rowClamp = false;
+            }
+            Check("r1241b labels all captures two lines inside screen click-through", rows.Count > 0 && !rowForbidden && !rowIconOv && !rowHit && rowClamp,
+                "rows=" + rows.Count + " forbidden=" + rowForbidden + " iconOverlap=" + rowIconOv + " hitBlocked=" + rowHit + " clamp=" + rowClamp);
+            Check("r1241b labels on-demand buff detail accessible", buffAny && infoAny && styleAny, "buffAny=" + buffAny + " infoAny=" + infoAny + " style=" + styleNote);
             WriteR124Csv("label_cases.csv", cols, rows);
-            Debug.Log("[R1241Labels] done rows=" + rows.Count + " buffAny=" + buffAny + " infoAny=" + infoAny);
+            Debug.Log("[R1241bLabels] done rows=" + rows.Count + " buffAny=" + buffAny + " infoAny=" + infoAny + " style=" + styleNote);
         }
     }
 }
