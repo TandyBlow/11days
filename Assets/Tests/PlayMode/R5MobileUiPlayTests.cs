@@ -51,6 +51,10 @@ public class R5MobileUiPlayTests
         // 直接加载场景时旧流程的过场黑幕不会被收起，测试里手动移除以避免挡住射线
         GameObject fade = GameObject.Find("FadeScreen");
         if (fade != null) fade.SetActive(false);
+        // 等建造圆钮淡入完成，避免帧时序导致 bounds 尚未出现
+        float bw = 0f;
+        Vector2 bcWait;
+        while (bw < 2f && !BoundCenter(ui, "action.build", out bcWait)) { bw += Time.unscaledDeltaTime; yield return null; }
         yield return null;
         yield return null;
     }
