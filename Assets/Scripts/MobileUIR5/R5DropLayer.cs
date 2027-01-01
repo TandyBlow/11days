@@ -29,7 +29,8 @@ namespace MobileUIR5
         {
             public RectTransform rt;
             public TextMeshProUGUI qty;
-            public int dropId;
+            public List<int> dropIds;
+            public string res;
             public Vector2 from, to;
             public float t;
             public int phase; // 0 flight, 1 number pulse
@@ -37,7 +38,7 @@ namespace MobileUIR5
         }
 
         private const float FlySec = 0.35f;
-        private const float PulseSec = 0.2f;
+        private const float PulseSec = 0.22f;
 
         private readonly R5MobileUI ui;
         private RectTransform root;
@@ -49,13 +50,14 @@ namespace MobileUIR5
         private TextMeshProUGUI chipText;
         private RectTransform blocker;
         private readonly List<Vis> pool = new List<Vis>();
-        private Flight flight;
+        private readonly List<Flight> flights = new List<Flight>();
         private float u = 1f, W, H;
         private bool gateVisible;
         private int gateSignature = -1;
         private bool offscreenFlag;
 
-        public bool FlightActive { get { return flight != null; } }
+        public bool FlightActive { get { return flights.Count > 0; } }
+        public int ActiveFlightCount { get { return flights.Count; } }
         public bool GateVisible { get { return gateVisible; } }
         public int VisibleDropCount { get; private set; }
         public int FlightCount { get; private set; }
@@ -70,6 +72,15 @@ namespace MobileUIR5
         {
             if (i < 0 || i >= pool.Count || !pool[i].root.gameObject.activeSelf) return null;
             return pool[i].root;
+        }
+
+        public bool TryGetFlightInfo(int index, out Vector2 to, out int phase, out string res)
+        {
+            to = Vector2.zero; phase = -1; res = null;
+            if (index < 0 || index >= flights.Count) return false;
+            Flight f = flights[index];
+            to = f.to; phase = f.phase; res = f.res;
+            return true;
         }
 
         public R5DropLayer(R5MobileUI owner)
@@ -186,13 +197,8 @@ namespace MobileUIR5
                 blocker = R5UiKit.Stretch(ui.dropTopLayer, "R5DropBlocker");
                 Image img = blocker.gameObject.AddComponent<Image>();
                 img.color = new Color(0f, 0f, 0f, 0f);
-                img.raycastTarget = true;
+                img.raycastTarget = false;
                 blocker.gameObject.SetActive(false);
-            }
-            if (flight != null)
-            {
-                if (!blocker.gameObject.activeSelf) blocker.gameObject.SetActive(true);
-                blocker.SetAsLastSibling();
             }
         }
 
@@ -405,41 +411,59 @@ namespace MobileUIR5
 
         private void OnClickGroup(string key)
         {
-            if (flight != null) return;
             var e = R5Data.Engine;
             if (e == null) return;
+            var ids = new List<int>();
+            string res = null;
+            double amount = 0;
+            ER3Drop first = null;
             foreach (var d in e.pending_drops)
             {
                 if (d.state != 0) continue;
                 if (d.srcUid + "|" + d.res != key) continue;
-                OnClickDrop(d.id);
-                return;
+                if (first == null) { first = d; res = d.res; }
+                ids.Add(d.id);
+                amount += d.amount;
             }
+            if (ids.Count == 0) return;
+            OnClickDrops(ids, res, amount, first);
         }
 
         public void OnClickDrop(int id)
         {
-            if (flight != null) return;
             var e = R5Data.Engine;
             if (e == null) return;
             var d = e.FindDrop(id);
             if (d == null || d.state != 0) return;
+            OnClickDrops(new List<int> { id }, d.res, d.amount, d);
+        }
+
+        private void OnClickDrops(List<int> ids, string res, double amount, ER3Drop origin)
+        {
+            var e = R5Data.Engine;
+            if (e == null || ids == null || ids.Count == 0) return;
             Vector2 from;
-            if (!WorldToLocal(AnchorWorld(e, d.srcUid, d.x, d.y), out from))
+            if (!WorldToLocal(AnchorWorld(e, origin.srcUid, origin.x, origin.y), out from))
                 from = new Vector2(W * 0.5f, H * 0.5f);
-            RectTransform barRt = ui.topBar != null ? ui.topBar.GetBarRect(R5DropArt.BarIndex(d.res)) : null;
+            RectTransform barRt = ui.topBar != null ? ui.topBar.GetBarRect(R5DropArt.BarIndex(res)) : null;
             Vector2 to = new Vector2(W * 0.5f, H - 60f * u);
             Vector2 bc;
             if (barRt != null && ui.RectCenterSafe(barRt, out bc)) to = bc;
-            var claimed = e.ClaimDrop(id);
-            if (claimed == null) return;
-            StartFlight(claimed, from, to);
+            var claimed = new List<ER3Drop>();
+            foreach (int id in ids)
+            {
+                var c = e.ClaimDrop(id);
+                if (c != null) claimed.Add(c);
+            }
+            if (claimed.Count == 0) return;
+            StartFlight(claimed, res, amount, from, to);
         }
 
-        private void StartFlight(ER3Drop d, Vector2 from, Vector2 to)
+        private void StartFlight(List<ER3Drop> claimed, string res, double amount, Vector2 from, Vector2 to)
         {
             R5TimeControl.BeginCollectFreeze();
-            var f = new Flight { dropId = d.id, from = from, to = to, t = 0f, phase = 0 };
+            var f = new Flight { dropIds = new List<int>(), res = res, from = from, to = to, t = 0f, phase = 0 };
+            foreach (var c in claimed) f.dropIds.Add(c.id);
             f.rt = R5UiKit.Rect(ui.dropTopLayer, "R5DropFlight");
             f.rt.anchorMin = f.rt.anchorMax = R5UiKit.BottomLeft;
             f.rt.pivot = R5UiKit.Center;
@@ -448,72 +472,77 @@ namespace MobileUIR5
             RectTransform ic = R5UiKit.Rect(f.rt, "Icon");
             ic.sizeDelta = new Vector2(60f * u, 60f * u);
             Image icon = ic.gameObject.AddComponent<Image>();
-            icon.sprite = R5DropArt.Icon(d.res);
+            icon.sprite = R5DropArt.Icon(res);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
-            f.qty = R5UiKit.Text(f.rt, "Qty", R5DropArt.Qty(d.res, d.amount), 26f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
+            f.qty = R5UiKit.Text(f.rt, "Qty", R5DropArt.Qty(res, amount), 26f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, true, true);
             f.qty.rectTransform.anchoredPosition = new Vector2(0f, 22f * u);
             f.qty.rectTransform.sizeDelta = new Vector2(140f * u, 34f * u);
             f.qty.outlineWidth = 0.2f;
             f.qty.outlineColor = new Color32(255, 248, 235, 255);
             f.rt.SetAsLastSibling();
-            flight = f;
+            flights.Add(f);
             FlightCount++;
-            if (blocker != null)
-            {
-                blocker.gameObject.SetActive(true);
-                blocker.SetAsLastSibling();
-            }
         }
 
         private void TickFlight(float dt)
         {
-            if (flight == null) return;
-            Flight f = flight;
-            if (f.phase == 0)
+            for (int fi = flights.Count - 1; fi >= 0; fi--)
             {
-                f.t += dt;
-                float k = Mathf.Clamp01(f.t / FlySec);
-                float e = k * k * (3f - 2f * k);
-                Vector2 pos = Vector2.Lerp(f.from, f.to, e);
-                pos.y += Mathf.Sin(e * Mathf.PI) * 60f * u;
-                f.rt.anchoredPosition = pos;
-                float s = Mathf.Lerp(1f, 0.72f, e);
-                f.rt.localScale = new Vector3(s, s, 1f);
-                if (k >= 1f)
+                Flight f = flights[fi];
+                if (f.phase == 0)
                 {
-                    LastFlightSeconds = f.t;
-                    var eng = R5Data.Engine;
-                    var credited = eng != null ? eng.CreditDrop(f.dropId) : null;
-                    if (credited != null)
+                    f.t += dt;
+                    float k = Mathf.Clamp01(f.t / FlySec);
+                    float e = k * k * (3f - 2f * k);
+                    Vector2 pos = Vector2.Lerp(f.from, f.to, e);
+                    pos.y += Mathf.Sin(e * Mathf.PI) * 60f * u;
+                    f.rt.anchoredPosition = pos;
+                    float s = Mathf.Lerp(1f, 0.72f, e);
+                    f.rt.localScale = new Vector3(s, s, 1f);
+                    if (k >= 1f)
                     {
-                        ClaimedCount++;
-                        LastClaimedRes = credited.res;
-                        var rt = EconomyR3Runtime.Instance;
-                        if (rt != null) rt.SyncHud();
-                        if (ui.topBar != null) ui.topBar.PulseBar(R5DropArt.BarIndex(credited.res));
-                        if (UnlockManager.Instance != null && GameManager.Instance != null)
-                            UnlockManager.Instance.CheckForUnlocks(GameManager.Instance.day);
+                        LastFlightSeconds = f.t;
+                        var eng = R5Data.Engine;
+                        int creditedN = 0;
+                        if (eng != null)
+                        {
+                            foreach (int id in f.dropIds)
+                            {
+                                var credited = eng.CreditDrop(id);
+                                if (credited != null) creditedN++;
+                            }
+                        }
+                        if (creditedN > 0)
+                        {
+                            ClaimedCount += creditedN;
+                            LastClaimedRes = f.res;
+                            var rt = EconomyR3Runtime.Instance;
+                            if (rt != null) rt.SyncHud();
+                            if (ui.topBar != null) ui.topBar.PulseBar(R5DropArt.BarIndex(f.res));
+                            if (UnlockManager.Instance != null && GameManager.Instance != null)
+                                UnlockManager.Instance.CheckForUnlocks(GameManager.Instance.day);
+                        }
+                        f.phase = 1;
+                        f.pulse = 0f;
+                        f.rt.anchoredPosition = f.to;
                     }
-                    f.phase = 1;
-                    f.pulse = 0f;
-                    f.rt.anchoredPosition = f.to;
                 }
-            }
-            else
-            {
-                f.pulse += dt;
-                float k = Mathf.Clamp01(f.pulse / PulseSec);
-                float s = Mathf.Lerp(1.18f, 0.55f, k);
-                f.rt.localScale = new Vector3(s, s, 1f);
-                CanvasGroup g = R5UiKit.Group(f.rt);
-                g.alpha = 1f - k;
-                if (k >= 1f)
+                else
                 {
-                    if (f.rt != null) Object.Destroy(f.rt.gameObject);
-                    if (blocker != null) blocker.gameObject.SetActive(false);
-                    R5TimeControl.EndCollectFreeze();
-                    flight = null;
+                    f.pulse += dt;
+                    float k = Mathf.Clamp01(f.pulse / PulseSec);
+                    float s = Mathf.Lerp(1.18f, 0.55f, k);
+                    f.rt.localScale = new Vector3(s, s, 1f);
+                    CanvasGroup g = R5UiKit.Group(f.rt);
+                    g.alpha = 1f - k;
+                    bool pulseDone = k >= 1f && (ui.topBar == null || !ui.topBar.AnyPulseActive);
+                    if (pulseDone)
+                    {
+                        if (f.rt != null) Object.Destroy(f.rt.gameObject);
+                        R5TimeControl.EndCollectFreeze();
+                        flights.RemoveAt(fi);
+                    }
                 }
             }
         }

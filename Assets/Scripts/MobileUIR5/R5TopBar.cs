@@ -461,6 +461,27 @@ namespace MobileUIR5
                  : "当前库存  " + (gm != null ? gm.goods : 0) + " 货";
         }
 
+        private const float PulseDur = 0.22f;
+
+        public bool AnyPulseActive
+        {
+            get
+            {
+                for (int i = 0; i < bars.Count; i++) if (bars[i].pulse > 0f) return true;
+                return false;
+            }
+        }
+
+        public float PulseRemaining
+        {
+            get
+            {
+                float m = 0f;
+                for (int i = 0; i < bars.Count; i++) if (bars[i].pulse > m) m = bars[i].pulse;
+                return m;
+            }
+        }
+
         public void Tick(float dt)
         {
             if (root == null || ui == null) return;
@@ -485,7 +506,7 @@ namespace MobileUIR5
                 if (b.pulse > 0f)
                 {
                     b.pulse -= dt;
-                    float k = Mathf.Clamp01(1f - b.pulse / 0.22f);
+                    float k = Mathf.Clamp01(1f - b.pulse / PulseDur);
                     float s = 1f + 0.09f * Mathf.Sin(k * Mathf.PI);
                     b.visual.localScale = new Vector3(s, s, 1f);
                     Color flash = b.pulseGain ? R5Colors.TealDark : R5Colors.CoralDark;
@@ -577,7 +598,7 @@ namespace MobileUIR5
         public void PulseBar(int index)
         {
             if (index < 0 || index >= bars.Count) return;
-            bars[index].pulse = 0.2f;
+            bars[index].pulse = PulseDur;
             bars[index].pulseGain = true;
         }
 
@@ -612,7 +633,7 @@ namespace MobileUIR5
             {
                 double a, c;
                 double.TryParse(b.lastText.Replace("/", " ").Split(' ')[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out a);
-                b.pulse = 0.22f;
+                b.pulse = PulseDur;
                 b.pulseGain = true;
             }
             b.lastText = text;
