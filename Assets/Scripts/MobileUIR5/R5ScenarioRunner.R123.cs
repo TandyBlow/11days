@@ -642,6 +642,11 @@ namespace MobileUIR5
                 yield return null;
                 handoff = F9Handoff();
                 if (handoff == null || !PrologueBridge.TutorialActive) break;
+                if (ui != null && ui.dayIntro != null && ui.dayIntro.Visible)
+                {
+                    if (ui.dayIntro.Elapsed > 0.35f) ClickPx("tut-dayintro", new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                    continue;
+                }
                 e = r3.engine;
                 if (e == null) break;
                 e.EnsureComputed();
