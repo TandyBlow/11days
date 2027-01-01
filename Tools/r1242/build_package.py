@@ -392,6 +392,10 @@ def main():
         if os.path.exists(p):
             hh = sha(p)
             srows.append({"case": nm, "file": rel, "sha256": hh, "bytes": os.path.getsize(p), "note": "unchanged" if hh == want else "MISMATCH"})
+    try:
+        binfo["package_head"] = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        pass
     binfo["real_save_hashes"] = srows
     binfo["tests"] = {lbl: parse_status(os.path.join(ROOT, "_r1241verify", fn)) for lbl, fn in (
         ("EditMode-first", "r1242_editmode_final.txt"), ("EditMode-reuse", "r1242_editmode_reuse.txt"),
@@ -414,13 +418,16 @@ def main():
     lines.append("- **F13 掉落**：同源同资源多条待领显示合计但此前仅入账第一条 → 现一次性领取全部并合计入账；冻结此前比数字脉冲早结束 ≤0.12s → 脉冲统一 0.22s 并等资源条脉冲结束再释放冻结；重叠拾取改为并发飞行+引用计数冻结，全部结束后恢复原速。")
     lines.append("- **F19 日期**：1280×720/1600×900/1920×1080 下左上 `Day X` 末位数字被金币资源条压住 → 资源组避让左上日期牌，重复矩形不重叠断言。")
     lines.append("- **F22 标注**：屏幕左缘近景时标注被任务面板压住、变焦回中未验证 → `SnapLabel` 读取 HUD 障碍最小位移避让并置顶；场景增加遮挡、居中近/远变焦、目标上方断言。")
-    lines.append("- **F05 广场**：非道路建筑贴广场无地砖填缝；非相邻道路可能跨草生成衔接条突刺 → 纳入建筑侧、收紧拐角条件（≤0.10 且仅端点）、衔接条按直接接触格截断；场景新增建筑贴广场与非相邻 gap 用例。")
+    lines.append("- **F05 广场**：非道路建筑贴广场无地砖填缝；非相邻道路拐角回退可能跨草生成衔接条 → 纳入建筑侧（广场内部建筑除外）、仅直接贴广场格的边生成且删除拐角回退；场景新增建筑贴广场与非相邻 gap 用例。")
     lines.append("- **F14 装饰**：卡面文案「不计收益」与规则相反 → 改为「邻近住宅/商铺 +1%/件（间隔1–2格，上限+3%）」。")
     lines.append("- **F02/F03/F04/F07 场景补强**：去循环内阻塞截图盲窗；mid 跳过推进到 CG3；眨眼增睁眼/映射/逐帧/精确序列/连续对白模式；施工宽楼必须真实宽楼并强制宽高比断言；新增 `r1242_drop`、`r1242_intro`。\n")
     lines.append("## 测试结果\n")
     lines.append("- EditMode 首跑（新编辑器）：%d/%d 通过；复用编辑器：%d/%d 通过。" % (st_f["passed"], st_f["total"], st_r["passed"], st_r["total"]))
     lines.append("- PlayMode 首跑（新编辑器）：%d/%d 通过；复用编辑器：%d/%d 通过。" % (st_p["passed"], st_p["total"], st_pr["passed"], st_pr["total"]))
-    lines.append("- 场景：同一 Windows 构建（`%s`）独立 `-savedir` 运行 %d 条，全通过 %d 条；明细见 `tests.csv`，失败项见其 `failed_checks`。" % (binfo.get("game_dll_sha256", "?")[:12], len(rs), passed))
+    gd = (binfo.get("game_dll") or {}).get("sha256", "?")
+    lines.append("- 场景：同一 Windows 构建（Game.dll `%s`，%s）独立 `-savedir` 运行 %d 条，全通过 %d 条；明细见 `tests.csv`，失败项见其 `failed_checks`。" % (gd, (binfo.get("game_dll") or {}).get("mtime", ""), len(rs), passed))
+    lines.append("- 过程记录：第一次全量 45 场景出现 15 项检查失败（tutpause 1、plaza 4、labels 1、construction 1、blink×4、route_delayed_claim 2、r1242_drop 2），逐项定位为真实缺陷或场景时序/断言问题；全部修复后重新构建并重跑全量，上表为最终构建结果。中间失败运行留本地 `_r1242verify/final_run1_keep`、`final_run2_keep`、`final_run3_keep`。")
+    lines.append("- 复用编辑器 EditMode 第二轮 623/624：仅 `R1213UiAssetsEditTests.ComboRulesAndBadgesCoverSixteenSingleResolutionAssets` 报 Sprite 已销毁（与 R12.4.1-B 记录的复用编辑器缓存异常同类，新编辑器首跑 624/624，未改该测试）；复用编辑器 PlayMode 396/396，未复现 X01。")
     lines.append("- 真实存档只读哈希核对：`savegame.json` `%s`、`.bak` `%s`（与基线一致，场景全部隔离 `-savedir`）。" % (REAL_HASH[:16] + "…", REAL_BAK_HASH[:16] + "…"))
     lines.append("- 输入方式：隔离 Win32 桌面内场景驱动注入点击/触摸或调用 UI/引擎接口；**未做真实 OS 鼠标手点**（自动化会话）。\n")
     lines.append("## 试玩入口\n")
