@@ -12,3 +12,17 @@
 - 旧报告核对：`refine-town-interactions/tasks.md` 实际为 14 条已勾选（1.1 + 2.1–2.11 + 3.1–3.2），旧记录“13/13”系笔误，新报告注明，不改历史。
 - 修前证据（本地）：`_r1241verify/final/{seams,tutpause,playmode.xml}` 及 `docs/r1241/pkg/data/*`。
 - 下一步：1.1 建 34 条失败对照表（27 接缝 + 2 教程 + 5 PlayMode）。
+
+## 2027-01-01 — 1.1 失败对照表与 5 条 PlayMode 复核
+
+- 1.1 完成：`docs/r1241b/data/failure_map.csv`（34 条原始失败 + 1 条附加观察 X01）。27 接缝 = 22 条放置准备失败（Lv2+ 任务门控建筑在 `PrepareDay(9)` 新引擎下未解锁）+ 5 条连锁；2 教程 = `R1237bTutorialPause` 缺 CollectDrop 真实领取分支及连锁；5 PlayMode 逐名归因。
+- PlayMode 基线复核：15:10 全量 390/396（原 5 条 + 附加 X01 `R5MobileUiPlayTests.Catalog_OpensByBuildButton_SwipesTabsAndCloses` 缺少建造按钮，单独过滤重跑 Passed，待全量复测）。
+- 5 条 PlayMode 已修（提交 `02b097d4`，仅改测试，不改正式规则）：
+  - `R11_1` 1：`CountRoadBuildings` 在 Editor 默认 legacy 模式恒 0 → legacy 改按网格统计；`LoadR5` 锁定 `Day1Composition` 1.2s 延迟镜头重设 + 镜头静止等待。聚焦重跑 Passed（`_r1241verify/r11_1_final.txt`）。
+  - `R11_1` 2：过期反向断言改为即时缩放等值 + 非 1 倍区别于基准。Passed（`r11_1_zoom2.txt`）。
+  - `R11_2` 1：孤立路终点提示改「点 ✓ 铺路」+ Toast 未接入 + 教程回步骤 0 举牌（Step0IsolatedBoard1/2）。Passed（`r11_2_iso2.txt`）。
+  - `R11_2` 2：步骤 4 文案改用现行 `Step4BuildHouse` 并保留否定/包含断言。Passed（`r11_2_text.txt`）。
+  - `R11_3`：广场内起点断言拒绝原因、合法起点断言 RoadStartHint 的正反对照。Passed（`r11_3_road.txt`）。
+- 命令：`bash _r1241verify/run_filter.sh <filter> <out>`（recompile 校验 + `unity command test run --mode playmode --filter` + 轮询 + JSON 解析）；编辑器之前遗留进程已关闭重建。
+- 下一步：2.1 两行标注 → 2.2 设置 → 2.3 接缝 → 2.4 教程；全量 PlayMode 与交付留 3.1。
+
