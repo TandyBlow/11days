@@ -407,7 +407,8 @@ def main():
     st_p = parse_status(os.path.join(ROOT, "_r1241verify", "r1242_playmode_final.txt"))
     st_r = parse_status(os.path.join(ROOT, "_r1241verify", "r1242_editmode_reuse.txt"))
     st_pr = parse_status(os.path.join(ROOT, "_r1241verify", "r1242_playmode_reuse.txt"))
-    passed = sum(1 for r in rs if str(r.get("fail", "")) == "0")
+    fi = h.index("fail") if "fail" in h else 3
+    passed = sum(1 for row in rs if str(row[fi]) == "0")
     lines = []
     lines.append("# 第十一日 R12.4.2 飞书返修评审包\n")
     lines.append("- 分支 `experiment/r1242-feishu-fixes`；基线 `a59c5107f25001b8f7017117a441faeab993b287`；本包对应提交见 `build.json` 的 `commits`。")

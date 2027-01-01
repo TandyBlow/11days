@@ -29,3 +29,11 @@
 | F21 拆除 | 全部通过 | 复测 |
 | F22 标注 | **偏差**：屏幕左缘近景时标注被左上任务面板压住；近/远变焦回中未生效 | 修 `R5Detail.SnapLabel` 避让 HUD + 置顶；场景补遮挡断言与四边/变焦用例 |
 | F23 阴影 | 平移/缩放/不贴屏/未关闭通过；缺「固定镜头放行时间」与树影 | 扩展 `r1241_shadows` 放行时间段 + 树影实测；补录屏 |
+
+## 最终结果（2027-01-02，构建 Game.dll `52af8853…`，分支 HEAD `c1ee9ebe`）
+
+- 真实代码修复：F13 掉落合并领取/冻结至脉冲结束/重叠并发（`R5DropLayer`、`R5TopBar`）；F19 顶栏日期避让（`R5TopBar.Layout`）；F22 标注避让 HUD 并置顶（`R5Detail.SnapLabel`）；F05 建筑贴广场填缝、非相邻道路不做拐角回退（`R123PlazaConnectors`）；F14 装饰卡面规则文案（`R61DecorationEconomy`）。
+- 场景/断言修复：F02/F04 去阻塞截图盲窗与 mid 到 CG3；F03 眨眼睁眼/阶段映射/精确 `1230`/dialog 录制（修正 `DebugEyeMode` 0=睁眼）；F07 宽楼用真实宽楼并断言占地宽高比；F05 增建筑贴广场/非相邻 gap 用例并令场景广场格判定与生成器一致；F22 增遮挡/居中变焦/目标上方与边缘夹紧；F13 新增 `r1242_drop`（37 项）；F02 新增 `r1242_intro`（5 项）；tutorial pilot 关日播报遮罩；路线场景临近午夜动作前补拍 `pre_end` 快照（提前 30 模拟秒）。
+- 自动化：EditMode 新编辑器 624/624；复用编辑器 623/624（仅 `R1213UiAssetsEditTests.ComboRulesAndBadgesCoverSixteenSingleResolutionAssets` 复用编辑器 Sprite 缓存异常，与 R12.4.1-B 同因）；PlayMode 新编辑器 396/396；复用编辑器 396/396（未复现 X01）。
+- 场景：同一 Windows 构建（Game.dll `52af8853…`，2027-01-02 03:25:18）独立 `-savedir` 运行 45 条（原 42 条 + `blink_dialog` + `r1242_drop` + `r1242_intro`），全部 `fail=0`；真实存档哈希未变（`savegame.json fdcdf1f6…`、`.bak 4ec4b6ca…`）。
+- 未完成/待决策：飞书 wiki 与附图不可读（全部依赖原图条款标「缺飞书附图待核」）；F06/F09/F10/F11/F12/F14 装饰游戏内专项/F15/F17 固定机位/F20 真实头像点击/F23 时间放行与树影/F07 手动补货闭环等未新增专项实测（见评审包 `feedback.csv` remaining 列）；F16/F18 待决策；8 占位图与大楼 04/05 阶段图待美术；未做真实 OS 鼠标手点。

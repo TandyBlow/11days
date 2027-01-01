@@ -109,14 +109,16 @@ class Stage:
         self.slide_times.append({"title": title, "t": round(self.n / 30.0, 2)})
         self.add(caption_slide(title, sub, note), hold)
 
-    def sample_dir(self, d, want=24, hold=1):
+    def sample_dir(self, d, want=24, hold=1, max_sec=6):
         fs = sorted(glob.glob(os.path.join(d, "f_*.jpg")))
         if not fs:
             return 0
         step = max(1, len(fs) // want)
+        max_hold = max(1, int(max_sec * 30 / max(1, want)))
+        hold_use = max(1, min(step, max_hold))
         used = 0
         for p in fs[::step][:want]:
-            self.add(Image.open(p).convert("RGB"), hold)
+            self.add(Image.open(p).convert("RGB"), hold_use)
             used += 1
         return used
 
@@ -168,18 +170,18 @@ def main():
     st = Stage(FIN, "01_intro")
     st.slide("R12.4.2 进岛与序章（实机录制抽帧）", "菜单扭曲淡入黑屏 → 序章 → 岛屿；新档 / 继续 / 中段跳过", "独立 -savedir；自动化注入，非真实 OS 鼠标", 50)
     st.slide("新档：菜单扭曲淡入黑屏", "r1241_transition new", "逐帧检查无割裂背景/闪帧；旧动画不再播放", 30)
-    st.sample_dir(os.path.join(FIN, "core", "r1241_transition", "frames_transition_new"), want=30)
+    st.sample_dir(os.path.join(FIN, "core", "r1241_transition", "frames_transition_new"), want=30, max_sec=4)
     st.slide("继续：菜单 → Day 2 岛屿", "r1241_transition continue", "", 30)
-    st.sample_dir(os.path.join(FIN, "core", "r1241_transition", "frames_transition_continue"), want=30)
+    st.sample_dir(os.path.join(FIN, "core", "r1241_transition", "frames_transition_continue"), want=30, max_sec=4)
     st.slide("序章开头跳过 / 中段跳过（CG3）/ 自然结束", "r1241_skip cold / mid / natural", "逐帧无旧岛贴图闪现；落地后可交互", 30)
     for m in ("cold", "mid", "natural"):
-        st.sample_dir(os.path.join(FIN, "skip_" + m, "r1241_skip", "frames_skip_" + m), want=24)
+        st.sample_dir(os.path.join(FIN, "skip_" + m, "r1241_skip", "frames_skip_" + m), want=20, max_sec=4)
     st.slide("新档连续录制：菜单 → 序章 → 跳过 → 岛屿 → 落地可交互", "r1242_intro", "投放前 2.5s 内点击建造按钮推进教程", 30)
-    st.sample_dir(os.path.join(FIN, "r1242", "r1242_intro", "frames_intro_new"), want=30)
+    st.sample_dir(os.path.join(FIN, "r1242", "r1242_intro", "frames_intro_new"), want=30, max_sec=8)
     st.add(new("r1242", "r1242_intro", "intro_island.png"), 30)
     st.slide("琪拉眨眼：闲置 / 连续对话 / 快速翻页", "r1236_blink idle / dialog / rapid", "睁眼出场，前 5 秒内首次眨眼，独立计时不被讲话打断", 30)
     for m in ("idle", "normal", "rapid"):
-        st.sample_dir(os.path.join(FIN, "blink_rec_" + m), want=18)
+        st.sample_dir(os.path.join(FIN, "blink_rec_" + m), want=18, max_sec=5)
     rep["01_intro.mp4"] = st.encode(os.path.join(vid_dir, "01_intro.mp4"), a.crf)
 
     # 02_town.mp4
@@ -199,8 +201,8 @@ def main():
         st.add(new("construction", "r1241_construction", nm), 24)
     st.slide("F13 掉落：金币/货物/经验 → 对应资源条；冻结至数字动画结束", "r1242_drop", "同源合并领取；重叠拾取叠加冻结后恢复原速", 30)
     st.add(new("r1242", "r1242_drop", "r1242_drop_done.png"), 30)
-    st.sample_dir(os.path.join(FIN, "spec_media", "r124_media", "frames_collect"), want=24)
-    st.sample_dir(os.path.join(FIN, "spec_media", "r124_media", "frames_shop"), want=20)
+    st.sample_dir(os.path.join(FIN, "spec_media", "r124_media", "frames_collect"), want=24, max_sec=6)
+    st.sample_dir(os.path.join(FIN, "spec_media", "r124_media", "frames_shop"), want=20, max_sec=5)
     rep["02_town.mp4"] = st.encode(os.path.join(vid_dir, "02_town.mp4"), a.crf)
 
     # 03_ui.mp4
