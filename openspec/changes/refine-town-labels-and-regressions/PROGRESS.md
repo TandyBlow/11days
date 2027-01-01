@@ -26,3 +26,13 @@
 - 命令：`bash _r1241verify/run_filter.sh <filter> <out>`（recompile 校验 + `unity command test run --mode playmode --filter` + 轮询 + JSON 解析）；编辑器之前遗留进程已关闭重建。
 - 下一步：2.1 两行标注 → 2.2 设置 → 2.3 接缝 → 2.4 教程；全量 PlayMode 与交付留 3.1。
 
+## 2027-01-01 — 2.1 两行标注完成
+
+- 改动：`R5Detail.cs` 拆为标注/详情双模式（默认两行白字深描边无底板、按字体实测宽度缩字或省略、完整文本保留、屏幕边缘与状态图标避让）；`R5MobileUI.cs` 普通点选 `OpenLabelFor`、长按/空闲农田/状态图标 `OpenDetailFor`；`R1236DirectInteract.cs` 动作后同时显示两行标注；`R5ScenarioRunner.R1241Town.cs` 重写 `RunR1241Labels`；`R5MobileUiEditTests.cs` 加 3 条格式/宽度测试。
+- 状态优先级：道路未连通 > 施工中 stage/stages > 地标 > 手动状态（住宅 可收取/距离收益、商铺 可收取/营业中 剩余 x/y/需补货（原因）、农田 可种植/距离成熟/可收获（仓库已满））> 自动状态。
+- 修复两个自身缺陷：标注首次显示时 TMP 在未激活节点上量字导致尺寸 56×12（Layout 内先激活再量字）；场景样式断言把 TMP `outlineColor`(Color32 0–255) 按 0–1 比较。
+- 验证：EditMode 过滤 `R5MobileUiEditTests` 9/9 Passed（`_r1241verify/edit_ui.txt`）；真实 Windows 构建 `Builds/Windows_Unity6/第十一日.exe`（Game.dll 16:24:30，3,625,472 bytes）跑 `r1241_labels` 34/34 通过（`_r1241verify/b_labels/r1241_labels/`：`result_r1241_labels.json`、`label_cases.csv` 14 行、16 张 PNG；`real_unchanged=true`）。CSV 全行 `lines=2`、`clamp_ok=True`、`hit_blocked=False`、`icon_overlap=False`；含 `胡萝卜` 实时倒计时 00:15→00:14、`可收取 11.76 金币`、`营业中 剩余 7.72/8` 与 0.004→`0.01/8`、`施工中 1/2`、`道路未连通`；长按详情含余货/售价/增益；点空地关闭无残留。
+- 构建说明：`unity build` 的 `BuildUnity6ReleaseBatch` 仍输出到 `Builds/Windows_Unity6/`（覆盖旧构建为当前有效版本），`Builds/Windows_R1241B/` 仅 provenance；原日志 `_r1241verify/logs/build_1625.log`。
+- 待人工目测：标注字号在 720p 下偏小、文字叠在喷泉/建筑前；其余数值与交互项已自动验证。
+- 下一步：2.2 设置界面（水体气泡密度、按钮热区与间距、任务条显隐恢复）。
+
