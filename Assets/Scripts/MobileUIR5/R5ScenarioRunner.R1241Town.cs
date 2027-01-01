@@ -546,6 +546,133 @@ namespace MobileUIR5
                 Check("r1241 plaza zoom keeps connectors", zoomStays,
                     "ortho=" + cam.orthographicSize.ToString("0.000", R1241P1Inv) + " sides=" + R123PlazaConnectors.LastSides);
             }
+            // 4) 建筑贴广场：非道路建筑侧也要有地砖填缝
+            int bx = -1, by = -1, bside = -1;
+            int bw = 2, bh = 2;
+            int bestScore = int.MaxValue;
+            for (int y = cy0 - 22; y <= cy0 + 22; y++)
+            {
+                for (int x = cx0 - 22; x <= cx0 + 22; x++)
+                {
+                    if (!e.CanPlace("stall", x, y, -1, 0)) continue;
+                    int bmask;
+                    if (!R1241P1RoadContact(grid, x, y, bw, bh, out bmask)) continue;
+                    int cnt = 0, only = -1;
+                    for (int s = 0; s < 4; s++) if ((bmask & (1 << s)) != 0) { cnt++; only = s; }
+                    if (cnt != 1) continue;
+                    int sc = Mathf.Abs(x + 1 - cx0) + Mathf.Abs(y + 1 - cy0);
+                    if (sc < bestScore) { bestScore = sc; bx = x; by = y; bside = only; }
+                }
+            }
+            Check("r1242 plaza building adjacent candidate", bx >= 0, "cell=" + bx + "," + by + " side=" + bside);
+            if (bx >= 0)
+            {
+                int buid = R61PlaceLive(e, "stall", bx, by, 0);
+                e.EnsureComputed();
+                R57RoadStyle.RefreshAllRoads();
+                R123PlazaConnectors.RefreshAll();
+                yield return null;
+                yield return null;
+                bool bcov = buid > 0 && R123PlazaConnectors.CoversSide(bx, by, bside);
+                int bexp = R123PlazaConnectors.LastExpectedSides, bsides = R123PlazaConnectors.LastSides, bcovN = R123PlazaConnectors.LastCoveredSides;
+                int bGapHits = 0;
+                bool bGap = false;
+                float gx, gy;
+                if (bside == 0) { gx = bx + bw; gy = by + bh * 0.5f; }
+                else if (bside == 1) { gx = bx + bw * 0.5f; gy = by + bh; }
+                else if (bside == 2) { gx = bx; gy = by + bh * 0.5f; }
+                else { gx = bx + bw * 0.5f; gy = by; }
+                Vector3 E = R1241P1GridWorld(grid, gx, gy);
+                float ux = (E.x - ec.x) / ea, uy = (E.y - ec.y) / eb;
+                float er = Mathf.Sqrt(ux * ux + uy * uy);
+                if (er > 1.01f)
+                {
+                    for (int k = 1; k <= 3; k++)
+                    {
+                        float rr = Mathf.Lerp(er, 0.95f, k / 4f);
+                        Vector3 sp2 = new Vector3(ec.x + (ux / er) * rr * ea, ec.y + (uy / er) * rr * eb, 0f);
+                        if (R123PlazaConnectors.ContainsWorld(sp2)) bGapHits++;
+                    }
+                    bGap = bGapHits == 3;
+                }
+                else bGap = true;
+                yield return R1241P1PlazaShot("plaza_building.png", grid, bx - 3, by - 3, bx + bw + 3, by + bh + 3, 1.0f, 960, 540);
+                bool bOk = buid > 0 && bexp >= 1 && bsides == bexp && bcovN >= bexp && bcov && bGap;
+                rows.Add(R1241P1PlazaRow("building_adjacent", e, "plaza_building.png", bOk ? 0 : 1));
+                Check("r1242 plaza building adjacent connector fills gap", bOk,
+                    "bid=stall cell=" + bx + "," + by + " side=" + bside + " uid=" + buid + " exp=" + bexp + " sides=" + bsides + " covered=" + bcovN + " covers=" + bcov + " gapHits=" + bGapHits);
+                yield return R1241P1RemoveRoad(e, grid, buid);
+                R123PlazaConnectors.RefreshAll();
+                yield return null;
+                bool bGone2 = !R123PlazaConnectors.CoversSide(bx, by, bside);
+                Check("r1242 plaza building removed clears connector", bGone2, "covered=" + R123PlazaConnectors.LastCoveredSides + " exp=" + R123PlazaConnectors.LastExpectedSides);
+            }
+
+            // 5) 非相邻道路：跨草不生成衔接条/突刺
+            var gapCands = new List<int[]>();
+            for (int y = cy0 - 22; y <= cy0 + 22; y++)
+            {
+                for (int x = cx0 - 22; x <= cx0 + 22; x++)
+                {
+                    if (!e.CanPlace("road", x, y, -1, 0)) continue;
+                    int m0;
+                    if (R1241P1RoadContact(grid, x, y, rw, rh, out m0)) continue;
+                    Vector3 cen = R1241P1GridWorld(grid, x + rw * 0.5f, y + rh * 0.5f);
+                    float dx = (cen.x - ec.x) / ea, dy = (cen.y - ec.y) / eb;
+                    float v = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ed = v <= 1f ? 0f : (v - 1f) * Mathf.Min(ea, eb);
+                    int bucket = ed <= 0.30f ? 0 : (ed <= 1.0f ? 1 : (ed <= 2.5f ? 2 : -1));
+                    if (bucket < 0) continue;
+                    bool nearPlaza = false;
+                    for (int s = 0; s < 4 && !nearPlaza; s++)
+                    {
+                        int nn = (s == 0 || s == 2) ? rh : rw;
+                        for (int i = 0; i < nn && !nearPlaza; i++)
+                        {
+                            int cxx, cyy;
+                            if (s == 0) { cxx = x + rw; cyy = y + i; }
+                            else if (s == 1) { cxx = x + i; cyy = y + rh; }
+                            else if (s == 2) { cxx = x - 1; cyy = y + i; }
+                            else { cxx = x + i; cyy = y - 1; }
+                            for (int da = -1; da <= 1 && !nearPlaza; da++)
+                            {
+                                for (int dc = -1; dc <= 1; dc++)
+                                {
+                                    if (da == 0 && dc == 0) continue;
+                                    int nx = (s == 0 || s == 2) ? cxx + dc : cxx + da;
+                                    int ny = (s == 0 || s == 2) ? cyy + da : cyy + dc;
+                                    if (R1241P1PlazaAt(grid, nx, ny)) { nearPlaza = true; break; }
+                                }
+                            }
+                        }
+                    }
+                    if (!nearPlaza && bucket != 0) continue;
+                    bool dup = false;
+                    for (int k = 0; k < gapCands.Count; k++) if (gapCands[k][2] == bucket) dup = true;
+                    if (dup) continue;
+                    gapCands.Add(new[] { x, y, bucket });
+                    if (gapCands.Count >= 3) break;
+                }
+                if (gapCands.Count >= 3) break;
+            }
+            Check("r1242 plaza non-adjacent road candidates found", gapCands.Count >= 1, "n=" + gapCands.Count);
+            for (int k = 0; k < gapCands.Count; k++)
+            {
+                int[] gc = gapCands[k];
+                int guid = R61PlaceLive(e, "road", gc[0], gc[1], 0);
+                e.EnsureComputed();
+                R57RoadStyle.RefreshAllRoads();
+                R123PlazaConnectors.RefreshAll();
+                yield return null;
+                yield return null;
+                int gexp = R123PlazaConnectors.LastExpectedSides, gsides = R123PlazaConnectors.LastSides;
+                bool gcov = R123PlazaConnectors.CoversSide(gc[0], gc[1], 0) || R123PlazaConnectors.CoversSide(gc[0], gc[1], 1)
+                    || R123PlazaConnectors.CoversSide(gc[0], gc[1], 2) || R123PlazaConnectors.CoversSide(gc[0], gc[1], 3);
+                rows.Add(R1241P1PlazaRow("nonadjacent_gap_" + gc[2], e, "", (guid > 0 && gexp == 0 && gsides == 0 && !gcov) ? 0 : 1));
+                Check("r1242 plaza non-adjacent road gap bucket " + gc[2] + " no connector", guid > 0 && gexp == 0 && gsides == 0 && !gcov,
+                    "cell=" + gc[0] + "," + gc[1] + " uid=" + guid + " exp=" + gexp + " sides=" + gsides + " covers=" + gcov);
+                yield return R1241P1RemoveRoad(e, grid, guid);
+            }
             WriteR124Csv("plaza_cases.csv", cols, rows);
             Debug.Log("[R1241Plaza] done rows=" + rows.Count + " candidates=" + candidates.Count);
         }
@@ -591,6 +718,26 @@ namespace MobileUIR5
             Vector2 sp = ui.SafeToScreen(r.center);
             hit = UiHitName(sp) ?? "";
             return hit.Contains("R5Detail") || hit.Contains("Label") || hit.Contains("Title") || hit.Contains("Chip");
+        }
+
+        private bool R1242LabelObstructed(out string note)
+        {
+            note = "";
+            Rect r;
+            if (!R1241P1LabelRect(out r)) { note = "no label"; return false; }
+            if (ui == null) return false;
+            var all = ui.CollectLayoutBounds();
+            var hits = new List<string>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                string k = all[i].Key ?? "";
+                if (k.StartsWith("detail.")) continue;
+                Rect o = all[i].Value;
+                Rect p = new Rect(o.xMin - 0.5f, o.yMin - 0.5f, o.width + 1f, o.height + 1f);
+                if (r.Overlaps(p)) hits.Add(k);
+            }
+            note = hits.Count == 0 ? ("ok label=" + r.ToString("0")) : ("overlap=" + string.Join(",", hits.ToArray()));
+            return hits.Count > 0;
         }
 
         private int R1241P1ActiveLabelRoots()
@@ -972,6 +1119,8 @@ namespace MobileUIR5
             string iconNote; bool iconOv = R1241BIconOverlap(hutUid, out iconNote);
             if (iconOv) iconOvAny = true;
             Check("r1241b labels does not block taps or cover status icon", !hitBlocked && !iconOv, "hit=" + hitText + " " + iconNote);
+            string ob0; bool ob0Any = R1242LabelObstructed(out ob0);
+            Check("r1242 label not occluded by HUD at house", !ob0Any, ob0);
             rows.Add(R1241BRow("house_progress", hutUid, "harbor_hut", "label_house_progress.png"));
             yield return R124ShotPng("label_house_progress.png", 1280, 720);
 
@@ -1063,11 +1212,11 @@ namespace MobileUIR5
                     Rect re; bool hre = R1241P1LabelRect(out re);
                     Vector2 ae; bool hae = R1241P1AnchorSafe(hutUid, out ae);
                     bool clamped = hre && hae && ae.x < edge + re.width * 0.5f - 1f;
-                    bool leftClamp = hre && Mathf.Abs(re.xMin - edge) <= 1.6f;
                     bool insideE = hre && re.xMin >= -0.5f && re.yMin >= -0.5f && re.xMax <= ui.Meta.W + 0.5f && re.yMax <= ui.Meta.H + 0.5f;
-                    Check("r1241b labels clamps inside safe area at edge", clamped && leftClamp && insideE && ui.detail.IsOpen,
-                        "anchorX=" + R1241P1F(ae.x) + " rectXMin=" + (hre ? R1241P1F(re.xMin) : "?") + " edge=" + R1241P1F(edge) + " w=" + R1241P1F(w)
-                        + " clamped=" + clamped + " left=" + leftClamp + " inside=" + insideE);
+                    string obE; bool obEAny = R1242LabelObstructed(out obE);
+                    Check("r1241b labels clamps inside safe area at edge", clamped && insideE && !obEAny && ui.detail.IsOpen,
+                        "anchorX=" + R1241P1F(ae.x) + " rect=" + (hre ? re.ToString("0") : "?") + " edge=" + R1241P1F(edge) + " w=" + R1241P1F(w)
+                        + " clamped=" + clamped + " inside=" + insideE + " " + obE);
                     rows.Add(R1241BRow("edge", hutUid, "harbor_hut", "label_edge.png"));
                     yield return R124ShotPng("label_edge.png", 1280, 720);
                     ui.CameraCtrl.ExternalPanByWorld(new Vector3((ui.Meta.W * 0.5f - ae.x) / Mathf.Max(0.01f, ppm), 0f, 0f));
@@ -1076,27 +1225,53 @@ namespace MobileUIR5
                 else Check("r1241b labels clamps inside safe area at edge", false, "no rect");
             }
 
-            // 近远镜头
+            // 近远镜头：先把目标平移回画面中心，再近/远变焦
             {
-                float orthoR = ui.CameraCtrl.ExternalOrthoSize;
                 CameraController cc = ui.CameraCtrl;
+                // 居中目标
+                Vector2 aC0; bool hasC0 = R1241P1AnchorSafe(hutUid, out aC0);
+                if (hasC0)
+                {
+                    float W = ui.Meta.W, H = ui.Meta.H;
+                    ui.CameraCtrl.ExternalPanByWorld(new Vector3(0.5f, 0f, 0f));
+                    yield return WaitFrames(2);
+                    Vector2 aCx; R1241P1AnchorSafe(hutUid, out aCx);
+                    float ppmX = (aCx.x - aC0.x) / 0.5f;
+                    ui.CameraCtrl.ExternalPanByWorld(new Vector3(0f, 0.5f, 0f));
+                    yield return WaitFrames(2);
+                    Vector2 aCy; R1241P1AnchorSafe(hutUid, out aCy);
+                    float ppmY = (aCy.y - aCx.y) / 0.5f;
+                    if (Mathf.Abs(ppmX) > 1e-4f && Mathf.Abs(ppmY) > 1e-4f)
+                    {
+                        ui.CameraCtrl.ExternalPanByWorld(new Vector3((W * 0.5f - aCy.x) / ppmX, (H * 0.42f - aCy.y) / ppmY, 0f));
+                        yield return WaitFrames(3);
+                    }
+                }
+                float orthoR = ui.CameraCtrl.ExternalOrthoSize;
                 cc.ExternalZoom(Mathf.Max(cc.MinZoomSize, orthoR * 0.6f), null);
-                yield return WaitFrames(3);
+                yield return WaitFrames(4);
                 Rect rz0; bool hz0 = R1241P1LabelRect(out rz0);
+                Vector2 az0; bool haz0 = R1241P1AnchorSafe(hutUid, out az0);
                 bool in0 = hz0 && rz0.xMin >= -0.5f && rz0.yMin >= -0.5f && rz0.xMax <= ui.Meta.W + 0.5f && rz0.yMax <= ui.Meta.H + 0.5f;
                 string hitZ0; bool blockZ0 = R1241P1LabelHitBlocked(out hitZ0);
-                Check("r1241b labels near zoom stays inside and clickable through", in0 && !blockZ0 && ui.detail.IsLabelMode,
-                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in0 + " hit=" + hitZ0);
+                string obZ0; bool obZ0Any = R1242LabelObstructed(out obZ0);
+                bool aboveZ0 = hz0 && haz0 && rz0.yMin >= az0.y - 2f * ui.Meta.u && Mathf.Abs(rz0.center.x - az0.x) <= 40f * ui.Meta.u;
+                Check("r1241b labels near zoom stays inside and clickable through", in0 && !blockZ0 && !obZ0Any && aboveZ0 && ui.detail.IsLabelMode,
+                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in0 + " hit=" + hitZ0 + " above=" + aboveZ0
+                    + " anchor=" + (haz0 ? az0.ToString("0") : "?") + " rect=" + (hz0 ? rz0.ToString("0") : "?") + " " + obZ0);
                 yield return R124ShotPng("label_zoom_near.png", 1280, 720);
                 cc.ExternalZoom(Mathf.Min(cc.MaxZoomSize, orthoR * 1.4f), null);
-                yield return WaitFrames(3);
+                yield return WaitFrames(4);
                 Rect rz1; bool hz1 = R1241P1LabelRect(out rz1);
+                Vector2 az1; bool haz1 = R1241P1AnchorSafe(hutUid, out az1);
                 bool in1 = hz1 && rz1.xMin >= -0.5f && rz1.yMin >= -0.5f && rz1.xMax <= ui.Meta.W + 0.5f && rz1.yMax <= ui.Meta.H + 0.5f;
-                Check("r1241b labels far zoom stays inside", in1 && ui.detail.IsLabelMode,
-                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in1);
+                string obZ1; bool obZ1Any = R1242LabelObstructed(out obZ1);
+                bool aboveZ1 = hz1 && haz1 && rz1.yMin >= az1.y - 2f * ui.Meta.u && Mathf.Abs(rz1.center.x - az1.x) <= 40f * ui.Meta.u;
+                Check("r1241b labels far zoom stays inside", in1 && !obZ1Any && aboveZ1 && ui.detail.IsLabelMode,
+                    "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in1 + " above=" + aboveZ1 + " " + obZ1);
                 yield return R124ShotPng("label_zoom_far.png", 1280, 720);
                 cc.ExternalZoom(orthoR, null);
-                yield return WaitFrames(3);
+                yield return WaitFrames(4);
             }
 
             // 点击空地关闭、无残留
@@ -1160,6 +1335,8 @@ namespace MobileUIR5
                     + " picked=" + picked + " toast=" + toast + " label=" + ui.detail.IsLabelMode + " detail=" + ui.detail.IsDetailOpen);
                 Check("r1241b labels growing farm shows crop name and real countdown", planted && growTitle == expectCrop && growStatus == expectRipe,
                     "title=" + growTitle + " expect=" + expectCrop + " status=" + growStatus + " expect=" + expectRipe);
+                string obF; bool obFAny = R1242LabelObstructed(out obF);
+                Check("r1242 farm growing label not occluded by HUD", !obFAny, obF);
                 rows.Add(R1241BRow("farm_growing", farmUid, "farm", "label_farm_growing.png"));
                 yield return R124ShotPng("label_farm_growing.png", 1280, 720);
                 yield return WaitReal(0.8f);

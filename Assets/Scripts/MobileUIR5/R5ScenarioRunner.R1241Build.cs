@@ -986,6 +986,9 @@ namespace MobileUIR5
             string wideBid = "";
             BuildingData wideData = null;
             var wideList = new List<string>();
+            e.legacy_unlocked.Add("row_house");
+            e.legacy_unlocked.Add("coastal_restaurant");
+            if (e.funds < 8000) { R6SetFunds(e, 8000); r3.SyncHud(); }
             try
             {
                 List<object> wbl = EconomyR3Api.BuildableList();
@@ -994,30 +997,30 @@ namespace MobileUIR5
                     Dictionary<string, object> wd0 = wbl[bi] as Dictionary<string, object>;
                     if (wd0 == null) continue;
                     int ww = J.Int(wd0, "w"), wh = J.Int(wd0, "h");
-                    if (ww == wh) continue;
+                    if (ww <= wh) continue;
                     string wcat = J.Str(wd0, "cat");
                     if (wcat != "residence" && wcat != "commerce") continue;
                     if (!J.Bool(wd0, "unlocked", true)) continue;
                     string wid = J.Str(wd0, "id");
                     if (string.IsNullOrEmpty(wid) || wideList.Contains(wid)) continue;
-                    if (ww > wh) wideList.Insert(0, wid); else wideList.Add(wid);
+                    wideList.Add(wid);
                 }
             }
             catch { }
-            wideList.AddRange(new[] { "garden_cabin", "bakery", "stall" });
+            wideList.AddRange(new[] { "row_house", "coastal_restaurant" });
             string[] wideCands = wideList.ToArray();
             for (int wi = 0; wi < wideCands.Length; wi++)
             {
                 string cand = wideCands[wi];
                 BuildingData wd = R5Data.DataFor(cand, false);
-                if (wd == null) continue;
+                if (wd == null || wd.width <= wd.height) continue;
                 if (e.funds + 1e-6 < R5Data.UnitCost(wd) + 0.01) continue;
                 int catW, cardW;
                 if (!F9FindCard(cand, R5Data.IsNgPlus(), out catW, out cardW)) continue;
                 int tx, ty;
                 if (!R123FindCell(wd, 0, false, out tx, out ty)) continue;
                 wideBid = cand; wideData = wd;
-                if (wd.width != wd.height) break;
+                break;
             }
             Check("r1241 construction wide building available", wideData != null, "bid=" + wideBid + " funds=" + e.funds.ToString("0.##", inv));
             if (wideData != null)
@@ -1075,12 +1078,8 @@ namespace MobileUIR5
                     string wSwapWant = bw.state == 1 ? "main:" + R1241BuildMainName(instW) : "stage:" + R1241BuildStageName(instW, bw, bw.build_stage);
                     Check("r1241 construction 2x speed keeps 3s sim timing", wSwap > 0.58f && wSwap < 0.72f && wEnd && wLast >= 2.95f && wLast <= 3.15f && wLastCover < 0.2f && wSwapWall > 0.18f && wSwapWall < 0.7f && wEndWall > 1.1f && wEndWall < 2.5f,
                         "bid=" + wideBid + " swapSim=" + wSwap.ToString("0.000", inv) + " endSim=" + wLast.ToString("0.000", inv) + " swapWall=" + wSwapWall.ToString("0.000", inv) + " endWall=" + wEndWall.ToString("0.000", inv) + " lastCover=" + wLastCover.ToString("0.00", inv));
-                    if (wAspect > 1.3f)
-                        Check("r1241 construction wide building multi-layer dust covers bounds", wCover >= 0.99f && wContains && wHoldAll && wLayers >= 2 && !wFlash && wPre == "stage:" + stW0 && wSwapVis == wSwapWant,
-                            "bid=" + wideBid + " aspect=" + wAspect.ToString("0.00", inv) + " vb=" + wVbW.ToString("0.00", inv) + "x" + wVbH.ToString("0.00", inv) + " layers=" + wLayers + " cover=" + wCover.ToString("0.00", inv) + " contains=" + wContains + " holdAll=" + wHoldAll + " pre=" + wPre + " swap=" + wSwapVis + " want=" + wSwapWant);
-                    else
-                        Check("r1241 construction wide building dust covers bounds", wSwap > 0.58f && wCover >= 0.99f && wContains && wHoldAll && wLayers >= 1 && !wFlash && wPre == "stage:" + stW0 && wSwapVis == wSwapWant,
-                            "bid=" + wideBid + " aspect=" + wAspect.ToString("0.00", inv) + " vb=" + wVbW.ToString("0.00", inv) + "x" + wVbH.ToString("0.00", inv) + " layers=" + wLayers + " cover=" + wCover.ToString("0.00", inv) + " contains=" + wContains + " holdAll=" + wHoldAll + " pre=" + wPre + " swap=" + wSwapVis + " want=" + wSwapWant);
+                    Check("r1241 construction wide building multi-layer dust covers bounds", wAspect > 1.3f && wCover >= 0.99f && wContains && wHoldAll && wLayers >= 2 && !wFlash && wPre == "stage:" + stW0 && wSwapVis == wSwapWant,
+                        "bid=" + wideBid + " aspect=" + wAspect.ToString("0.00", inv) + " vb=" + wVbW.ToString("0.00", inv) + "x" + wVbH.ToString("0.00", inv) + " layers=" + wLayers + " cover=" + wCover.ToString("0.00", inv) + " contains=" + wContains + " holdAll=" + wHoldAll + " pre=" + wPre + " swap=" + wSwapVis + " want=" + wSwapWant);
                     timingRows.Add("wide_2x," + wideBid + "," + R1236ConstructionSmoke.PlayCount(instW) + "," + wSwap.ToString("0.000", inv) + "," + wLast.ToString("0.000", inv) + ","
                         + wSwapWall.ToString("0.000", inv) + "," + wEndWall.ToString("0.000", inv) + "," + wCover.ToString("0.000", inv) + "," + ((wContains && wHoldAll) ? "1" : "0") + "," + wLayers + ","
                         + xpWBefore.ToString("0.00", inv) + "," + xpWAfter.ToString("0.00", inv) + ",");

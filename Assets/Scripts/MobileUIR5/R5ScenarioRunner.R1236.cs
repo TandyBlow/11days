@@ -357,9 +357,13 @@ namespace MobileUIR5
             yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "awake" && F9Fully(dir), 12f);
             float t0 = Time.unscaledTime;
+            yield return WaitReal(0.15f);
+            int eyeAwake = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
+            Check("r1242 blink eyes open entrance", eyeAwake == 1, "eyeAwake=" + eyeAwake + " cg=" + F9Cg(dir) + " line=" + F9Line(dir));
             int clicks = 0;
             float advAt = 0f;
-            float interval = mode == "rapid" ? 0.22f : (mode == "normal" ? 2.2f : 999f);
+            float interval = mode == "rapid" ? 0.22f : (mode == "normal" ? 2.2f : (mode == "dialog" ? 0.6f : 999f));
+            bool stopAtFirst = mode != "dialog";
             // 逐帧记录眼型/阶段/计时（帧序、帧时长、对白联动证据）
             var rows = new List<string> { "frame,time,line,cg,eye_mode,blink_stage,blink_count,next_blink_at,mouth_switches,clicks,phase" };
             int resetsBeforeFirst = 0;
@@ -369,13 +373,20 @@ namespace MobileUIR5
             int lastCount = 0;
             string currentSeq = "";
             bool closedSeen = false;
+            int[] stageFrames = new int[4];
+            int eyeMapBad = 0;
+            int clicksFirst5 = 0;
             yield return null;
-            while (Time.unscaledTime - t0 < 14f)
+            float loopDur = mode == "dialog" ? 7f : 14f;
+            while (Time.unscaledTime - t0 < loopDur)
             {
                 int bc = F9IntProp(dir, "BlinkCount");
                 int stage = Convert.ToInt32(F9Prop(dir, "DebugBlinkStage") ?? 0);
                 float nb = F9Prop(dir, "DebugNextBlinkAt") is float nbf ? nbf : -1f;
                 int eye = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
+                if (stage >= 1 && stage <= 3) stageFrames[stage]++;
+                if (stage == 2 && eye != 2) eyeMapBad++;
+                if ((stage == 1 || stage == 3) && eye != 1) eyeMapBad++;
                 if (bc == 0)
                 {
                     if (firstNext < 0f && nb > 0f && F9BoolProp(dir, "AutoBlink")) firstNext = nb;
@@ -400,12 +411,13 @@ namespace MobileUIR5
                 rows.Add(Time.frameCount + "," + (Time.unscaledTime - t0).ToString("0.000", CultureInfo.InvariantCulture) + ","
                     + CsvField(F9Line(dir)) + "," + F9Cg(dir) + "," + eye + "," + stage + "," + bc + ","
                     + nb.ToString("0.000", CultureInfo.InvariantCulture) + "," + F9IntProp(dir, "MouthSwitchCount") + "," + clicks + "," + Convert.ToString(F9Prop(dir, "Phase")));
-                if (bc > 0) break;
+                if (bc > 0 && stopAtFirst) break;
                 if (interval < 900f && Time.unscaledTime >= advAt)
                 {
                     advAt = Time.unscaledTime + interval;
                     F9Advance(dir);
                     clicks++;
+                    if (Time.unscaledTime - t0 <= 5f) clicksFirst5++;
                 }
                 yield return null;
             }
@@ -418,10 +430,18 @@ namespace MobileUIR5
                     int bc = F9IntProp(dir, "BlinkCount");
                     int eye = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
                     float nb2 = F9Prop(dir, "DebugNextBlinkAt") is float nbf ? nbf : -1f;
+                    if (stage >= 1 && stage <= 3) stageFrames[stage]++;
+                    if (stage == 2 && eye != 2) eyeMapBad++;
+                    if ((stage == 1 || stage == 3) && eye != 1) eyeMapBad++;
                     if (stage >= 1 && currentSeq.Length == 0 || (stage >= 1 && currentSeq[currentSeq.Length - 1] - '0' != stage))
                     {
                         currentSeq += stage.ToString();
                         seenStagesMask |= 1 << stage;
+                        if (bc == 1) seqForFirstBlink = currentSeq;
+                    }
+                    if (stage == 0 && currentSeq.Length > 0 && currentSeq[currentSeq.Length - 1] != '0')
+                    {
+                        currentSeq += "0";
                         if (bc == 1) seqForFirstBlink = currentSeq;
                     }
                     if (stage == 2) closedSeen = true;
@@ -454,10 +474,16 @@ namespace MobileUIR5
             Check("r1236 blink mode=" + mode + " first=" + firstBlink.ToString("0.00") + "s count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks,
                 cnt > 0 && firstBlink >= 0f && firstBlink <= 5.0f,
                 "firstBlinkAt=" + firstBlink.ToString("0.00") + " count=" + F9IntProp(dir, "BlinkCount") + " clicks=" + clicks + " total=" + total.ToString("0.0") + " line=" + F9Line(dir) + " cg=" + F9Cg(dir));
-            Check("r1236 blink mode=" + mode + " frame order half-closed-half", seqForFirstBlink.StartsWith("12") && seqForFirstBlink.Contains("3"),
-                "seq=" + seqForFirstBlink + " closedSeen=" + closedSeen + " mask=" + seenStagesMask);
-            Check("r1236 blink mode=" + mode + " dialogue does not reset timer", resetsBeforeFirst == 0,
+            Check("r1236 blink mode=" + mode + " frame order half-closed-half", seqForFirstBlink == "1230" && closedSeen && stageFrames[1] > 0 && stageFrames[2] > 0 && stageFrames[3] > 0,
+                "seq=" + seqForFirstBlink + " closedSeen=" + closedSeen + " mask=" + seenStagesMask + " frames=" + stageFrames[1] + "/" + stageFrames[2] + "/" + stageFrames[3]);
+            Check("r1242 blink mode=" + mode + " eye mode follows blink stage", eyeMapBad == 0, "eyeMapBad=" + eyeMapBad + " entrance=" + eyeAwake);
+            Check("r1241 blink mode=" + mode + " dialogue does not reset timer", resetsBeforeFirst == 0,
                 "resets=" + resetsBeforeFirst + " firstNext=" + firstNext.ToString("0.000", CultureInfo.InvariantCulture) + " clicks=" + clicks + " mouth=" + F9IntProp(dir, "MouthSwitchCount"));
+            if (mode == "dialog")
+                Check("r1242 blink dialog advances 3 lines within 5s without delaying blink", clicksFirst5 >= 3 && clicks >= 3 && firstBlink >= 0f && firstBlink <= 5f && cnt > 0 && eyeMapBad == 0,
+                    "clicksFirst5=" + clicksFirst5 + " clicks=" + clicks + " firstBlink=" + firstBlink.ToString("0.00") + " count=" + cnt + " seq=" + seqForFirstBlink + " mouth=" + F9IntProp(dir, "MouthSwitchCount"));
+            else if (mode != "idle")
+                Check("r1242 blink mode=" + mode + " dialogue clicks during observe", clicks >= 1, "clicks=" + clicks);
             float hold = 0f;
             float.TryParse(R1236Arg("-r1236blinkhold") ?? "0", NumberStyles.Float, CultureInfo.InvariantCulture, out hold);
             if (hold > 0.5f)

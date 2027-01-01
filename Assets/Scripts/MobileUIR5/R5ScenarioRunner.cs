@@ -96,7 +96,7 @@ namespace MobileUIR5
                 || scenario == "r124_gate" || scenario == "r124_ui" || scenario == "r124_media"
                 || scenario == "r1241_transition" || scenario == "r1241_skip"
                 || scenario == "r1241_speed" || scenario == "r1241_settings" || scenario == "r1241_demolish"
-                || scenario == "r1241_placement" || scenario == "r1241_construction";
+                || scenario == "r1241_placement" || scenario == "r1241_construction" || scenario == "r1242_intro";
             if (!keepEntryScene && SceneManager.GetActiveScene().name != "SampleScene")
             {
                 SceneManager.LoadScene("SampleScene");
@@ -219,6 +219,8 @@ namespace MobileUIR5
                 case "r1241_demolish": body = RunR1241Demolish(); break;
                 case "r1241_placement": body = RunR1241Placement(); break;
                 case "r1241_construction": body = RunR1241Construction(); break;
+                case "r1242_drop": body = RunR1242Drop(); break;
+                case "r1242_intro": body = RunR1242Intro(); break;
                 default: Check("unknown scenario " + scenario, false); break;
             }
             if (body != null)

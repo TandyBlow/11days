@@ -176,7 +176,6 @@ namespace MobileUIR5
                 {
                     sawDistortShot = true;
                     R123FrameRecorder.Mark("distort_mid");
-                    yield return ShotWin("transition_distort_" + mode + ".png");
                 }
                 if (scene != prevScene)
                 {
@@ -204,7 +203,7 @@ namespace MobileUIR5
                     if (!sawRevealShot && curtain <= 0.55f)
                     {
                         sawRevealShot = true;
-                        yield return ShotWin("transition_reveal_" + mode + ".png");
+                        R123FrameRecorder.Mark("reveal_half");
                     }
                     if (firstRevealFrame >= 0 && curtain <= 0.001f)
                     {
@@ -250,6 +249,35 @@ namespace MobileUIR5
             yield return F9Wait(() => F9Line(dir) == "call2", 6f);
             yield return F9AdvanceOutOfLine(dir);
             yield return F9Wait(() => F9Line(dir) == "awake" && F9Fully(dir), 12f);
+        }
+
+        private IEnumerator R1241DrivePrologueToMid(object dir)
+        {
+            yield return F9Wait(() => F9Line(dir) == "call", 12f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "call2", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "awake" && F9Fully(dir), 12f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "beach", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "usual", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9IsChoice(dir) && F9ChoiceVisible(dir), 6f);
+            F9Choose(dir, 0);
+            yield return F9Wait(() => F9Line(dir) == "answerA", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "answerA2", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "intro", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Line(dir) == "intro2", 6f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Cg(dir) == 2 && F9Line(dir) == "hand", 12f);
+            yield return F9AdvanceOutOfLine(dir);
+            yield return F9Wait(() => F9Cg(dir) == 2 && F9Line(dir) == "hand2" && F9Fully(dir), 12f);
+            F9ClickPrologue(dir, F9HandPoint(dir));
+            yield return F9Wait(() => F9Cg(dir) == 3 && F9Line(dir) == "view", 12f);
         }
 
         private IEnumerator R1241DrivePrologueNatural(object dir)
@@ -309,7 +337,7 @@ namespace MobileUIR5
             yield return WaitReal(0.15f);
             if (mode == "mid")
             {
-                yield return R1241DrivePrologueToAwake(dir);
+                yield return R1241DrivePrologueToMid(dir);
                 yield return WaitReal(0.25f);
             }
             else if (mode == "natural")
@@ -329,6 +357,7 @@ namespace MobileUIR5
             string endObj = "";
             float tutorialAt = -1f;
             float deadline = mode == "cold" ? 18f : 22f;
+            string skipCg = "";
             while (Time.unscaledTime - t0 < deadline)
             {
                 string scene = SceneManager.GetActiveScene().name;
@@ -338,11 +367,11 @@ namespace MobileUIR5
                     bool can = R1241Invoke(dir, "CanSkip") is bool cb && cb;
                     if (can && (mode == "cold" || Time.frameCount > 2))
                     {
+                        skipCg = F9Cg(dir) + ":" + F9Line(dir);
                         R1241Invoke(dir, "RequestSkip", "scenario-" + mode);
                         skipSent = true;
                         triggerFrame = Time.frameCount;
                         R123FrameRecorder.Mark("skip_request");
-                        yield return ShotWin("skip_request_" + mode + ".png");
                     }
                 }
                 bool veilActive; float veilProgress;
@@ -387,21 +416,16 @@ namespace MobileUIR5
                         {
                             sawCoveredShot = true;
                             R123FrameRecorder.Mark("sample_covered");
-                            yield return ShotWin("skip_scene_covered_" + mode + ".png");
                         }
                     }
                     else
                     {
-                        if (firstRevealFrame < 0)
-                        {
-                            firstRevealFrame = Time.frameCount;
-                            if (!islandApplied || !islandSprite.Contains("island_r52_plate")) badOldIsland++;
-                        }
+                        if (!islandApplied || !islandSprite.Contains("island_r52_plate")) badOldIsland++;
+                        if (firstRevealFrame < 0) firstRevealFrame = Time.frameCount;
                         if (!sawRevealShot && veilProgress < 0.5f)
                         {
                             sawRevealShot = true;
                             R123FrameRecorder.Mark("sample_reveal");
-                            yield return ShotWin("skip_reveal_" + mode + ".png");
                         }
                     }
                 }
@@ -424,7 +448,9 @@ namespace MobileUIR5
             R123FrameRecorder.Stop();
             yield return WaitReal(0.2f);
             try { File.WriteAllText(Path.Combine(outDir, "skip_frames_" + mode + ".csv"), string.Join("\n", rows.ToArray()) + "\n", new UTF8Encoding(false)); } catch { }
-            Check("r1241 skip mode=" + mode + " skip requested", skipSent || mode == "natural", "triggerFrame=" + triggerFrame);
+            Check("r1241 skip mode=" + mode + " skip requested", skipSent || mode == "natural", "triggerFrame=" + triggerFrame + " at=" + skipCg);
+            if (mode == "mid")
+                Check("r1241 skip mid triggered at mid prologue CG3", skipCg.StartsWith("3:"), "at=" + skipCg + " triggerFrame=" + triggerFrame);
             Check("r1241 skip mode=" + mode + " reaches SampleScene", firstSampleFrame >= 0 && sawSampleReady, "first=" + firstSampleFrame + " ready=" + sawSampleReady);
             Check("r1241 skip mode=" + mode + " no uncovered frame before ready", badUncovered == 0, "badUncovered=" + badUncovered);
             Check("r1241 skip mode=" + mode + " no old island or blank flash", badOldIsland == 0 && badBlankScene == 0, "badOldIsland=" + badOldIsland + " badBlank=" + badBlankScene);

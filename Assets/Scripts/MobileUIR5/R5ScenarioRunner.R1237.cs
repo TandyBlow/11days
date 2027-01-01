@@ -100,7 +100,7 @@ namespace MobileUIR5
             Check("r1237 time default 1x", R5TimeControl.SpeedIndex == 1 && Mathf.Abs(Time.timeScale - 1f) < 1e-4f && Mathf.Abs(R5TimeControl.Scale - 1f) < 1e-4f,
                 "idx=" + R5TimeControl.SpeedIndex + " scale=" + R5TimeControl.Scale + " ts=" + Time.timeScale);
             Check("r1237 date top-left Day 2", R5Clock.DayName(gm.day) == "Day 2", R5Clock.DayName(gm.day));
-            Rect r1242Date, r1242Res;
+            Rect r1242Date = default(Rect), r1242Res = default(Rect);
             bool hasDateRect = ui.topBar != null && ui.topBar.DateRect != null && ui.RectSafe(ui.topBar.DateRect, out r1242Date);
             bool hasResRect = ui.topBar != null && ui.topBar.ResourcesRect != null && ui.RectSafe(ui.topBar.ResourcesRect, out r1242Res);
             bool dateOverlap = hasDateRect && hasResRect && r1242Date.Overlaps(r1242Res);
