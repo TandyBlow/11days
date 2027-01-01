@@ -1080,6 +1080,14 @@ namespace MobileUIR5
                 minEntry = R1235MinEntry(e);
                 bool acted = false;
                 bool didBuild = false;
+                if (dayStarted && gm.day >= 1 && gm.day <= 9 && gm.CurrentState == GameState.Normal && gm.DayTimeRemaining <= 12.0f && !preCaptured.Contains(gm.day))
+                {
+                    preCaptured.Add(gm.day);
+                    dayEndReal[gm.day] = Time.unscaledTime - t0;
+                    var spA = R1235Snap(e, gm, gm.day == 9 ? "day09_pre_end" : "day" + gm.day.ToString("00") + "_pre_end", Time.unscaledTime - t0, landCells);
+                    snaps.Add(spA); preSnapByDay[gm.day] = spA;
+                    R123Full9KeySave(gm, keyDir, "day" + gm.day.ToString("00") + "_end");
+                }
 
                 if (strategy == "casual_planning")
                 {
