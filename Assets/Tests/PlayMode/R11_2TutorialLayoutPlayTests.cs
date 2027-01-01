@@ -159,6 +159,9 @@ public class R11_2TutorialLayoutPlayTests
         Assert.IsTrue(Prop<bool>(hand, "TutorialStarted"), "教程未开始");
         R5MobileUI ui = R5MobileUI.Instance;
         Assert.IsNotNull(ui, "R5 未创建");
+        // 锁定首日镜头构图，避免延迟重设
+        Day1Composition comp = UnityEngine.Object.FindObjectOfType<Day1Composition>();
+        if (comp != null) { comp.StopAllCoroutines(); comp.Apply(Day1Composition.Layout); }
         if (ui.dayIntro.Visible) ui.dayIntro.HideImmediate();
         GameObject fade = GameObject.Find("FadeScreen");
         if (fade != null) fade.SetActive(false);
@@ -499,12 +502,20 @@ public class R11_2TutorialLayoutPlayTests
         Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "应进入终点阶段");
         Assert.AreEqual(PrologueTutorialCopy.Step2ObjectiveConfirm, ui.TutorialObjectiveText, "锁定起点后应提示确认铺路");
         Assert.IsFalse(ui.placement.RoadPathConnected, "孤立路不应显示已接入");
-        Assert.AreEqual("这段路还没有连到喷泉广场", ui.placement.RoadTipText);
+        // 未接入时终点阶段提示可确认，铺完由 Toast 提示未接入
+        Assert.AreEqual("点 ✓ 铺路", ui.placement.RoadTipText, "孤立路终点阶段应显示可确认提示");
+        Assert.AreNotEqual("已接入喷泉路网", ui.placement.RoadTipText, "孤立路不应显示已接入");
         Assert.IsTrue(ClickAction(ui, "confirm"), "终点确认未响应");
         yield return WaitReal(0.8f);
-        Assert.AreEqual(2, Prop<int>(hand, "TutorialStep"), "孤立道路不应推进到步骤 3");
-        Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, Prop<string>(hand, "ObjectiveText"));
-        Assert.AreEqual(PrologueTutorialCopy.Step2Isolated, ui.TutorialObjectiveText);
+        Assert.IsTrue(ui.LastToast.Contains("还没有连到喷泉广场"), "铺完孤立道路应提示未接入广场，实际=" + ui.LastToast);
+        // 现行教程：孤立路回到步骤 0 举牌提示沿广场边重铺
+        Assert.AreEqual(0, Prop<int>(hand, "TutorialStep"), "孤立道路不应推进到步骤 3");
+        Assert.AreEqual(PrologueTutorialCopy.Step0IsolatedBoard1, Prop<string>(hand, "BoardLine1"));
+        Assert.AreEqual(PrologueTutorialCopy.Step0IsolatedBoard2, Prop<string>(hand, "BoardLine2"));
+        Assert.AreNotEqual(PrologueTutorialCopy.Step0RetryBoard1, Prop<string>(hand, "BoardLine1"), "孤立路不应显示未铺路重试提示");
+        Assert.IsTrue(Prop<bool>(hand, "BoardVisible"), "回到步骤 0 应恢复举牌");
+        Assert.AreEqual(PrologueTutorialCopy.Step0Objective, Prop<string>(hand, "ObjectiveText"));
+        Assert.AreEqual("", ui.TutorialObjectiveText, "步骤 0 不显示顶部目标条");
         Assert.AreEqual(GameState.Normal, GameManager.Instance.CurrentState);
     }
 
@@ -587,8 +598,10 @@ public class R11_2TutorialLayoutPlayTests
         }
         Assert.AreEqual(4, Prop<int>(hand, "TutorialStep"), "铺路确认后应进入步骤 4");
         yield return WaitReal(0.3f);
-        Assert.AreEqual(PrologueTutorialCopy.Step4NeedHouse, Prop<string>(hand, "ObjectiveText"), "经营引导应指向海滨渔屋");
-        Assert.AreEqual(PrologueTutorialCopy.Step4NeedHouse, ui.TutorialObjectiveText);
+        Assert.AreEqual(PrologueTutorialCopy.Step4BuildHouse, Prop<string>(hand, "ObjectiveText"), "经营引导应使用现行步骤 4 文案");
+        Assert.IsTrue(Prop<string>(hand, "ObjectiveText").Contains("海滨渔屋"), "经营引导应指向海滨渔屋");
+        Assert.AreNotEqual(PrologueTutorialCopy.Step4NeedHouse, Prop<string>(hand, "ObjectiveText"), "不应回退到旧版步骤 4 文案");
+        Assert.AreEqual(PrologueTutorialCopy.Step4BuildHouse, ui.TutorialObjectiveText);
         Assert.IsFalse(Prop<string>(hand, "ObjectiveText").Contains("港口小屋"), "旧建筑名不应出现");
         Assert.IsTrue(ui.TutorialObjectiveVisible, "经营引导条应显示");
         Assert.IsFalse(Prop<bool>(hand, "BoardVisible"), "步骤 4 举牌不应遮挡顶部引导条");

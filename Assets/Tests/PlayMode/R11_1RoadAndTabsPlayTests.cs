@@ -50,6 +50,9 @@ public class R11_1RoadAndTabsPlayTests
             t -= Time.unscaledDeltaTime;
             yield return null;
         }
+        // 锁定首日镜头构图，避免延迟重设
+        Day1Composition comp = UnityEngine.Object.FindObjectOfType<Day1Composition>();
+        if (comp != null) { comp.StopAllCoroutines(); comp.Apply(Day1Composition.Layout); }
         R5MobileUI ui = R5MobileUI.Instance;
         Assert.IsNotNull(GameManager.Instance, "GameManager 未初始化");
         Assert.IsNotNull(ui, "R5MobileUI 未初始化");
@@ -222,7 +225,18 @@ public class R11_1RoadAndTabsPlayTests
     {
         ER3Engine e = R5Data.Engine;
         int n = 0;
-        if (e != null) foreach (ER3Building b in e.buildings) if (b.is_road) n++;
+        if (e != null)
+        {
+            foreach (ER3Building b in e.buildings) if (b.is_road) n++;
+            return n;
+        }
+        GridSystem g = ui.Grid;
+        if (g != null)
+            foreach (PlacedObject po in g.GetAllPlacedObjects())
+            {
+                BuildingData d = po != null ? po.GetBuildingData() : null;
+                if (d != null && d.buildingType == BuildingType.Road) n++;
+            }
         return n;
     }
 
@@ -290,12 +304,24 @@ public class R11_1RoadAndTabsPlayTests
         Assert.IsFalse(ui.placement.MapDragPansCamera, "锁定后不能拖动地图");
         Assert.AreEqual(1, ui.placement.RoadPathCount, "锁定后先回单格预览");
 
-        // 锁定后空白拖动：镜头不动、终点不变
+        // 锁定后空白拖动：镜头不动、终点不变（先等镜头停稳）
+        float camWait = 0f, camStill = 0f;
+        Vector2 camPrev = ui.CameraCtrl.ExternalPosition;
+        while (camWait < 3f && camStill < 0.15f)
+        {
+            yield return null;
+            float cdt = Time.unscaledDeltaTime;
+            camWait += cdt;
+            Vector2 cp = ui.CameraCtrl.ExternalPosition;
+            camStill = Vector2.Distance(cp, camPrev) < 0.0005f ? camStill + cdt : 0f;
+            camPrev = cp;
+        }
         Vector2 camLock = ui.CameraCtrl.ExternalPosition;
         Vector2 blank = FootprintCenterPx(ui, start.x, Mathf.Min(ui.Grid.height - 1, start.y + 5 * rh), 1, 1);
         yield return RoadDragPx(ui, blank, blank + new Vector2(-130f, 70f));
         yield return WaitReal(0.15f);
-        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f, "锁定后空白拖动不应移动镜头");
+        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f,
+            "锁定后空白拖动不应移动镜头 camLock=" + camLock + " now=" + ui.CameraCtrl.ExternalPosition);
         Assert.AreEqual(start, ui.placement.RoadEndCell, "锁定后空白拖动不应改终点");
         Assert.AreEqual(1, ui.placement.RoadPathCount);
 
@@ -312,7 +338,8 @@ public class R11_1RoadAndTabsPlayTests
         for (int i = 0; i < expected.Count; i++)
             Assert.AreEqual(expected[i], ui.placement.RoadPathCells[i], "路径第 " + i + " 格不符");
         Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.ConfirmInteractable, "合法终点应可确认");
-        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f, "拖拽铺路不应移动镜头");
+        Assert.Less(Vector2.Distance(ui.CameraCtrl.ExternalPosition, camLock), 0.001f,
+            "拖拽铺路不应移动镜头 camLock=" + camLock + " now=" + ui.CameraCtrl.ExternalPosition);
 
         // 终点 ✕ 取消整段并退出
         Assert.IsTrue(ClickAction(ui, "cancel"), "终点取消未响应");
@@ -331,7 +358,7 @@ public class R11_1RoadAndTabsPlayTests
         Assert.AreEqual(start, ui.placement.RoadStartCell);
         Assert.IsTrue(ClickAction(ui, "confirm"), "起点确认未响应");
         yield return WaitReal(0.3f);
-        Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase);
+        Assert.AreEqual(R123RoadPhase.End, ui.placement.RoadPhase, "二次起点确认应进入终点阶段");
         Assert.IsTrue(ui.placement.TryGetRoadStartSafeRect(out sr));
         startPx = ui.SafeToScreen(sr.center);
         Vector2 badPx = FootprintCenterPx(ui, badEnd.x, badEnd.y, rw, rh);
@@ -419,7 +446,10 @@ public class R11_1RoadAndTabsPlayTests
             cc.ExternalZoom(sz, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
             yield return null;
             yield return null;
-            Assert.Greater(Mathf.Abs(cc.ExternalOrthoSize - sz), 0f);
+            // ExternalZoom 即时生效，忽略缩放时两条断言都会失败
+            Assert.AreEqual(sz, cc.ExternalOrthoSize, 0.001f, "缩放到目标尺寸应生效");
+            if (z < 2)
+                Assert.Greater(Mathf.Abs(cc.ExternalOrthoSize - baseOrtho), 0.01f, "非 1 倍缩放应改变视野大小");
             Vector2Int centerCell;
             Assert.IsTrue(ui.bm.TryGetCenterPlacementCell(ui.SafeViewportCenterScreen(), out centerCell));
             Assert.AreEqual(centerCell, ui.placement.RoadStartCell, "缩放后起点预览仍应对准中心格");

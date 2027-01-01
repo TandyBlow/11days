@@ -67,6 +67,9 @@ public class R11_3PlazaPlayTests
         Assert.IsTrue(ui.Active && ui.HudVisible, "R5 HUD 不可见");
         Assert.IsTrue(R5Data.R3 && R5Data.Engine != null, "R3 引擎未启动");
         Assert.IsNotNull(R5Data.Engine.fountain, "喷泉缺失");
+        // 锁定首日镜头构图，避免延迟重设
+        Day1Composition comp = UnityEngine.Object.FindObjectOfType<Day1Composition>();
+        if (comp != null) { comp.StopAllCoroutines(); comp.Apply(Day1Composition.Layout); }
         if (ui.dayIntro.Visible) ui.dayIntro.HideImmediate();
         GameObject fade = GameObject.Find("FadeScreen");
         if (fade != null) fade.SetActive(false);
@@ -204,17 +207,29 @@ public class R11_3PlazaPlayTests
         Assert.AreEqual(R5PlacementUi.Mode.Road, ui.placement.CurrentMode);
         Assert.AreEqual(R123RoadPhase.Start, ui.placement.RoadPhase, "进入道路模式应为起点阶段");
         Assert.IsFalse(ui.placement.RoadHasStart, "起点阶段不应有锁定起点");
-        Assert.AreEqual(R123PlacementConfig.RoadStartHint, ui.placement.RoadHintText);
         Assert.IsTrue(ui.placement.RoadBarVisible, "道路信息栏应显示");
         Assert.IsTrue(ui.placement.ConfirmVisible && ui.placement.CancelVisible, "起点阶段应显示 ✕/✓");
         Assert.IsFalse(ui.placement.RotateVisible, "道路模式不应显示旋转按钮");
 
+        // 广场内起点显示拒绝原因
+        Vector2Int plaza0 = FountainZone.InteriorCells[0];
+        yield return PanFootprintToCenter(ui, plaza0.x, plaza0.y, rw, rh);
+        Assert.AreEqual(plaza0, ui.placement.RoadStartCell, "广场内应吸附到中心格");
+        Assert.IsFalse(ui.bm.PreviewCanBuild, "广场内起点应不可建");
+        Assert.IsFalse(ui.placement.ConfirmInteractable, "广场内起点不可确认");
+        Assert.AreEqual(FountainZone.DenyReason, ui.placement.RoadHintText, "广场内起点应显示拒绝原因");
+        Assert.AreNotEqual(R123PlacementConfig.RoadStartHint, ui.placement.RoadHintText, "非法起点不应显示通用起点提示");
+
+        // 合法起点恢复通用提示且可确认
         Vector2Int conn;
         Assert.IsTrue(FindRoadSpot(e, true, out conn), "找不到可接入广场的清晰道路格");
         yield return PanFootprintToCenter(ui, conn.x, conn.y, rw, rh);
         Assert.AreEqual(conn, ui.placement.RoadStartCell, "起点预览应吸附到中心格");
         Assert.IsTrue(ui.placement.RoadPathCount == 1, "起点阶段应为单格预览");
+        Assert.IsTrue(ui.bm.PreviewCanBuild, "合法起点应可建");
         Assert.IsTrue(ui.placement.ConfirmInteractable, "合法起点应可锁定");
+        Assert.AreEqual(R123PlacementConfig.RoadStartHint, ui.placement.RoadHintText, "合法起点应显示通用起点提示");
+        Assert.AreNotEqual(FountainZone.DenyReason, ui.placement.RoadHintText, "合法起点不应显示拒绝原因");
         double fundsBeforeLock = R5Data.Funds();
         int roadsBeforeLock = 0;
         foreach (ER3Building b in e.buildings) if (b.is_road) roadsBeforeLock++;
