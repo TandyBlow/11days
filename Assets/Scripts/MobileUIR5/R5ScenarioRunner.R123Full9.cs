@@ -1080,7 +1080,7 @@ namespace MobileUIR5
                 minEntry = R1235MinEntry(e);
                 bool acted = false;
                 bool didBuild = false;
-                if (dayStarted && gm.day >= 1 && gm.day <= 9 && gm.CurrentState == GameState.Normal && gm.DayTimeRemaining <= 12.0f && !preCaptured.Contains(gm.day))
+                if (dayStarted && gm.day >= 1 && gm.day <= 9 && gm.CurrentState == GameState.Normal && gm.DayTimeRemaining <= 30.0f && !preCaptured.Contains(gm.day))
                 {
                     preCaptured.Add(gm.day);
                     dayEndReal[gm.day] = Time.unscaledTime - t0;
