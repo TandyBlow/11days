@@ -50,7 +50,7 @@ namespace MobileUIR5
         private static bool R1241P1PlazaAt(GridSystem grid, int cx, int cy)
         {
             if (FountainZone.IsPlazaCell(cx, cy)) return true;
-            return R55PlazaVisual.IsCellInPlaza(grid, cx, cy);
+            return grid.GetGridObject(cx, cy) != null && R55PlazaVisual.IsCellInPlaza(grid, cx, cy);
         }
 
         private bool R1241P1RoadContact(GridSystem grid, int x, int y, int w, int h, out int mask)
@@ -467,7 +467,8 @@ namespace MobileUIR5
                 rows.Add(R1241P1PlazaRow("adjacent_corner", e, "plaza_corner.png", fail));
                 Check("r1241 plaza adjacent sides share corner", fail == 0 && uid > 0,
                     "cell=" + corner[0] + "," + corner[1] + " sides=" + sideA + "," + sideB + " uid=" + uid + " exp=" + exp + " sidesN=" + sides
-                    + " covered=" + cov + " covA=" + covA + " covB=" + covB + " overlap=" + overlap + " " + ovDetail);
+                    + " covered=" + cov + " covA=" + covA + " covB=" + covB + " overlap=" + overlap
+                    + " gapA=" + gapCHK1 + "/" + gapOK1 + " ringA=" + ringOK1 + " gapB=" + gapCHK2 + "/" + gapOK2 + " ringB=" + ringOK2 + " " + ovDetail);
                 yield return R1241P1RemoveRoad(e, grid, uid);
                 cornerDone = true;
             }

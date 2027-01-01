@@ -334,21 +334,9 @@ public static class R123PlazaConnectors
         Vector2 cA = new Vector2(A3.x, A3.y), cB = new Vector2(B3.x, B3.y);
         int nCells = (side == 0 || side == 2) ? h : w;
         if (nCells < 1) return false;
-        int iMin = -1, iMax = -1;
-        for (int i = 0; i < nCells; i++)
-        {
-            int cx, cy;
-            AcrossCell(x, y, w, h, side, i, out cx, out cy);
-            if (IsPlazaCell(grid, cx, cy)) { if (iMin < 0) iMin = i; iMax = i; }
-        }
-        float t0 = iMin >= 0 ? iMin / (float)nCells : 0f;
-        float t1 = iMin >= 0 ? (iMax + 1f) / nCells : 1f;
-        Vector2 eA = Vector2.Lerp(cA, cB, t0);
-        Vector2 eB = Vector2.Lerp(cA, cB, t1);
-        if ((eA - eB).sqrMagnitude < 1e-8f) return false;
         Vector2 n = SideOutNormal(o, ax, ay, x, y, w, h, side, center);
-        Vector2 inA = eA - n * InnerTuck;
-        Vector2 inB = eB - n * InnerTuck;
+        Vector2 inA = cA - n * InnerTuck;
+        Vector2 inB = cB - n * InnerTuck;
         // 相邻并接的边共享同一斜接点，接缝合并无双三角
         if (face != null)
         {
@@ -359,14 +347,13 @@ public static class R123PlazaConnectors
                 EdgeEndpoints(o, ax, ay, x, y, w, h, t, out tA3, out tB3);
                 Vector2 tA = new Vector2(tA3.x, tA3.y), tB = new Vector2(tB3.x, tB3.y);
                 Vector2 nT = SideOutNormal(o, ax, ay, x, y, w, h, t, center);
-                if (t0 <= 0f && ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f))
+                if ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f)
                     inA = cA - (n + nT) * (InnerTuck * 2f);
-                if (t1 >= 1f && ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f))
+                if ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f)
                     inB = cB - (n + nT) * (InnerTuck * 2f);
             }
         }
-        float lenCells = (t1 - t0) * nCells;
-        if (lenCells < 0.01f) return false;
+        float lenCells = nCells;
         int segs = Mathf.Max(4, Mathf.CeilToInt(lenCells / StepCells));
         Vector2 c2 = new Vector2(center.x, center.y);
         float marginN = 0.7f * InnerTuck / Mathf.Max(1e-3f, Mathf.Min(ea, eb));
