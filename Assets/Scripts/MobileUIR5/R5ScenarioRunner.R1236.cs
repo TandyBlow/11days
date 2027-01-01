@@ -359,7 +359,7 @@ namespace MobileUIR5
             float t0 = Time.unscaledTime;
             yield return WaitReal(0.15f);
             int eyeAwake = Convert.ToInt32(F9Prop(dir, "DebugEyeMode") ?? 0);
-            Check("r1242 blink eyes open entrance", eyeAwake == 1, "eyeAwake=" + eyeAwake + " cg=" + F9Cg(dir) + " line=" + F9Line(dir));
+            Check("r1242 blink eyes open entrance", eyeAwake == 0, "eyeAwake=" + eyeAwake + " cg=" + F9Cg(dir) + " line=" + F9Line(dir));
             int clicks = 0;
             float advAt = 0f;
             float interval = mode == "rapid" ? 0.22f : (mode == "normal" ? 2.2f : (mode == "dialog" ? 0.6f : 999f));

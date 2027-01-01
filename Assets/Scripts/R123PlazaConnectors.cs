@@ -91,8 +91,9 @@ public static class R123PlazaConnectors
             bool isRoad = d.buildingType == BuildingType.Road;
             if (isRoad && d.name == "r55_boardwalk_2x2") continue;
             if (!isRoad && (Legacy || d == bm.FountainBuildingData || d.buildingType == BuildingType.Road)) continue;
-            if (isRoad) roadsN++; else bldN++;
             grid.GetXY(bi.transform.position, out int x, out int y);
+            if (!isRoad && InsidePlazaFootprint(grid, x, y, d.width, d.height)) continue;
+            if (isRoad) roadsN++; else bldN++;
             SpriteRenderer sr = bi.GetComponent<SpriteRenderer>();
             bool[] sideOk = new bool[4];
             bool[] face = new bool[4];
@@ -108,7 +109,7 @@ public static class R123PlazaConnectors
                 }
                 else
                 {
-                    if (!SideFacesPlaza(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, isRoad)) continue;
+                    if (!SideFacesPlaza(grid, x, y, d.width, d.height, s)) continue;
                     face[s] = true;
                     expected++;
                 }
@@ -226,6 +227,14 @@ public static class R123PlazaConnectors
         return grid.GetGridObject(cx, cy) != null && R55PlazaVisual.IsCellInPlaza(grid, cx, cy);
     }
 
+    private static bool InsidePlazaFootprint(GridSystem grid, int x, int y, int w, int h)
+    {
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < h; j++)
+                if (IsPlazaCell(grid, x + i, y + j)) return true;
+        return false;
+    }
+
     private static bool IsRoadCell(GridSystem grid, int cx, int cy)
     {
         GridObject go = grid.GetGridObject(cx, cy);
@@ -258,11 +267,11 @@ public static class R123PlazaConnectors
         else { cx = x + i; cy = y - 1; }
     }
 
-    private static bool SideFacesPlaza(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay,
-        int x, int y, int w, int h, int side, Vector3 center, float ea, float eb, bool allowCornerNear)
+    // 仅直接贴着广场格的边生成衔接条；非相邻道路不跨草生成
+    private static bool SideFacesPlaza(GridSystem grid, int x, int y, int w, int h, int side)
     {
         int n = side == 0 || side == 2 ? h : w;
-        bool adjPlaza = false, hasBld = false;
+        bool adjPlaza = false;
         for (int i = 0; i < n; i++)
         {
             int cx, cy;
@@ -271,46 +280,9 @@ public static class R123PlazaConnectors
             GridObject go = grid.GetGridObject(cx, cy);
             PlacedObject po = go != null ? go.GetPlacedObject() : null;
             BuildingData d = po != null ? po.GetBuildingData() : null;
-            if (d != null && d.buildingType != BuildingType.Road) hasBld = true;
+            if (d != null && d.buildingType != BuildingType.Road) return false;
         }
-        if (hasBld) return false;
-        if (adjPlaza) return true;
-        if (!allowCornerNear) return false;
-        Vector3 A, B;
-        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
-        Vector2 c2 = new Vector2(center.x, center.y);
-        Vector2 mid = (new Vector2(A.x, A.y) + new Vector2(B.x, B.y)) * 0.5f;
-        Vector2 toC = c2 - mid;
-        if (toC.sqrMagnitude < 1e-6f) return true;
-        // 只接朝向广场的边，侧边/背边不生成衔片
-        if (Vector2.Dot(toC.normalized, SideNormalWorld(side, ax, ay)) < 0.55f) return false;
-        // 仅拐角贴边且紧贴描边时允许，避免非相邻道路跨草长出突刺
-        if (EllipseDist(mid, c2, ea, eb) > 0.10f) return false;
-        for (int k = 0; k < 2; k++)
-        {
-            int i = k == 0 ? 0 : n - 1;
-            int cx, cy;
-            AcrossCell(x, y, w, h, side, i, out cx, out cy);
-            for (int da = -1; da <= 1; da++)
-            {
-                for (int dc = -1; dc <= 1; dc++)
-                {
-                    if (da == 0 && dc == 0) continue;
-                    int nx, ny;
-                    if (side == 0 || side == 2) { nx = cx + dc; ny = cy + da; }
-                    else { nx = cx + da; ny = cy + dc; }
-                    if (IsPlazaCell(grid, nx, ny)) return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private static float EllipseDist(Vector2 p, Vector2 c, float ea, float eb)
-    {
-        float dx = (p.x - c.x) / ea, dy = (p.y - c.y) / eb;
-        float v = Mathf.Sqrt(dx * dx + dy * dy);
-        return v <= 1f ? 0f : (v - 1f) * Mathf.Min(ea, eb);
+        return adjPlaza;
     }
 
     private static void EdgeEndpoints(Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,

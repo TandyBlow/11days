@@ -101,6 +101,7 @@ namespace MobileUIR5
             Application.runInBackground = true;
             FlashbackR6.FlashbackR6Player.BackgroundPauseEnabled = false;
             f9Report.Clear(); f9Shots.Clear();
+            yield return F9Wait(() => F9FindComp("WaterlineMenuController") != null, 60f);
             yield return DriveEntryFlow(false);
             yield return WaitActive(20f);
             if (cam == null) cam = Camera.main;

@@ -81,6 +81,8 @@ namespace MobileUIR5
         // 阶段探针：1× 可见 → 0× 保留教程且冻结 → 设置隐藏 → 关设置恢复 0× → 回 1× 恢复
         private IEnumerator BTutProbe(string tag, List<string> rows, bool clickCenter = true)
         {
+            float waitEnd = Time.unscaledTime + 1.5f;
+            while (Time.unscaledTime < waitEnd && !BTutVisible(F9Handoff(), R5MobileUI.Instance)) yield return null;
             object h = F9Handoff();
             R5MobileUI u = R5MobileUI.Instance;
             GameManager gm = GameManager.Instance;

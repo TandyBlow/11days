@@ -999,7 +999,7 @@ namespace MobileUIR5
                     dayPanoramas.Add(pano);
                     lastDecisionAt = -1e9f; nextDecisionAt = Time.unscaledTime;
                 }
-                if (dayStarted && gm.day >= 1 && gm.day <= 9 && gm.CurrentState == GameState.Normal && gm.DayTimeRemaining <= 2.0f && !preCaptured.Contains(gm.day))
+                if (dayStarted && gm.day >= 1 && gm.day <= 9 && gm.CurrentState == GameState.Normal && gm.DayTimeRemaining <= 8.0f && !preCaptured.Contains(gm.day))
                 {
                     preCaptured.Add(gm.day);
                     dayEndReal[gm.day] = Time.unscaledTime - t0;

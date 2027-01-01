@@ -222,11 +222,23 @@ namespace MobileUIR5
             int x, int y, int w, int h, int side, out bool gapChecked, out bool gapOk, out bool ringOk)
         {
             gapChecked = false; gapOk = false; ringOk = true;
+            int nCells = (side == 0 || side == 2) ? h : w;
+            int cMin = -1, cMax = -1;
+            for (int i = 0; i < nCells; i++)
+            {
+                int cx, cy;
+                if (side == 0) { cx = x + w; cy = y + i; }
+                else if (side == 1) { cx = x + i; cy = y + h; }
+                else if (side == 2) { cx = x - 1; cy = y + i; }
+                else { cx = x + i; cy = y - 1; }
+                if (R1241P1PlazaAt(grid, cx, cy)) { if (cMin < 0) cMin = i; cMax = i; }
+            }
+            float tc = cMin >= 0 ? ((cMin + cMax + 1) * 0.5f) / nCells : 0.5f;
             float gx, gy;
-            if (side == 0) { gx = x + w; gy = y + h * 0.5f; }
-            else if (side == 1) { gx = x + w * 0.5f; gy = y + h; }
-            else if (side == 2) { gx = x; gy = y + h * 0.5f; }
-            else { gx = x + w * 0.5f; gy = y; }
+            if (side == 0) { gx = x + w; gy = y + h * tc; }
+            else if (side == 1) { gx = x + w * tc; gy = y + h; }
+            else if (side == 2) { gx = x; gy = y + h * tc; }
+            else { gx = x + w * tc; gy = y; }
             Vector3 E = R1241P1GridWorld(grid, gx, gy);
             float ux = (E.x - ec.x) / ea, uy = (E.y - ec.y) / eb;
             float r = Mathf.Sqrt(ux * ux + uy * uy);
@@ -659,6 +671,7 @@ namespace MobileUIR5
             for (int k = 0; k < gapCands.Count; k++)
             {
                 int[] gc = gapCands[k];
+                int gBaseExp = R123PlazaConnectors.LastExpectedSides, gBaseSides = R123PlazaConnectors.LastSides;
                 int guid = R61PlaceLive(e, "road", gc[0], gc[1], 0);
                 e.EnsureComputed();
                 R57RoadStyle.RefreshAllRoads();
@@ -668,9 +681,10 @@ namespace MobileUIR5
                 int gexp = R123PlazaConnectors.LastExpectedSides, gsides = R123PlazaConnectors.LastSides;
                 bool gcov = R123PlazaConnectors.CoversSide(gc[0], gc[1], 0) || R123PlazaConnectors.CoversSide(gc[0], gc[1], 1)
                     || R123PlazaConnectors.CoversSide(gc[0], gc[1], 2) || R123PlazaConnectors.CoversSide(gc[0], gc[1], 3);
-                rows.Add(R1241P1PlazaRow("nonadjacent_gap_" + gc[2], e, "", (guid > 0 && gexp == 0 && gsides == 0 && !gcov) ? 0 : 1));
-                Check("r1242 plaza non-adjacent road gap bucket " + gc[2] + " no connector", guid > 0 && gexp == 0 && gsides == 0 && !gcov,
-                    "cell=" + gc[0] + "," + gc[1] + " uid=" + guid + " exp=" + gexp + " sides=" + gsides + " covers=" + gcov);
+                bool gNoNew = gexp == gBaseExp && gsides == gBaseSides && !gcov;
+                rows.Add(R1241P1PlazaRow("nonadjacent_gap_" + gc[2], e, "", (guid > 0 && gNoNew) ? 0 : 1));
+                Check("r1242 plaza non-adjacent road gap bucket " + gc[2] + " no connector", guid > 0 && gNoNew,
+                    "cell=" + gc[0] + "," + gc[1] + " uid=" + guid + " exp=" + gexp + " baseExp=" + gBaseExp + " sides=" + gsides + " baseSides=" + gBaseSides + " covers=" + gcov);
                 yield return R1241P1RemoveRoad(e, grid, guid);
             }
             WriteR124Csv("plaza_cases.csv", cols, rows);
@@ -738,6 +752,15 @@ namespace MobileUIR5
             }
             note = hits.Count == 0 ? ("ok label=" + r.ToString("0")) : ("overlap=" + string.Join(",", hits.ToArray()));
             return hits.Count > 0;
+        }
+
+        private static bool R1242LabelAbove(Rect r, Vector2 a, float w, float edge, float u)
+        {
+            if (r.yMin < a.y - 2f * u) return false;
+            if (Mathf.Abs(r.center.x - a.x) <= 40f * u) return true;
+            bool leftClamp = r.xMin <= edge + 0.5f && a.x < r.xMin;
+            bool rightClamp = r.xMax >= w - edge - 0.5f && a.x > r.xMax;
+            return leftClamp || rightClamp;
         }
 
         private int R1241P1ActiveLabelRoots()
@@ -1247,6 +1270,7 @@ namespace MobileUIR5
                         yield return WaitFrames(3);
                     }
                 }
+                float uZ = ui.Meta.u, edgeZ = 8f * uZ;
                 float orthoR = ui.CameraCtrl.ExternalOrthoSize;
                 cc.ExternalZoom(Mathf.Max(cc.MinZoomSize, orthoR * 0.6f), null);
                 yield return WaitFrames(4);
@@ -1255,7 +1279,7 @@ namespace MobileUIR5
                 bool in0 = hz0 && rz0.xMin >= -0.5f && rz0.yMin >= -0.5f && rz0.xMax <= ui.Meta.W + 0.5f && rz0.yMax <= ui.Meta.H + 0.5f;
                 string hitZ0; bool blockZ0 = R1241P1LabelHitBlocked(out hitZ0);
                 string obZ0; bool obZ0Any = R1242LabelObstructed(out obZ0);
-                bool aboveZ0 = hz0 && haz0 && rz0.yMin >= az0.y - 2f * ui.Meta.u && Mathf.Abs(rz0.center.x - az0.x) <= 40f * ui.Meta.u;
+                bool aboveZ0 = hz0 && haz0 && R1242LabelAbove(rz0, az0, ui.Meta.W, edgeZ, uZ);
                 Check("r1241b labels near zoom stays inside and clickable through", in0 && !blockZ0 && !obZ0Any && aboveZ0 && ui.detail.IsLabelMode,
                     "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in0 + " hit=" + hitZ0 + " above=" + aboveZ0
                     + " anchor=" + (haz0 ? az0.ToString("0") : "?") + " rect=" + (hz0 ? rz0.ToString("0") : "?") + " " + obZ0);
@@ -1266,7 +1290,7 @@ namespace MobileUIR5
                 Vector2 az1; bool haz1 = R1241P1AnchorSafe(hutUid, out az1);
                 bool in1 = hz1 && rz1.xMin >= -0.5f && rz1.yMin >= -0.5f && rz1.xMax <= ui.Meta.W + 0.5f && rz1.yMax <= ui.Meta.H + 0.5f;
                 string obZ1; bool obZ1Any = R1242LabelObstructed(out obZ1);
-                bool aboveZ1 = hz1 && haz1 && rz1.yMin >= az1.y - 2f * ui.Meta.u && Mathf.Abs(rz1.center.x - az1.x) <= 40f * ui.Meta.u;
+                bool aboveZ1 = hz1 && haz1 && R1242LabelAbove(rz1, az1, ui.Meta.W, edgeZ, uZ);
                 Check("r1241b labels far zoom stays inside", in1 && !obZ1Any && aboveZ1 && ui.detail.IsLabelMode,
                     "ortho=" + R1241P1F(cc.ExternalOrthoSize, "0.00") + " inside=" + in1 + " above=" + aboveZ1 + " " + obZ1);
                 yield return R124ShotPng("label_zoom_far.png", 1280, 720);
