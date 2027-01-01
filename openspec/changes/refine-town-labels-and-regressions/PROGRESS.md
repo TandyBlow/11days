@@ -36,3 +36,14 @@
 - 待人工目测：标注字号在 720p 下偏小、文字叠在喷泉/建筑前；其余数值与交互项已自动验证。
 - 下一步：2.2 设置界面（水体气泡密度、按钮热区与间距、任务条显隐恢复）。
 
+## 2027-01-01 — 2.2 设置界面完成
+
+- 改动：`R1237WaterFill.shader` 气泡网格放大 √2、气泡半径与上升速度按 1/√2 同比缩放（三层中心密度 438.2→219.1 个/10 万 px²，半径 2.0–8.7px 与水面颜色/边缘/透明度不变）；`OverlayPanels.cs` 继续游戏 440×66（原 360×54）、回到主菜单 380×58（原 320×44），热区=按钮矩形，按钮间距 10、回菜单与日结提示间距 16（原 0）；`R5QuestPanel.cs` 在设置/帮助/退出确认期间隐藏（`ui.TutorialHiddenBySettings`，含 `R5TimeControl.SettingsOpen`），不改 `expanded`/`currentQuestId`/body 激活态，关闭后原样恢复；`R5MobileUI.cs` 属性改 public。未降水体 Alpha/颜色/尺寸常量。
+- 验证（真实 Windows 构建，`-savedir` 隔离，`real_unchanged=true`）：
+  - `r1241_settings` 77/77（`_r1241verify/b_settings/r1241_settings/`）：新增检查 6 项通过——任务条展开前后、设置打开隐藏并保持展开、按钮尺寸 440×66/380×58 与间距 10/16、退出确认隐藏、取消后仍隐藏、关闭后展开恢复、折叠状态二次开合保持；原有四通道 0/20/50/90/100、快速反向、左移分股、4 路静音、退出取消、1280×720/1920×1080/720×1280 布局、水槽时间/常量全过。
+  - `r1241_speed` 16/16（`_r1241verify/b_speed/r1241_speed/`）：0/1/2× 设置隐藏教程与目标标记且冻结模拟、1× 退出确认期间教程与任务条保持隐藏、取消仍在设置、关闭恢复倍率与教程步骤 0、任务条隐藏于 0/1/2× 且 1× 关闭后状态恢复；其他来源 Holds（Modal/Day/Freeze）不被解除。
+  - `r1237_settings` 33/33（`_r1241verify/b_settings/r1237_settings/`）；`r1237b_settings_set` 12/12、`r1237b_settings_check` 6/6（`_r1241verify/b_settings/`，重启持久化）。
+- 目测对照（本地）：`_r1241verify/final/settings/r1241_settings/settings_panel_1280.png`（修前）vs `_r1241verify/b_settings/r1241_settings/settings_panel_1280.png`（修后）；水槽 100% 裁剪对照 `_r1241verify/b_settings/water_compare_tmp.png`：气泡约减半、水体亮度/颜色不变、按钮明显增大且与提示分开、设置后无左侧任务条。主观密度/手感待人工复核。
+- 构建：`Builds/Windows_Unity6/第十一日.exe` 于 16:31/16:40 两次更新（Game.dll 16:40:25，3,631,616 bytes）；日志 `_r1241verify/logs/build_2_1700.log`、`build_3_1640.log`。
+- 下一步：2.3 接缝 27 条（先读 `R5ScenarioRunner.R123Seams.cs` 与失败对照表）。
+
