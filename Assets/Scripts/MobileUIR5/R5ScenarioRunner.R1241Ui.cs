@@ -255,6 +255,7 @@ namespace MobileUIR5
             ui = R5MobileUI.Instance; handoff = F9Handoff();
             bool sOpen0 = OverlayPanels.SettingsVisible && R5TimeControl.SettingsOpen;
             bool hid0 = BTutHidden(handoff, ui);
+            bool qHid0 = ui.questPanel != null && !ui.questPanel.Visible && (ui.questPanel.Root == null || !ui.questPanel.Root.gameObject.activeSelf);
             string flagsS0 = BTutFlags(handoff, ui);
             yield return R124ShotPng("speed0_settings_open.png", 1280, 720);
             double s1 = EconomyR3Runtime.Instance.clock.totalTime;
@@ -283,6 +284,9 @@ namespace MobileUIR5
             yield return WaitReal(0.4f);
             double a1 = EconomyR3Runtime.Instance.clock.totalTime;
             bool adv1 = (a1 - a0) > 0.2;
+            R5QuestPanel qpS = ui.questPanel;
+            bool qBefore1 = qpS != null && qpS.Visible;
+            bool qExpBefore1 = qpS != null && qpS.Expanded;
             double b0 = EconomyR3Runtime.Instance.clock.totalTime;
             bool gear1 = R1241UiGearClick();
             yield return WaitReal(0.5f);
@@ -290,6 +294,7 @@ namespace MobileUIR5
             ui = R5MobileUI.Instance; handoff = F9Handoff();
             bool sOpen1 = OverlayPanels.SettingsVisible && R5TimeControl.SettingsOpen;
             bool hid1 = BTutHidden(handoff, ui);
+            bool qHid1 = qpS != null && !qpS.Visible && (qpS.Root == null || !qpS.Root.gameObject.activeSelf);
             string flagsS1 = BTutFlags(handoff, ui);
             yield return R124ShotPng("speed1_settings_open.png", 1280, 720);
             double b1 = EconomyR3Runtime.Instance.clock.totalTime;
@@ -297,6 +302,21 @@ namespace MobileUIR5
             Check("r1241 speed 1x settings hides tutorial and freezes sim", sp1 == 1 && adv1 && sOpen1 && hid1 && frozenS1,
                 "idx=" + sp1 + " adv=" + adv1 + " gear=" + gear1 + " open=" + sOpen1 + " dt=" + (b1 - b0).ToString("0.0000", inv) + " | " + flagsS1);
             rows.Add(R1241UiSpeedRow("speed1_settings_open", sp1, b0, b1, R1241UiHolds(), R1241UiHolds(), 1, F9HStep(handoff)));
+
+            // 退出确认期间教程与任务条保持隐藏，取消后仍在设置内
+            bool back1 = R1241UiClickSettingsButton("回到主菜单");
+            yield return WaitReal(0.25f);
+            ui = R5MobileUI.Instance; handoff = F9Handoff();
+            GameObject so1 = GameObject.Find("SettingsOverlay");
+            Transform cf1 = so1 != null ? so1.transform.Find("SettingsPanel/Confirm") : null;
+            bool confOn1 = cf1 != null && cf1.gameObject.activeSelf;
+            bool hidConf1 = PrologueBridge.TutorialOverlaysHidden && BTutHidden(handoff, ui) && !ui.TutorialObjectiveVisible && qpS != null && !qpS.Visible;
+            bool cancel1 = R1241UiClickSettingsButton("取消");
+            yield return WaitReal(0.25f);
+            ui = R5MobileUI.Instance; handoff = F9Handoff();
+            bool stillSet1 = OverlayPanels.SettingsVisible && R5TimeControl.SettingsOpen && BTutHidden(handoff, ui) && !ui.TutorialObjectiveVisible && qpS != null && !qpS.Visible;
+            Check("r1241b speed 1x quit confirm hides tutorial+quest, cancel stays in settings", back1 && confOn1 && hidConf1 && cancel1 && stillSet1,
+                "back=" + back1 + " conf=" + confOn1 + " hidConf=" + hidConf1 + " cancel=" + cancel1 + " still=" + stillSet1);
 
             bool close1 = R1241UiClickSettingsButton("继续游戏");
             yield return WaitReal(0.45f);
@@ -309,6 +329,10 @@ namespace MobileUIR5
             Check("r1241 speed 1x close settings restores speed and tutorial", restored1,
                 "close=" + close1 + " idx=" + R5TimeControl.SpeedIndex + " scale=" + R5TimeControl.Scale + " step=" + F9HStep(handoff) + " dt=" + (d1 - d0).ToString("0.000", inv) + " | " + BTutFlags(handoff, ui));
             rows.Add(R1241UiSpeedRow("speed1_after_close", 1, d0, d1, R1241UiHolds(), R1241UiHolds(), R5TimeControl.SpeedIndex, F9HStep(F9Handoff())));
+            bool qRest1 = qpS != null && qpS.Visible == qBefore1 && qpS.Expanded == qExpBefore1
+                && (qpS.Root == null || qpS.Root.gameObject.activeSelf == qBefore1);
+            Check("r1241b speed 1x closes settings restores quest state", qRest1,
+                "before=" + qBefore1 + " after=" + (qpS != null && qpS.Visible) + " exp=" + (qpS != null && qpS.Expanded));
 
             // ---------- 2x ----------
             yield return R1241UiSetSpeed(2);
@@ -326,12 +350,15 @@ namespace MobileUIR5
             ui = R5MobileUI.Instance; handoff = F9Handoff();
             bool sOpen2 = OverlayPanels.SettingsVisible && R5TimeControl.SettingsOpen;
             bool hid2 = BTutHidden(handoff, ui);
+            bool qHid2 = ui.questPanel != null && !ui.questPanel.Visible && (ui.questPanel.Root == null || !ui.questPanel.Root.gameObject.activeSelf);
             string flagsS2 = BTutFlags(handoff, ui);
             double q1 = EconomyR3Runtime.Instance.clock.totalTime;
             bool frozenS2 = Math.Abs(q1 - q0) < 0.02;
             Check("r1241 speed 2x settings hides tutorial and freezes sim", sp2 == 2 && adv2 && sOpen2 && hid2 && frozenS2,
                 "idx=" + sp2 + " adv=" + adv2 + " gear=" + gear2 + " open=" + sOpen2 + " dt=" + (q1 - q0).ToString("0.0000", inv) + " | " + flagsS2);
             rows.Add(R1241UiSpeedRow("speed2_settings_open", sp2, q0, q1, R1241UiHolds(), R1241UiHolds(), 2, F9HStep(handoff)));
+            Check("r1241b settings hides quest panel at 0x/1x/2x", qHid0 && qHid1 && qHid2,
+                "0x=" + qHid0 + " 1x=" + qHid1 + " 2x=" + qHid2 + " qBefore1=" + qBefore1);
 
             bool close2 = R1241UiClickSettingsButton("继续游戏");
             yield return WaitReal(0.45f);
@@ -470,6 +497,25 @@ namespace MobileUIR5
             yield return WaitReal(0.3f);
             Check("r1241 settings at 0x before open", R5TimeControl.SpeedIndex == 0, "idx=" + R5TimeControl.SpeedIndex);
 
+            // R12.4.1-B: 先展开任务条，检查设置/退出确认期间隐藏与关闭后恢复
+            R5QuestPanel qp = ui.questPanel;
+            yield return WaitReal(0.25f);
+            bool qBefore = qp != null && qp.Visible && qp.Root != null && qp.Root.gameObject.activeSelf;
+            string qId0 = qp != null ? qp.CurrentQuestId : "";
+            if (qp != null && qp.Root != null && !qp.Expanded)
+            {
+                Transform hh = qp.Root.Find("HeaderHit");
+                Rect hr;
+                if (hh != null && ui.RectSafe(hh as RectTransform, out hr))
+                {
+                    ClickSafe("r1241b-quest-expand", hr.center);
+                    yield return WaitReal(0.22f);
+                }
+            }
+            bool qExpanded0 = qp != null && qp.Expanded;
+            Check("r1241b quest panel expanded before settings", qBefore && qId0.Length > 0 && qExpanded0,
+                "visible=" + qBefore + " id=" + qId0 + " expanded=" + qExpanded0);
+
             bool gearOk = R1241UiGearClick();
             yield return WaitReal(0.5f);
             if (!OverlayPanels.SettingsVisible && R5MobileUI.Instance != null) { R5MobileUI.Instance.OpenSettings(); yield return WaitReal(0.4f); }
@@ -478,6 +524,10 @@ namespace MobileUIR5
             Check("r1241 settings opens via gear", gearOk && OverlayPanels.SettingsVisible && R5TimeControl.SettingsOpen && root != null && ui.PausedNow,
                 "gear=" + gearOk + " vis=" + OverlayPanels.SettingsVisible + " root=" + (root != null));
             if (root == null) yield break;
+            bool qHiddenOpen = qp != null && !qp.Visible && (qp.Root == null || !qp.Root.gameObject.activeSelf) && qp.BlockWidthPx < 0.01f && qp.Expanded == qExpanded0;
+            Check("r1241b settings hides quest panel keeping expanded state", qHiddenOpen,
+                "visible=" + (qp != null && qp.Visible) + " active=" + (qp != null && qp.Root != null && qp.Root.gameObject.activeSelf)
+                + " blockW=" + (qp != null ? qp.BlockWidthPx : -1f).ToString("0.0", inv) + " expanded=" + (qp != null && qp.Expanded));
 
             // formal assets
             Transform bgT = root.transform.Find("SettingsPanel/Bg");
@@ -492,6 +542,22 @@ namespace MobileUIR5
             Check("r1241 settings formal panel and buttons",
                 spPanel == "settings_panel" && panelImg.preserveAspect && panelImg.type == Image.Type.Simple && spCont == "settings_primary" && spBack == "settings_secondary",
                 "panel=" + spPanel + " cont=" + spCont + " back=" + spBack);
+            Transform hintT = root.transform.Find("SettingsPanel/Body/Hint");
+            Transform panelT = root.transform.Find("SettingsPanel");
+            Rect contR = default(Rect), backR = default(Rect), hintR = default(Rect), panelR = default(Rect);
+            bool geomR = cont != null && back != null && hintT != null && panelT != null
+                && ui.RectSafe(cont.transform as RectTransform, out contR)
+                && ui.RectSafe(back.transform as RectTransform, out backR)
+                && ui.RectSafe(hintT as RectTransform, out hintR)
+                && ui.RectSafe(panelT as RectTransform, out panelR) && panelR.height > 1f;
+            float gScale = geomR ? panelR.height / 740f : 1f;
+            bool contBig = geomR && contR.width >= 420f * gScale && contR.height >= 62f * gScale && contImg != null && contImg.raycastTarget;
+            bool backBig = geomR && backR.width >= 360f * gScale && backR.height >= 54f * gScale && backImg != null && backImg.raycastTarget;
+            float gapCB = geomR ? contR.yMin - backR.yMax : -99f;
+            float gapBH = geomR ? backR.yMin - hintR.yMax : -99f;
+            Check("r1241b settings buttons enlarged with spacing from hint", contBig && backBig && geomR && gapCB >= 6f * gScale && gapBH >= 10f * gScale,
+                "scale=" + gScale.ToString("0.000", inv) + " cont=" + contR.width.ToString("0") + "x" + contR.height.ToString("0")
+                + " back=" + backR.width.ToString("0") + "x" + backR.height.ToString("0") + " gapCB=" + gapCB.ToString("0.0", inv) + " gapBH=" + gapBH.ToString("0.0", inv));
 
             R1237VolumeRow[] allRows = root.GetComponentsInChildren<R1237VolumeRow>(true);
             R1237MuteButton[] mutes = root.GetComponentsInChildren<R1237MuteButton>(true);
@@ -747,6 +813,8 @@ namespace MobileUIR5
             bool confirmOk = backClick && confirmShown && confirmTexts.Contains("您当天的经营将会回退。") && cancelBtn != null && okBtn != null
                 && spCancel == "settings_secondary" && spOk == "settings_primary";
             Check("r1241 settings quit confirm formal buttons", confirmOk, "click=" + backClick + " shown=" + confirmShown + " cancel=" + spCancel + " ok=" + spOk);
+            Check("r1241b quit confirm keeps quest panel hidden", qp != null && !qp.Visible && (qp.Root == null || !qp.Root.gameObject.activeSelf),
+                "visible=" + (qp != null && qp.Visible));
             yield return R124ShotPng("settings_quit_confirm.png", 1280, 720);
             bool cancelClick = false;
             if (cancelBtn != null)
@@ -760,6 +828,8 @@ namespace MobileUIR5
                 && Mathf.Abs(ch0LabelVal - 0.2f) < 0.05f && R5TimeControl.SpeedIndex == 0;
             Check("r1241 settings quit cancel keeps settings and values", cancelOk,
                 "click=" + cancelClick + " vis=" + OverlayPanels.SettingsVisible + " ch0=" + ch0LabelVal.ToString("0.000", inv) + " idx=" + R5TimeControl.SpeedIndex);
+            Check("r1241b quit cancel keeps quest panel hidden", qp != null && !qp.Visible && (qp.Root == null || !qp.Root.gameObject.activeSelf) && qp.Expanded == qExpanded0,
+                "visible=" + (qp != null && qp.Visible) + " expanded=" + (qp != null && qp.Expanded));
             rows.Add(R1241UiSetRow("quit_cancel", "0", "0.20", "", ch0LabelVal.ToString("0.000", inv), "", "", "", "", "", "", "0", CsvField(confirmTexts), "settings_panel", "settings_track", "settings_knob", confirmOk && cancelOk));
 
             // final distinct values: 20/50/90/100 then close + readback
@@ -787,6 +857,38 @@ namespace MobileUIR5
             }
             Check("r1241 settings close writes 20/50/90/100 to prefs + audio", closed && prefOk, "close=" + contClick + " closed=" + closed + prefNote);
             rows.Add(R1241UiSetRow("final_readback", "0-3", "20/50/90/100", "", "", CsvField(prefNote), "", "", "", "", "", "0", "", "settings_panel", "settings_track", "settings_knob", closed && prefOk));
+
+            // 任务条展开状态恢复
+            yield return WaitReal(0.15f);
+            bool qRestored = qp != null && qp.Visible && qp.Root != null && qp.Root.gameObject.activeSelf && qp.Expanded && qp.CurrentQuestId == qId0 && qp.BlockWidthPx > 0f;
+            Check("r1241b close settings restores quest panel expanded", qRestored,
+                "visible=" + (qp != null && qp.Visible) + " active=" + (qp != null && qp.Root != null && qp.Root.gameObject.activeSelf)
+                + " expanded=" + (qp != null && qp.Expanded) + " id=" + (qp != null ? qp.CurrentQuestId : "") + " blockW=" + (qp != null ? qp.BlockWidthPx : -1f).ToString("0.0", inv));
+
+            // 折叠状态同样保留：再开设置隐藏，关闭后仍折叠
+            bool qCollapseClick = false;
+            if (qp != null && qp.Root != null)
+            {
+                Transform hh = qp.Root.Find("HeaderHit");
+                Rect hr;
+                if (hh != null && ui.RectSafe(hh as RectTransform, out hr))
+                {
+                    qCollapseClick = ClickSafe("r1241b-quest-collapse", hr.center);
+                    yield return WaitReal(0.22f);
+                }
+            }
+            bool qCollapsed0 = qp != null && !qp.Expanded;
+            bool qCollOpen = R1241UiGearClick();
+            yield return WaitReal(0.45f);
+            if (!OverlayPanels.SettingsVisible && R5MobileUI.Instance != null) { R5MobileUI.Instance.OpenSettings(); yield return WaitReal(0.35f); }
+            ui = R5MobileUI.Instance;
+            bool qCollHidden = qp != null && !qp.Visible && qp.Root != null && !qp.Root.gameObject.activeSelf;
+            bool qCollClose = R1241UiClickSettingsButton("继续游戏");
+            yield return WaitReal(0.45f);
+            ui = R5MobileUI.Instance;
+            bool qCollAfter = qp != null && qp.Visible && qp.Root != null && qp.Root.gameObject.activeSelf && !qp.Expanded && qp.CurrentQuestId == qId0;
+            Check("r1241b collapsed quest state survives settings round trip", qCollapseClick && qCollapsed0 && qCollHidden && qCollClose && qCollAfter,
+                "click=" + qCollapseClick + " collapsed=" + qCollapsed0 + " hidden=" + qCollHidden + " close=" + qCollClose + " after=" + qCollAfter + " expanded=" + (qp != null && qp.Expanded));
 
             // restore user prefs so later scenarios keep live settings
             for (int c = 0; c < 4; c++)

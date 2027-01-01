@@ -93,18 +93,20 @@ Shader "R1237/WaterFill"
                 col += _ColC.rgb * band * 0.22;
 
                 float bub = 0.0;
+                // 单位面积气泡减半：网格放大√2，气泡尺寸与上升速度不变
                 for (int k = 0; k < 3; k++)
                 {
-                    float cell = 20.0 + k * 9.0;
-                    float2 gg = float2(p.x, p.y - t * (5.0 + k * 3.0)) / cell;
+                    float cell = (20.0 + k * 9.0) * 1.41421356;
+                    float bs = 0.70710678;
+                    float2 gg = float2(p.x, p.y - t * (5.0 + k * 3.0) * 1.41421356) / cell;
                     float2 ci = floor(gg);
                     float2 cf = frac(gg) - 0.5;
                     float h = frac(sin(dot(ci + k * 17.0, float2(127.1, 311.7))) * 43758.5453);
                     float2 ctr = (float2(frac(h * 13.1), frac(h * 29.3)) - 0.5) * 0.55;
-                    float br = 0.10 + 0.13 * frac(h * 5.7);
+                    float br = (0.10 + 0.13 * frac(h * 5.7)) * bs;
                     float dd = length(cf - ctr);
-                    float ring = smoothstep(br + 0.07, br, dd) * smoothstep(br - 0.07, br, dd);
-                    float core = 1.0 - smoothstep(br * 0.5, br * 0.5 + 0.06, dd);
+                    float ring = smoothstep(br + 0.07 * bs, br, dd) * smoothstep(br - 0.07 * bs, br, dd);
+                    float core = 1.0 - smoothstep(br * 0.5, br * 0.5 + 0.06 * bs, dd);
                     bub = max(bub, max(ring * 0.75, core * 0.28));
                 }
 

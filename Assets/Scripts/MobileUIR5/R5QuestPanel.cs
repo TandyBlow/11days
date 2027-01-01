@@ -173,6 +173,7 @@ namespace MobileUIR5
                 Refresh();
             }
             bool show = ui.Active && ui.HudVisible && R5Data.R3 && R5Data.Engine != null && R5Data.Engine.Prog != null
+                && !ui.TutorialHiddenBySettings
                 && !(ui.placement != null && ui.placement.IsVisible)
                 && !(ui.planUi != null && ui.planUi.AcceptsMapPointer());
             if (show != visible)

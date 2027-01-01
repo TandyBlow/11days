@@ -124,19 +124,19 @@ public static class OverlayPanels
             () => FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting,
             on => FlashbackR6.FlashbackR6Prefs.ReduceMotionSetting = on);
 
-        R1237Ui.BubbleButton(body, "继续游戏", new Vector2(0f, -184f), new Vector2(360f, 54f), true,
-            () => HideSettings(), 28f);
-        R1237Ui.BubbleButton(body, "回到主菜单", new Vector2(0f, -238f), new Vector2(320f, 44f), false, () =>
+        R1237Ui.BubbleButton(body, "继续游戏", new Vector2(0f, -192f), new Vector2(440f, 66f), true,
+            () => HideSettings(), 30f);
+        R1237Ui.BubbleButton(body, "回到主菜单", new Vector2(0f, -264f), new Vector2(380f, 58f), false, () =>
         {
             body.gameObject.SetActive(false);
             confirm.gameObject.SetActive(true);
-        }, 24f);
-        var hint = R1237Ui.Label(body, "Hint", "每天结束时自动保存进度", 20f, new Vector2(0f, -270f), new Vector2(360f, 20f),
+        }, 26f);
+        var hint = R1237Ui.Label(body, "Hint", "每天结束时自动保存进度", 20f, new Vector2(0f, -321f), new Vector2(400f, 24f),
             new Color(0.25f, 0.37f, 0.59f, 0.85f), TextAlignmentOptions.Center, false);
         hint.enableAutoSizing = true;
         hint.fontSizeMin = 14f;
         hint.fontSizeMax = 20f;
-        FitWidth(hint, 220f, 380f);
+        FitWidth(hint, 220f, 420f);
     }
 
     private static void BuildQuitConfirm(RectTransform confirm, RectTransform body)

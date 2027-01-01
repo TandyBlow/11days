@@ -366,7 +366,7 @@ namespace MobileUIR5
         // 放置界面开着时大蓝条让位给紧凑 chip，不再重复弹整条目标
         public bool TutorialObjectiveVisible { get { return tutorialObjRt != null && tutorialObjRt.gameObject.activeSelf; } }
         // 设置/帮助打开时隐藏教程目标条与放置提示，零倍速保留
-        private bool TutorialHiddenBySettings { get { return OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || R5TimeControl.SettingsOpen; } }
+        public bool TutorialHiddenBySettings { get { return OverlayPanels.SettingsVisible || OverlayPanels.HelpVisible || R5TimeControl.SettingsOpen; } }
         private bool TutorialObjectiveShouldShow { get { return !TutorialHiddenBySettings && !string.IsNullOrEmpty(tutorialObjective) && !(placement != null && placement.IsVisible); } }
         private void RefreshTutorialObjectiveVisibility()
         {
