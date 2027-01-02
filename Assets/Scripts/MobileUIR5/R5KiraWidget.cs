@@ -93,7 +93,7 @@ namespace MobileUIR5
             if (root != null) return;
             root = R5UiKit.Stretch(ui.hudLayer, "R5Kira");
             rootGroup = R5UiKit.Group(root);
-            rootGroup.blocksRaycasts = false;
+            rootGroup.blocksRaycasts = true;
         }
 
         public void Layout(R5Metrics m)
@@ -111,6 +111,7 @@ namespace MobileUIR5
 
             avatarRt = R5UiKit.Rect(root, "KiraAvatar");
             R5UiKit.Place(avatarRt, R5UiKit.BottomLeft, R5UiKit.BottomLeft, avatarLeft, avatarBottom, avatarW, avatarH);
+            R5UiKit.MakeButton(avatarRt, OnAvatarClick, "ui_click", 0.5f);
             RectTransform avVisual = R5UiKit.Stretch(avatarRt, "Visual");
             Image avImg = R5UiKit.AddImage(avVisual, kiraSp, Color.white, false);
             avImg.type = Image.Type.Simple;
@@ -207,6 +208,18 @@ namespace MobileUIR5
         {
             if (!fullShowing) return;
             fullShowing = false;
+        }
+
+        private void OnAvatarClick()
+        {
+            if (!ui.Active || !ui.HudVisible || ui.dayIntro.Visible) return;
+            if (IsStoryBusy()) return;
+            if (bubbleVisible)
+            {
+                if (bubbleIsLocal) HideBubble();
+                return;
+            }
+            ShowBubble("把路接到喷泉，建筑才能正常营业；点右下角「建造」继续规划小镇。", "idle", true, 4.5f);
         }
 
         private bool IsStoryBusy()
@@ -494,7 +507,7 @@ namespace MobileUIR5
             if (rootGroup != null)
             {
                 rootGroup.alpha = Mathf.MoveTowards(rootGroup.alpha, wantA, dt / 0.18f);
-                rootGroup.blocksRaycasts = false;
+                rootGroup.blocksRaycasts = true;
             }
             if (!hudOn)
             {
