@@ -779,16 +779,33 @@ namespace MobileUIR5
             ER3Engine e = r3 != null ? r3.engine : null;
             Vector3 landWorld = new Vector3(2.92f, 0.69f, 0f);
             if (e != null && e.fountain != null && r3.InstanceForUid(e.fountain.uid) != null) landWorld = r3.InstanceForUid(e.fountain.uid).transform.position;
-            GroundShadow treeShadow = null;
-            foreach (GroundShadow gs in FindObjectsOfType<GroundShadow>())
+            ER3Building treeB = null;
+            BuildingInstance treeInst = null;
+            SpriteRenderer treeSr = null;
+            if (r3 != null && e != null)
             {
-                if (gs == null) continue;
-                if (gs.GetComponentInParent<BuildingInstance>() == null) continue;
-                BuildingInstance owner = gs.GetComponentInParent<BuildingInstance>();
-                BuildingData od = owner != null ? owner.GetBuildingData() : null;
-                if (od != null && od.name.ToLower().Contains("tree")) { treeShadow = gs; break; }
+                string[] tids = { "r58_tree_round_2x2", "big_tree" };
+                foreach (string tid in tids)
+                {
+                    BuildingData td = r3.DataFor(tid, false);
+                    if (td == null) continue;
+                    for (int y = 40; y <= 75 && treeB == null; y++)
+                        for (int x = 20; x <= 60; x++)
+                        {
+                            if (!e.CanPlace(tid, x, y, -1, 0)) continue;
+                            ER3Building tb = e.Place(tid, x, y, free: true, quiet: true, active: true, rot: 0);
+                            if (tb != null) { treeB = tb; break; }
+                        }
+                    if (treeB != null) { e.EnsureComputed(); R61SpawnVisual(treeB); break; }
+                }
+                r3.SyncAllVisuals();
+                yield return WaitFrames(2);
+                treeInst = treeB != null ? r3.InstanceForUid(treeB.uid) : null;
+                treeSr = treeInst != null ? treeInst.GetComponent<SpriteRenderer>() : null;
             }
-            Vector3 treePos = treeShadow != null ? treeShadow.transform.position : Vector3.zero;
+            Check("f23 tree present with world visual", treeInst != null && treeSr != null && treeSr.enabled && treeSr.sprite != null,
+                treeInst != null ? "bid=" + treeB.bid + " cell=" + treeB.x + "," + treeB.y + " sprite=" + (treeSr.sprite != null ? treeSr.sprite.name : "null") : "none");
+            Vector3 treePos = treeSr != null ? treeSr.bounds.center : Vector3.zero;
             Action<string> addRow = (label) =>
             {
                 Vector3 wp = cs.LayerWorldPos(0); Vector2 off = cs.LayerOffset(0);
@@ -820,13 +837,10 @@ namespace MobileUIR5
             Vector3 cw3 = cs.LayerWorldPos(0);
             float offDelta = Vector2.Distance(co2, co3);
             bool cloudDrift = offDelta > 0.0015f && Vector3.Distance(cw1, cw3) < 0.002f;
-            bool treeOk = true;
-            if (treeShadow != null)
-            {
-                treeOk = Vector3.Distance(treeShadow.transform.position, treePos) < 0.002f && treeShadow.enabled;
-            }
+            bool treeOk = treeInst != null && treeSr != null && treeSr.enabled && treeSr.sprite != null
+                && Vector3.Distance(treeSr.bounds.center, treePos) < 0.002f;
             Check("f23 release time clouds drift and tree shadow stays anchored", cloudDrift && treeOk,
-                "cloudOffsetΔ=" + offDelta.ToString("0.0000", inv) + " anchorΔ=" + Vector3.Distance(cw1, cw3).ToString("0.0000", inv) + " tree=" + (treeShadow != null ? treeOk.ToString() : "no_tree") + " treePos=" + treePos.ToString("0.00"));
+                "cloudOffsetΔ=" + offDelta.ToString("0.0000", inv) + " anchorΔ=" + Vector3.Distance(cw1, cw3).ToString("0.0000", inv) + " tree=" + (treeInst != null ? treeOk.ToString() : "missing") + " treePos=" + treePos.ToString("0.00"));
             yield return R124ShotPng("f23_t1_end.png", 1280, 720);
             R1243WriteCsv("f23_shadows.csv", rows);
         }
