@@ -258,7 +258,7 @@ namespace MobileUIR5
                 else if (Input.GetMouseButtonUp(0)) Up(-1, mp, false);
                 if (Input.GetMouseButtonDown(1)) ui.HandleRightClick();
                 float wheel = Input.mouseScrollDelta.y;
-                if (Mathf.Abs(wheel) > 0.01f && !IsOverUi(mp) && !AnyMapDragging() && !ui.PointerCapturesRaw)
+                if (Mathf.Abs(wheel) > 0.01f && WindowPointerGuard.WheelAllowed() && !IsOverUi(mp) && !AnyMapDragging() && !ui.PointerCapturesRaw)
                 {
                     CameraController cc = ui.CameraCtrl;
                     if (cc != null) cc.ExternalZoom(cc.ExternalOrthoSize * (1f - wheel * 0.15f), mp);

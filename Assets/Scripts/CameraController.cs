@@ -357,7 +357,7 @@ public class CameraController : MonoBehaviour
         BuildManager bm = BuildManager.Instance;
         bool interactionOwnsPointer = bm != null && bm.PrimaryPointerCaptured;
 
-        if (Input.mouseScrollDelta.y != 0 && !overUi)
+        if (Input.mouseScrollDelta.y != 0 && !overUi && WindowPointerGuard.WheelAllowed())
         {
             float notches = Input.mouseScrollDelta.y;
             ZoomCamera(mainCamera.orthographicSize * (1f - notches * zoomStepPerNotch), Input.mousePosition);
