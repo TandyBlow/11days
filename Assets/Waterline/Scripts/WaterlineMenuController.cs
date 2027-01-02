@@ -166,7 +166,7 @@ public class WaterlineMenuController : MonoBehaviour
 
         introTime += dt;
         float intro = Mathf.Clamp01(introTime / 0.9f);
-        if (fade != null && quitPendingAt < 0f)
+        if (fade != null && quitPendingAt < 0f && (transition == null || !transition.Active))
             fade.color = new Color(fadeBaseColor.r, fadeBaseColor.g, fadeBaseColor.b, 1f - intro * intro * (3f - 2f * intro));
         if (titleMat != null)
         {

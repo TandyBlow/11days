@@ -10,12 +10,14 @@ using UnityEngine.UI;
 // 旧入水动画仍在 WaterlineEnter.cs，可用 -wlLegacyDive 独立恢复（见 openspec 的 02_素材与恢复）。
 public class WaterlineMenuTransition : MonoBehaviour
 {
-    private const float DistortEnd = 0.55f;
-    private const float BlackStart = 0.10f;
-    private const float BlackEnd = 0.62f;
-    private const float LoadAt = 0.05f;
     private const float LoadTimeout = 25f;
+    private const float BlackMinHold = 0.12f;
     private const float PeakDistort = 1.35f;
+    private float DistortEnd = 0.55f;
+    private float BlackStart = 0.10f;
+    private float BlackEnd = 0.62f;
+    private float LoadAt = 0.05f;
+    private float loadHold;
 
     private WaterlineMenuController ctl;
     private WaterlineAudio audio;
@@ -67,6 +69,8 @@ public class WaterlineMenuTransition : MonoBehaviour
         if (active) return false;
         kind = k;
         onCommit = commit;
+        ApplyKindTimeline(k);
+        loadHold = ReadLoadHold();
         active = true;
         failed = false;
         paused = false;
@@ -138,7 +142,7 @@ public class WaterlineMenuTransition : MonoBehaviour
                 loggedBlack = true;
                 Log($"black-full t={t:F3} ready={ready} progress={(loadOp != null ? loadOp.progress : 0f):F2}");
             }
-            if (t >= BlackEnd && ready) Commit();
+            if (t >= BlackEnd + BlackMinHold + loadHold && ready) Commit();
             else if (t >= BlackEnd && !ready && !loggedWait)
             {
                 loggedWait = true;
@@ -150,6 +154,39 @@ public class WaterlineMenuTransition : MonoBehaviour
                 RetryLoad();
             }
         }
+    }
+
+    private void ApplyKindTimeline(WaterlineEnterKind k)
+    {
+        if (k == WaterlineEnterKind.Continue)
+        {
+            LoadAt = 0.04f; DistortEnd = 0.54f; BlackStart = 0.42f; BlackEnd = 0.68f;
+        }
+        else if (PrologueSwitch.Enabled)
+        {
+            LoadAt = 0.10f; DistortEnd = 3.60f; BlackStart = 2.70f; BlackEnd = 3.90f;
+        }
+        else
+        {
+            LoadAt = 0.15f; DistortEnd = 0.80f; BlackStart = 0.62f; BlackEnd = 1.02f;
+        }
+    }
+
+    private static float ReadLoadHold()
+    {
+        try
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-r1243loadhold")
+                {
+                    float v;
+                    if (float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v))
+                        return Mathf.Clamp(v, 0f, 8f);
+                }
+        }
+        catch { }
+        return 0f;
     }
 
     private void StartLoad()
