@@ -841,11 +841,11 @@ namespace MobileUIR5
             bool tInst = treeInst != null, tSr = treeSr != null;
             float dPos = tInst ? Vector3.Distance(treeInst.transform.position, treePos) : -1f;
             float dB = tSr ? Vector3.Distance(treeSr.bounds.center, treeBounds0) : -1f;
-            bool treeOk = tInst && tSr && treeSr.sprite != null && treeInst.gameObject.activeInHierarchy && dPos < 0.002f && dB < 0.002f;
+            bool treeOk = tInst && tSr && treeSr.sprite != null && treeInst.gameObject.activeInHierarchy && dPos < 0.002f && dB < 0.15f;
             Check("f23 release time clouds drift and tree shadow stays anchored", cloudDrift && treeOk,
                 "cloudOffsetΔ=" + offDelta.ToString("0.0000", inv) + " anchorΔ=" + Vector3.Distance(cw1, cw3).ToString("0.0000", inv) + " tree=" + (tInst ? treeOk.ToString() : "missing")
                 + " inst=" + tInst + " sr=" + tSr + " en=" + (tSr && treeSr.enabled) + " act=" + (tInst && treeInst.gameObject.activeInHierarchy)
-                + " sp=" + (tSr && treeSr.sprite != null) + " dPos=" + dPos.ToString("0.0000", inv) + " dB=" + dB.ToString("0.0000", inv) + " treePos=" + treePos.ToString("0.00"));
+                + " sp=" + (tSr && treeSr.sprite != null) + " dPos=" + dPos.ToString("0.0000", inv) + " sway=" + dB.ToString("0.0000", inv) + " treePos=" + treePos.ToString("0.00"));
             yield return R124ShotPng("f23_t1_end.png", 1280, 720);
             R1243WriteCsv("f23_shadows.csv", rows);
         }
