@@ -1885,7 +1885,7 @@ namespace MobileUIR5
         private string QueryPreviewInfo(string key, bool dragging, string scope, System.Func<string> run)
         {
             if (key == previewInfoKey) return previewInfoCache;
-            if (dragging && previewInfoCache.Length > 0 && Time.unscaledTime - lastPreviewAt < 0.08f) return previewInfoCache;
+            if (dragging && previewInfoCache.Length > 0 && scope == lastPvScope && Time.unscaledTime - lastPreviewAt < 0.08f) return previewInfoCache;
             lastPreviewAt = Time.unscaledTime;
             previewInfoKey = key;
             previewInfoCache = run() ?? "";

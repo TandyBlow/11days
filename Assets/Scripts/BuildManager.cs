@@ -1349,12 +1349,7 @@ public class BuildManager : MonoBehaviour
 
     private void ShowHint(string text, bool danger)
     {
-        if (string.IsNullOrEmpty(text)) { HideHint(); return; }
-        EnsureHint();
-        if (hintRoot == null || hintText == null) return;
-        if (!hintRoot.gameObject.activeSelf) hintRoot.gameObject.SetActive(true);
-        hintText.text = text;
-        hintText.color = danger ? new Color(1f, 0.78f, 0.66f) : new Color(0.8f, 1f, 0.92f);
+        HideHint();
     }
 
     private void HideHint()
@@ -2339,11 +2334,9 @@ public class BuildManager : MonoBehaviour
     {
         if (previewRenderer == null) return;
 
-        // 只靠 alpha 在草地上很难看出是“虚影”，加一点颜色区分：可建造偏青，不可建偏红
-        float pulse = 0.5f + 0.04f * Mathf.Sin(Time.time * 5f);
         previewRenderer.color = canBuild
-            ? new Color(0.72f, 1f, 0.95f, pulse)
-            : new Color(1f, 0.42f, 0.38f, denyFlash > 0f ? 0.8f : 0.55f);
+            ? new Color(0.72f, 1f, 0.95f, 0.52f)
+            : new Color(1f, 0.42f, 0.38f, 0.58f);
     }
 
     private void DenyBuild()
