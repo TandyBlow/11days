@@ -5,8 +5,8 @@ using UnityEngine;
 /// <summary>R12.3.6 接缝铺装：建筑前人行道、相邻建筑窄缝、路端圆弧收口（仅视觉）。</summary>
 public static class R1236Seams
 {
-    public const int ApronOrder = -1012;
-    public const int CapOrder = -1011;
+    public const int ApronOrder = -2512;
+    public const int CapOrder = -2511;
     public static bool Enabled = true;
     public static int LastSidewalkStrips { get; private set; }
     public static int LastSidewalkCells { get; private set; }
@@ -319,6 +319,24 @@ public static class R1236Seams
         v1 = Mathf.Clamp(maxV, -0.35f, h + 0.35f);
         if (u1 - u0 < 0.2f) { u0 = 0f; u1 = w; }
         if (v1 - v0 < 0.2f) { v0 = 0f; v1 = h; }
+    }
+
+    public static bool TryBuildingBaseRect(BuildingInstance inst, BuildingData data, out float u0, out float u1, out float v0, out float v1)
+    {
+        u0 = 0f; u1 = data != null ? data.width : 0f; v0 = 0f; v1 = data != null ? data.height : 0f;
+        if (data == null) return false;
+        R56Storefront store = inst != null ? inst.GetComponent<R56Storefront>() : null;
+        int orient = 0;
+        if (store != null) orient = store.State & 1;
+        else
+        {
+            R55Orientable ori = inst != null ? inst.GetComponent<R55Orientable>() : null;
+            if (ori != null) orient = ori.State & 1;
+        }
+        Vector2Int fp = inst != null ? R56Storefront.FootprintOfInstance(inst, data) : new Vector2Int(data.width, data.height);
+        if (fp.x <= 0 || fp.y <= 0) return false;
+        BaseRect(data, inst, store, fp.x, fp.y, orient, out u0, out u1, out v0, out v1);
+        return true;
     }
 
     private static void AcrossCell(int x, int y, int w, int h, int side, int idx, out int cx, out int cy)

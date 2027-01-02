@@ -8,8 +8,8 @@ public class R55PlazaVisual : MonoBehaviour
     public const int DefaultCells = 20;
     public static int CellsOverride = 0;
     public static int Cells => CellsOverride > 0 ? CellsOverride : DefaultCells;
-    public const int PlazaOrder = -1004;
-    public const int ShadowOrder = -1005;
+    public const int PlazaOrder = -2504;
+    public const int ShadowOrder = -2505;
     private const float EllipseScale = 0.94f;
 
     public static bool Hidden;

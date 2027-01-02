@@ -2,19 +2,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>喷泉广场与相邻道路之间的石铺过渡片（仅视觉，不占格、不改连通）。</summary>
+// 喷泉广场与道路/建筑之间的直边梯形连接片（仅视觉，不占格、不改连通）
 public static class R123PlazaConnectors
 {
-    public const int SortingOrder = -1010;
+    public const int SortingOrder = -2510;
     public static bool Legacy;
 
     private const int LegacyRows = 6;
-    private const float InnerTuck = 0.05f;
-    private const float OuterTuck = 0.14f;
+    private const float LegacyTuck = 0.05f;
     private const float LegacyMaxGap = 0.24f;
-    private const float RimScale = 0.94f;      // 实测蓝环外缘0.896，不透明边≥0.967
-    private const float MinRimScale = 0.91f;
-    private const float StepCells = 0.5f;
+    private const float LegacyOuterTuck = 0.14f;
+    private const float RimScale = 0.94f;
+
+    public struct QuadInfo
+    {
+        public Vector2 A, B, C, D;
+        public int x, y, w, h, side;
+        public bool plaza, roadSource;
+    }
 
     private static GameObject root;
     private static Mesh mesh;
@@ -23,14 +28,24 @@ public static class R123PlazaConnectors
     private static readonly HashSet<long> covered = new HashSet<long>();
     private static readonly List<Vector2> testVerts = new List<Vector2>();
     private static readonly List<int> testTris = new List<int>();
+    private static readonly List<QuadInfo> quads = new List<QuadInfo>();
 
     public static int LastSides { get; private set; }
     public static int LastExpectedSides { get; private set; }
     public static int LastCoveredSides { get; private set; }
+    public static IList<QuadInfo> Quads { get { return quads; } }
 
     public static bool CoversSide(int x, int y, int side)
     {
         return covered.Contains(Key(x, y, side));
+    }
+
+    public static bool TryGetQuad(int x, int y, int side, out QuadInfo q)
+    {
+        for (int i = 0; i < quads.Count; i++)
+            if (quads[i].x == x && quads[i].y == y && quads[i].side == side) { q = quads[i]; return true; }
+        q = default(QuadInfo);
+        return false;
     }
 
     public static bool ContainsWorld(Vector3 p)
@@ -82,6 +97,7 @@ public static class R123PlazaConnectors
         bool hasLayer = false;
         int roadsN = 0, bldN = 0, addN = 0, expected = 0, coverFail = 0;
         covered.Clear();
+        quads.Clear();
 
         foreach (BuildingInstance bi in bm.buildingParent.GetComponentsInChildren<BuildingInstance>(true))
         {
@@ -96,36 +112,53 @@ public static class R123PlazaConnectors
             if (isRoad) roadsN++; else bldN++;
             SpriteRenderer sr = bi.GetComponent<SpriteRenderer>();
             bool[] sideOk = new bool[4];
+            bool[] hasRoad = new bool[4];
             bool[] face = new bool[4];
+            int[] cMin = new int[4];
+            int[] cMax = new int[4];
             for (int s = 0; s < 4; s++)
             {
-                if (SideHasRoad(grid, x, y, d.width, d.height, s)) continue;
+                hasRoad[s] = SideHasRoad(grid, x, y, d.width, d.height, s);
+                if (hasRoad[s]) continue;
                 if (Legacy)
                 {
-                    if (!AddSideLegacy(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, verts, uvs, uvs2, cols, tris)) continue;
-                    sideOk[s] = true;
-                    expected++; addN++;
-                    covered.Add(Key(x, y, s));
+                    if (!SideFacesPlazaOld(grid, x, y, d.width, d.height, s)) continue;
+                    face[s] = true;
                 }
                 else
                 {
-                    if (!SideFacesPlaza(grid, x, y, d.width, d.height, s)) continue;
-                    face[s] = true;
-                    expected++;
+                    int a, b;
+                    if (!PlazaSpan(grid, x, y, d.width, d.height, s, out a, out b)) continue;
+                    face[s] = true; cMin[s] = a; cMax[s] = b;
                 }
+                expected++;
             }
-            if (!Legacy)
+            for (int s = 0; s < 4; s++)
+            {
+                if (!face[s]) continue;
+                if (Legacy)
+                {
+                    if (AddSideLegacy(grid, o, ax, ay, x, y, d.width, d.height, s, center, ea, eb, verts, uvs, uvs2, cols, tris))
+                    {
+                        sideOk[s] = true; addN++; covered.Add(Key(x, y, s));
+                    }
+                }
+                else if (AddPlazaQuad(o, ax, ay, x, y, d.width, d.height, s, cMin[s], cMax[s], center, ea, eb, isRoad, verts, uvs, uvs2, cols, tris))
+                {
+                    sideOk[s] = true; addN++; covered.Add(Key(x, y, s));
+                }
+                else coverFail++;
+            }
+            if (!Legacy && isRoad)
             {
                 for (int s = 0; s < 4; s++)
                 {
-                    if (!face[s]) continue;
-                    if (AddSideNew(grid, o, ax, ay, x, y, d.width, d.height, s, face, center, ea, eb, verts, uvs, uvs2, cols, tris))
+                    if (hasRoad[s] || face[s]) continue;
+                    if (AddBuildingQuad(grid, o, ax, ay, x, y, d.width, d.height, s, verts, uvs, uvs2, cols, tris))
                     {
-                        sideOk[s] = true;
-                        addN++;
-                        covered.Add(Key(x, y, s));
+                        sideOk[s] = true; addN++; covered.Add(Key(x, y, s));
+                        expected++;
                     }
-                    else coverFail++;
                 }
             }
             if (!hasLayer && sr != null)
@@ -136,12 +169,12 @@ public static class R123PlazaConnectors
         }
         LastSides = addN;
         LastExpectedSides = expected;
-        LastCoveredSides = addN;
+        LastCoveredSides = covered.Count;
         Debug.Log("[R123Plaza] roads=" + roadsN + " blds=" + bldN + " expected=" + expected + " sides=" + addN + " fail=" + coverFail
             + " verts=" + verts.Count + " layer=" + hasLayer + " legacy=" + Legacy
             + " ellipse=" + center.x.ToString("0.00") + "," + center.y.ToString("0.00") + "/" + ea.ToString("0.00") + "," + eb.ToString("0.00"));
-        if (verts.Count == 0) { Clear(); return; }
-        if (!hasLayer) { Clear(); return; }
+        if (verts.Count == 0) { ClearMeshOnly(); return; }
+        if (!hasLayer) { ClearMeshOnly(); return; }
 
         mesh.Clear();
         mesh.SetVertices(verts);
@@ -159,6 +192,17 @@ public static class R123PlazaConnectors
         testTris.AddRange(tris);
     }
 
+    private static void ClearMeshOnly()
+    {
+        if (mr != null) mr.enabled = false;
+        if (mesh != null) mesh.Clear();
+        testVerts.Clear();
+        testTris.Clear();
+        covered.Clear();
+        quads.Clear();
+        LastSides = 0; LastCoveredSides = 0;
+    }
+
     private static void Clear()
     {
         if (root != null) Object.Destroy(root);
@@ -168,6 +212,7 @@ public static class R123PlazaConnectors
         LastExpectedSides = 0;
         LastCoveredSides = 0;
         covered.Clear();
+        quads.Clear();
         testVerts.Clear();
         testTris.Clear();
     }
@@ -243,17 +288,13 @@ public static class R123PlazaConnectors
         return d != null && d.buildingType == BuildingType.Road;
     }
 
-    /// <summary>该边是否贴着其他道路格（道路与道路之间不需要过渡片）。</summary>
     private static bool SideHasRoad(GridSystem grid, int x, int y, int w, int h, int side)
     {
         int n = side == 0 || side == 2 ? h : w;
         for (int i = 0; i < n; i++)
         {
             int cx, cy;
-            if (side == 0) { cx = x + w; cy = y + i; }
-            else if (side == 1) { cx = x + i; cy = y + h; }
-            else if (side == 2) { cx = x - 1; cy = y + i; }
-            else { cx = x + i; cy = y - 1; }
+            AcrossCell(x, y, w, h, side, i, out cx, out cy);
             if (IsRoadCell(grid, cx, cy)) return true;
         }
         return false;
@@ -267,8 +308,7 @@ public static class R123PlazaConnectors
         else { cx = x + i; cy = y - 1; }
     }
 
-    // 仅直接贴着广场格的边生成衔接条；非相邻道路不跨草生成
-    private static bool SideFacesPlaza(GridSystem grid, int x, int y, int w, int h, int side)
+    private static bool SideFacesPlazaOld(GridSystem grid, int x, int y, int w, int h, int side)
     {
         int n = side == 0 || side == 2 ? h : w;
         bool adjPlaza = false;
@@ -283,6 +323,28 @@ public static class R123PlazaConnectors
             if (d != null && d.buildingType != BuildingType.Road) return false;
         }
         return adjPlaza;
+    }
+
+    private static bool PlazaSpan(GridSystem grid, int x, int y, int w, int h, int side, out int cMin, out int cMax)
+    {
+        cMin = -1; cMax = -1;
+        int n = side == 0 || side == 2 ? h : w;
+        for (int i = 0; i < n; i++)
+        {
+            int cx, cy;
+            AcrossCell(x, y, w, h, side, i, out cx, out cy);
+            if (IsPlazaCell(grid, cx, cy))
+            {
+                if (cMin < 0) cMin = i;
+                cMax = i;
+                continue;
+            }
+            GridObject go = grid.GetGridObject(cx, cy);
+            PlacedObject po = go != null ? go.GetPlacedObject() : null;
+            BuildingData d = po != null ? po.GetBuildingData() : null;
+            if (d != null && d.buildingType != BuildingType.Road) return false;
+        }
+        return cMin >= 0;
     }
 
     private static void EdgeEndpoints(Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
@@ -309,89 +371,115 @@ public static class R123PlazaConnectors
         return new Vector2(v.x, v.y).normalized;
     }
 
-    /// <summary>该边朝广场方向的单位外法线（世界空间）。</summary>
-    private static Vector2 SideOutNormal(Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side, Vector3 center)
+    private static void AddQuad(Vector2 p0, Vector2 p1, Vector2 q1, Vector2 q0, float len,
+        List<Vector3> verts, List<Vector2> uvs, List<Vector2> uvs2, List<Color> cols, List<int> tris)
     {
-        Vector3 A, B;
-        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A, out B);
-        Vector2 a = new Vector2(A.x, A.y), b = new Vector2(B.x, B.y);
-        Vector2 e = b - a;
-        if (e.sqrMagnitude < 1e-10f) return SideNormalWorld(side, ax, ay);
-        e.Normalize();
-        Vector2 mid = (a + b) * 0.5f;
-        Vector2 toC = new Vector2(center.x, center.y) - mid;
-        Vector2 perp = toC - e * Vector2.Dot(toC, e);
-        if (perp.sqrMagnitude < 1e-8f) return SideNormalWorld(side, ax, ay);
-        return perp.normalized;
+        int b = verts.Count;
+        verts.Add(new Vector3(p0.x, p0.y, 0f)); uvs.Add(new Vector2(0f, 0f)); uvs2.Add(new Vector2(1f, 0f)); cols.Add(Color.white);
+        verts.Add(new Vector3(p1.x, p1.y, 0f)); uvs.Add(new Vector2(0f, len)); uvs2.Add(new Vector2(1f, 0f)); cols.Add(Color.white);
+        verts.Add(new Vector3(q1.x, q1.y, 0f)); uvs.Add(new Vector2(1f, len)); uvs2.Add(new Vector2(1f, 0f)); cols.Add(Color.white);
+        verts.Add(new Vector3(q0.x, q0.y, 0f)); uvs.Add(new Vector2(1f, 0f)); uvs2.Add(new Vector2(1f, 0f)); cols.Add(Color.white);
+        tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+        tris.Add(b); tris.Add(b + 2); tris.Add(b + 3);
     }
 
-    private static bool AddSideNew(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
-        bool[] face, Vector3 center, float ea, float eb,
+    private static bool AddPlazaQuad(Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
+        int cMin, int cMax, Vector3 center, float ea, float eb, bool roadSource,
         List<Vector3> verts, List<Vector2> uvs, List<Vector2> uvs2, List<Color> cols, List<int> tris)
     {
         Vector3 A3, B3;
         EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A3, out B3);
-        Vector2 cA = new Vector2(A3.x, A3.y), cB = new Vector2(B3.x, B3.y);
-        int nCells = (side == 0 || side == 2) ? h : w;
-        if (nCells < 1) return false;
-        Vector2 n = SideOutNormal(o, ax, ay, x, y, w, h, side, center);
-        Vector2 inA = cA - n * InnerTuck;
-        Vector2 inB = cB - n * InnerTuck;
-        // 相邻并接的边共享同一斜接点，接缝合并无双三角
-        if (face != null)
-        {
-            for (int t = 0; t < 4; t++)
-            {
-                if (t == side || !face[t]) continue;
-                Vector3 tA3, tB3;
-                EdgeEndpoints(o, ax, ay, x, y, w, h, t, out tA3, out tB3);
-                Vector2 tA = new Vector2(tA3.x, tA3.y), tB = new Vector2(tB3.x, tB3.y);
-                Vector2 nT = SideOutNormal(o, ax, ay, x, y, w, h, t, center);
-                if ((tA - cA).sqrMagnitude < 1e-6f || (tB - cA).sqrMagnitude < 1e-6f)
-                    inA = cA - (n + nT) * (InnerTuck * 2f);
-                if ((tA - cB).sqrMagnitude < 1e-6f || (tB - cB).sqrMagnitude < 1e-6f)
-                    inB = cB - (n + nT) * (InnerTuck * 2f);
-            }
-        }
-        float lenCells = nCells;
-        int segs = Mathf.Max(4, Mathf.CeilToInt(lenCells / StepCells));
+        int n = (side == 0 || side == 2) ? h : w;
+        if (n < 1 || cMin < 0 || cMax < cMin) return false;
+        float t0 = (float)cMin / n, t1 = (float)(cMax + 1) / n;
+        Vector2 a = Vector2.Lerp(new Vector2(A3.x, A3.y), new Vector2(B3.x, B3.y), t0);
+        Vector2 b = Vector2.Lerp(new Vector2(A3.x, A3.y), new Vector2(B3.x, B3.y), t1);
         Vector2 c2 = new Vector2(center.x, center.y);
-        float marginN = 0.7f * InnerTuck / Mathf.Max(1e-3f, Mathf.Min(ea, eb));
-        int baseIndex = verts.Count;
-        for (int i = 0; i <= segs; i++)
+        Vector2 dir = SideNormalWorld(side, ax, ay);
+        Vector2 dA = c2 - a, dB = c2 - b;
+        if (dA.sqrMagnitude < 1e-8f) dA = dir;
+        if (dB.sqrMagnitude < 1e-8f) dB = dir;
+        dA.Normalize(); dB.Normalize();
+        float ra, rb;
+        if (!RayHitEllipse(a, dA, c2, ea * RimScale, eb * RimScale, out ra)) ra = -2f;
+        if (!RayHitEllipse(b, dB, c2, ea * RimScale, eb * RimScale, out rb)) rb = -2f;
+        if (ra < 0f) { dA = dir; RayHitEllipse(a, dA, c2, ea * RimScale, eb * RimScale, out ra); }
+        if (rb < 0f) { dB = dir; RayHitEllipse(b, dB, c2, ea * RimScale, eb * RimScale, out rb); }
+        float tA = ra < 0f ? 0.02f : ra;
+        float tB = rb < 0f ? 0.02f : rb;
+        Vector2 qa = a + dA * tA;
+        Vector2 qb = b + dB * tB;
+        AddQuad(a, b, qb, qa, (cMax + 1 - cMin), verts, uvs, uvs2, cols, tris);
+        QuadInfo qi = new QuadInfo { A = a, B = b, C = qb, D = qa, x = x, y = y, w = w, h = h, side = side, plaza = true, roadSource = roadSource };
+        quads.Add(qi);
+        return true;
+    }
+
+    private static bool AddBuildingQuad(GridSystem grid, Vector3 o, Vector3 ax, Vector3 ay, int x, int y, int w, int h, int side,
+        List<Vector3> verts, List<Vector2> uvs, List<Vector2> uvs2, List<Color> cols, List<int> tris)
+    {
+        int n = (side == 0 || side == 2) ? h : w;
+        if (n < 1) return false;
+        float latMin = float.MaxValue, latMax = float.MinValue;
+        float farPlane = side == 0 || side == 1 ? float.MaxValue : float.MinValue;
+        bool found = false;
+        for (int i = 0; i < n; i++)
         {
-            float t = (float)i / segs;
-            Vector2 p = Vector2.Lerp(inA, inB, t);
-            Vector2 u = new Vector2((p.x - c2.x) / ea, (p.y - c2.y) / eb);
-            float r = u.magnitude;
-            Vector2 outer = p;
-            if (r > 1e-4f)
+            int cx, cy;
+            AcrossCell(x, y, w, h, side, i, out cx, out cy);
+            GridObject go = grid.GetGridObject(cx, cy);
+            PlacedObject po = go != null ? go.GetPlacedObject() : null;
+            BuildingData d = po != null ? po.GetBuildingData() : null;
+            if (d == null || d.buildingType == BuildingType.Road || R55Boardwalk.IsBoardwalk(d)) continue;
+            BuildingInstance inst = po.GetInstance();
+            if (inst == null) continue;
+            int bx = po.GetOriginX(), by = po.GetOriginY();
+            float u0, u1, v0, v1;
+            if (!R1236Seams.TryBuildingBaseRect(inst, d, out u0, out u1, out v0, out v1)) continue;
+            float gx0 = bx + u0, gx1 = bx + u1, gy0 = by + v0, gy1 = by + v1;
+            found = true;
+            if (side == 0)
             {
-                float rOut = Mathf.Min(RimScale, r - marginN);
-                if (rOut < MinRimScale) rOut = MinRimScale;
-                if (rOut >= r - 1e-4f) rOut = Mathf.Max(0.01f, r - 0.02f);
-                Vector2 uo = u * (rOut / r);
-                outer = new Vector2(c2.x + uo.x * ea, c2.y + uo.y * eb);
+                latMin = Mathf.Min(latMin, gy0); latMax = Mathf.Max(latMax, gy1);
+                farPlane = Mathf.Min(farPlane, gx0);
             }
-            float lat = t * lenCells;
-            verts.Add(new Vector3(p.x, p.y, 0f));
-            uvs.Add(new Vector2(lat, 0f));
-            uvs2.Add(new Vector2(1f, 0f));
-            cols.Add(Color.white);
-            verts.Add(new Vector3(outer.x, outer.y, 0f));
-            uvs.Add(new Vector2(lat, 1f));
-            uvs2.Add(new Vector2(1f, 0f));
-            cols.Add(Color.white);
+            else if (side == 1)
+            {
+                latMin = Mathf.Min(latMin, gx0); latMax = Mathf.Max(latMax, gx1);
+                farPlane = Mathf.Min(farPlane, gy0);
+            }
+            else if (side == 2)
+            {
+                latMin = Mathf.Min(latMin, gy0); latMax = Mathf.Max(latMax, gy1);
+                farPlane = Mathf.Max(farPlane, gx1);
+            }
+            else
+            {
+                latMin = Mathf.Min(latMin, gx0); latMax = Mathf.Max(latMax, gx1);
+                farPlane = Mathf.Max(farPlane, gy1);
+            }
         }
-        for (int i = 0; i < segs; i++)
-        {
-            int i0 = baseIndex + i * 2;
-            int i1 = i0 + 1;
-            int i2 = i0 + 2;
-            int i3 = i0 + 3;
-            tris.Add(i0); tris.Add(i1); tris.Add(i2);
-            tris.Add(i2); tris.Add(i1); tris.Add(i3);
-        }
+        if (!found) return false;
+        float srcMin, srcMax, srcPlane;
+        if (side == 0) { srcMin = y; srcMax = y + h; srcPlane = x + w; }
+        else if (side == 1) { srcMin = x; srcMax = x + w; srcPlane = y + h; }
+        else if (side == 2) { srcMin = y; srcMax = y + h; srcPlane = x; }
+        else { srcMin = x; srcMax = x + w; srcPlane = y; }
+        float lo = Mathf.Max(srcMin, latMin), hi = Mathf.Min(srcMax, latMax);
+        if (hi - lo < 0.05f) return false;
+        float dist = side == 0 || side == 1 ? farPlane - srcPlane : srcPlane - farPlane;
+        if (dist < 0.02f) return false;
+        float t0 = (lo - srcMin) / (srcMax - srcMin), t1 = (hi - srcMin) / (srcMax - srcMin);
+        Vector3 A3, B3;
+        EdgeEndpoints(o, ax, ay, x, y, w, h, side, out A3, out B3);
+        Vector2 a = Vector2.Lerp(new Vector2(A3.x, A3.y), new Vector2(B3.x, B3.y), t0);
+        Vector2 b = Vector2.Lerp(new Vector2(A3.x, A3.y), new Vector2(B3.x, B3.y), t1);
+        Vector3 axis = side == 0 ? ax : side == 1 ? ay : side == 2 ? -ax : -ay;
+        Vector2 shift = new Vector2(axis.x, axis.y) * dist;
+        Vector2 qa = a + shift, qb = b + shift;
+        AddQuad(a, b, qb, qa, hi - lo, verts, uvs, uvs2, cols, tris);
+        QuadInfo qi = new QuadInfo { A = a, B = b, C = qb, D = qa, x = x, y = y, w = w, h = h, side = side, plaza = false, roadSource = true };
+        quads.Add(qi);
         return true;
     }
 
@@ -412,16 +500,16 @@ public static class R123PlazaConnectors
         if (perp.magnitude < 1e-3f) return false;
         Vector2 n = perp.normalized;
         float gate;
-        if (!RayHitEllipse(m - n * InnerTuck, n, c2, ea, eb, out gate) || (gate > 0f && gate > LegacyMaxGap)) return false;
+        if (!RayHitEllipse(m - n * LegacyTuck, n, c2, ea, eb, out gate) || (gate > 0f && gate > LegacyMaxGap)) return false;
 
         int baseIndex = verts.Count;
         for (int col = -1; col <= 1; col++)
         {
-            Vector2 inner = m + e * (col * half) - n * InnerTuck;
+            Vector2 inner = m + e * (col * half) - n * LegacyTuck;
             float tFar;
             if (!RayHitEllipse(inner, n, c2, ea, eb, out tFar)) return false;
             float ext = tFar > 0f ? tFar : 0f;
-            Vector2 outer = inner + n * (ext + OuterTuck);
+            Vector2 outer = inner + n * (ext + LegacyOuterTuck);
             for (int r = 0; r <= LegacyRows; r++)
             {
                 float t = (float)r / LegacyRows;
