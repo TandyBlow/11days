@@ -24,7 +24,7 @@ namespace MobileUIR5
         {
             if (string.IsNullOrEmpty(id)) return null;
             Sprite sp;
-            if (comboSprites.TryGetValue(id, out sp)) return sp;
+            if (comboSprites.TryGetValue(id, out sp) && sp != null) return sp;
             sp = LoadSprite("R1213/Combo/" + id);
             comboSprites[id] = sp;
             return sp;
@@ -49,7 +49,7 @@ namespace MobileUIR5
             else if (id == "restock") id = "stock_empty";
             else if (id == "collect") id = "revenue_up";
             Sprite sp;
-            if (statusSprites.TryGetValue(id, out sp)) return sp;
+            if (statusSprites.TryGetValue(id, out sp) && sp != null) return sp;
             sp = LoadSprite((R123StatusIcons.Contains(id) ? "R123/Status/" : "R1213/Status/") + id);
             statusSprites[id] = sp;
             return sp;
@@ -65,7 +65,7 @@ namespace MobileUIR5
         private static Texture2D Base(string pose)
         {
             Texture2D t;
-            if (bases.TryGetValue(pose, out t)) return t;
+            if (bases.TryGetValue(pose, out t) && t != null) return t;
             t = Resources.Load<Texture2D>("R1213/Kira/Base/" + pose);
             bases[pose] = t;
             return t;
@@ -76,7 +76,7 @@ namespace MobileUIR5
             if (pose == "Joy" || day <= 1) return null;
             string key = pose + "_D" + day.ToString("00");
             Texture2D t;
-            if (patches.TryGetValue(key, out t)) return t;
+            if (patches.TryGetValue(key, out t) && t != null) return t;
             t = Resources.Load<Texture2D>("R1213/Kira/Patch/" + key);
             patches[key] = t;
             return t;
@@ -90,7 +90,7 @@ namespace MobileUIR5
             {
                 if (compositeDay != day) ResetComposites(day);
                 Texture2D hit;
-                if (composites.TryGetValue(key, out hit)) return hit;
+                if (composites.TryGetValue(key, out hit) && hit != null) return hit;
             }
             Texture2D b = Base(pose);
             if (b == null) return null;
