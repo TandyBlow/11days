@@ -155,6 +155,9 @@ namespace MobileUIR5
         private static Sprite demolishSprite;
         private TextMeshProUGUI speedBadge;
         private Image speedBadgeBg;
+        private float speedBadgeDiameter;
+        private string speedBadgeLastText;
+        private float speedBadgeLastU;
         private R5Popover popover;
         private int openPopover = -1;
         private string lastDayLabel, lastTimeLabel;
@@ -319,16 +322,22 @@ namespace MobileUIR5
             speedVisual = (RectTransform)speedBtn.transform.Find("Visual");
             RectTransform badge = R5UiKit.Rect(speedVisual, "SpeedBadge");
             float badgeD = 46f * u;
-            R5UiKit.Place(badge, R5UiKit.TopRight, R5UiKit.TopRight, 14f * u, 12f * u, badgeD, badgeD);
+            R5UiKit.Place(badge, R5UiKit.TopRight, R5UiKit.TopRight, 6f * u, 4f * u, badgeD, badgeD);
             speedBadgeBg = R5UiKit.AddImage(badge, R5Glyphs.Circle(), R5Colors.PaperShade, false);
             R5UiKit.AddImage(R5UiKit.Rect(badge, "Ring"), R5Glyphs.Ring(), R5Colors.DeepInk, false);
             RectTransform ringRt = (RectTransform)badge.Find("Ring");
             ringRt.anchorMin = Vector2.zero; ringRt.anchorMax = Vector2.one; ringRt.offsetMin = Vector2.zero; ringRt.offsetMax = Vector2.zero;
-            speedBadge = R5UiKit.Text(badge, "Text", R5TimeControl.Label, 22f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
-            speedBadge.rectTransform.anchorMin = Vector2.zero;
-            speedBadge.rectTransform.anchorMax = Vector2.one;
-            speedBadge.rectTransform.offsetMin = Vector2.zero;
-            speedBadge.rectTransform.offsetMax = Vector2.zero;
+            speedBadgeDiameter = badgeD;
+            speedBadge = R5UiKit.Text(badge, "Text", R5TimeControl.Label, 20f * u, R5Colors.DeepInk, TextAlignmentOptions.Center, false, true);
+            speedBadge.characterSpacing = -3f;
+            speedBadge.enableWordWrapping = false;
+            speedBadge.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            speedBadge.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            speedBadge.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            speedBadge.rectTransform.sizeDelta = new Vector2(badgeD, badgeD);
+            speedBadge.rectTransform.anchoredPosition = Vector2.zero;
+            speedBadgeLastText = null;
+            speedBadgeLastU = 0f;
 
             // ---- popover
             popover = new R5Popover();
@@ -530,12 +539,40 @@ namespace MobileUIR5
                 demolishRing.gameObject.SetActive(active);
         }
 
+        public TextMeshProUGUI SpeedBadgeText { get { return speedBadge; } }
+        public RectTransform SpeedBadgeRect { get { return speedBadge != null ? speedBadge.rectTransform : null; } }
+        public float SpeedBadgeDiameter { get { return speedBadgeDiameter; } }
+
         public void RefreshSpeedBadge()
         {
             if (speedBadge == null) return;
             int idx = ui.SpeedIndex;
             string txt = R5TimeControl.Label;
+            float u = ui.Meta.u;
             if (speedBadge.text != txt) speedBadge.text = txt;
+            if (speedBadgeLastText != txt || Mathf.Abs(speedBadgeLastU - u) > 1e-4f)
+            {
+                speedBadgeLastText = txt;
+                speedBadgeLastU = u;
+                speedBadge.fontSize = 20f * u;
+                speedBadge.rectTransform.sizeDelta = new Vector2(speedBadgeDiameter, speedBadgeDiameter);
+                speedBadge.ForceMeshUpdate();
+                Vector2 gc = Vector2.zero;
+                var ti = speedBadge.textInfo;
+                if (ti != null && ti.meshInfo != null)
+                {
+                    float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+                    int n = 0;
+                    foreach (var mi in ti.meshInfo)
+                    {
+                        Vector3[] vs = mi.vertices;
+                        if (vs == null) continue;
+                        for (int i = 0; i < vs.Length; i++) { float x = vs[i].x, y = vs[i].y; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; n++; }
+                    }
+                    if (n > 0) gc = new Vector2((minX + maxX) * 0.5f, (minY + maxY) * 0.5f);
+                }
+                speedBadge.rectTransform.anchoredPosition = -gc;
+            }
             Color bg = idx > 0 ? R5Colors.Teal : R5Colors.Paper;
             if (speedBadgeBg.color != bg) speedBadgeBg.color = bg;
             speedBadge.color = idx > 0 ? Color.white : R5Colors.DeepInk;
