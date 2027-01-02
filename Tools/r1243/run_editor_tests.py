@@ -80,6 +80,12 @@ def run_suite(mode, tag):
     print("done", tag, state, "len", len(detail), flush=True)
     if mode.lower() == "playmode":
         cli(["command", "--project-path", ROOT, "editor.playmode", "stop"], timeout=30)
+        for _ in range(30):
+            rc3, es = cli(["command", "--project-path", ROOT, "editor", "status"], timeout=20)
+            if not re.search(r"playMode:\s*playing", es):
+                break
+            time.sleep(2)
+        time.sleep(1.5)
         auto_tick(False)
     return path
 

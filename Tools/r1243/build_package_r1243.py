@@ -403,8 +403,8 @@ def main():
         rl.append("- **%s %s**：%s/%s，%.0fs — 证据 `_r1243verify/final_special/%s/r1243_missing/`；`feedback.csv` 有逐项检查。" % (
             t, name, r.get("pass", "?"), r.get("fail", "?"), float(r.get("seconds") or 0), t))
     rl += ["", "## 5. 测试与构建结果\n",
-           "- 同一最终 Windows 构建：`Builds\\Windows_Unity6\\第十一日.exe`，Game.dll `%s`（%s），构建源码提交 `%s`，provenance dirty=%s（仅本地 `.vscode/settings.json` 与提交不同，游戏代码一致），日志 `%s`。" % (
-               game_dll, (bi.get("game_dll") or {}).get("mtime", ""), head, bi.get("build_dirty"), bi.get("build_log", "")),
+           "- 同一最终 Windows 构建：`Builds\\Windows_Unity6\\第十一日.exe`，Game.dll `%s`（%s），构建源码提交 `%s`，provenance dirty=%s（%s），日志 `%s`。" % (
+               game_dll, (bi.get("game_dll") or {}).get("mtime", ""), head, bi.get("build_dirty"), bi.get("build_dirty_note", ""), bi.get("build_log", "")),
            "- EditMode 干净编辑器：%d/%d 通过（%s%s）；复用编辑器：%d/%d 通过（%s%s）。" % (
                st_edit["passed"], st_edit["total"], st_edit["duration"], "s" if st_edit["duration"] else "", st_edit_r["passed"], st_edit_r["total"], st_edit_r["duration"], "s" if st_edit_r["duration"] else ""),
            "- PlayMode 干净编辑器：%d/%d 通过（%s%s）；复用编辑器：%d/%d 通过（%s%s）。" % (
@@ -431,7 +431,9 @@ def main():
            "- **I 真实桌面偏差**：设计期望隔离桌面系统事件，但 Windows 对非输入桌面拒绝 `SetCursorPos/SendInput`（error 5）；最终在活动输入桌面、用户空闲≥25s 时启动并注入真实窗口/光标/滚轮事件，恢复前景，录像只用游戏 RT 画面不含桌面；未做人工手滚轮。",
            "- **F 惯性**：现版本相机无自由拖动松手惯性实现，`glide_after_release` 使用 `NudgeCamera` 平滑滑动路径验证光框贴合；drag/reverse/pinch 为 R5Touch 注入真实路径；未改玩法。",
            "- **飞书**：MCP 连接关闭、附件不可读；21 项与附图对照缺失，按包内语义/art.md 执行并明确标注。",
-           "- **缺口/风险**：H 热区仍为原 94×94 设计单位，徽章右缘在新偏移下超出热区矩形约 6 设计单位但中心在热区内；G 只逐一验证 harbor_hut/stall 两类；B/E 未录操作视频；A 扭曲首次采到值略低于理论时长（采样起点晚）。\n",
+           "- **缺口/风险**：H 热区仍为原 94×94 设计单位，徽章右缘在新偏移下超出热区矩形约 6 设计单位但中心在热区内；G 只逐一验证 harbor_hut/stall 两类；B/E 未录操作视频；A 扭曲首次采到值略低于理论时长（采样起点晚）。",
+           "- **回归稳定性**：`r1237_save2` 日结继续/开场检查在四路并行高负载下，旧 R12.4.2 构建与新构建均曾出现 `intro` 帧延迟（remain≈119.7s 恰卡阈值）；其余场景空闲后单独重跑 10/0 通过，最终 45 场景均通过；判断为 `R5DayIntro` 对帧停顿敏感，非本轮引入。",
+           "- **接缝容差**：`R123PlazaConnectors.ContainsWorld` 在覆盖查询中对路沿内侧保留 0.06 世界单位容差（仅采样判定）；连接片网格顶点仍严格从道路边缘到广场椭圆/建筑基座，几何/叠图检查基于网格本身。\n",
            "## 8. 本地完整证据与构建位置\n",
            "- 构建：`D:\\others\\TapTapGameJam\\11days_r1243\\Builds\\Windows_Unity6\\`（不入库/不上传）",
            "- 最终场景证据：`D:\\others\\TapTapGameJam\\11days_r1243\\_r1243verify\\final_special\\`、`orig45_final\\`、`final_wheel_active\\`、`bats\\`",

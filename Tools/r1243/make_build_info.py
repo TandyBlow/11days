@@ -36,6 +36,7 @@ def main():
     rev = (prov.get("source") or {}).get("revision", "")
     commits = []
     rng = "%s..HEAD" % BASELINE
+    post_files = git("diff", "--name-only", rev + "..HEAD").splitlines() if rev else []
     for line in git("log", "--format=%H %ad %s", "--date=format:%Y-%m-%d %H:%M:%S", rng).splitlines():
         parts = line.split(" ", 3)
         if len(parts) >= 4:
@@ -55,7 +56,7 @@ def main():
         "base_branch": "experiment/r1242-feishu-fixes",
         "build_revision": rev,
         "build_dirty": (prov.get("source") or {}).get("dirty"),
-        "build_dirty_note": "only local .vscode/settings.json differs from build revision; game code identical",
+        "build_dirty_note": "本地 .vscode/settings.json 未提交且构建时存在未跟踪工作文档；构建源码=%s，构建后提交仅非游戏文件：%s" % (rev[:12], ", ".join(post_files) or "无"),
         "build_provenance": prov,
         "commits": commits,
         "diff_stat": git("diff", "--stat", BASELINE + ".." + rev).splitlines(),
