@@ -30,6 +30,11 @@ public class PrologueHost : MonoBehaviour
     private bool glowPointMode;
     private Vector2 glowPointScreen;
     private float glowPointSize;
+    private bool glowWorldMode;
+    private BuildingInstance glowWorldTarget;
+    public Vector2 LastGlowScreenCenter { get; private set; }
+    public float LastGlowScreenSize { get; private set; }
+    public bool LastGlowWorldFrameValid { get; private set; }
 
     private RectTransform titleRoot;
     private CanvasGroup titleGroup;
@@ -169,6 +174,8 @@ public class PrologueHost : MonoBehaviour
         glowActive = target != null;
         glowTarget = target;
         glowPointMode = false;
+        glowWorldMode = false;
+        glowWorldTarget = null;
         glowPadding = padding;
         glowColor = color;
         glowRadius = radius;
@@ -179,6 +186,8 @@ public class PrologueHost : MonoBehaviour
         EnsureGlow();
         glowActive = true;
         glowPointMode = true;
+        glowWorldMode = false;
+        glowWorldTarget = null;
         glowTarget = null;
         glowPointScreen = screenPos;
         glowPointSize = size;
@@ -187,10 +196,37 @@ public class PrologueHost : MonoBehaviour
         glowPadding = Vector2.zero;
     }
 
+    public void ShowGlowWorld(BuildingInstance target, Color color)
+    {
+        EnsureGlow();
+        glowActive = target != null;
+        glowWorldTarget = target;
+        glowWorldMode = true;
+        glowPointMode = false;
+        glowTarget = null;
+        glowColor = color;
+        glowPadding = Vector2.zero;
+        LastGlowWorldFrameValid = false;
+    }
+
+    public bool TryGetGlowScreenCenter(out Vector2 screen)
+    {
+        screen = Vector2.zero;
+        if (glow == null || !glow.gameObject.activeInHierarchy) return false;
+        RectTransform rt = glow.rectTransform;
+        Vector3 world = rt.TransformPoint(rt.rect.center);
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        screen = RectTransformUtility.WorldToScreenPoint(cam, world);
+        return true;
+    }
+
     public void HideGlow()
     {
         glowActive = false;
+        glowWorldMode = false;
+        glowWorldTarget = null;
         glowTarget = null;
+        LastGlowWorldFrameValid = false;
         if (glow != null && glow.gameObject.activeSelf) glow.gameObject.SetActive(false);
     }
 
@@ -475,7 +511,40 @@ public class PrologueHost : MonoBehaviour
             Vector2 center = Vector2.zero;
             Vector2 size = Vector2.zero;
             bool ok = false;
-            if (glowPointMode)
+            if (glowWorldMode)
+            {
+                LastGlowWorldFrameValid = false;
+                Camera cam = Camera.main;
+                if (cam != null && glowWorldTarget != null && glowWorldTarget.gameObject.activeInHierarchy)
+                {
+                    Bounds vb;
+                    R123ConstructionVisual.VisibleTopWorld(glowWorldTarget, out vb);
+                    if (vb.size.x < 0.001f || vb.size.y < 0.001f)
+                    {
+                        Renderer rr = glowWorldTarget.GetComponentInChildren<Renderer>();
+                        vb = rr != null ? rr.bounds : new Bounds(glowWorldTarget.transform.position, new Vector3(0.6f, 0.6f, 0f));
+                    }
+                    Vector3 sc = cam.WorldToScreenPoint(vb.center);
+                    Vector3 c0 = cam.WorldToScreenPoint(new Vector3(vb.min.x, vb.min.y, vb.center.z));
+                    Vector3 c1 = cam.WorldToScreenPoint(new Vector3(vb.max.x, vb.max.y, vb.center.z));
+                    if (sc.z >= 0f)
+                    {
+                        float sizePx = Mathf.Clamp(Mathf.Max(Mathf.Abs(c1.x - c0.x), Mathf.Abs(c1.y - c0.y)) * 1.1f, 120f, 260f);
+                        float toCanvas = CanvasRect != null && CanvasRect.rect.height > 0.01f && Screen.height > 0
+                            ? CanvasRect.rect.height / Screen.height : 1f;
+                        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRect, sc, null, out center))
+                        {
+                            size = new Vector2(sizePx * toCanvas, sizePx * toCanvas);
+                            glowRadius = size.x * 0.5f;
+                            LastGlowScreenCenter = new Vector2(sc.x, sc.y);
+                            LastGlowScreenSize = sizePx;
+                            LastGlowWorldFrameValid = true;
+                            ok = true;
+                        }
+                    }
+                }
+            }
+            else if (glowPointMode)
             {
                 Vector2 screen = glowPointScreen;
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(CanvasRect, screen, null, out center))

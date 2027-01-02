@@ -1094,22 +1094,7 @@ public class PrologueHandoff : MonoBehaviour
             HideTutorialGlow();
             return;
         }
-        Bounds vb;
-        R123ConstructionVisual.VisibleTopWorld(inst, out vb);
-        if (vb.size.x < 0.001f || vb.size.y < 0.001f)
-        {
-            Renderer rr = inst.GetComponentInChildren<Renderer>();
-            vb = rr != null ? rr.bounds : new Bounds(inst.transform.position, new Vector3(0.6f, 0.6f, 0f));
-        }
-        Vector3 center = c.WorldToScreenPoint(vb.center);
-        if (center.z < 0f) { HideTutorialGlow(); return; }
-        Vector3 c0 = c.WorldToScreenPoint(new Vector3(vb.min.x, vb.min.y, vb.center.z));
-        Vector3 c1 = c.WorldToScreenPoint(new Vector3(vb.max.x, vb.max.y, vb.center.z));
-        float sizePx = Mathf.Clamp(Mathf.Max(Mathf.Abs(c1.x - c0.x), Mathf.Abs(c1.y - c0.y)) * 1.1f, 120f, 260f);
-        // 画布单位换算，保证覆盖屏幕上的建筑范围
-        float toCanvas = host.CanvasRect != null && host.CanvasRect.rect.height > 0.01f && Screen.height > 0
-            ? host.CanvasRect.rect.height / Screen.height : 1f;
-        host.ShowGlowPoint(new Vector2(center.x, center.y), sizePx * toCanvas, new Color(1f, 0.86f, 0.52f, 0.95f));
+        host.ShowGlowWorld(inst, new Color(1f, 0.86f, 0.52f, 0.95f));
     }
 
     private static bool IsResidence(ER3Building b) => b != null && b.d != null && b.d.cat == "residence";
