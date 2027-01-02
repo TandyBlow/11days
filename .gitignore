@@ -230,3 +230,11 @@ Tools/r1201/results/R1201_district_needs_detail.csv
 # R12.1.4 local verification workspace
 _r1214/
 Tools/r1214/__pycache__/
+
+# R12.4.3 local verification workspace
+_r1243verify/
+_r1243tmp/
+_r1243art/
+_r1213/
+_compile1.log
+_libcopy.log

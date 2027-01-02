@@ -746,6 +746,11 @@ namespace MobileUIR5
                     yield return WaitReal(0.15f);
                     continue;
                 }
+                if (r1243TutProbeEnabled && !r1243TutProbeDone && phase == "BuildHouse" && PrologueBridge.TutorialActive)
+                {
+                    yield return R1243ProbeGlow(handoff, uid);
+                    continue;
+                }
                 if (phase == "BuildHouse" || phase == "BuildShop" || phase == "Restock" || phase == "CollectHouse" || phase == "CollectShop" || phase == "ShopZero")
                 {
                     string want = (phase == "BuildHouse" || phase == "BuildShop") ? "advance"
