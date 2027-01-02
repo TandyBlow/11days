@@ -23,6 +23,7 @@ public static class R123ConstructionVisual
     private static bool loaded;
     private static readonly Dictionary<string, Sprite> spriteCache = new Dictionary<string, Sprite>();
     private static readonly Dictionary<Sprite, float> topFracCache = new Dictionary<Sprite, float>();
+    private static readonly Dictionary<Sprite, Vector4> opaqueUvCache = new Dictionary<Sprite, Vector4>();
     private static readonly HashSet<string> warned = new HashSet<string>();
 
     private static void LoadConfigs()
@@ -281,6 +282,101 @@ public static class R123ConstructionVisual
         return new Bounds(center, new Vector3(wUnits * Mathf.Abs(ls.x), hUnits * Mathf.Abs(ls.y), 0f));
     }
 
+    // 贴图不透明包围盒（相对 sprite 矩形的归一化坐标 x0,y0,x1,y1）
+    public static bool OpaqueUvRect(Sprite sprite, out float u0, out float v0, out float u1, out float v1)
+    {
+        u0 = 0f; v0 = 0f; u1 = 1f; v1 = 1f;
+        if (sprite == null) return false;
+        Vector4 c;
+        if (opaqueUvCache.TryGetValue(sprite, out c))
+        {
+            if (c.x < 0f) return false;
+            u0 = c.x; v0 = c.y; u1 = c.z; v1 = c.w;
+            return true;
+        }
+        bool ok = false;
+        try
+        {
+            Texture2D tex = sprite.texture;
+            Rect tr = sprite.textureRect;
+            if (tex != null && tex.isReadable && tr.width > 0.5f && tr.height > 0.5f)
+            {
+                Color32[] px = tex.GetPixels32();
+                int x0 = Mathf.Clamp(Mathf.RoundToInt(tr.x), 0, tex.width - 1);
+                int x1 = Mathf.Clamp(Mathf.RoundToInt(tr.x + tr.width), 1, tex.width);
+                int y0 = Mathf.Clamp(Mathf.RoundToInt(tr.y), 0, tex.height - 1);
+                int y1 = Mathf.Clamp(Mathf.RoundToInt(tr.y + tr.height), 1, tex.height);
+                int minX = x1, maxX = x0 - 1, minY = y1, maxY = y0 - 1;
+                for (int y = y0; y < y1; y++)
+                {
+                    int row = y * tex.width;
+                    for (int x = x0; x < x1; x++)
+                    {
+                        if (px[row + x].a <= 8) continue;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+                if (maxX >= minX && maxY >= minY && tr.width > 0.5f && tr.height > 0.5f)
+                {
+                    u0 = (minX - tr.x) / tr.width;
+                    u1 = (maxX + 1f - tr.x) / tr.width;
+                    v0 = (minY - tr.y) / tr.height;
+                    v1 = (maxY + 1f - tr.y) / tr.height;
+                    ok = true;
+                }
+            }
+        }
+        catch { ok = false; }
+        opaqueUvCache[sprite] = ok ? new Vector4(u0, v0, u1, v1) : new Vector4(-1f, -1f, -1f, -1f);
+        return ok;
+    }
+
+    private static Bounds ShrinkByOpaque(Bounds full, Sprite sp, bool flipX)
+    {
+        float u0, v0, u1, v1;
+        if (!OpaqueUvRect(sp, out u0, out v0, out u1, out v1)) return full;
+        if (flipX) { float t = u0; u0 = 1f - u1; u1 = 1f - t; }
+        float x0 = full.min.x + full.size.x * Mathf.Clamp01(u0);
+        float x1 = full.min.x + full.size.x * Mathf.Clamp01(u1);
+        float y0 = full.min.y + full.size.y * Mathf.Clamp01(v0);
+        float y1 = full.min.y + full.size.y * Mathf.Clamp01(v1);
+        Bounds b = new Bounds();
+        b.SetMinMax(new Vector3(x0, y0, full.center.z - 0.001f), new Vector3(x1, y1, full.center.z + 0.001f));
+        return b;
+    }
+
+    public static Bounds StageOpaqueWorldBounds(BuildingInstance inst, ER3Building b, int stage)
+    {
+        Bounds full = StageWorldBounds(inst, b, stage);
+        if (inst == null || b == null || b.d == null) return full;
+        LoadConfigs();
+        EntryCfg entry = FindEntry(inst, b);
+        Sprite sp = null;
+        if (entry != null && entry.stages != null && entry.stages.Length > 0)
+        {
+            int idx = Mathf.Clamp(stage, 0, entry.stages.Length - 1);
+            StageCfg st = entry.stages[idx];
+            sp = st != null ? LoadSprite(st.sprite) : null;
+        }
+        if (sp == null)
+        {
+            SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+            return main != null ? ShrinkByOpaque(MainSpriteBounds(inst), main.sprite, main.flipX) : full;
+        }
+        return ShrinkByOpaque(full, sp, false);
+    }
+
+    public static Bounds MainOpaqueWorldBounds(BuildingInstance inst)
+    {
+        Bounds full = MainSpriteBounds(inst);
+        if (inst == null) return full;
+        SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
+        return main != null ? ShrinkByOpaque(full, main.sprite, main.flipX) : full;
+    }
+
     // ---------- 可见顶部（不透明像素顶端），供图标与锤子气泡定位
 
     private static float OpaqueTopFraction(Sprite sprite)
@@ -366,6 +462,7 @@ public static class R123ConstructionVisual
         loaded = false;
         spriteCache.Clear();
         topFracCache.Clear();
+        opaqueUvCache.Clear();
         warned.Clear();
         R1236ConstructionSmoke.ClearAll();
     }
@@ -711,85 +808,96 @@ public class R1236ConstructionSmoke : MonoBehaviour
         layers.Add(new DustLayer { tr = go.transform, sr = sr, pos = pos, scale = localScale, alpha = alpha, spread = spread, lift = lift, isBase = isBase, cover = cover });
     }
 
+    private void AddFittedLayer(Sprite sp, int layer, int order, Vector3 opaqueCenter, float targetW, float targetH,
+        float alpha, float spread, float lift, bool isBase, bool flipX)
+    {
+        float u0, v0, u1, v1;
+        R123ConstructionVisual.OpaqueUvRect(sp, out u0, out v0, out u1, out v1);
+        float ci = Mathf.Max(0.01f, sp.rect.width / Mathf.Max(0.01f, sp.pixelsPerUnit));
+        float cj = Mathf.Max(0.01f, sp.rect.height / Mathf.Max(0.01f, sp.pixelsPerUnit));
+        float ow = Mathf.Max(0.001f, ci * (u1 - u0));
+        float oh = Mathf.Max(0.001f, cj * (v1 - v0));
+        float lx = targetW / ow, ly = targetH / oh;
+        float ocx = ((u0 + u1) * 0.5f - 0.5f) * ci;
+        float ocy = ((v0 + v1) * 0.5f - 0.5f) * cj;
+        Vector3 pos = opaqueCenter - new Vector3(ocx * lx * (flipX ? -1f : 1f), ocy * ly, 0f);
+        AddLayer(sp, layer, order, pos, new Vector3(lx, ly, 1f), alpha, spread, lift, isBase, !isBase, flipX);
+        if (!isBase) AccumulateCover(opaqueCenter, targetW, targetH);
+    }
+
     private void BuildDust(ER3Building b, int prev)
     {
         SpriteRenderer main = inst.GetComponent<SpriteRenderer>();
         int layer = main != null ? main.sortingLayerID : SortingLayer.NameToID("Building");
         int order0 = main != null ? main.sortingOrder : 1000;
 
-        Bounds vbOld = R123ConstructionVisual.StageWorldBounds(inst, b, prev);
-        Bounds vbNew = b.state == 0 ? R123ConstructionVisual.StageWorldBounds(inst, b, b.build_stage)
-                                    : R123ConstructionVisual.MainSpriteBounds(inst);
+        Bounds vbOld = R123ConstructionVisual.StageOpaqueWorldBounds(inst, b, prev);
+        Bounds vbNew = b.state == 0 ? R123ConstructionVisual.StageOpaqueWorldBounds(inst, b, b.build_stage)
+                                    : R123ConstructionVisual.MainOpaqueWorldBounds(inst);
         visibleBounds = vbOld;
         if (vbNew.size.x > 0.01f && vbNew.size.y > 0.01f) visibleBounds.Encapsulate(vbNew);
-        visibleBounds.Encapsulate(inst.transform.position);
-        if (visibleBounds.size.x < 0.3f) visibleBounds.Expand(new Vector3(0.3f, 0f, 0f));
-        if (visibleBounds.size.y < 0.3f) visibleBounds.Expand(new Vector3(0f, 0.3f, 0f));
+        if (visibleBounds.size.x < 0.08f) visibleBounds.Expand(new Vector3(0.08f, 0f, 0f));
+        if (visibleBounds.size.y < 0.08f) visibleBounds.Expand(new Vector3(0f, 0.08f, 0f));
         coverBounds = new Bounds(visibleBounds.center, Vector3.zero);
 
         LoadDustSprites();
         float W = visibleBounds.size.x, H = visibleBounds.size.y;
         float cx = visibleBounds.center.x, cy = visibleBounds.center.y;
-        // 外扩 6% 再布局，保证切图时覆盖整栋可见图
-        float bw = W * 1.12f, bh = H * 1.12f;
-        float bcx = cx, bcy = cy;
+        float mx = W * 0.02f + 0.012f, my = H * 0.02f + 0.012f;
+        float tw = W + mx * 2f, th = H + my * 2f;
         int seed = unchecked((inst.Er3Uid + 1) * 73856093 ^ (b.build_stage + 3) * 19349663 ^ (TotalPlays + 1) * 83492791);
         var rng = new System.Random(seed);
         if (coverSprite != null)
         {
-            float ci = Mathf.Max(0.01f, coverSprite.rect.width / Mathf.Max(0.01f, coverSprite.pixelsPerUnit));
-            float ch = Mathf.Max(0.01f, coverSprite.rect.height / Mathf.Max(0.01f, coverSprite.pixelsPerUnit));
-            if (bw > bh * 1.3f)
+            if (tw > th * 1.3f)
             {
-                // 宽楼：左右错开两张
-                float side = Mathf.Max(bw * 1.05f, bh * 1.9f, 0.9f);
-                float ox = bw * 0.22f;
-                for (int i = 0; i < 2; i++)
+                int cols = Mathf.Clamp(Mathf.CeilToInt(tw / th * 0.75f), 1, 3);
+                float segW = tw / cols;
+                for (int i = 0; i < cols; i++)
                 {
-                    float sx = i == 0 ? -1f : 1f;
-                    Vector3 pos = new Vector3(bcx + sx * ox, bcy + (float)(rng.NextDouble() - 0.5) * bh * 0.10f, 0f);
-                    AddLayer(coverSprite, layer, order0 + 6 + i, pos, new Vector3(side / ci, side / ch, 1f), 1f, 0f, Mathf.Max(0.12f, bh * 0.10f), false, true, sx < 0f);
-                    AccumulateCover(pos, side, side);
+                    float x = cx - tw * 0.5f + segW * (i + 0.5f);
+                    float y = cy + (float)(rng.NextDouble() - 0.5) * H * 0.02f;
+                    AddFittedLayer(coverSprite, layer, order0 + 6 + i, new Vector3(x, y, 0f), segW * 1.06f, th * 1.02f,
+                        1f, 0f, Mathf.Max(0.08f, H * 0.06f), false, i % 2 == 0);
+                }
+            }
+            else if (th > tw * 1.3f)
+            {
+                int rows = Mathf.Clamp(Mathf.CeilToInt(th / tw * 0.75f), 1, 3);
+                float segH = th / rows;
+                for (int i = 0; i < rows; i++)
+                {
+                    float y = cy - th * 0.5f + segH * (i + 0.5f);
+                    float x = cx + (float)(rng.NextDouble() - 0.5) * W * 0.02f;
+                    AddFittedLayer(coverSprite, layer, order0 + 6 + i, new Vector3(x, y, 0f), tw * 1.04f, segH * 1.08f,
+                        1f, 0f, Mathf.Max(0.08f, H * 0.06f), false, i % 2 == 0);
                 }
             }
             else
             {
-                // 方/高楼：分层纵向叠放
-                int k = bh > bw * 1.6f ? 3 : (bh > bw * 1.05f ? 2 : 1);
-                float side = Mathf.Max(bw * 1.5f, bh * (k == 1 ? 1.75f : k == 2 ? 1.15f : 0.95f), 0.9f);
-                float oy = bh * (k == 2 ? 0.20f : 0.26f);
-                for (int i = 0; i < k; i++)
-                {
-                    float ry = k == 1 ? 0f : (k == 2 ? (i == 0 ? -oy : oy) : (i - 1) * oy);
-                    float off = (float)(rng.NextDouble() - 0.5) * bw * 0.06f;
-                    Vector3 pos = new Vector3(bcx + off, bcy + ry, 0f);
-                    AddLayer(coverSprite, layer, order0 + 6 + i, pos, new Vector3(side / ci, side / ch, 1f), 1f, 0f, Mathf.Max(0.12f, bh * 0.10f), false, true, i % 2 == 0);
-                    AccumulateCover(pos, side, side);
-                }
+                AddFittedLayer(coverSprite, layer, order0 + 6, new Vector3(cx, cy, 0f), tw, th,
+                    1f, 0f, Mathf.Max(0.08f, H * 0.06f), false, false);
             }
         }
         if (baseSprite != null)
         {
-            float bi = Mathf.Max(0.01f, baseSprite.rect.width / Mathf.Max(0.01f, baseSprite.pixelsPerUnit));
-            float bj = Mathf.Max(0.01f, baseSprite.rect.height / Mathf.Max(0.01f, baseSprite.pixelsPerUnit));
-            float baseH = Mathf.Max(0.55f, H * 0.42f, W * 0.22f);
-            float baseW = baseH * 1.6f;
-            float span = Mathf.Max(W * 1.35f, baseW * 1.35f);
-            float off = Mathf.Max(0f, (span - baseW) * 0.5f) + baseW * 0.18f;
-            float by = visibleBounds.min.y + baseH * 0.34f;
+            float baseW = W * 0.56f;
+            float baseH = Mathf.Min(H * 0.46f, Mathf.Max(0.32f, W * 0.5f));
+            float off = W * 0.21f;
+            float by = visibleBounds.min.y + baseH * 0.38f;
             for (int i = 0; i < 2; i++)
             {
                 float sx = i == 0 ? -1f : 1f;
-                float jit = (float)(rng.NextDouble() - 0.5) * baseH * 0.06f;
-                Vector3 pos = new Vector3(cx + sx * off, by + jit, 0f);
-                AddLayer(baseSprite, layer, order0 + 3 + i, pos, new Vector3(baseW / bi, baseH / bj, 1f), 0.95f, 0.38f, Mathf.Max(0.05f, H * 0.05f), true, false, sx < 0f);
+                float jit = (float)(rng.NextDouble() - 0.5) * baseH * 0.05f;
+                AddFittedLayer(baseSprite, layer, order0 + 3 + i, new Vector3(cx + sx * off, by + jit, 0f), baseW, baseH,
+                    0.95f, 0.38f, Mathf.Max(0.05f, H * 0.05f), true, sx < 0f);
             }
         }
     }
 
     private void AccumulateCover(Vector3 pos, float w, float h)
     {
-        Bounds cb = new Bounds(pos, new Vector3(w * 1.03f, h * 1.03f, 0f));
+        Bounds cb = new Bounds(pos, new Vector3(w * 1.02f, h * 1.02f, 0f));
         coverBounds.Encapsulate(cb);
     }
 
@@ -818,27 +926,31 @@ public class R1236ConstructionSmoke : MonoBehaviour
             halfW = Mathf.Max(0.2f, (maxX - minX) * 0.5f);
             halfH = Mathf.Max(0.2f, (maxY - minY) * 0.5f);
         }
-        float bigSide = Mathf.Max(halfW * 2f, halfH * 2f);
-        Bounds vb;
-        Vector3 top = R123ConstructionVisual.VisibleTopWorld(inst, out vb);
+        Bounds body = visibleBounds;
+        if (body.size.x > 0.05f && body.size.y > 0.05f)
+        {
+            cx = body.center.x;
+            halfW = body.size.x * 0.5f;
+            halfH = body.size.y * 0.5f;
+            groundY = body.min.y;
+        }
         float bodyBottom = groundY;
-        float bodyH = Mathf.Max(top.y - bodyBottom, 0.25f);
-        // 按可见建筑本体尺寸覆盖：艺术体比逻辑占地大，取两者较大值
-        float coverW = Mathf.Max(halfW * 2f, vb.size.x * 0.72f);
-        float coverH = bodyH;
-        float coverSide = Mathf.Max(coverW, coverH);
+        float bodyH = Mathf.Max(halfH * 2f, 0.25f);
+        float coverW = halfW * 2f;
+        float coverSide = Mathf.Max(coverW, bodyH);
+        float puffBase = Mathf.Clamp(Mathf.Min(coverW, bodyH) * 0.55f, 0.2f, 0.78f);
 
         Sprite puffSp = PuffSprite();
         int n = PuffCount;
         for (int i = 0; i < n; i++)
         {
-            float diameter = Random.Range(0.46f, 0.82f) * coverSide;
+            float diameter = Random.Range(0.85f, 1.35f) * puffBase;
             Vector3 pos = new Vector3(
-                cx + Random.Range(-0.45f, 0.45f) * coverW,
-                Mathf.Lerp(bodyBottom + bodyH * 0.12f, bodyBottom + bodyH * 0.85f, Random.value),
+                cx + Random.Range(-0.38f, 0.38f) * coverW,
+                Mathf.Lerp(bodyBottom + bodyH * 0.08f, bodyBottom + bodyH * 0.92f, Random.value),
                 0f);
             float ang = Random.Range(0f, Mathf.PI * 2f);
-            Vector3 vel = new Vector3(Mathf.Cos(ang) * 0.10f, Mathf.Abs(Mathf.Sin(ang)) * 0.12f + 0.12f, 0f) * coverSide;
+            Vector3 vel = new Vector3(Mathf.Cos(ang) * 0.10f, Mathf.Abs(Mathf.Sin(ang)) * 0.12f + 0.12f, 0f) * (puffBase * 0.8f);
             Color col = (i % 2 == 0) ? new Color(0.973f, 0.949f, 0.902f) : new Color(0.878f, 0.859f, 0.816f);
             var go = new GameObject("Puff");
             go.transform.SetParent(transform, false);
