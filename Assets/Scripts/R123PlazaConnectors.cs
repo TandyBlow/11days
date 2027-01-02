@@ -62,6 +62,22 @@ public static class R123PlazaConnectors
             bool pos = d1 > eps || d2 > eps || d3 > eps;
             if (!(neg && pos)) return true;
         }
+        // 覆盖查询允许路沿内侧0.06接缝容差
+        const float Tuck = 0.06f;
+        for (int i = 0; i < quads.Count; i++)
+        {
+            QuadInfo q = quads[i];
+            Vector2 e = q.B - q.A;
+            float len2 = e.sqrMagnitude;
+            if (len2 < 1e-8f) continue;
+            float t = Vector2.Dot(pt - q.A, e) / len2;
+            if (t < 0f || t > 1f) continue;
+            Vector2 far = (q.C + q.D) * 0.5f - (q.A + q.B) * 0.5f;
+            float nl = far.magnitude;
+            if (nl < 1e-6f) continue;
+            float dist = Vector2.Dot(pt - (q.A + e * t), far / nl);
+            if (dist <= 1e-4f && dist >= -Tuck) return true;
+        }
         return false;
     }
 
