@@ -805,7 +805,8 @@ namespace MobileUIR5
             }
             Check("f23 tree present with world visual", treeInst != null && treeSr != null && treeSr.enabled && treeSr.sprite != null,
                 treeInst != null ? "bid=" + treeB.bid + " cell=" + treeB.x + "," + treeB.y + " sprite=" + (treeSr.sprite != null ? treeSr.sprite.name : "null") : "none");
-            Vector3 treePos = treeSr != null ? treeSr.bounds.center : Vector3.zero;
+            Vector3 treePos = treeInst != null ? treeInst.transform.position : Vector3.zero;
+            Vector3 treeBounds0 = treeSr != null ? treeSr.bounds.center : Vector3.zero;
             Action<string> addRow = (label) =>
             {
                 Vector3 wp = cs.LayerWorldPos(0); Vector2 off = cs.LayerOffset(0);
@@ -837,10 +838,14 @@ namespace MobileUIR5
             Vector3 cw3 = cs.LayerWorldPos(0);
             float offDelta = Vector2.Distance(co2, co3);
             bool cloudDrift = offDelta > 0.0015f && Vector3.Distance(cw1, cw3) < 0.002f;
-            bool treeOk = treeInst != null && treeSr != null && treeSr.enabled && treeSr.sprite != null
-                && Vector3.Distance(treeSr.bounds.center, treePos) < 0.002f;
+            bool tInst = treeInst != null, tSr = treeSr != null;
+            float dPos = tInst ? Vector3.Distance(treeInst.transform.position, treePos) : -1f;
+            float dB = tSr ? Vector3.Distance(treeSr.bounds.center, treeBounds0) : -1f;
+            bool treeOk = tInst && tSr && treeSr.sprite != null && treeInst.gameObject.activeInHierarchy && dPos < 0.002f && dB < 0.002f;
             Check("f23 release time clouds drift and tree shadow stays anchored", cloudDrift && treeOk,
-                "cloudOffsetΔ=" + offDelta.ToString("0.0000", inv) + " anchorΔ=" + Vector3.Distance(cw1, cw3).ToString("0.0000", inv) + " tree=" + (treeInst != null ? treeOk.ToString() : "missing") + " treePos=" + treePos.ToString("0.00"));
+                "cloudOffsetΔ=" + offDelta.ToString("0.0000", inv) + " anchorΔ=" + Vector3.Distance(cw1, cw3).ToString("0.0000", inv) + " tree=" + (tInst ? treeOk.ToString() : "missing")
+                + " inst=" + tInst + " sr=" + tSr + " en=" + (tSr && treeSr.enabled) + " act=" + (tInst && treeInst.gameObject.activeInHierarchy)
+                + " sp=" + (tSr && treeSr.sprite != null) + " dPos=" + dPos.ToString("0.0000", inv) + " dB=" + dB.ToString("0.0000", inv) + " treePos=" + treePos.ToString("0.00"));
             yield return R124ShotPng("f23_t1_end.png", 1280, 720);
             R1243WriteCsv("f23_shadows.csv", rows);
         }
