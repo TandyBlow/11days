@@ -35,7 +35,7 @@ def main():
     prov = json.load(open(prov_path, encoding="utf-8")) if os.path.exists(prov_path) else {}
     rev = (prov.get("source") or {}).get("revision", "")
     commits = []
-    rng = "%s..%s" % (BASELINE, rev) if rev else BASELINE + "..HEAD"
+    rng = "%s..HEAD" % BASELINE
     for line in git("log", "--format=%H %ad %s", "--date=format:%Y-%m-%d %H:%M:%S", rng).splitlines():
         parts = line.split(" ", 3)
         if len(parts) >= 4:

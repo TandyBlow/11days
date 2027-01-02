@@ -378,7 +378,7 @@ def main():
            "- `video/01_transition.mp4`、`02_placement.mp4`、`03_construction.mp4`、`04_window.mp4`",
            "- `art_input.zip`（缺图输入包），`SHA256SUMS.txt`（全部文件回读校验）\n",
            "## 2. 提交与变更\n",
-           "- 基线 `%s` → 构建提交 `%s`（`git log` %d 个原子提交）：" % (BASELINE, head, len(commits))]
+           "- 基线 `%s` → 当前分支 HEAD `%s`（构建源码提交 `%s`，`git log` %d 个原子提交；构建后补充的工具/启动器/任务勾选不含于构建源码）：" % (BASELINE, remote, head, len(commits))]
     for c in commits:
         rl.append("  - `%s` %s" % (c["sha"][:12], c["subject"]))
     rl += ["- 变更文件清单（%d 个，git 统计）：" % len(changed)]
